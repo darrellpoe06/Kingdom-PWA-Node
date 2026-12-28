@@ -572,7 +572,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
 
             <p className="text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>{receipt.body}</p>
 
-            <IntakeOutcomeList ledger={ledger} notes={myNotes} board={myFeedback} delivery={outcomeDelivery} onReply={(n) => { setReceipt(null); setReplyTo(n); }} />
+            <IntakeOutcomeList notes={myNotes} board={myFeedback} delivery={outcomeDelivery} ledger={ledger} onReply={(n) => { setReceipt(null); setReplyTo(n); }} />
 
             <div className="flex gap-2 pt-2 border-t border-[#E8E4DC]">
               <button type="button" onClick={() => { setReceipt(null); setRating(''); setCategories([]); setWhatsWorking(''); setWhatsNot(''); setWhatsMissing(''); setScreenshots([]); setFormError(''); }}
@@ -626,7 +626,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
                 {earlierTally && <span className="w-full normal-case tracking-normal font-normal text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }} data-testid="feedback-earlier-tally">{earlierTally}</span>}
               </summary>
               <div className="mt-2">
-                <IntakeOutcomeList ledger={ledger} notes={myNotes} board={myFeedback} delivery={outcomeDelivery} onReply={(n) => setReplyTo(n)} />
+                <IntakeOutcomeList notes={myNotes} board={myFeedback} delivery={outcomeDelivery} ledger={ledger} onReply={(n) => setReplyTo(n)} />
               </div>
             </details>
           )}

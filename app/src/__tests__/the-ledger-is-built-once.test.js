@@ -56,16 +56,27 @@ describe('each manifest is pasted once', () => {
   });
 });
 
+// It reads them when a screen asks, after loading them; every other reader has them before its own body runs.
+const LATE = 'lib/board-records.js';
+
 describe('every reader loads the manifests before it reads them', () => {
-  it('finds the readers (the shell, the Ops surfaces, feedback-sync)', () => {
-    expect(readers.length).toBeGreaterThanOrEqual(14);
+  it('finds the readers (the shell, the Ops surfaces, the late reader)', () => {
+    expect(readers.length).toBeGreaterThanOrEqual(12);
+    expect(readers.map((p) => relative(SRC, p))).toContain(LATE);
   });
   it('each reader imports build-manifests.js as its first import', () => {
     const bad = readers.filter((p) => {
       const first = readFileSync(p, 'utf8').split('\n').find((l) => l.startsWith('import '));
       return !/^import '(\.\/|\.\.\/lib\/)build-manifests\.js';/.test(first || '');
     }).map((p) => relative(SRC, p));
-    expect(bad).toEqual([]);
+    expect(bad).toEqual([LATE]);
+  });
+  it('the one late reader loads them itself, and holds nothing from the start (DR-2461)', () => {
+    const src = readFileSync(join(SRC, LATE), 'utf8');
+    expect(src).toContain("import('./build-manifests.js')");
+    const reads = src.split('\n').filter((l) => l.includes('typeof __DR_LEDGER__'));
+    expect(reads).toHaveLength(1);
+    expect(reads[0]).toMatch(/^ {2}return /); // inside decisionLedger(), so it is read when it is asked for
   });
   it('PROVEN TO CATCH: a new reader that forgot the import', () => {
     const src = "import React from 'react';\nconst L = (typeof __DR_LEDGER__ !== 'undefined') ? __DR_LEDGER__ : null;";
