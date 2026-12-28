@@ -6068,6 +6068,21 @@
       "notes": ""
     },
     {
+      "id": "money-workbook-rentals-2026-12-28",
+      "date": "2026-12-28",
+      "task": "Add rent-ledger rentals to the one-batch workbook approval",
+      "drs": [
+        "DR-2483"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "google-door-asks-google-first-2026-11-30",
       "date": "2026-11-30",
       "task": "Why Google sign-in is off, measured: no client ID or secret on the family server, no Google identity on hosted, runner road shut. The enable script asks Google first and refuses on an unknown client or a missing callback; the sign-in page corrected",
