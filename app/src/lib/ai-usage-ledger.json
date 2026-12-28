@@ -9416,6 +9416,21 @@
       "notes": ""
     },
     {
+      "id": "only-owners-remove",
+      "date": "2026-12-28",
+      "task": "Only the owners remove anything",
+      "drs": [
+        "DR-2481"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "a-shared-lesson-shows-first-2026-12-27",
       "date": "2026-12-27",
       "task": "A shared lesson shows before the rest of Learn",

@@ -1724,7 +1724,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
             <FilesTab
               door={{ id: rentalId, instance_id: activeRental?.instance_id || activeDoor?.instance_id }}
               tenancies={doorData.tenancies} documents={doorData.documents}
-              canManage={role === 'owner' || role === 'manager'}
+              canManage={role === 'owner' || role === 'manager'} canRemove={role === 'owner'}
               onAdd={async (row) => { const r = await addDocument(row); say(r.ok ? 'Saved.' : `Not saved: ${r.reason}`); loadDoorData(); }}
               onPatch={async (id, patch) => { const r = await patchDocument(id, patch); say(r.ok ? 'Saved.' : `Not saved: ${r.reason}`); loadDoorData(); }}
             />
@@ -1789,7 +1789,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
             <RoomsTab
               door={{ id: rentalId, instance_id: activeRental?.instance_id || activeDoor?.instance_id }}
               rooms={doorData.rooms} photos={doorData.photos}
-              canManage={role === 'owner' || role === 'manager'}
+              canManage={role === 'owner' || role === 'manager'} canRemove={role === 'owner'}
               onAdd={async (row) => { await addRoom(row); loadDoorData(); }}
               onPatch={async (id, patch) => { await patchRoom(id, patch); loadDoorData(); }}
             />

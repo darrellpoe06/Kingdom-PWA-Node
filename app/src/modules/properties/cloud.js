@@ -17,7 +17,7 @@ import { givenName } from './people.js'; import { putInvite } from './people-clo
 import supabase, { phoneLoginEmail, normalizePhone } from '../../lib/supabase.js'; import { tellTheLandlord } from './tell-the-landlord.js'; import { withListingLines } from './listing-cloud.js';
 import { inviteGrantsNothing } from './model.js'; import { newId } from './new-id.js'; import { stampForRealEstate } from '../../lib/rental-write.js';
 const ok = (extra = {}) => ({ ok: true, ...extra });
-const no = (reason, error) => ({ ok: false, reason, error: (error && error.message) || undefined });
+const no = (reason, error) => ({ ok: false, reason: /^Only an owner/.test(error?.message || '') ? error.message : reason, error: (error && error.message) || undefined }); // 0428 says who may
 
 /**
  * What anyone can see with NO account: the units the landlord has LISTED.
