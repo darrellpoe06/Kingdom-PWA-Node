@@ -1,0 +1,49 @@
+# The Academy's customer journey with Square's real SANDBOX (test money), on a throwaway copy of the server, with
+# practice lessons only: this log is public and the book never comes here. It also reads the live site from outside.
+name: Academy — customer journey
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/e2e/academy-*', 'app/functions/**/academy-*', 'app/functions/_lib/square.js', '.github/workflows/academy-journey.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: academy-journey-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/e2e/academy-live-probe.mjs
+  journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci && npm install --no-save playwright-core@1
+        working-directory: app
+      - name: Start a throwaway copy of the server
+        run: scripts/e2e/academy-stack.sh up "$RUNNER_TEMP/stack"
+      - name: Build the page as it will be at launch
+        working-directory: app
+        run: |
+          set -a; . "$RUNNER_TEMP/stack/.env"; set +a
+          npm run prebuild > "$RUNNER_TEMP/build.log"
+          VITE_SUPABASE_URL="$API_URL" VITE_SUPABASE_ANON_KEY="$ANON_KEY" npx vite build --config vite.academy-e2e.config.js --outDir "$RUNNER_TEMP/dist" >> "$RUNNER_TEMP/build.log" || { tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
+      - name: Register, buy in Square's sandbox, learn, certify, refund
+        env:
+          SQUARE_TOKEN: ${{ secrets.ACADEMY_SQUARE_SANDBOX_TOKEN }}
+        shell: bash
+        run: node scripts/e2e/academy-journey.mjs --stack "$RUNNER_TEMP/stack" --dist "$RUNNER_TEMP/dist" --square sandbox | tee -a "$GITHUB_STEP_SUMMARY"

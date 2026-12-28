@@ -136,3 +136,30 @@ describe('the launch switch', () => {
     for (const ids of Object.values(CHAPTER_TOOLS)) for (const id of ids) expect(toolById(id)).not.toBeNull();
   });
 });
+
+describe('a buyer whose email Square refuses', () => {
+  const answer = (status, body) => ({ ok: status === 200, status, json: async () => body, clone: () => answer(status, body) });
+  it('still gets a checkout, without the filled-in address', async () => {
+    const { createSquarePaymentLink } = await import('../../functions/_lib/square.js');
+    const sent = [];
+    const fetchImpl = async (_, init) => {
+      const body = JSON.parse(init.body);
+      sent.push(body);
+      if (body.pre_populated_data) return answer(400, { errors: [{ code: 'INVALID_EMAIL_ADDRESS', field: 'pre_populated_data.buyer_email' }] });
+      return answer(200, { payment_link: { id: 'L', url: 'https://square.link/u/x', order_id: 'O' } });
+    };
+    const r = await createSquarePaymentLink({ idempotency_key: 'k', order: {}, pre_populated_data: { buyer_email: 'a@b' } }, { fetchImpl });
+    expect(r.url).toBe('https://square.link/u/x');
+    expect(sent.map((b) => [b.idempotency_key, Boolean(b.pre_populated_data)])).toEqual([
+      ['k', true],
+      ['k-plain', false],
+    ]);
+  });
+  it('is not retried for any other refusal', async () => {
+    const { createSquarePaymentLink } = await import('../../functions/_lib/square.js');
+    let calls = 0;
+    const fetchImpl = async () => ((calls += 1), answer(400, { errors: [{ code: 'BAD_REQUEST', field: 'order' }] }));
+    const r = await createSquarePaymentLink({ order: {}, pre_populated_data: { buyer_email: 'a@b.co' } }, { fetchImpl });
+    expect([r.error, calls]).toEqual(['square-400', 1]);
+  });
+});

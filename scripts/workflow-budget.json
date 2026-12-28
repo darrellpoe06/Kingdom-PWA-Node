@@ -510,7 +510,14 @@
       "to": 24764,
       "dr": "DR-2485",
       "reason": "One NEW workflow, tlc-square-sandbox.yml: runs TLC's sandbox payment checks, turns test mode on for the office and proves strangers are refused on the live site. The checks themselves are in a tested script."
+    },
+    {
+      "date": "2026-12-28",
+      "from": 24764,
+      "to": 24814,
+      "dr": "DR-2480",
+      "reason": "One NEW workflow, academy-journey.yml: the Academy's purchase-to-certificate proof in Square's sandbox and a read of the live tables. The checks are in tested scripts."
     }
   ],
-  "totalLines": 24764
+  "totalLines": 24814
 }
