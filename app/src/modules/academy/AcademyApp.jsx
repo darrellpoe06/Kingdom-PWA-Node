@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { NavContext } from './nav.jsx';
-import { parsePath, pathFor } from './routes.js';
+import { parsePath, pathFor, OPEN_PAGES } from './routes.js';
+import { ACADEMY_CSS } from './theme.js';
 import AcademyShell from './AcademyShell.jsx';
 import AcademyHome from './AcademyHome.jsx';
 import CoursePage from './CoursePage.jsx';
@@ -8,6 +9,7 @@ import AcademyBanner from './AcademyBanner.jsx';
 import * as P from './pages.jsx';
 import { StudentDashboard, AdminDashboard } from './dashboards.jsx';
 import { courseById } from './catalog.js';
+import { Login, Register, Reset, Account } from './Account.jsx';
 
 const TITLES = {
   home: '',
@@ -17,6 +19,9 @@ const TITLES = {
   free: 'Start Free',
   enroll: 'Enroll',
   login: 'Student Login',
+  register: 'Create Account',
+  reset: 'Password',
+  account: 'My Account',
   dashboard: 'Student Dashboard Preview',
   admin: 'Administration Preview',
   privacy: 'Privacy Policy',
@@ -49,7 +54,10 @@ function Screen({ page, id }) {
     bookstore: P.Bookstore,
     tools: P.Tools,
     free: P.Free,
-    login: P.Login,
+    login: Login,
+    register: Register,
+    reset: Reset,
+    account: Account,
     privacy: P.Privacy,
     terms: P.Terms,
     disclaimer: P.Disclaimer,
@@ -58,7 +66,8 @@ function Screen({ page, id }) {
   return <C />;
 }
 
-export default function AcademyApp() {
+// Without the preview only the account pages exist; every other address is the holding page, however it was reached.
+export default function AcademyApp({ preview = true, holding = null }) {
   const [at, setAt] = useState(() => parsePath(window.location.pathname));
   useEffect(() => {
     const pop = () => setAt(parsePath(window.location.pathname));
@@ -77,9 +86,20 @@ export default function AcademyApp() {
   }, [at]);
   return (
     <NavContext.Provider value={{ ...at, go, hrefFor: pathFor, mainSite: '/properties/' }}>
-      <AcademyShell>
-        <Screen {...at} />
-      </AcademyShell>
+      {preview ? (
+        <AcademyShell>
+          <Screen {...at} />
+        </AcademyShell>
+      ) : OPEN_PAGES.includes(at.page) ? (
+        <div className="pa">
+          <style>{ACADEMY_CSS}</style>
+          <main id="pa-main" tabIndex={-1}>
+            <Screen {...at} />
+          </main>
+        </div>
+      ) : (
+        holding
+      )}
     </NavContext.Provider>
   );
 }

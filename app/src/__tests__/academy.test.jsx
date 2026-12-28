@@ -85,10 +85,14 @@ describe('the pages', () => {
 });
 
 describe('the wall', () => {
-  it('reads no table, calls no database function and imports no tenant module', () => {
+  it('touches only academy_ tables and functions, and imports no tenant module', () => {
+    const used = [];
     for (const f of readdirSync(dir).filter((n) => /\.jsx?$/.test(n))) {
       const src = readFileSync(dir + f, 'utf8');
-      expect(src, f).not.toMatch(/\.from\(['"]|\.rpc\(|\.storage\.|modules\/properties|\.\.\/properties/);
+      expect(src, f).not.toMatch(/\.storage\.|modules\/properties|\.\.\/properties/);
+      for (const m of src.matchAll(/\.(?:from|rpc)\(\s*['"]([\w-]+)/g)) used.push(m[1]);
     }
+    expect(used.length).toBeGreaterThan(0);
+    for (const name of used) expect(name).toMatch(/^academy_/);
   });
 });

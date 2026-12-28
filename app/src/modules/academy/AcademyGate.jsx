@@ -59,6 +59,6 @@ export default function AcademyGate() {
       data?.subscription?.unsubscribe();
     };
   }, []);
-  if (mayPreview(session)) return <AcademyApp />;
-  return <HoldingPage checking={session === undefined} signedIn={Boolean(session)} />;
+  const holding = <HoldingPage checking={session === undefined} signedIn={Boolean(session)} />;
+  return <AcademyApp preview={mayPreview(session)} holding={holding} />;
 }

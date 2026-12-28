@@ -1,0 +1,106 @@
+// Academy accounts: the calls, with the client passed in so they are testable. The walls are in the database
+// (DR-2456); nothing here grants anything. Every call is bounded and answers { ok, message } instead of throwing.
+import { isAdminEmail } from '../../lib/admin-allowlist.js';
+
+export const REGISTRATION_OPEN = false; // turned on only at the launch Darrell approves
+export const MIN_PASSWORD = 8;
+export const TIMEOUT_MS = 20000;
+
+export const mayRegister = (session, open = REGISTRATION_OPEN) => open || isAdminEmail(session?.user?.email);
+
+const bounded = (promise, ms) =>
+  new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('timeout')), ms);
+    Promise.resolve(promise).then(
+      (v) => {
+        clearTimeout(t);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(t);
+        reject(e);
+      }
+    );
+  });
+
+const NO_ANSWER = 'The server did not answer. Check your connection and try again.';
+async function call(promise, ms = TIMEOUT_MS) {
+  try {
+    const r = await bounded(promise, ms);
+    if (r?.error) return { ok: false, message: r.error.message || 'That did not work. Please try again.' };
+    return { ok: true, data: r?.data };
+  } catch {
+    return { ok: false, message: NO_ANSWER };
+  }
+}
+const no = (message) => ({ ok: false, message });
+const clean = (v) => String(v || '').trim();
+const badEmail = (e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+export async function register(client, { name, email, password, marketing }, { origin, ms } = {}) {
+  const full = clean(name);
+  const mail = clean(email);
+  if (!full) return no('Please enter your name.');
+  if (badEmail(mail)) return no('Please enter a valid email address.');
+  if (String(password || '').length < MIN_PASSWORD) return no(`Password must be at least ${MIN_PASSWORD} characters.`);
+  const made = await call(
+    client.auth.signUp({
+      email: mail,
+      password,
+      options: { emailRedirectTo: `${origin}/academy/account`, data: { signup: 'academy', name: full, marketing: Boolean(marketing) } },
+    }),
+    ms
+  );
+  if (!made.ok) return made;
+  if (!made.data?.session) return { ok: true, confirm: true, message: 'Check your email and open the link to confirm your address.' };
+  const row = await call(client.rpc('academy_register', { p_full_name: full, p_marketing: Boolean(marketing) }), ms);
+  return row.ok ? { ok: true, message: 'Your account is ready.' } : row;
+}
+
+export async function signIn(client, { email, password }, { ms } = {}) {
+  const mail = clean(email);
+  if (badEmail(mail)) return no('Please enter a valid email address.');
+  if (!password) return no('Please enter your password.');
+  return call(client.auth.signInWithPassword({ email: mail, password }), ms);
+}
+
+export async function requestReset(client, email, { origin, ms } = {}) {
+  const mail = clean(email);
+  if (badEmail(mail)) return no('Please enter a valid email address.');
+  const r = await call(client.auth.resetPasswordForEmail(mail, { redirectTo: `${origin}/academy/reset` }), ms);
+  // Delivery from this server has not been proven, so the answer promises nothing.
+  return r.ok ? { ok: true, message: 'Request sent. If no email arrives, write to contact@poetech.us.' } : r;
+}
+
+export async function setPassword(client, password, again, { ms } = {}) {
+  if (String(password || '').length < MIN_PASSWORD) return no(`Password must be at least ${MIN_PASSWORD} characters.`);
+  if (password !== again) return no('The two passwords do not match.');
+  const r = await call(client.auth.updateUser({ password }), ms);
+  return r.ok ? { ok: true, message: 'Your password is changed.' } : r;
+}
+
+/** The signed-in person's own Academy row, or null. Makes it only for someone who signed up at the Academy. */
+export async function loadProfile(client, user, { ms } = {}) {
+  const read = () => call(client.from('academy_customers').select('full_name, phone, marketing_consent').eq('user_id', user.id).maybeSingle(), ms);
+  let r = await read();
+  if (r.ok && !r.data && user.user_metadata?.signup === 'academy') {
+    const meta = user.user_metadata;
+    const made = await call(client.rpc('academy_register', { p_full_name: meta.name || '', p_marketing: Boolean(meta.marketing) }), ms);
+    if (!made.ok) return made;
+    r = await read();
+  }
+  return r.ok ? { ok: true, profile: r.data || null } : r;
+}
+
+export async function saveProfile(client, user, { full_name, phone, marketing_consent }, { ms } = {}) {
+  if (!clean(full_name)) return no('Please enter your name.');
+  const patch = {
+    full_name: clean(full_name).slice(0, 120),
+    phone: clean(phone).slice(0, 40),
+    marketing_consent: Boolean(marketing_consent),
+    updated_at: new Date().toISOString(),
+  };
+  const r = await call(client.from('academy_customers').update(patch).eq('user_id', user.id).select('user_id'), ms);
+  if (!r.ok) return r;
+  return r.data?.length ? { ok: true, message: 'Saved.' } : no('Nothing was saved. Sign in again and retry.');
+}

@@ -1,6 +1,6 @@
 // The Academy's addresses, all under /academy. Pure, so it is testable.
 export const ROOT = '/academy';
-export const PAGES = ['courses', 'course', 'bookstore', 'tools', 'free', 'enroll', 'login', 'dashboard', 'admin', 'privacy', 'terms', 'disclaimer', 'banner'];
+export const PAGES = ['courses', 'course', 'bookstore', 'tools', 'free', 'enroll', 'login', 'register', 'reset', 'account', 'dashboard', 'admin', 'privacy', 'terms', 'disclaimer', 'banner'];
 
 export function parsePath(pathname) {
   const m = /^\/academy(?:\/([^/?#]*))?(?:\/([^/?#]*))?/.exec(pathname || '');
@@ -11,4 +11,7 @@ export function parsePath(pathname) {
 }
 
 export const pathFor = (page, id = '') => (page === 'home' ? `${ROOT}/` : `${ROOT}/${page}${id ? `/${id}` : ''}`);
+// Open without the preview: somebody with an account must be able to reach it, and recover it.
+export const OPEN_PAGES = ['login', 'reset', 'account'];
+
 export const onAcademyPath = (pathname) => /^\/academy(\/|$)/.test(pathname || '');
