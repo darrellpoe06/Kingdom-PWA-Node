@@ -59,7 +59,7 @@ function Form({ button, onSubmit, disabled, children }) {
   return (
     <form className="pa-form" onSubmit={submit} noValidate>
       {children}
-      <button type="submit" className="pa-btn pa-btn-red" disabled={busy || disabled}>
+      <button type="submit" className="pa-btn pa-btn-red focus:outline focus:outline-2" disabled={busy || disabled}>
         {busy ? 'Working…' : button}
       </button>
       <p role="status" className={said && !said.ok ? 'pa-said pa-said-no' : 'pa-said'}>
@@ -193,7 +193,7 @@ export function Account() {
       <p className="pa-row">
         <Go to="reset">Change password</Go>
         {A.mayRegister(session) && <Go to="register">Create a student account</Go>}
-        <button type="button" className="pa-btn pa-btn-line" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
+        <button type="button" className="pa-btn pa-btn-line focus:outline focus:outline-2" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
           Sign out
         </button>
       </p>
