@@ -24,6 +24,7 @@
 // =============================================================================
 
 import { createClient } from '@supabase/supabase-js';
+import { ownChannels } from './own-channel.js';
 import { createFailoverFetch } from './sb-failover.js';
 import { resolveAuthSession, isPossibleLogout } from './auth-session-guard.js';
 import { recordSignOut } from './sign-out-record.js';
@@ -137,6 +138,8 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     lockAcquireTimeout: 1200,
   },
 });
+ownChannels(supabase); // a second watcher of a list hears its changes too
+
 
 // -----------------------------------------------------------------------------
 // Auth helpers — thin wrappers so call sites don't import supabase-js types

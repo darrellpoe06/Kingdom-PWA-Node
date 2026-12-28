@@ -19,7 +19,7 @@
 // error, #B85838 focus ring, labelled inputs, >=44px targets, aria-live status.
 import { ALREADY, signUpTogether, whyNotYet } from '../lib/one-sign-up.js';
 import TwoNames, { wholeName } from './TwoNames.jsx';
-import { saveMyName } from '../lib/person-name.js';
+import { saveMyName, splitName } from '../lib/person-name.js';
 import React, { useState, useEffect } from 'react';
 import { authErrorMessage } from '../lib/auth-error-message.js';
 import {
@@ -36,7 +36,7 @@ import { primeAuthProviders, guardProviderCached, guardProvider, resetAuthProvid
 // `brand` skins the entry for a specific door (DR-0174: the church door wears
 // "The Love Corner" + the church logo, not "PoeTech"). Null = PoeTech's own
 // front door, unchanged. Shape: { name, eyebrow, logo }.
-export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn = null, embedded = false, brand = null, startWith = 'phone' }) {
+export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn = null, embedded = false, brand = null, startWith = 'phone', start = null }) {
   const brandName = (brand && brand.name) || 'PoeTech';
   const brandEyebrow = (brand && (brand.eyebrow || brand.name)) || 'PoeTech';
   const brandLogo = (brand && brand.logo) || null;
@@ -63,7 +63,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   // their invitation (caught on the door's first render check, 2026-08-26).
   const [usePhonePin, setUsePhonePin] = useState(startWith !== 'email');
   const [phonePassword, setPhonePassword] = useState(false); // this number, with the password of the email beside it
-  const [form, setForm] = useState({ name: '', last: '', email: '', password: '', confirm: '', phone: '', pin: '', pinConfirm: '' });
+  const [form, setForm] = useState({ name: start?.name ? splitName(start.name).first : '', last: start?.name ? splitName(start.name).last : '', email: start?.email || '', password: '', confirm: '', phone: start?.phone || '', pin: '', pinConfirm: '' });
   const [without, setWithout] = useState(''); // '' | 'email' | 'phone': the one a person truly does not have (DR-2473)
   const [error, setError] = useState('');
   // The backend's raw words, rendered SMALL under the friendly sentence so a
