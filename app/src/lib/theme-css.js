@@ -1049,6 +1049,20 @@ export function saveThemeOfScope(scope, theme) {
     if (THEME_KEYS.has(theme)) localStorage.setItem(`${THEME_PREF_KEY}:${scope}`, theme);
   } catch { /* private mode: it holds until the page closes */ }
 }
+/**
+ * The look the cloud profile and the device snapshot carry. A door with its own look (TLC, the church,
+ * Properties) must never write its look into the shared profile, or the main app and FOS Money pick it up
+ * on the next sync. Inside a door the shared choice is carried unchanged (undefined when none was made).
+ */
+export function themeForSnapshot(theme) {
+  if (!themeScope) return theme;
+  try {
+    const v = typeof localStorage !== 'undefined' ? localStorage.getItem(THEME_PREF_KEY) : null;
+    return v && THEME_KEYS.has(v) ? v : undefined;
+  } catch { return undefined; }
+}
+/** Only the main app applies the profile's look; a door keeps the look it was left in. */
+export const mayApplySnapshotTheme = () => !themeScope;
 export function saveThemePref(theme) {
   try {
     if (typeof localStorage !== 'undefined' && THEME_KEYS.has(theme)) localStorage.setItem(themePrefKey(), theme);
