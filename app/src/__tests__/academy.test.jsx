@@ -79,8 +79,8 @@ describe('the pages', () => {
       expect(html).toContain(c.chapters[0].title.replace(/'/g, '&#x27;'));
     }
   });
-  it('labels the administration preview as demonstration data', () => {
-    for (const p of ['admin']) expect(render(`/academy/${p}`)).toContain('DEMONSTRATION DATA');
+  it('shows no made-up numbers on the administration page', () => {
+    expect(render('/academy/admin')).not.toMatch(/DEMONSTRATION|Sample|\$\d/);
   });
 });
 

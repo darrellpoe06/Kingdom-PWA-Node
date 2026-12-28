@@ -133,7 +133,7 @@ function Shelf({ instanceId, myUserId }) {
     if (!res.ok) { setSaid(res.message); return; }
     setDraft({ title: '', kind: 'certificate', note: '', paperLocation: '', storagePath: '', sharedWithOffice: false });
     setFile(null);
-    setSaid('Filed.');
+    setSaid(res.waits ? 'Not filed yet: there is no signal. It is kept on this phone and goes by itself.' : 'Filed.');
     refresh();
   };
 

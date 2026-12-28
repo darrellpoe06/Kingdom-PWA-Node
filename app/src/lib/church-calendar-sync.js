@@ -17,6 +17,8 @@
 // =============================================================================
 import { useCallback, useEffect, useState } from 'react';
 import supabase from './supabase.js';
+import { held, watchHeld, withHeld } from './held.js';
+import { askKept, KEPT_CHANGED } from './kept.js';
 import { churchInstanceResolve } from './church-instance.js';
 import { askRole } from './church-access.js';
 import { CALENDAR_MINISTRY, encodeDetail, isDateKey } from './church-calendar.js';
@@ -31,7 +33,18 @@ const SOURCE_COLUMNS = 'read_from, picture_path, sent_by_unit, reused_from';
 const timeout = (ms) => new Promise((resolve) => setTimeout(() => resolve({ timedOut: true }), ms));
 
 /** { status: 'ok', rows } | { status: 'signed-out' | 'no-church' | 'unavailable', rows: [] }. Never throws. */
-export async function readCalendarRows({ client = supabase, resolveChurch = churchInstanceResolve, timeoutMs = READ_TIMEOUT_MS } = {}) {
+export async function readCalendarRows(opts = {}) {
+  if (opts.client && opts.client !== supabase) return readLive(opts);
+  // What the phone last had shows when the signal is slow or gone, with what waits on it (DR-2468).
+  const r = await askKept('calendar', async () => {
+    const x = await readLive(opts);
+    return x.status === 'ok' ? { ok: true, value: x } : { ok: false, reason: 'passed-through', live: x };
+  });
+  if (!r.ok) return r.live || { status: 'unavailable', rows: [] };
+  const rows = withHeld('ministry_ops', r.value.rows).filter((x) => x.ministry === CALENDAR_MINISTRY);
+  return { ...r.value, rows: rows.sort((a, b) => String(a.week_of).localeCompare(String(b.week_of))) };
+}
+async function readLive({ client = supabase, resolveChurch = churchInstanceResolve, timeoutMs = READ_TIMEOUT_MS } = {}) {
   const none = (status) => ({ status, rows: [] });
   try {
     const { data } = await client.auth.getSession();
@@ -61,6 +74,17 @@ export function useChurchCalendarRows(enabled, reader = readCalendarRows) {
   const [state, setState] = useState({ status: 'idle', rows: [] });
   const [tick, setTick] = useState(0);
   const reload = useCallback(() => setTick((n) => n + 1), []);
+  // The signal came back, a newer answer landed, or a waiting event was kept or sent: read again.
+  useEffect(() => {
+    if (!enabled || typeof window === 'undefined') return undefined;
+    const names = ['online', KEPT_CHANGED];
+    names.forEach((n) => window.addEventListener(n, reload));
+    const stop = watchHeld('ministry_ops', reload);
+    return () => {
+      names.forEach((n) => window.removeEventListener(n, reload));
+      stop();
+    };
+  }, [enabled, reload]);
   useEffect(() => {
     if (!enabled) {
       setState({ status: 'idle', rows: [] });
@@ -109,7 +133,15 @@ async function officeContext({ client, resolveChurch, timeoutMs }) {
  * is there, the role alone answers (the office, no units). Never throws;
  * unknown is not a yes.
  */
-export async function getCalendarAccess({ client = supabase, resolveChurch = churchInstanceResolve, roleOf = askRole, timeoutMs = READ_TIMEOUT_MS } = {}) {
+export async function getCalendarAccess(opts = {}) {
+  if (opts.client && opts.client !== supabase) return accessLive(opts);
+  const r = await askKept('calendar-access', async () => {
+    const x = await accessLive(opts);
+    return x.unavailable ? { ok: false, reason: 'passed-through', live: x } : { ok: true, value: x };
+  });
+  return r.ok ? r.value : r.live || { canManage: false, units: [], unavailable: true };
+}
+async function accessLive({ client = supabase, resolveChurch = churchInstanceResolve, roleOf = askRole, timeoutMs = READ_TIMEOUT_MS } = {}) {
   const no = (unavailable) => ({ canManage: false, units: [], unavailable });
   try {
     const ctx = await officeContext({ client, resolveChurch, timeoutMs });
@@ -140,6 +172,21 @@ export async function postCalendarEvent(ev, { unit = '', reusedFrom = null, clie
   try {
     const ctx = await officeContext({ client, resolveChurch, timeoutMs });
     if (ctx.skipped) return { skipped: ctx.skipped, saved: 0 };
+    // The church is asked by a name for this one send, so it waits with no signal, and a second try is never a second event
+    // (DR-2470). Until that door is there (0422), the one below is used, as before.
+    if (client === supabase) {
+      const v_unit = String(unit || '').trim() || null;
+      const row = toCalendarRow(ev, ctx);
+      const once = await held.ask(
+        'ministry_ops',
+        'church_calendar_post_once',
+        { send_in: globalThis.crypto.randomUUID(), instance_in: ctx.tenantId, title_in: String(ev.name).trim(), date_in: ev.date, detail_in: row.detail, unit_in: v_unit, reused_from_in: reusedFrom || null },
+        { ...row, sent_by_unit: v_unit }
+      );
+      if (once.held) return { saved: 1, id: null, waits: true };
+      if (!once.error) return { saved: 1, id: once.data || null };
+      if (!rpcMissing(once.error)) return { skipped: 'refused', saved: 0 };
+    }
     const res = await Promise.race([
       client.rpc('church_calendar_post', {
         instance_in: ctx.tenantId,
@@ -188,14 +235,16 @@ export async function addCalendarEvents(events, { client = supabase, resolveChur
   try {
     const ctx = await officeContext({ client, resolveChurch, timeoutMs });
     if (ctx.skipped) return { skipped: ctx.skipped, saved };
+    let waits = false;
     for (let i = 0; i < list.length; i += INSERT_CHUNK) {
       const rows = list.slice(i, i + INSERT_CHUNK).map((e) => toCalendarRow(e, ctx));
-      const res = await Promise.race([client.from('ministry_ops').insert(rows), timeout(timeoutMs)]);
+      const res = await Promise.race([(client === supabase ? held : client).from('ministry_ops').insert(rows), timeout(timeoutMs + 2000)]);
       if (!res || res.timedOut) return { skipped: 'timeout', saved };
       if (res.error) return { skipped: 'refused', saved };
+      if (res.held) waits = true;
       saved += rows.length;
     }
-    return { saved };
+    return waits ? { saved, waits } : { saved };
   } catch {
     return { skipped: 'unavailable', saved };
   }

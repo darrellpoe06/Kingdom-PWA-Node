@@ -8,6 +8,8 @@
 // SOVEREIGN-COMMS-AND-MEETINGS.md; this file schedules + tracks the record.
 // =============================================================================
 import supabase from './supabase.js';
+import { held, shown, watchHeld } from './held.js';
+import { keep, kept } from './kept.js';
 import { churchInstanceId } from './church-instance.js';
 import { toMeetingShape, meetingLoadCheck } from './ministry-meetings.js';
 
@@ -26,25 +28,35 @@ function resolveName(session, explicit) {
 export function subscribeMeetings(onChange) {
   let channel = null;
   let cancelled = false;
+  let unwatch = () => {};
+  let back = null;
   (async () => {
     const session = await currentSession();
     if (!session || cancelled) return;
     const myUserId = session.user.id;
+    // What the phone last had, and what waits on it, show at once (DR-2466).
+    const had = kept('rows:ministry_meetings')?.value;
+    let rowsNow = Array.isArray(had) ? had : null;
+    const paint = () => { if (rowsNow && !cancelled) onChange(shown('ministry_meetings', rowsNow, (r) => toMeetingShape(r, myUserId))); };
+    paint();
     const fetchAll = async () => {
       const { data, error } = await supabase.from('ministry_meetings').select('*').order('scheduled_at', { ascending: true });
       if (error) { console.warn('[meetings-sync] fetch failed:', error); return null; }
-      return (data || []).map((r) => toMeetingShape(r, myUserId));
+      rowsNow = data || [];
+      keep('rows:ministry_meetings', rowsNow);
+      return rowsNow;
     };
-    const initial = await fetchAll();
-    if (initial && !cancelled) onChange(initial);
+    const show = () => fetchAll().then((rows) => { if (rows) paint(); }).catch(() => {});
+    unwatch = watchHeld('ministry_meetings', () => { paint(); show(); });
+    if (typeof window !== 'undefined') { back = show; window.addEventListener('online', back); }
+    await show();
+    if (cancelled) return;
     channel = supabase
       .channel('ministry_meetings-stream')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'ministry_meetings' }, () => {
-        fetchAll().then((rows) => { if (rows && !cancelled) onChange(rows); });
-      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'ministry_meetings' }, show)
       .subscribe();
   })();
-  return function unsubscribe() { cancelled = true; if (channel) supabase.removeChannel(channel); };
+  return function unsubscribe() { cancelled = true; unwatch(); if (back) window.removeEventListener('online', back); if (channel) supabase.removeChannel(channel); };
 }
 
 // Schedule a meeting. `existing` are the current meeting shapes (so the load
@@ -75,15 +87,15 @@ export async function scheduleMeeting(meeting, existing, displayName) {
     notes: meeting.notes ?? null,
     created_by: session.user.id,
   };
-  const { error } = await supabase.from('ministry_meetings').insert(row);
+  const { error } = await held.from('ministry_meetings').insert(row);
   return error ? { skipped: 'insert-error', error } : { saved: true };
 }
 
 export async function setMeetingStatus(id, status) {
-  const { error } = await supabase.from('ministry_meetings').update({ status }).eq('id', id);
+  const { error } = await held.from('ministry_meetings').update({ status }).eq('id', id);
   return error ? { skipped: 'update-error', error } : { saved: true };
 }
 export async function removeMeeting(id) {
-  const { error } = await supabase.from('ministry_meetings').delete().eq('id', id);
+  const { error } = await held.from('ministry_meetings').delete().eq('id', id);
   return error ? { skipped: 'delete-error', error } : { deleted: true };
 }

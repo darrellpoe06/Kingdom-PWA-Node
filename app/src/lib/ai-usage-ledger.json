@@ -3788,6 +3788,21 @@
       "notes": ""
     },
     {
+      "id": "a-change-waits-for-the-signal-2026-12-27",
+      "date": "2026-12-27",
+      "task": "Changes made with no signal are held and sent once",
+      "drs": [
+        "DR-2466"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "spm12-the-button-you-turn-on",
       "date": "2026-11-06",
       "task": "spm12, the twelfth lesson of Software Project Management, built from an IT Brew issue forwarded with one word: three items named as one shape, anchored on Deuteronomy 22:8's battlement, with a 42-case gate that holds every quoted span against the KJV corpus on disk and nine proven-to-catch breaks",
@@ -3849,6 +3864,51 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 20,
+      "notes": "Tokens not measured."
+    },
+    {
+      "id": "academy-administration-screen",
+      "date": "2026-12-28",
+      "task": "Academy administration screen: students, access, certificates, lessons, files, quizzes",
+      "drs": [
+        "DR-2465"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 20,
+      "notes": "Tokens not measured."
+    },
+    {
+      "id": "academy-thirteen-tools",
+      "date": "2026-12-28",
+      "task": "The Academy's thirteen calculators and planners, with saved figures",
+      "drs": [
+        "DR-2467"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 24,
+      "notes": "Tokens not measured."
+    },
+    {
+      "id": "academy-square-checkout",
+      "date": "2026-12-28",
+      "task": "Academy checkout through Square: orders, signed payment confirmation, refunds, enrollment page",
+      "drs": [
+        "DR-2469"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 24,
       "notes": "Tokens not measured."
     },
     {
@@ -9341,6 +9401,21 @@
       "notes": ""
     },
     {
+      "id": "an-event-is-added-once-2026-12-28",
+      "date": "2026-12-28",
+      "task": "A leader's calendar event waits for the signal and is added once",
+      "drs": [
+        "DR-2470"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "2026-12-24-holy-ghost-now-tongue",
       "date": "2026-12-24",
       "task": "Holy Ghost lesson and the Word in our now tongue",
@@ -14336,6 +14411,21 @@
       "tokens": null,
       "costUsd": null,
       "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "calendar-and-work-orders-wait-2026-12-28",
+      "date": "2026-12-28",
+      "task": "Calendar events, shelf papers and work orders made with no signal are held and sent once",
+      "drs": [
+        "DR-2468"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
       "estimateWithoutAiHours": 8,
       "notes": ""
     },

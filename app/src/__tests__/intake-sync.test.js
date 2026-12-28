@@ -58,7 +58,7 @@ describe('one note, one reference code', () => {
   });
   it('a legacy local id is never sent as the row id', async () => {
     await uploadFeedback({ id: 'fb-123', whatsNot: 'typo on the bus page title' }, {});
-    expect(insertRows[0].id).toBeUndefined();
+    expect(insertRows[0].id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4/); // its own, so a note sent again on a weak signal lands once (DR-2466)
   });
 });
 

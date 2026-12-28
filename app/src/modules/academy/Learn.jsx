@@ -53,6 +53,11 @@ export function Dashboard() {
     <section className="pa-sec">
       <div className="pa-wrap">
         <h1 className="pa-h2">My courses</h1>
+        {/[?&]square_order=/.test(window.location.search) && (
+          <p role="status" className="pa-demo">
+            Thank you. Your course appears here once Square confirms the payment. If it is not listed, reload this page in a minute.
+          </p>
+        )}
         <div className="pa-rule" />
         {!lib && <p role="status">Loading your courses…</p>}
         {lib && !lib.ok && <Said result={lib} />}

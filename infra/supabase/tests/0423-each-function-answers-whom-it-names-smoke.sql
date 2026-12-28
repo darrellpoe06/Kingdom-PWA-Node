@@ -1,10 +1,10 @@
--- 0421: who may call what, and every table behind its own rules.
+-- 0423: who may call what, and every table behind its own rules.
 BEGIN;
 DO $$
 DECLARE bad text;
 BEGIN
   SELECT string_agg(relname, ', ') INTO bad FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r' AND NOT relrowsecurity;
-  IF bad IS NOT NULL THEN RAISE EXCEPTION '0421: no row rules on %', bad; END IF;
+  IF bad IS NOT NULL THEN RAISE EXCEPTION '0423: no row rules on %', bad; END IF;
 
   SELECT string_agg(proname, ', ') INTO bad FROM pg_proc WHERE pronamespace = 'public'::regnamespace
      AND (has_function_privilege('anon', oid, 'execute') OR has_function_privilege('authenticated', oid, 'execute'))
@@ -13,7 +13,7 @@ BEGIN
     'job_crew_by_key', 'lesson_inbox_release_dead_claims', 'lesson_inbox_stale_sweep', 'stay_wall_family_row',
     'stay_wall_file', 'stay_wall_unlist', 'sync_property_access', 'audit_write', 'rentals_tier_notify'
      ]);
-  IF bad IS NOT NULL THEN RAISE EXCEPTION '0421: a phone can call %', bad; END IF;
+  IF bad IS NOT NULL THEN RAISE EXCEPTION '0423: a phone can call %', bad; END IF;
 
   SELECT string_agg(proname, ', ') INTO bad FROM pg_proc WHERE pronamespace = 'public'::regnamespace
      AND has_function_privilege('anon', oid, 'execute') AND proname = ANY (ARRAY[
@@ -41,23 +41,23 @@ BEGIN
     'user_runs_request', 'user_usage_metrics', 'voice_enrollment_labels', 'write_message_mark',
     'written_by_tenant_side'
      ]);
-  IF bad IS NOT NULL THEN RAISE EXCEPTION '0421: a stranger can call %', bad; END IF;
+  IF bad IS NOT NULL THEN RAISE EXCEPTION '0423: a stranger can call %', bad; END IF;
 
   -- The signed-in still can: spot checks across the apps.
   SELECT string_agg(n, ', ') INTO bad FROM unnest(ARRAY['set_member_role', 'my_portal_status', 'submit_tenant_form', 'record_presence', 'my_lesson_rows', 'claim_property_access']) n
    WHERE NOT EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname = n AND has_function_privilege('authenticated', oid, 'execute'));
-  IF bad IS NOT NULL THEN RAISE EXCEPTION '0421: a signed-in person lost %', bad; END IF;
+  IF bad IS NOT NULL THEN RAISE EXCEPTION '0423: a signed-in person lost %', bad; END IF;
 
   IF has_table_privilege('authenticated', 'public.role_capabilities', 'insert') OR has_table_privilege('anon', 'public.role_capabilities', 'select')
-    THEN RAISE EXCEPTION '0421: the list of what a role may do is open'; END IF;
+    THEN RAISE EXCEPTION '0423: the list of what a role may do is open'; END IF;
 END $$;
 
 -- A function made after this is open only to those it names.
-CREATE FUNCTION public.smoke_0421() RETURNS int LANGUAGE sql AS 'SELECT 1';
-REVOKE ALL ON FUNCTION public.smoke_0421() FROM PUBLIC;
+CREATE FUNCTION public.smoke_0423() RETURNS int LANGUAGE sql AS 'SELECT 1';
+REVOKE ALL ON FUNCTION public.smoke_0423() FROM PUBLIC;
 DO $$ BEGIN
-  IF has_function_privilege('anon', 'public.smoke_0421()', 'execute') OR has_function_privilege('authenticated', 'public.smoke_0421()', 'execute')
-    THEN RAISE EXCEPTION '0421: a new function is open to everyone'; END IF;
+  IF has_function_privilege('anon', 'public.smoke_0423()', 'execute') OR has_function_privilege('authenticated', 'public.smoke_0423()', 'execute')
+    THEN RAISE EXCEPTION '0423: a new function is open to everyone'; END IF;
 END $$;
-SELECT '0421 WHO MAY CALL SMOKE: PASS' AS result;
+SELECT '0423 WHO MAY CALL SMOKE: PASS' AS result;
 ROLLBACK;

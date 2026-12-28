@@ -1,4 +1,4 @@
--- 0421: each function answers the people its own migration named.
+-- 0423: each function answers the people its own migration named.
 --
 -- A migration that says REVOKE ... FROM PUBLIC and then grants to named roles means those roles and no others. This makes
 -- the grants match on every database the chain has built. Nothing here changes what any function does, and a function that

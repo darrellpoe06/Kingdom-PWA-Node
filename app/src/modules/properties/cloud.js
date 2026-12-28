@@ -13,7 +13,7 @@
 // widen it and never tries. A person with no access gets [] , not an error.
 // Injectable client (`client = supabase`), testable with a fake; never throws: every function returns { ok, ... } with an honest reason.
 // =============================================================================
-import { ringForMessages } from './tell-the-landlord.js';
+import { ringForMessages } from './tell-the-landlord.js'; import { kept, saves, userId } from './waits.js';
 import supabase, { phoneLoginEmail, normalizePhone } from '../../lib/supabase.js'; import { tellTheLandlord } from './tell-the-landlord.js'; import { withListingLines } from './listing-cloud.js';
 import { inviteGrantsNothing } from './model.js'; import { newId } from './new-id.js'; import { stampForRealEstate } from '../../lib/rental-write.js';
 
@@ -270,27 +270,23 @@ export async function loadDoorRecord(tenancyId, { rentalId = null, earlierTenanc
   } catch (e) { return no('unexpected', e); }
 }
 
-const userId = async (client) => {
-  try { return (await client.auth.getUser()).data?.user?.id || null; } catch { return null; }
-};
-
 /** File a work order. Tenant, household member, manager, or landlord. */
 export async function fileWorkOrder(row, client = supabase) {
   try {
     const uid = await userId(client);
-    const { data, error } = await client.from('tenant_maintenance_requests')
+    const res = await saves(client).from('tenant_maintenance_requests')
       .insert({ ...row, created_by: uid }).select().single();
-    if (error) return no('write-failed', error);
-    return ok({ row: data });
+    if (res.error) return no('write-failed', res.error);
+    return ok({ row: res.data, ...kept(res) });
   } catch (e) { return no('unexpected', e); }
 }
 
 /** Move a work order along its lifecycle (the state machine is in tenant-portal.js). */
 export async function setWorkOrderStatus(id, status, client = supabase) {
   try {
-    const { error } = await client.from('tenant_maintenance_requests')
+    const res = await saves(client).from('tenant_maintenance_requests')
       .update({ status, updated_at: new Date().toISOString() }).eq('id', id);
-    return error ? no('write-failed', error) : ok();
+    return res.error ? no('write-failed', res.error) : ok(kept(res));
   } catch (e) { return no('unexpected', e); }
 }
 
@@ -309,10 +305,12 @@ export async function postMessage({ instanceId, tenancyId, body, fromRole }, cli
     const uid = await userId(client);
     // The thread names who spoke (0150): a worker's message never appears as the manager's.
     const role = ['tenant', 'household', 'worker', 'manager', 'landlord'].includes(fromRole) ? fromRole : 'tenant';
-    const { error } = await client.from('tenant_messages').insert({
+    const res = await saves(client).from('tenant_messages').insert({
       instance_id: instanceId, tenancy_id: tenancyId, body, from_role: role, sender_user_id: uid,
     });
-    return error ? no('write-failed', error) : (ringForMessages(tenancyId), ok());
+    if (res.error) return no('write-failed', res.error);
+    if (!res.held) ringForMessages(tenancyId);
+    return ok(kept(res));
   } catch (e) { return no('unexpected', e); }
 }
 
@@ -320,8 +318,8 @@ export async function postMessage({ instanceId, tenancyId, body, fromRole }, cli
 export async function postNote(row, client = supabase) {
   try {
     const uid = await userId(client);
-    const { error } = await client.from('tenancy_notes').insert({ ...row, author_user_id: uid });
-    return error ? no('write-failed', error) : ok();
+    const res = await saves(client).from('tenancy_notes').insert({ ...row, author_user_id: uid });
+    return res.error ? no('write-failed', res.error) : ok(kept(res));
   } catch (e) { return no('unexpected', e); }
 }
 
@@ -329,8 +327,8 @@ export async function postNote(row, client = supabase) {
 export async function postJobDoc(row, client = supabase) {
   try {
     const uid = await userId(client);
-    const { error } = await client.from('request_documentation').insert({ ...row, author_user_id: uid });
-    return error ? no('write-failed', error) : ok();
+    const res = await saves(client).from('request_documentation').insert({ ...row, author_user_id: uid });
+    return res.error ? no('write-failed', res.error) : ok(kept(res));
   } catch (e) { return no('unexpected', e); }
 }
 
