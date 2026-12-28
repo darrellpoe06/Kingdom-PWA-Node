@@ -1715,8 +1715,8 @@
       "model": "unrecorded",
       "tokens": null,
       "costUsd": null,
-      "wallClockHours": 40,
-      "estimateWithoutAiHours": 40,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
