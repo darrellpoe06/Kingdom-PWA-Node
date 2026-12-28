@@ -168,5 +168,8 @@ BEGIN
     EXECUTE 'GRANT EXECUTE ON FUNCTION public.' || f || ' TO authenticated';
   END LOOP;
 END $$;
+-- A view-only person and an assistant are held on these tables as on every other.
+SELECT public.apply_viewer_readonly_overlay();
+SELECT public.apply_assistant_scope_overlay();
 COMMIT;
 NOTIFY pgrst, 'reload schema';
