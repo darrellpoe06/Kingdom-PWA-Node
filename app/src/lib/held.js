@@ -117,8 +117,9 @@ const plain = (v) => {
   return /^\d{4}-\d{2}-\d{2}[T ]\d{2}:/.test(v) && !Number.isNaN(Date.parse(v)) ? String(Date.parse(v)) : v;
 };
 const same = (a, b) => plain(a) === plain(b);
+const adds = (op) => op.kind === 'insert' || op.kind === 'ask';
 const rowsOf = (op) => (Array.isArray(op.rows) ? op.rows : [op.rows]);
-const touches = (h, id) => (h.op.kind === 'insert' ? rowsOf(h.op).some((r) => r.id === id) : eqId(h.op) === id);
+const touches = (h, id) => (adds(h.op) ? rowsOf(h.op).some((r) => r.id === id) : eqId(h.op) === id);
 
 /** The request never reached the church, or nothing answered. A refusal is an answer. */
 export function neverArrived(res) {
@@ -131,12 +132,12 @@ export function neverArrived(res) {
 const lapsed = (res) => res.status === 401 || /^PGRST30[1-3]$/.test(String(res.error?.code || '')) || /jwt/i.test(String(res.error?.message || ''));
 
 async function send(op, wait = WAIT_MS) {
-  let q = supabase.from(op.table);
+  let q = op.kind === 'ask' ? supabase.rpc(op.fn, op.args) : supabase.from(op.table);
   if (op.kind === 'read') q = q.select('*').eq('id', op.id).maybeSingle();
   else if (op.kind === 'insert') q = q.insert(op.rows);
   else if (op.kind === 'upsert') q = op.opts ? q.upsert(op.rows, op.opts) : q.upsert(op.rows);
   else if (op.kind === 'update') q = q.update(op.patch);
-  else q = q.delete();
+  else if (op.kind === 'delete') q = q.delete();
   for (const [how, col, val] of op.where || []) q = q[how](col, val);
   if (op.select) q = q.select(op.select);
   if (op.one) q = q[op.one]();
@@ -169,7 +170,7 @@ function hold(op, uid, was) {
     const patch = Object.fromEntries(Object.entries(op.patch).filter(([k, v]) => k === 'updated_by' || !same(v, was[k])));
     keepOp = { ...op, patch };
   }
-  const about = op.kind === 'insert' || op.kind === 'upsert' ? rowsOf(op)[0] || {} : { ...(was || {}), ...(op.patch || {}) };
+  const about = adds(op) || op.kind === 'upsert' ? rowsOf(op)[0] || {} : { ...(was || {}), ...(op.patch || {}) };
   const item = {
     n: newId(),
     at: Date.now(),
@@ -194,7 +195,7 @@ async function run(op) {
   }
   if (!hold(op, uid, was)) return res || { data: null, error: { message: 'no signal, and this phone could not keep it' } };
   if (behind && !offline()) sendHeld();
-  const row = op.kind === 'insert' || op.kind === 'upsert' ? rowsOf(op) : id ? [{ ...(was || {}), id, ...(op.patch || {}) }] : [];
+  const row = adds(op) || op.kind === 'upsert' ? rowsOf(op) : id ? [{ ...(was || {}), id, ...(op.patch || {}) }] : [];
   return { data: op.one ? row[0] || null : row, error: null, held: true };
 }
 
@@ -227,6 +228,11 @@ class Save {
 }
 const withIds = (rows) => (Array.isArray(rows) ? rows.map((r) => ({ id: newId(), ...r })) : { id: newId(), ...rows });
 export const held = {
+  /**
+   * A change the church makes for the person, by a door of its own that knows one send from another (it is given an id, so
+   * a second try is the first one's answer). `row` is how it looks on the list until then.
+   */
+  ask: (table, fn, args, row) => new Save({ table, kind: 'ask', fn, args, rows: { id: newId(), ...row } }),
   from: (table) => ({
     insert: (rows) => new Save({ table, kind: 'insert', rows: HOLDS[table] ? withIds(rows) : rows }),
     upsert: (rows, opts) => new Save({ table, kind: 'upsert', rows, opts }),
@@ -244,7 +250,7 @@ export function withHeld(table, rows, uid = whose()) {
   for (const h of heldChanges(uid)) {
     if (h.op.table !== table) continue;
     const id = eqId(h.op);
-    if (h.op.kind === 'insert') {
+    if (adds(h.op)) {
       const mine = rowsOf(h.op).map((r) => ({ created_at: new Date(h.at).toISOString(), ...r, _waiting: true }));
       out = [...out.filter((r) => !mine.some((m) => m.id === r.id)), ...mine];
     } else if (h.op.kind === 'upsert' && KEYS[table]) {
@@ -290,6 +296,7 @@ async function sendOne(h, ours) {
   const res = await send({ ...op, select: op.kind === 'update' ? 'id' : undefined, one: undefined });
   if (!res.error) return op.kind === 'update' && Array.isArray(res.data) && !res.data.length ? { why: 'refused' } : 'sent';
   if (neverArrived(res) || lapsed(res)) return 'later';
+  if (op.kind === 'ask' && res.error.code === 'PGRST202') return 'later'; // the church's new door has not opened yet
   if (op.kind === 'insert' && String(res.error.code) === '23505' && /_pkey|\(id\)/.test(`${res.error.message} ${res.error.details || ''}`)) return 'sent'; // it had landed the first time
   return { why: 'refused', said: String(res.error.message || '').slice(0, 160) };
 }
@@ -309,7 +316,7 @@ export function sendHeld() {
         for (const { n } of heldChanges(uid)) {
           if (whose() !== uid) break; // someone else signed in: theirs is never sent as this person's
           const h = heldChanges(uid).find((x) => x.n === n);
-          const id = h && (h.op.kind === 'insert' ? rowsOf(h.op)[0]?.id : eqId(h.op));
+          const id = h && (adds(h.op) ? rowsOf(h.op)[0]?.id : eqId(h.op));
           if (!h || h.why || stuck.has(id)) {
             if (h && id) stuck.add(id);
             continue;

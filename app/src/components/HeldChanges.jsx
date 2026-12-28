@@ -9,7 +9,7 @@ import { DOCK_BTN_ON, DOCK_LABEL } from '../lib/chrome-dock.js';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
 const BTN = `min-h-[44px] px-3 border border-[#1A1815] text-base ${FOCUS}`;
-const DOES = { insert: 'New', upsert: 'Marked', update: 'Changed', delete: 'Removed' };
+const DOES = { insert: 'New', ask: 'New', upsert: 'Marked', update: 'Changed', delete: 'Removed' };
 const WHY = {
   changed: 'Someone else changed this while yours waited. Theirs is on the list now.',
   gone: 'This was removed by someone else while yours waited.',

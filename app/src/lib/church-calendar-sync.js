@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import supabase from './supabase.js';
 import { held, watchHeld, withHeld } from './held.js';
-import { askKept, KEPT_CHANGED, offline } from './kept.js';
+import { askKept, KEPT_CHANGED } from './kept.js';
 import { churchInstanceResolve } from './church-instance.js';
 import { askRole } from './church-access.js';
 import { CALENDAR_MINISTRY, encodeDetail, isDateKey } from './church-calendar.js';
@@ -172,9 +172,21 @@ export async function postCalendarEvent(ev, { unit = '', reusedFrom = null, clie
   try {
     const ctx = await officeContext({ client, resolveChurch, timeoutMs });
     if (ctx.skipped) return { skipped: ctx.skipped, saved: 0 };
-    // With no signal the office's own event waits on the phone (DR-2468). A unit's leader files through the church's own
-    // check, which cannot tell a second try from a second event yet, so theirs still needs the signal.
-    if (offline() && client === supabase) return unit ? { skipped: 'unavailable', saved: 0 } : addCalendarEvents([ev], { client, resolveChurch, timeoutMs });
+    // The church is asked by a name for this one send, so it waits with no signal, and a second try is never a second event
+    // (DR-2470). Until that door is there (0422), the one below is used, as before.
+    if (client === supabase) {
+      const v_unit = String(unit || '').trim() || null;
+      const row = toCalendarRow(ev, ctx);
+      const once = await held.ask(
+        'ministry_ops',
+        'church_calendar_post_once',
+        { send_in: globalThis.crypto.randomUUID(), instance_in: ctx.tenantId, title_in: String(ev.name).trim(), date_in: ev.date, detail_in: row.detail, unit_in: v_unit, reused_from_in: reusedFrom || null },
+        { ...row, sent_by_unit: v_unit }
+      );
+      if (once.held) return { saved: 1, id: null, waits: true };
+      if (!once.error) return { saved: 1, id: once.data || null };
+      if (!rpcMissing(once.error)) return { skipped: 'refused', saved: 0 };
+    }
     const res = await Promise.race([
       client.rpc('church_calendar_post', {
         instance_in: ctx.tenantId,

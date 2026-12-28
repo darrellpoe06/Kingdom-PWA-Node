@@ -49,7 +49,15 @@ vi.mock('../lib/supabase.js', () => {
     return q;
   };
   const auth = { getUser: async () => ({ data: { user: null } }), getSession: async () => ({ data: { session: { user: { id: 'al' } } } }) };
-  const client = { from, auth };
+  // The church's own door for an event: it remembers each send by its name.
+  const rpc = async (fn, args) => {
+    S.calls.push({ kind: 'ask', fn });
+    if (S.mode === 'dead') return { data: null, error: { message: 'TypeError: Failed to fetch', code: '' } };
+    if (S.noDoor) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } };
+    const id = ((S.sends ||= {})[args.send_in] ||= `event-${(S.rows.ministry_ops ||= []).push({ title: args.title_in, unit: args.unit_in })}`);
+    return S.mode === 'loses-the-answer' ? { data: null, error: { message: 'TypeError: Failed to fetch', code: '' } } : { data: id, error: null };
+  };
+  const client = { from, auth, rpc };
   return { default: client, supabase: client, onAuthChange: () => () => {}, phoneLoginEmail: () => '', normalizePhone: () => '' };
 });
 
@@ -69,7 +77,7 @@ beforeEach(() => {
   localStorage.clear();
   me = 'al';
   keptFor(() => me);
-  Object.assign(S, { rows: { bus_vans: [van()] }, calls: [], refuse: null });
+  Object.assign(S, { rows: { bus_vans: [van()] }, calls: [], refuse: null, sends: {}, noDoor: false });
   signal(true);
   keep('rows:bus_vans', [van()]);
 });
@@ -202,6 +210,39 @@ it('a weak signal that takes it and loses the answer: it lands once, not twice',
   S.mode = 'ok';
   expect(await sendHeld()).toBe(1);
   expect(S.rows.bus_vans.filter((v) => v.name === 'Van 2')).toHaveLength(1);
+});
+
+describe('a ministry leader’s calendar event', () => {
+  const add = async () => {
+    const { postCalendarEvent } = await import('../lib/church-calendar-sync.js');
+    return postCalendarEvent({ name: 'Choir Night', date: '2027-01-31' }, { unit: 'Choir', resolveChurch: async () => ({ ok: true, value: 'colg' }) });
+  };
+  const events = () => (S.rows.ministry_ops || []).map((e) => `${e.title} (${e.unit})`);
+  it('waits with no signal, is on the calendar as waiting, and goes once', async () => {
+    signal(false);
+    expect(await add()).toMatchObject({ saved: 1, waits: true });
+    expect(withHeld('ministry_ops', [])).toMatchObject([{ title: 'Choir Night', week_of: '2027-01-31', _waiting: true }]);
+    signal(true);
+    expect(await sendHeld()).toBe(1);
+    expect(events()).toEqual(['Choir Night (Choir)']);
+  });
+  it('taken by the church with the answer lost: one event, not two', async () => {
+    S.mode = 'loses-the-answer';
+    expect(await add()).toMatchObject({ waits: true });
+    S.mode = 'ok';
+    expect(await sendHeld()).toBe(1);
+    expect(events()).toEqual(['Choir Night (Choir)']);
+  });
+  it('waits, and is not lost, while the church’s new door is not there yet', async () => {
+    signal(false);
+    await add();
+    signal(true);
+    S.noDoor = true;
+    expect(await sendHeld()).toBe(0);
+    expect(heldChanges()[0].why).toBeUndefined();
+    S.noDoor = false;
+    expect(await sendHeld()).toBe(1);
+  });
 });
 
 describe('the bar', () => {

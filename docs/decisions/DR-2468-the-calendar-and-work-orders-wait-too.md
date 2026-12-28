@@ -31,7 +31,7 @@ The church office; members; tenants, workers and the family in Poe Properties, o
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| A unit leader's calendar event still needs the signal: the church's check cannot tell a second try from a second event | agent | open: give that check an id; re-review: 2026-12-29 |
+| A unit leader's calendar event still needs the signal: the church's check cannot tell a second try from a second event | agent | closed by DR-2470 |
 
 ## Verification
 
