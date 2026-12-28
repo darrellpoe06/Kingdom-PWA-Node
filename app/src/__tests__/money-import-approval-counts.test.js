@@ -13,19 +13,52 @@ const pad = (s, n) => s + ' '.repeat(n);
 function csv() {
   const lines = ['Details,Posting Date,Description,Amount,Type,Balance,Check or Slip #'];
   let bal = 1000;
-  const add = (d, desc, amt) => { bal = Math.round((bal + amt) * 100) / 100; lines.push(`${amt < 0 ? 'DEBIT' : 'CREDIT'},${d},"${desc}",${amt},ACH,${bal.toFixed(2)},`); };
+  const add = (d, desc, amt) => {
+    bal = Math.round((bal + amt) * 100) / 100;
+    lines.push(`${amt < 0 ? 'DEBIT' : 'CREDIT'},${d},"${desc}",${amt},ACH,${bal.toFixed(2)},`);
+  };
   for (let i = 0; i < 12; i += 1) add(`12/${String(1 + i).padStart(2, '0')}/2026`, `COFFEE SHOP ${i}`, -(3 + i));
   for (let i = 0; i < 11; i += 1) add(`12/${String(13 + i).padStart(2, '0')}/2026`, `POS DEBIT ${pad(`WIDGET MART ${i}`, 220)}IL    62${i}`, -(20 + i));
   add('12/24/2026', 'ONLINE TRANSFER TO ACME HOLDINGS ...3200 TRANSACTION#: 99', -500);
   add('12/25/2026', 'REMOTE ONLINE DEPOSIT # 1', 250);
   return lines.join('\n');
 }
-const file = (text = csv()) => ({ name: 'Chase7206_Activity.csv', type: 'text/csv', size: text.length, text: async () => text, arrayBuffer: async () => new TextEncoder().encode(text).buffer });
-const known = (extra = {}) => ({ accounts: [{ id: 'a1', name: 'Personal Chase', fragment: '7206', type: 'checking', balance: 0, entityId: 'e1' }], entities: [{ id: 'e1', name: 'Personal', type: 'personal' }], transactions: [], ...extra });
+const file = (text = csv()) => ({
+  name: 'Chase7206_Activity.csv',
+  type: 'text/csv',
+  size: text.length,
+  text: async () => text,
+  arrayBuffer: async () => new TextEncoder().encode(text).buffer,
+});
+const known = (extra = {}) => ({
+  accounts: [{ id: 'a1', name: 'Personal Chase', fragment: '7206', type: 'checking', balance: 0, entityId: 'e1' }],
+  entities: [{ id: 'e1', name: 'Personal', type: 'personal' }],
+  transactions: [],
+  ...extra,
+});
 const ctx = (k) => ({ store: memoryStore(), known: k, today: '2026-12-28' });
-const open = async (k) => { const c = ctx(k); const [d] = await intakeFiles([file()], c); return { d, c }; };
-const counts = (d) => { const c = {}; for (const s of d.plan.rowStatuses) c[s.status] = (c[s.status] || 0) + 1; return c; };
-const sink = () => { const saved = []; return { saved, sinks: { commitImportedRows: async (rows) => { saved.push(...rows); return { total: rows.length, saved: rows.length }; } } }; };
+const open = async (k) => {
+  const c = ctx(k);
+  const [d] = await intakeFiles([file()], c);
+  return { d, c };
+};
+const counts = (d) => {
+  const c = {};
+  for (const s of d.plan.rowStatuses) c[s.status] = (c[s.status] || 0) + 1;
+  return c;
+};
+const sink = () => {
+  const saved = [];
+  return {
+    saved,
+    sinks: {
+      commitImportedRows: async (rows) => {
+        saved.push(...rows);
+        return { total: rows.length, saved: rows.length };
+      },
+    },
+  };
+};
 const RULES = { [payeeKey('REMOTE ONLINE DEPOSIT # 1')]: 'salary', [payeeKey('ONLINE TRANSFER TO ACME HOLDINGS ...3200 TRANSACTION#: 99')]: 'salary' };
 
 describe('the counts match what approval saves', () => {
