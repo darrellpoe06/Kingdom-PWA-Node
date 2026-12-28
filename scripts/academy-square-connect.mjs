@@ -78,7 +78,8 @@ export async function connect(token, { fetchImpl = fetch, idempotencyKey = `acad
 /** Square sends a signed sample event to the live address and reports what that address answered. */
 export async function sendTestEvent(token, subscriptionId, { fetchImpl = fetch } = {}) {
   const r = await client(token, fetchImpl)('POST', `/v2/webhooks/subscriptions/${subscriptionId}/test`, { event_type: 'payment.updated' });
-  return r.subscription_test_result?.status_code ?? null;
+  // Square answers with these fields at the top level; its library documents a nested shape it does not send.
+  return r.status_code ?? r.subscription_test_result?.status_code ?? null;
 }
 
 async function main([step, file]) {

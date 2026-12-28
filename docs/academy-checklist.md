@@ -13,7 +13,7 @@ real site with real content.
 | Interactive worksheets | Built: printed blanks become boxes | arrives with lessons | No |
 | Audio and video | Player and upload built | no recordings exist | No |
 | Bookstore | Built: digital, audio, workbook, printed, collection | no download files | No |
-| Square checkout, enrollment, refunds | Built; sandbox connector ready | waiting on sandbox token | No |
+| Square checkout, enrollment, refunds | Built; sandbox connected, live site answers test mode | no purchase made yet | Partly |
 | Emails | Order confirmation and shipping note built; sign-in mail waiting on its password | waiting on mail secrets | No |
 | Policies | Drafts, marked not in force | | No |
 | Free previews and sample lesson | Free lessons listed once marked; readiness assessments not written | no lesson marked | No |
