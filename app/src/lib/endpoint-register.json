@@ -4,7 +4,7 @@
     "functions": 39,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 408,
+    "tables": 410,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -2458,6 +2458,12 @@
       "policies": 3
     },
     {
+      "table": "property_inbox_access",
+      "definedIn": "infra/supabase/migrations-auto/0431-one-shared-inbox.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
       "table": "property_notes",
       "definedIn": "infra/supabase/migrations-auto/0062-per-unit-management.sql",
       "rls": true,
@@ -2503,7 +2509,13 @@
       "table": "property_team_messages",
       "definedIn": "infra/supabase/migrations-auto/0375-tell-everyone-at-once-and-remind-by-itself.sql",
       "rls": true,
-      "policies": 2
+      "policies": 3
+    },
+    {
+      "table": "property_texts",
+      "definedIn": "infra/supabase/migrations-auto/0431-one-shared-inbox.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "purchase_order_lines",
@@ -2845,7 +2857,7 @@
       "table": "tenant_messages",
       "definedIn": "infra/supabase/migrations-auto/0055-relationship-permissions.sql",
       "rls": true,
-      "policies": 7
+      "policies": 8
     },
     {
       "table": "tenant_notices",
