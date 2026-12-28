@@ -201,6 +201,7 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 .brand-explains{color:#B3261E}
 [data-theme="midnight"] .brand-explains,[data-theme="night"] .brand-explains{color:#FF6B6B}
 [data-theme="tlc"] .brand-explains{color:#2F5D4A}
+[data-theme="tlcblue"] .brand-explains{color:#24528C}
 [data-theme="lovecorner"] .text-\\[\\#B85838\\]{color:#C03222!important}
 [data-theme="lovecorner"] .text-\\[\\#5A6E3D\\]{color:#5A6E3D!important}
 /* The black of the ring: strong rules stay black, the FILLS go red, which
@@ -425,6 +426,89 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="tlc"] button{border-radius:12px}
 [data-theme="tlc"] input,[data-theme="tlc"] select,[data-theme="tlc"] textarea{border-radius:10px}
 [data-theme="tlc"] p,[data-theme="tlc"] li{line-height:1.55}
+
+/* ===================================================================
+   THEME: TLC — powder blue & navy (2026-12-28, DR-2471)
+   TLC Therapy Solutions' approved direction: an airy blue-white field,
+   white cards with one soft shadow, deep navy for every primary fill
+   and the selected state, powder blue where the house tray was, navy
+   ink, and champagne gold only as a rule or a fill, never as text on
+   paper. Measured with the contrast guard's own math before it was
+   written: ink 14.76 on the field / 15.75 on a card, muted 5.86 / 6.25,
+   white on navy 12.38, accent text 7.40 / 7.89, gold text 5.44 / 5.81,
+   ink on champagne 7.56. True red marks nothing (DR-0099). The same
+   mechanism as the ivory & forest finish above, which stays in the
+   picker: the base literals are remapped, so every TLC screen inherits
+   it and nothing a screen keys on changes.
+   =================================================================== */
+[data-theme="tlcblue"]{--form-surface:#FFFFFF;--form-ink:#14233B;--form-line:#C3D0DE;--form-hint:#5F6B84;color-scheme:light;color-scheme:light only}
+[data-theme="tlcblue"]{background-color:#F4F8FC;color:#14233B;letter-spacing:0}
+[data-theme="tlcblue"] .bg-\\[\\#FAF8F4\\]{background-color:#F4F8FC!important}
+[data-theme="tlcblue"] .bg-white{background-color:#FFFFFF!important;box-shadow:0 1px 2px rgba(20,35,59,0.04),0 8px 24px rgba(20,35,59,0.07)}
+[data-theme="tlcblue"] .bg-white:not([class*="rounded"]){border-radius:16px}
+[data-theme="tlcblue"] .bg-\\[\\#E8E4DC\\]{background-color:#DCEAF6!important}
+[data-theme="tlcblue"] .bg-\\[\\#F0EDE6\\]{background-color:#EAF1F8!important}
+[data-theme="tlcblue"] .bg-\\[\\#F2EFE9\\]{background-color:#EAF1F8!important}
+[data-theme="tlcblue"] .bg-\\[\\#F0ECE4\\]{background-color:#EAF1F8!important}
+[data-theme="tlcblue"] .bg-\\[\\#F0F4EA\\]{background-color:#DCEAF6!important}
+[data-theme="tlcblue"] .bg-\\[\\#E4EED6\\]{background-color:#DCEAF6!important}
+[data-theme="tlcblue"] .border-\\[\\#E8E4DC\\]{border-color:#DDE6EF!important}
+[data-theme="tlcblue"] .border-\\[\\#C9C2B4\\]{border-color:#C9D6E3!important}
+[data-theme="tlcblue"] .border-\\[\\#C9BFA8\\]{border-color:#C9D6E3!important}
+[data-theme="tlcblue"] .border-\\[\\#E6E0D6\\]{border-color:#DDE6EF!important}
+[data-theme="tlcblue"] .border-\\[\\#1A1815\\]{border-color:#8DA2BA!important}
+[data-theme="tlcblue"] .border-\\[\\#1A1815\\]:not([class*="rounded"]){border-radius:14px}
+[data-theme="tlcblue"] .border-2{border-radius:16px}
+[data-theme="tlcblue"] .text-\\[\\#1A1815\\]{color:#14233B!important}
+[data-theme="tlcblue"] .text-\\[\\#FAF8F4\\]{color:#F4F8FC!important}
+[data-theme="tlcblue"] .text-\\[\\#5A5751\\]{color:#53617A!important}
+[data-theme="tlcblue"] .text-\\[\\#6B665E\\]{color:#53617A!important}
+[data-theme="tlcblue"] .text-\\[\\#8A857C\\]{color:#5F6B84!important}
+[data-theme="tlcblue"] .text-\\[\\#3F5226\\]{color:#24528C!important}
+[data-theme="tlcblue"] .text-\\[\\#2F5D50\\]{color:#24528C!important}
+[data-theme="tlcblue"] .bg-\\[\\#1A1815\\]{background-color:#1C3557!important}
+[data-theme="tlcblue"] .bg-\\[\\#1A1815\\]:not([class*="rounded"]){border-radius:12px}
+[data-theme="tlcblue"] .bg-\\[\\#5A5751\\]{background-color:#53617A!important}
+[data-theme="tlcblue"] .border-\\[\\#5A5751\\]{border-color:#53617A!important}
+[data-theme="tlcblue"] .hover\\:bg-\\[\\#1A1815\\]:hover{background-color:#142A47!important;color:#FFFFFF!important}
+[data-theme="tlcblue"] .hover\\:bg-\\[\\#FAF8F4\\]:hover{background-color:#EAF1F8!important}
+[data-theme="tlcblue"] .hover\\:bg-\\[\\#E8E4DC\\]:hover{background-color:#CFE1F1!important}
+[data-theme="tlcblue"] .text-\\[\\#B85838\\]{color:#24528C!important}
+[data-theme="tlcblue"] .border-\\[\\#B85838\\]{border-color:#1C3557!important}
+[data-theme="tlcblue"] .bg-\\[\\#B85838\\]{background-color:#1C3557!important}
+[data-theme="tlcblue"] .bg-\\[\\#B85838\\]:not([class*="rounded"]){border-radius:12px}
+[data-theme="tlcblue"] .hover\\:bg-\\[\\#B85838\\]:hover{background-color:#142A47!important}
+[data-theme="tlcblue"] .hover\\:text-\\[\\#B85838\\]:hover{color:#1C3557!important}
+[data-theme="tlcblue"] .hover\\:border-\\[\\#B85838\\]:hover{border-color:#1C3557!important}
+[data-theme="tlcblue"] .text-\\[\\#5A6E3D\\]{color:#2F6C8F!important}
+[data-theme="tlcblue"] .border-\\[\\#5A6E3D\\]{border-color:#2F6C8F!important}
+[data-theme="tlcblue"] .bg-\\[\\#5A6E3D\\]{background-color:#2F6C8F!important}
+[data-theme="tlcblue"] .poe-selected{background-color:#1C3557!important;color:#FFFFFF!important;border-color:#1C3557!important}
+[data-theme="tlcblue"] .section-title-wrapper{border-color:#C7B27A!important}
+[data-theme="tlcblue"] [data-testid="top-nav-tabs"] .border-\\[\\#B85838\\]{border-color:#1C3557!important}
+[data-theme="tlcblue"] .text-\\[\\#D97706\\]{color:#7A6230!important}
+[data-theme="tlcblue"] .text-\\[\\#8A6E1F\\]{color:#7A6230!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"]{background-color:#1C3557!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *){background-color:transparent!important;border-color:transparent!important;color:#F4F8FC!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *):hover{border-color:#C7B27A!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn-on:not(.poe-dock-menu *){background-color:#C7B27A!important;border-color:#C7B27A!important;color:#14233B!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *) .poe-dock-accent{color:#E9DDB8!important}
+[data-theme="tlcblue"] .focus\\:outline-\\[\\#B85838\\]:focus{outline-color:#1C3557!important}
+[data-theme="tlcblue"] .ring-\\[\\#B85838\\]{--tw-ring-color:#1C3557!important}
+[data-theme="tlcblue"] button{border-radius:12px}
+[data-theme="tlcblue"] input,[data-theme="tlcblue"] select,[data-theme="tlcblue"] textarea{border-radius:10px}
+[data-theme="tlcblue"] p,[data-theme="tlcblue"] li{line-height:1.55}
+/* CHAMPAGNE AS ORNAMENT (DR-2471): the sprig, the leaf, the welcome's rule.
+   Decoration only (aria-hidden; a stroke, a fill or a rule, never a text
+   color, which the guard refuses), on TLC's two finishes; every
+   other palette leaves the ornament in its own quiet tone. */
+[data-theme="tlcblue"] svg.tlc-champagne[stroke],[data-theme="tlc"] svg.tlc-champagne[stroke]{stroke:#C7B27A!important}
+[data-theme="tlcblue"] svg.tlc-champagne[fill="currentColor"],[data-theme="tlcblue"] svg.tlc-champagne [fill="currentColor"],[data-theme="tlc"] svg.tlc-champagne[fill="currentColor"],[data-theme="tlc"] svg.tlc-champagne [fill="currentColor"]{fill:#C7B27A!important}
+[data-theme="tlcblue"] span.tlc-champagne,[data-theme="tlc"] span.tlc-champagne{border-color:#C7B27A!important}
+/* the navy bottom bar wears the reference's gold edge */
+[data-theme="tlcblue"] nav.tlc-gold-edge,[data-theme="tlc"] nav.tlc-gold-edge{border-top:3px solid #C7B27A!important}
+[data-theme="tlcblue"] .tlc-gold-ring,[data-theme="tlc"] .tlc-gold-ring{box-shadow:0 0 0 1.5px #FFFFFF,0 0 0 2.5px #C7B27A}
+[data-theme="tlcblue"] .tlc-gold-edge,[data-theme="tlc"] .tlc-gold-edge{border-top:2px solid #C7B27A!important}
 
 /* ===================================================================
    THEME: MIDNIGHT — OLED-friendly true black + smooth grey gradient
@@ -781,6 +865,9 @@ export const THEMES = [
   // opens in it by its own fallback (TLC_DEFAULT_THEME), the same shape as the
   // church's; the family app's first-run theme is untouched.
   { key: 'tlc',      color: '#F4F2ED', border: '#2E4A3C', label: 'TLC · ivory & forest' },
+  // The practice's approved direction (DR-2471) rides beside it and is the
+  // door's first look; ivory & forest stays one tap away in the picker.
+  { key: 'tlcblue',  color: '#F4F8FC', border: '#1C3557', label: 'TLC · powder blue & navy' },
   { key: 'anchor',   color: '#EDEEF0', border: '#2B3440', label: 'Anchor · meek strength' },
   { key: 'bedrock',  color: '#F2EDE4', border: '#3A3228', label: 'Bedrock · sound & solid' },
   { key: 'cream',    color: '#FAF8F4', border: '#1A1815', label: 'Cream · warm light' },
@@ -829,7 +916,7 @@ export const CHURCH_DEFAULT_THEME = 'night';
 // on mount AFTER the door's (a parent's effect runs last), so with the door
 // alone the TLC status bar wore Heritage's ivory — seen on the live door, not
 // in the code. The comment lives here and not in the shell by DR-0291's trim.
-export const TLC_DEFAULT_THEME = 'tlc';
+export const TLC_DEFAULT_THEME = 'tlcblue';
 
 // POE PROPERTIES OPENS BLACK, AND KEEPS ITS OWN CHOICE (DR-2297). Darrell, 2026-12-24, with both looks on
 // screen: "Default to this dark look... not the last one that it keeps Defaulting To". The other one was the
