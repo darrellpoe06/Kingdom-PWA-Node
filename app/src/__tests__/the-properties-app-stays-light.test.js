@@ -38,6 +38,6 @@ describe('the Properties app starts without the lesson library', () => {
     expect(way && way.join('\n  -> ')).toBeNull();
   });
   it('PROVEN-TO-CATCH: the walk does find the lessons from the file that does load them', () => {
-    expect(pathTo(resolve(SRC, 'lib/arrivals.js'), LIBRARY).way.at(-1)).toMatch(LIBRARY);
+    expect(pathTo(resolve(SRC, 'components/LearnBooksOpen.jsx'), LIBRARY).way.at(-1)).toMatch(LIBRARY);
   });
 });

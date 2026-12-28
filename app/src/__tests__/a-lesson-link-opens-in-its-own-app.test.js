@@ -15,7 +15,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { LEARN_CATALOG } from '../lib/learn-shelf.js';
+import { LEARN_CATALOG } from '../lib/learn-catalog.js';
 import { courseDepartment } from '../lib/learn-organize.js';
 import { LOVE_CORNER_DEPARTMENTS, LESSON_DOORS, lessonDoorFor, lessonUrl, lessonSharePayload } from '../lib/lesson-links.js';
 import { isPublicChurchRoute, wearsChurchBrand } from '../lib/access-gate.js';
