@@ -40,7 +40,8 @@ jobs:
         working-directory: app
         run: |
           set -a; . "$RUNNER_TEMP/stack/.env"; set +a
-          VITE_SUPABASE_URL="$API_URL" VITE_SUPABASE_ANON_KEY="$ANON_KEY" npx vite build --config vite.academy-e2e.config.js --outDir "$RUNNER_TEMP/dist" > "$RUNNER_TEMP/build.log" || { tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
+          npm run prebuild > "$RUNNER_TEMP/build.log"
+          VITE_SUPABASE_URL="$API_URL" VITE_SUPABASE_ANON_KEY="$ANON_KEY" npx vite build --config vite.academy-e2e.config.js --outDir "$RUNNER_TEMP/dist" >> "$RUNNER_TEMP/build.log" || { tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
       - name: Register, buy in Square's sandbox, learn, certify, refund
         env:
           SQUARE_TOKEN: ${{ secrets.ACADEMY_SQUARE_SANDBOX_TOKEN }}

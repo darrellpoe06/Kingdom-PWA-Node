@@ -514,10 +514,10 @@
     {
       "date": "2026-12-28",
       "from": 24764,
-      "to": 24813,
+      "to": 24814,
       "dr": "DR-2480",
       "reason": "One NEW workflow, academy-journey.yml: the Academy's purchase-to-certificate proof in Square's sandbox and a read of the live tables. The checks are in tested scripts."
     }
   ],
-  "totalLines": 24813
+  "totalLines": 24814
 }
