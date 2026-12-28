@@ -1,4 +1,4 @@
--- 0433: what we need from a 1099 worker, asked once and never in the way (DR-2491).
+-- 0434: what we need from a 1099 worker, asked once and never in the way (DR-2491).
 --
 --   A worker fills it in on their own phone, or an owner does it for them. Nothing waits on it: no job, no message, no payment.
 --   A Social Security number, a bank account or a driver's license is refused here: the signed W-9 is paper, handed over.

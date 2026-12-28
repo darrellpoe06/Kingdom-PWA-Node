@@ -1,14 +1,14 @@
--- 0434 SMOKE — a tenant writes before they are connected, and an owner connects them. Rolls back. PASS prints 'CONNECTED SMOKE: PASS'.
+-- 0435 SMOKE — a tenant writes before they are connected, and an owner connects them. Rolls back. PASS prints 'CONNECTED SMOKE: PASS'.
 BEGIN;
-CREATE OR REPLACE FUNCTION pg_temp.u(k text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT ('00000000-0000-4000-a000-0000000' || k || '0434')::uuid $$;
+CREATE OR REPLACE FUNCTION pg_temp.u(k text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT ('00000000-0000-4000-a000-0000000' || k || '0435')::uuid $$;
 INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, raw_user_meta_data, created_at, updated_at)
 SELECT '00000000-0000-0000-0000-000000000000', pg_temp.u(k), 'authenticated', 'authenticated', m, '', '{}'::jsonb, now(), now()
-  FROM (VALUES ('a', 'owner0434@test.local'), ('b', 'mgr0434@test.local'), ('c', '15550100434@phone.poetech.us'), ('d', 'mate0434@test.local'), ('e', 'far0434@test.local'), ('f', 'stranger0434@test.local')) v(k, m);
-INSERT INTO instances (id, slug, display_name, instance_type) VALUES (pg_temp.u('0'), 'conn-0434', 'Rentals', 'landlord'), (pg_temp.u('8'), 'far-0434', 'Elsewhere', 'landlord');
+  FROM (VALUES ('a', 'owner0435@test.local'), ('b', 'mgr0435@test.local'), ('c', '15550100435@phone.poetech.us'), ('d', 'mate0435@test.local'), ('e', 'far0435@test.local'), ('f', 'stranger0435@test.local')) v(k, m);
+INSERT INTO instances (id, slug, display_name, instance_type) VALUES (pg_temp.u('0'), 'conn-0435', 'Rentals', 'landlord'), (pg_temp.u('8'), 'far-0435', 'Elsewhere', 'landlord');
 INSERT INTO instance_members (instance_id, user_id, role, display_name) VALUES (pg_temp.u('0'), pg_temp.u('a'), 'owner', 'Amos Field'), (pg_temp.u('8'), pg_temp.u('e'), 'owner', 'Far Away');
-INSERT INTO rentals (id, instance_id, slug, display_name, created_by, address) VALUES (pg_temp.u('7'), pg_temp.u('0'), 'one-0434', 'One', pg_temp.u('a'), '1 Practice');
-INSERT INTO rental_tenancies (id, instance_id, rental_ref, property_label, tenant_name, tenant_phone, status, created_at) VALUES (pg_temp.u('6'), pg_temp.u('0'), 'one-0434', 'One', 'Ruth Cole', '(555) 010-0434', 'active', now() - interval '60 days');
-INSERT INTO property_access_invites (instance_id, email, role_label, scope_ref, capabilities, display_name, claimed_by, claimed_at) VALUES (pg_temp.u('0'), 'mgr0434@test.local', 'manager', '*', ARRAY['message.tenant'], 'Naomi Reed', pg_temp.u('b'), now());
+INSERT INTO rentals (id, instance_id, slug, display_name, created_by, address) VALUES (pg_temp.u('7'), pg_temp.u('0'), 'one-0435', 'One', pg_temp.u('a'), '1 Practice');
+INSERT INTO rental_tenancies (id, instance_id, rental_ref, property_label, tenant_name, tenant_phone, status, created_at) VALUES (pg_temp.u('6'), pg_temp.u('0'), 'one-0435', 'One', 'Ruth Cole', '(555) 010-0435', 'active', now() - interval '60 days');
+INSERT INTO property_access_invites (instance_id, email, role_label, scope_ref, capabilities, display_name, claimed_by, claimed_at) VALUES (pg_temp.u('0'), 'mgr0435@test.local', 'manager', '*', ARRAY['message.tenant'], 'Naomi Reed', pg_temp.u('b'), now());
 INSERT INTO tenant_messages (instance_id, tenancy_id, sender_user_id, from_role, body, sent_at) VALUES (pg_temp.u('0'), pg_temp.u('6'), pg_temp.u('a'), 'landlord', 'are you there', now() - interval '1 day');
 CREATE OR REPLACE FUNCTION pg_temp.want(got text, expected text, what text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF got IS DISTINCT FROM expected THEN RAISE EXCEPTION 'CONNECTED SMOKE FAIL: % (expected %, got %)', what, expected, got; END IF; END $$;

@@ -3142,7 +3142,7 @@
     },
     {
       "table": "worker_details",
-      "definedIn": "infra/supabase/migrations-auto/0433-what-we-need-from-a-worker.sql",
+      "definedIn": "infra/supabase/migrations-auto/0434-what-we-need-from-a-worker.sql",
       "rls": true,
       "policies": 0
     },

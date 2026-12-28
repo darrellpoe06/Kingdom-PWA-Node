@@ -1,4 +1,4 @@
-// What we need from a 1099 worker: the questions, what is still missing, and the calls (DR-2491, 0433).
+// What we need from a 1099 worker: the questions, what is still missing, and the calls (DR-2491, 0434).
 //
 // Darrell, 2026-12-28: "what information should we get from 1099 workers... I don't want to hold them back... we want to make sure
 // we have it so we can flow." So nothing here stops a job, a message or a payment. No tax number is ever typed in: the W-9 is paper.

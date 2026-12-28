@@ -22,7 +22,7 @@ Workers and managers on any rentals, and the owners who send and pay them.
 
 ## Decision
 
-1. **One form (0433), every box optional.** It opens from one quiet button on the worker's screen. An owner can fill it in for them. No job, message or payment waits on it.
+1. **One form (0434), every box optional.** It opens from one quiet button on the worker's screen. An owner can fill it in for them. No job, message or payment waits on it.
 2. **The W-9 stays the IRS's own form, on paper.** The app opens it, and an owner marks the day it is in hand.
 3. **A Social Security number, an employer number or an account number is refused** by the database, in any box.
 4. **"Ready: 5 of 8"** beside each person on the People tab, for the owners, with what is still to get. It is a list, never a gate.
@@ -47,4 +47,4 @@ Workers and managers on any rentals, and the owners who send and pay them.
 
 ## Verification
 
-`0433-what-we-need-from-a-worker-smoke.sql` on the whole database, as each person. `what-we-need-from-a-worker.test.jsx` holds the form.
+`0434-what-we-need-from-a-worker-smoke.sql` on the whole database, as each person. `what-we-need-from-a-worker.test.jsx` holds the form.

@@ -1,15 +1,15 @@
--- 0433 SMOKE — what we need from a worker. Rolls back. PASS prints 'WORKER INFO SMOKE: PASS'.
+-- 0434 SMOKE — what we need from a worker. Rolls back. PASS prints 'WORKER INFO SMOKE: PASS'.
 BEGIN;
-CREATE OR REPLACE FUNCTION pg_temp.u(k text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT ('00000000-0000-4000-a000-0000000' || k || '0433')::uuid $$;
+CREATE OR REPLACE FUNCTION pg_temp.u(k text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT ('00000000-0000-4000-a000-0000000' || k || '0434')::uuid $$;
 CREATE OR REPLACE FUNCTION pg_temp.i() RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT pg_temp.u('0') $$;
 INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, raw_user_meta_data, created_at, updated_at)
 SELECT '00000000-0000-0000-0000-000000000000', pg_temp.u(k), 'authenticated', 'authenticated', m, '', d::jsonb, now(), now()
-  FROM (VALUES ('a', 'owner0433@test.local', '{"name":"Amos Field"}'), ('b', 'mgr0433@test.local', '{"name":"Naomi Reed"}'), ('c', 'work0433@test.local', '{"name":"Caleb Stone"}'), ('d', 'late0433@test.local', '{"name":"Dan Rowe"}'), ('9', 'far0433@test.local', '{}')) v(k, m, d);
-INSERT INTO instances (id, slug, display_name, instance_type) VALUES (pg_temp.i(), 'info-0433', 'Rentals', 'business'), (pg_temp.u('8'), 'far-0433', 'Elsewhere', 'business');
+  FROM (VALUES ('a', 'owner0434@test.local', '{"name":"Amos Field"}'), ('b', 'mgr0434@test.local', '{"name":"Naomi Reed"}'), ('c', 'work0434@test.local', '{"name":"Caleb Stone"}'), ('d', 'late0434@test.local', '{"name":"Dan Rowe"}'), ('9', 'far0434@test.local', '{}')) v(k, m, d);
+INSERT INTO instances (id, slug, display_name, instance_type) VALUES (pg_temp.i(), 'info-0434', 'Rentals', 'business'), (pg_temp.u('8'), 'far-0434', 'Elsewhere', 'business');
 INSERT INTO instance_members (instance_id, user_id, role, display_name) VALUES (pg_temp.i(), pg_temp.u('a'), 'owner', 'Amos Field'), (pg_temp.u('8'), pg_temp.u('9'), 'owner', 'Far');
 INSERT INTO property_access_invites (id, instance_id, email, role_label, scope_ref, capabilities, display_name) VALUES
-  (pg_temp.u('1'), pg_temp.i(), 'mgr0433@test.local', 'manager', '*', ARRAY['request.manage'], 'Naomi Reed'), (pg_temp.u('2'), pg_temp.i(), 'work0433@test.local', 'field_worker', '*', ARRAY['docs.add'], 'Caleb Stone'),
-  (pg_temp.u('3'), pg_temp.i(), 'late0433@test.local', 'field_worker', '*', ARRAY['docs.add'], 'Dan Rowe');
+  (pg_temp.u('1'), pg_temp.i(), 'mgr0434@test.local', 'manager', '*', ARRAY['request.manage'], 'Naomi Reed'), (pg_temp.u('2'), pg_temp.i(), 'work0434@test.local', 'field_worker', '*', ARRAY['docs.add'], 'Caleb Stone'),
+  (pg_temp.u('3'), pg_temp.i(), 'late0434@test.local', 'field_worker', '*', ARRAY['docs.add'], 'Dan Rowe');
 CREATE OR REPLACE FUNCTION pg_temp.want(got text, expected text, what text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF got IS DISTINCT FROM expected THEN RAISE EXCEPTION 'WORKER INFO SMOKE FAIL: % (expected %, got %)', what, expected, got; END IF; END $$;
 CREATE OR REPLACE FUNCTION pg_temp.as_(k text, q text) RETURNS text LANGUAGE plpgsql AS $$

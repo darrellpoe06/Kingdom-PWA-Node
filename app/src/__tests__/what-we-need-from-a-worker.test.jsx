@@ -70,7 +70,7 @@ describe('the worker’s form', () => {
     expect(box.textContent).toContain('They say yes to this themselves');
   });
   it('the boxes on the screen are the ones the database takes', () => {
-    const sql = readFileSync('../infra/supabase/migrations-auto/0433-what-we-need-from-a-worker.sql', 'utf8');
+    const sql = readFileSync('../infra/supabase/migrations-auto/0434-what-we-need-from-a-worker.sql', 'utf8');
     const known = sql.slice(sql.indexOf('known constant'), sql.indexOf('];', sql.indexOf('known constant')));
     for (const f of GROUPS.flatMap((g) => g.fields)) expect(known, f.key).toContain(`'${f.key}'`);
   });

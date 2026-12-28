@@ -1,4 +1,4 @@
--- 0434: a tenant who signs in is connected to their home, and can write to us before that (DR-2497).
+-- 0435: a tenant who signs in is connected to their home, and can write to us before that (DR-2497).
 --
 --   Counted 2026-12-28: every home with a tenant, and not one of them connected. A person whose sign-in matched no invitation was
 --   shown the homes for rent; nobody was told she was there; and what an owner wrote to her said "Sent". Here she says which home
