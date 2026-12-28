@@ -3124,6 +3124,21 @@
       "notes": "all five came through the Research door; L447 came from his own typed words and keeps its credit"
     },
     {
+      "id": "our-logs-and-records-come-home",
+      "date": "2026-12-28",
+      "task": "Decision: logs, answers and the code's history come home at no cost",
+      "drs": [
+        "DR-2500"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.1,
+      "estimateWithoutAiHours": 1,
+      "notes": ""
+    },
+    {
       "id": "a-dormant-road-is-not-a-road",
       "date": "2026-11-06",
       "task": "A dormant road is not a road: DR-1354's claim that the IMAP credential was already in place was false, and a dormant run asked to label threads was exiting 0",
