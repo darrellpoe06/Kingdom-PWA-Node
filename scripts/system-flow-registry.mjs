@@ -1878,6 +1878,10 @@ const NODES = [
     id: 'academy-square-connect', name: 'Academy Square sandbox connection', purpose: "Turns the owner's one sandbox token into the checkout settings and webhook, then proves test mode on the live site.",
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:academy-square-env', token: 'wrangler' }], seeds: ['academy-checkout'],
   }),
+  wf('tlc-square-sandbox.yml', {
+    id: 'tlc-square-sandbox', name: 'TLC Square sandbox test payments', purpose: "Proves TLC's test payments in Square's sandbox and turns test mode on for the office.",
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:tlc-square-env', token: 'wrangler' }], seeds: ['tlc-pay'],
+  }),
   wf('push-sender-credentials.yml', {
     id: 'push-sender-credentials', name: 'Push sender credentials', purpose: 'Installs the database credentials the push sender needs.',
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:push-env', token: 'SUPABASE_SERVICE_KEY' }], seeds: ['push-send'],
@@ -2136,6 +2140,12 @@ const NODES = [
       { res: 'db:workshop_registrations', token: 'workshop_registrations' },
     ],
     seeds: ['workshop-seats', 'book-owned-everywhere'],
+  }),
+  app('app/functions/api/tlc-pay.js', {
+    id: 'tlc-pay', name: 'The TLC office takes a test payment (DR-2485)', purpose: 'An office owner or admin opens a $1.00 sandbox checkout, reads the results and refunds. No live mode.',
+    reads: [{ res: 'cf:tlc-square-env', token: 'TLC_SQUARE_ACCESS_TOKEN' }, { res: 'db:instance_members', token: 'my_office_instance_role' }],
+    writes: [{ res: 'http:square-sandbox', token: 'createLink' }],
+    ends: 'A test payment is practice money: it stops at the office\u2019s Revenue view and is never posted anywhere (DR-2485).',
   }),
   app('app/functions/api/academy-checkout.js', {
     id: 'academy-checkout', name: 'An Academy course is bought (DR-2469)', purpose: 'A signed-in student names a course; the server takes the price from the database, records the order and returns a Square payment address. Closed unless switched on.',
@@ -3158,6 +3168,8 @@ const RESOURCES = {
   'db:workshop_registrations': { label: "each person's paid workshop seat (written only by the Stripe webhook)" },
   'cf:square-env': { label: 'the Square token, location and webhook key on the Pages project', source: 'The account owner pastes them in the Cloudflare dashboard (DR-1451: a value only they mint); no workflow writes them, and Cloudflare never returns them.' },
   'cf:academy-square-env': { label: 'the Academy\u2019s own Square settings on the Pages project (sandbox written by academy-square-connect)' },
+  'cf:tlc-square-env': { label: 'TLC\u2019s sandbox-only Square settings on the Pages project (written by tlc-square-sandbox)' },
+  'http:square-sandbox': { label: 'test payments in Square\u2019s sandbox', sink: 'The TLC office reads them back on the Revenue view; they are never written to the books (DR-2485).' },
   'http:square-webhook': { label: "Square's signed event about a payment", source: "Square sends it after a person pays on Square's own page; the signature over the notification URL + body is verified before a byte is trusted (DR-1451)." },
   'http:square-link': { label: 'a Square payment link made for one order of ours', sink: "Square's own checkout page takes the payment; what comes back is the signed webhook event and the return with the order id (DR-1451)." },
   'cf:stripe-env': { label: 'the PoeTech+ Stripe secrets on the Pages project (Cloudflare never returns the values)' },

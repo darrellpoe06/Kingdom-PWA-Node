@@ -135,6 +135,21 @@
       "notes": "Built after the home NAS lost name lookup for five days unseen and the church NAS was found 187 days dark. Not yet proven on the box."
     },
     {
+      "id": "tlc-square-sandbox-test-payments",
+      "date": "2026-12-28",
+      "task": "TLC Therapy Solutions test payments in Square's sandbox only, with the checks that prove them",
+      "drs": [
+        "DR-2485"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 10,
+      "notes": "Test mode only; not yet run against Square."
+    },
+    {
       "id": "ll335-not-done-in-a-corner",
       "date": "2026-11-19",
       "task": "L335 Not Done in a Corner, from summaries of a lecture on the historical data for the Resurrection, taught from the Word's own witnesses, all four age bands, shared gate",
