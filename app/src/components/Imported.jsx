@@ -1270,7 +1270,7 @@ export default function Imported({ data = {}, deleteTransaction = null, recatego
           {/* Account filter chips (tappable). */}
           {/* Tap to add, tap again to remove; "All" clears the row (DR-0713). */}
           {view.institutions.length > 1 && (
-            <div className="flex gap-1.5 flex-wrap" role="group" aria-label="Filter by account (pick one or more)">
+            <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Filter by account (pick one or more)">
               <button type="button" aria-pressed={pickedAccts.length === 0} onClick={() => setFilters(f => ({ ...f, institutions: [] }))} className={chipCls(pickedAccts.length === 0)}>All accounts</button>
               {view.institutions.map(inst => {
                 const on = pickedAccts.includes(inst);
@@ -1281,7 +1281,7 @@ export default function Imported({ data = {}, deleteTransaction = null, recatego
 
           {/* Category filter chips (tappable, horizontally scrollable). */}
           {view.categories.length > 1 && (
-            <div className="flex gap-1.5 flex-wrap" role="group" aria-label="Filter by category (pick one or more)">
+            <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Filter by category (pick one or more)">
               <button type="button" aria-pressed={normalizePicks(filters.categories).length === 0} onClick={() => setFilters(f => ({ ...f, categories: [] }))} className={chipCls(normalizePicks(filters.categories).length === 0)}>All categories</button>
               {view.categories.map(cat => {
                 const on = normalizePicks(filters.categories).includes(cat);

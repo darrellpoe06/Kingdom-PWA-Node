@@ -12747,6 +12747,21 @@
       "notes": "Proven to catch: taking the file back out of RESOLVED_FILES fails 3 of 3."
     },
     {
+      "id": "a-tenant-we-wrote-down-is-let-in",
+      "date": "2026-12-28",
+      "task": "A tenant on record is let in when they sign in; Install steps stay on the screen",
+      "drs": [
+        "DR-2498"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "checks-come-home",
       "date": "2026-12-24",
       "task": "The blocked checks run inside the house",

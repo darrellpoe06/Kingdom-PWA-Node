@@ -12,13 +12,17 @@
 // surface built from the rows the user can already see).
 // =============================================================================
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { useOnScreen } from '../lib/use-on-screen.js';
 import { downloadCSV, printReport } from '../lib/report-export.js';
 
 const BTN = 'px-2.5 py-1 text-[0.6875rem] uppercase tracking-wider border border-[#E8E4DC] bg-white text-[#1A1815] hover:bg-[#FAF8F4] rounded-md';
 
 export default function ReportActions({ buildModel, filenameBase = 'report', presets = [], label = 'This view', className = '', onView }) {
   const [open, setOpen] = useState(false);
+  const wrap = useRef(null);
+  const box = useRef(null);
+  const place = useOnScreen(open, wrap, box);
   const csv = (make, name) => { const m = make && make(); if (m) downloadCSV(m, name); };
   const print = (make, name) => { const m = make && make(); if (m) printReport(m, name); };
 
@@ -29,10 +33,10 @@ export default function ReportActions({ buildModel, filenameBase = 'report', pre
       <button type="button" onClick={() => print(buildModel, filenameBase)} className={BTN} aria-label="Print or save the current view as PDF">Print / PDF</button>
 
       {presets.length > 0 && (
-        <div className="relative">
+        <div ref={wrap} className="relative">
           <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className={BTN}>Reports ▾</button>
           {open && (
-            <div className="absolute z-20 mt-1 right-0 min-w-[17rem] max-w-[22rem] border border-[#1A1815] bg-white shadow-lg">
+            <div ref={box} style={place} className="absolute z-20 mt-1 min-w-[17rem] max-w-[22rem] border border-[#1A1815] bg-white shadow-lg">
               {/* KPI reports lead the menu (the money-flow signals every user
                   should see), each with a one-line teaching hint; the standard
                   export presets follow under a divider. */}

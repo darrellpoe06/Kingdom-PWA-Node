@@ -291,7 +291,7 @@ export default function RecordsLog({
   const facetBlock = (
     <>
       {facetOptions.map((f) => f.values.length > 1 && (
-        <div key={f.key} className="flex gap-1.5 flex-wrap" role="group" aria-label={`Filter by ${f.label}`}>
+        <div key={f.key} className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label={`Filter by ${f.label}`}>
           <button type="button" onClick={() => setFacetSel((s) => ({ ...s, [f.key]: '' }))} className={chipCls(!facetSel[f.key])}>All {f.label}</button>
           {f.values.map((v) => (
             <button key={v} type="button" onClick={() => setFacetSel((s) => ({ ...s, [f.key]: v }))} className={chipCls(facetSel[f.key] === v)}>{f.say ? f.say(v) : v}</button>
@@ -308,7 +308,7 @@ export default function RecordsLog({
             Every {countNoun} from <strong>{span.from}</strong> to <strong>{span.to}</strong> · {all.length.toLocaleString()} in all
           </p>
           {years.length > 1 && (
-            <div className="flex gap-1.5 flex-wrap" role="group" aria-label="Jump to a year">
+            <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Jump to a year">
               {years.map(([y, n]) => (
                 <button key={y} type="button" onClick={() => openYear(y)} className={chipCls(false)} title={`Open ${y} (${n} ${countNoun}${n === 1 ? '' : 's'})`}>
                   {y} <span className="opacity-70">· {n}</span>

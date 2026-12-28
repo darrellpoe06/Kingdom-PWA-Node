@@ -39,3 +39,11 @@ Anyone who opens Upload sees the numbers at once, before and after approval. No 
 | In-app view of in, out and totals | none | closed |
 | Own-account transfers worded differently by another bank | not recognised | open: only the "Online Transfer to/from" wording is read as a transfer; others stay regular, never guessed. `re-review: 2027-01-31` |
 | A view after the file is approved and later reopened | shown from the kept upload | open: not a separate saved Money page. `re-review: 2027-01-31` |
+| Every surface: the upload card | the real card is tested; any other place that shows an upload was not looked at | open: check it. `re-review: 2026-12-31` |
+| Every person: whoever may open Upload | no new road in; it reads rows already on the card | closed |
+| Not in the app yet: a household with nothing set up | works with no budget, debts, rentals or bills | closed |
+| What was already there: approval, categories, balances | unchanged, and tested to write nothing | closed |
+| What could be lost | nothing; it is read only | closed |
+| Every road in: a picture of a statement | the block is for a bank download | open: decide whether a picture gets it. `re-review: 2026-12-31` |
+| When it fails: a balance is missing | it says "not supplied" | closed |
+| Who watches it | the test, on every release | closed |
