@@ -857,7 +857,7 @@
     },
     {
       "table": "account_emails",
-      "definedIn": "infra/supabase/migrations-auto/0426-an-account-holds-more-than-one-email.sql",
+      "definedIn": "infra/supabase/migrations-auto/0427-an-account-holds-more-than-one-email.sql",
       "rls": true,
       "policies": 0
     },

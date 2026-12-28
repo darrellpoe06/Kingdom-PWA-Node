@@ -99,7 +99,7 @@ describe('both ways: a phone or an email, with the PIN or the password', () => {
     expect((await S.signInWithPassword('a@b.co', '111222')).data.session.user.id).toBe('old');
     expect(calls).toHaveLength(1);
   });
-  it('a wrong password is a wrong password: a second email is looked for once (0426), and the answer is as it was', async () => {
+  it('a wrong password is a wrong password: a second email is looked for once (0427), and the answer is as it was', async () => {
     answer(500, {});
     expect((await S.signInWithPassword('a@b.co', 'not-the-one')).error.message).toBe('Invalid login credentials');
     expect(calls).toHaveLength(1);

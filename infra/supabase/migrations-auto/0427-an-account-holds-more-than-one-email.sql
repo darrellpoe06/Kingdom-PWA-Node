@@ -1,4 +1,4 @@
--- 0426: an account holds more than one email (DR-2476).
+-- 0427: an account holds more than one email (DR-2476).
 --
 --   0393 refused to make two accounts one when both had an email, because an account had room for one. A person with an email
 --   for work and another for home stayed two people. The other email is kept beside the account now, as a phone is: it opens
@@ -151,7 +151,7 @@ BEGIN
    WHERE x.email LIKE '%@phone.poetech.us' AND x.encrypted_password LIKE '$2%'
   ON CONFLICT (phone) DO NOTHING;
   UPDATE account_phones SET user_id = p_keep WHERE user_id = p_retire;
-  -- And every email: the kept account's own stays first, the other opens it with its own password (0426).
+  -- And every email: the kept account's own stays first, the other opens it with its own password (0427).
   UPDATE account_emails SET user_id = p_keep WHERE user_id = p_retire;
   IF NOT k_phone AND NOT r_phone THEN
     INSERT INTO account_emails (email, user_id, password_hash) VALUES (lower(r.email), p_keep, CASE WHEN r.encrypted_password LIKE '$2%' THEN r.encrypted_password END)
@@ -279,7 +279,7 @@ BEGIN
     -- An email with the PIN of a phone on the same account.
     v_ok := p_secret ~ '^[0-9]{6}$'
         AND EXISTS (SELECT 1 FROM account_phones a WHERE a.user_id = v_user AND crypt(p_secret, a.pin_hash) = a.pin_hash);
-    -- Another email of this account, with its own password (0426).
+    -- Another email of this account, with its own password (0427).
     v_ok := v_ok OR coalesce(v_beside LIKE '$2%' AND crypt(p_secret, v_beside) = v_beside, false);
   ELSIF v_user IS NOT NULL THEN
     -- A phone with the password of the email on the same account.

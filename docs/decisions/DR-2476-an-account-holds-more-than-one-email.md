@@ -23,7 +23,7 @@ Anyone with more than one email, in every app.
 
 ## Decision
 
-1. **Another email is kept beside the account** (0426), as a phone is. It opens the account with its own password, or with the PIN.
+1. **Another email is kept beside the account** (0427), as a phone is. It opens the account with its own password, or with the PIN.
 2. The first email stays first: the one with a seat in the family, then the older.
 3. An invitation sent to any of a person's emails finds them. No second account is made for an email that has one.
 4. A person adds another email of theirs in My profile. If it opens another account, its password proves it and the two become one.
@@ -37,4 +37,4 @@ Anyone with more than one email, in every app.
 
 ## Verification
 
-`0426-an-account-holds-more-than-one-email-smoke.sql` on the whole database, joined, signed in five ways and taken apart, with 0393, 0400, 0424 and 0425 still passing.
+`0427-an-account-holds-more-than-one-email-smoke.sql` on the whole database, joined, signed in five ways and taken apart, with 0393, 0400, 0424 and 0425 still passing.

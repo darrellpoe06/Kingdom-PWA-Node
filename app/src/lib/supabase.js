@@ -250,7 +250,7 @@ export async function signInWithPassword(email, password) {
   if (v.error) return v;
   const first = await supabase.auth.signInWithPassword({ email: v.email, password });
   // Six digits may be the PIN of the phone on this account (DR-2377), and this email may be the second one of an account, with
-  // its own password (0426). The way that always worked goes first.
+  // its own password (0427). The way that always worked goes first.
   if (!first.error) return first;
   const second = await eitherWaySignIn(supabase, v.email, password);
   if (!second.error) return second;

@@ -1,4 +1,4 @@
--- 0426 SMOKE — an account holds more than one email. Rolls back. PASS prints 'TWO EMAILS SMOKE: PASS'.
+-- 0427 SMOKE — an account holds more than one email. Rolls back. PASS prints 'TWO EMAILS SMOKE: PASS'.
 BEGIN;
 CREATE OR REPLACE FUNCTION pg_temp.u(k text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT ('00000000-0000-4000-a000-0000000' || k || '0426')::uuid $$;
 INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, raw_user_meta_data, created_at, updated_at)

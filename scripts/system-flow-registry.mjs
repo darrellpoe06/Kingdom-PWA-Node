@@ -2769,7 +2769,7 @@ const NODES = [
     id: 'one-account', name: '/api/my-account (an email and a cell phone open one account, DR-2377)',
     purpose: 'Checks a number and PIN, adds the other way in, and moves a device to the account that was kept',
     reads: [
-      { res: 'db:account_emails', file: 'infra/supabase/migrations-auto/0426-an-account-holds-more-than-one-email.sql', token: 'FROM account_emails' },
+      { res: 'db:account_emails', file: 'infra/supabase/migrations-auto/0427-an-account-holds-more-than-one-email.sql', token: 'FROM account_emails' },
       { res: 'db:account_phones', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM account_phones' },
       { res: 'db:account_places', file: 'infra/supabase/migrations-auto/0400-phone-or-email-with-the-pin-or-the-password.sql', token: 'FROM account_places' },
       { res: 'db:account_joins', token: 'account_joins?retired=' },
@@ -2777,7 +2777,7 @@ const NODES = [
       { res: 'db:phone_sign_in_misses', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM phone_sign_in_misses' }, // slows guessing
     ],
     writes: [
-      { res: 'db:account_emails', file: 'infra/supabase/migrations-auto/0426-an-account-holds-more-than-one-email.sql', token: 'INSERT INTO account_emails' },
+      { res: 'db:account_emails', file: 'infra/supabase/migrations-auto/0427-an-account-holds-more-than-one-email.sql', token: 'INSERT INTO account_emails' },
       { res: 'db:account_phones', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_phones' },
       { res: 'db:account_places', file: 'infra/supabase/migrations-auto/0400-phone-or-email-with-the-pin-or-the-password.sql', token: 'INSERT INTO account_places' },
       { res: 'db:phone_sign_in_misses', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO phone_sign_in_misses' },
