@@ -83,9 +83,11 @@ export function ToolCards({ tools }) {
     <div className="pa-grid pa-grid-tight">
       {tools.map((t) => (
         <article key={t.id} className="pa-card">
-          <span className="pa-badge">In development</span>
           <h3 style={{ fontSize: '1.1rem' }}>{t.name}</h3>
           <p className="pa-muted">{t.text}</p>
+          <Go to="tool" id={t.id} className="pa-btn pa-btn-line">
+            Open
+          </Go>
         </article>
       ))}
     </div>
