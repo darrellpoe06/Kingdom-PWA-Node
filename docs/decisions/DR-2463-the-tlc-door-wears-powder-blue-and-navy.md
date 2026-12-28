@@ -1,6 +1,6 @@
 # DR-2463 — The TLC door wears powder blue and navy, and its home leads with scheduling
 
-- **Status:** Proposed (held for the practice's approval of the preview; not deployed)
+- **Status:** Accepted (the practice approved the preview and asked for the merge, 2026-12-28)
 - **Date:** 2026-12-28
 - **Declared by:** Darrell (the approved direction: "airy, elegant, calming, professional... soft powder blue, deep navy blue, crisp white, and subtle champagne-gold accents")
 - **Amends:** DR-1156 (ivory & forest), DR-1171 (the home's shape). DR-1170 and DR-1197 stand.
@@ -30,7 +30,7 @@ A client meets an airy blue-white door that leads with scheduling. Staff screens
 5. Champagne is ornament only (a stroke, a fill, a rule), never a text color.
 6. Rebuilt the same day to the practice's reference image as the blueprint: the hero (hydrangeas left, the sofa right, the gold heart-and-leaf mark, italic TLC, the motto, the gold-outlined care line, the navy faith pill); the wide light scheduling card (video mark, gold rule, round navy arrow); gold-ringed icon cards with a gold underline; a navy bottom bar with a gold edge; the whole name on a phone; the floating comfort controls small and see-through while idle on a phone; telehealth only; the team line in place of the clinician's name in the blurb.
 
-7. Corrections on the practice's approval of the look (2026-12-28): the practice is presented as a team of licensed professionals, Christina Poe, LCSW among them as an active treating clinician (roster, provider option and the 7 count unchanged); faith integration reads "if desired" wherever it is named, with one plain line on the home that it is never required; "in-person" is gone from the TLC lines on the operator tab, the family banners and the Moore door (telehealth). The records system is TherapyNotes and the scheduler Acuity.
+7. Corrections on the practice's approval of the look (2026-12-28): the practice is presented as a team of licensed professionals, Christina Poe, LCSW among them as an active treating clinician (roster, provider option and the 7 count unchanged); faith integration reads "if desired" wherever it is named, with one plain line on the home that it is never required; "in-person" is gone from the TLC lines on the operator tab, the family banners and the Moore door (telehealth). The records system is TherapyNotes and the scheduler Acuity, and the staff handbook and hiring notes now say so. Every service line opens with "Telehealth".
 
 ## Verification
 
@@ -47,5 +47,6 @@ A client meets an airy blue-white door that leads with scheduling. Staff screens
 | The hero pictures | none | two crops of the practice's own reference image (hydrangeas, sofa), 2x upscaled, so soft at desktop size; a full-size original would replace them: open, re-review: 2027-01-04 |
 | The reference's bell and its Appointments / Telehealth / My Team / Profile bar items | not in the app | not drawn (no connected screen); the bar keeps the door's real sections: open, re-review: 2027-01-04 |
 | Headshots, profiles and the scheduler link in production | unverified | read from a GitHub runner: 7 headshots, 7 profiles, the scheduler and the website all answered 200: closed |
-| The staff handbook and hiring notes name SimplePractice | as written | unchanged; the practice says TherapyNotes: open, re-review: 2027-01-04 |
+| The staff handbook and hiring notes name SimplePractice | as written | TherapyNotes for records, Acuity for scheduling, pinned by the hiring tests: closed |
+| The portal page itself | unverified | its address is the one the practice's website links to; the page was not opened from here (no route): open, re-review: 2027-01-04 |
 | Install icons; the operator tab's own copy of the brand lines | forest; old lines | unchanged: open, re-review: 2027-01-04 |
