@@ -327,7 +327,7 @@ export function BrandLockup({ name = '', tagline = '', nameTestId = 'collapsed-s
 // the row's free width. At Largest and Big Print the index.css rule still
 // lifts it out to the fixed bottom bar, exactly as before. On a phone the
 // in-row order is set in index.css (.ts-hatch-inline), measured at 320 px.
-export function TextSizeEscapeHatch({ collapsed, onShowHeader = null, siteName = '', siteTagline = '', inline = false }) {
+export function TextSizeEscapeHatch({ collapsed, onShowHeader = null, siteName = '', siteTagline = '', inline = false, tight = false }) {
   // Read so the row re-renders on every step, and so the ts-hatch-h publisher
   // inside TextSizeControl re-measures when the position flips.
   useTextSize();
@@ -389,10 +389,12 @@ export function TextSizeEscapeHatch({ collapsed, onShowHeader = null, siteName =
           possible?"). Below 640 px the five buttons took a line of their own;
           the dropdown holds all five in one control beside the way back. From
           640 px up the full row fits and stays. */}
-      <div className="sm:hidden [&_label>span]:hidden">{/* the two small letters beside the menu give their room to the name */}
+      {/* `tight` (2026-12-28, Darrell: "a lot of space at the top"): Poe Properties' name, the way back, the sizes and the way
+          out share one bar, so below 1100 px the sizes are the same dropdown a phone has. */}
+      <div className={`${tight ? 'min-[1100px]:hidden' : 'sm:hidden'} [&_label>span]:hidden`}>{/* the two small letters beside the menu give their room to the name */}
         <TextSizeControl variant="compact" />
       </div>
-      <div className="hidden sm:flex items-center gap-2">
+      <div className={`hidden ${tight ? 'min-[1100px]:flex' : 'sm:flex'} items-center gap-2`}>
         <span className="text-[#5A5751] font-semibold whitespace-nowrap" style={{ fontSize: 'calc(11px / var(--ts-chrome-scale, 1))' }}>
           Text size
         </span>

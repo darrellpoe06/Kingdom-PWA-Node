@@ -35,7 +35,7 @@
     "@supabase/supabase-js": "^2.118.0",
     "libheif-js": "^1.23.5",
     "libsodium-wrappers": "^0.8.4",
-    "node-forge": "^1.4.0",
+    "node-forge": "^1.5.0",
     "onnxruntime-web": "1.30.0",
     "pdfjs-dist": "^4.10.38",
     "phonemizer": "1.2.1",

@@ -9,6 +9,7 @@ const profile = vi.hoisted(() => ({ now: null, saved: [] }));
 const ways = vi.hoisted(() => ({ now: null }));
 vi.mock('../lib/supabase.js', async (orig) => ({
   ...(await orig()),
+  default: { from: () => ({ select: () => ({ eq: async () => ({ data: [] }) }) }) },
   onAuthChange: (cb) => {
     cb({ user: { id: 'u1' } });
     return () => {};
@@ -35,7 +36,7 @@ import PeopleTab from '../modules/properties/PeopleTab.jsx';
 import FinishDetails from '../components/FinishDetails.jsx';
 import '../components/FinishDetailsForm.jsx';
 import { givenName, peopleOnDoor } from '../modules/properties/people.js';
-import { missingDetails } from '../lib/my-details.js';
+import { addWords, hasName, missingDetails } from '../lib/my-details.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const door = { id: 'd1', instance_id: 'i1', rental_ref: 'r1', property_label: 'A house' };
@@ -160,18 +161,27 @@ describe('a person adds to the account they have', () => {
     expect(missingDetails(null, null).map((m) => m.key)).toEqual(['first', 'last', 'photo', 'phone', 'email']);
     expect(missingDetails({ firstName: 'R', lastName: 'H', photoThumb: 'x' }, { email: 'a@b.c', phones: ['1'] })).toEqual([]);
   });
+  it('never asks for a name we already hold', () => {
+    const old = { firstName: '', lastName: '', displayName: 'Ruth Hill' };
+    expect(missingDetails(old, { email: 'a@b.c', phones: ['1'] }).map((m) => m.key)).toEqual(['photo']);
+    expect(hasName({ displayName: 'Member' }, { email: 'a@b.c', user_metadata: { full_name: 'Ruth Hill' } })).toBe(true);
+    expect(hasName(null, null, ['Ruth Hill'])).toBe(true);
+    expect(hasName({ displayName: '2175550123' }, { email: '12175550123@phone.poetech.us' })).toBe(false);
+    expect(hasName({ displayName: 'ruth.h' }, { email: 'ruth.h@b.c' })).toBe(false);
+    expect(addWords(missingDetails(old, null))).toBe('Add my cell phone, my email or my picture');
+  });
   it('never opens by itself: one quiet button, and only what is missing behind it', async () => {
     await show(<FinishDetails />);
-    expect(box.textContent).toBe('Add my details');
-    await press('Add my details');
-    expect(box.textContent).toContain('You can add: first name, last name, picture, email.');
+    expect(box.textContent).toBe('Add my name, my email or my picture');
+    await press('Add my name, my email or my picture');
+    expect(box.textContent).toContain('the person signed in');
     const [first, last] = box.querySelectorAll('[data-testid="finish-details-form"] input');
     type(first, 'Ruth');
     type(last, 'Hill');
     await press('Save');
-    expect(box.textContent).toContain('You can add: picture, email.');
+    expect(box.textContent).toContain('Add my email or my picture');
     await press('Close');
-    expect(box.textContent).toBe('Add my details');
+    expect(box.textContent).toBe('Add my email or my picture');
   });
   it('is not there when nothing is missing, or when it could not be read', async () => {
     ways.now = null;
