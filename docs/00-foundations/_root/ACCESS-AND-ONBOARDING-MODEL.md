@@ -100,3 +100,12 @@ The **situation picks the channel.** This is the "comprehensive list" — pick t
 ---
 
 *Every reading here traces to real code and real tables. Where something doesn't exist yet, this says so plainly (DR-0076). The app is the primary artifact; this doc is its memory, and the "Ways in" surface is its face.*
+
+---
+
+## One person, one account (added 2026-12-28, DR-2473)
+
+- Making an account asks for the name, cell phone and email on one screen. One PIN opens it by either. Someone who truly has only one says so in one tap.
+- Whoever gives a person a place does it in that app, picks from the accounts people already have, and puts in both the number and the email.
+- Admin, Users & usage, Signups lists every pair of accounts that looks like one person, and why. The owner says yes; it can be undone.
+- A shared internet is never enough to call two people one. No location is taken.

@@ -198,8 +198,14 @@ export function ownNameOf(displayName, email) {
 
 // Shape one RPC signup row into the fields the list renders. `mask` toggles
 // email masking; `nowMs` stamps relative times once per render.
-export function signupRowView(row, nowMs, mask = false) {
-  const r = row || {};
+const RENTAL_ROLE = { manager: 'Property manager', field_worker: '1099 worker', tenant: 'Tenant', household: 'Tenant’s household' };
+export const rentalRoles = (row) => (Array.isArray(row && row.rental_roles) ? row.rental_roles : []).map((k) => RENTAL_ROLE[k]).filter(Boolean);
+
+/** `doors`: when each app was opened (person-onboarding.js). An app opened today is a person active today. */
+export function signupRowView(row, nowMs, mask = false, doors = null) {
+  const opened = doors && doors.doors ? [...doors.doors.values()].map((d) => d.lastAt).filter(Boolean).sort().pop() : null;
+  const r = { ...(row || {}) };
+  if (opened && (!lastActiveAt(r) || Date.parse(opened) > Date.parse(lastActiveAt(r)))) r.last_active_at = opened;
   const activeIso = lastActiveAt(r);
   const reach = reachOf(r.email, mask);
   // An email account's own cells, beside the email (DR-2377, 0403). A phone account already says its number.
@@ -213,7 +219,8 @@ export function signupRowView(row, nowMs, mask = false) {
     phone: reach.phone || (Array.isArray(r.phones) && r.phones[0]) || '',
     cells,
     category: r.category || 'unknown',
-    categoryLabel: categoryLabel(r.category),
+    // Someone with a rental role has a place here, seat or not (DR-2473).
+    categoryLabel: rentalRoles(r).length && ['unprovisioned', 'self-serve'].includes(r.category) ? rentalRoles(r).join(', ') : categoryLabel(r.category),
     categoryTone: categoryTone(r.category),
     // Says on the row what it is, when a person could not otherwise tell.
     whatItIs: whatItIs(r.category),

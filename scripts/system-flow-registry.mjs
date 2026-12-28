@@ -2780,6 +2780,7 @@ const NODES = [
     id: 'one-account', name: '/api/my-account (an email and a cell phone open one account, DR-2377)',
     purpose: 'Checks a number and PIN, adds the other way in, and moves a device to the account that was kept',
     reads: [
+      { res: 'db:account_emails', file: 'infra/supabase/migrations-auto/0427-an-account-holds-more-than-one-email.sql', token: 'FROM account_emails' },
       { res: 'db:account_phones', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM account_phones' },
       { res: 'db:account_places', file: 'infra/supabase/migrations-auto/0400-phone-or-email-with-the-pin-or-the-password.sql', token: 'FROM account_places' },
       { res: 'db:account_joins', token: 'account_joins?retired=' },
@@ -2787,6 +2788,7 @@ const NODES = [
       { res: 'db:phone_sign_in_misses', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM phone_sign_in_misses' }, // slows guessing
     ],
     writes: [
+      { res: 'db:account_emails', file: 'infra/supabase/migrations-auto/0427-an-account-holds-more-than-one-email.sql', token: 'INSERT INTO account_emails' },
       { res: 'db:account_phones', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_phones' },
       { res: 'db:account_places', file: 'infra/supabase/migrations-auto/0400-phone-or-email-with-the-pin-or-the-password.sql', token: 'INSERT INTO account_places' },
       { res: 'db:phone_sign_in_misses', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO phone_sign_in_misses' },
@@ -2794,6 +2796,20 @@ const NODES = [
       { res: 'db:account_join_moves', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_join_moves' },
     ],
     ends: 'The person is signed in to their one account; every surface reads that account by itself.',
+  }),
+  app('app/src/lib/this-phone.js', {
+    id: 'one-person-two-accounts', name: 'One person with two accounts is found (DR-2473)',
+    purpose: 'Notices two accounts opened on one phone, kept as a scramble for 90 days, and asks the person or the owner',
+    reads: [{ res: 'db:account_devices', file: 'infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql', token: 'FROM account_devices' }],
+    writes: [{ res: 'db:account_devices', file: 'infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql', token: 'INSERT INTO account_devices' }],
+    ends: 'The person types the PIN, or the owner says yes, and the two are one account (account_join).',
+  }),
+  app('app/src/modules/properties/people-cloud.js', {
+    id: 'a-place-on-the-rentals', name: 'Someone is given a place on the rentals, by name (Poe Properties, DR-2473)',
+    purpose: 'One invitation holds the name, the number and the email; whichever they sign in with opens it',
+    reads: [{ res: 'db:property_access_invites', file: 'app/src/modules/properties/cloud.js', token: "from('property_access_invites')" }],
+    writes: [{ res: 'db:property_access_invites', token: "from('property_access_invites')" }],
+    ends: 'claim_property_access gives them what was checked, and the People tab shows them by name.',
   }),
   app('app/functions/api/device-link.js', {
     id: 'tv-signin-mint', name: '/api/device-link (turns an approval into a session)',
