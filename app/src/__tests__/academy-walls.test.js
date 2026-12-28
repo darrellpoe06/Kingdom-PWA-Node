@@ -21,7 +21,7 @@ describe('0419: the database agrees with the app', () => {
 
   it('seeds every course and book on the pages at the price shown, as drafts', () => {
     const shown = [...COURSES, ...BOOKS.map((b) => ({ ...b, title: b.name }))];
-    expect(shown.length).toBe(9);
+    expect(shown.length).toBe(10);
     for (const p of shown) {
       const row = sql.split('\n').find((l) => l.trimStart().startsWith(`('${p.id}',`));
       expect(row, p.id).toContain(`'${p.title}'`);

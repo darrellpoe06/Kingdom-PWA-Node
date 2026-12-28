@@ -2143,6 +2143,17 @@ const NODES = [
     seeds: [],
     ends: 'The steward sees the sales figures; nothing further follows.',
   }),
+  app('app/src/modules/academy/AdminStore.jsx', {
+    id: 'academy-store', name: 'The steward adds download files and ships orders', purpose: 'Puts products on sale, uploads the files buyers receive and marks printed books shipped.',
+    reads: [{ res: 'db:academy_orders', token: 'loadStore' }], writes: [], seeds: [],
+    ends: 'A buyer downloads what was uploaded; a shipped book is marked.',
+  }),
+  app('infra/supabase/migrations-auto/0426-academy-product-files.sql', {
+    id: 'academy-product-files', name: 'Only a holder reads a product file', purpose: 'Download files are listed and opened only by someone who holds the product.',
+    reads: [{ res: 'db:academy_product_files', token: 'public.academy_product_files' }],
+    writes: [{ res: 'db:academy_product_files', token: 'ALTER TABLE public.academy_product_files' }],
+    seeds: [], ends: 'The storage rules answer each download.',
+  }),
   app('app/functions/_lib/square.js', {
     id: 'square-link', name: 'The checkout becomes a Square payment link (DR-1451)', purpose: "Turns the seam's request into a Square order with the same metadata the Stripe session carries, at the catalog's price; sets the return to carry the order id.",
     reads: [{ res: 'cf:square-env', token: 'SQUARE_ACCESS_TOKEN' }],

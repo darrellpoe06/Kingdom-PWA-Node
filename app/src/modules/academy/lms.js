@@ -136,3 +136,15 @@ export async function saveAnswers(client, user, key, answers, { ms } = {}) {
   const r = await call(client.from('academy_worksheet_answers').upsert(row, { onConflict: 'user_id,worksheet_key' }), ms);
   return r.ok ? { ok: true, message: 'Saved.' } : r;
 }
+
+/** The buyer's files, each with a short-lived address. */
+export async function loadDownloads(client, { ms } = {}) {
+  const r = await call(client.from('academy_product_files').select('id, label, path').order('label'), ms);
+  if (!r.ok) return r;
+  const files = [];
+  for (const f of r.data || []) {
+    const link = await call(client.storage.from(MEDIA_BUCKET).createSignedUrl(f.path, LINK_SECONDS, { download: true }), ms);
+    if (link.ok && link.data?.signedUrl) files.push({ ...f, url: link.data.signedUrl });
+  }
+  return { ok: true, files };
+}

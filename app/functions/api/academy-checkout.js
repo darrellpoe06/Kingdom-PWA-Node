@@ -10,6 +10,7 @@
 import { createSquarePaymentLink, squareConfigured } from '../_lib/square.js';
 
 export const LIMIT_MS = 12000;
+const DOWNLOADS = ['ebook', 'audiobook', 'workbook'];
 const asStr = (v) => (typeof v === 'string' ? v.trim() : '');
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -73,12 +74,19 @@ export async function onRequestPost({ request, env = {} }) {
 
     const products = (await db('/rest/v1/academy_products?select=id,kind,title,price_cents,status,includes')) || [];
     const product = products.find((p) => p.id === productId);
-    // Books and audio need files and shipping that do not exist yet, so only courses and the bundle are sold.
-    const sold = product && ['course', 'bundle'].includes(product.kind) && product.price_cents > 0;
-    if (!sold || (mode === 'on' && product.status !== 'published')) return json({ error: 'unknown-product' }, 400);
+    if (!product || !(product.price_cents > 0) || (mode === 'on' && product.status !== 'published')) return json({ error: 'unknown-product' }, 400);
+    const parts = [product, ...(product.includes || []).map((id) => products.find((p) => p.id === id)).filter(Boolean)];
+    // Live, nothing is sold that cannot be delivered: each download it promises has a file.
+    const downloads = parts.filter((p) => DOWNLOADS.includes(p.kind)).map((p) => p.id);
+    if (mode === 'on' && downloads.length) {
+      const files = (await db('/rest/v1/academy_product_files?select=product_id')) || [];
+      if (downloads.some((id) => !files.some((f) => f.product_id === id))) return json({ error: 'unknown-product' }, 400);
+    }
+    const posted = parts.some((p) => p.kind === 'physical_book');
     const held = (await db(`/rest/v1/academy_entitlements?${who}&revoked_at=is.null&select=product_id`)) || [];
     const owned = new Set(held.flatMap((h) => [h.product_id, ...(products.find((p) => p.id === h.product_id)?.includes || [])]));
-    if (owned.has(productId)) return json({ error: 'already-owned' }, 409);
+    // A printed book can be bought again; a course or a download cannot.
+    if (owned.has(productId) && !posted) return json({ error: 'already-owned' }, 409);
 
     const [order] = await db('/rest/v1/academy_orders', {
       method: 'POST',
@@ -100,7 +108,7 @@ export async function onRequestPost({ request, env = {} }) {
           line_items: [{ name: product.title.slice(0, 512), quantity: '1', base_price_money: { amount: product.price_cents, currency: 'USD' } }],
           metadata: { house: 'academy', product: product.id },
         },
-        checkout_options: { enable_coupon: false, ask_for_shipping_address: false, allow_tipping: false },
+        checkout_options: { enable_coupon: false, ask_for_shipping_address: posted, allow_tipping: false },
         ...(user.email ? { pre_populated_data: { buyer_email: String(user.email).slice(0, 256) } } : {}),
       },
       { env: squareEnv(env), successUrl: `${new URL(request.url).origin}/academy/dashboard`, fetchImpl: fetch }
