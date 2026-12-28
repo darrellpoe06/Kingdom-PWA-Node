@@ -7,7 +7,7 @@ const why = (error) =>
   /does not exist|could not find the function|schema cache/i.test(error?.message || '')
     ? 'the database is still being updated for this; try again in a few minutes'
     : error?.message || 'the server could not be reached';
-async function ask(promise) {
+export async function ask(promise) {
   try {
     const { data, error } = await promise;
     return error ? { ok: false, reason: why(error) } : { ok: true, data };

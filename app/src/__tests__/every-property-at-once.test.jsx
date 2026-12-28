@@ -119,7 +119,7 @@ describe('tell everyone', () => {
   it('says who will see it before it goes, by name', async () => {
     await open();
     expect(at('who-will-see').textContent).toContain('Dee, Eve, Fay: each gets a private copy');
-    expect(at('who-will-see').textContent).toContain('Text button for the ones the app will not reach by itself: Eve, Fay');
+    expect(at('who-will-see').textContent).toContain('so each has a Text button after you send: Eve, Fay');
     await press(at('every-to-managers'));
     expect(at('who-will-see').textContent).toContain('Mae: in Team talk');
     expect(at('who-will-see').textContent).toContain('The owners, always.');

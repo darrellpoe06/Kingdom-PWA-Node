@@ -7551,6 +7551,21 @@
       "notes": ""
     },
     {
+      "id": "one-shared-inbox",
+      "date": "2026-12-28",
+      "task": "One inbox for the rentals, who sees it since when, and who texted whom",
+      "drs": [
+        "DR-2487"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "ll460-rebuild",
       "date": "2026-12-20",
       "task": "Rebuild L460 in place: If Sinners Entice Thee (DR-2098)",

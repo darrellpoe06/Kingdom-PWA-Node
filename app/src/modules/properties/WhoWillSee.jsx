@@ -3,10 +3,10 @@
 // Darrell, 2026-12-28, on Tell everyone: "I don't know exactly what this means... help us be able to understand what it means."
 import React from 'react';
 import { PLAIN } from './NasShelf.jsx';
+import { smsTo } from './Texts.jsx';
 
 const SMALL = 'text-[0.8125rem] text-[#5A5751]';
 const names = (list) => list.map((p) => p.label).join(', ');
-const smsTo = (phone, body) => `sms:${String(phone).replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(body)}`;
 
 export default function WhoWillSee({ tenants = [], team = [], talk = false }) {
   if (!tenants.length && !team.length && !talk) return null;
@@ -27,7 +27,7 @@ export default function WhoWillSee({ tenants = [], team = [], talk = false }) {
           </li>
         )}
         <li>The owners, always.</li>
-        {text.length > 0 && <li>After you send, there is a Text button for the ones the app will not reach by itself: {names(text)}.</li>}
+        {text.length > 0 && <li>The app will not ring these by itself, so each has a Text button after you send: {names(text)}.</li>}
       </ul>
     </div>
   );

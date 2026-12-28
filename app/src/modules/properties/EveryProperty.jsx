@@ -9,7 +9,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { PLAIN, MAIN, FIELD } from './NasShelf.jsx';
 import { ReadItOnceMore } from './HowWeTalk.jsx';
-import * as cloud from './every-property-cloud.js';
+import * as messages from './every-property-cloud.js';
+import * as inbox from './inbox-cloud.js';
+import Inbox from './Inbox.jsx';
+import Texts from './Texts.jsx';
+import TextToo, { NO_TEXT } from './TextToo.jsx';
 import { withSaved } from './reminders.js';
 import PickWho, { theChosen, theLeftOut } from './PickWho.jsx';
 import { STARTERS, fillIn, hasBlank, quickPicks, howTheyHear, needsAText } from './say-it-to.js';
@@ -19,6 +23,7 @@ import WhoWillSee, { TextThem } from './WhoWillSee.jsx';
 import MessageWords from '../../components/MessageWords.jsx';
 import { PutOutLog } from './OwnerDeletes.jsx';
 
+const cloud = { ...messages, ...inbox };
 const CARD = 'bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3';
 const H = 'text-[0.6875rem] uppercase tracking-[0.2em] font-semibold text-[#2F5D50] mb-2';
 const SMALL = 'text-[0.8125rem] text-[#5A5751]';
@@ -42,7 +47,7 @@ function useTeam(instanceId, ops, on) {
   return useMemo(() => team.map((t) => ({ id: t.person, label: t.name, about: `${t.seat === 'worker' ? '1099 worker' : t.seat}${t.in_app === false ? ', not in the app yet' : ''}`, seat: t.seat, phone: t.phone, out: t.in_app === false })), [team]);
 }
 
-function Tell({ instanceId, ops, onTold }) {
+function Tell({ instanceId, ops, onTold, me = null }) {
   const [homes, setHomes] = useState(null);
   const [why, setWhy] = useState('');
   const [picked, setPicked] = useState(null); // null is everyone
@@ -52,6 +57,8 @@ function Tell({ instanceId, ops, onTold }) {
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const [texting, setTexting] = useState(NO_TEXT);
+  const [round, setRound] = useState(null);
   const [sent, setSent] = useState(null); // what went out, for the ones a text still has to reach
   useEffect(() => {
     let on = true;
@@ -69,7 +76,8 @@ function Tell({ instanceId, ops, onTold }) {
     };
   }, [instanceId, ops]);
   const team = to.managers || to.workers;
-  const everyMate = useTeam(instanceId, ops, team);
+  const everyMate = useTeam(instanceId, ops, team || !!ops.startTexting);
+  const managers = everyMate.filter((m) => m.seat === 'manager' && !m.out && m.id !== me);
   const crew = everyMate.filter((m) => (m.seat === 'manager' && to.managers) || (m.seat === 'worker' && to.workers));
   if (!homes) return <p className={SMALL}>Reading who lives where&hellip;</p>;
   const people = homes.map((h) => ({ ...h, label: h.who || h.home, about: [h.who && h.home, howTheyHear(h, whys)].filter(Boolean).join(' · ') }));
@@ -137,8 +145,34 @@ function Tell({ instanceId, ops, onTold }) {
         lines.push(`The team was not told: ${r.reason}.`);
       }
     }
+    // The texts are a list that says who sent each one and when. A database without it yet gives the plain buttons.
+    const reached = [...(to.tenants ? chosen.map((h) => ({ id: h.id, home: true })) : []), ...(team ? mine.map((m) => ({ id: m.id })) : [])].filter((p) => p.id !== texting.by);
+    const missedIds = new Set(texts.map((t) => t.id));
+    const toText = texting.to === 'none' ? [] : texting.to === 'all' ? reached : reached.filter((p) => missedIds.has(p.id));
+    let plain = texts;
+    if (ops.startTexting && !failed) {
+      plain = [];
+      if (toText.length) {
+        const ids = (home) => toText.filter((p) => !!p.home === home).map((p) => p.id);
+        const r = await ops.startTexting(instanceId, body, ids(true), ids(false), texting.by);
+        if (r.ok) {
+          setRound(r.data);
+          const by = managers.find((m) => m.id === texting.by);
+          if (by) {
+            await ops.tellPeople(instanceId, `Please text ${plural(toText.length, 'person', 'people')} for us: “${body.trim()}” They are ready for you in Every property, Inbox, Texts.`.slice(0, 4000), [by.id]);
+            lines.push(`${by.label} has the texts to send.`);
+          } else if (texting.tell) {
+            await ops.tellTheTeam(instanceId, `We are texting ${plural(toText.length, 'person', 'people')}: “${body.trim()}”`.slice(0, 4000), 'managers');
+            lines.push('The managers know.');
+          }
+        } else {
+          plain = texting.to === 'none' ? [] : texts;
+          lines.push(`The list of texts was not made: ${r.reason}.`);
+        }
+      }
+    }
     setBusy(false);
-    setSent(texts);
+    setSent(plain);
     setNote(lines.join(' '));
     if (!failed) {
       setBody('');
@@ -203,6 +237,7 @@ function Tell({ instanceId, ops, onTold }) {
           setBody(e.target.value);
           setNote('');
           setSent(null);
+          setRound(null);
         }}
       />
       <WhoWillSee
@@ -215,11 +250,20 @@ function Tell({ instanceId, ops, onTold }) {
           {chosen[0].who || chosen[0].home} will read: {fillIn(body, chosen[0])}
         </p>
       )}
+      {ops.startTexting && who && (
+        <TextToo
+          choice={texting}
+          setChoice={setTexting}
+          managers={managers}
+          missed={(to.tenants ? chosen.filter((h) => needsAText(h, whys)).length : 0) + (team ? mine.filter((m) => m.out).length : 0)}
+        />
+      )}
       <button type="button" className={`${MAIN} mt-1`} disabled={busy || !body.trim() || !who || blank} data-testid="every-send" onClick={send}>
         {busy ? 'Sending…' : !who ? 'Choose who to tell' : blank ? 'Fill in the ____ first' : `Send to ${who}`}
       </button>
       {note && said(note)}
       <TextThem people={sent} />
+      {round && <Texts key={round} instanceId={instanceId} ops={ops} round={round} title="This message" />}
     </section>
   );
 }
@@ -613,6 +657,7 @@ export default function EveryProperty({
     ? [['team', 'Team talk']]
     : [
         ['tell', 'Tell everyone or some'],
+        ['inbox', 'Inbox and sent'],
         ['team', 'Team talk'],
         ['job', 'A job on homes'],
         ['note', 'A note on homes'],
@@ -644,7 +689,8 @@ export default function EveryProperty({
           </button>
         )}
       </div>
-      {tab === 'tell' && <Tell instanceId={instanceId} ops={ops} />}
+      {tab === 'tell' && <Tell instanceId={instanceId} ops={ops} me={me} />}
+      {tab === 'inbox' && <Inbox instanceId={instanceId} ops={ops} me={me} owner={role === 'owner'} />}
       {tab === 'team' && <Team instanceId={instanceId} ops={ops} me={me} worker={worker} />}
       {tab === 'job' && <OnEach key="job" what="job" homes={homes} onEach={onJob} owner={role === 'owner'} />}
       {tab === 'note' && <OnEach key="note" what="note" homes={homes} onEach={onNote} owner={role === 'owner'} />}
