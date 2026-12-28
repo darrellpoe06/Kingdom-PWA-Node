@@ -24,6 +24,13 @@ async function write(ids, patch, client) {
 
 export const giveAccessBack = (ids, client = supabase) => write(ids, { revoked: false }, client);
 
+/** One invitation, with the person's other way in when it is known. A house that has not taken 0425 yet gets it without. */
+export async function putInvite(client, row, other = null) {
+  const put = (r) => client.from('property_access_invites').insert(r).select().single();
+  const first = await put(other ? { ...row, other_email: other } : row);
+  return other && first.error && /other_email/.test(String(first.error.message || '')) ? put(row) : first;
+}
+
 /** Accounts this owner already sees, to pick from, and the pairs that look like one person. [] when not allowed or not there yet. */
 export async function loadPeopleToPlace(instanceId, client = supabase) {
   const get = async (fn, args) => {

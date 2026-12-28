@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import SamePerson, { TwoAccountsList, likelySame } from '../components/SamePerson.jsx';
+import SamePerson, { TwoAccountsList, likelySame, withFacts } from '../components/SamePerson.jsx';
 import PeopleTab from '../modules/properties/PeopleTab.jsx';
 import PasswordAuth from '../components/PasswordAuth.jsx';
 import { ALREADY, signUpTogether, unseenPassword, whyNotYet } from '../lib/one-sign-up.js';
@@ -196,6 +196,11 @@ describe('the People tab in Poe Properties', () => {
 
 describe('the sign-ups list', () => {
   const now = Date.parse('2026-12-28T13:30:00Z');
+  it('shows the name a person gave when they signed up, and keeps the one on their seat', () => {
+    const facts = { p: { name: 'Naomi Reed', rental_roles: ['manager'] }, o: { name: 'Another Name' } };
+    expect(withFacts(phoneRow, facts)).toMatchObject({ display_name: 'Naomi Reed', rental_roles: ['manager'] });
+    expect(withFacts(other, facts).display_name).toBe('Someone Else');
+  });
   it('says the rental role instead of "No space yet"', () => {
     expect(signupRowView({ ...mailRow, rental_roles: ['manager'] }, now).categoryLabel).toBe('Property manager');
     expect(signupRowView(mailRow, now).categoryLabel).toBe('No space yet');

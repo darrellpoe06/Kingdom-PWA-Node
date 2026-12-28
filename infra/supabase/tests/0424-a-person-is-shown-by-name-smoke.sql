@@ -59,8 +59,9 @@ BEGIN
     (pg_temp.u('8'), pg_temp.u('e'), 'naomi.reed74@test.local', 'field_worker', '*', ARRAY['docs.add'], 'naomi.reed74@test.local');
   PERFORM pg_temp.want(pg_temp.name_of('8'), 'Naomi Reed', 'the name on the account she already has');
   PERFORM pg_temp.want(pg_temp.name_of('7'), 'none', 'her other account never got one');
-  PERFORM pg_temp.want(pg_temp.as_('a', format('SELECT (s ->> ''display_name'') || '' '' || (s ->> ''rental_roles'') FROM jsonb_array_elements(public.admin_signup_metrics() -> ''signups'') s WHERE s ->> ''user_id'' = %L', pg_temp.u('6'))),
+  PERFORM pg_temp.want(pg_temp.as_('a', format('SELECT (f ->> ''name'') || '' '' || (f ->> ''rental_roles'') FROM (SELECT public.admin_account_facts() -> %L AS f) q', pg_temp.u('6'))),
     'Naomi Reed ["field_worker"]', 'the sign-ups list says who she is and what she does');
+  PERFORM pg_temp.want(pg_temp.as_('6', 'SELECT public.admin_account_facts()::text'), 'refused', 'and says it to nobody else');
   PERFORM pg_temp.want(pg_temp.as_('6', format('SELECT public.admin_same_person(%L, %L)::text', pg_temp.u('5'), pg_temp.u('6'))), 'refused', 'nobody else makes accounts one');
   PERFORM pg_temp.want(pg_temp.as_('a', format('SELECT public.admin_same_person(%L, %L) ->> ''reason''', pg_temp.u('a'), pg_temp.u('6'))), 'yours', 'the owner''s own two are joined with a PIN');
   made := pg_temp.as_('a', format('SELECT public.admin_same_person(%L, %L) ->> ''joined''', pg_temp.u('5'), pg_temp.u('6')));

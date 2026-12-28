@@ -13,8 +13,7 @@
 // widen it and never tries. A person with no access gets [] , not an error.
 // Injectable client (`client = supabase`), testable with a fake; never throws: every function returns { ok, ... } with an honest reason.
 // =============================================================================
-import { givenName } from './people.js';
-import { ringForMessages } from './tell-the-landlord.js'; import { kept, saves, userId } from './waits.js';
+import { givenName } from './people.js'; import { putInvite } from './people-cloud.js'; import { ringForMessages } from './tell-the-landlord.js'; import { kept, saves, userId } from './waits.js';
 import supabase, { phoneLoginEmail, normalizePhone } from '../../lib/supabase.js'; import { tellTheLandlord } from './tell-the-landlord.js'; import { withListingLines } from './listing-cloud.js';
 import { inviteGrantsNothing } from './model.js'; import { newId } from './new-id.js'; import { stampForRealEstate } from '../../lib/rental-write.js';
 
@@ -556,9 +555,7 @@ export async function inviteToProperties({ instanceId, email, phone, roleLabel, 
       relationship: relationship || null,
       invited_by: uid,
     };
-    const put = (r) => client.from('property_access_invites').insert(r).select().single();
-    let { data, error } = await put(both ? { ...row, other_email: both } : row);
-    if (error && both && /other_email/.test(String(error.message || ''))) ({ data, error } = await put(row)); // the house has not taken 0425 yet
+    const { data, error } = await putInvite(client, row, both);
     if (error) return no('write-failed', error);
     return ok({ invite: data });
   } catch (e) { return no('unexpected', e); }

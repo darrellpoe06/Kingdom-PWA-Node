@@ -3,6 +3,7 @@
 // Both rows are shown and asked about before anything moves, and what was done can be undone.
 import React, { useState } from 'react';
 import { restRpc, readSnapshotToken } from '../lib/access-metrics-sync.js';
+import { ownNameOf } from '../lib/signup-metrics.js';
 import { nationalDigits } from '../lib/member-contact.js';
 
 const BTN = 'mt-1 text-xs px-2 py-1 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#B85838] disabled:opacity-50';
@@ -193,4 +194,21 @@ export async function findTwoAccounts(ask = restRpc) {
   } catch {
     return [];
   }
+}
+
+/** What each account says about its person, beside the list (0424): { id: { name, told_email, told_phone, rental_roles } }. */
+export async function accountFacts(ask = restRpc) {
+  try {
+    const { data, error } = await ask('admin_account_facts', {}, readSnapshotToken());
+    return !error && data && typeof data === 'object' ? data : {};
+  } catch {
+    return {};
+  }
+}
+/** Pure: a row with those. The name on their seat stays; one that is only an address or a number gives way to their own. */
+export function withFacts(row, facts = {}) {
+  const f = facts[row.user_id];
+  if (!f) return row;
+  const { name, ...rest } = f;
+  return { ...row, ...rest, display_name: ownNameOf(row.display_name, row.email) || name || row.display_name };
 }

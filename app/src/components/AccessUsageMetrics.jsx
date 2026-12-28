@@ -19,7 +19,7 @@
 // ADMIN ACTIONS (prohibited-actions rule): this surface BUILDS the view of access
 // and surfaces pending invites; CHANGING access (revoke / adjust / grant) is a
 // deliberate human steward action, never auto-performed from here.
-import SamePerson, { TwoAccountsList, findTwoAccounts } from './SamePerson.jsx';
+import SamePerson, { TwoAccountsList, accountFacts, findTwoAccounts, withFacts } from './SamePerson.jsx';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { KpiDot } from './KpiDot.jsx';
 import UiIcon from './UiIcon.jsx';
@@ -233,7 +233,8 @@ function PlatformSignups() {
   // Signed-out is handled by the parent (it returns early); a non-governor sees
   // an honest one-liner, never the data. Both are real states, not painted.
   const [twos, setTwos] = useState([]); // one person, two accounts, across everyone (DR-2473)
-  const look = useCallback(() => { findTwoAccounts().then(setTwos); }, []);
+  const [facts, setFacts] = useState({});
+  const look = useCallback(() => { findTwoAccounts().then(setTwos); accountFacts().then(setFacts); }, []);
   useEffect(() => { look(); }, [look]);
   if (res.status === 'unauthorized') {
     return (
@@ -251,7 +252,7 @@ function PlatformSignups() {
   // SORTED THE WAY THE GOVERNOR ASKED (DR-0840): newest, last active, name,
   // space, returned first, never returned first; the sort reads the same
   // view the row shows, so a contact's name sorts as that name.
-  const rows = sortSignupsBy(sortSignups((data && data.signups) || []), sortKey, (r) => signupRowView(r, nowMs, mask));
+  const rows = sortSignupsBy(sortSignups(((data && data.signups) || []).map((r) => withFacts(r, facts))), sortKey, (r) => signupRowView(r, nowMs, mask));
   const tiles = summaryTiles(summary);
   const namedByContacts = countNamed(contacts, rows, (row) => ({ email: row.email }));
   const doorsReady = doorsRes.status === 'ready';
@@ -313,7 +314,7 @@ function PlatformSignups() {
             <p className={note + ' italic'}>No accounts yet — when someone signs up on poetech.us they'll appear here.</p>
           ) : (
             <div className="border border-[#E8E4DC]">
-              <TwoAccountsList rows={(data && data.signups) || rows} label={accountLabel} found={twos} onDone={again} />
+              <TwoAccountsList rows={rows} label={accountLabel} found={twos} onDone={again} />
               {rows.map((row) => {
                 const r = signupRowView(row, nowMs, mask, doorIndex && doorIndex.get(row.user_id));
                 // The account's own name first; the viewer's contacts fill the
