@@ -43,7 +43,7 @@ BEGIN
   o := to_jsonb(OLD); n := to_jsonb(NEW);
   -- A picture a tenant shared to the wall comes off the listing when they ask for it to (0289): it is theirs.
   IF TG_TABLE_NAME = 'property_photos' AND to_regclass('public.stay_pictures') IS NOT NULL
-     AND EXISTS (SELECT 1 FROM stay_pictures s WHERE s.listing_photo_id = OLD.id AND s.submitted_by = auth.uid()) THEN RETURN NEW; END IF;
+     AND EXISTS (SELECT 1 FROM stay_pictures s WHERE s.listing_photo_id = (o ->> 'id')::uuid AND s.submitted_by = auth.uid()) THEN RETURN NEW; END IF;
   IF coalesce(user_role_in_instance(nullif(o ->> 'instance_id', '')::uuid), '') IN ('owner', 'admin') OR coalesce(public.their_own_row(o), false) THEN RETURN NEW; END IF;
   FOREACH c IN ARRAY ARRAY['archived_at', 'removed_at'] LOOP
     IF o ? c AND o ->> c IS NULL AND n ->> c IS NOT NULL THEN
