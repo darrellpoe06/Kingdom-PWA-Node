@@ -31,7 +31,10 @@ import { spawnSync } from 'node:child_process';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const INDEX = 'app/src/lib/learn-discover-index.json';
 export const SHELF = 'app/src/lib/learn-shelf.json'; // written with it (DR-2459)
+<<<<<<< HEAD
 export const FIRST = 'app/public/lesson-first'; // one small file for each lesson, written with it (DR-2460)
+=======
+>>>>>>> origin/main
 export const DERIVER = 'scripts/derive-learn-discover-index.mjs';
 // Everything the deriver reads: the lesson sources and its own two inputs.
 export const SOURCES = ['app/src/lib', DERIVER, 'scripts/learn-discover-weights.json'];
@@ -51,7 +54,10 @@ export function whyDerive(root = ROOT) {
   const out = join(root, INDEX);
   if (!existsSync(out)) return 'the index is not here yet';
   if (!existsSync(join(root, SHELF))) return 'the shelf is not here yet';
+<<<<<<< HEAD
   if (!existsSync(join(root, FIRST))) return 'the lessons that open by themselves are not here yet';
+=======
+>>>>>>> origin/main
   const made = statSync(out).mtimeMs;
   for (const s of SOURCES) {
     if (newestMtime(join(root, s), out) > made) return `${s} changed after the index was made`;

@@ -66,7 +66,10 @@ function peopleSaid(id) {
 }
 const OUT = join(ROOT, 'app/src/lib/learn-discover-index.json');
 const SHELF = join(ROOT, 'app/src/lib/learn-shelf.json');
+<<<<<<< HEAD
 const FIRST = join(ROOT, 'app/public/lesson-first');
+=======
+>>>>>>> origin/main
 const WEIGHTS = join(ROOT, 'scripts/learn-discover-weights.json');
 const CHECK = process.argv.includes('--check');
 const REFRESH = process.argv.includes('--refresh-weights');
@@ -225,6 +228,7 @@ const shelf = `${JSON.stringify({
     lessons: c.buildScheduleRows().length,
   })),
 })}\n`;
+<<<<<<< HEAD
 
 // One small file for each lesson, so a shared link shows its lesson before the books arrive (DR-2460).
 function writeFirstLessons() {
@@ -243,6 +247,8 @@ function writeFirstLessons() {
   return n;
 }
 
+=======
+>>>>>>> origin/main
 if (CHECK) {
   const have = existsSync(OUT) ? readFileSync(OUT, 'utf8') : '';
   if (have !== next || !existsSync(SHELF) || readFileSync(SHELF, 'utf8') !== shelf) {
@@ -251,7 +257,10 @@ if (CHECK) {
   }
   console.log('learn-discover-index.json is current.');
 } else {
+<<<<<<< HEAD
   const first = writeFirstLessons();
+=======
+>>>>>>> origin/main
   writeFileSync(SHELF, shelf);
   writeFileSync(OUT, next);
   const j = JSON.parse(next);
