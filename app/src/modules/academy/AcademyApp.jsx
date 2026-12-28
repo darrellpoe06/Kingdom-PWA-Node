@@ -9,6 +9,7 @@ import AcademyBanner from './AcademyBanner.jsx';
 import * as P from './pages.jsx';
 import AdminScreen from './AdminScreen.jsx';
 import Tool from './Tools.jsx';
+import Enroll from './Enroll.jsx';
 import { courseById } from './catalog.js';
 import { Dashboard, Lesson } from './Learn.jsx';
 import { Verify } from './Assess.jsx';
@@ -41,7 +42,7 @@ function Screen({ page, id }) {
     const c = courseById(id);
     return c ? <CoursePage course={c} /> : <P.Courses />;
   }
-  if (page === 'enroll') return <P.Enroll id={id} />;
+  if (page === 'enroll') return <Enroll />;
   if (page === 'dashboard') return <Dashboard />;
   if (page === 'lesson') return <Lesson />;
   if (page === 'admin') return <AdminScreen />;

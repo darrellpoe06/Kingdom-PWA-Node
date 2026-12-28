@@ -3897,6 +3897,21 @@
       "notes": "Tokens not measured."
     },
     {
+      "id": "academy-square-checkout",
+      "date": "2026-12-28",
+      "task": "Academy checkout through Square: orders, signed payment confirmation, refunds, enrollment page",
+      "drs": [
+        "DR-2469"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 24,
+      "notes": "Tokens not measured."
+    },
+    {
       "id": "academy-phase-1-preview",
       "date": "2026-12-27",
       "task": "Poe Properties Academy phase 1: its own address, pages, demo dashboards, holding page; nothing sold, nothing enrolls",

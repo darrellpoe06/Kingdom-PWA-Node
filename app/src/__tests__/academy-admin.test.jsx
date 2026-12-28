@@ -10,6 +10,7 @@ const rows = {
   academy_customers: [{ user_id: 'u9', full_name: 'Ada Student', created_at: '2026-12-28T18:00:00Z' }],
   academy_entitlements: [],
   academy_certificates: [],
+  academy_orders: [],
   academy_lessons: [],
 };
 vi.mock('../lib/supabase.js', () => {
