@@ -100,7 +100,7 @@ export function TherapyReminder() {
           Money stress. Family stress. Marriage stress. Grief. Parenting hard seasons. You don't have to carry it alone — and you don't have to wait until it's a crisis to reach out.
         </p>
         <p className="text-xs text-[#5A5751] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>
-          Faith-integrated therapy · {tlcClinicianLine()} · {tlcInsurersLine().replace('Accepts', 'accepts')} · {FAMILY_MINISTRIES.tlc.modes}.
+          Christ-centered if desired · {tlcClinicianLine()} · {tlcInsurersLine().replace('Accepts', 'accepts')} · {FAMILY_MINISTRIES.tlc.modes}.
         </p>
         <div className="text-[0.625rem] uppercase tracking-wider font-semibold text-[#5A6E3D]">Book a session →</div>
       </a>
@@ -123,7 +123,7 @@ export function AdvisementBanner() {
     {
       brand: FAMILY_MINISTRIES.tlc.name,
       tagline: FAMILY_MINISTRIES.tlc.tagline,
-      detail: `Online & in-person · ${tlcInsurersLine()} · ${tlcClinicianLine()}`,
+      detail: `Telehealth · ${tlcInsurersLine()} · ${tlcClinicianLine()}`,
       cta: 'Book a Session →',
       url: FAMILY_MINISTRIES.tlc.bookingUrl,
       tag: 'Mental Health',

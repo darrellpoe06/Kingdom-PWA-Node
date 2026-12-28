@@ -30,10 +30,12 @@ A client meets an airy blue-white door that leads with scheduling. Staff screens
 5. Champagne is ornament only (a stroke, a fill, a rule), never a text color.
 6. Rebuilt the same day to the practice's reference image as the blueprint: the hero (hydrangeas left, the sofa right, the gold heart-and-leaf mark, italic TLC, the motto, the gold-outlined care line, the navy faith pill); the wide light scheduling card (video mark, gold rule, round navy arrow); gold-ringed icon cards with a gold underline; a navy bottom bar with a gold edge; the whole name on a phone; the floating comfort controls small and see-through while idle on a phone; telehealth only; the team line in place of the clinician's name in the blurb.
 
+7. Corrections on the practice's approval of the look (2026-12-28): the practice is presented as a team of licensed professionals, Christina Poe, LCSW among them as an active treating clinician (roster, provider option and the 7 count unchanged); faith integration reads "if desired" wherever it is named, with one plain line on the home that it is never required; "in-person" is gone from the TLC lines on the operator tab, the family banners and the Moore door (telehealth). The records system is TherapyNotes and the scheduler Acuity.
+
 ## Verification
 
-- `the-tlc-door-wears-powder-blue-and-navy.test.jsx` (11 cases, one proven-to-catch); the door suites retargeted, not relaxed; contrast and legibility guards PASS.
-- Observed in a browser at 344, 390, 820 and 1440 px: zero page errors, zero horizontal overflow.
+- `the-tlc-door-wears-powder-blue-and-navy.test.jsx` (14 cases, two proven-to-catch); the door suites retargeted, not relaxed; contrast and legibility guards PASS.
+- Observed in a browser at 344 and 690 (a Galaxy Z Fold shut and open), 390, 820 and 1440 px: zero page errors, zero horizontal overflow.
 
 ## Gaps
 
@@ -41,7 +43,9 @@ A client meets an airy blue-white door that leads with scheduling. Staff screens
 | --- | --- | --- |
 | The door, welcome, home, Mental skills, Join the team, sign-in | ivory & forest | powder blue & navy, observed in a browser: closed |
 | Signed-in staff screens (Inquiries, Client Growth, Revenue, Training, Team, Assistant, Onboarding) | ivory & forest | same remap, not observed in a browser (the sandbox cannot reach the database): open, re-review: 2027-01-04 |
-| Forms & Documents, Billing & Payments, Messages & Updates | not in the app | not drawn until the practice gives its client portal address: open, re-review: 2027-01-04 |
+| Forms & Documents, Billing & Payments, Messages & Updates | not in the app | TherapyNotes' client portal carries all three; not drawn until the practice gives its portal address: open, re-review: 2027-01-04 |
 | The hero pictures | none | two crops of the practice's own reference image (hydrangeas, sofa), 2x upscaled, so soft at desktop size; a full-size original would replace them: open, re-review: 2027-01-04 |
 | The reference's bell and its Appointments / Telehealth / My Team / Profile bar items | not in the app | not drawn (no connected screen); the bar keeps the door's real sections: open, re-review: 2027-01-04 |
+| Headshots and the scheduler link in production | unverified | still unverified from this session (no route to those hosts): open, re-review: 2027-01-04 |
+| The staff handbook and hiring notes name SimplePractice | as written | unchanged; the practice says TherapyNotes: open, re-review: 2027-01-04 |
 | Install icons; the operator tab's own copy of the brand lines | forest; old lines | unchanged: open, re-review: 2027-01-04 |

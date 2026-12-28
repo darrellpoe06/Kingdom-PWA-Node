@@ -443,7 +443,7 @@ function PracticeTab() {
     <div className="space-y-3">
       <h2 className="text-lg font-bold text-[#1A1815]" style={SERIF}>TLC Therapy Solutions</h2>
       <p className="text-sm text-[#5A5751]">
-        Faith-aware counseling and wellness. Ask for a call about fit — contact info only here; everything
+        Counseling and wellness from a team of licensed mental health professionals, by telehealth. Christ-centered care if desired, never required. Ask for a call about fit — contact info only here; everything
         clinical stays in the counseling room where it belongs.
       </p>
       <div>

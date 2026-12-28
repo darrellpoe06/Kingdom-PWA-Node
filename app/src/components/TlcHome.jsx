@@ -137,7 +137,7 @@ export default function TlcHome({
         </section>
       )}
 
-      <p className="text-xs text-[#5A5751] text-center px-2">Everyone is welcome here, whatever you believe.</p>
+      <p className="text-xs text-[#5A5751] text-center px-2">{TLC_BRAND.faithLine}</p>
 
       {/* The quote card: the Word's own line, on a quiet card (the theme
           paints the card), the leaf in the corner. */}
