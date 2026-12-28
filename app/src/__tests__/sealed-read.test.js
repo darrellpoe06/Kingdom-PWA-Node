@@ -1,10 +1,11 @@
 // A read about people is locked before it is printed, because the logs are public (DR-2497).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { newKey, open } from '../../../scripts/sealed-read.mjs';
 
-const path = new URL('../../../scripts/sovereign-read-over-tailnet.sh', import.meta.url).pathname;
+const path = join(__dirname, '../../../scripts/sovereign-read-over-tailnet.sh');
 const sh = readFileSync(path, 'utf8');
 const sealed = /^sealed\(\) \{[\s\S]*?^\}/m.exec(sh)[0];
 const lock = (text, key) =>

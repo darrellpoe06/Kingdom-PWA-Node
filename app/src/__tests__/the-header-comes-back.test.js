@@ -59,7 +59,7 @@ describe('the tab-row wrapper is allowed to shrink', () => {
 describe('the way back from the hideaway is in words, on the left', () => {
   it('the tucked-away row renders a Show header button when given the toggle', () => {
     // `inline` (DR-0640): on the one-tab door this row rides inside the top row.
-    expect(HATCH).toMatch(/export function TextSizeEscapeHatch\(\{ collapsed, onShowHeader = null, siteName = '', siteTagline = '', inline = false \}\)/);
+    expect(HATCH).toMatch(/export function TextSizeEscapeHatch\(\{ collapsed, onShowHeader = null, siteName = '', siteTagline = '', inline = false, tight = false \}\)/);
     expect(HATCH).toMatch(/data-testid="show-full-header"/);
     expect(HATCH).toMatch(/onClick=\{onShowHeader\}/);
     expect(HATCH).toMatch(/aria-label="Show the full header \(name, account, voice, font, theme controls\)"/);

@@ -101,7 +101,7 @@ describe('the Poe Properties door carries the platform staples', () => {
     expect(chevron.getAttribute('aria-expanded')).toBe('true');
     await click(chevron);
     // Tucked away, one bar holds the name, the way back in words and the sizes; there is no second bar (2026-12-28).
-    const back = el.querySelector('[data-testid="properties-door-header"] > div [data-testid="show-full-header"]');
+    const back = el.querySelector('[data-testid="properties-door-header"]').querySelector('[data-testid="show-full-header"]');
     expect(el.querySelectorAll('[data-testid="collapsed-row"]')).toHaveLength(1);
     expect(el.querySelector('[data-testid="properties-door-comfort"]')).toBeNull();
     expect(el.querySelector('h1').textContent).toBe('Poe Properties');
