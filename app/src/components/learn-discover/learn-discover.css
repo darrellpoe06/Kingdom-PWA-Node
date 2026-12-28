@@ -90,7 +90,7 @@
 .ld-pill input::-webkit-search-cancel-button, .ld-pill input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
 .ld-go { flex: 0 0 auto; height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ld-goldgrad); color: #2a1100 !important; font-weight: 800; font-size: 1rem; box-shadow: 0 3px 0 #a8780f, 0 5px 10px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .6); }
 .ld-help { margin: 7px 4px 0; text-align: center; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); font-size: .78rem; line-height: 1.25; }
-.ld-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px -2px 0; padding: 0 2px 4px; scrollbar-width: none; }
+.ld-chips { display: flex; gap: 6px; overflow-x: auto; margin: 8px -2px 0; padding: 0 2px 4px; scrollbar-width: none; }
 .ld-chips::-webkit-scrollbar { display: none; }
 .ld-chip-q { flex: 0 0 auto; min-height: 32px; padding: 0 12px; border: 1px solid #a8780f; border-radius: 999px; background: linear-gradient(180deg, rgba(0, 0, 0, .35), rgba(0, 0, 0, .55)); color: #fbe9b8 !important; font-size: .8rem; white-space: nowrap; }
 .ld-chip-q:hover { background: rgba(0, 0, 0, .4); }
@@ -216,7 +216,7 @@
 .ld-ph-none { display: flex; align-items: flex-end; padding: 6px; background: linear-gradient(135deg, #560701, #14100e 72%); color: #f1d9b0; font-weight: 800; font-size: .68rem; line-height: 1.15; text-transform: uppercase; letter-spacing: .03em; overflow: hidden; }
 
 /* ---- All Courses: department chips + compact photographic cards ---- */
-.ld-dchips { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 2px 8px; scrollbar-width: none; }
+.ld-dchips { display: flex; gap: 6px; overflow-x: auto; padding: 0 2px 8px; scrollbar-width: none; }
 .ld-dchips::-webkit-scrollbar { display: none; }
 .ld-dchip { flex: 0 0 auto; min-height: 34px; padding: 0 13px; border: 1.5px solid #4a4541; border-radius: 999px; background: linear-gradient(180deg, #2a2725, #1a1816); color: #f3ece9 !important; font-size: .8rem; font-weight: 600; white-space: nowrap; box-shadow: 0 2px 4px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .08); }
 .ld-dchip[aria-pressed='true'] { background: var(--ld-goldgrad); border-color: #fcd45c; color: #2a1100 !important; font-weight: 800; box-shadow: 0 3px 0 #a8780f, inset 0 1px 0 rgba(255, 255, 255, .6); }

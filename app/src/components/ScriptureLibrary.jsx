@@ -507,7 +507,7 @@ function StudyEdition() {
           Our own freely-usable edition: public-domain Scripture (modern English + KJV, shown side by side) with our clarification beside it. The two are always kept visibly separate — the Word is the Word; the notes are notes.
         </p>
         <div className="mb-2"><ShowTheWordToggle /></div>
-        <div className="flex gap-1.5 mb-3 flex-wrap" role="tablist" aria-label="Study Edition references">
+        <div className="flex gap-1.5 mb-3 overflow-x-auto pb-1" role="tablist" aria-label="Study Edition references">
           {refs.map((r) => (
             <button key={r} type="button" role="tab" aria-selected={active === r} onClick={() => setActive(r)}
               className={`px-2.5 py-1.5 text-xs whitespace-nowrap border focus:outline focus:outline-2 focus:outline-[#B85838] ${active === r ? 'bg-[#5A6E3D] text-white border-[#5A6E3D] font-medium' : 'bg-white text-[#5A5751] border-[#E8E4DC] hover:text-[#1A1815]'}`}
@@ -760,7 +760,7 @@ export default function ScriptureLibrary({ email = null, canStudy = false, sermo
         </div>
       ) : (
         <>
-          <div className="flex gap-1.5 mb-4 flex-wrap" role="tablist" aria-label="Scripture themes">
+          <div className="flex gap-1.5 mb-4 overflow-x-auto pb-1" role="tablist" aria-label="Scripture themes">
             <button type="button" role="tab" aria-selected={activeTheme === 'all'} onClick={() => setActiveTheme('all')}
               className={`px-2.5 py-1.5 text-xs whitespace-nowrap border focus:outline focus:outline-2 focus:outline-[#B85838] ${activeTheme === 'all' ? 'bg-[#1A1815] text-white border-[#1A1815] font-medium' : 'bg-white text-[#5A5751] border-[#E8E4DC] hover:text-[#1A1815]'}`}>All {THEMES.length} themes</button>
             {orderedThemes.map((t) => (
