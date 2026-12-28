@@ -47,5 +47,7 @@ export const TLC_H2 = 'text-2xl mb-4 text-[#1A1815]';
 export const TLC_CHIP = 'inline-flex items-center rounded-full bg-[#E8E4DC] px-2.5 py-1 text-[0.625rem] uppercase tracking-wider text-[#5A5751]';
 /** A round icon well — the mark beside a card title. */
 export const TLC_ICON_WELL = 'inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#E8E4DC] text-[#1A1815] shrink-0';
+/** The same well with the delicate gold ring (the theme draws the ring; elsewhere it is plain). */
+export const TLC_ICON_WELL_GOLD = 'tlc-gold-ring inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#E8E4DC] text-[#B85838] shrink-0';
 /** A circular portrait (a clinician, a member). */
 export const TLC_PORTRAIT = 'rounded-full object-cover bg-[#E8E4DC] shrink-0';

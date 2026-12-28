@@ -227,6 +227,13 @@ const ICONS = {
   folder: (
     <path d="M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4l2 2.5h8A1.5 1.5 0 0 1 20.5 9.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z" />
   ),
+  // video visit — a screen with a camera lens (the telehealth card)
+  video: (
+    <>
+      <rect x="3" y="6.5" width="12.5" height="11" rx="2.5" />
+      <path d="M15.5 10.5l5-3v9l-5-3z" />
+    </>
+  ),
   // calendar page — save-to-calendar + calendar links (was 📅)
   calendar: (
     <>

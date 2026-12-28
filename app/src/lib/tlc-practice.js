@@ -31,9 +31,21 @@ export const TLC_INSURANCE =
 export const TLC_BRAND = {
   name: 'TLC Therapy Solutions',
   tagline: 'Real Solutions for Real Life.',
-  blurb: 'Faith-integrated therapy. Online & in-person. Christina Poe, LCSW + clinical team.',
+  blurb: 'Connect with our team of licensed mental health professionals.',
+  // What a guest reads under the greeting on the home.
+  guestLine: 'Sign in to manage your appointments, connect with your care team, and access your wellness resources.',
+  // The practice's brand lines (DR-2463), in the order the door shows them.
+  // Christ-centered care is offered, never required: every client is welcome.
+  motto: 'Therapy \u2022 Support \u2022 Growth',
+  care: 'Compassionate, Culturally Responsive Mental Health Care',
+  faithNote: 'Christ-Centered if Desired',
   website: 'https://tlctherapysolutions.me',
   bookingUrl: 'https://tlctherapysolutions-scheduleappointment.as.me/',
+  // The practice's secure client portal, where a client's own forms, billing
+  // and messages live (never in this app: the TLC bright line, no PHI here).
+  // EMPTY UNTIL THE PRACTICE GIVES ITS ADDRESS: while it is empty the home
+  // draws no card that would need it (tlc-home-cards.js).
+  portalUrl: '',
 };
 
 // The services a client can book — the SAME list the Practice tab shows, lifted

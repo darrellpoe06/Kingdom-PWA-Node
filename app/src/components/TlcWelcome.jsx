@@ -16,9 +16,9 @@
 // from `sm` up. Pure presentation; the words are tlc-practice.js's.
 // =============================================================================
 import React, { useEffect } from 'react';
-import UiIcon from './UiIcon.jsx';
 import { TLC_BRAND } from '../lib/tlc-practice.js';
 import { TLC_BTN_PRIMARY, TLC_BTN_SECONDARY } from '../lib/tlc-ui.js';
+import { TlcMark, TLC_HERO_LEFT, TLC_HERO_RIGHT } from './TlcArt.jsx';
 
 const SERIF = { fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' };
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
@@ -37,19 +37,26 @@ export default function TlcWelcome({ onSignIn = () => {}, onCreateAccount = () =
       aria-modal="true"
       aria-label={`Welcome to ${TLC_BRAND.name}`}
       data-testid="tlc-welcome"
-      className="fixed inset-0 z-[90] overflow-y-auto bg-[#FAF8F4] text-[#1A1815]"
+      className="fixed inset-0 z-[90] overflow-y-auto bg-white text-[#1A1815]"
     >
-      <div className="min-h-full flex flex-col items-center justify-between px-6 pt-16 pb-10 sm:pb-16 text-center">
+      {/* The reference's corners: the hydrangeas at the left, the sofa at the right. */}
+      <span className="pointer-events-none absolute left-0 top-0 w-36 h-44 sm:w-72 sm:h-80 bg-no-repeat bg-left-top bg-contain" aria-hidden="true" style={{ backgroundImage: `url(${TLC_HERO_LEFT})` }} />
+      <span className="pointer-events-none absolute right-0 top-0 w-36 h-40 sm:w-72 sm:h-80 bg-no-repeat bg-right-top bg-contain" aria-hidden="true" style={{ backgroundImage: `url(${TLC_HERO_RIGHT})` }} />
+      <div className="relative min-h-full flex flex-col items-center justify-between px-6 pt-24 sm:pt-32 pb-8 sm:pb-12 text-center">
         <div className="flex-1 flex flex-col items-center justify-center">
-          {/* The mark: the brand's heart in the forest well, large. */}
-          <span className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-[#1A1815] text-white mb-5" aria-hidden="true"><UiIcon name="heart" className="text-3xl" /></span>
-          <div className="text-5xl leading-none" style={SERIF}>TLC</div>
-          <div className="mt-2 text-xs uppercase tracking-[0.35em] text-[#1A1815]">Therapy Solutions</div>
-          <span className="block w-10 border-t border-[#B85838] my-6" aria-hidden="true" />
-          <h1 className="text-4xl sm:text-5xl leading-tight mb-3" style={SERIF}>{TLC_BRAND.tagline}</h1>
-          <p className="text-base text-[#5A5751] sm:w-96 mx-auto">{TLC_BRAND.blurb}</p>
+          {/* The mark, the name, the motto; the gold rule; the care line as the
+              headline; Christ-centered care offered, never required (DR-2463). */}
+          <TlcMark className="w-24 h-24 mb-1" />
+          <div className="text-6xl leading-none" style={{ ...SERIF, fontWeight: 700, fontStyle: 'italic' }}>TLC</div>
+          <div className="mt-1 text-2xl text-[#1A1815] font-medium">Therapy Solutions</div>
+          <div className="mt-3 text-base text-[#B85838] font-medium tracking-wide">{TLC_BRAND.motto}</div>
+          <span className="tlc-champagne block w-12 border-t-2 border-[#B85838] my-4" aria-hidden="true" />
+          <h1 className="text-2xl sm:text-3xl leading-tight mb-3 sm:w-[30rem]" style={{ ...SERIF, fontStyle: 'italic', fontWeight: 500 }}>{TLC_BRAND.care}</h1>
+          <p className="rounded-full bg-[#1A1815] text-white px-5 py-1.5 text-sm mb-4" style={{ fontFamily: '"Fraunces", serif', fontStyle: 'italic', fontWeight: 500 }}>{TLC_BRAND.faithNote}</p>
+          <p className="text-base text-[#1A1815] sm:w-96 mx-auto" style={{ fontFamily: '"Fraunces", serif', fontStyle: 'italic' }}>{TLC_BRAND.tagline}</p>
+          <p className="text-sm text-[#5A5751] sm:w-96 mx-auto mt-1">{TLC_BRAND.blurb}</p>
         </div>
-        <div className="w-full sm:w-96 flex flex-col gap-3 mt-10">
+        <div className="w-full sm:w-96 flex flex-col gap-3 mt-7">
           <button type="button" onClick={onSignIn} className={`${TLC_BTN_PRIMARY} w-full min-h-[3.25rem] text-base`}>Sign in</button>
           <button type="button" onClick={onCreateAccount} className={`${TLC_BTN_SECONDARY} w-full min-h-[3.25rem] text-base`}>Create an account</button>
           <button type="button" onClick={onContinue} className={`mt-2 text-sm underline underline-offset-4 text-[#5A5751] hover:text-[#1A1815] py-2 ${FOCUS}`}>Continue without an account</button>

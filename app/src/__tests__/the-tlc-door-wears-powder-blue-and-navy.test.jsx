@@ -1,0 +1,130 @@
+// @vitest-environment jsdom
+// =============================================================================
+// DR-2463 — the TLC door's approved direction: powder blue & navy, scheduling
+// first, and care cards that are drawn only where they have a real place to open.
+// =============================================================================
+import { describe, it, expect, afterEach } from 'vitest';
+import { createElement, act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { THEME_CSS, THEMES, TLC_DEFAULT_THEME } from '../lib/theme-css.js';
+import { contrastRatio, scanContrast } from '../../../scripts/contrast-guard.mjs';
+import { TLC_BRAND } from '../lib/tlc-practice.js';
+import { TLC_CARE_CARDS, careCards, careCardsWaiting } from '../lib/tlc-home-cards.js';
+import TlcHome from '../components/TlcHome.jsx';
+import TlcWelcome from '../components/TlcWelcome.jsx';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+const FIELD = '#F4F8FC'; const CARD = '#FFFFFF'; const TRAY = '#DCEAF6';
+const INK = '#14233B'; const MUTED = '#53617A'; const NAVY = '#1C3557';
+const ACCENT = '#24528C'; const GOLD = '#C7B27A'; const GOLD_TEXT = '#7A6230';
+
+let root = null; let container = null;
+async function mount(el) {
+  container = document.createElement('div'); document.body.appendChild(container);
+  root = createRoot(container);
+  await act(async () => { root.render(el); });
+  return container;
+}
+afterEach(async () => { if (root) await act(async () => { root.unmount(); }); if (container) container.remove(); root = null; container = null; });
+
+describe('the palette, measured', () => {
+  it('every text pairing clears WCAG AA, and champagne is never text', () => {
+    for (const bg of [FIELD, CARD, TRAY]) {
+      expect(contrastRatio(INK, bg)).toBeGreaterThanOrEqual(7);
+      expect(contrastRatio(MUTED, bg)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(ACCENT, bg)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrastRatio('#FFFFFF', NAVY)).toBeGreaterThanOrEqual(7);
+    expect(contrastRatio(GOLD_TEXT, FIELD)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(INK, GOLD)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(GOLD, FIELD)).toBeLessThan(4.5); // why it is ornament only
+  });
+
+  it('the theme carries exactly these values, is the door default, and passes the guard', () => {
+    const rules = THEME_CSS.replace(/\/\*[\s\S]*?\*\//g, ' ').split('\n').filter((l) => l.startsWith('[data-theme="tlcblue"]')).join('\n');
+    for (const hex of [FIELD, INK, MUTED, NAVY, ACCENT, TRAY, GOLD, GOLD_TEXT]) expect(rules, `${hex} missing`).toContain(hex);
+    expect(TLC_DEFAULT_THEME).toBe('tlcblue');
+    expect(THEMES.find((t) => t.key === 'tlcblue').color).toBe(FIELD);
+    expect(THEMES.some((t) => t.key === 'tlc'), 'ivory & forest must stay in the picker').toBe(true);
+    const { themes, violations } = scanContrast();
+    expect(themes.tlcblue).toBeTruthy();
+    expect(violations.filter((v) => v.theme === 'tlcblue')).toEqual([]);
+  });
+
+  it('no true red and no dark page in the palette (DR-0099; the brief)', () => {
+    const rules = THEME_CSS.split('\n').filter((l) => l.startsWith('[data-theme="tlcblue"]')).join('\n');
+    expect(rules).not.toMatch(/#(B01E1E|FF0000|B3261E)/i);
+    expect(rules).toContain('color-scheme:light');
+  });
+});
+
+describe('the care cards are drawn only where they open something real', () => {
+  it('the approved six, in the approved order', () => {
+    expect(TLC_CARE_CARDS.map((c) => c.label)).toEqual(['My Appointments', 'My Therapist & Care Team', 'Forms & Documents', 'Billing & Payments', 'Resources & Wellness Tools', 'Messages & Updates']);
+  });
+
+  it('with no client portal address: three cards, and the other three wait on the portal — never a dead card', () => {
+    const have = { bookingUrl: TLC_BRAND.bookingUrl, portalUrl: '', onCareTeam: () => {}, onResources: () => {} };
+    const cards = careCards(have);
+    expect(cards.map((c) => c.id)).toEqual(['book', 'find-team', 'resources']);
+    for (const c of cards) expect(Boolean(c.href) || typeof c.onOpen === 'function').toBe(true);
+    expect(careCardsWaiting(have).map((c) => [c.id, c.needs])).toEqual([['forms', 'portal'], ['billing', 'portal'], ['messages', 'portal']]);
+  });
+
+  it('with the portal address: all six, the three records cards opening the portal', () => {
+    const cards = careCards({ bookingUrl: TLC_BRAND.bookingUrl, portalUrl: 'https://example.test/portal', onCareTeam: () => {}, onResources: () => {} });
+    expect(cards.length).toBe(6);
+    expect(cards.filter((c) => c.href === 'https://example.test/portal').map((c) => c.id)).toEqual(['forms', 'billing', 'messages']);
+  });
+
+  it('PROVEN-TO-CATCH: a portal address that is not https draws nothing', () => {
+    expect(careCards({ portalUrl: 'javascript:alert(1)' })).toEqual([]);
+    expect(careCards({ portalUrl: 'http://example.test' })).toEqual([]);
+  });
+
+  it('the shipped brand has no portal address yet, so the shipped home shows no portal card', () => {
+    expect(TLC_BRAND.portalUrl).toBe('');
+  });
+});
+
+describe('the home and the welcome say what the practice approved', () => {
+  it('scheduling a telehealth session is the first action on the home, and opens the live scheduler', async () => {
+    await mount(createElement(TlcHome, { signedIn: true, name: 'Ada', tiles: careCards({ bookingUrl: TLC_BRAND.bookingUrl, onCareTeam: () => {}, onResources: () => {} }), hour: 9 }));
+    const home = container.querySelector('[data-testid="tlc-home"]');
+    const cta = home.querySelector('[data-testid="tlc-home-schedule"]');
+    expect(home.querySelector('[aria-label="Schedule a session"]').textContent).toContain('Schedule a Telehealth Therapy Session');
+    expect(cta.getAttribute('href')).toBe(TLC_BRAND.bookingUrl);
+    const firstTile = home.querySelector('[data-testid^="tlc-home-tile-"]');
+    expect(cta.compareDocumentPosition(firstTile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(home.textContent).toContain('My Appointments');
+    expect(home.textContent).not.toContain('Billing & Payments');
+  });
+
+  it('the refinements hold: telehealth only, the team line, the guest line, the kept lines (DR-2463)', async () => {
+    expect(TLC_BRAND.tagline).toBe('Real Solutions for Real Life.');
+    expect(TLC_BRAND.blurb).toBe('Connect with our team of licensed mental health professionals.');
+    await mount(createElement(TlcHome, { tiles: [], hour: 9 }));
+    const text = container.textContent;
+    expect(text).toContain('Sign in to manage your appointments, connect with your care team, and access your wellness resources.');
+    expect(text).not.toContain('keep your place in your lessons');
+    expect(text).not.toMatch(/in[- ]person/i);
+    expect(text).not.toContain('Christina Poe');
+    // the scheduling card is a light card with the video mark and one navy button
+    const card = container.querySelector('[data-testid="tlc-home-schedule"]');
+    expect(card.className).toContain('bg-white');
+    expect(card.className).not.toContain('bg-[#1A1815]');
+    expect(card.textContent).toContain('Schedule a Telehealth Therapy Session');
+    expect(card.querySelector('svg'), 'the video visit mark').toBeTruthy();
+  });
+
+  it('Christ-centered care is offered, never required, in words on both screens', async () => {
+    await mount(createElement(TlcHome, { tiles: [] }));
+    for (const line of ['Therapy \u2022 Support \u2022 Growth', 'Compassionate, Culturally Responsive Mental Health Care']) expect(container.textContent).toContain(line);
+    expect(container.textContent).toContain('Christ-Centered if Desired');
+    expect(container.textContent).toContain('Everyone is welcome here');
+    await act(async () => { root.unmount(); }); container.remove();
+    await mount(createElement(TlcWelcome));
+    const w = container.textContent;
+    for (const line of ['Therapy \u2022 Support \u2022 Growth', 'Compassionate, Culturally Responsive Mental Health Care', 'Christ-Centered if Desired']) expect(w).toContain(line);
+  });
+});
