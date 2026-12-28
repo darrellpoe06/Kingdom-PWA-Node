@@ -270,10 +270,10 @@ describe('Onboarding: Jobs and Applicants (owner/admin)', () => {
     expect(steps.some((s) => /✓ Hired · invite sent/.test(s))).toBe(true);
     expect(steps.some((s) => /✓ Packet approved/.test(s))).toBe(true);
     expect(steps.some((s) => /○ Invited to the platform/.test(s))).toBe(true);
-    expect(sam.textContent).toContain('Hand-off to SimplePractice');
+    expect(sam.textContent).toContain('Hand-off to TherapyNotes');
     expect(sam.textContent).toContain('never holds one');
     expect(sam.textContent).toContain('Sam, welcome to TLC Therapy Solutions.');
-    await click([...sam.querySelectorAll('button')].find((b) => /Mark active on SimplePractice/.test(b.textContent)));
+    await click([...sam.querySelectorAll('button')].find((b) => /Mark active on TherapyNotes/.test(b.textContent)));
     await settle();
     expect(sent.marks).toEqual([{ id: 'a2', status: 'active' }]);
     // Jane: hire

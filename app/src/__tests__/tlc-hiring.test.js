@@ -98,9 +98,11 @@ describe('the pipeline from real state', () => {
 
 describe('the telehealth hand-off is recorded, not pretended', () => {
   it('names the platform the handbook names, flags it for Christina, and lists the steps the office does there', () => {
-    expect(TLC_TELEHEALTH.name).toBe('SimplePractice');
-    expect(JSON.stringify(TLC_HANDBOOK)).toContain('SimplePractice');
-    expect(TLC_TELEHEALTH.confirm).toBe(true);
+    expect(TLC_TELEHEALTH.name).toBe('TherapyNotes');
+    expect(JSON.stringify(TLC_HANDBOOK)).toContain('TherapyNotes');
+    expect(JSON.stringify(TLC_HANDBOOK)).toContain('Acuity');
+    expect(JSON.stringify(TLC_HANDBOOK) + JSON.stringify(TLC_TELEHEALTH)).not.toContain('SimplePractice');
+    expect(TLC_TELEHEALTH.confirm).toBe(false);
     expect(TLC_TELEHEALTH.steps.length).toBeGreaterThanOrEqual(3);
     expect(TLC_TELEHEALTH.steps.join(' ')).toMatch(/never holds one/);
     expect(TELEHEALTH_STATUSES.map((s) => s.key)).toEqual(['not-started', 'invited', 'active']);
@@ -108,7 +110,8 @@ describe('the telehealth hand-off is recorded, not pretended', () => {
   it('the message to the hire names the platform and says the app never asks for a password', () => {
     const m = telehealthHandoffMessage({ name: 'Jane' });
     expect(m).toMatch(/^Jane, welcome to TLC Therapy Solutions\./);
-    expect(m).toContain('SimplePractice');
+    expect(m).toContain('TherapyNotes');
+    expect(m).toContain('Acuity');
     expect(m).toMatch(/nobody at TLC will ever ask for it/);
     expect(telehealthHandoffMessage({})).toMatch(/^Welcome, welcome/);
   });

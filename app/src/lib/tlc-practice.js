@@ -52,13 +52,14 @@ export const TLC_BRAND = {
   portalUrl: 'https://www.therapyportal.com/p/tlctherapy61820/',
 };
 
+// Every appointment is by telehealth, and each card says so.
 // The services a client can book — the SAME list the Practice tab shows, lifted
 // here so the client door renders one record, not a copy that drifts.
 export const TLC_SERVICES = [
-  { name: 'Individual Therapy', desc: 'One-on-one · adult', for: 'Anxiety · depression · grief · life transitions · faith integration if desired' },
-  { name: 'Couples Therapy', desc: 'Marriage & relationships', for: 'Communication · conflict · pre-marital · rebuilding trust' },
-  { name: 'Family Therapy', desc: 'Multi-generation work', for: 'Parent-child · sibling dynamics · blended families' },
-  { name: 'Child & Adolescent', desc: 'Ages 6-17', for: 'Anxiety · school refusal · behavioral · trauma · identity' },
-  { name: 'Group Therapy', desc: 'Themed cohort groups', for: 'Connection-based healing · processing in community' },
-  { name: 'Clinical Consultation', desc: 'For pastors & professionals', for: 'Referral guidance · faith-clinical integration if desired · supervision' },
+  { name: 'Individual Therapy', desc: 'Telehealth · One-on-one · adult', for: 'Anxiety · depression · grief · life transitions · faith integration if desired' },
+  { name: 'Couples Therapy', desc: 'Telehealth · Marriage & relationships', for: 'Communication · conflict · pre-marital · rebuilding trust' },
+  { name: 'Family Therapy', desc: 'Telehealth · Multi-generation work', for: 'Parent-child · sibling dynamics · blended families' },
+  { name: 'Child & Adolescent', desc: 'Telehealth · Ages 6-17', for: 'Anxiety · school refusal · behavioral · trauma · identity' },
+  { name: 'Group Therapy', desc: 'Telehealth · Themed cohort groups', for: 'Connection-based healing · processing in community' },
+  { name: 'Clinical Consultation', desc: 'Telehealth · For pastors & professionals', for: 'Referral guidance · faith-clinical integration if desired · supervision' },
 ];

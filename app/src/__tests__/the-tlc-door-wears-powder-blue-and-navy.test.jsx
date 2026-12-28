@@ -227,6 +227,11 @@ describe('a practice with a team, by telehealth (the practice, 2026-12-28)', () 
     expect(read('../components/Practice.jsx')).toContain('<option value="christina">');
   });
 
+  it('every appointment a client can book is named telehealth', () => {
+    expect(TLC_SERVICES).toHaveLength(6);
+    for (const svc of TLC_SERVICES) expect(svc.desc, svc.name).toMatch(/^Telehealth · /);
+  });
+
   it('faith integration is offered, never required, wherever it is named', () => {
     expect(TLC_BRAND.faithLine).toMatch(/available if you want them/);
     expect(TLC_BRAND.faithLine).toMatch(/never required/);
