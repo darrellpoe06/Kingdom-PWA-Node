@@ -29,7 +29,8 @@ BEGIN
     got := pg_temp.sees(r.k, r.i);
     IF got IS DISTINCT FROM r.want THEN RAISE EXCEPTION '0413: % reads "%", not "%"', r.who, got, r.want; END IF;
   END LOOP;
-  IF (SELECT count(*) FROM pg_policies WHERE policyname = 'church_office_only_select') < 20 THEN RAISE EXCEPTION '0413: the books are not closed'; END IF;
+  -- Named, not counted: a database with fewer tables is not an open one.
+  IF EXISTS (SELECT 1 FROM unnest(ARRAY['accounts', 'transactions', 'debts', 'contractors_1099']) t WHERE NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = t AND policyname = 'church_office_only_select')) THEN RAISE EXCEPTION '0413: the books are not closed'; END IF;
 END $$;
 SELECT '0413 BOOKS AND CARE SMOKE: PASS' AS result;
 ROLLBACK;
