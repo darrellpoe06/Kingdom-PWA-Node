@@ -60,28 +60,26 @@ jobs:
       - name: Run the braked watcher against the real ledgers
         run: |
           set -euo pipefail
-          node scripts/review-watcher.mjs | tee watch-report.md
+          # The gaps we wrote down come first, and are the count in the title (DR-2486). The older dates
+          # below are mostly history: 2,668 of them on 2026-12-28 hid the 11 that were real.
+          node scripts/open-gaps.mjs --report | tee watch-report.md
+          printf '\n---\n\nOlder dates found in the records, mostly history:\n\n' >> watch-report.md
+          node scripts/review-watcher.mjs | tee -a watch-report.md
           {
             echo "## Review watch — drive report"
             echo ""
             cat watch-report.md
           } >> "$GITHUB_STEP_SUMMARY"
-      # ACTUATOR (2026-07-30 comprehensive review): 25 consecutive green runs
-      # wrote step summaries nobody read while the overdue backlog grew 49→73
-      # (then the same day's glob-widening measured the honest 112). Machinery
-      # without an actuator is a report, not pressure — same pattern as
-      # site-health's rolling `incident` issue: one open `overdue`-labeled
-      # issue carries the current drive report; each daily pass updates it;
-      # it closes itself the day the overdue count reaches zero.
+      # One rolling `overdue` issue carries the report; it closes itself when no gap is due.
       - name: Keep the rolling `overdue` ledger issue current
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
           set -uo pipefail
-          overdue_line=$(grep -oE '\*\*Overdue \([0-9]+\)\*\*' watch-report.md | head -1 || true)
+          overdue_line=$(grep -oE '\*\*Open gaps due now \([0-9]+\)\*\*' watch-report.md | head -1 || true)
           count=$(printf '%s' "$overdue_line" | grep -oE '[0-9]+' || echo 0)
-          title="review-watcher: ${count} overdue re-review commitments"
+          title="review-watcher: ${count} open gaps due now"
           open_issue=$(gh issue list --repo "$REPO" --label overdue --state open --search "in:title review-watcher" --json number --jq '.[0].number // ""')
           if [ "$count" = "0" ]; then
             if [ -n "$open_issue" ]; then
