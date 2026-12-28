@@ -2341,6 +2341,21 @@
       "notes": ""
     },
     {
+      "id": "functions-answer-whom-they-name",
+      "date": "2026-12-28",
+      "task": "Security check and permissions fix",
+      "drs": [
+        "DR-2477"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "everything-at-the-foot",
       "date": "2026-12-27",
       "task": "The whole row at the foot of a lesson, and no blank space after it",
