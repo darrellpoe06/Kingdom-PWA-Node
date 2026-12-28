@@ -6038,6 +6038,21 @@
       "notes": "Four layers: builder, NAS census, receipt 0353, reader. Migration proven on local PostgreSQL 16."
     },
     {
+      "id": "tlc-wears-only-tlc",
+      "date": "2026-12-28",
+      "task": "TLC keeps its own palette on the door and inside PoeTech; staff tiles grouped apart",
+      "drs": [
+        "DR-2475"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "Tokens not measured."
+    },
+    {
       "id": "tlc-door-powder-blue-and-navy",
       "date": "2026-12-28",
       "task": "The TLC door's approved powder blue and navy finish beside ivory and forest, scheduling first on the home, care cards drawn only where they open something real",

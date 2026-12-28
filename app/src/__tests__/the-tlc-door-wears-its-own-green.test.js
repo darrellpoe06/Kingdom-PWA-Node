@@ -203,9 +203,9 @@ describe('a device that chose a palette in the family app still opens the TLC do
     withStorage(() => {
       store.set('poe-theme-pref', 'heritage');
       enterTlcDoorContext('?tlc=1');
-      saveThemePref('midnight');
-      expect(readThemePref()).toBe('midnight');
-      expect(store.get('poe-theme-pref:tlc')).toBe('midnight');
+      saveThemePref('tlc');
+      expect(readThemePref()).toBe('tlcblue'); // DR-2475: TLC is locked to its light look
+      expect(store.get('poe-theme-pref:tlc')).toBe('tlc');
       expect(store.get('poe-theme-pref')).toBe('heritage');
       // back in the family app (no scope), Heritage is untouched
       setThemeScope('');

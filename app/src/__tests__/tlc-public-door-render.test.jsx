@@ -90,8 +90,11 @@ describe('TlcPublicDoor — the sendable client door', () => {
     expect(header.className).toContain('ts-safe-sticky');
     // the bar: the brand as the h1, Book, the staff login, the chevron
     expect(header.querySelector('h1').textContent).toBe(TLC_BRAND.name);
+    // the app bar starts clean on every width (DR-2475); the chevron opens the rest
+    const opener = header.querySelector('button[aria-label^="Show the full header"]');
+    expect(opener, 'no hideaway chevron').toBeTruthy();
+    await act(async () => { opener.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     const chevron = header.querySelector('button[aria-label^="Hide the top space"]');
-    expect(chevron, 'no hideaway chevron').toBeTruthy();
     expect(chevron.getAttribute('aria-expanded')).toBe('true');
     expect(header.textContent).toContain(TLC_BRAND.tagline);
     expect(header.textContent).toContain(TLC_BRAND.blurb);
@@ -184,7 +187,7 @@ describe('a lesson served by link — taste and see (Darrell 2026-09-10)', () =>
     // the link lands on the Learn tab of the visitor's slider (Darrell: "The
     // lessons should be on another tab for those who are not signed in")
     const tabs = Array.from(container.querySelectorAll('[role="tablist"][aria-label="TLC door sections"] [role="tab"]'));
-    expect(tabs.map((t) => t.textContent.trim())).toEqual(['Find your therapist', 'Mental skills', 'Join the team']);
+    expect(tabs.map((t) => t.textContent.trim())).toEqual(['Find your therapist', 'Mental skills', 'Careers']);
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
     expect(text).toContain('Shared with you');
     expect(text).toMatch(/taste and see/);

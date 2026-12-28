@@ -57,11 +57,11 @@ describe('readHeaderCollapsed', () => {
     expect(readHeaderCollapsed(s, false)).toBe(true);
     const props = readFileSync(join(HERE, '..', 'components', 'PropertiesDoor.jsx'), 'utf8');
     expect(props, 'PropertiesDoor opens with the header shown').toContain('readHeaderCollapsed(undefined, false)');
-    // The TLC door (DR-1197): shown on a wide screen, TUCKED on a phone, so
-    // the first phone screen is the reference's home and not a control row;
+    // The TLC door (DR-2475, after DR-1197): a clean app bar on every width, so
+    // the first screen is the home and not a stack of brand lines;
     // a saved choice still wins (the fallback only names what ABSENT means).
     const tlc = readFileSync(join(HERE, '..', 'components', 'TlcPublicDoor.jsx'), 'utf8');
-    expect(tlc, 'TlcPublicDoor names its first-run default per screen width').toContain('readHeaderCollapsed(undefined, firstHeaderCollapsed(isPhoneWidth()))');
+    expect(tlc, 'TlcPublicDoor starts with the clean bar').toContain('readHeaderCollapsed(undefined, true)');
   });
 
   it('reads collapsed only for the exact "1" string', () => {

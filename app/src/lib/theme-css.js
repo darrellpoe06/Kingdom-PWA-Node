@@ -12,7 +12,7 @@
 // =============================================================================
 
 import { useCallback, useEffect, useState } from 'react';
-export const THEME_CSS = `
+const PALETTE_CSS = `
 
 /* ===================================================================
    FORM CONTROLS — every theme paints them, or the browser will
@@ -201,7 +201,7 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 .brand-explains{color:#B3261E}
 [data-theme="midnight"] .brand-explains,[data-theme="night"] .brand-explains{color:#FF6B6B}
 [data-theme="tlc"] .brand-explains{color:#2F5D4A}
-[data-theme="tlcblue"] .brand-explains{color:#24528C}
+[data-theme="tlcblue"] .brand-explains{color:#1F5373}
 [data-theme="lovecorner"] .text-\\[\\#B85838\\]{color:#C03222!important}
 [data-theme="lovecorner"] .text-\\[\\#5A6E3D\\]{color:#5A6E3D!important}
 /* The black of the ring: strong rules stay black, the FILLS go red, which
@@ -441,17 +441,17 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
    picker: the base literals are remapped, so every TLC screen inherits
    it and nothing a screen keys on changes.
    =================================================================== */
-[data-theme="tlcblue"]{--form-surface:#FFFFFF;--form-ink:#14233B;--form-line:#C3D0DE;--form-hint:#5F6B84;color-scheme:light;color-scheme:light only}
-[data-theme="tlcblue"]{background-color:#F4F8FC;color:#14233B;letter-spacing:0}
-[data-theme="tlcblue"] .bg-\\[\\#FAF8F4\\]{background-color:#F4F8FC!important}
-[data-theme="tlcblue"] .bg-white{background-color:#FFFFFF!important;box-shadow:0 1px 2px rgba(20,35,59,0.04),0 8px 24px rgba(20,35,59,0.07)}
+[data-theme="tlcblue"]{--form-surface:#FFFFFF;--form-ink:#183B56;--form-line:#C3D0DE;--form-hint:#5F6B84;color-scheme:light;color-scheme:light only}
+[data-theme="tlcblue"]{background-color:#FAFCFE;color:#183B56;letter-spacing:0}
+[data-theme="tlcblue"] .bg-\\[\\#FAF8F4\\]{background-color:#FAFCFE!important}
+[data-theme="tlcblue"] .bg-white{background-color:#FFFFFF!important;box-shadow:0 1px 2px rgba(24,59,86,0.04),0 8px 24px rgba(24,59,86,0.07)}
 [data-theme="tlcblue"] .bg-white:not([class*="rounded"]){border-radius:16px}
-[data-theme="tlcblue"] .bg-\\[\\#E8E4DC\\]{background-color:#DCEAF6!important}
-[data-theme="tlcblue"] .bg-\\[\\#F0EDE6\\]{background-color:#EAF1F8!important}
-[data-theme="tlcblue"] .bg-\\[\\#F2EFE9\\]{background-color:#EAF1F8!important}
-[data-theme="tlcblue"] .bg-\\[\\#F0ECE4\\]{background-color:#EAF1F8!important}
-[data-theme="tlcblue"] .bg-\\[\\#F0F4EA\\]{background-color:#DCEAF6!important}
-[data-theme="tlcblue"] .bg-\\[\\#E4EED6\\]{background-color:#DCEAF6!important}
+[data-theme="tlcblue"] .bg-\\[\\#E8E4DC\\]{background-color:#DCECF5!important}
+[data-theme="tlcblue"] .bg-\\[\\#F0EDE6\\]{background-color:#F7F4EF!important}
+[data-theme="tlcblue"] .bg-\\[\\#F2EFE9\\]{background-color:#F7F4EF!important}
+[data-theme="tlcblue"] .bg-\\[\\#F0ECE4\\]{background-color:#F7F4EF!important}
+[data-theme="tlcblue"] .bg-\\[\\#F0F4EA\\]{background-color:#DCECF5!important}
+[data-theme="tlcblue"] .bg-\\[\\#E4EED6\\]{background-color:#DCECF5!important}
 [data-theme="tlcblue"] .border-\\[\\#E8E4DC\\]{border-color:#DDE6EF!important}
 [data-theme="tlcblue"] .border-\\[\\#C9C2B4\\]{border-color:#C9D6E3!important}
 [data-theme="tlcblue"] .border-\\[\\#C9BFA8\\]{border-color:#C9D6E3!important}
@@ -459,42 +459,42 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="tlcblue"] .border-\\[\\#1A1815\\]{border-color:#8DA2BA!important}
 [data-theme="tlcblue"] .border-\\[\\#1A1815\\]:not([class*="rounded"]){border-radius:14px}
 [data-theme="tlcblue"] .border-2{border-radius:16px}
-[data-theme="tlcblue"] .text-\\[\\#1A1815\\]{color:#14233B!important}
-[data-theme="tlcblue"] .text-\\[\\#FAF8F4\\]{color:#F4F8FC!important}
+[data-theme="tlcblue"] .text-\\[\\#1A1815\\]{color:#183B56!important}
+[data-theme="tlcblue"] .text-\\[\\#FAF8F4\\]{color:#FAFCFE!important}
 [data-theme="tlcblue"] .text-\\[\\#5A5751\\]{color:#53617A!important}
 [data-theme="tlcblue"] .text-\\[\\#6B665E\\]{color:#53617A!important}
 [data-theme="tlcblue"] .text-\\[\\#8A857C\\]{color:#5F6B84!important}
-[data-theme="tlcblue"] .text-\\[\\#3F5226\\]{color:#24528C!important}
-[data-theme="tlcblue"] .text-\\[\\#2F5D50\\]{color:#24528C!important}
-[data-theme="tlcblue"] .bg-\\[\\#1A1815\\]{background-color:#1C3557!important}
+[data-theme="tlcblue"] .text-\\[\\#3F5226\\]{color:#1F5373!important}
+[data-theme="tlcblue"] .text-\\[\\#2F5D50\\]{color:#1F5373!important}
+[data-theme="tlcblue"] .bg-\\[\\#1A1815\\]{background-color:#183B56!important}
 [data-theme="tlcblue"] .bg-\\[\\#1A1815\\]:not([class*="rounded"]){border-radius:12px}
 [data-theme="tlcblue"] .bg-\\[\\#5A5751\\]{background-color:#53617A!important}
 [data-theme="tlcblue"] .border-\\[\\#5A5751\\]{border-color:#53617A!important}
-[data-theme="tlcblue"] .hover\\:bg-\\[\\#1A1815\\]:hover{background-color:#142A47!important;color:#FFFFFF!important}
-[data-theme="tlcblue"] .hover\\:bg-\\[\\#FAF8F4\\]:hover{background-color:#EAF1F8!important}
+[data-theme="tlcblue"] .hover\\:bg-\\[\\#1A1815\\]:hover{background-color:#102A40!important;color:#FFFFFF!important}
+[data-theme="tlcblue"] .hover\\:bg-\\[\\#FAF8F4\\]:hover{background-color:#F7F4EF!important}
 [data-theme="tlcblue"] .hover\\:bg-\\[\\#E8E4DC\\]:hover{background-color:#CFE1F1!important}
-[data-theme="tlcblue"] .text-\\[\\#B85838\\]{color:#24528C!important}
-[data-theme="tlcblue"] .border-\\[\\#B85838\\]{border-color:#1C3557!important}
-[data-theme="tlcblue"] .bg-\\[\\#B85838\\]{background-color:#1C3557!important}
+[data-theme="tlcblue"] .text-\\[\\#B85838\\]{color:#1F5373!important}
+[data-theme="tlcblue"] .border-\\[\\#B85838\\]{border-color:#183B56!important}
+[data-theme="tlcblue"] .bg-\\[\\#B85838\\]{background-color:#183B56!important}
 [data-theme="tlcblue"] .bg-\\[\\#B85838\\]:not([class*="rounded"]){border-radius:12px}
-[data-theme="tlcblue"] .hover\\:bg-\\[\\#B85838\\]:hover{background-color:#142A47!important}
-[data-theme="tlcblue"] .hover\\:text-\\[\\#B85838\\]:hover{color:#1C3557!important}
-[data-theme="tlcblue"] .hover\\:border-\\[\\#B85838\\]:hover{border-color:#1C3557!important}
+[data-theme="tlcblue"] .hover\\:bg-\\[\\#B85838\\]:hover{background-color:#102A40!important}
+[data-theme="tlcblue"] .hover\\:text-\\[\\#B85838\\]:hover{color:#183B56!important}
+[data-theme="tlcblue"] .hover\\:border-\\[\\#B85838\\]:hover{border-color:#183B56!important}
 [data-theme="tlcblue"] .text-\\[\\#5A6E3D\\]{color:#2F6C8F!important}
 [data-theme="tlcblue"] .border-\\[\\#5A6E3D\\]{border-color:#2F6C8F!important}
 [data-theme="tlcblue"] .bg-\\[\\#5A6E3D\\]{background-color:#2F6C8F!important}
-[data-theme="tlcblue"] .poe-selected{background-color:#1C3557!important;color:#FFFFFF!important;border-color:#1C3557!important}
-[data-theme="tlcblue"] .section-title-wrapper{border-color:#C7B27A!important}
-[data-theme="tlcblue"] [data-testid="top-nav-tabs"] .border-\\[\\#B85838\\]{border-color:#1C3557!important}
+[data-theme="tlcblue"] .poe-selected{background-color:#183B56!important;color:#FFFFFF!important;border-color:#183B56!important}
+[data-theme="tlcblue"] .section-title-wrapper{border-color:#C5A574!important}
+[data-theme="tlcblue"] [data-testid="top-nav-tabs"] .border-\\[\\#B85838\\]{border-color:#183B56!important}
 [data-theme="tlcblue"] .text-\\[\\#D97706\\]{color:#7A6230!important}
 [data-theme="tlcblue"] .text-\\[\\#8A6E1F\\]{color:#7A6230!important}
-[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"]{background-color:#1C3557!important}
-[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *){background-color:transparent!important;border-color:transparent!important;color:#F4F8FC!important}
-[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *):hover{border-color:#C7B27A!important}
-[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn-on:not(.poe-dock-menu *){background-color:#C7B27A!important;border-color:#C7B27A!important;color:#14233B!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"]{background-color:#183B56!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *){background-color:transparent!important;border-color:transparent!important;color:#FAFCFE!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *):hover{border-color:#C5A574!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn-on:not(.poe-dock-menu *){background-color:#C5A574!important;border-color:#C5A574!important;color:#183B56!important}
 [data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *) .poe-dock-accent{color:#E9DDB8!important}
-[data-theme="tlcblue"] .focus\\:outline-\\[\\#B85838\\]:focus{outline-color:#1C3557!important}
-[data-theme="tlcblue"] .ring-\\[\\#B85838\\]{--tw-ring-color:#1C3557!important}
+[data-theme="tlcblue"] .focus\\:outline-\\[\\#B85838\\]:focus{outline-color:#183B56!important}
+[data-theme="tlcblue"] .ring-\\[\\#B85838\\]{--tw-ring-color:#183B56!important}
 [data-theme="tlcblue"] button{border-radius:12px}
 [data-theme="tlcblue"] input,[data-theme="tlcblue"] select,[data-theme="tlcblue"] textarea{border-radius:10px}
 [data-theme="tlcblue"] p,[data-theme="tlcblue"] li{line-height:1.55}
@@ -502,13 +502,22 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
    Decoration only (aria-hidden; a stroke, a fill or a rule, never a text
    color, which the guard refuses), on TLC's two finishes; every
    other palette leaves the ornament in its own quiet tone. */
-[data-theme="tlcblue"] svg.tlc-champagne[stroke],[data-theme="tlc"] svg.tlc-champagne[stroke]{stroke:#C7B27A!important}
-[data-theme="tlcblue"] svg.tlc-champagne[fill="currentColor"],[data-theme="tlcblue"] svg.tlc-champagne [fill="currentColor"],[data-theme="tlc"] svg.tlc-champagne[fill="currentColor"],[data-theme="tlc"] svg.tlc-champagne [fill="currentColor"]{fill:#C7B27A!important}
-[data-theme="tlcblue"] span.tlc-champagne,[data-theme="tlc"] span.tlc-champagne{border-color:#C7B27A!important}
+[data-theme="tlcblue"] svg.tlc-champagne[stroke],[data-theme="tlc"] svg.tlc-champagne[stroke]{stroke:#C5A574!important}
+[data-theme="tlcblue"] svg.tlc-champagne[fill="currentColor"],[data-theme="tlcblue"] svg.tlc-champagne [fill="currentColor"],[data-theme="tlc"] svg.tlc-champagne[fill="currentColor"],[data-theme="tlc"] svg.tlc-champagne [fill="currentColor"]{fill:#C5A574!important}
+[data-theme="tlcblue"] span.tlc-champagne,[data-theme="tlc"] span.tlc-champagne{border-color:#C5A574!important}
 /* the navy bottom bar wears the reference's gold edge */
-[data-theme="tlcblue"] nav.tlc-gold-edge,[data-theme="tlc"] nav.tlc-gold-edge{border-top:3px solid #C7B27A!important}
-[data-theme="tlcblue"] .tlc-gold-ring,[data-theme="tlc"] .tlc-gold-ring{box-shadow:0 0 0 1.5px #FFFFFF,0 0 0 2.5px #C7B27A}
-[data-theme="tlcblue"] .tlc-gold-edge,[data-theme="tlc"] .tlc-gold-edge{border-top:2px solid #C7B27A!important}
+[data-theme="tlcblue"] nav.tlc-gold-edge,[data-theme="tlc"] nav.tlc-gold-edge{border-top:3px solid #C5A574!important}
+[data-theme="tlcblue"] .tlc-gold-ring,[data-theme="tlc"] .tlc-gold-ring{box-shadow:0 0 0 1.5px #FFFFFF,0 0 0 2.5px #C5A574}
+[data-theme="tlcblue"] .tlc-gold-edge,[data-theme="tlc"] .tlc-gold-edge{border-top:2px solid #C5A574!important}
+
+/* NO BROWN, BURGUNDY OR BURNT RED ON THE POWDER-BLUE DOOR (DR-2475): the few literals and inline colors the base remap missed. */
+[data-theme="tlcblue"] .text-\\[\\#7A1F1F\\]{color:#7A5A24!important}
+[data-theme="tlcblue"] .hover\\:bg-\\[\\#3a352f\\]:hover{background-color:#102A40!important}
+[data-theme="tlcblue"] .border-\\[\\#E8E2D8\\]{border-color:#DDE6EF!important}
+[data-theme="tlcblue"] [style^="color: rgb(184, 88, 56)"],[data-theme="tlcblue"] [style*="; color: rgb(184, 88, 56)"]{color:#1F5373!important}
+[data-theme="tlcblue"] [style^="color: rgb(90, 110, 61)"],[data-theme="tlcblue"] [style*="; color: rgb(90, 110, 61)"]{color:#2F6C8F!important}
+[data-theme="tlcblue"] [style^="color: rgb(90, 87, 81)"],[data-theme="tlcblue"] [style*="; color: rgb(90, 87, 81)"]{color:#53617A!important}
+[data-theme="tlcblue"] [style^="color: rgb(26, 24, 21)"],[data-theme="tlcblue"] [style*="; color: rgb(26, 24, 21)"]{color:#183B56!important}
 
 /* ===================================================================
    THEME: MIDNIGHT — OLED-friendly true black + smooth grey gradient
@@ -843,6 +852,15 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="night"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *) .poe-dock-accent{color:#E4B93E!important}
 [data-theme="night"] .poe-selected{background-color:#C03222!important;color:#FFFFFF!important;border-color:#E4B93E!important}
 `;
+// A TLC SCREEN INSIDE ANOTHER PALETTE STAYS TLC (DR-2475). PoeTech's own TLC tabs sit under the family's theme
+// wrapper, where a dark palette's rules tie with TLC's and win by coming later. Each tlcblue rule is repeated
+// one attribute more specific, so it wins when nested; nothing outside a tlcblue box is matched.
+const TLC_SCOPE = '[data-theme="tlcblue"]';
+const NESTED_TLC_CSS = PALETTE_CSS.split('\n')
+  .filter((line) => line.startsWith(TLC_SCOPE))
+  .map((line) => line.split(TLC_SCOPE).join(`[data-theme] ${TLC_SCOPE}`))
+  .join('\n');
+export const THEME_CSS = `${PALETTE_CSS}${NESTED_TLC_CSS}\n`;
 
 // The theme swatch registry (was inline in the monolith header). Key order is
 // display order; 'cream' is the no-attribute default (the base palette).
@@ -867,7 +885,7 @@ export const THEMES = [
   { key: 'tlc',      color: '#F4F2ED', border: '#2E4A3C', label: 'TLC · ivory & forest' },
   // The practice's approved direction (DR-2471) rides beside it and is the
   // door's first look; ivory & forest stays one tap away in the picker.
-  { key: 'tlcblue',  color: '#F4F8FC', border: '#1C3557', label: 'TLC · powder blue & navy' },
+  { key: 'tlcblue',  color: '#FAFCFE', border: '#183B56', label: 'TLC · powder blue & navy' },
   { key: 'anchor',   color: '#EDEEF0', border: '#2B3440', label: 'Anchor · meek strength' },
   { key: 'bedrock',  color: '#F2EDE4', border: '#3A3228', label: 'Bedrock · sound & solid' },
   { key: 'cream',    color: '#FAF8F4', border: '#1A1815', label: 'Cream · warm light' },
@@ -1002,13 +1020,20 @@ export function carryThemeIntoScope() {
     if (THEME_KEYS.has(v)) localStorage.setItem(themePrefKey(), v);
   } catch { /* private mode */ }
 }
+// TLC WEARS ONLY TLC (DR-2475; the practice, 2026-12-28: its own identity, no dark brown, black, burgundy or
+// red; light whatever was saved). Inside the TLC door only this look is obeyed: a palette saved there or in the
+// family app is ignored.
+export const TLC_LOOKS = ['tlcblue'];
+const inScope = (key) => themeScope !== 'tlc' || TLC_LOOKS.includes(key);
+/** The palettes a picker offers where it stands. */
+export function themesForScope() { return THEMES.filter((t) => inScope(t.key)); }
 const themePrefKey = () => (themeScope ? `${THEME_PREF_KEY}:${themeScope}` : THEME_PREF_KEY);
 
 export function readThemePref(fallback = DEFAULT_THEME) {
   const miss = themeScopeDefault || fallback;
   try {
     const v = typeof localStorage !== 'undefined' ? localStorage.getItem(themePrefKey()) : null;
-    return v && THEME_KEYS.has(v) ? v : miss;
+    return v && THEME_KEYS.has(v) && inScope(v) ? v : miss;
   } catch { return miss; }
 }
 /** The look another door was last left in on this device, or its own first look (DR-2322). Reads only. */
@@ -1054,7 +1079,7 @@ export function subscribeThemePref(fn) {
 }
 /** Set + persist + publish in one call. Returns the key actually used. */
 export function setThemePref(theme) {
-  if (!THEME_KEYS.has(theme)) return readThemePref();
+  if (!THEME_KEYS.has(theme) || !inScope(theme)) return readThemePref();
   saveThemePref(theme);
   syncThemeChrome(theme);
   for (const fn of [...themeListeners]) { try { fn(theme); } catch (e) { /* a dead subscriber never blocks the rest */ } }
