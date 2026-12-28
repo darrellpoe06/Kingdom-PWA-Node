@@ -123,3 +123,16 @@ export const secondsOf = (body) => {
   const m = /^At (\d+):([0-5]\d)$/.exec(body || '');
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
+
+/** A tool's or worksheet's saved figures: the person's own row, nobody else's. */
+export async function loadAnswers(client, user, key, { ms } = {}) {
+  const r = await call(client.from('academy_worksheet_answers').select('answers').eq('user_id', user.id).eq('worksheet_key', key).maybeSingle(), ms);
+  return r.ok ? { ok: true, answers: r.data?.answers || null } : r;
+}
+
+export async function saveAnswers(client, user, key, answers, { ms } = {}) {
+  if (!user) return no('Sign in to save.');
+  const row = { user_id: user.id, worksheet_key: key, answers, updated_at: new Date().toISOString() };
+  const r = await call(client.from('academy_worksheet_answers').upsert(row, { onConflict: 'user_id,worksheet_key' }), ms);
+  return r.ok ? { ok: true, message: 'Saved.' } : r;
+}

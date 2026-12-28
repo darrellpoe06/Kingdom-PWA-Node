@@ -8,6 +8,7 @@ import CoursePage from './CoursePage.jsx';
 import AcademyBanner from './AcademyBanner.jsx';
 import * as P from './pages.jsx';
 import AdminScreen from './AdminScreen.jsx';
+import Tool from './Tools.jsx';
 import { courseById } from './catalog.js';
 import { Dashboard, Lesson } from './Learn.jsx';
 import { Verify } from './Assess.jsx';
@@ -18,6 +19,7 @@ const TITLES = {
   courses: 'Courses',
   bookstore: 'Bookstore',
   tools: 'Financial Tools',
+  tool: 'Tool',
   free: 'Start Free',
   enroll: 'Enroll',
   login: 'Student Login',
@@ -58,6 +60,7 @@ function Screen({ page, id }) {
     courses: P.Courses,
     bookstore: P.Bookstore,
     tools: P.Tools,
+    tool: Tool,
     free: P.Free,
     login: Login,
     register: Register,

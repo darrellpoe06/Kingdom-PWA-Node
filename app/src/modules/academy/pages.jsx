@@ -35,7 +35,7 @@ export const Bookstore = () => (
 
 export const Tools = () => (
   <Page>
-    <Heading level={1} title="Financial and Real Estate Tools" lead="Every tool below is under development. None calculates anything yet." />
+    <Heading level={1} title="Financial and Real Estate Tools" lead="Estimates for planning and learning. They are not financial advice." />
     <ToolCards tools={TOOLS} />
   </Page>
 );

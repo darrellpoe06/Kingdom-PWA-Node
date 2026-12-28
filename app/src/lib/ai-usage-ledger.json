@@ -3882,6 +3882,21 @@
       "notes": "Tokens not measured."
     },
     {
+      "id": "academy-thirteen-tools",
+      "date": "2026-12-28",
+      "task": "The Academy's thirteen calculators and planners, with saved figures",
+      "drs": [
+        "DR-2467"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 24,
+      "notes": "Tokens not measured."
+    },
+    {
       "id": "academy-phase-1-preview",
       "date": "2026-12-27",
       "task": "Poe Properties Academy phase 1: its own address, pages, demo dashboards, holding page; nothing sold, nothing enrolls",

@@ -5,6 +5,7 @@ export const PAGES = [
   'course',
   'bookstore',
   'tools',
+  'tool',
   'free',
   'enroll',
   'login',

@@ -8,7 +8,7 @@ export const STATS = Object.freeze([
   { big: '20+', label: 'Years of Real Estate Experience' },
   { big: '26', label: 'Educational Chapters' },
   { big: '5', label: 'Comprehensive Learning Programs' },
-  { icon: 'tools', label: 'Interactive Financial Tools', note: 'In development' },
+  { icon: 'tools', label: 'Interactive Financial Tools' },
   { icon: 'clock', label: 'Self-Paced Learning' },
   { icon: 'faith', label: 'Faith-Centered Education' },
 ]);
