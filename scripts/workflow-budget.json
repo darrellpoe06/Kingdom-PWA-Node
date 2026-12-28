@@ -503,7 +503,14 @@
       "to": 24698,
       "dr": "DR-2479",
       "reason": "Two env lines in academy-square-connect.yml hand the Academy's own mail secrets to the script that installs the site settings."
+    },
+    {
+      "date": "2026-12-28",
+      "from": 24698,
+      "to": 24764,
+      "dr": "DR-2485",
+      "reason": "One NEW workflow, tlc-square-sandbox.yml: runs TLC's sandbox payment checks, turns test mode on for the office and proves strangers are refused on the live site. The checks themselves are in a tested script."
     }
   ],
-  "totalLines": 24698
+  "totalLines": 24764
 }

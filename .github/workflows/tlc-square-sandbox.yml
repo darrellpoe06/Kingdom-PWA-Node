@@ -1,0 +1,65 @@
+# TLC Therapy Solutions test payments on Square's SANDBOX (test money only). Proves approve, decline,
+# repeat, receipt, refund and reconciliation there, then turns test mode on for the TLC office.
+# There is no live setting to turn on. Dispatch-only. The log is public: no secret, id or link is printed.
+name: TLC — Square sandbox test payments
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: tlc-square-sandbox
+  cancel-in-progress: false
+
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # TLC's own sandbox token when saved; until then the one sandbox account already saved. Test money either way.
+      SQUARE_TOKEN: ${{ secrets.TLC_SQUARE_SANDBOX_TOKEN || secrets.ACADEMY_SQUARE_SANDBOX_TOKEN }}
+      OWN_TOKEN: ${{ secrets.TLC_SQUARE_SANDBOX_TOKEN != '' }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Say which sandbox is used
+        run: |
+          if [ "$OWN_TOKEN" = "true" ]; then echo "Using TLC's own sandbox token."
+          else echo "TLC has no sandbox token of its own yet; using the saved sandbox account."; fi
+      - name: Check the token with Square
+        run: node scripts/tlc-square-sandbox.mjs connect "$RUNNER_TEMP/tlc.json"
+      - name: Test payments in the sandbox
+        run: node scripts/tlc-square-sandbox.mjs verify
+      - name: Install the test settings on the site
+        run: npx --yes wrangler@3 pages secret bulk "$RUNNER_TEMP/tlc.json" --project-name=poetech-app
+      - name: Redeploy so the site picks them up
+        run: |
+          BEFORE=$(gh run list --workflow deploy-cloudflare-pages.yml --branch main --limit 20 --json databaseId --jq 'map(.databaseId) | max // 0')
+          gh workflow run deploy-cloudflare-pages.yml --ref main
+          for i in $(seq 1 30); do
+            sleep 10
+            RUN=$(gh run list --workflow deploy-cloudflare-pages.yml --branch main --limit 20 --json databaseId --jq 'map(.databaseId) | max // 0')
+            [ "$RUN" != "$BEFORE" ] && break
+          done
+          [ "$RUN" != "$BEFORE" ] || { echo "::error::No deploy run appeared."; exit 1; }
+          gh run watch "$RUN" --exit-status
+      - name: Prove the live site is in test mode and closed to strangers
+        run: |
+          sleep 20
+          MODE=$(curl -sS --max-time 30 https://poetech.us/api/tlc-pay)
+          echo "payments answer: $MODE"
+          [ "$MODE" = '{"mode":"test"}' ] || { echo "::error::Test mode is not on."; exit 1; }
+          CODE=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{"action":"report"}' https://poetech.us/api/tlc-pay)
+          [ "$CODE" = "401" ] || { echo "::error::A signed-out request was not refused."; exit 1; }
+          echo "Signed-out requests are refused."
+      - name: Leave no key behind
+        if: always()
+        run: rm -f "$RUNNER_TEMP/tlc.json"
