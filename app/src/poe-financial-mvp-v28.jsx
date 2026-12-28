@@ -35,7 +35,7 @@ import { pickInitialSeed } from './lib/demo-seed-choice.js';
 import { COLG_DEFAULT_CHURCH } from './lib/default-church.js';
 import { LOVE_CORNER_BRAND, enterChurchDoorContext, isChurchDoorContext } from './lib/church-own-door.js';
 import { enterTlcDoorContext } from './lib/tlc-door.js';
-import TlcPublicDoor from './components/TlcPublicDoor.jsx';
+import TlcPublicDoor from './components/TlcPublicDoor.jsx'; import TlcSurface from './components/TlcSurface.jsx';
 // SELF-PACED Learn courses (Living Lessons, Running the Board, World Issues,
 // Data Systems, Handed Forward, Kingdom Economics, Prophetic Voices) all derive
 // from the ONE course registry — a finished course can never again be built but
@@ -4763,7 +4763,7 @@ ${THEME_CSS}
           : <UpgradePrompt viewLabel="Projects" requiredTier={VIEW_TIER_REQUIREMENTS.projects} currentTier={data.userTier} setView={setView} setUserTier={(isFamilyMember || isAnyDemoMode) ? setUserTier : null} />
         )}
         {view === 'practice' && (tierMeets(data.userTier, VIEW_TIER_REQUIREMENTS.practice)
-          ? <Practice inquiries={data.inquiries} contractors={data.contractors1099} addInquiry={addInquiry} updateInquiry={updateInquiry} deleteInquiry={deleteInquiry} practiceLeads={data.practiceLeads} addLead={addLead} updateLead={updateLead} deleteLead={deleteLead} email={authSession?.user?.email || ''} isStaff={isFamilyMember} />
+          ? <TlcSurface><Practice inquiries={data.inquiries} contractors={data.contractors1099} addInquiry={addInquiry} updateInquiry={updateInquiry} deleteInquiry={deleteInquiry} practiceLeads={data.practiceLeads} addLead={addLead} updateLead={updateLead} deleteLead={deleteLead} email={authSession?.user?.email || ''} isStaff={isFamilyMember} /></TlcSurface>
           : <UpgradePrompt viewLabel="Practice Operations" requiredTier={VIEW_TIER_REQUIREMENTS.practice} currentTier={data.userTier} setView={setView} setUserTier={(isFamilyMember || isAnyDemoMode) ? setUserTier : null} />
         )}
         {view === 'opportunities' && (tierMeets(data.userTier, VIEW_TIER_REQUIREMENTS.opportunities)
@@ -4916,7 +4916,7 @@ ${THEME_CSS}
             not a fork — the individual routes stay valid for deep-links. */}
         {view === 'tlc' && ((isFamilyMember || tierMeets(data.userTier, 'business'))
           ? (
-            <SectionBoundary name="TLC">
+            <SectionBoundary name="TLC"><TlcSurface>
               {['practice', 'inquiries', 'revenue', 'growth', 'learn'].includes(tlcSub) && (
                 <Practice inquiries={data.inquiries} contractors={data.contractors1099} addInquiry={addInquiry} updateInquiry={updateInquiry} deleteInquiry={deleteInquiry} practiceLeads={data.practiceLeads} addLead={addLead} updateLead={updateLead} deleteLead={deleteLead} email={authSession?.user?.email || ''} isStaff={isFamilyMember} section={tlcSub === 'practice' ? 'services' : tlcSub} />
               )}
@@ -4927,7 +4927,7 @@ ${THEME_CSS}
                 <TlcAssistant isGovernor={!reviewerMode && (isGov || tierMeets(data.userTier, 'business'))} />
               )}
               {tlcSub === 'onboard' && <TlcOnboarding />}
-            </SectionBoundary>
+            </TlcSurface></SectionBoundary>
           )
           : (
             <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center">
