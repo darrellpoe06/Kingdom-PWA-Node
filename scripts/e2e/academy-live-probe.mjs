@@ -11,9 +11,15 @@ const scripts = [...page.text.matchAll(/(?:src|href)="([^"]+\.js)"/g)].map((m) =
 let key = '';
 const doors = new Set();
 let loader = false;
-for (const url of scripts) {
+// The administration screen is loaded only when opened, so the files the page's own files name are read too.
+for (let i = 0; i < scripts.length && i < 200; i += 1) {
+  const url = scripts[i];
   const js = (await get(url)).text;
   loader ||= js.includes('Load the whole book');
+  for (const m of js.matchAll(/["'`](?:\.\/|assets\/|\/poetech-app\/assets\/)([\w.-]+\.js)["'`]/g)) {
+    const next = new URL(m[1], url).href;
+    if (!scripts.includes(next)) scripts.push(next);
+  }
   key ||= (js.match(/eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+/g) || []).find((t) => Buffer.from(t.split('.')[1], 'base64url').toString().includes('"role":"anon"')) || '';
   for (const m of js.matchAll(/https:\/\/[\w.-]+\/sb\b/g)) doors.add(m[0]);
 }
