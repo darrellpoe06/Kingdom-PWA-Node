@@ -15,6 +15,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHmac, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
+import { onRequestPost as myAccount } from '../../app/functions/api/my-account.js';
 
 const DIST = process.argv[2] || 'app/dist';
 const arg = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').slice(k.length + 3);
@@ -30,10 +31,12 @@ mkdirSync(SHOTS, { recursive: true });
 const sql = (text) => execFileSync('psql', ['-d', DB, '-v', 'ON_ERROR_STOP=1', '-qAt', '-c', text], { encoding: 'utf8' }).trim();
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const b64 = (s) => Buffer.from(s).toString('base64url');
-const pass = (user) => {
-  const body = `${b64('{"alg":"HS256","typ":"JWT"}')}.${b64(JSON.stringify({ sub: user.id, role: 'authenticated', aud: 'authenticated', email: user.email, exp: FAR }))}`;
+const signed = (claims) => {
+  const body = `${b64('{"alg":"HS256","typ":"JWT"}')}.${b64(JSON.stringify({ ...claims, exp: FAR }))}`;
   return `${body}.${createHmac('sha256', SECRET).update(body).digest('base64url')}`;
 };
+const pass = (user) => signed({ sub: user.id, role: 'authenticated', aud: 'authenticated', email: user.email });
+const SERVICE = signed({ role: 'service_role' });
 const asUser = (u) => ({
   id: u.id,
   aud: 'authenticated',
@@ -103,6 +106,23 @@ function site() {
       );
       up.on('error', () => json(res, 502, {}));
       return req.pipe(up);
+    }
+    // The real server part that puts a cell phone on the account, run here as it runs live.
+    if (url.pathname === '/api/my-account' && req.method === 'POST') {
+      const body = JSON.stringify(await read(req));
+      const headers = { 'content-type': 'application/json', authorization: req.headers.authorization || '', 'cf-connecting-ip': '127.0.0.1' };
+      const r = await myAccount({
+        request: new Request(url, { method: 'POST', headers, body }),
+        env: { SUPABASE_URL: `${BASE}/sb`, SUPABASE_SERVICE_KEY: SERVICE },
+      });
+      return json(res, r.status, await r.json());
+    }
+    const theOne = [...people.values()].find((u) => url.pathname === `/sb/auth/v1/admin/users/${u.id}`);
+    if (theOne) return json(res, 200, asUser(theOne));
+    if (url.pathname === '/sb/auth/v1/admin/generate_link') return json(res, 200, { hashed_token: (await read(req)).email });
+    if (url.pathname === '/sb/auth/v1/verify') {
+      const u = people.get((await read(req)).token_hash);
+      return u ? json(res, 200, session(u)) : json(res, 403, {});
     }
     if (url.pathname === '/sb/auth/v1/signup') {
       const b = await read(req);
@@ -210,6 +230,13 @@ export const PEOPLE = {
         await sees(page, /12 Practice Lane/);
         await shot('home');
       });
+      await step('is not asked again for the name, cell phone or email she just typed', async () => {
+        await until(() => sql(`SELECT count(*) FROM account_phones p JOIN auth.users u ON u.id = p.user_id WHERE u.email = 'ruth.cole@practice.test'`), '1');
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await sees(page, /^Add my /);
+        const asked = await page.getByTestId('add-my-details').innerText();
+        if (asked !== 'Add my picture') throw new Error(`it asks: ${asked}`);
+      });
       await step('reads the message that was sent before she came', async () => {
         await tab(page, 'Messages');
         await sees(page, 'Welcome home, Ruth');
@@ -242,8 +269,24 @@ export const PEOPLE = {
   },
 };
 
+/** Everybody from the last walk is gone before the next. Only ever a throwaway copy: the name is checked. */
+function clean() {
+  if (!/_ci$/.test(DB)) throw new Error(`${DB} is not a practice copy`);
+  const homes = `SELECT id FROM rental_tenancies WHERE rental_ref ~ 'Practice'`;
+  sql(`DELETE FROM tenant_messages WHERE tenancy_id IN (${homes}); DELETE FROM tenant_maintenance_requests WHERE tenancy_id IN (${homes});
+       DELETE FROM property_access_invites WHERE scope_ref ~ 'Practice'; DELETE FROM rental_tenancies WHERE rental_ref ~ 'Practice';
+       DELETE FROM rentals WHERE slug ~ 'Practice'; DELETE FROM auth.users WHERE email LIKE '%@practice.test' AND id <> '${OWNER}'`);
+}
+/** Each fix, taken away: the walk must stop, or it proves nothing. */
+const BREAKS = {
+  'let-in': `CREATE OR REPLACE FUNCTION public.come_home(p_user uuid, p_mine text[]) RETURNS integer LANGUAGE sql AS 'SELECT 0'`,
+};
+
 async function main() {
   const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright-core');
+  clean();
+  const was = arg('break') && sql(`SELECT pg_get_functiondef('public.come_home(uuid,text[])'::regprocedure)`);
+  if (arg('break')) sql(BREAKS[arg('break')]);
   landlord();
   const rest = spawn(process.env.E2E_POSTGREST || 'postgrest', [], {
     env: {
@@ -301,6 +344,7 @@ async function main() {
     await browser?.close();
     server.close();
     rest.kill();
+    if (was) sql(was);
   }
   console.log(failed.length ? `\npractice-people: ${failed.length} stopped\n  ${failed.join('\n  ')}` : '\npractice-people: everyone got through');
   process.exit(failed.length ? 1 : 0);

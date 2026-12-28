@@ -1705,6 +1705,21 @@
       "notes": "16/16 Learn new-look, 25/25 live player; All Courses case proven to catch."
     },
     {
+      "id": "practice-people-20261228",
+      "date": "2026-12-28",
+      "task": "Practice people, one top bar, no name asked twice",
+      "drs": [
+        "DR-2502"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 40,
+      "estimateWithoutAiHours": 40,
+      "notes": ""
+    },
+    {
       "id": "sov92-the-voice-is-jacobs-voice",
       "date": "2026-11-18",
       "task": "Sovereign A.I. week 92 from one word over a forwarded IT Brew issue, Cheating the system: Word first on Genesis 27:22 and Ephesians 6:6, CheatBench taught as reported (honest work, honeypot, three kinds of cheating) with no rate and no ranking, four hand-written bands, every verse generator-filled from the KJV, and the house examined by its own files (test skips, the run-alone rule, the 25th ceiling raise, the verse fill).",

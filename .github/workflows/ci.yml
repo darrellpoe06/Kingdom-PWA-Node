@@ -1969,7 +1969,7 @@ jobs:
           npm ci
           VITE_SUPABASE_URL=http://127.0.0.1:4173/sb VITE_SUPABASE_ANON_KEY="$(node ../scripts/e2e/door-journeys.mjs --anon-key)" npm run build
       - name: The journeys
-        run: node scripts/e2e/door-journeys.mjs app/dist
+        run: node scripts/e2e/door-journeys.mjs app/dist && bash scripts/e2e/practice-people.sh # practice people too (DR-2502)
       - name: Proven to catch — each fault fails its own step
         run: |
           set -euo pipefail
