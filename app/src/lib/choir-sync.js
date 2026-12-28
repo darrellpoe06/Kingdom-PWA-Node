@@ -14,6 +14,9 @@
 // real enforcement either way.
 // =============================================================================
 import supabase from './supabase.js';
+import { held, shown, watchHeld } from './held.js';
+import { keep, kept } from './kept.js';
+import { KEEPS } from './live-lists.js';
 import { publicRpc } from './public-rpc.js';
 import { churchInstanceId, churchInstanceResolve } from './church-instance.js';
 import { askRoleIn, askPredicate, knownOrUnavailable } from './church-access.js';
@@ -507,6 +510,8 @@ function makeSubscriber(table, mapRow, orderBy) {
   return function subscribe(onChange, onError) {
     let channel = null;
     let cancelled = false;
+    let unwatch = () => {};
+    let back = null;
     (async () => {
       // Cold-start race (Darrell 2026-07-15, "we don't have any Word in the Word
       // Tab"): getSession() can return null for a beat on a fresh load, BEFORE
@@ -532,30 +537,41 @@ function makeSubscriber(table, mapRow, orderBy) {
       // "Loading..." indefinitely instead of failing fast to the honest
       // Retry state (Darrell's wife, 2026-11-24: "Not getting the Word...
       // historical videos" -- still failing after Retry on a stalled device).
+      // What the phone last had, and what waits on it, show at once (DR-2466).
+      const had = KEEPS.has(table) ? kept(`rows:${table}`)?.value : null;
+      let rowsNow = Array.isArray(had) ? had : null;
+      const paint = () => { if (rowsNow && !cancelled) onChange(shown(table, rowsNow, (r) => mapRow(r, myUserId))); };
+      const onFail = (e) => { if (onError && !rowsNow) onError(e); };
+      paint();
       const fetchAll = async () => {
         const q = supabase.from(table).select('*');
         const run = orderBy ? q.order(orderBy.col, { ascending: orderBy.asc }) : q;
         const result = await boundedRead(run, READ_TIMEOUT_MS, { timedOut: true });
         if (result.timedOut) {
           console.warn(`[choir-sync] ${table} fetch timed out after ${READ_TIMEOUT_MS}ms`);
-          if (onError) onError({ message: `${table}-timeout`, timedOut: true });
+          onFail({ message: `${table}-timeout`, timedOut: true });
           return null;
         }
         const { data, error } = result;
-        if (error) { console.warn(`[choir-sync] ${table} fetch failed:`, error); if (onError) onError(error); return null; }
-        return (data || []).map((r) => mapRow(r, myUserId));
+        if (error) { console.warn(`[choir-sync] ${table} fetch failed:`, error); onFail(error); return null; }
+        rowsNow = data || [];
+        if (KEEPS.has(table)) keep(`rows:${table}`, rowsNow);
+        return rowsNow;
       };
-      const initial = await fetchAll();
-      if (initial && !cancelled) onChange(initial);
+      const show = () => fetchAll().then((rows) => { if (rows) paint(); }).catch(() => {});
+      unwatch = watchHeld(table, () => { paint(); show(); });
+      if (KEEPS.has(table) && typeof window !== 'undefined') { back = show; window.addEventListener('online', back); }
+      if (await fetchAll()) paint();
+      if (cancelled) return;
       channel = supabase
         .channel(`${table}-stream`)
-        .on('postgres_changes', { event: '*', schema: 'public', table }, () => {
-          fetchAll().then((rows) => { if (rows && !cancelled) onChange(rows); });
-        })
+        .on('postgres_changes', { event: '*', schema: 'public', table }, show)
         .subscribe();
     })();
     return function unsubscribe() {
       cancelled = true;
+      unwatch();
+      if (back) window.removeEventListener('online', back);
       if (channel) supabase.removeChannel(channel);
     };
   };
@@ -639,15 +655,15 @@ export async function saveSong(song, displayName) {
   if (song.confidence !== undefined) row.confidence = song.confidence || null;
   if (song.needsReview !== undefined) row.needs_review = !!song.needsReview;
   if (song.id) {
-    const { error } = await supabase.from('choir_songs').update({ ...row, updated_by: ctx.userId }).eq('id', song.id);
+    const { error } = await held.from('choir_songs').update({ ...row, updated_by: ctx.userId }).eq('id', song.id);
     return error ? { skipped: 'update-error', error } : { saved: true };
   }
-  const { error } = await supabase.from('choir_songs').insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId });
+  const { error } = await held.from('choir_songs').insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId });
   return error ? { skipped: 'insert-error', error } : { saved: true };
 }
 
 export async function deleteSong(id) {
-  const { error } = await supabase.from('choir_songs').delete().eq('id', id);
+  const { error } = await held.from('choir_songs').delete().eq('id', id);
   return error ? { skipped: 'delete-error', error } : { deleted: true };
 }
 
@@ -711,15 +727,15 @@ export async function saveService(item, displayName) {
     notes: item.notes ?? null,
   };
   if (item.id) {
-    const { error } = await supabase.from('choir_schedule').update({ ...row, updated_by: ctx.userId }).eq('id', item.id);
+    const { error } = await held.from('choir_schedule').update({ ...row, updated_by: ctx.userId }).eq('id', item.id);
     return error ? { skipped: 'update-error', error } : { saved: true };
   }
-  const { error } = await supabase.from('choir_schedule').insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId });
+  const { error } = await held.from('choir_schedule').insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId });
   return error ? { skipped: 'insert-error', error } : { saved: true };
 }
 
 export async function deleteService(id) {
-  const { error } = await supabase.from('choir_schedule').delete().eq('id', id);
+  const { error } = await held.from('choir_schedule').delete().eq('id', id);
   return error ? { skipped: 'delete-error', error } : { deleted: true };
 }
 
@@ -911,7 +927,7 @@ export async function sendChoirMessage(body, displayName) {
   if (!text) return { skipped: 'empty' };
   const ctx = await writeContext(displayName);
   if (ctx.error) return { skipped: ctx.error };
-  const { error } = await supabase.from('choir_messages').insert({
+  const { error } = await held.from('choir_messages').insert({
     instance_id: ctx.tenantId,
     user_id: ctx.userId,
     display_name: ctx.displayName,
@@ -942,22 +958,22 @@ export async function saveAbsence(absence, displayName) {
     backup_status: hasBackup ? (absence.backupStatus || 'requested') : 'none',
   };
   if (absence.id) {
-    const { error } = await supabase.from('choir_absences').update({ ...row, updated_by: ctx.userId }).eq('id', absence.id);
+    const { error } = await held.from('choir_absences').update({ ...row, updated_by: ctx.userId }).eq('id', absence.id);
     return error ? { skipped: 'update-error', error } : { saved: true };
   }
-  const { error } = await supabase.from('choir_absences').insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId });
+  const { error } = await held.from('choir_absences').insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId });
   return error ? { skipped: 'insert-error', error } : { saved: true };
 }
 
 export async function deleteAbsence(id) {
-  const { error } = await supabase.from('choir_absences').delete().eq('id', id);
+  const { error } = await held.from('choir_absences').delete().eq('id', id);
   return error ? { skipped: 'delete-error', error } : { deleted: true };
 }
 
 // The requested backup confirms or declines covering the absence. RLS allows the
 // row's backup_user_id (set when the backup is a linked app user) to update it.
 export async function respondToBackup(id, accept) {
-  const { error } = await supabase.from('choir_absences')
+  const { error } = await held.from('choir_absences')
     .update({ backup_status: accept ? 'confirmed' : 'declined' })
     .eq('id', id);
   return error ? { skipped: 'update-error', error } : { saved: true };

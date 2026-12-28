@@ -21,13 +21,16 @@ let who = () => null;
 export const keptFor = (reader) => {
   who = reader;
 };
-const slot = (name) => {
-  let me;
+/** Whose phone this is just now, or null. */
+export const whose = () => {
   try {
-    me = who();
+    return who() || null;
   } catch {
-    me = null;
+    return null;
   }
+};
+const slot = (name) => {
+  const me = whose();
   return me ? `${PRE}${me}:${name}` : null;
 };
 const box = () => {
@@ -83,7 +86,7 @@ export function forgetAllKept() {
   }
 }
 
-const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+export const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 const tell = (name) => {
   try {
     window.dispatchEvent(new CustomEvent(KEPT_CHANGED, { detail: { name } }));
