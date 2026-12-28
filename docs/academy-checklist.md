@@ -9,7 +9,7 @@ real site with real content.
 | Administration | Built: students, access, certificates, lessons, files, quizzes, products, orders, sales | none | No |
 | Manuscript in the five courses | Import built; private file of 190 lessons ready | Waiting: owner loads it | No |
 | Lesson reader, progress, notes, bookmarks, read-aloud | Built | waiting on lessons | No |
-| Quizzes and certificates | Built | no quiz questions written | No |
+| Quizzes and certificates | Built; quiz loader | 130 questions drafted, waiting on the owner's review | No |
 | Interactive worksheets | Built: printed blanks become boxes | arrives with lessons | No |
 | Audio and video | Player and upload built | no recordings exist | No |
 | Bookstore | Built: digital, audio, workbook, printed, collection | no download files | No |
@@ -32,7 +32,8 @@ real site with real content.
   verification or reset email is sent.
 - For order email: repository secrets `ACADEMY_MAIL_ADDRESS` and `ACADEMY_MAIL_APP_PASSWORD` (a separate Academy
   Gmail account is recommended), then run the Square connector again (DR-2479).
-- Mark the free lessons on the administration page; write at least one quiz per course, or no certificate is offered.
+- Read the drafted quizzes, then load them on the administration page (DR-2480). Mark the free lessons there.
+- Supply the end of chapter 22: the manuscript file stops mid-sentence.
 - The digital book, workbook and audiobook files; any recordings (no paid voice or video service without approval).
 - Shipping charge and time, refund terms, access length, sales tax, and approval of the policy drafts.
 - Approval of live payments, public registration and launch.
