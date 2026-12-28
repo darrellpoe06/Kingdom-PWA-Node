@@ -536,7 +536,7 @@ function Practice({ inquiries, contractors, addInquiry, updateInquiry, deleteInq
   // One slider, no second row (Darrell 2026-09-10: "The tabs need to be only
   // side by side... slider"): an Operations sub-id ('inquiries' | 'services' |
   // 'revenue') renders under the pinned banner + KPIs; 'growth' / 'learn' bare.
-  const opsDirect = section ? (operationsSections.find((x) => x.id === section) || null) : null;
+  const opsDirect = section ? (operationsSections.find((x) => x?.id === section) || null) : null;
   const direct = section ? (opsDirect || sections.find((x) => x.id === section) || null) : null;
   if (direct && !opsDirect) return <div className="space-y-5">{direct.render()}</div>;
   return (
@@ -548,15 +548,15 @@ function Practice({ inquiries, contractors, addInquiry, updateInquiry, deleteInq
         <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
           <div className="min-w-0">
             <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-1">TLC Therapy Solutions</div>
-            <h2 className="text-2xl mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Real Solutions for Real Life.</h2>
-            <p className="text-sm text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>{TLC_BRAND.care}, by telehealth. {TLC_BRAND.faithNote}. {TLC_BRAND.blurb}</p>
+            {section ? null : <><h2 className="text-2xl mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Real Solutions for Real Life.</h2>
+            <p className="text-sm text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>{TLC_BRAND.care}, by telehealth. {TLC_BRAND.faithNote}. {TLC_BRAND.blurb}</p></>}
           </div>
           <a href={TLC_BRAND.bookingUrl} target="_blank" rel="noopener noreferrer" className="bg-[#1A1815] text-[#FAF8F4] px-4 py-2.5 text-xs uppercase tracking-wider hover:bg-[#B85838] whitespace-nowrap">📅 Book a Session →</a>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
           <a href="https://tlctherapysolutions.me/" target="_blank" rel="noopener noreferrer" className="border border-[#E8E4DC] p-2.5 hover:border-[#B85838]">
             <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Site</div>
-            <div style={{ fontFamily: '"Fraunces", serif', fontWeight: 500 }}>tlctherapysolutions.com →</div>
+            <div style={{ fontFamily: '"Fraunces", serif', fontWeight: 500 }}>tlctherapysolutions.me →</div>
           </a>
           <a href="https://tlctherapysolutions.me/find-your-therapist-flexible-career-opportunities-african-american-women-men-multicultural-illinois-communities" target="_blank" rel="noopener noreferrer" className="border border-[#E8E4DC] p-2.5 hover:border-[#B85838]">
             <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Match a Therapist</div>

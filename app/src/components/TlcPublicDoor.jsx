@@ -127,20 +127,20 @@ function Fold({ id, eyebrow, title, show, band = false, children }) {
 function ClientDoor() {
   const team = useTlcRoster(); // seed cards + approved colleagues (DR-0344)
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-10 sm:pb-12 space-y-12 sm:space-y-16">
+    <div className="max-w-6xl mx-auto pt-6 pb-10 sm:pb-12 space-y-12 sm:space-y-16">
       {/* Match a Preferred Provider — FIRST (Darrell: "the first thing we see");
           the welcome card above it is TlcHome's (DR-1171), and its "Continue
           without an account" lands here. */}
       <Fold id="tlc-find-team" eyebrow="Clinical Team" title="Match a Preferred Provider" show={`Meet our ${team.length} clinicians`} band>
         <p className="text-sm sm:text-base text-[#5A5751] mb-6">{TLC_BRAND.blurb}</p>
-        <div className="ts-grid-collapse grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
           {team.map((t) => (
             <a
               key={t.name}
               href={t.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${TLC_CARD} flex flex-col items-center text-center hover:-translate-y-0.5 transition focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]`}
+              className={`${TLC_CARD} grow basis-[14rem] max-w-[20rem] flex flex-col items-center text-center hover:-translate-y-0.5 transition focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]`}
             >
               <Portrait person={t} />
               <h3 className="mt-5 text-lg sm:text-xl min-w-0 break-words leading-tight" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }}>{t.name}</h3>
@@ -445,12 +445,12 @@ export default function TlcPublicDoor() {
               <span className="tlc-gold-ring hidden sm:inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-full bg-white" aria-hidden="true"><TlcMark className="w-6 h-6" /></span>
               {/* THE WHOLE NAME, ON EVERY PHONE (DR-2471): it wraps to a second
                   line below sm instead of cutting off; one line from sm up. */}
-              <h1 className="text-[0.9375rem] sm:text-xl leading-[1.1] sm:leading-none sm:whitespace-nowrap min-w-0" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>{TLC_DOOR_BRAND.name}</h1>
+              <h1 className="text-[0.9375rem] max-[379px]:text-[0.8125rem] sm:text-xl leading-[1.1] sm:leading-none sm:whitespace-nowrap min-w-0" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>{TLC_DOOR_BRAND.name}</h1>
             </div>
             <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 ts-chrome-region">
               {/* Book stays in the bar: for a client it is THE action, reachable
                   from every scroll position. */}
-              <a href={TLC_BRAND.bookingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-[2.25rem] px-3.5 py-2 rounded-full bg-[#B85838] text-white text-[0.625rem] font-semibold uppercase tracking-wider hover:bg-[#1A1815] transition-colors whitespace-nowrap focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]">
+              <a href={TLC_BRAND.bookingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-[2.25rem] px-3.5 max-[379px]:px-2 py-2 rounded-full bg-[#B85838] text-white text-[0.625rem] font-semibold uppercase tracking-wider hover:bg-[#1A1815] transition-colors whitespace-nowrap focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]">
                 Book
               </a>
               {/* Staff log in / out — lets TLC staff sign in from the door itself,
@@ -461,7 +461,7 @@ export default function TlcPublicDoor() {
                   tapping it opens My profile — picture, name — the same one
                   every app reads (DR-0342). Log out rides with it. */}
               {signedIn ? (
-                <HeaderAuthButton />
+                <span className="max-sm:[&_.truncate]:hidden max-sm:[&_.truncate+span]:hidden max-sm:[&_[data-header-account]>button]:px-1.5 max-sm:[&_[data-header-account]>button]:tracking-normal"><HeaderAuthButton /></span>
               ) : (
                 <button type="button" onClick={() => (showLogin ? setShowLogin(false) : openAuth('signin'))} aria-expanded={showLogin} aria-label="Sign in or create an account" className="text-[0.625rem] uppercase tracking-wider min-h-[2.25rem] px-3.5 py-2 rounded-full border border-[#1A1815] text-[#1A1815] hover:bg-[#1A1815] hover:text-white font-semibold whitespace-nowrap transition-colors focus:outline focus:outline-2 focus:outline-[#B85838]">
                   Sign in

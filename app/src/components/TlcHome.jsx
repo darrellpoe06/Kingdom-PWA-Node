@@ -82,12 +82,12 @@ export default function TlcHome({
           them on a powder field (above them on a phone). The pictures are decoration. */}
       <section className="overflow-hidden rounded-[2rem] bg-white border border-[#E8E4DC] lg:grid lg:grid-cols-[1.3fr_1fr]" aria-label="Welcome">
         <div className="relative h-32 sm:h-52 lg:h-auto lg:order-2 bg-[#E8E4DC]" aria-hidden="true">
-          <span className="absolute inset-y-0 left-0 w-1/2 bg-no-repeat bg-left-bottom bg-cover" style={{ backgroundImage: `url(${TLC_HERO_LEFT})` }} />
-          <span className="absolute inset-y-0 right-0 w-1/2 bg-no-repeat bg-right bg-cover" style={{ backgroundImage: `url(${TLC_HERO_RIGHT})` }} />
+          <span className="absolute inset-y-0 left-0 w-1/2 lg:w-full bg-no-repeat bg-left-bottom lg:bg-center bg-cover" style={{ backgroundImage: `url(${TLC_HERO_LEFT})` }} />
+          <span className="lg:hidden absolute inset-y-0 right-0 w-1/2 bg-no-repeat bg-right bg-cover" style={{ backgroundImage: `url(${TLC_HERO_RIGHT})` }} />
         </div>
         <div className="px-5 py-6 sm:px-10 sm:py-10 lg:py-12 text-left">
           <p className="text-[0.625rem] sm:text-xs uppercase tracking-[0.28em] text-[#B85838] font-semibold">{TLC_BRAND.motto}</p>
-          <p className="mt-3 text-[2rem] sm:text-5xl lg:text-[3.25rem] leading-[1.08] text-[#1A1815]" style={SERIF}>{TLC_BRAND.tagline}</p>
+          <p className="mt-3 text-[2rem] sm:text-5xl leading-[1.08] text-[#1A1815]" style={{ ...SERIF, textWrap: 'balance' }}>{TLC_BRAND.tagline}</p>
           <span className="tlc-champagne block w-16 border-t-2 border-[#B85838] mt-4" aria-hidden="true" />
           <p className="mt-4 text-base sm:text-lg leading-relaxed text-[#5A5751]">{TLC_BRAND.care}</p>
           <span className="tlc-champagne mt-3 inline-block rounded-full border border-[#B85838] px-4 py-1 text-xs sm:text-sm text-[#1A1815]">{TLC_BRAND.faithNote}</span>
