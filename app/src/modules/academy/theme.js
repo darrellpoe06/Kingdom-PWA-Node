@@ -97,6 +97,16 @@ export const ACADEMY_CSS = `
 .pa-foot ul{list-style:none;padding:0;margin:1.5rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:0 1rem}
 .pa-foot li a{display:inline-flex;align-items:center;min-height:2.75rem;text-decoration:none}
 .pa-foot li a:hover{color:var(--gold2)}
+.pa-formbox{max-width:28rem;margin:2rem auto 0;display:flex;flex-direction:column;gap:1rem}
+.pa-form{display:flex;flex-direction:column;gap:1rem}
+.pa-field{display:flex;flex-direction:column;gap:.35rem;font-size:.875rem;color:var(--cream)}
+.pa-field input{min-height:3rem;padding:.6rem .8rem;border-radius:.25rem;border:1px solid var(--line);background:var(--bg2);color:inherit;font:inherit;font-size:1rem;min-width:0}
+.pa-field input:focus,.pa-check input:focus{outline:2px solid var(--gold);outline-offset:2px}
+.pa-check{display:flex;align-items:center;gap:.75rem;min-height:2.75rem;font-size:.9rem;color:var(--cream)}
+.pa-check input{width:1.25rem;height:1.25rem;flex:none}
+.pa-form button:disabled{opacity:.55;cursor:not-allowed}
+.pa-said{min-height:1.25rem;margin:0;color:var(--gold2);font-size:.9rem}
+.pa-said-no{color:#FF9A9A}
 .pa-rise{animation:pa-rise .7s ease both}
 @keyframes pa-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.pa *{animation:none!important;transition:none!important}}
