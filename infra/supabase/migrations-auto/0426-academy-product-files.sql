@@ -1,4 +1,4 @@
--- 0422: the files a buyer downloads (digital book, workbook, audiobook) and a shipped mark on orders.
+-- 0426: the files a buyer downloads (digital book, workbook, audiobook) and a shipped mark on orders.
 -- A file is readable only by someone who holds its product, directly or inside a bundle. Additive.
 BEGIN;
 SET LOCAL check_function_bodies = off;
@@ -35,6 +35,6 @@ BEGIN
     USING (bucket_id = 'academy-media'
            AND EXISTS (SELECT 1 FROM public.academy_product_files f WHERE f.path = storage.objects.name));
 EXCEPTION WHEN insufficient_privilege THEN
-  RAISE NOTICE '0422: insufficient privilege on storage - add the product file read policy by hand';
+  RAISE NOTICE '0426: insufficient privilege on storage - add the product file read policy by hand';
 END $$;
 COMMIT;

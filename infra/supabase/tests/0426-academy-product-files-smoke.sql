@@ -1,4 +1,4 @@
--- 0422: who may read a product's file. Any failure RAISEs. Everything is this test's own and rolled back.
+-- 0426: who may read a product's file. Any failure RAISEs. Everything is this test's own and rolled back.
 \set ON_ERROR_STOP on
 BEGIN;
 INSERT INTO auth.users (id, email) VALUES

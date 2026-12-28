@@ -803,7 +803,7 @@
     },
     {
       "table": "academy_product_files",
-      "definedIn": "infra/supabase/migrations-auto/0422-academy-product-files.sql",
+      "definedIn": "infra/supabase/migrations-auto/0426-academy-product-files.sql",
       "rls": true,
       "policies": 2
     },

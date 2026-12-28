@@ -2148,7 +2148,7 @@ const NODES = [
     reads: [{ res: 'db:academy_orders', token: 'loadStore' }], writes: [], seeds: [],
     ends: 'A buyer downloads what was uploaded; a shipped book is marked.',
   }),
-  app('infra/supabase/migrations-auto/0422-academy-product-files.sql', {
+  app('infra/supabase/migrations-auto/0426-academy-product-files.sql', {
     id: 'academy-product-files', name: 'Only a holder reads a product file', purpose: 'Download files are listed and opened only by someone who holds the product.',
     reads: [{ res: 'db:academy_product_files', token: 'public.academy_product_files' }],
     writes: [{ res: 'db:academy_product_files', token: 'ALTER TABLE public.academy_product_files' }],

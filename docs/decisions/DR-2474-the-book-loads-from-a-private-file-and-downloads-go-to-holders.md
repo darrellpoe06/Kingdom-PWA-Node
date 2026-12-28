@@ -13,7 +13,7 @@ Lessons had to be typed one at a time, nothing could deliver a digital book, and
 
 - The manuscript splits into 190 lessons under its own headings; the import accepted all 190 across five courses as drafts. The file stays out of this public repository.
 - The split found one wrong heading order in chapter 12, now corrected.
-- Migration 0422 applied twice on Postgres 16; its smoke passed; two planted breaks (anyone lists files, anyone opens stored files) each failed it.
+- Migration 0426 applied twice on Postgres 16; its smoke passed; two planted breaks (anyone lists files, anyone opens stored files) each failed it.
 - The debt and net worth boxes read "2,500" as 2. Fixed, with a test.
 
 ## Decision
@@ -31,7 +31,7 @@ One new table, one new column and one added storage read rule. No existing permi
 
 ## Verification after merge
 
-Confirm migration 0422 applied, the deploy ran and site-health is green. Then the owner loads the lesson file.
+Confirm migration 0426 applied, the deploy ran and site-health is green. Then the owner loads the lesson file.
 
 ## Gaps
 
