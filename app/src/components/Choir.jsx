@@ -17,6 +17,7 @@
 // labelled inputs, visible #B85838 focus outline, aria-live on the thread.
 // =============================================================================
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import { SectionTitle } from './shared.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import ChoirSongWorkshop from './ChoirSongWorkshop.jsx';
@@ -431,7 +432,7 @@ function MessagesPanel({ messages, onSend }) {
         {messages.length ? newestFirst(messages).map((m) => (
           <div key={m.id} className={`mb-2 ${m.mine ? 'text-right' : ''}`}>
             <div className="text-[0.625rem] text-[#5A5751]">{m.displayName}{m.createdAt ? ` · ${new Date(m.createdAt).toLocaleString()}` : ''}</div>
-            <div className={`inline-block px-2 py-1 text-sm ${m.mine ? 'bg-[#1A1815] text-white' : 'bg-[#FAF8F4] border border-[#E8E4DC]'}`} style={{ fontFamily: '"Fraunces", serif' }}>{m.body}</div>
+            <div className={`inline-block px-2 py-1 text-sm ${m.mine ? 'bg-[#1A1815] text-white' : 'bg-[#FAF8F4] border border-[#E8E4DC]'}`} style={{ fontFamily: '"Fraunces", serif' }}><MessageWords text={m.body} /></div>
           </div>
         )) : <p className="text-xs text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No messages yet. Post the week's focus for the choir to review.</p>}
       </div>

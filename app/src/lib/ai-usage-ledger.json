@@ -4470,6 +4470,21 @@
       "notes": "Rebuilt from held PR 2478. Wall-clock is the session's own reading, no token meter."
     },
     {
+      "id": "our-five-apps",
+      "date": "2026-12-28",
+      "task": "Who used which of our five apps, when, and what they opened",
+      "drs": [
+        "DR-2489"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll501-lest-thy-brother-should-seem-vile-the-sentence-that-never",
       "date": "2026-12-19",
       "task": "L501 Lest Thy Brother Should Seem Vile: a Living Lesson from an app lesson row on a lecture about mass incarceration and the record after release, whole-Word retrieval first",
@@ -4609,6 +4624,21 @@
       "wallClockHours": 0.32,
       "estimateWithoutAiHours": 7,
       "notes": "Measured from commit timestamps. Darrell: 'Onetime fix... not 50 different connectbot tries' -- and ConnectBot cannot reach this one, because the dead credential is the RUNNER's ticket, held in Tailscale's control plane and GitHub's secrets, never on the NAS. Two measurements shaped it: 68 join sites on an expiring key, and 21 of them with no actions/checkout before them, which would have silently broken 21 workflows had the conversion gone in blind. Confirmed independently by the upstream action's own output on this branch: 'Input authkey has been deprecated... An OAuth API client is recommended instead'. Proven to catch three defects; the third did NOT catch at first because the assertion matched the file's own header comment, the same prose-read-as-code trap as this morning's gate. Tokens and dollars null: no meter exposed."
+    },
+    {
+      "id": "no-open-gap-past-its-day",
+      "date": "2026-12-28",
+      "task": "The true list of open gaps, shown first, and a brake on leaving them",
+      "drs": [
+        "DR-2486"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
     },
     {
       "id": "ll288-a-story-that-looks-like-news",
@@ -7596,6 +7626,21 @@
       "notes": ""
     },
     {
+      "id": "one-shared-inbox",
+      "date": "2026-12-28",
+      "task": "One inbox for the rentals, who sees it since when, and who texted whom",
+      "drs": [
+        "DR-2487"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "ll460-rebuild",
       "date": "2026-12-20",
       "task": "Rebuild L460 in place: If Sinners Entice Thee (DR-2098)",
@@ -9461,6 +9506,21 @@
       "notes": ""
     },
     {
+      "id": "every-row-opens",
+      "date": "2026-12-28",
+      "task": "View all on every sideways row, and a guard that keeps what people tap",
+      "drs": [
+        "DR-2490"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "both-views-kids-adults",
       "date": "2026-11-25",
       "task": "Kids may use the new look with no community posts at young levels; grown-ups get a Kids Zone link; age alignment is a standing test",
@@ -9502,6 +9562,21 @@
       "tokens": null,
       "costUsd": null,
       "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "only-owners-remove",
+      "date": "2026-12-28",
+      "task": "Only the owners remove anything",
+      "drs": [
+        "DR-2481"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
       "estimateWithoutAiHours": 8,
       "notes": ""
     },
@@ -9875,6 +9950,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 3,
       "notes": "Found proving #3126's merge with prove-deploy."
+    },
+    {
+      "id": "name-cell-email-on-every-person",
+      "date": "2026-12-28",
+      "task": "Name, cell and email in one form on every person",
+      "drs": [
+        "DR-2482"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "ll541-neither-fear-ye-their-fear",
@@ -13191,6 +13281,21 @@
       "notes": "Last per-lesson edited line removed; proven to catch."
     },
     {
+      "id": "everybody-on-the-team",
+      "date": "2026-12-28",
+      "task": "Team talk picks from everybody; a video link plays in the message",
+      "drs": [
+        "DR-2484"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll473-nas-c413ec72",
       "date": "2026-12-17",
       "task": "L473 Understanding Luck Through Biblical Principles: a Living Lesson built on the NAS by the lesson builder from row(s) b6a7c889, written by tower-left",
@@ -14329,6 +14434,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 3,
       "notes": "Found by being misled by the instrument while reading it for a DR-0107 deploy answer. Verdict, exit codes and ledger writes unchanged; only the run label and closing sentence. The cadence defect it surfaced (runs 9-11 h apart against ~10 min) is left recorded with a date, not fixed."
+    },
+    {
+      "id": "a-person-edited-from-anywhere",
+      "date": "2026-12-28",
+      "task": "The same edit form on Signups, Admin members and the rentals",
+      "drs": [
+        "DR-2488"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "lesson-ll414-nas-dbea1e8c",

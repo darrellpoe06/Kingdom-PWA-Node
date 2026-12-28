@@ -14,34 +14,14 @@
 // because a person who wants the open view wants it next time too. The cards
 // are the same cards in both states, only laid out differently.
 // =============================================================================
-import React, { useState } from 'react';
-
-const KEY = 'poe-learn-rails-open';
-// A strip of this many cards or fewer fits most screens; the control would be noise.
-const FEW = 2;
-
-function remembered() {
-  try {
-    return typeof window !== 'undefined' && window.localStorage.getItem(KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-function remember(open) {
-  try {
-    if (open) window.localStorage.setItem(KEY, '1');
-    else window.localStorage.removeItem(KEY);
-  } catch {
-    /* a private window keeps the choice for this visit only */
-  }
-}
+import React from 'react';
+import { FEW, useOpenRow } from '../../lib/open-rows.js';
 
 export default function Rail({ label = 'lessons', total, onAll, children }) {
   const cards = React.Children.toArray(children);
-  const [open, setOpen] = useState(remembered);
+  const [open, setOpen] = useOpenRow();
   const all = Math.max(cards.length, total || 0);
   const toggle = () => {
-    remember(!open);
     if (!open && onAll && all > cards.length) onAll();
     setOpen(!open);
   };

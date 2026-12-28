@@ -43,7 +43,7 @@ export function workerRoster(invites = [], { instanceId = null } = {}) {
     if (!works) continue;
     if (instanceId && i.instance_id && i.instance_id !== instanceId) continue;
     const email = String(i.email || '').trim().toLowerCase();
-    const phone = normalizePhone(i.invited_phone || (isPhoneDoorEmail(email) ? phoneDoorDigits(email) : ''));
+    const phone = normalizePhone(i.invited_phone || [email, i.other_email].filter(isPhoneDoorEmail).map(phoneDoorDigits)[0] || '');
     const name = String(i.display_name || '').trim()
       || (phone ? formatPhone(phone) : '')
       || (email && !isPhoneDoorEmail(email) ? email.split('@')[0] : '')

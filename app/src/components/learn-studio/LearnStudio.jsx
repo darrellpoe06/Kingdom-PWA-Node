@@ -10,6 +10,8 @@
 // directly under the new display title — visible text, never a tooltip.
 // =============================================================================
 import React, { useCallback, useMemo, useState, useEffect } from 'react';
+import OpenRow from '../OpenRow.jsx';
+import { useOpenRow } from '../../lib/open-rows.js';
 import { useHistoryValue } from '../../lib/nav-history.js';
 import {
   studioHome,
@@ -168,7 +170,6 @@ function MostLiked({ courses, index, preview, onOpen, mine = false }) {
     return (mine ? mineLiked(rows) : mostLiked(rows))
       .map((id) => at.get(id))
       .filter(Boolean)
-      .slice(0, 12)
       .map((x) => ({ ...x, p: presentLesson(x.lesson, x.course, index, { preview }) }))
       .filter((x) => x.p);
   }, [rows, courses, index, preview, mine]);
@@ -179,8 +180,13 @@ function MostLiked({ courses, index, preview, onOpen, mine = false }) {
   );
 }
 
+/** How many a sliding row starts with. View all brings every one, however many there are. */
+const AT_FIRST = 12;
 function Row({ icon = 'play', title, note, items, onOpen, onSeeAll, grid = false, view = 'pictures' }) {
+  const [open, setOpen] = useOpenRow();
   if (!items || !items.length) return null;
+  const all = grid || open || view === 'list';
+  const shown = all ? items : items.slice(0, AT_FIRST);
   return (
     <section className="ls-row">
       <header className="ls-row-head">
@@ -194,6 +200,7 @@ function Row({ icon = 'play', title, note, items, onOpen, onSeeAll, grid = false
             See All ›
           </button>
         )}
+        {!grid && view !== 'list' && <OpenRow n={items.length} what={title} open={open} setOpen={setOpen} className="ls-open" />}
       </header>
       {view === 'list' ? (
         // The compact rows every lesson list offers (Pictures | List, DR-1662): same picture, full title.
@@ -215,8 +222,8 @@ function Row({ icon = 'play', title, note, items, onOpen, onSeeAll, grid = false
           ))}
         </ol>
       ) : (
-        <div className={grid ? 'ls-grid ts-grid-collapse' : 'ls-scroller'}>
-          {items.map((x) => (
+        <div className={all ? 'ls-grid ts-grid-collapse' : 'ls-scroller'}>
+          {shown.map((x) => (
             <Card key={`${x.p.courseKey}::${x.p.lessonId}`} x={x} onOpen={onOpen} />
           ))}
         </div>

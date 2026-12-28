@@ -11,12 +11,13 @@
 // given back. Only the owner is handed the three buttons.
 // =============================================================================
 import React, { useMemo, useState } from 'react';
-import { CAPABILITY_LABELS, ROLE_CEILING, WAYS_TO_WORK, capabilitiesFor, defaultInviteCapabilities, wayOf } from './model.js';
+import { CAPABILITY_LABELS, ROLE_CEILING, defaultInviteCapabilities } from './model.js';
 import { peopleOnDoor, placeable, twoOf, whyNotReady } from './people.js';
 import { formatPhone } from '../../lib/member-contact.js';
 import { POE_PROPERTIES } from './config.js';
 import { phoneLoginEmail } from '../../lib/supabase.js';
-import { splitName } from '../../lib/person-name.js';
+import PersonDetails from '../../components/PersonDetails.jsx';
+import WhatTheyMayDo from './WhatTheyMayDo.jsx';
 import { smsHref, telHref } from '../../lib/dispatch.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
@@ -75,129 +76,19 @@ function TwoAccounts({ pair, onYes }) {
   );
 }
 
-/** The owner writes a person's name. Open by itself while there is none (DR-2473). */
-function TheirName({ person, onSave }) {
-  const [open, setOpen] = useState(!person.named);
-  const [f, setF] = useState(() => splitName(person.named ? person.name : ''));
-  const [busy, setBusy] = useState(false);
-  const whole = `${f.first.trim()} ${f.last.trim()}`.trim();
-  if (!open) return <Btn onClick={() => setOpen(true)}>Change name</Btn>;
-  const box = 'block w-full text-sm border border-[#E8E4DC] px-2 py-2 mt-1 min-h-[44px] focus:outline focus:outline-2 focus:outline-[#2F5D50]';
-  const save = async (e) => {
-    e.preventDefault();
-    if (!f.first.trim()) return;
-    setBusy(true);
-    const res = await onSave(person, whole);
-    setBusy(false);
-    if (res && res.ok) setOpen(false);
-  };
-  return (
-    <form onSubmit={save} className="my-2" data-testid="person-name-form" aria-label={`Name for ${person.contact.label || person.name}`}>
-      <div className="grid grid-cols-2 gap-2">
-        <label className="block text-xs" style={serif}>
-          First name
-          <input type="text" maxLength={60} value={f.first} onChange={(e) => setF({ ...f, first: e.target.value })} className={box} />
-        </label>
-        <label className="block text-xs" style={serif}>
-          Last name
-          <input type="text" maxLength={60} value={f.last} onChange={(e) => setF({ ...f, last: e.target.value })} className={box} />
-        </label>
-      </div>
-      <Btn type="submit" tone="primary" disabled={busy || !f.first.trim()}>
-        {busy ? 'Saving…' : 'Save name'}
-      </Btn>
-      {person.named && <Btn onClick={() => setOpen(false)}>Cancel</Btn>}
-    </form>
-  );
-}
-
-/**
- * One person's responsibility and check marks, opened in place, saved together:
- * on call, a 1099 worker, or a manager, given and taken back here (DR-2289).
- */
-function WhatTheyMayDo({ person, onSave }) {
-  const [open, setOpen] = useState(false);
-  const [way, setWay] = useState('');
-  const [name, setName] = useState('');
-  const [caps, setCaps] = useState(person.capabilities);
-  const [busy, setBusy] = useState(false);
-  const start = () => {
-    setCaps(person.capabilities);
-    setWay(wayOf(person.roleLabel, person.capabilities));
-    setName(person.named ? person.name : '');
-    setOpen(true);
-  };
-  if (!open) {
-    return (
-      <Btn onClick={start} aria-expanded="false">
-        Change what they may do
-      </Btn>
-    );
-  }
-  const role = WAYS_TO_WORK.find((w) => w.id === way)?.role || person.roleLabel;
-  const held = way === 'on-call' ? [] : capabilitiesFor(role, caps);
-  const empty = way !== 'on-call' && held.length === 0;
-  const pick = (next) => {
-    setWay(next);
-    const as = WAYS_TO_WORK.find((w) => w.id === next).role;
-    // Made a manager: a manager's usual set, and whatever they already did.
-    setCaps(as === person.roleLabel && person.capabilities.length ? person.capabilities : [...new Set([...defaultInviteCapabilities(as), ...person.capabilities])]);
-  };
-  const where = person.everywhere ? 'on every rental' : 'on this door';
-  return (
-    <fieldset className="border border-[#E8E4DC] p-2 my-2" data-testid="person-check-marks">
-      <legend className="text-xs px-1">
-        What {person.name} may do {where}
-      </legend>
-      {!person.named && (
-        <label className="block text-xs mb-2" style={serif}>
-          Their name
-          <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="block w-full text-sm border border-[#E8E4DC] px-2 py-2 mt-1" />
-        </label>
-      )}
-      <div role="radiogroup" aria-label="How they work for you">
-        {WAYS_TO_WORK.map((w) => (
-          <label key={w.id} className="flex items-center gap-2 text-xs min-h-[44px] font-semibold" style={serif}>
-            <input type="radio" name={`way-${person.id}`} checked={way === w.id} onChange={() => pick(w.id)} data-testid={`person-way-${w.id}`} />
-            <span>{w.label}</span>
-          </label>
-        ))}
-      </div>
-      {way !== 'on-call' &&
-        ROLE_CEILING[role].map((c) => (
-          <label key={c} className="flex items-center gap-2 text-xs min-h-[44px]" style={serif}>
-            <input
-              type="checkbox"
-              checked={caps.includes(c)}
-              onChange={() => setCaps((now) => (now.includes(c) ? now.filter((x) => x !== c) : [...now, c]))}
-              data-testid={`person-cap-${c}`}
-            />
-            <span>{CAPABILITY_LABELS[c] || c}</span>
-          </label>
-        ))}
-      {way === 'on-call' && <p className="text-xs text-[#5A5751]">They see a job when you send it to them, and nothing else. Good for someone who does one or two a year.</p>}
-      {way === 'manager' && person.roleLabel !== 'manager' && (
-        <p className="text-xs text-[#5A5751]">This starts as soon as you save. Come back here to take it away.</p>
-      )}
-      {empty && <p className="text-xs text-[#8A6510]">With nothing checked they would sign in to an empty app. Choose On call, or take away their access instead.</p>}
-      <Btn
-        tone="primary"
-        disabled={busy || empty}
-        onClick={async () => {
-          setBusy(true);
-          const res = await onSave(person, held, { role, name: name.trim() });
-          setBusy(false);
-          if (res && res.ok) setOpen(false);
-        }}
-      >
-        {busy ? 'Saving…' : 'Save'}
-      </Btn>
-      <Btn onClick={() => setOpen(false)}>Cancel</Btn>
-    </fieldset>
-  );
-}
-
-export default function PeopleTab({ door, place, invites = [], onInvite, onRevoke = null, onRestore = null, onCapabilities = null, onName = null, known = NONE, same = NONE, onSame = null }) {
+export default function PeopleTab({
+  door,
+  place,
+  invites = [],
+  onInvite,
+  onRevoke = null,
+  onRestore = null,
+  onCapabilities = null,
+  onName = null,
+  known = NONE,
+  same = NONE,
+  onSame = null,
+}) {
   // Email OR cell phone (Darrell, 2026-08-26). Many tenants and 1099 workers
   // have no email at all — that is the whole premise of the phone+PIN door
   // (DR-0172), and an invite that only accepts email locks those people out of
@@ -251,11 +142,21 @@ export default function PeopleTab({ door, place, invites = [], onInvite, onRevok
               <div className="text-[0.625rem] uppercase tracking-wider text-[#5A5751]">
                 {p.roleName} · {p.joined ? `signed in ${when(p.joinedAt)}` : 'has not opened Poe Properties yet'}
               </div>
-              {!p.named && <p className="text-xs text-[#5A5751]">{onName ? 'Write it here, or they put it in when they sign in.' : 'They are asked for it when they sign in.'}</p>}
-              {onSame && twoOf(p, known, same).map((t) => (
-                <TwoAccounts key={t.one.user_id + t.two.user_id} pair={t} onYes={onSame} />
-              ))}
-              {onName && <TheirName key={p.name} person={p} onSave={onName} />}
+              {!p.named && (
+                <p className="text-xs text-[#5A5751]">
+                  {onName ? 'Write it here, or they put it in when they sign in.' : 'They are asked for it when they sign in.'}
+                </p>
+              )}
+              {onSame && twoOf(p, known, same).map((t) => <TwoAccounts key={t.one.user_id + t.two.user_id} pair={t} onYes={onSame} />)}
+              {onName && <PersonDetails key={`${p.name}${p.phones[0] || ''}${p.email}`} person={p} onSave={onName} />}
+              {onName && !p.joined && p.phones[0] && (
+                <a
+                  href={smsHref(p.phones[0], inviteText)}
+                  className="inline-flex items-center text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[44px] mt-1 border border-[#E8E4DC] text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
+                >
+                  Text them the link
+                </a>
+              )}
               <div className="text-xs text-[#5A5751]" style={serif}>
                 {[p.everywhere ? 'Every rental' : '', ...p.grants].filter(Boolean).join(' · ')}
               </div>
@@ -277,7 +178,16 @@ export default function PeopleTab({ door, place, invites = [], onInvite, onRevok
         )}
       </Card>
       <Card title="Add someone">
-        <input value={name} onChange={(e) => setName(e.target.value)} type="text" placeholder="Their name" aria-label="Their name" data-testid="invite-name" className="w-full text-base border border-[#E8E4DC] px-2 py-2 mb-2 min-h-[44px] focus:outline focus:outline-2 focus:outline-[#2F5D50]" style={serif} />
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          type="text"
+          placeholder="Their name"
+          aria-label="Their name"
+          data-testid="invite-name"
+          className="w-full text-base border border-[#E8E4DC] px-2 py-2 mb-2 min-h-[44px] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
+          style={serif}
+        />
         {matches.length > 0 && (
           <div className="mb-2 border border-[#1A1815] p-2" data-testid="already-here">
             <p className="text-sm text-[#1A1815]">Already has an account. Tap to use it:</p>
@@ -297,10 +207,28 @@ export default function PeopleTab({ door, place, invites = [], onInvite, onRevok
             ))}
           </div>
         )}
-        <input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" placeholder="Cell phone" aria-label="Their cell phone" className="w-full text-base border border-[#E8E4DC] px-2 py-2 mb-2 min-h-[44px] focus:outline focus:outline-2 focus:outline-[#2F5D50]" style={serif} />
-        <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="Email" aria-label="Their email" className="w-full text-base border border-[#E8E4DC] px-2 py-2 mb-2 min-h-[44px] focus:outline focus:outline-2 focus:outline-[#2F5D50]" style={serif} />
+        <input
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          type="tel"
+          inputMode="tel"
+          placeholder="Cell phone"
+          aria-label="Their cell phone"
+          className="w-full text-base border border-[#E8E4DC] px-2 py-2 mb-2 min-h-[44px] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
+          style={serif}
+        />
+        <input
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          type="email"
+          placeholder="Email"
+          aria-label="Their email"
+          className="w-full text-base border border-[#E8E4DC] px-2 py-2 mb-2 min-h-[44px] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
+          style={serif}
+        />
         <p className="text-xs text-[#5A5751] mb-2" style={serif}>
-          Put in both when you have both: whichever they sign in with opens it. One is enough. A phone is not proven by a text, so use a number you know is theirs.
+          Put in both when you have both: whichever they sign in with opens it. One is enough. A phone is not proven by a text, so use a number you know is
+          theirs.
         </p>
         <select
           value={onCall ? 'on-call' : roleLabel}
@@ -350,7 +278,15 @@ export default function PeopleTab({ door, place, invites = [], onInvite, onRevok
             tone="primary"
             disabled={!!blocked}
             onClick={() => {
-              onInvite({ email: email.trim(), phone: phone.trim(), everywhere: everywhere && ['manager', 'field_worker'].includes(roleLabel), roleLabel, capabilities: caps, displayName: name.trim(), onCall });
+              onInvite({
+                email: email.trim(),
+                phone: phone.trim(),
+                everywhere: everywhere && ['manager', 'field_worker'].includes(roleLabel),
+                roleLabel,
+                capabilities: caps,
+                displayName: name.trim(),
+                onCall,
+              });
               setName('');
               setEmail('');
               setPhone('');

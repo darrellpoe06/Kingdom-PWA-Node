@@ -26,6 +26,7 @@
 // the one user-invited top scroll); reduced motion respected (the carousel
 // never auto-advances).
 import React, { useMemo } from 'react';
+import { CardRow } from '../OpenRow.jsx';
 import UiIcon from '../UiIcon.jsx';
 import { InstituteArt } from '../InstituteArt.jsx';
 import { resolveChurch } from '../../lib/resolve-church.js';
@@ -321,7 +322,7 @@ export default function LoveCornerHome({ church = null, setChurchView = null, si
 
       {/* ROTATING FEATURE — swiped by the reader, never auto-advanced */}
       <div className="lc-feature" role="region" aria-label="This week at The Love Corner">
-        <div className="lc-feat-track" data-testid="lc-feature-cards">
+        <CardRow what="this week" slides="lc-feat-track" wraps="lc-feat-all" data-testid="lc-feature-cards">
           {cards.map((card) => (
             <button
               key={card.id}
@@ -335,7 +336,7 @@ export default function LoveCornerHome({ church = null, setChurchView = null, si
               <span className="lc-p">{card.body}</span>
             </button>
           ))}
-        </div>
+        </CardRow>
       </div>
 
       {/* FROM THE CHURCH OFFICE: the calendar, the letter, the flyers it published (DR-1550) */}

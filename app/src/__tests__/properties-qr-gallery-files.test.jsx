@@ -742,7 +742,7 @@ describe('the papers a door already has', () => {
   it('archives on Remove rather than deleting', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const onPatch = vi.fn();
-    const host = render(<FilesTab door={door} tenancies={tenancies} documents={[doc()]} canManage onPatch={onPatch} />);
+    const host = render(<FilesTab door={door} tenancies={tenancies} documents={[doc()]} canManage canRemove onPatch={onPatch} />);
     click(byText(host, /^Remove$/));
     expect(onPatch).toHaveBeenCalledWith('d1', { archived_at: expect.any(String) });
     confirm.mockRestore();

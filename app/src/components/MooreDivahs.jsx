@@ -10,6 +10,7 @@
 // Venmo / Apple Pay); it never processes payment.
 // =============================================================================
 import React, { useEffect, useMemo, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import {
   MOORE_BRAND, ORDER_STAGE_ORDER, orderStageMeta, nextOrderStage, orderClock,
   PRODUCT_TYPES, ORDER_CHANNELS, PAY_METHODS, CHANGE_BANDS, CHANGE_REASONS,
@@ -720,7 +721,7 @@ function MessagesSection() {
                     {newestFirst(t.messages).map((m, i) => (
                       <div key={i} className={`max-w-[85%] rounded-lg px-2 py-1 text-sm ${m.sender === 'steward' ? 'ml-auto border border-[#5A6E3D]' : 'border border-[#E8E2D8]'} text-[#1A1815]`}>
                         <span className="block text-xs text-[#5A5751]">{m.sender === 'steward' ? 'You' : 'Customer'} · {new Date(m.created_at).toLocaleString()}</span>
-                        {m.body}
+                        <MessageWords text={m.body} />
                       </div>
                     ))}
                   </div>

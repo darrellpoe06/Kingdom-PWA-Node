@@ -17,6 +17,8 @@
 // is the mockup's red, black and gold).
 // =============================================================================
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import OpenRow from '../OpenRow.jsx';
+import { useOpenRow } from '../../lib/open-rows.js';
 import { setAllSort, lessonLikeId, useLikes, byHearts } from '../../lib/likes.js';
 import LikeButton from '../LikeButton.jsx';
 import './learn-discover.css';
@@ -220,6 +222,7 @@ export default function LearnDiscover({
   const [dept, setDept] = useState('all');
   const [courseAll, setCourseAll] = useState(false);
   const seriesRail = useRef(null);
+  const [rowOpen, setRowOpen] = useOpenRow();
 
   const fixed = useMemo(() => (deferred.trim() ? correctQuery(P, deferred.trim()) : { text: '', changed: [] }), [P, deferred]);
   const results = useMemo(() => (deferred.trim() ? discoverSearch(P, deferred) : []), [P, deferred]);
@@ -655,9 +658,10 @@ export default function LearnDiscover({
               <h2 id="ld-ser-h" className="ld-h2">
                 Featured Series
               </h2>
+              <OpenRow n={series.length} what="series" open={rowOpen} setOpen={setRowOpen} />
             </div>
             <div className="ld-series-wrap">
-              <div className="ld-series" ref={seriesRail}>
+              <div className={`ld-series${rowOpen ? ' ld-series-all' : ''}`} ref={seriesRail}>
                 {series.map((s) => {
                   const ph = s.rows.find((L) => L.raw.im);
                   return (

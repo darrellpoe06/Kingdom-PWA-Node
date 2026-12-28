@@ -1946,6 +1946,19 @@ const NODES = [
     ],
     seeds: ['how-we-talk'],
   }),
+  app('app/src/modules/properties/inbox-cloud.js', {
+    id: 'one-shared-inbox', name: 'Inbox and sent, and who texted whom (DR-2487)', purpose: 'What came in and went out for the rentals in one place, a list of texts that says who sent each one and when, and an owner\u2019s choice of who sees it and since when.',
+    reads: [
+      { res: 'db:tenant_messages', token: "from('tenant_messages')" },
+      { res: 'db:property_texts', token: "'texts_and_who_sent_them'" },
+      { res: 'db:property_inbox_access', token: "'who_sees_the_inbox'" },
+    ],
+    writes: [
+      { res: 'db:property_texts', token: "'start_texting'" },
+      { res: 'db:property_inbox_access', token: "'let_them_see'" },
+    ],
+    seeds: [], ends: 'The owners see who was texted and by whom, and each person sees what was chosen for them.',
+  }),
   app('app/src/modules/properties/owner-deletes.js', {
     id: 'owner-deletes', name: 'Only an owner deletes or puts out (DR-2396)', purpose: 'An owner deletes a tenant for good, and reads who was put out or deleted, by whom and when.',
     reads: [{ res: 'db:put_out_log', token: "from('put_out_log')" }],

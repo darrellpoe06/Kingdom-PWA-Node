@@ -11,6 +11,7 @@
 // on the CRM from day one.
 // =============================================================================
 import React, { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
+import MessageWords from './MessageWords.jsx';
 import supabase, { readPersistedSession, signOut, identityLabel } from '../lib/supabase.js';
 import { publicRpc } from '../lib/public-rpc.js';
 import { THEME_CSS, THEMES, useThemePref } from '../lib/theme-css.js';
@@ -270,7 +271,7 @@ function MyMessages() {
             {newestFirst(state.rows).map((m, i) => (
               <div key={i} className={`max-w-[85%] rounded-lg px-2 py-1 text-sm ${m.sender === 'customer' ? 'ml-auto border border-[#B85838] text-[#1A1815]' : 'border border-[#E8E2D8] text-[#1A1815]'}`}>
                 <span className="block text-xs text-[#5A5751]">{m.sender === 'customer' ? 'You' : 'Moore Divahs'} · {new Date(m.created_at).toLocaleString()}</span>
-                {m.body}
+                <MessageWords text={m.body} />
               </div>
             ))}
           </div>

@@ -25,6 +25,7 @@
 // A11y: labelled inputs, visible #B85838 focus outlines, aria-live threads.
 // =============================================================================
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import supabase, { onAuthChange } from '../lib/supabase.js';
 import DirectMessages, { autoGrow } from './DirectMessages.jsx';
 import Inbound from './Inbound.jsx';
@@ -149,7 +150,7 @@ function GroupsPanel({ session, stranger = false }) {
           <div key={m.id} className={`text-sm ${m.mine ? 'text-right' : 'text-left'}`}>
             {!m.mine && <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{m.senderName}</div>}
             <div className={`inline-block px-3 py-1.5 max-w-[85%] rounded-2xl ${m.mine ? 'bg-[#1A1815] text-white rounded-br-md' : 'bg-white border border-[#E8E4DC] text-[#1A1815] rounded-bl-md'}`}>
-              {m.body}
+              <MessageWords text={m.body} />
             </div>
             <div className="text-[0.5625rem] text-[#5A5751] mt-0.5">{fmtTime(m.atIso)}</div>
           </div>

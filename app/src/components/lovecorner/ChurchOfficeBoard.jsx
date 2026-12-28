@@ -6,6 +6,7 @@
 // it was read. No news read → the board renders nothing (never a guess).
 // =============================================================================
 import React, { useEffect, useRef, useState } from 'react';
+import { CardRow } from '../OpenRow.jsx';
 import { loadChurchSite, digestHasNews, siteIsTheChurchs } from '../../lib/church-site.js';
 import { currentFlyers } from '../../lib/church-flyers.js';
 import { upcomingEvents, longDate } from '../../lib/church-calendar.js';
@@ -103,11 +104,11 @@ export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', 
   const next = todayKey ? upcomingEvents(events, todayKey).slice(0, 4) : [];
   const strip = (list) =>
     list.length > 0 && (
-      <div className="lc-office-strip">
+      <CardRow what="flyers" slides="lc-office-strip" wraps="lc-office-all">
         {list.map((f) => (
           <Picture key={f.path} item={f} alt={`${f.name} flyer`} caption={f.name} onOpen={setOpen} testid="church-office-flyer" />
         ))}
-      </div>
+      </CardRow>
     );
   return (
     <section className="lc-sec lc-office" aria-labelledby="lc-office-h" data-testid="church-office-board">

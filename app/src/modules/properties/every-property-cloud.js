@@ -7,7 +7,7 @@ const why = (error) =>
   /does not exist|could not find the function|schema cache/i.test(error?.message || '')
     ? 'the database is still being updated for this; try again in a few minutes'
     : error?.message || 'the server could not be reached';
-async function ask(promise) {
+export async function ask(promise) {
   try {
     const { data, error } = await promise;
     return error ? { ok: false, reason: why(error) } : { ok: true, data };
@@ -30,8 +30,19 @@ export const tellTheTeam = (instanceId, body, audience, c = supabase) =>
 // Why a home might be the one to pick (nothing shown for this month's rent, a balance left,
 // no form, a lease ending), and one person on the team by name (DR-2395, 0404).
 export const homesToPick = (instanceId, c = supabase) => ask(c.rpc('homes_to_pick', { p_instance: instanceId }));
-export const teamICanTell = (instanceId, c = supabase) => ask(c.rpc('team_i_can_tell', { p_instance: instanceId }));
-export const tellPeople = (instanceId, body, people, c = supabase) => thenRing(instanceId, c.rpc('tell_people', { p_instance: instanceId, p_body: body, p_people: people }));
+// Everybody who works with us, signed in or not (0430). A house that has not taken it yet answers with the ones who have signed in.
+const notYet = (r) => !r.ok && /still being updated/.test(r.reason);
+export const teamICanTell = async (instanceId, c = supabase) => {
+  const r = await ask(c.rpc('everybody_i_can_tell', { p_instance: instanceId }));
+  return notYet(r) ? ask(c.rpc('team_i_can_tell', { p_instance: instanceId })) : r;
+};
+export const tellPeople = async (instanceId, body, people, c = supabase) => {
+  const say = (fn) => ask(c.rpc(fn, { p_instance: instanceId, p_body: body, p_people: people }));
+  let r = await say('tell_these');
+  if (notYet(r)) r = await say('tell_people');
+  if (r.ok) ringForMessages(instanceId);
+  return r;
+};
 export const loadTeamTalk = (instanceId, c = supabase) =>
   ask(
     c

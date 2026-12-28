@@ -2,6 +2,7 @@
 // with a conversation, and the church office's side of it. Every control asks the
 // database; a refusal is said in its own words.
 import React, { useEffect, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import {
   GRACE_WAY,
   HELP_STATUS,
@@ -189,7 +190,7 @@ export function GraceConversation({ me, other, name, instanceId, convo = [], cut
                         }
                       />
                       <span className="min-w-0 break-words">
-                        <b>{m.mine ? 'You' : name}:</b> {m.body}
+                        <b>{m.mine ? 'You' : name}:</b> <MessageWords text={m.body} />
                       </span>
                     </label>
                   ))}
@@ -264,7 +265,7 @@ export function GraceInbox({ me, instanceId, nameFor }) {
             <p className="text-sm text-[#1A1815] whitespace-pre-wrap break-words">{h.what}</p>
             {newestFirst(h.messages).map((m) => (
               <p key={m.id} className="text-sm text-[#1A1815] border-l-2 border-[#C9BFA8] pl-2 break-words">
-                <b>{m.from === me ? 'You' : nameFor(m.from)}</b>, {day(m.at)}: {m.text}
+                <b>{m.from === me ? 'You' : nameFor(m.from)}</b>, {day(m.at)}: <MessageWords text={m.text} />
               </p>
             ))}
             {h.note && (
