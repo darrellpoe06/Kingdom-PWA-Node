@@ -56,9 +56,7 @@ if (!lessonsPath) {
     position: l.position,
     title: l.title,
     body: `Practice text for ${l.title}.\n\nA second paragraph of practice text.${
-      l.position === 1
-        ? '\n\n| Item | Amount |\n| Income | $________ |\n| Savings | $________ |\n\nOne thing I will change: ________________'
-        : ''
+      l.position === 1 ? '\n\n| Item | Amount |\n| Income | $________ |\n| Savings | $________ |\n\nOne thing I will change: ________________' : ''
     }`,
   }));
   const quizzes = lastOf.map((l) => ({
@@ -66,10 +64,9 @@ if (!lessonsPath) {
     title: `Chapter ${l.chapter} check`,
     pass_pct: 70,
     text: Array.from({ length: 5 }, (_, q) =>
-      [
-        `Practice question ${l.chapter}.${q + 1}?`,
-        ...Array.from({ length: 4 }, (__, c) => `${c === (l.chapter + q) % 4 ? '*' : '-'} Choice ${c + 1}`),
-      ].join('\n')
+      [`Practice question ${l.chapter}.${q + 1}?`, ...Array.from({ length: 4 }, (__, c) => `${c === (l.chapter + q) % 4 ? '*' : '-'} Choice ${c + 1}`)].join(
+        '\n'
+      )
     ).join('\n\n'),
   }));
   lessonsPath = join(work, 'lessons.json');
@@ -165,7 +162,7 @@ const mailTo = async (address, subject, after = 0) => {
   for (let i = 0; i < 40; i += 1) {
     const list = (await (await http(`${env.MAIL_URL}/api/v1/messages?limit=200`)).json()).messages || [];
     const hit = list.filter((m) => m.To.some((t) => t.Address === address) && subject.test(m.Subject));
-    if (hit.length > after) return (await (await http(`${env.MAIL_URL}/api/v1/message/${hit[0].ID}`)).json());
+    if (hit.length > after) return await (await http(`${env.MAIL_URL}/api/v1/message/${hit[0].ID}`)).json();
     await new Promise((r) => setTimeout(r, 500));
   }
   return null;
@@ -225,7 +222,9 @@ const choose = async (input, paths) => {
 };
 // On a failed check, what the person was looking at.
 const look = async (page, name) => {
-  console.log(`      on screen at ${new URL(page.url()).pathname}: ${(await page.locator('main, body').first().innerText()).replace(/\s+/g, ' ').slice(0, 500)}`);
+  console.log(
+    `      on screen at ${new URL(page.url()).pathname}: ${(await page.locator('main, body').first().innerText()).replace(/\s+/g, ' ').slice(0, 500)}`
+  );
   await shot(page, `failed-${name}`);
 };
 const noOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -283,9 +282,7 @@ const checkout = async (page, userId, pageId, productId) => {
   const button = page.getByRole('button', { name: 'Continue to payment' });
   if (!(await shown(button))) return null;
   await Promise.all([page.waitForURL(/square/, { timeout: 45000 }), button.click()]);
-  const [order] = await rows(
-    `/rest/v1/academy_orders?user_id=eq.${userId}&product_id=eq.${productId}&status=eq.pending&order=created_at.desc&limit=1`
-  );
+  const [order] = await rows(`/rest/v1/academy_orders?user_id=eq.${userId}&product_id=eq.${productId}&status=eq.pending&order=created_at.desc&limit=1`);
   return order || null;
 };
 const buy = async (page, userId, pageId, productId, label) => {
@@ -324,7 +321,11 @@ try {
 
   const stored = await rows('/rest/v1/academy_lessons?select=id,course_id,chapter,position,title,body,status&order=course_id,chapter,position');
   const byId = new Map(stored.map((l) => [l.id, l]));
-  check(`all ${OUTLINE.length} lessons of the outline are stored, none twice`, stored.length === OUTLINE.length && byId.size === OUTLINE.length, `${stored.length}`);
+  check(
+    `all ${OUTLINE.length} lessons of the outline are stored, none twice`,
+    stored.length === OUTLINE.length && byId.size === OUTLINE.length,
+    `${stored.length}`
+  );
   check(
     'every lesson sits in its course, chapter and place, with its own words',
     LESSONS.every((l) => {
@@ -334,7 +335,16 @@ try {
   );
   check(
     'the five courses list their lessons in book order',
-    COURSES.every((c) => stored.filter((l) => l.course_id === c.id).map((l) => l.id).join() === outline(c.id).map((l) => l.id).join())
+    COURSES.every(
+      (c) =>
+        stored
+          .filter((l) => l.course_id === c.id)
+          .map((l) => l.id)
+          .join() ===
+        outline(c.id)
+          .map((l) => l.id)
+          .join()
+    )
   );
   const quizRows = await rows('/rest/v1/academy_quizzes?select=id,lesson_id,status');
   const questionRows = await rows('/rest/v1/academy_quiz_questions?select=id,quiz_id,prompt,choices');
@@ -342,7 +352,9 @@ try {
   const lessonOfQuiz = new Map(quizRows.map((q) => [q.id, q.lesson_id]));
   check(
     `${QUIZZES.length} quizzes, one on the last lesson of each chapter`,
-    quizRows.length === QUIZZES.length && new Set(quizRows.map((q) => q.lesson_id)).size === QUIZZES.length && quizRows.every((q) => lastOf.some((l) => l.id === q.lesson_id))
+    quizRows.length === QUIZZES.length &&
+      new Set(quizRows.map((q) => q.lesson_id)).size === QUIZZES.length &&
+      quizRows.every((q) => lastOf.some((l) => l.id === q.lesson_id))
   );
   check(
     `all ${QUESTIONS} questions are stored with the right answer marked`,
@@ -359,11 +371,22 @@ try {
   for (const quiz of quizRows) {
     const qs = questionRows.filter((q) => q.quiz_id === quiz.id);
     const grade = async (pick) =>
-      (await rest('/rest/v1/rpc/academy_submit_quiz', { key: env.ANON_KEY, token: ownerToken, method: 'POST', body: { p_quiz: quiz.id, p_answers: Object.fromEntries(qs.map((q) => [q.id, pick(q)])) } })).data;
+      (
+        await rest('/rest/v1/rpc/academy_submit_quiz', {
+          key: env.ANON_KEY,
+          token: ownerToken,
+          method: 'POST',
+          body: { p_quiz: quiz.id, p_answers: Object.fromEntries(qs.map((q) => [q.id, pick(q)])) },
+        })
+      ).data;
     if ((await grade((q) => keyRows.get(q.id)))?.score === 100) right += 1;
     if ((await grade((q) => (keyRows.get(q.id) + 1) % q.choices.length))?.score === 0) wrong += 1;
   }
-  check('automatic grading: every quiz scores 100 when right and 0 when wrong', right === QUIZZES.length && wrong === QUIZZES.length, `${right}/${wrong} of ${QUIZZES.length}`);
+  check(
+    'automatic grading: every quiz scores 100 when right and 0 when wrong',
+    right === QUIZZES.length && wrong === QUIZZES.length,
+    `${right}/${wrong} of ${QUIZZES.length}`
+  );
 
   await open(owner, 'dashboard');
   check(
@@ -385,7 +408,10 @@ try {
   }
   check('owner puts every product on sale', (await rows('/rest/v1/academy_products?status=eq.published&select=id')).length === count, `${count} products`);
   const productFile = async (title, path) => {
-    const card = owner.locator('.pa-card', { hasText: title }).filter({ has: owner.getByLabel('Add the file buyers receive') }).first();
+    const card = owner
+      .locator('.pa-card', { hasText: title })
+      .filter({ has: owner.getByLabel('Add the file buyers receive') })
+      .first();
     await choose(card.getByLabel('Add the file buyers receive'), path);
     const ok = await shown(card.getByRole('button', { name: 'Remove' }), 60000);
     if (!ok) console.log('      said:', (await owner.locator('.pa-said').allInnerTexts()).filter(Boolean).join(' | '));
@@ -395,8 +421,15 @@ try {
   check('owner adds the workbook file', await productFile('Interactive Workbook', files.workbook));
   check('owner adds the audiobook file', await productFile('Audiobook', files.audiobook));
   const media = outline('homeowner')[0];
-  await owner.locator('label', { hasText: /^Course/ }).locator('select').last().selectOption('homeowner');
-  await owner.getByRole('button', { name: new RegExp(`^Chapter ${media.chapter}: `) }).first().click();
+  await owner
+    .locator('label', { hasText: /^Course/ })
+    .locator('select')
+    .last()
+    .selectOption('homeowner');
+  await owner
+    .getByRole('button', { name: new RegExp(`^Chapter ${media.chapter}: `) })
+    .first()
+    .click();
   await choose(owner.getByLabel('Add audio, video, captions'), files.audio);
   const uploaded = async (kind) => {
     for (let i = 0; i < 60; i += 1) {
@@ -417,7 +450,15 @@ try {
     const r = await rest(`/rest/v1/${table}?select=*&limit=5`, anon);
     return r.ok ? r.data.length : 0;
   };
-  for (const table of ['academy_lessons', 'academy_quiz_keys', 'academy_quiz_questions', 'academy_customers', 'academy_orders', 'academy_media', 'academy_product_files'])
+  for (const table of [
+    'academy_lessons',
+    'academy_quiz_keys',
+    'academy_quiz_questions',
+    'academy_customers',
+    'academy_orders',
+    'academy_media',
+    'academy_product_files',
+  ])
     check(`a stranger reads nothing from ${table.replace('academy_', '')}`, (await reach(table)) === 0);
   const [{ path: recording }] = await rows(`/rest/v1/academy_media?lesson_id=eq.${media.id}&kind=eq.audio&select=path`);
   const direct = await http(`${API}/storage/v1/object/public/academy-media/${recording}`);
@@ -470,15 +511,25 @@ try {
   check('even when the app asks, no family app is made', joined.ok && joined.data === null);
 
   await open(student, 'free');
-  check('a free lesson is offered before buying', await shown(student.getByRole('link', { name: new RegExp(free.title.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })));
+  check(
+    'a free lesson is offered before buying',
+    await shown(student.getByRole('link', { name: new RegExp(free.title.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }))
+  );
   await open(student, `lesson/${media.id}`);
   check('a paid lesson is closed before buying', await shown(student.getByText('This lesson is not available on your account.')));
-  check('a student cannot give themselves a course', !(await rest('/rest/v1/academy_entitlements', { ...as, method: 'POST', body: { user_id: userId, product_id: 'homeowner' } })).ok);
+  check(
+    'a student cannot give themselves a course',
+    !(await rest('/rest/v1/academy_entitlements', { ...as, method: 'POST', body: { user_id: userId, product_id: 'homeowner' } })).ok
+  );
   check('a student cannot read the answer keys', (await rows('/rest/v1/academy_quiz_keys?select=*', as)).length === 0);
 
   // Test mode, as the live site is set today: only an administrator may pay.
   await http(`${APP}/__test/env`, { method: 'POST', body: JSON.stringify({ ACADEMY_CHECKOUT: 'test', ACADEMY_SQUARE_ENV: 'sandbox' }) });
-  const closed = await http(`${APP}/api/academy-checkout`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: JSON.stringify({ productId: 'homeowner' }) });
+  const closed = await http(`${APP}/api/academy-checkout`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}` },
+    body: JSON.stringify({ productId: 'homeowner' }),
+  });
   check('in test mode a member of the public cannot buy', closed.status === 503);
   await http(`${APP}/__test/env`, { method: 'POST', body: JSON.stringify({ ACADEMY_CHECKOUT: 'on', ACADEMY_SQUARE_ENV: 'production' }) });
 
@@ -490,20 +541,30 @@ try {
   const course = await buy(student, userId, 'homeowner', 'homeowner', 'course');
   if (course) {
     const twice = await deliver('payment.updated', { payment: course.payment });
-    check('the same message delivered twice grants once', twice.data?.result !== 'paid' && (await rows(`/rest/v1/academy_entitlements?user_id=eq.${userId}`)).length === 1);
+    check(
+      'the same message delivered twice grants once',
+      twice.data?.result !== 'paid' && (await rows(`/rest/v1/academy_entitlements?user_id=eq.${userId}`)).length === 1
+    );
     const forged = await deliver('payment.updated', { payment: course.payment }, { key: 'wrong' });
     check('a message not signed by Square is refused', forged.status === 400);
     const receipt = await mailTo(email, /Academy order/);
     check('the buyer is emailed a confirmation with the price', receipt?.Text?.includes('$97.00') && receipt.Text.includes('/academy/dashboard'));
     check('the owner is emailed about the order', await mailTo('academy@example.test', /New Academy order/));
-    const repeat = await http(`${APP}/api/academy-checkout`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: JSON.stringify({ productId: 'homeowner' }) });
+    const repeat = await http(`${APP}/api/academy-checkout`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+      body: JSON.stringify({ productId: 'homeowner' }),
+    });
     check('a course already owned cannot be charged again', repeat.status === 409);
   }
 
   const ordersBefore = (await rows('/rest/v1/academy_orders?status=eq.paid&select=id')).length;
   const book = await buy(student, userId, 'collection', 'collection', 'book collection (printed and digital)');
   if (book) {
-    check('a shipping address is asked for a printed book', sandbox ? true : server.fake.orders.get(book.order.square_order_id).request.checkout_options.ask_for_shipping_address === true);
+    check(
+      'a shipping address is asked for a printed book',
+      sandbox ? true : server.fake.orders.get(book.order.square_order_id).request.checkout_options.ask_for_shipping_address === true
+    );
     check('the owner is told a book must be shipped', await mailTo('academy@example.test', /order to ship/));
     await open(owner, 'admin');
     const shipped = owner.getByRole('button', { name: 'Mark shipped' });
@@ -519,8 +580,7 @@ try {
       if (got.ok) good += 1;
       else console.log('      download answered', got.status, (await got.text()).slice(0, 160));
     }
-    if (!check('the buyer downloads every digital file in the collection', total === 3 && good === 3, `${good}/${total}`))
-      await look(student, 'downloads');
+    if (!check('the buyer downloads every digital file in the collection', total === 3 && good === 3, `${good}/${total}`)) await look(student, 'downloads');
   }
   check('each purchase is one paid order', (await rows('/rest/v1/academy_orders?status=eq.paid&select=id')).length === ordersBefore + (book ? 1 : 0));
 
@@ -545,16 +605,22 @@ try {
   const [place] = await rows(`/rest/v1/academy_progress?user_id=eq.${userId}&lesson_id=eq.${lessons[0].id}&select=position_seconds`);
   check('the listening position is saved', place?.position_seconds >= 24, String(place?.position_seconds));
   await student.reload({ waitUntil: 'networkidle' });
-  const resumed = await student.locator('audio').first().evaluate(async (a) => {
-    await new Promise((r) => (a.readyState >= 1 ? r() : a.addEventListener('loadedmetadata', r, { once: true })));
-    return a.currentTime;
-  });
+  const resumed = await student
+    .locator('audio')
+    .first()
+    .evaluate(async (a) => {
+      await new Promise((r) => (a.readyState >= 1 ? r() : a.addEventListener('loadedmetadata', r, { once: true })));
+      return a.currentTime;
+    });
   check('it resumes there next time', resumed >= 24, String(Math.round(resumed)));
   await student.getByRole('button', { name: 'Bookmark this spot' }).click();
   await student.getByLabel('New note').fill('A practice note.');
   await student.getByRole('button', { name: 'Save note' }).click();
   await student.reload({ waitUntil: 'networkidle' });
-  check('notes and bookmarks are kept', (await shown(student.getByText('A practice note.'))) && (await shown(student.getByRole('button', { name: /^Go to \d/ }))));
+  check(
+    'notes and bookmarks are kept',
+    (await shown(student.getByText('A practice note.'))) && (await shown(student.getByRole('button', { name: /^Go to \d/ })))
+  );
 
   // Worksheets: the first lesson in this course that has blanks, or a table with blanks.
   const sheet = LESSONS.filter((l) => l.course_id === 'homeowner').find((l) => /_{3,}/.test(l.body));
@@ -570,7 +636,11 @@ try {
     await student.reload({ waitUntil: 'networkidle' });
     await shown(boxes);
     await student.waitForTimeout(800);
-    check('a worksheet’s answers are saved and come back', (await boxes.first().inputValue()) === '1234' && (await boxes.last().inputValue()) === 'last answer', `${total} boxes`);
+    check(
+      'a worksheet’s answers are saved and come back',
+      (await boxes.first().inputValue()) === '1234' && (await boxes.last().inputValue()) === 'last answer',
+      `${total} boxes`
+    );
   }
   const tabled = LESSONS.filter((l) => l.course_id === 'homeowner').find((l) => /^\| /m.test(l.body));
   if (tabled) {
@@ -601,7 +671,9 @@ try {
   let held = 0;
   for (const [i, lesson] of lessons.entries()) {
     const stuck = async (at) => {
-      console.log(`      stopped at lesson ${i + 1} (${lesson.id}): ${at}; page ${new URL(student.url()).pathname}; said ${(await student.locator('.pa-said').allInnerTexts()).filter(Boolean).join(' | ')}`);
+      console.log(
+        `      stopped at lesson ${i + 1} (${lesson.id}): ${at}; page ${new URL(student.url()).pathname}; said ${(await student.locator('.pa-said').allInnerTexts()).filter(Boolean).join(' | ')}`
+      );
       await shot(student, 'stuck');
     };
     if (!(await shown(student.getByRole('heading', { level: 1, name: lesson.title })))) {
@@ -616,7 +688,11 @@ try {
     if (quiz) {
       const qs = questionRows.filter((q) => q.quiz_id === quiz.id);
       const answer = async (shift) => {
-        for (const q of qs) await student.locator(`input[name="${q.id}"]`).nth((keyRows.get(q.id) + shift) % q.choices.length).check();
+        for (const q of qs)
+          await student
+            .locator(`input[name="${q.id}"]`)
+            .nth((keyRows.get(q.id) + shift) % q.choices.length)
+            .check();
         await student.getByRole('button', { name: 'Submit answers' }).click();
       };
       await shown(student.getByRole('button', { name: 'Submit answers' }));
@@ -643,7 +719,10 @@ try {
   const view = student.getByRole('link', { name: 'View certificate' });
   check('the certificate is issued', await shown(view));
   await view.click();
-  check('it shows the student’s name and course', (await shown(student.getByRole('heading', { name: 'Practice Student' }))) && (await shown(student.getByText('completed Becoming a Homeowner'))));
+  check(
+    'it shows the student’s name and course',
+    (await shown(student.getByRole('heading', { name: 'Practice Student' }))) && (await shown(student.getByText('completed Becoming a Homeowner')))
+  );
   await shot(student, 'certificate');
   const code = new URL(student.url()).pathname.split('/').pop();
   const stranger = await person();
@@ -659,7 +738,13 @@ try {
     check('the refunded course is closed again', await shown(student.getByText('This lesson is not available on your account.')));
   }
 
-  for (const [label, path] of [['the home page', ''], ['courses', 'courses'], ['the bookstore', 'bookstore'], ['my courses', 'dashboard'], ['enrollment', 'enroll/legacy']]) {
+  for (const [label, path] of [
+    ['the home page', ''],
+    ['courses', 'courses'],
+    ['the bookstore', 'bookstore'],
+    ['my courses', 'dashboard'],
+    ['enrollment', 'enroll/legacy'],
+  ]) {
     const phone = await person(390);
     await signIn(phone, email, password);
     await open(phone, path);

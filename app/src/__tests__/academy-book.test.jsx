@@ -11,8 +11,16 @@ import { mayPreview } from '../modules/academy/AcademyGate.jsx';
 
 const saved = [];
 vi.mock('../lib/supabase.js', () => {
-  const q = { select: () => q, eq: () => q, maybeSingle: () => q, upsert: (row) => (saved.push(row), q), then: (f) => Promise.resolve({ data: null, error: null }).then(f) };
-  return { default: { from: () => q, auth: { onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), getSession: async () => ({ data: {} }) } } };
+  const q = {
+    select: () => q,
+    eq: () => q,
+    maybeSingle: () => q,
+    upsert: (row) => (saved.push(row), q),
+    then: (f) => Promise.resolve({ data: null, error: null }).then(f),
+  };
+  return {
+    default: { from: () => q, auth: { onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), getSession: async () => ({ data: {} }) } },
+  };
 });
 const { default: LessonText, tableOf } = await import('../modules/academy/LessonText.jsx');
 
@@ -68,7 +76,13 @@ describe('a corrected quiz file', () => {
       };
       return q;
     };
-    const quiz = { lesson_id: first.id, title: 'Check', pass_pct: 70, text: 'Why?\n* because of this\n- never', was: await sha256(quizWords(parseQuiz(oldText).questions)) };
+    const quiz = {
+      lesson_id: first.id,
+      title: 'Check',
+      pass_pct: 70,
+      text: 'Why?\n* because of this\n- never',
+      was: await sha256(quizWords(parseQuiz(oldText).questions)),
+    };
     const r = await importQuizzes({ from }, JSON.stringify({ format: 'poe-academy-quizzes', quizzes: [quiz] }));
     return { r, did };
   };
@@ -92,7 +106,10 @@ describe('the one-step loader', () => {
 
 describe('a table in a lesson', () => {
   it('is read from lines of cells and nothing else', () => {
-    expect(tableOf('| Item | Amount |\n| Rent | $900 |')).toEqual([['Item', 'Amount'], ['Rent', '$900']]);
+    expect(tableOf('| Item | Amount |\n| Rent | $900 |')).toEqual([
+      ['Item', 'Amount'],
+      ['Rent', '$900'],
+    ]);
     expect(tableOf('| one line only |')).toBeNull();
     expect(tableOf('Ordinary text\nover two lines')).toBeNull();
   });
