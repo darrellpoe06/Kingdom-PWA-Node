@@ -12794,6 +12794,21 @@
       "notes": ""
     },
     {
+      "id": "no-stored-file-blocks-a-release",
+      "date": "2026-12-28",
+      "task": "The contrast report is made fresh and not committed",
+      "drs": [
+        "DR-2495"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "king-jesus-says-dr2382",
       "date": "2026-12-25",
       "task": "What does King Jesus say: L405 and the rule for new lessons",
