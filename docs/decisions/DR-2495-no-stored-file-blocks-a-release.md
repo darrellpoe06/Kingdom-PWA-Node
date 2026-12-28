@@ -16,6 +16,8 @@ A release he had waited on since morning passed every check at 1:55 PM and could
 - The helper that joins such files (DR-0644) leaves a note and does not push, unless it is given a key of its own.
 - The cost was a second full round of checks, about 40 minutes, on code that had not changed by one letter.
 
+- The second round then sat 42 minutes on one machine that had frozen while it fetched the code. That job had no time limit, and nobody was told.
+
 ## Impact
 
 Every session and every release that touches a screen.
@@ -25,6 +27,8 @@ Every session and every release that touches a screen.
 1. The report is made before each run, build and test (`ensure-legibility-health.mjs`), and is not committed.
 2. The joiner lets the old copies go, on branches cut before this.
 3. The gate itself is the same: a new page that cannot be read fails the build.
+
+4. Fetching the code for a test job stops after 4 minutes, and the job after 35, so a frozen machine is seen and tried again.
 
 ## Gaps
 
@@ -38,6 +42,7 @@ Every session and every release that touches a screen.
 | Every road in: build, dev server, tests | n/a | closed: each makes it, and a test holds each |
 | When it fails: the script cannot run | n/a | closed: the build stops and says so |
 | Who watches it | a test | closed: the same test, against a fresh reading |
+| A stopped job is started again by hand | n/a | open: have the lane start it again once by itself; re-review: 2026-12-30 |
 | Two more machine-made files are still stored: the endpoint and workflow registers | joined by hand | open: the same way; re-review: 2026-12-30 |
 
 ## Verification
