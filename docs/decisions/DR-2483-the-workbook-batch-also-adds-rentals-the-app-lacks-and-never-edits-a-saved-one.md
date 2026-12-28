@@ -32,3 +32,12 @@ Added rentals count toward expected income through the existing rent rule (the r
 ## Verification
 
 `money-workbook-plan.test.js`: adds only missing properties, holds a different saved rent and a vacant row, repeats add nothing, a saved rental is untouched, undo by batch restores the saved list.
+
+## Gaps
+
+| Where | Before | After |
+| --- | --- | --- |
+| Rentals in the one-batch approval | staged by the importer, never applied | closed: missing properties are proposed with the rest, undoable by batch |
+| A saved rental against an older workbook | not compared | closed: a different saved rent is held with both figures and the saved one is kept |
+| Rent due day and the tenant behind each charge | the workbook does not state them | open: due day stays a Money Settings value, tenants stay blank until confirmed in Real Estate. `re-review: 2027-01-31` |
+| Section 8 split | provisional in the workbook | open: carried as a note, not as income, until confirmed. `re-review: 2027-01-31` |
