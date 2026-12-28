@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // =============================================================================
-// DR-2470 — the TLC door's approved direction: powder blue & navy, scheduling
+// DR-2471 — the TLC door's approved direction: powder blue & navy, scheduling
 // first, and care cards that are drawn only where they have a real place to open.
 // =============================================================================
 import { describe, it, expect, afterEach } from 'vitest';
@@ -148,7 +148,7 @@ describe('the home and the welcome say what the practice approved', () => {
     expect(home.textContent).not.toContain('Billing & Payments');
   });
 
-  it('the refinements hold: telehealth only, the team line, the guest line, the kept lines (DR-2470)', async () => {
+  it('the refinements hold: telehealth only, the team line, the guest line, the kept lines (DR-2471)', async () => {
     expect(TLC_BRAND.tagline).toBe('Real Solutions for Real Life.');
     expect(TLC_BRAND.blurb).toBe('Connect with our team of licensed mental health professionals.');
     await mount(createElement(TlcHome, { tiles: [], hour: 9 }));

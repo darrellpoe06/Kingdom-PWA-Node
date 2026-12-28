@@ -1,7 +1,7 @@
 // =============================================================================
 // tlc-home-cards — the client home's care cards, each tied to a real place (pure)
 // =============================================================================
-// DR-2470. The approved client home names six cards: My Appointments, My
+// DR-2471. The approved client home names six cards: My Appointments, My
 // Therapist & Care Team, Forms & Documents, Billing & Payments, Resources &
 // Wellness Tools, Messages & Updates. The same brief says "only display
 // features that are available and properly connected" and "do not introduce
