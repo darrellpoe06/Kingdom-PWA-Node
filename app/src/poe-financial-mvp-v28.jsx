@@ -149,7 +149,7 @@ import { unionPreservingLocal, getInstanceId } from './lib/table-sync.js';
 import { useInstanceRole, governsHere } from './lib/instance-role.js';
 import { TIER_ORDER, TIER_LABEL, effectiveTier, tierMeets } from './lib/tiers.js';
 import TierSwitcher from './components/TierSwitcher.jsx'; import PoeTechPlusButton from './components/PoeTechPlusButton.jsx'; import { syncMemberTier } from './lib/poetech-plus.js';
-import { THEME_CSS, THEMES, useThemePref, DEFAULT_THEME, CHURCH_DEFAULT_THEME, TLC_DEFAULT_THEME } from './lib/theme-css.js';
+import { THEME_CSS, THEMES, useThemePref, DEFAULT_THEME, CHURCH_DEFAULT_THEME, TLC_DEFAULT_THEME, themeForSnapshot, mayApplySnapshotTheme } from './lib/theme-css.js';
 import { mergeTransactionsPreferCloud } from './lib/txn-dedupe.js';
 import { syncIdentityKey } from './lib/sync-identity.js';
 import { fetchSnapshot, pushSnapshot, buildSnapshotPayload, mergeKeepingLocalRoomPhotos, withoutDevicePrefs } from './lib/snapshot-sync.js';
@@ -1600,7 +1600,7 @@ export default function PoeFinancialSystem() {
         if (p.snowballExtra != null) setSnowballExtra(p.snowballExtra);
         if (p.debtSnowballSort) setDebtSnowballSort(p.debtSnowballSort);
         if (p.debtSnowballExtra != null) setDebtSnowballExtra(p.debtSnowballExtra);
-        if (p.theme) setTheme(p.theme);
+        if (p.theme && mayApplySnapshotTheme()) setTheme(p.theme);
       } catch (e) {
         syncWarn('[snapshot-sync] pull failed', e);
       }
@@ -1710,7 +1710,7 @@ export default function PoeFinancialSystem() {
           if (parsed.snowballExtra != null) setSnowballExtra(parsed.snowballExtra);
           if (parsed.debtSnowballSort) setDebtSnowballSort(parsed.debtSnowballSort);
           if (parsed.debtSnowballExtra != null) setDebtSnowballExtra(parsed.debtSnowballExtra);
-          if (parsed.theme) {
+          if (parsed.theme && mayApplySnapshotTheme()) {
             // v19: migrate old theme keys to new
             const themeMigration = { 'grey': 'slate', 'blue': 'sapphire', 'pink': 'rose', 'dark': 'midnight', 'white': 'white' };
             setTheme(themeMigration[parsed.theme] || parsed.theme);
@@ -1887,7 +1887,7 @@ export default function PoeFinancialSystem() {
         // savedAt: lets the cloud-snapshot pull decide freshness (v2.15).
         // Keep the FULL snapshot (photos) when it fits; fall back to slim (photo bytes
         // stripped) ONLY on quota overflow — a photo never costs the family their books, yet photos stay when there's room (2026-07-18).
-        const envelope = { owner: authSession?.user?.id || (isIsolatedPreview() ? PREVIEW_TEST_OWNER : undefined), savedAt: new Date().toISOString(), pressure, snowballSort, snowballExtra, debtSnowballSort, debtSnowballExtra, theme };
+        const envelope = { owner: authSession?.user?.id || (isIsolatedPreview() ? PREVIEW_TEST_OWNER : undefined), savedAt: new Date().toISOString(), pressure, snowballSort, snowballExtra, debtSnowballSort, debtSnowballExtra, theme: themeForSnapshot(theme) };
         const cloudSafe = !!(authSession && data.numericSyncVerifiedAt && !isAnyDemoMode);
         const savedMode = await persistSnapshot((k, v) => window.storage.set(k, v), previewStorageKey(window.location.hostname), envelope, data);
         const bannerMsg = storageBannerMessage(savedMode, cloudSafe);
@@ -1903,7 +1903,7 @@ export default function PoeFinancialSystem() {
             && Date.now() - lastSnapshotPushRef.current > 15000) {
           lastSnapshotPushRef.current = Date.now();
           const pushedAt = new Date().toISOString();
-          pushSnapshot(buildSnapshotPayload({ data, pressure, snowballSort, snowballExtra, debtSnowballSort, debtSnowballExtra, theme }))
+          pushSnapshot(buildSnapshotPayload({ data, pressure, snowballSort, snowballExtra, debtSnowballSort, debtSnowballExtra, theme: themeForSnapshot(theme) }))
             .then((res) => {
               if (res && res.pushed) {
                 try { localStorage.setItem('poe-snapshot-marker', pushedAt); } catch (_) { /* non-fatal */ }
