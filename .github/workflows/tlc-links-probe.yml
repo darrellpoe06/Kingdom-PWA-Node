@@ -1,0 +1,21 @@
+name: TLC links probe
+# Read-only GETs of the TLC door's public links (headshots, profiles, the
+# scheduler), from a runner. A push to this probe branch only; no timer.
+on:
+  push:
+    branches: ['probe/tlc-links']
+concurrency:
+  group: tlc-links-probe
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: node scripts/tlc-links-probe.mjs
