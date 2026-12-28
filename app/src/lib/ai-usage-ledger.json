@@ -9234,6 +9234,21 @@
       "notes": ""
     },
     {
+      "id": "a-shared-lesson-shows-first-2026-12-27",
+      "date": "2026-12-27",
+      "task": "A shared lesson shows before the rest of Learn",
+      "drs": [
+        "DR-2460"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "dr-2025-the-61-quiz-questions",
       "date": "2026-12-17",
       "task": "61 quiz questions in 18 tower lessons now rest on a verse",
