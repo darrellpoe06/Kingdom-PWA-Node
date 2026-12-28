@@ -27,7 +27,10 @@ Every ministry leader the office named, and the office.
 
 ## Gaps
 
-None found.
+| Where | Before | After |
+| --- | --- | --- |
+| A leader or the office adds an event with no signal | a leader's was refused; the office's could wait | closed: both wait, and each is added once |
+| Taking an event off with no signal | refused | open: it still needs the signal, because the church decides whether to archive or delete; re-review: 2026-12-30 |
 
 ## Verification
 
