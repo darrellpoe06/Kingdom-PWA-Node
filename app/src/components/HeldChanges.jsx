@@ -25,7 +25,8 @@ export default function HeldChanges() {
   useEffect(() => {
     const look = () => {
       const now = heldChanges();
-      if (now.length > count.current) setNote(offline() ? 'No signal. Kept on this phone. It sends by itself.' : 'The church could not be reached. Kept on this phone. It sends by itself.');
+      if (now.length > count.current)
+        setNote(offline() ? 'No signal. Kept on this phone. It sends by itself.' : 'The church could not be reached. Kept on this phone. It sends by itself.');
       else if (!now.length && count.current) setNote('Sent. Nothing is waiting.');
       if (!now.length) setOpen(false);
       count.current = now.length;
@@ -52,12 +53,23 @@ export default function HeldChanges() {
   return (
     <>
       {note && !open && (
-        <p role="status" data-testid="held-note" className="absolute bottom-full inset-x-2 mb-2 border-2 border-[#1A1815] bg-white p-3 text-base text-[#1A1815]">
+        <p
+          role="status"
+          data-testid="held-note"
+          className="absolute bottom-full inset-x-2 mb-2 border-2 border-[#1A1815] bg-white p-3 text-base text-[#1A1815]"
+        >
           {note}
         </p>
       )}
       {list.length > 0 && (
-        <button type="button" data-testid="dock-held" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={`${DOCK_BTN_ON} min-h-[44px] ${FOCUS}`} title="Changes kept on this phone until the signal is back">
+        <button
+          type="button"
+          data-testid="dock-held"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className={`${DOCK_BTN_ON} min-h-[44px] ${FOCUS}`}
+          title="Changes kept on this phone until the signal is back"
+        >
           <span aria-hidden="true" className="text-base font-semibold leading-none">
             {list.length}
           </span>
@@ -65,7 +77,11 @@ export default function HeldChanges() {
         </button>
       )}
       {open && list.length > 0 && (
-        <section aria-label="Waiting to send" data-testid="held-list" className="absolute bottom-full inset-x-2 mb-2 max-h-[60vh] overflow-y-auto border-2 border-[#1A1815] bg-white p-3 text-base text-[#1A1815]">
+        <section
+          aria-label="Waiting to send"
+          data-testid="held-list"
+          className="absolute bottom-full inset-x-2 mb-2 max-h-[60vh] overflow-y-auto border-2 border-[#1A1815] bg-white p-3 text-base text-[#1A1815]"
+        >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">Waiting to send</h2>
             <button type="button" onClick={() => setOpen(false)} className={BTN}>

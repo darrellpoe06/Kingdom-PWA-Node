@@ -164,7 +164,13 @@ function hold(op, uid, was) {
     keepOp = { ...op, patch };
   }
   const about = op.kind === 'insert' || op.kind === 'upsert' ? rowsOf(op)[0] || {} : { ...(was || {}), ...(op.patch || {}) };
-  const item = { n: newId(), at: Date.now(), op: keepOp, was: op.kind === 'update' && was ? Object.fromEntries(Object.keys(keepOp.patch).map((k) => [k, was[k] ?? null])) : null, words: HOLDS[op.table](about) };
+  const item = {
+    n: newId(),
+    at: Date.now(),
+    op: keepOp,
+    was: op.kind === 'update' && was ? Object.fromEntries(Object.keys(keepOp.patch).map((k) => [k, was[k] ?? null])) : null,
+    words: HOLDS[op.table](about),
+  };
   if (JSON.stringify(item).length > MOST_CHARS) return false;
   return write(uid, [...list, item], op.table);
 }
@@ -270,7 +276,8 @@ async function sendOne(h) {
     const now = await send({ table: op.table, kind: 'read', id });
     if (neverArrived(now) || (now.error && lapsed(now))) return 'later';
     if (!now.error && !now.data) return { why: 'gone' };
-    if (now.data && h.was && Object.keys(op.patch).some((k) => k !== 'updated_by' && !same(now.data[k], h.was[k]) && !same(now.data[k], op.patch[k]))) return { why: 'changed' };
+    if (now.data && h.was && Object.keys(op.patch).some((k) => k !== 'updated_by' && !same(now.data[k], h.was[k]) && !same(now.data[k], op.patch[k])))
+      return { why: 'changed' };
     if (now.data && !h.was && now.data.updated_at && Date.parse(now.data.updated_at) > h.at) return { why: 'changed' };
   }
   const res = await send({ ...op, select: op.kind === 'update' ? 'id' : undefined, one: undefined });

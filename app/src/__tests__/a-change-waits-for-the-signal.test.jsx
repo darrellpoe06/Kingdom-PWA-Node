@@ -17,7 +17,8 @@ vi.mock('../lib/supabase.js', () => {
     let data = null;
     if (op.kind === 'insert') {
       const rows = [].concat(op.rows);
-      if (rows.some((r) => all.some((x) => x.id === r.id))) return { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint "bus_vans_pkey"' } };
+      if (rows.some((r) => all.some((x) => x.id === r.id)))
+        return { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint "bus_vans_pkey"' } };
       all.push(...structuredClone(rows));
       data = rows;
     } else if (op.kind === 'update') {
@@ -40,7 +41,10 @@ vi.mock('../lib/supabase.js', () => {
       in: (c, v) => (op.where.push(['in', c, v]), q),
       maybeSingle: () => ((op.one = true), q),
       single: () => ((op.one = true), q),
-      then: (ok, no) => Promise.resolve().then(() => answer(op)).then(ok, no),
+      then: (ok, no) =>
+        Promise.resolve()
+          .then(() => answer(op))
+          .then(ok, no),
     };
     return q;
   };
@@ -106,7 +110,10 @@ describe('with no signal', () => {
     expect(S.rows.bus_vans.map((v) => v.name)).toEqual(['The white van']);
   });
   it('someone else’s work on the rest of the row stays: only what was changed is sent', async () => {
-    await held.from('bus_vans').update(van({ capacity: 15 })).eq('id', 'van-1');
+    await held
+      .from('bus_vans')
+      .update(van({ capacity: 15 }))
+      .eq('id', 'van-1');
     S.rows.bus_vans[0].notes = 'new tires';
     signal(true);
     await sendHeld();
