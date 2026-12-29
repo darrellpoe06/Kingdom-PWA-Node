@@ -12,6 +12,10 @@
 
 DR-0187 has the parent approve each person who claims an invite. Nothing told the parent that somebody had. They had to open Admin, then Invites and access, then press Refresh. The dated gap of DR-2514.
 
+## What was measured
+
+Walked on a phone in the practice copy. The invited person claims; the parent signs in on another phone, is told, lands on the approval and presses Approve; the invited person is then a member, by the name they gave.
+
 ## Decision
 
 1. The bell carries one line, "Somebody opened your invite and waits for your yes", to the owners and admins of that space, in PoeTech only. The lock screen names nobody.
