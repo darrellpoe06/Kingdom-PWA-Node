@@ -2,8 +2,14 @@
 import { describe, expect, it } from 'vitest';
 import { rulesIn, unread } from '../../../scripts/decided-already.mjs';
 
-const OLD = { name: '0100-first.sql', sql: "-- made by DR-0100\nCREATE POLICY notes_read ON public.notes FOR SELECT USING (true);\nCREATE FUNCTION public.f() RETURNS int LANGUAGE sql AS 'SELECT 1';" };
-const NEW = { name: '0500-second.sql', sql: '-- (DR-0500)\nDROP POLICY notes_read ON notes;\nCREATE POLICY notes_read ON public.notes FOR SELECT USING (false);' };
+const OLD = {
+  name: '0100-first.sql',
+  sql: "-- made by DR-0100\nCREATE POLICY notes_read ON public.notes FOR SELECT USING (true);\nCREATE FUNCTION public.f() RETURNS int LANGUAGE sql AS 'SELECT 1';",
+};
+const NEW = {
+  name: '0500-second.sql',
+  sql: '-- (DR-0500)\nDROP POLICY notes_read ON notes;\nCREATE POLICY notes_read ON public.notes FOR SELECT USING (false);',
+};
 
 describe('decided already', () => {
   it('stops a change whose record never names the decision before it', () => {

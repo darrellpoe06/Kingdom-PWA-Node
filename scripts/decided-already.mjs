@@ -10,8 +10,13 @@ import { join } from 'node:path';
 const FROM = 441; // the first migration written under this rule
 const DIR = 'infra/supabase/migrations-auto';
 const ROOT = join(import.meta.dirname, '..');
-const drs = (text) => [...new Set((text.match(/DR-\d{4}/g) || []))];
-const head = (sql) => sql.split('\n').filter((l) => l.startsWith('--')).slice(0, 40).join('\n');
+const drs = (text) => [...new Set(text.match(/DR-\d{4}/g) || [])];
+const head = (sql) =>
+  sql
+    .split('\n')
+    .filter((l) => l.startsWith('--'))
+    .slice(0, 40)
+    .join('\n');
 
 /** Pure: what a migration makes or replaces: { 'policy t.p', 'function f', 'trigger t.g' }. */
 export function rulesIn(sql) {
@@ -49,7 +54,9 @@ export function unread(migrations, recordOf, from = FROM) {
 }
 
 function main() {
-  const migrations = readdirSync(join(ROOT, DIR)).filter((f) => /^\d{4}-.*\.sql$/.test(f)).map((name) => ({ name, sql: readFileSync(join(ROOT, DIR, name), 'utf8') }));
+  const migrations = readdirSync(join(ROOT, DIR))
+    .filter((f) => /^\d{4}-.*\.sql$/.test(f))
+    .map((name) => ({ name, sql: readFileSync(join(ROOT, DIR, name), 'utf8') }));
   const dir = join(ROOT, 'docs/decisions');
   const files = readdirSync(dir);
   const recordOf = (d) => {

@@ -41,7 +41,9 @@ function main() {
   const psql = (...a) => execFileSync('psql', a, { encoding: 'utf8', maxBuffer: 1 << 26 });
   const sweep = (...more) => {
     psql('-d', 'postgres', '-qc', 'DROP DATABASE IF EXISTS silo_ci WITH (FORCE)', '-c', `CREATE DATABASE silo_ci TEMPLATE ${from}`);
-    return psql('-d', 'silo_ci', '-q', ...more, '-f', 'scripts/silo-sweep.sql').split('\n').filter(Boolean);
+    return psql('-d', 'silo_ci', '-q', ...more, '-f', 'scripts/silo-sweep.sql')
+      .split('\n')
+      .filter(Boolean);
   };
   const lines = sweep();
   const bad = faults(lines);
