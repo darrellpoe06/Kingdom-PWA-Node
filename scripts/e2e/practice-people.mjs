@@ -650,6 +650,11 @@ export const PEOPLE = {
         await theirs.screenshot({ path: join(SHOTS, 'customer-shop.png'), fullPage: true });
         await sees(theirs, /Tia Cole/);
         await sees(theirs, /A blue dress for Easter/);
+        const told = await theirs.evaluate(() => {
+          const a = window.__ptArrivals || {};
+          return [...(a.items || []), ...(a.waiting || [])].filter((i) => i.kind === 'shop-new').length;
+        });
+        if (told < 2) throw new Error(`the shop's app is told of ${told} of 2 things waiting`);
         await tap(theirs, /^Start the order for Tia Cole$/);
         await until(() => sql(`SELECT o.customer_name || ' ' || o.description || ' ' || l.stage FROM custom_orders o, crm_leads l WHERE l.name = 'Tia Cole' AND o.customer_name = l.name`), 'Tia Cole A blue dress for Easter booked');
         await theirs.getByRole('tab', { name: /messages/i }).first().click();
@@ -733,6 +738,34 @@ export const PEOPLE = {
         const seats = sql(`SELECT count(*) FROM instance_members m JOIN auth.users u ON u.id = m.user_id JOIN instances i ON i.id = m.instance_id WHERE u.email = 'dana.frost@practice.test' AND i.instance_type = 'therapy-practice'`);
         if (seats !== '0') throw new Error('she has a seat with the practice');
         if (await page.getByText(/office queue|new colleague packets|who has access/i).count()) throw new Error('a staff page is on her screen');
+      });
+    },
+  },
+  family: {
+    who: 'somebody invited into a family at PoeTech, and the parent who invited them',
+    walk: async (x) => {
+      const { page, step, shot } = x;
+      const parent = staff('8', 'parent@practice.test', 'Ruth Lane', 'lane-family', 'family', 'owner');
+      const as = (id, call) => sql(`BEGIN; SET LOCAL role authenticated; SET LOCAL request.jwt.claims = '{"sub":"${id}","role":"authenticated"}'; SELECT ${call}; COMMIT`);
+      sql(`INSERT INTO instance_invites (instance_id, email, role, invited_by, claim_token) VALUES ((SELECT id FROM instances WHERE slug = 'lane-family'), 'joel.lane@practice.test', 'member', '${parent}', 'practice-claim-2514')`);
+      const seat = () => sql(`SELECT coalesce(max(m.display_name || ' ' || m.role), 'none') FROM instance_members m JOIN auth.users u ON u.id = m.user_id JOIN instances i ON i.id = m.instance_id WHERE u.email = 'joel.lane@practice.test' AND i.slug = 'lane-family'`);
+      await step('opens the link the parent sent and makes a profile', async () => {
+        await page.goto(`${BASE}/?join=practice-claim-2514`, { waitUntil: 'domcontentloaded' });
+        await sees(page, /You have a family invite/i);
+        await shot('invited');
+        await page.waitForTimeout(1500);
+        await shot('door');
+        await fillProfile(page, { email: 'joel.lane@practice.test', name: 'Joel Lane', cell: '2175550195' });
+      });
+      await step('claims it without opening the link again', async () => {
+        await tap(page, /^claim my invite$/i);
+        await until(() => sql(`SELECT claimed_email FROM instance_invites WHERE claim_token = 'practice-claim-2514'`), 'joel.lane@practice.test');
+        if (seat() !== 'none') throw new Error('in before the parent said yes');
+        await shot('claimed');
+      });
+      await step('is in once the parent approves', async () => {
+        as(parent, `confirm_invite((SELECT id FROM instance_invites WHERE claim_token = 'practice-claim-2514'))`);
+        if (seat() !== 'Joel Lane member') throw new Error(`the seat reads "${seat()}"`);
       });
     },
   },

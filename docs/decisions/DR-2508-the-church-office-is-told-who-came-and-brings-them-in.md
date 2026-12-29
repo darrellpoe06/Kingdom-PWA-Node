@@ -52,7 +52,7 @@ Nobody's access changes by this landing. It costs nothing.
 | Who watches it: every release | the walk and the smoke run on every change | closed |
 | Signed in as them: visitor, member, office | database and screen | closed |
 | Matches from ministry lists | those hold a name only, so nothing is guessed from them | open: when a cell is kept there; re-review: 2027-01-04 |
-| Found on the way: the first sync of rental homes stops before it copies leases (`rentals-sync.js`, 423) | saving a home copies its lease; the sweep at sign-in never has | open: it would write to real leases, so it is proven in the practice copy first; re-review: 2026-12-30 |
+| Found on the way: the lease sweep at sign-in never ran | mended in DR-2514: it only adds | closed |
 
 ## Verification
 

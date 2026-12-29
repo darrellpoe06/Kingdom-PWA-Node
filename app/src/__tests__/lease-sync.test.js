@@ -10,7 +10,7 @@
 // unsynced door skips, and the by-rental lookup map feeds step (b).
 import { describe, it, expect } from 'vitest';
 import {
-  leaseComplete, toLeaseRow, ensureRenter, syncLeaseForRental, syncAllLeases, loadLeasesByRental,
+  leaseComplete, toLeaseRow, ensureRenter, syncLeaseForRental, syncAllLeases, loadLeasesByRental, leasesToCheck,
 } from '../lib/lease-sync.js';
 
 const DOOR = {
@@ -116,6 +116,23 @@ describe('the sweep and the step-(b) lookup', () => {
     const out = await syncAllLeases(c, [DOOR, { id: 'r-2', remoteUuid: 'uuid-door-2' }], IDS);
     expect(out[0]).toMatchObject({ id: 'r-1', ok: true, action: 'insert' });
     expect(out[1]).toMatchObject({ id: 'r-2', action: 'skip', reason: 'lease-incomplete' });
+  });
+
+  it('the sweep adds a missing lease and never writes over one that is kept (DR-2514)', async () => {
+    const c = fakeClient({ leases: { select: () => ({ data: [{ id: 'kept' }], error: null }) } });
+    const out = await syncAllLeases(c, [DOOR], { ...IDS, addOnly: true });
+    expect(out[0]).toMatchObject({ action: 'skip', reason: 'already-kept' });
+    expect(c.calls).toEqual([]);
+  });
+
+  it('the sweep reads this device\u2019s lease, for the same tenant, while it runs (DR-2514)', () => {
+    const cloud = { id: 'r-1', remoteUuid: 'uuid-door-1', tenantName: 'Shay Example', rent: 950 };
+    const due = (merged, local = [DOOR], day = '2026-06-01') => leasesToCheck(merged, local, day).map((r) => r.lease.start);
+    expect(due([cloud])).toEqual(['2026-01-01']);
+    expect(due([{ ...cloud, tenantName: 'Somebody New' }])).toEqual([]);
+    expect(due([cloud], [DOOR], '2027-01-01')).toEqual([]);
+    expect(due([{ ...cloud, remoteUuid: null }])).toEqual([]);
+    expect(due(undefined)).toEqual([]);
   });
 
   it('loadLeasesByRental maps rental_id -> { leaseId, monthlyRent } for paid-vs-due', async () => {

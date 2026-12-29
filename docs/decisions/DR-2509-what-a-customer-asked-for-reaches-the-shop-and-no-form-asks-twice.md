@@ -44,7 +44,7 @@ Requests already waiting appear the first time the shop opens its board. Nothing
 
 | Gap | Now | State |
 |---|---|---|
-| Every surface: the shop's app has no bell | requests lead the first tab | open: tell the shop when one comes in; re-review: 2026-12-31 |
+| Every surface: the shop's app is told when one comes in | done in DR-2514 | closed |
 | Every person: customer, second customer, shop, rider, coordinator | walked | open: class student, class teacher, TLC, PoeTech; re-review: 2026-12-31 |
 | Not in the app yet: requests set aside as not going ahead | kept in the CRM, off this list | open: a list of them; re-review: 2027-01-04 |
 | What was already there: + New order, messages, the CRM | untouched | closed |

@@ -29,7 +29,7 @@ import { jobArrivals } from './assigned-work.js';
 import { homeName } from '../modules/properties/homes.js';
 import { isReviewerStranger } from './reviewer-lens.js';
 import {
-  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals, graceArrivals, newcomerArrivals, arrivalsAtDoor,
+  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals, graceArrivals, newcomerArrivals, shopArrivals, arrivalsAtDoor,
   combineArrivals, loadSeen, saveSeen, markSeen, unseenArrivals, arrivalCount, badgeText, ringableIds, newSince,
   arrivalNotification, arrivalLanding, catalogArrivals, catalogSince, serviceArrivals,
   markIdSeen, markIdsSeen, stillWaiting, peekArrivalOpened, clearArrivalOpened, loadRung, addRung,
@@ -146,6 +146,7 @@ const defaultLoaders = {
   // Help asked for with a conversation (DR-2328): the office's and one's own; [] for everyone else.
   graceHelp: async () => (await import('./with-grace.js')).loadHelp,
   newcomers: async () => (await import('./church-newcomers.js')).loadNewcomers,
+  shop: async () => (await import('./shop-requests.js')).loadShopWaiting,
   services: async () => {
     const [{ parseYoutubeFeed }, { COLG_DEFAULT_CHURCH }] = await Promise.all([import('./youtube-feed.js'), import('./default-church.js')]);
     return (fetchImpl) => fetchChannelServices({ fetchImpl, channelId: COLG_DEFAULT_CHURCH.youtubeChannelId, parse: parseYoutubeFeed });
@@ -355,10 +356,16 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
         const h = await (await loaders.graceHelp())(client);
         if (!cancelled && h) state.parts.graceHelp = graceArrivals(h, uid);
       } catch { /* the last picture stands */ }
-      try {
-        const w = await (await loaders.newcomers())(client);
-        if (!cancelled && w) state.parts.newcomers = newcomerArrivals(w);
-      } catch { /* the last picture stands */ }
+      // Side by side, so one more thing to look at is not one more wait before the number shows.
+      await Promise.all([
+        ['newcomers', loaders.newcomers, newcomerArrivals],
+        ['shop', loaders.shop, shopArrivals],
+      ].map(async ([part, load, told]) => {
+        try {
+          const got = await (await load())(client);
+          if (!cancelled && got) state.parts[part] = told(got);
+        } catch { /* the last picture stands */ }
+      }));
       // The arrival the person tapped before this page loaded (arrivals.js,
       // OPENED_KEY): marked seen once this watcher holds it, then forgotten.
       const opened = peekArrivalOpened(win.sessionStorage);

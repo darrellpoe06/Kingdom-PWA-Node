@@ -1,6 +1,7 @@
 // What customers asked for from the shop's app, at the top of the shop's Orders (DR-2509).
 import React, { useCallback, useEffect, useState } from 'react';
 import { loadRequests, moveRequest, orderFrom } from '../lib/shop-requests.js';
+import { markArrivalsSeen, SCREEN_KINDS } from '../lib/arrivals.js';
 import { addOrder } from '../lib/use-moore-orders.js';
 
 const SERIF = { fontFamily: '"Fraunces", serif' };
@@ -14,7 +15,10 @@ export default function ShopRequests() {
   const load = useCallback(async () => {
     const got = await loadRequests();
     setFailed(!got);
-    if (got) setRows(got);
+    if (got) {
+      setRows(got);
+      markArrivalsSeen(SCREEN_KINDS['shop-board']);
+    }
   }, []);
   useEffect(() => {
     load();
