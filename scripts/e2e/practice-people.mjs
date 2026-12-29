@@ -580,6 +580,15 @@ export const PEOPLE = {
         await until(seat, 'Nora Field member');
         await sees(theirs, /Nora Field is in/);
       });
+      await step('and says hello, which reaches her', async () => {
+        await theirs.getByRole('link', { name: /Say hello to Nora Field/ }).click();
+        const box = theirs.locator('textarea:visible').first();
+        await box.waitFor({ timeout: 20000 });
+        await box.fill('Welcome, Nora. We are glad you came.');
+        await theirs.screenshot({ path: join(SHOTS, 'visitor-hello.png') });
+        await theirs.getByRole('button', { name: /^send/i }).locator('visible=true').first().click();
+        await until(() => sql(`SELECT count(*) FROM direct_messages m JOIN auth.users u ON u.id = m.recipient_user_id WHERE u.email = 'nora.field@practice.test'`), '1');
+      });
       await step('she opens the app again as a member, and cannot see who came', async () => {
         await page.goto(`${BASE}/lovecorner/app/?view=church&sub=members`, { waitUntil: 'domcontentloaded' });
         await page.waitForTimeout(6000);

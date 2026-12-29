@@ -1,6 +1,7 @@
 // Who came to the church app, for the church office (DR-2508): one yes brings a person in.
 import React, { useCallback, useEffect, useState } from 'react';
 import { markArrivalsSeen, SCREEN_KINDS } from '../lib/arrivals.js';
+import { messageLandingHere } from '../lib/app-doors.js';
 import { answerNewcomer, loadNewcomers } from '../lib/church-newcomers.js';
 
 const serif = { fontFamily: 'Fraunces, serif' };
@@ -54,6 +55,7 @@ export default function WhoCame({ onAnswered = null }) {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState('');
   const [said, setSaid] = useState('');
+  const [hello, setHello] = useState(null); // who was just brought in: only then may the office write to them (DR-0181)
   const load = useCallback(async () => {
     const got = await loadNewcomers();
     setFailed(!got);
@@ -69,6 +71,7 @@ export default function WhoCame({ onAnswered = null }) {
   const answer = async (r, as) => {
     setBusy(r.user_id);
     setSaid('');
+    setHello(null);
     const got = await answerNewcomer(r.user_id, as);
     setBusy('');
     const name = r.name || 'They';
@@ -81,6 +84,7 @@ export default function WhoCame({ onAnswered = null }) {
         ? `${name} is in. The church\u2019s pages open the next time they open the app.`
         : `${name} is kept as a visitor. You can still bring them in.`
     );
+    if (as === 'member') setHello(r);
     await load();
     if (as === 'member' && onAnswered) onAnswered();
   };
@@ -112,6 +116,14 @@ export default function WhoCame({ onAnswered = null }) {
         <p className="text-xs mt-2 text-[#1A1815]" style={serif} role="status">
           {said}
         </p>
+      )}
+      {hello && (
+        <a
+          className={`${BTN} mt-2 inline-flex items-center bg-white text-[#1A1815]`}
+          href={messageLandingHere({ pathname: window.location.pathname, search: window.location.search, peerUserId: hello.user_id })}
+        >
+          Say hello to {hello.name || 'them'}
+        </a>
       )}
       {list(waiting)}
       {visitors.length > 0 && (

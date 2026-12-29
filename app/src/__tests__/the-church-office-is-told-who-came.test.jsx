@@ -44,7 +44,7 @@ const press = async (label) => {
 };
 beforeEach(() => {
   said.rows = [
-    row('u1', 'Grace Bell', '2026-12-20T18:00:00Z'),
+    row('00000000-0000-4000-a000-000000000001', 'Grace Bell', '2026-12-20T18:00:00Z'),
     row('u2', 'Sam Hill', '2026-12-27T18:00:00Z', { written: ['Deacon Hill, on the bus ministry'] }),
   ];
   said.fail = false;
@@ -65,14 +65,17 @@ it('shows each person by the name they gave, and says where the office already w
 it('one tap brings a person in, by the server', async () => {
   await show();
   await press('Bring Grace Bell in as a member');
-  expect(said.calls).toContainEqual(['answer_newcomer', { p_user: 'u1', p_as: 'member' }]);
+  expect(said.calls).toContainEqual(['answer_newcomer', { p_user: '00000000-0000-4000-a000-000000000001', p_as: 'member' }]);
   expect(box.textContent).toMatch(/Grace Bell is in/);
+  const hello = [...box.querySelectorAll('a')].find((a) => /Say hello to Grace Bell/.test(a.textContent));
+  expect(hello.getAttribute('href')).toMatch(/view=messages&dm=00000000-0000-4000-a000-000000000001$/);
   expect(box.textContent).toMatch(/not in the church yet: 1/);
 });
 it('a visitor stops waiting and can still be brought in', async () => {
   await show();
   await press('Grace Bell is a visitor');
   expect(box.textContent).toMatch(/Visitors: 1/);
+  expect(box.textContent).not.toMatch(/Say hello/); // a visitor is not in the church, so nobody writes to them there
   expect(box.querySelector('[aria-label="Bring Grace Bell in as a member"]')).not.toBeNull();
 });
 it('a list that cannot be read says so, and an answer that fails says nothing changed', async () => {
