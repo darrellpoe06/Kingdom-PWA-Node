@@ -45,6 +45,10 @@ BEGIN
   PERFORM pg_temp.say('a', format('WITH d AS (UPDATE church_projects SET removed_at = now() WHERE instance_id = %L AND key = ''cproj-x1'' RETURNING 1) SELECT count(*)::text FROM d', pg_temp.u('1')));
   PERFORM pg_temp.say('b', format(bring, '[{"id":"cproj-x1","title":"Control room"}]'));
   PERFORM pg_temp.want((pg_temp.say('c', board) LIKE '%Control room%')::text, 'false', 'a removed one stays removed');
+  -- Finished: the day is written by itself, the office may correct it, and everybody reads it (0448).
+  PERFORM pg_temp.want((SELECT p ->> 'doneOn' FROM jsonb_array_elements(pg_temp.say('nobody', board)::jsonb) p WHERE p ->> 'id' = 'seed-bus'), (now() AT TIME ZONE 'America/Chicago')::date::text, 'the day it was marked done');
+  PERFORM pg_temp.say('a', format('WITH d AS (UPDATE church_projects SET done_on = ''2026-07-03'', notes = ''x'' WHERE instance_id = %L AND key = ''seed-bus'' RETURNING 1) SELECT count(*)::text FROM d', pg_temp.u('1')));
+  PERFORM pg_temp.want((SELECT p ->> 'doneOn' FROM jsonb_array_elements(pg_temp.say('c', board)::jsonb) p WHERE p ->> 'id' = 'seed-bus'), '2026-07-03', 'the office sets the true day');
   RAISE NOTICE 'ONE CHURCH BOARD SMOKE: PASS';
 END $$;
 ROLLBACK;

@@ -56,6 +56,7 @@ export function makeProject(partial = {}, { now = '' } = {}) {
     stage: STAGE_IDS.includes(p.stage) ? p.stage : 'research',
     owner: asStr(p.owner),
     dueOn: asStr(p.dueOn) || null,
+    doneOn: asStr(p.doneOn) || null,
     notes: asStr(p.notes),
     createdIso: asStr(p.createdIso) || asStr(now) || null,
   };
