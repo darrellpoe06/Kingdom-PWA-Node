@@ -1425,6 +1425,21 @@
       "notes": "Wall-clock is the session's own reading, no token meter."
     },
     {
+      "id": "only-what-is-theirs",
+      "date": "2026-12-28",
+      "task": "Everybody tries every table; device records closed; decisions read before they are changed",
+      "drs": [
+        "DR-2506"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "a-lesson-opens-at-its-top",
       "date": "2026-12-22",
       "task": "A lesson opens at its top with the reading controls in reach, walked in a real browser",

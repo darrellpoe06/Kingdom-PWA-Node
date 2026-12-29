@@ -18,7 +18,7 @@
 // =============================================================================
 import supabase from './supabase.js';
 import { churchInstanceId } from './church-instance.js';
-import { youtubeEmbedUrl } from './choir-sync.js';
+import { youtubeEmbedUrl } from './choir-sync.js'; import { givenName } from './given-name.js';
 
 async function currentSession() {
   const { data } = await supabase.auth.getSession();
@@ -28,7 +28,7 @@ async function currentSession() {
 function resolveDisplayName(session, explicit) {
   const trimmed = (explicit || '').trim();
   if (trimmed) return trimmed;
-  return session.user.email?.split('@')[0] || 'Member';
+  return givenName(session) || session.user.email?.split('@')[0] || 'Member';
 }
 
 // --- Pure helpers (exported for tests) ---------------------------------------

@@ -20,7 +20,7 @@ import { KEEPS } from './live-lists.js';
 import { publicRpc } from './public-rpc.js';
 import { churchInstanceId, churchInstanceResolve } from './church-instance.js';
 import { askRoleIn, askPredicate, knownOrUnavailable } from './church-access.js';
-import { boundedRead, READ_TIMEOUT_MS } from './bounded-read.js';
+import { boundedRead, READ_TIMEOUT_MS } from './bounded-read.js'; import { givenName } from './given-name.js';
 
 async function currentSession() {
   const { data } = await supabase.auth.getSession();
@@ -30,7 +30,7 @@ async function currentSession() {
 function resolveDisplayName(session, explicit) {
   const trimmed = (explicit || '').trim();
   if (trimmed) return trimmed;
-  return session.user.email?.split('@')[0] || 'Member';
+  return givenName(session) || session.user.email?.split('@')[0] || 'Member';
 }
 
 // --- Pure mappers / helpers (exported for tests) -----------------------------

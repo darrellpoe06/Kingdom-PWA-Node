@@ -92,7 +92,7 @@ case "$MODE" in
   feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes) ;;
   *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes)"; exit 2 ;;
 esac
-case "$MODE" in feedback|homes|accounts|reading|waiting)
+case "$MODE" in feedback|homes|accounts|reading|waiting|instances|dm_keys)
   [ -n "$SEAL" ] || { echo "::error::'$MODE' answers about people and these logs are public: ask with node scripts/sealed-read.mjs $MODE. Nothing was read."; exit 2; } ;;
 esac
 case "$DAYS" in

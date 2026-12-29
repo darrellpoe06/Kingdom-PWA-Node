@@ -27,7 +27,7 @@ import { useLikes, mostLiked } from '../lib/likes.js';
 import HelpButton from './HelpButton.jsx';
 import { reactionsFor } from '../lib/reactions.js';
 import ReReviewTimeline from './ReReviewTimeline.jsx';
-import { subscribeReactions, toggleReaction, fetchReactors } from '../lib/reactions-sync.js';
+import { subscribeReactions, toggleReaction, fetchReactors } from '../lib/reactions-sync.js'; import { namedAs } from '../lib/given-name.js';
 
 // Guarded so tests / SSR that don't run the vite define still render.
 const QUEUE = (typeof __GOVERNANCE_QUEUE__ !== 'undefined')
@@ -219,7 +219,7 @@ export default function GovernanceQueue({ appDecisions = [], familyInstanceId = 
     let alive = true; let unsub = null;
     supabase.auth.getSession().then(({ data }) => {
       const email = data?.session?.user?.email || '';
-      if (alive && email) setDisplayName(email.split('@')[0]);
+      if (alive && email) setDisplayName(namedAs(email));
     });
     unsub = subscribeReactions((m) => { if (alive) setReactionMap(m || {}); }, { instanceId: familyInstanceId, contentType: 'decision' });
     return () => { alive = false; try { unsub && unsub(); } catch { /* noop */ } };

@@ -27,7 +27,7 @@ import { askRoleIn, askPredicate, knownOrUnavailable } from './church-access.js'
 import {
   MEAL_TYPES, normalizeMealType, aggregateMeals, mealCountRows,
   isMainService, resolveServiceSermon, resolveServiceSongs, toggleSongId,
-} from './conference.js';
+} from './conference.js'; import { givenName } from './given-name.js';
 
 // Re-export the preserved meal + Service<->Choir helpers so callers have ONE
 // import surface and the shapes stay single-sourced.
@@ -51,7 +51,7 @@ async function currentSession() {
 function resolveDisplayName(session, explicit) {
   const trimmed = (explicit || '').trim();
   if (trimmed) return trimmed;
-  return session.user.email?.split('@')[0] || 'Member';
+  return givenName(session) || session.user.email?.split('@')[0] || 'Member';
 }
 
 // --- Pure mappers (DB row -> camelCase shape; exported for tests) ------------

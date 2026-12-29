@@ -4,6 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 bash scripts/full-db-ci.sh | tail -1
+node scripts/silo-sweep.mjs # everybody tries every table of every space (DR-2506)
 export PRACTICE_URI="${PRACTICE_URI:-postgres://postgres:postgres@localhost:5432/practice_people_ci}"
 node scripts/e2e/practice-people.mjs app/dist
 if node scripts/e2e/practice-people.mjs app/dist --only=new-tenant --break=let-in; then

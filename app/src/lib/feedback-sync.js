@@ -35,7 +35,7 @@ import { held } from './held.js';
 import { postToChat, formatFeedbackMessage } from './synology-chat.js';
 import { currentDoor, PERSONAL_DOOR } from './app-doors.js';
 import { categorizeIntake } from './intake-outcome.js';
-import { submitDoorFeedback, fetchDoorFeedback } from './door-feedback-sync.js';
+import { submitDoorFeedback, fetchDoorFeedback } from './door-feedback-sync.js'; import { givenName } from './given-name.js';
 
 // THE OUTCOME RIDES BESIDE THE LIST (DR-0625, migration 0236). The category
 // and its basis, what changed and when, and the note a reply answers. Asked
@@ -273,7 +273,7 @@ export async function uploadFeedback(item, meta = {}) {
     // local id is kept on the local copy only and isn't a valid uuid.
     instance_id: tenantId,
     user_id: session.user.id,
-    display_name: session.user.email?.split('@')[0] || 'Member',
+    display_name: givenName(session) || session.user.email?.split('@')[0] || 'Member',
     device_label: meta.deviceLabel || detectDeviceLabel(),
     app_version: meta.appVersion || null,
     which_tab: meta.activeTab || item.currentView || item.area || null,

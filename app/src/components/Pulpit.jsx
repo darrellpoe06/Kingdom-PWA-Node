@@ -57,7 +57,7 @@ import { useReadingResume } from '../lib/reading-position.js';
 import { aboutFor } from '../lib/surface-help.js';
 import { useDocumentViewer } from './DocumentViewer.jsx';
 import { sermonDocRecord } from '../lib/document-record.js';
-import { signStorageDocument } from '../lib/document-viewer.js';
+import { signStorageDocument } from '../lib/document-viewer.js'; import { namedAs } from '../lib/given-name.js';
 
 // The stable YouTube id for a message — the row's own video_id, else parsed from
 // its watch URL. Keys the thumbnail, the points, and the engagement counts.
@@ -762,7 +762,7 @@ export default function Pulpit() {
   // React to a message (single-pick, self-scoped). ReactionBar handles optimistic
   // feedback; the realtime subscription refreshes the real counts. Returns the
   // result so ReactionBar can reconcile on a soft failure.
-  const displayName = (email && email.split('@')[0]) || 'Someone';
+  const displayName = (email && namedAs(email)) || 'Someone';
   const onReact = async (sermon, key) => {
     const vid = videoIdOf(sermon);
     if (!vid) return { skipped: 'no-content' };

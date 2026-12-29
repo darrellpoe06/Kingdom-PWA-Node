@@ -1,3 +1,4 @@
+import { givenName } from './given-name.js';
 // =============================================================================
 // story-library -- the testimony-first Story Library (Layer 2 curation spine)
 // =============================================================================
@@ -213,7 +214,7 @@ export async function submitStory(sub, meta = {}) {
     target_lesson_id: nonEmpty(sub.target_lesson_id) ? sub.target_lesson_id : null,
     status: 'submitted',
     submitted_by: session.user.id,
-    submitted_name: meta.displayName || session.user.email?.split('@')[0] || 'Member',
+    submitted_name: meta.displayName || givenName(session) || session.user.email?.split('@')[0] || 'Member',
   };
 
   const supabase = await getSupabase();
