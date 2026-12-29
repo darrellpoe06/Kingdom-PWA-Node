@@ -59,6 +59,7 @@ export const KIND_WORDS = Object.freeze({
   'grace-help': 'Request for help',
   'church-new': 'New at church',
   'shop-new': 'From a customer',
+  'claim-new': 'Invite opened',
 });
 
 /** The plural of each kind's word, for the breakdown. */
@@ -73,6 +74,7 @@ const KIND_PLURAL = Object.freeze({
   'Request for help': 'requests for help',
   'New at church': 'new at church',
   'From a customer': 'from customers',
+  'Invite opened': 'invites opened',
 });
 
 /** Once per app launch the dock instance opens the list on its own (DR-0741). */

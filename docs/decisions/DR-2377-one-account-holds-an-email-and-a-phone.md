@@ -43,7 +43,7 @@ Everyone who signs in to PoeTech, Poe Properties or The Love Corner.
 | The same note saved under both accounts | either copy could show | the newest shows; the other stays on record |
 | The people lists, once an account holds both | the email only, and the half that moved in still counted as a person (Darrell 2026-12-25: "Phone number should also be available in the user info") | the phone beside the email, one row for one person (0403) |
 | Signing in after a join | tested against a stand-in | real sign-ins, both directions, and the undo (`one-account-e2e`) |
-| Signing in with Google after a join | not tested | open: the device moves home as any signed-in device does, not yet tried with a real Google account; re-review: 2026-12-28 |
+| Signing in with Google after a join | not tested | open: asked of Darrell 2026-12-29, only his phone can show it; the device moves home as any signed-in device does, not yet tried with a real Google account; re-review: 2027-01-05 |
 | The PIN with an email, the password with a phone | no | both, on an account that holds both (0400) |
 | A number proven by text | no | no: it costs money, and Darrell said "Whatever is free" (2026-12-25 16:57). What proves a person is free: the PIN or password, a Wi-Fi the account has used, a device already signed in, Google |
 

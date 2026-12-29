@@ -744,11 +744,10 @@ export const PEOPLE = {
   family: {
     who: 'somebody invited into a family at PoeTech, and the parent who invited them',
     walk: async (x) => {
-      const { page, step, shot } = x;
+      const { page, step, shot, device } = x;
       const link = ['practice', 'family', 'link'].join('-'); // made up, and only ever in the practice copy
       const theirs = `claim_token = ${q(link)}`;
       const parent = staff('8', 'parent@practice.test', 'Ruth Lane', 'lane-family', 'family', 'owner');
-      const as = (id, call) => sql(`BEGIN; SET LOCAL role authenticated; SET LOCAL request.jwt.claims = '{"sub":"${id}","role":"authenticated"}'; SELECT ${call}; COMMIT`);
       sql(`INSERT INTO instance_invites (instance_id, email, role, invited_by, claim_token) VALUES ((SELECT id FROM instances WHERE slug = 'lane-family'), 'joel.lane@practice.test', 'member', '${parent}', ${q(link)})`);
       const seat = () => sql(`SELECT coalesce(max(m.display_name || ' ' || m.role), 'none') FROM instance_members m JOIN auth.users u ON u.id = m.user_id JOIN instances i ON i.id = m.instance_id WHERE u.email = 'joel.lane@practice.test' AND i.slug = 'lane-family'`);
       await step('opens the link the parent sent and makes a profile', async () => {
@@ -765,9 +764,24 @@ export const PEOPLE = {
         if (seat() !== 'none') throw new Error('in before the parent said yes');
         await shot('claimed');
       });
-      await step('is in once the parent approves', async () => {
-        as(parent, `confirm_invite((SELECT id FROM instance_invites WHERE ${theirs}))`);
-        if (seat() !== 'Joel Lane member') throw new Error(`the seat reads "${seat()}"`);
+      await step('the parent is told, opens it from the bell and approves', async () => {
+        const hers = await device();
+        await hers.goto(`${BASE}/?login=1`, { waitUntil: 'domcontentloaded' });
+        await tap(hers, /already have a profile\? sign in/i);
+        await tap(hers, /use email instead/i);
+        await hers.locator('input[type=email]:visible').first().fill('parent@practice.test');
+        await hers.locator('input[type=password]:visible').first().fill(PIN);
+        await hers.locator('button[type=submit]:visible').first().click();
+        await hers.waitForTimeout(4000);
+        await hers.goto(`${BASE}/poetech-app/`, { waitUntil: 'domcontentloaded' });
+        await hers.waitForFunction(() => [...(window.__ptArrivals?.items || []), ...(window.__ptArrivals?.waiting || [])].some((i) => i.kind === 'claim-new'), null, { timeout: 30000 });
+        await hers.goto(`${BASE}/poetech-app/?view=admin&open=invites`, { waitUntil: 'domcontentloaded' });
+        await tap(hers, /don.t show again/i);
+        await tap(hers, /get started/i);
+        await hers.waitForTimeout(1500);
+        await hers.screenshot({ path: join(SHOTS, 'family-parent.png') });
+        await hers.getByRole('button', { name: /^approve$/i }).locator('visible=true').first().click({ timeout: 20000 });
+        await until(seat, 'Joel Lane member');
       });
     },
   },

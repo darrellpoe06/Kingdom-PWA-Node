@@ -46,7 +46,7 @@ Two more things were caught by premise-verify on the intake item itself. It aske
 ## Opportunities and constraints
 
 - **Opportunity:** the two Supabase skills already in `.claude/skills/` should walk this road once: named source commit, licence, and a line on what they tell an agent to fetch. `re-review: 2027-01-04`.
-- **Opportunity:** the sixteen lapsed re-review dates in the findings register are the next Research Day's first work. `re-review: 2026-12-28`.
+- **Opportunity:** the sixteen lapsed re-review dates in the findings register are the next Research Day's first work. `re-review: 2026-12-31`.
 - **Constraint:** a read-only audit finds leads, not proof. Its source says one run finds about half of what repeated runs find.
 - **Constraint:** this record does not rewrite DR-0143, DR-0168 or DR-0072. A reader of those files alone still meets the old wording; the index row and this record carry the correction.
 

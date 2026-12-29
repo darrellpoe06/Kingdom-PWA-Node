@@ -36,7 +36,7 @@ Everyone who listens, signed in or not. A person who had the System voice on the
 | Children's stories and quiz answers use the phone's own voice of the picked kind, not the house's recorded voice | agent | open: give them the house voice; re-review: 2027-01-05 |
 | When My voice cannot answer in a lesson, the phone reads next, not the house voice | agent | open: put the house voice between them; re-review: 2027-01-05 |
 | Lessons saved on a device in the woman's voice are not used by the man's pick | agent | open: say so on the saved list; re-review: 2027-01-05 |
-| Nobody can hear it from here | Darrell | open: one listen on his phone; re-review: 2026-12-28 |
+| Nobody can hear it from here | Darrell | open: asked of Darrell 2026-12-29, only his phone can show it; one listen on his phone; re-review: 2027-01-05 |
 
 ## Verification
 

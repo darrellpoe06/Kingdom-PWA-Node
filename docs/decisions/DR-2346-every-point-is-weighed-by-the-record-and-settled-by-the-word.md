@@ -28,7 +28,7 @@ A reader heard an insider and the Word, and had no way to see the record or how 
 | Reading aloud, print, sharing, search, the tutor | the people's part | carry the record and the signs too |
 | A lesson with nothing to look up | n/a | unchanged |
 | Sovereign A.I. and other courses | no people's part | open, re-review: 2027-01-21 |
-| Whether the looking is good on real lessons | unknown | open: the first ten read beside their sources, re-review: 2026-12-28 |
+| Whether the looking is good on real lessons | unknown | open: looked 2026-12-29, no lesson landed since says a tower wrote it; the first ten read beside their sources, re-review: 2027-01-05 |
 | Counts by voice where one person has two spellings | n/a | open, re-review: 2027-01-07 |
 
 ## Verification

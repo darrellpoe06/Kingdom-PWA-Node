@@ -28,7 +28,7 @@ Research on what people send, and the check of a claim, had stopped. Lessons sti
 | Health when Vane is down | dark | good while a tower answers |
 | The running service after an update | followed one file | follows both files |
 | The ask screen | links only | the source's words, and whether two stand behind it |
-| Lessons | the people and the Word | open: each point also carries what the record shows, re-review: 2026-12-28 |
+| Lessons | the people and the Word | open: looked 2026-12-29, no lesson landed since says a tower wrote it; each point also carries what the record shows, re-review: 2027-01-05 |
 | Sources that need a free key (Congress, GovInfo, FRED, National Archives) | absent | open: a key is his to ask for, re-review: 2027-01-07 |
 | Whether two sources agree, not only stand | read by the tower | open: measured on real answers, re-review: 2027-01-07 |
 

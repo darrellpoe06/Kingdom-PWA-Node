@@ -39,7 +39,7 @@ Everyone with a bell, in all three apps. An owner could miss a tenant.
 | Open the list | the number stayed | it clears at once |
 | Other devices, the shade | rang and showed again | cleared |
 | Tenants and applicants | under everything | above everything |
-| The shade on a real phone | not seen from here | open: seen on his phone; re-review: 2026-12-28 |
+| The shade on a real phone | not seen from here | open: asked of Darrell 2026-12-29, only his phone can show it; seen on his phone; re-review: 2027-01-05 |
 
 ## Verification
 
