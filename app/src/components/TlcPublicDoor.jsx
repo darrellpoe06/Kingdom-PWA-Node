@@ -314,15 +314,15 @@ export default function TlcPublicDoor() {
   }, []);
 
   // Track sign-in so staff get the office menu; clients get the booking page.
-  const [sessionEmail, setSessionEmail] = useState('');
+  const [sessionEmail, setSessionEmail] = useState(''); const [sessionMeta, setSessionMeta] = useState(null);
   const [sessionUserId, setSessionUserId] = useState(null);
   const [colleague, setColleague] = useState(null); // the signed-in person's own intake packet, if any
-  useEffect(() => onAuthChange((s) => { setSignedIn(!!s); setSessionEmail(s?.user?.email || ''); setSessionUserId(s?.user?.id || null); if (s) myPacketStatus().then(setColleague); else setColleague(null); }), []);
+  useEffect(() => onAuthChange((s) => { setSignedIn(!!s); setSessionEmail(s?.user?.email || ''); setSessionMeta(s?.user?.user_metadata || null); setSessionUserId(s?.user?.id || null); if (s) myPacketStatus().then(setColleague); else setColleague(null); }), []);
   // The greeting's name (DR-1171): the chosen profile name, else the sign-in's
   // own handle — the same rule the bar's chip uses (headerName).
   const [profile, setProfile] = useState(null);
   useEffect(() => { if (!signedIn) { setProfile(null); return; } let live = true; loadMyProfile().then((p) => { if (live) setProfile(p || null); }).catch(() => {}); return () => { live = false; }; }, [signedIn]);
-  const greetName = headerName(profile, { user: { email: sessionEmail } });
+  const greetName = headerName(profile, { user: { email: sessionEmail, user_metadata: sessionMeta } });
 
 
   // The signed-in person's REAL role, from the database (DR-0271 / DR-0220 P3)

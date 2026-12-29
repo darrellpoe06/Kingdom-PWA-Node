@@ -3813,7 +3813,7 @@ ${THEME_CSS}
         // auth + email + a localStorage flag — touches no data/seed/hydration.
         const ssEmail = (authSession?.user?.email || '').toLowerCase();
         const show = !!authSession && !!ssEmail && (reviewerMode || !isFamilyEmail(ssEmail)) && !isAnyDemoMode && !selfServeWelcomeDismissed;
-        return show ? <SelfServeWelcome name={ssEmail.split('@')[0]} onDismiss={dismissSelfServeWelcome} /> : null;
+        return show ? <SelfServeWelcome name={authSession.user.user_metadata?.name || ssEmail.split('@')[0]} onDismiss={dismissSelfServeWelcome} /> : null;
       })()}
 
       {/* Data-dump release modal — 2026-05-29. Layer 1+2+3 sequenced as a
