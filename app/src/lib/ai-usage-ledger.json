@@ -10679,6 +10679,21 @@
       "notes": ""
     },
     {
+      "id": "sov145-nothing-covered",
+      "date": "2026-12-28",
+      "task": "Lesson train 32: Sovereign A.I. week 145 from an app row (a hidden check in an AI app)",
+      "drs": [
+        "DR-2507"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1435-money-reserve-trace-day-boundary",
       "date": "2026-11-11",
       "task": "FOS Money go-live pass stacked on PR #2609: the $10,000 emergency reserve as a GOAL with money set aside tracked apart (designations, one pool for reserve and extra debt), the per-row balance trace under each account, and the calendar-day clearing fix; a forecast and 30-day windows built first, then dropped for #2609's",
