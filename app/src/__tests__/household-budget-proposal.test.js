@@ -2,18 +2,20 @@ import { describe, it, expect } from 'vitest';
 import { proposeFromWorkbook } from '../lib/household-budget-proposal.js';
 import { withPlan, budgetSettings, planFor } from '../lib/household-budget.js';
 
-const pkg = { projected: [
-  { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Payroll', inflow: 3000, outflow: 0 },
-  { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Mortgage', inflow: 0, outflow: 1000 },
-  { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Utilities', inflow: 0, outflow: 200 },
-  { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Subscription', inflow: 0, outflow: 50 },
-  { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Giving', inflow: 0, outflow: 300 },
-  { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Unclassified – review', inflow: 0, outflow: 80 },
-  { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Internal transfer – confirm pair', inflow: 400, outflow: 0 },
-  { fundingEntity: 'TLC', budgetMonth: '2027-01', category: 'Payroll', inflow: 9999, outflow: 0 },
-  { fundingEntity: 'Poe Properties', budgetMonth: '2027-01', category: 'Mortgage', inflow: 0, outflow: 7777 },
-  { fundingEntity: 'Personal', budgetMonth: '2027-02', category: 'Payroll', inflow: 3000, outflow: 0 },
-] };
+const pkg = {
+  projected: [
+    { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Payroll', inflow: 3000, outflow: 0 },
+    { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Mortgage', inflow: 0, outflow: 1000 },
+    { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Utilities', inflow: 0, outflow: 200 },
+    { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Subscription', inflow: 0, outflow: 50 },
+    { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Giving', inflow: 0, outflow: 300 },
+    { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Unclassified – review', inflow: 0, outflow: 80 },
+    { fundingEntity: 'Personal', budgetMonth: '2027-01', category: 'Internal transfer – confirm pair', inflow: 400, outflow: 0 },
+    { fundingEntity: 'TLC', budgetMonth: '2027-01', category: 'Payroll', inflow: 9999, outflow: 0 },
+    { fundingEntity: 'Poe Properties', budgetMonth: '2027-01', category: 'Mortgage', inflow: 0, outflow: 7777 },
+    { fundingEntity: 'Personal', budgetMonth: '2027-02', category: 'Payroll', inflow: 3000, outflow: 0 },
+  ],
+};
 
 describe('the plan proposed from the staged workbook', () => {
   const p = proposeFromWorkbook(pkg);

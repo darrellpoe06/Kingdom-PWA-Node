@@ -38,17 +38,32 @@ import { deriveAccountBalances } from './financial-engineering.js';
 
 export const BUCKETS = ['income', 'necessities', 'discretionary', 'savings', 'giving'];
 export const BUCKET_LABEL = {
-  income: 'Came in', necessities: 'Necessities', discretionary: 'Could live without', savings: 'Saved', giving: 'Given',
+  income: 'Came in',
+  necessities: 'Necessities',
+  discretionary: 'Could live without',
+  savings: 'Saved',
+  giving: 'Given',
 };
 // What each category means for the household until the household says otherwise.
 // 'review' is "do not guess": it lands in Unclassified.
 export const DEFAULT_BUCKET = {
   salary: 'income',
-  groceries: 'necessities', fuel: 'necessities', utilities: 'necessities', medical: 'necessities',
-  vehicle: 'necessities', household: 'necessities', insurance: 'necessities', 'debt-payment': 'necessities',
-  dining: 'discretionary', subscription: 'discretionary',
-  tithes: 'giving', charitable: 'giving',
-  'rental-income': 'review', business: 'review', professional: 'review', other: 'review',
+  groceries: 'necessities',
+  fuel: 'necessities',
+  utilities: 'necessities',
+  medical: 'necessities',
+  vehicle: 'necessities',
+  household: 'necessities',
+  insurance: 'necessities',
+  'debt-payment': 'necessities',
+  dining: 'discretionary',
+  subscription: 'discretionary',
+  tithes: 'giving',
+  charitable: 'giving',
+  'rental-income': 'review',
+  business: 'review',
+  professional: 'review',
+  other: 'review',
 };
 const PAIR_DAYS = 5;
 const STALE_DAYS = 7;
@@ -79,8 +94,10 @@ export function withPlan(moneyPlan, { month = null, plan, who = null, now = new 
   const b = { ...emptyBudget(), ...(mp.budget || {}) };
   const clean = {};
   for (const k of BUCKETS) clean[k] = plan[k] == null || plan[k] === '' ? null : round2(plan[k]);
-  if (month) b.plans = { ...b.plans, [month]: clean }; else b.defaultPlan = clean;
-  b.updatedAt = now; b.approvedBy = who || b.approvedBy;
+  if (month) b.plans = { ...b.plans, [month]: clean };
+  else b.defaultPlan = clean;
+  b.updatedAt = now;
+  b.approvedBy = who || b.approvedBy;
   return { ...mp, budget: b, updatedAt: now };
 }
 
@@ -98,11 +115,21 @@ export function accountScopeOf(account, entities, settings) {
 function pairTransfers(legs) {
   const pos = legs.filter((t) => Number(t.amount) > 0).sort((a, b) => day(a).localeCompare(day(b)));
   const neg = legs.filter((t) => Number(t.amount) < 0).sort((a, b) => day(a).localeCompare(day(b)));
-  const used = new Set(); const pairs = new Map();
+  const used = new Set();
+  const pairs = new Map();
   for (const p of pos) {
-    const m = neg.find((n) => !used.has(n.id) && n.accountId !== p.accountId
-      && Math.abs(round2(-n.amount) - round2(p.amount)) < 0.005 && Math.abs(dayNum(day(n)) - dayNum(day(p))) <= PAIR_DAYS);
-    if (m) { used.add(m.id); pairs.set(p.id, m); pairs.set(m.id, p); }
+    const m = neg.find(
+      (n) =>
+        !used.has(n.id) &&
+        n.accountId !== p.accountId &&
+        Math.abs(round2(-n.amount) - round2(p.amount)) < 0.005 &&
+        Math.abs(dayNum(day(n)) - dayNum(day(p))) <= PAIR_DAYS
+    );
+    if (m) {
+      used.add(m.id);
+      pairs.set(p.id, m);
+      pairs.set(m.id, p);
+    }
   }
   return pairs;
 }
@@ -126,22 +153,34 @@ export function householdMonth(data, { month, debts = [], currentDate = new Date
   const legs = allRows.filter((t) => isTransferTxn(t) && !isHeldForOthers(t));
   const pairs = pairTransfers(legs);
   const view = (t, extra = {}) => ({
-    id: t.id, date: day(t), description: t.description || '', amount: round2(t.amount), accountId: t.accountId,
-    accountName: (acctById.get(t.accountId) || {}).name || '', category: t.category || null,
-    source: t.source || 'entered', sourceRef: t.sourceRef || null, ...extra,
+    id: t.id,
+    date: day(t),
+    description: t.description || '',
+    amount: round2(t.amount),
+    accountId: t.accountId,
+    accountName: (acctById.get(t.accountId) || {}).name || '',
+    category: t.category || null,
+    source: t.source || 'entered',
+    sourceRef: t.sourceRef || null,
+    ...extra,
   });
   const out = {
     month,
-    income: { total: 0, rows: [] }, contributions: { total: 0, rows: [] },
+    income: { total: 0, rows: [] },
+    contributions: { total: 0, rows: [] },
     necessities: { total: 0, rows: [], debtPayments: { total: 0, rows: [] } },
-    discretionary: { total: 0, rows: [] }, giving: { total: 0, rows: [] },
+    discretionary: { total: 0, rows: [] },
+    giving: { total: 0, rows: [] },
     savings: { contributions: 0, withdrawals: 0, net: 0, rows: [] },
     unclassified: { moneyIn: 0, moneyOut: 0, rows: [] },
     setAside: { internal: 0, toBusiness: [], excluded: [], held: [], unmatched: [] },
   };
   for (const t of rowsIn) {
     if (!mine(t.accountId)) continue;
-    if (isHeldForOthers(t)) { out.setAside.held.push(view(t)); continue; }
+    if (isHeldForOthers(t)) {
+      out.setAside.held.push(view(t));
+      continue;
+    }
     const amt = Number(t.amount) || 0;
     if (isTransferTxn(t)) {
       const other = pairs.get(t.id);
@@ -150,13 +189,18 @@ export function householdMonth(data, { month, debts = [], currentDate = new Date
       if (acct.type === 'savings') {
         // Counted once, from the savings account's own side.
         const r = view(t, { bucket: 'savings' });
-        if (amt > 0) out.savings.contributions += amt; else out.savings.withdrawals += -amt;
+        if (amt > 0) out.savings.contributions += amt;
+        else out.savings.withdrawals += -amt;
         out.savings.rows.push(r);
-      } else if (!other) { out.setAside.unmatched.push(view(t)); }
-      else if (otherScope === 'household') { out.setAside.internal += 1; }
-      else if (otherScope === 'business') {
-        if (amt > 0) { out.contributions.total += amt; out.contributions.rows.push(view(t, { bucket: 'contribution', from: (acctById.get(other.accountId) || {}).name || '' })); }
-        else out.setAside.toBusiness.push(view(t));
+      } else if (!other) {
+        out.setAside.unmatched.push(view(t));
+      } else if (otherScope === 'household') {
+        out.setAside.internal += 1;
+      } else if (otherScope === 'business') {
+        if (amt > 0) {
+          out.contributions.total += amt;
+          out.contributions.rows.push(view(t, { bucket: 'contribution', from: (acctById.get(other.accountId) || {}).name || '' }));
+        } else out.setAside.toBusiness.push(view(t));
       } else out.setAside.excluded.push(view(t));
       continue;
     }
@@ -169,12 +213,19 @@ export function householdMonth(data, { month, debts = [], currentDate = new Date
     }
     const bucket = (settings.categoryBuckets && settings.categoryBuckets[category]) || DEFAULT_BUCKET[category] || 'review';
     const r = view(t, { bucket, category });
-    if (bucket === 'income' && amt > 0) { out.income.total += amt; out.income.rows.push(r); }
-    else if (bucket === 'necessities' || bucket === 'discretionary' || bucket === 'giving') {
-      out[bucket].total += -amt; out[bucket].rows.push(r);
-      if (bucket === 'necessities' && category === 'debt-payment') { out.necessities.debtPayments.total += -amt; out.necessities.debtPayments.rows.push(r); }
+    if (bucket === 'income' && amt > 0) {
+      out.income.total += amt;
+      out.income.rows.push(r);
+    } else if (bucket === 'necessities' || bucket === 'discretionary' || bucket === 'giving') {
+      out[bucket].total += -amt;
+      out[bucket].rows.push(r);
+      if (bucket === 'necessities' && category === 'debt-payment') {
+        out.necessities.debtPayments.total += -amt;
+        out.necessities.debtPayments.rows.push(r);
+      }
     } else {
-      if (amt > 0) out.unclassified.moneyIn += amt; else out.unclassified.moneyOut += -amt;
+      if (amt > 0) out.unclassified.moneyIn += amt;
+      else out.unclassified.moneyOut += -amt;
       out.unclassified.rows.push({ ...r, bucket: 'unclassified', payee: payeeKey(t.description) });
     }
   }
@@ -196,7 +247,10 @@ export function householdMonth(data, { month, debts = [], currentDate = new Date
     return !e || e.type === 'personal' || e.type === 'joint';
   });
   const otherDebts = debts.filter((d) => !homeDebts.includes(d));
-  const asOfs = homeDebts.map((d) => d.asOf || d.balanceAsOf).filter(Boolean).sort();
+  const asOfs = homeDebts
+    .map((d) => d.asOf || d.balanceAsOf)
+    .filter(Boolean)
+    .sort();
   out.debt = {
     total: round2(homeDebts.reduce((s, d) => s + (Number(d.balance) || 0), 0)),
     asOf: asOfs.length ? asOfs[asOfs.length - 1] : null,
@@ -211,7 +265,7 @@ export function householdMonth(data, { month, debts = [], currentDate = new Date
   const bal = deriveAccountBalances(data, currentDate);
   const savingsAccts = accounts.filter((a) => a.type === 'savings' && mine(a.id));
   out.reserve = {
-    goal: settings.reserveGoal != null ? Number(settings.reserveGoal) : (Number(data.meta && data.meta.bufferTarget) || null),
+    goal: settings.reserveGoal != null ? Number(settings.reserveGoal) : Number(data.meta && data.meta.bufferTarget) || null,
     savingsBalance: savingsAccts.length ? round2(savingsAccts.reduce((s, a) => s + (bal[a.id] || 0), 0)) : null,
     savingsAccounts: savingsAccts.length,
   };
@@ -219,9 +273,14 @@ export function householdMonth(data, { month, debts = [], currentDate = new Date
   // Coverage: say what is missing, never present partial as whole.
   const today = day({ date: currentDate instanceof Date ? currentDate.toISOString() : currentDate });
   const lastCheck = {};
-  for (const t of data.transactions || []) { const cp = t && balanceCheckpoint(t); if (cp && (!lastCheck[t.accountId] || cp.day > lastCheck[t.accountId])) lastCheck[t.accountId] = cp.day; }
+  for (const t of data.transactions || []) {
+    const cp = t && balanceCheckpoint(t);
+    if (cp && (!lastCheck[t.accountId] || cp.day > lastCheck[t.accountId])) lastCheck[t.accountId] = cp.day;
+  }
   const monthEnd = `${month}-31`;
-  const reasons = []; const missing = []; const outdated = [];
+  const reasons = [];
+  const missing = [];
+  const outdated = [];
   for (const a of accounts.filter((x) => mine(x.id))) {
     const own = rowsIn.filter((t) => t.accountId === a.id);
     if (!own.length) missing.push(a.name || a.id);
@@ -251,11 +310,14 @@ export function unclassifiedGroups(month) {
   for (const r of month.unclassified.rows) {
     const k = r.payee || r.description;
     const e = g.get(k) || { payee: k, sample: r.description, count: 0, moneyIn: 0, moneyOut: 0 };
-    e.count += 1; if (r.amount > 0) e.moneyIn += r.amount; else e.moneyOut += -r.amount;
+    e.count += 1;
+    if (r.amount > 0) e.moneyIn += r.amount;
+    else e.moneyOut += -r.amount;
     g.set(k, e);
   }
-  return [...g.values()].map((e) => ({ ...e, moneyIn: round2(e.moneyIn), moneyOut: round2(e.moneyOut) }))
-    .sort((a, b) => (b.moneyIn + b.moneyOut) - (a.moneyIn + a.moneyOut));
+  return [...g.values()]
+    .map((e) => ({ ...e, moneyIn: round2(e.moneyIn), moneyOut: round2(e.moneyOut) }))
+    .sort((a, b) => b.moneyIn + b.moneyOut - (a.moneyIn + a.moneyOut));
 }
 
 /** A month's actual against its plan: null planned means "not set", never zero. */

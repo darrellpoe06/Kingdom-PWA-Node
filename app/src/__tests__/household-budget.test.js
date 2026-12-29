@@ -69,7 +69,11 @@ describe('the six answers for one month', () => {
     expect(m.cameIn).toBe(3800);
   });
   it('shows a savings withdrawal apart and nets it', () => {
-    const r = [...rows, tx('sav', '2027-01-18', -120, 'ONLINE TRANSFER TO CHECKING', 'transfer'), tx('chk', '2027-01-18', 120, 'ONLINE TRANSFER FROM SAVINGS', 'transfer')];
+    const r = [
+      ...rows,
+      tx('sav', '2027-01-18', -120, 'ONLINE TRANSFER TO CHECKING', 'transfer'),
+      tx('chk', '2027-01-18', 120, 'ONLINE TRANSFER FROM SAVINGS', 'transfer'),
+    ];
     const w = householdMonth(books(r), { month: '2027-01', currentDate: TODAY });
     expect(w.savings.contributions).toBe(500);
     expect(w.savings.withdrawals).toBe(120);
@@ -87,7 +91,9 @@ describe('the six answers for one month', () => {
   });
   it('gives every counted amount its rows, with the source', () => {
     for (const r of [...m.income.rows, ...m.necessities.rows, ...m.giving.rows, ...m.savings.rows]) {
-      expect(r.id).toBeTruthy(); expect(r.date).toMatch(/^2027-01/); expect(r).toHaveProperty('source');
+      expect(r.id).toBeTruthy();
+      expect(r.date).toMatch(/^2027-01/);
+      expect(r).toHaveProperty('source');
     }
   });
 });
@@ -97,7 +103,9 @@ describe('a transfer is never income or spending', () => {
     const acc2 = [...accounts, { id: 'chk2', entityId: 'e-home', name: 'Second Checking', type: 'checking' }];
     const r = [tx('chk', '2027-01-03', -200, 'ONLINE TRANSFER TO 2', 'transfer'), tx('chk2', '2027-01-03', 200, 'ONLINE TRANSFER FROM 1', 'transfer')];
     const m = householdMonth({ accounts: acc2, entities, transactions: r }, { month: '2027-01', currentDate: TODAY });
-    expect(m.cameIn).toBe(0); expect(m.necessities.total).toBe(0); expect(m.savings.net).toBe(0);
+    expect(m.cameIn).toBe(0);
+    expect(m.necessities.total).toBe(0);
+    expect(m.savings.net).toBe(0);
     expect(m.setAside.internal).toBe(2);
   });
   it('a transfer with no matching account is listed, not counted, and flagged', () => {
@@ -139,7 +147,10 @@ describe('plan versus actual', () => {
   it('says "not set" rather than zero when no plan was entered', () => {
     const m = householdMonth(books([tx('chk', '2027-01-03', 100, 'PAY', 'salary')]), { month: '2027-01', currentDate: TODAY });
     expect(m.plan.set).toBe(false);
-    for (const row of planVsActual(m)) { expect(row.planned).toBeNull(); expect(row.diff).toBeNull(); }
+    for (const row of planVsActual(m)) {
+      expect(row.planned).toBeNull();
+      expect(row.diff).toBeNull();
+    }
   });
   it('saves a month plan and a default, and reads them back', () => {
     let mp = withPlan(null, { month: '2027-01', plan: { income: 4000, necessities: 2000, discretionary: 300, savings: 500, giving: 400 }, who: 'tester' });
@@ -149,7 +160,9 @@ describe('plan versus actual', () => {
     expect(planFor(budgetSettings(d), '2027-03').source).toBe('default');
     const m = householdMonth(books([tx('chk', '2027-01-03', 3800, 'PAY', 'salary')], mp), { month: '2027-01', currentDate: TODAY });
     const inc = planVsActual(m).find((r) => r.key === 'income');
-    expect(inc.planned).toBe(4000); expect(inc.actual).toBe(3800); expect(inc.diff).toBe(-200);
+    expect(inc.planned).toBe(4000);
+    expect(inc.actual).toBe(3800);
+    expect(inc.diff).toBe(-200);
     expect(planVsActual(m).map((r) => r.key)).toEqual(BUCKETS);
   });
 });
@@ -158,7 +171,9 @@ describe('what the household has approved', () => {
   it('a remembered category rule moves a payee out of unclassified', () => {
     const rows = [tx('chk', '2027-01-04', -20, 'ZZQ VENDOR 1', 'other'), tx('chk', '2027-01-05', -30, 'ZZQ VENDOR 2', 'other')];
     const g = unclassifiedGroups(householdMonth(books(rows), { month: '2027-01', currentDate: TODAY }));
-    expect(g).toHaveLength(1); expect(g[0].count).toBe(2); expect(g[0].moneyOut).toBe(50);
+    expect(g).toHaveLength(1);
+    expect(g[0].count).toBe(2);
+    expect(g[0].moneyOut).toBe(50);
     const ruled = { ...books(rows), categoryRules: { [payeeKey('ZZQ VENDOR 1')]: 'dining', [payeeKey('ZZQ VENDOR 2')]: 'dining' } };
     const done = householdMonth(ruled, { month: '2027-01', currentDate: TODAY });
     expect(done.discretionary.total).toBe(50);
@@ -168,7 +183,8 @@ describe('what the household has approved', () => {
     const rows = [tx('chk', '2027-01-04', -90, 'PHONE', 'subscription')];
     const mp = { budget: { categoryBuckets: { subscription: 'necessities' } } };
     const m = householdMonth(books(rows, mp), { month: '2027-01', currentDate: TODAY });
-    expect(m.necessities.total).toBe(90); expect(m.discretionary.total).toBe(0);
+    expect(m.necessities.total).toBe(90);
+    expect(m.discretionary.total).toBe(0);
   });
 });
 
@@ -180,7 +196,8 @@ describe('coverage is stated, never assumed', () => {
     expect(m.coverage.complete).toBe(false);
   });
   it('the reserve goal is a goal, not savings', () => {
-    const d = books([]); d.meta = { bufferTarget: 10000 };
+    const d = books([]);
+    d.meta = { bufferTarget: 10000 };
     const m = householdMonth(d, { month: '2027-01', currentDate: TODAY });
     expect(m.reserve.goal).toBe(10000);
     expect(m.reserve.savingsBalance).toBe(0);
