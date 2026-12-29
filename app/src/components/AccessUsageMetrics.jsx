@@ -605,7 +605,7 @@ export default function AccessUsageMetrics() {
         variant="sub"
         ariaLabel="Users and usage sections"
         idBase="usage"
-        defaultId="signups"
+        defaultId={new URLSearchParams(window.location.search).get('open') === 'invites' ? 'invites' : 'signups'}
         sections={[
           {
             id: 'signups',

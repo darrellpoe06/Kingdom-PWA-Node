@@ -16,7 +16,7 @@ Dated gaps of DR-2502 and DR-2509: a family invitation walked as a stranger on a
 
 - The family link opened a page that said "Sign in (top right)" under a full-screen "Who's using this device?" with sample names. The sign-in could not be reached. After signing in another way, the page did not notice until the link was opened again, and the welcome covered the Claim button.
 - The shop's app already puts a number on its icon and rings the phone. Nothing told it about customers.
-- `rentals-sync.js` handed the sweep an object where a list was read, so it stopped every time. The cloud's copy of a home holds no lease, so mended as written it would still have found none. It also wrote over a lease already kept.
+- `rentals-sync.js` handed the sweep an object where a list was read, so it stopped every time. The live database holds no lease at all (read 2026-12-29). The cloud's copy of a home holds no lease, so mended as written it would still have found none. It also wrote over a lease already kept.
 
 ## Decision
 
@@ -42,7 +42,7 @@ A home with no lease in the cloud may gain the one on the owner's own device. No
 |---|---|---|
 | Every surface: PoeTech, Moore Divahs, Poe Properties | done | closed |
 | Every person: thirteen kinds walked | Moore class student and TLC colleague and office are not | open: re-review: 2026-12-31 |
-| Not in the app yet: the parent is not told that somebody claimed | they open Invites and access and press Refresh | open: re-review: 2026-12-31 |
+| Not in the app yet: the parent is told that somebody claimed | done in DR-2515 | closed |
 | What was already there: the Claim button and the parent's approval | untouched | closed |
 | What could be lost: a newer lease written over by an old phone | cannot happen in the sweep | closed |
 | Every road in: signed in already, new, or dismissed the sign-in | each reaches Claim | closed |

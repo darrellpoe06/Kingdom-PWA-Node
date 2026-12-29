@@ -18,6 +18,7 @@
 // #B85838 focus ring, >=44px targets, aria-live on results + errors.
 import React, { useState, useCallback, useEffect } from 'react';
 import { inviteFamily, parseInviteEmails, INVITE_ROLES, listPendingClaims, confirmInvite } from '../lib/family-invite.js';
+import { markArrivalsSeen, SCREEN_KINDS } from '../lib/arrivals.js';
 
 const labelCls = 'block text-[0.6875rem] font-semibold text-[#1A1815] mb-1 uppercase tracking-wider';
 const inputCls = 'w-full border border-[#1A1815] px-3 py-2.5 text-sm text-[#1A1815] bg-white focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[#B85838]';
@@ -41,6 +42,7 @@ export default function FamilyInvitePanel() {
     const res = await listPendingClaims();
     setPending(res.ok ? res.claims : []);
     setPendingState('ready');
+    if (res.ok) markArrivalsSeen(SCREEN_KINDS.invites);
   }, []);
 
   useEffect(() => { loadPending(); }, [loadPending]);

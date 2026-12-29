@@ -38,7 +38,7 @@ Everyone with a bell, in all three apps. A kind that stops ringing for a person 
 | What rings | everything, for everyone | each person's own choice |
 | A day of work | it rang | a quiet day |
 | A sermon titled with no name, posted late in the week | would ring with everything | open: waits quietly; re-review: 2027-01-08 |
-| The phone's own sound on a real phone | not heard from here | open: heard on his phone; re-review: 2026-12-28 |
+| The phone's own sound on a real phone | not heard from here | open: asked of Darrell 2026-12-29, only his phone can show it; heard on his phone; re-review: 2027-01-05 |
 
 ## Verification
 

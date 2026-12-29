@@ -13870,6 +13870,21 @@
       "notes": ""
     },
     {
+      "id": "parent-told-2026-12-29",
+      "date": "2026-12-29",
+      "task": "The parent is told when an invite is opened (DR-2515)",
+      "drs": [
+        "DR-2515"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "sov80-discovery-is-not-permission",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 80 built from one word over a forwarded engineering newsletter, all four age bands, 24-case gate",

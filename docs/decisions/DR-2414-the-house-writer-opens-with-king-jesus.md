@@ -31,7 +31,7 @@ Every lesson the towers write from now on. Lessons already written are untouched
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| No tower has written a lesson this way yet | agent | open: read the first one whole; re-review: 2026-12-28 |
+| No tower has written a lesson this way yet | agent | open: looked 2026-12-29, no lesson landed since says a tower wrote it; read the first one whole; re-review: 2027-01-05 |
 | "None is written" means none of the 141; the Gospels hold more | agent | open: add to the list when the first lessons show what is missing; re-review: 2027-01-08 |
 | The writers that are not the house's own do not open this way | agent | open: give them the same list; re-review: 2027-01-05 |
 

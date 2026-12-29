@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, createElement, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { arrivalLanding, arrivalNotification, arrivalsAtDoor, shopArrivals } from '../lib/arrivals.js';
+import { arrivalLanding, arrivalNotification, arrivalsAtDoor, claimArrivals, shopArrivals } from '../lib/arrivals.js';
 
 const db = vi.hoisted(() => ({ rows: [], fail: false, refuse: false, moved: [], orders: [], session: null, ways: { phones: [], email: '' } }));
 vi.mock('../lib/supabase.js', () => {
@@ -120,4 +120,14 @@ it('the shop is told, one line for requests and one for messages, in its own app
   const at = (pathname) => arrivalsAtDoor(items, { pathname }).here.length;
   expect([at('/moore/app/'), at('/poetech-app/'), at('/lovecorner/app/'), at('/tlc/app/'), at('/properties/app/')]).toEqual([2, 2, 0, 0, 0]);
   expect(shopArrivals()).toEqual([]);
+});
+
+it('a parent is told that somebody opened the invite, in PoeTech only, and lands on the approval (DR-2515)', () => {
+  const [one, ...more] = claimArrivals([{ invite_id: 'i1', email: 'joel@practice.test', claimed_at: '2026-12-29T15:00:00Z' }, { invite_id: 'i2', email: 'x@practice.test' }]);
+  expect(more).toEqual([]);
+  expect(one).toMatchObject({ id: 'claim-new:i1', waiting: true });
+  expect(JSON.stringify(arrivalNotification(one))).not.toMatch(/joel/);
+  expect(arrivalLanding({ pathname: '/lovecorner/app/', item: one })).toBe('/poetech-app/?view=admin&open=invites');
+  const at = (pathname) => arrivalsAtDoor([one], { pathname }).here.length;
+  expect([at('/poetech-app/'), at('/moore/app/'), at('/lovecorner/app/'), at('/properties/app/')]).toEqual([1, 0, 0, 0]);
 });

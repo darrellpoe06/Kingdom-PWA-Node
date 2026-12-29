@@ -29,7 +29,7 @@ import { jobArrivals } from './assigned-work.js';
 import { homeName } from '../modules/properties/homes.js';
 import { isReviewerStranger } from './reviewer-lens.js';
 import {
-  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals, graceArrivals, newcomerArrivals, shopArrivals, arrivalsAtDoor,
+  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals, graceArrivals, newcomerArrivals, shopArrivals, claimArrivals, arrivalsAtDoor,
   combineArrivals, loadSeen, saveSeen, markSeen, unseenArrivals, arrivalCount, badgeText, ringableIds, newSince,
   arrivalNotification, arrivalLanding, catalogArrivals, catalogSince, serviceArrivals,
   markIdSeen, markIdsSeen, stillWaiting, peekArrivalOpened, clearArrivalOpened, loadRung, addRung,
@@ -147,6 +147,10 @@ const defaultLoaders = {
   graceHelp: async () => (await import('./with-grace.js')).loadHelp,
   newcomers: async () => (await import('./church-newcomers.js')).loadNewcomers,
   shop: async () => (await import('./shop-requests.js')).loadShopWaiting,
+  claims: async () => async () => {
+    const r = await (await import('./family-invite.js')).listPendingClaims();
+    return r.ok ? r.claims : null;
+  },
   services: async () => {
     const [{ parseYoutubeFeed }, { COLG_DEFAULT_CHURCH }] = await Promise.all([import('./youtube-feed.js'), import('./default-church.js')]);
     return (fetchImpl) => fetchChannelServices({ fetchImpl, channelId: COLG_DEFAULT_CHURCH.youtubeChannelId, parse: parseYoutubeFeed });
@@ -360,6 +364,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
       await Promise.all([
         ['newcomers', loaders.newcomers, newcomerArrivals],
         ['shop', loaders.shop, shopArrivals],
+        ['claims', loaders.claims, claimArrivals],
       ].map(async ([part, load, told]) => {
         try {
           const got = await (await load())(client);

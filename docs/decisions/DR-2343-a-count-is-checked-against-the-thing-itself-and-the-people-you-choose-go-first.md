@@ -34,7 +34,7 @@ The line is a fifth of what it said. The tower's time goes to lessons nobody has
 | --- | --- | --- |
 | Ari's list, the Research page, the gap report | counted a tag nobody set | closed for lessons |
 | Requests and notes already built but never marked | counted as waiting | open: the report now names those a record names; marking them needs a person to look. `re-review: 2026-12-31` |
-| Lessons for Sovereign A.I. and Project Management | the tower hands them back; the writer for them is off | open: `re-review: 2026-12-28`, one still waits on it |
+| Lessons for Sovereign A.I. and Project Management | the tower hands them back; the writer for them is off | open: looked 2026-12-29, no lesson landed since says a tower wrote it; `re-review: 2027-01-05`, one still waits on it |
 | A broken thing reported by somebody not on the list | waited a week in one pile | closed: first on the administrators' list |
 | The second writer | off since 2026-12-14, promised by the page | open: his to turn on; the page no longer promises it. `re-review: 2026-12-31` |
 

@@ -47,7 +47,7 @@ Darrell: *"Stop cutting out the people I'm sending... Let them say what they're 
 | Older lessons without a file of their own | could not be rewritten | open: they take the people's part, not a whole rewrite. `re-review: 2027-01-21` |
 | Courses other than Living Lessons and Sovereign A.I. | not traced to a source | open: `re-review: 2027-01-21` |
 | The house's database copy of lessons | the lesson only | open: it does not hold the people's part; the app does not read it from there. `re-review: 2027-01-14` |
-| How well our towers write it | unknown | open: `re-review: 2026-12-28`, read the first ten beside their sources |
+| How well our towers write it | unknown | open: looked 2026-12-29, no lesson landed since says a tower wrote it; `re-review: 2027-01-05`, read the first ten beside their sources |
 
 ## Verification
 
