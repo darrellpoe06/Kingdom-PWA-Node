@@ -126,7 +126,7 @@ export function changeLines(changes = []) {
   return (changes || []).map((c) => ({
     id: c.id,
     at: c.at,
-    by: WHO[c.by_role] || c.by_role,
+    by: [WHO[c.by_role] || c.by_role, c.by_name].filter(Boolean).join(', '),
     lines: Object.entries(c.changes || {}).map(([k, v]) =>
       v?.was && v?.now ? `${label(k)}: ${v.now} (was ${v.was})` : v?.now ? `${label(k)}: ${v.now}` : `${label(k)}: taken away (was ${v?.was})`
     ),
@@ -143,7 +143,7 @@ export function fieldStories(changes = []) {
     for (const [k, v] of Object.entries(c.changes || {})) {
       const had = (by[k] ||= []);
       if (!had.length && v?.was) had.push({ value: v.was, at: null, by: '' });
-      if (!had.length || had[had.length - 1].value !== (v?.now || '')) had.push({ value: v?.now || '', at: c.at, by: FROM[c.by_role] || c.by_role });
+      if (!had.length || had[had.length - 1].value !== (v?.now || '')) had.push({ value: v?.now || '', at: c.at, by: [FROM[c.by_role] || c.by_role, c.by_name].filter(Boolean).join(', ') });
     }
   return Object.keys(LABELS)
     .filter((k) => by[k])

@@ -120,7 +120,14 @@ export async function loadRecordChanges(tenancyId, client = supabase) {
       .eq('tenancy_id', tenancyId)
       .order('at', { ascending: false })
       .limit(50);
-    return error ? no('read-failed', error) : { ok: true, changes: data || [] };
+    if (error) return no('read-failed', error);
+    // Owners read who made each change by name (0445); to everybody else the database gives none, and the role stands.
+    const who = await client.rpc('who_made_changes', { p_tenancy: tenancyId }).then(
+      (r) => r.data,
+      () => null
+    );
+    const names = Object.fromEntries((Array.isArray(who) ? who : []).map((w) => [w.change_id, w.name]));
+    return { ok: true, changes: (data || []).map((c) => (names[c.id] ? { ...c, by_name: names[c.id] } : c)) };
   } catch (e) {
     return no('read-failed', e);
   }

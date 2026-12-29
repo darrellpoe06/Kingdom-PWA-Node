@@ -41,7 +41,7 @@ A home with no lease in the cloud may gain the one on the owner's own device. No
 | Gap | Now | State |
 |---|---|---|
 | Every surface: PoeTech, Moore Divahs, Poe Properties | done | closed |
-| Every person: thirteen kinds walked | Moore class student and TLC colleague and office are not | open: re-review: 2026-12-31 |
+| Every person: Moore class student and TLC colleague | walked in DR-2516 | closed |
 | Not in the app yet: the parent is told that somebody claimed | done in DR-2515 | closed |
 | What was already there: the Claim button and the parent's approval | untouched | closed |
 | What could be lost: a newer lease written over by an old phone | cannot happen in the sweep | closed |
