@@ -8828,6 +8828,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-29-reader-fills",
+      "date": "2026-12-29",
+      "task": "The lesson reader fills any screen",
+      "drs": [
+        "DR-2519"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": ""
+    },
+    {
       "id": "dr-1418-row-says-read",
       "date": "2026-11-10",
       "task": "The lesson row says percent read instead of percent left",
