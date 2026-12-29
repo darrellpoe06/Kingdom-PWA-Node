@@ -1,4 +1,4 @@
--- 0442 SMOKE — the office sees who came and says yes; nobody joins by signing in. Rolls back. PASS prints 'WHO CAME SMOKE: PASS'.
+-- 0442 SMOKE — the office sees who came and says yes; nobody joins by signing in. Reads its own made-up people only, never a real visitor's name. Rolls back. PASS prints 'WHO CAME SMOKE: PASS'.
 BEGIN;
 CREATE OR REPLACE FUNCTION pg_temp.u(k text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT ('00000000-0000-4000-a000-0000000' || k || '0442')::uuid $$;
 INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, raw_user_meta_data, created_at, updated_at)
@@ -20,7 +20,7 @@ BEGIN
   PERFORM set_config('role', 'postgres', true); PERFORM set_config('request.jwt.claims', '{}', true); RETURN n;
 END $$;
 DO $$
-DECLARE list text := 'SELECT coalesce(string_agg(name || coalesce('' ('' || nullif(array_to_string(written, ''; ''), '''') || '')'', '''') || CASE WHEN visitor THEN '' visitor'' ELSE '''' END, '' | '' ORDER BY name), ''nobody'') FROM church_newcomers()'; go text := 'SELECT answer_newcomer(%L, %L)';
+DECLARE list text := 'SELECT coalesce(string_agg(name || coalesce('' ('' || nullif(array_to_string(written, ''; ''), '''') || '')'', '''') || CASE WHEN visitor THEN '' visitor'' ELSE '''' END, '' | '' ORDER BY name), ''nobody'') FROM church_newcomers() WHERE user_id::text LIKE ''00000000-0000-4000-a000-0000000%0442'''; go text := 'SELECT answer_newcomer(%L, %L)';
 BEGIN
   PERFORM pg_temp.want(pg_temp.as_('a', list), 'Grace Bell | Sam Hill (Deacon Hill, on the bus ministry)', 'the office sees who came, and whom it had written down');
   PERFORM pg_temp.want(pg_temp.as_('d', list), 'nobody', 'a member does not');

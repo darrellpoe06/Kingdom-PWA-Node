@@ -1062,6 +1062,20 @@ const NODES = [
     ],
     seeds: [], ends: 'Every list of the church calls a person by the same name.',
   }),
+  // DR-2508: who signed in at the church app and is not in the church. The office says member or visitor.
+  app('app/src/components/WhoCame.jsx', {
+    id: 'church-who-came', name: 'The church office is told who came',
+    purpose: 'Somebody signs in at the church app; the office sees the name they gave and brings them in, or keeps them as a visitor.',
+    writes: [
+      { res: 'db:church_visitors', file: 'app/src/lib/church-newcomers.js', token: "rpc('answer_newcomer'" },
+      { res: 'db:instance_members', file: 'app/src/lib/church-newcomers.js', token: "rpc('answer_newcomer'" },
+    ],
+    reads: [
+      { res: 'db:usage_events', file: 'app/src/lib/church-newcomers.js', token: "rpc('church_newcomers'" },
+      { res: 'db:church_visitors', file: 'app/src/lib/church-newcomers.js', token: "rpc('church_newcomers'" },
+    ],
+    seeds: [], ends: 'The person is in the church, or is kept as a visitor who can be brought in later.',
+  }),
   // DR-2451: the bus ministry. The office seats a coordinator, who keeps the drivers and the runs; a rider asks for a ride.
   app('app/src/components/BusMinistry.jsx', {
     id: 'bus-ministry', name: 'The bus ministry',
