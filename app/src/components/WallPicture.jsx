@@ -70,7 +70,13 @@ export function WallPicture({ src, alt = 'Picture', onClose }) {
     >
       <img src={src} alt="" aria-hidden="true" className="wall-pic-sides" />
       <img src={src} alt={alt} className="wall-pic-whole" data-testid="wall-picture-img" />
-      <button type="button" className="wall-pic-close focus:outline focus:outline-2 focus:outline-white" onClick={onClose} onFocus={wake} data-testid="wall-picture-close">
+      <button
+        type="button"
+        className="wall-pic-close focus:outline focus:outline-2 focus:outline-white"
+        onClick={onClose}
+        onFocus={wake}
+        data-testid="wall-picture-close"
+      >
         Close ×
       </button>
     </div>,
