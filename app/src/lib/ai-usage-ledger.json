@@ -6158,6 +6158,21 @@
       "notes": "Spoken the same day; built the same session."
     },
     {
+      "id": "l682-do-this-or-that",
+      "date": "2026-12-29",
+      "task": "Lesson train 33: L682 from an app row (a podcast on starting a business)",
+      "drs": [
+        "DR-2513"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l570-no-respecter-of-persons",
       "date": "2026-12-22",
       "task": "L570: no respecter of persons",
