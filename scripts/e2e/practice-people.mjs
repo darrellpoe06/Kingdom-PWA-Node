@@ -190,6 +190,17 @@ const tap = (page, name) => page.getByRole('button', { name }).locator('visible=
 const sees = (page, words, ms = 20000) => page.getByText(words).locator('visible=true').first().waitFor({ timeout: ms });
 const PIN = '249924';
 
+/** The one sign-up form every app shares: name, cell, email, a PIN. */
+async function fillProfile(page, { email, name, cell }) {
+  const fill = (label, v) => page.getByLabel(label).locator('visible=true').first().fill(v);
+  await fill(/first name/i, name.split(' ')[0]);
+  await fill(/last name/i, name.split(' ')[1]);
+  await fill(/cell phone/i, cell);
+  await fill(/^email/i, email);
+  await fill(/choose a 6-digit pin/i, PIN);
+  await fill(/confirm your pin/i, PIN);
+  await page.locator('button[type=submit]:visible').first().click();
+}
 /** A tenant with no account, from the front page to signed in, as a person does it. */
 async function newTenant({ page, step }, { email, name, cell, card = /^\s*I live here\s*$/i, called = '"I Live Here"' }) {
   await step(`opens Poe Properties and taps ${called}`, async () => {
@@ -199,14 +210,7 @@ async function newTenant({ page, step }, { email, name, cell, card = /^\s*I live
   await step('makes a profile with their own email', async () => {
     await tap(page, /sign in \/ create a profile/i);
     await tap(page, /new here\? create a profile/i);
-    const fill = (label, v) => page.getByLabel(label).locator('visible=true').first().fill(v);
-    await fill(/first name/i, name.split(' ')[0]);
-    await fill(/last name/i, name.split(' ')[1]);
-    await fill(/cell phone/i, cell);
-    await fill(/^email/i, email);
-    await fill(/choose a 6-digit pin/i, PIN);
-    await fill(/confirm your pin/i, PIN);
-    await page.locator('button[type=submit]:visible').first().click();
+    await fillProfile(page, { email, name, cell });
     await until(() => sql(`SELECT count(*) FROM auth.users WHERE email = ${q(email)}`), '1');
   });
 }

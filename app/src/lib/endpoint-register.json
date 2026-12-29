@@ -2844,7 +2844,7 @@
       "table": "tenancy_details_changes",
       "definedIn": "infra/supabase/migrations-auto/0366-one-living-record-for-every-tenant.sql",
       "rls": true,
-      "policies": 1
+      "policies": 2
     },
     {
       "table": "tenancy_household",

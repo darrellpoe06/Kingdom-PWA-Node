@@ -20,7 +20,7 @@ describe('the lock the house uses, and the key only the asker holds', () => {
   it('opens for nobody else', () => expect(() => open(log, newKey().privateKey)).toThrow());
 });
 describe('asked with no key', () => {
-  for (const mode of ['feedback', 'homes', 'accounts', 'reading', 'waiting'])
+  for (const mode of ['feedback', 'homes', 'accounts', 'reading', 'waiting', 'instances', 'dm_keys'])
     it(`${mode} reads nothing`, () => {
       const r = spawnSync('bash', [path, mode], { env: { PATH: process.env.PATH }, encoding: 'utf8' });
       expect(r.status).toBe(2);

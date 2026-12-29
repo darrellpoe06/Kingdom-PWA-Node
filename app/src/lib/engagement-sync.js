@@ -28,7 +28,7 @@
 // =============================================================================
 
 import supabase from './supabase.js';
-import { churchInstanceId } from './church-instance.js';
+import { churchInstanceId } from './church-instance.js'; import { givenName } from './given-name.js';
 
 // Church module: Engagement/Trivia is CHURCH content (BG's message), so it now
 // scopes to the church instance — the same tenant Choir uses — not the family
@@ -48,7 +48,7 @@ async function currentSession() {
 function resolveDisplayName(session, explicit) {
   const trimmed = (explicit || '').trim();
   if (trimmed) return trimmed;
-  return session.user.email?.split('@')[0] || 'Member';
+  return givenName(session) || session.user.email?.split('@')[0] || 'Member';
 }
 
 /**

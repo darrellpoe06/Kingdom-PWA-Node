@@ -13,7 +13,7 @@ import { held, shown, watchHeld } from './held.js';
 import { keep, kept } from './kept.js';
 import { churchInstanceId } from './church-instance.js';
 import { askRoleIn, knownOrUnavailable } from './church-access.js';
-import { toOpsShape, canManageOps } from './ministry-ops.js';
+import { toOpsShape, canManageOps } from './ministry-ops.js'; import { givenName } from './given-name.js';
 
 export * from './ministry-ops.js';
 
@@ -24,7 +24,7 @@ async function currentSession() {
 function resolveName(session, explicit) {
   const t = (explicit || '').trim();
   if (t) return t;
-  return session?.user?.email?.split('@')[0] || 'Steward';
+  return givenName(session) || session?.user?.email?.split('@')[0] || 'Steward';
 }
 async function writeContext(displayName) {
   const session = await currentSession();

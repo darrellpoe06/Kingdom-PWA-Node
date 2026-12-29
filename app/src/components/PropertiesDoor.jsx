@@ -71,7 +71,7 @@ import { UpdatePrompt } from './PwaPrompts.jsx';
 import UiIcon from './UiIcon.jsx';
 import BrowserDarkNote from './BrowserDarkNote.jsx';
 import AccessibilityNote from './AccessibilityNote.jsx';
-import { WELCOME_CSS, PoePropertiesMark, WelcomeHero, PortalCards, DoorFooter, cardCopy } from './PoePropertiesWelcome.jsx';
+import { WELCOME_CSS, PoePropertiesMark, WelcomeHero, PortalCards, DoorFooter, cardCopy } from './PoePropertiesWelcome.jsx'; import { givenName } from '../lib/given-name.js';
 
 // The focus ring the door's own buttons carry (UX-PATTERNS 2g.1), in the brand
 // red. A literal here, not an import: the ui-standards guard resolves a
@@ -418,7 +418,7 @@ function OwnSpace({ session }) {
   if (seated) return <PropertiesApp surface="door" renderCameras={() => <Cameras />} />;
 
   // The name they typed when they signed up; their email's first half only when there is none (DR-2502).
-  const name = String(session?.user?.user_metadata?.name || '').trim() || String(session?.user?.email || '').split('@')[0] || null;
+  const name = givenName(session) || String(session?.user?.email || '').split('@')[0] || null;
   const pick = async (path) => {
     setClaiming(path); setSaid('');
     const r = await within(claimLandlordSpace({ path, name }), 15000, { ok: false, reason: 'timed-out' });
