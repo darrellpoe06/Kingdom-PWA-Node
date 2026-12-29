@@ -500,6 +500,52 @@ export const PEOPLE = {
       });
     },
   },
+  visitor: {
+    who: 'somebody new at The Love Corner, and the church office',
+    walk: async (x) => {
+      const { page, step, shot, device } = x;
+      const office = '00000000-0000-4000-a000-0000000b2508';
+      sql(`INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, created_at, updated_at) VALUES ('00000000-0000-0000-0000-000000000000', '${office}', 'authenticated', 'authenticated', 'office@practice.test', '', now(), now());
+           INSERT INTO instances (slug, display_name, instance_type) SELECT 'colg', 'The Church', 'church' WHERE NOT EXISTS (SELECT 1 FROM instances WHERE slug = 'colg');
+           INSERT INTO instance_members (instance_id, user_id, role, display_name) VALUES ((SELECT id FROM instances WHERE slug = 'colg'), '${office}', 'admin', 'Lena Ford') ON CONFLICT DO NOTHING`);
+      people.set('office@practice.test', { id: office, email: 'office@practice.test', meta: { name: 'Lena Ford' } });
+      const seat = () => sql(`SELECT coalesce(max(m.display_name || ' ' || m.role), 'none') FROM instance_members m JOIN auth.users u ON u.id = m.user_id JOIN instances i ON i.id = m.instance_id WHERE u.email = 'nora.field@practice.test' AND i.slug = 'colg'`);
+      await step('opens The Love Corner and makes a profile', async () => {
+        await page.goto(`${BASE}/lovecorner/app/`, { waitUntil: 'domcontentloaded' });
+        await page.getByText(/^\s*sign in\s*$/i).locator('visible=true').first().click();
+        await fillProfile(page, { email: 'nora.field@practice.test', name: 'Nora Field', cell: '2175550161' });
+        await until(() => sql(`SELECT count(*) > 0 FROM usage_events e JOIN auth.users u ON u.id = e.owner WHERE u.email = 'nora.field@practice.test' AND e.door = 'lovecorner'`), 't');
+      });
+      await step('is not in the church by signing in', async () => {
+        await page.waitForTimeout(3000);
+        if (seat() !== 'none') throw new Error(`already seated: ${seat()}`);
+        await shot('came');
+      });
+      const theirs = await device();
+      await step('the office opens Members and sees who came', async () => {
+        await theirs.goto(`${BASE}/lovecorner/app/?view=church&sub=members`, { waitUntil: 'domcontentloaded' });
+        await theirs.getByText(/^\s*sign in\s*$/i).locator('visible=true').first().click();
+        await tap(theirs, /already have a profile\? sign in/i);
+        await tap(theirs, /use email instead/i);
+        await theirs.locator('input[type=email]:visible').first().fill('office@practice.test');
+        await theirs.locator('input[type=password]:visible').first().fill(PIN);
+        await theirs.locator('button[type=submit]:visible').first().click();
+        await sees(theirs, /Nora Field/);
+        await theirs.screenshot({ path: join(SHOTS, 'visitor-office.png') });
+      });
+      await step('and brings her in with one tap', async () => {
+        await tap(theirs, /Bring Nora Field in as a member/);
+        await until(seat, 'Nora Field member');
+        await sees(theirs, /Nora Field is in/);
+      });
+      await step('she opens the app again as a member, and cannot see who came', async () => {
+        await page.goto(`${BASE}/lovecorner/app/?view=church&sub=members`, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(6000);
+        await shot('member');
+        if (await page.locator('[data-who-came]').count()) throw new Error('a member is shown who came');
+      });
+    },
+  },
   owner: {
     who: 'an owner with an account',
     walk: async (x) => {
@@ -582,7 +628,7 @@ async function main() {
       };
       const page = await device(ctx);
       const noise = [];
-      page.on('pageerror', (e) => noise.push(e.message));
+      page.on('pageerror', (e) => noise.push(`${e.message} ${String(e.stack).split('\n').slice(1, 5).join(' ')}`));
       page.on('response', (r) => r.status() >= 400 && r.url().includes('/sb/rest/') && noise.push(`${r.status()} ${r.url().split('/v1/')[1]}`));
       const shot = (n) => page.screenshot({ path: join(SHOTS, `${key}-${n}.png`), fullPage: true });
       let at = '';

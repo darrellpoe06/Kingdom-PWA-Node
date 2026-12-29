@@ -39,6 +39,7 @@
 //   tenant-form-new  a current tenant sent the form for their home (DR-2246).
 //   application-new  someone applied for a home (DR-2214): one per application still
 //                    marked New that the database lets this person read
+//   church-new       somebody signed in at the church app and is not in the church (0442)
 //   grace-help       somebody asked the church office for help with a conversation, or
 //                    the office answered (DR-2328). No name: a lock screen is public.
 //   service-new      a recording landed on the church channel (the channel's own
@@ -64,7 +65,7 @@ import { lessonQuery } from './lesson-links.js';
 import { jobLanding } from './assigned-work.js';
 import { LIVING_LESSONS_KEY } from './lesson-links.js';
 
-export const ARRIVAL_KINDS = Object.freeze(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new', 'application-new', 'tenant-form-new', 'grace-help']);
+export const ARRIVAL_KINDS = Object.freeze(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new', 'application-new', 'tenant-form-new', 'grace-help', 'church-new']);
 
 /** The kinds a screen marks seen when it opens. One source for every screen. */
 export const SCREEN_KINDS = Object.freeze({
@@ -79,6 +80,8 @@ export const SCREEN_KINDS = Object.freeze({
   church: ['service-new'],
   // Help asked for or answered, opened on the Messages screen (DR-2328).
   messages: ['grace-help'],
+  // Somebody new at the church app, answered on the Members page (DR-2508).
+  'church-members': ['church-new'],
   // A 1099 worker's own work orders, opened in Poe Properties (DR-1594).
   'properties-jobs': ['job-new'],
   // Applications to rent, opened by the landlord in Poe Properties (DR-2214).
@@ -352,9 +355,27 @@ export function messageArrival({ count = 0, newest = null } = {}) {
   };
 }
 
+/** Who came to the church app and is not in the church, for the office: ONE line however many came (DR-2508). */
+export function newcomerArrivals(rows) {
+  const waiting = (Array.isArray(rows) ? rows : []).filter((r) => r && r.user_id && !r.visitor);
+  if (!waiting.length) return [];
+  const newest = waiting.reduce((a, b) => (String(b.first_at) > String(a.first_at) ? b : a));
+  const n = waiting.length;
+  return [{
+    kind: 'church-new',
+    id: `church-new:${newest.user_id}`, // rings again only when somebody newer comes
+    at: iso(newest.first_at),
+    title: n === 1 ? 'Somebody new came to the church app' : `${n} people came to the church app`,
+    detail: `${newest.name || 'No name given'}${n > 1 ? ' is the newest' : ''}. Opens in Members.`,
+    waiting: true, // until the office says member or visitor (DR-2278)
+    who: newest.name || 'No name given',
+    screen: 'church-members',
+  }];
+}
+
 /** Every arrival, newest first. An item with no time sorts last, never first. */
-export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [], tenantForms = [], graceHelp = [] } = {}) {
-  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications, ...tenantForms, ...graceHelp];
+export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [], tenantForms = [], graceHelp = [], newcomers = [] } = {}) {
+  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications, ...tenantForms, ...graceHelp, ...newcomers];
   return all.sort((a, b) => {
     if (a.at && b.at) return a.at < b.at ? 1 : a.at > b.at ? -1 : 0;
     if (a.at) return -1;
@@ -478,7 +499,7 @@ export function markIdsSeen(seen, ids) {
 }
 
 /** Somebody is waiting on this person: said first, and listed until they are answered (DR-2278). */
-export const PEOPLE_KINDS = Object.freeze(['application-new', 'tenant-form-new', 'job-new', 'message', 'grace-help', 'review-queue']);
+export const PEOPLE_KINDS = Object.freeze(['application-new', 'tenant-form-new', 'job-new', 'message', 'grace-help', 'church-new', 'review-queue']);
 export const isPeople = (item) => !!item && PEOPLE_KINDS.includes(item.kind);
 
 /** Seen already, and still waiting for an answer: listed, no longer counted. */
@@ -498,8 +519,9 @@ const RENTAL_DOORS = ['poetech', 'properties'];
 
 /** What this door lists and counts, and how many rental items wait at Poe Properties instead. */
 export function arrivalsAtDoor(items, { pathname = '', search = '' } = {}) {
-  const list = Array.isArray(items) ? items : [];
   const door = currentDoor(pathname, search).key;
+  // Who came to the church is told in the church's app and PoeTech, never in another app (DR-2508).
+  const list = (Array.isArray(items) ? items : []).filter((it) => it?.kind !== 'church-new' || door === 'lovecorner' || door === 'poetech');
   const rental = (it) => !!it && RENTAL_KINDS.includes(it.kind);
   if (door === 'properties') return { here: list.filter((it) => rental(it) || it?.kind === 'message'), rentals: 0 };
   if (RENTAL_DOORS.includes(door)) return { here: list, rentals: 0 };
@@ -540,6 +562,7 @@ export function arrivalLanding({ pathname = '', search = '', item } = {}) {
   if (item.kind === 'message') return messageLandingHere({ pathname, search, peerUserId: item.peerUserId });
   if (item.kind === 'grace-help') return messageLandingHere({ pathname, search });
   if (item.kind === 'application-new' || item.kind === 'tenant-form-new') return '/properties/app/?p=applications'; // the landlord's list (DR-2214)
+  if (item.kind === 'church-new') return '/lovecorner/app/?view=church&sub=members'; // the church's own app (DR-2508)
   if (item.kind === 'job-new') return jobLanding(item); // the Poe Properties door, whichever door he is in (DR-1594)
   const door = currentDoor(pathname, search).path;
   if (item.screen === 'your-lessons') return `${door}?view=create&panel=your-lessons`;
@@ -556,6 +579,7 @@ export function arrivalNotification(item) {
   if (item.kind === 'application-new' || item.kind === 'tenant-form-new') {
     return { title: 'Poe Properties', body: 'Something is waiting for you in Applications.', tag: `poetech-arrival:${item.id}` };
   }
+  if (item.kind === 'church-new') return { title: 'The Love Corner', body: 'Somebody is waiting for you in Members.', tag: `poetech-arrival:${item.id}` };
   return {
     title: String(item.title || 'Something new arrived'),
     body: String(item.detail || 'Open the app to see it.').slice(0, 160),

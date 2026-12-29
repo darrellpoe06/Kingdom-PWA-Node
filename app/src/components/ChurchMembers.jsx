@@ -39,6 +39,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { onAuthChange } from '../lib/supabase.js';
 import SectionTabs from './SectionTabs.jsx';
 import UiIcon from './UiIcon.jsx';
+import WhoCame from './WhoCame.jsx';
 import { ProfileAvatar } from './ProfileCard.jsx';
 import { useProfiles, preferredName } from '../lib/use-profiles.js';
 import {
@@ -412,9 +413,11 @@ export default function ChurchMembers() {
         {state.status === 'ok' && !governs && (
           <p className="text-xs mt-2 text-[#5A5751]" style={serif} data-not-governor>
             Governing — the people, the numbers, invites and standings — opens for this door’s owners and admins. Your standing here is on record with them.
+            {' '}Signed in and not in the church yet? The office sees that you came, by the name you gave, and brings you in.
           </p>
         )}
       </Card>
+      {governs && <WhoCame onAnswered={load} />}
       {gov ? (
         <SectionTabs sections={sections} ariaLabel="Members sections" idBase="cm" variant="sub" defaultId="way-in" />
       ) : null}
