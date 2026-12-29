@@ -12,6 +12,7 @@
 import React, { useEffect, useState } from 'react';
 import { ARRIVALS_EVENT } from '../lib/arrivals-event.js';
 import { currentDoor } from '../lib/app-doors.js';
+import { isReviewerStranger } from '../lib/reviewer-lens.js';
 
 const KINDS = ['application-new', 'tenant-form-new'];
 export const waitingOnLandlord = (snap) => (snap?.all || []).filter((i) => i && i.waiting && KINDS.includes(i.kind));
@@ -25,6 +26,8 @@ export default function RentalsWaiting({ onOpen = null, win = typeof window !== 
     setItems(waitingOnLandlord(win.__ptArrivals));
     return () => win.removeEventListener(ARRIVALS_EVENT, hear);
   }, [win]);
+  // An applicant's name is never on a new person's screen, whatever the feed holds (DR-2504).
+  if (isReviewerStranger(win?.localStorage)) return null;
   // Rental work belongs to the family's app and Poe Properties, never to a church door.
   if (!items.length || !['poetech', 'properties'].includes(currentDoor(win?.location?.pathname, win?.location?.search).key)) return null;
   // It is Poe Properties speaking, so inside PoeTech it wears that red too (DR-2322).
