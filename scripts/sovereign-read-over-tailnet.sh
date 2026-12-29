@@ -346,6 +346,16 @@ elif [ "$MODE" = "church" ]; then
   echo "---SIGNED-IN-NOT-IN-THE-CHURCH---"
   psql_q "SELECT coalesce(public.name_they_gave(u.id),'(no name)')||' | by='||CASE WHEN u.email LIKE '%@phone.poetech.us' THEN 'cell' ELSE 'email' END||' made='||to_char(u.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' last_sign_in='||coalesce(to_char(u.last_sign_in_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI'),'never')||' doors='||coalesce((SELECT string_agg(DISTINCT coalesce(e.door,'?'),',') FROM public.usage_events e WHERE e.owner=u.id),'none')
       FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.slug='colg' AND m.user_id=u.id) ORDER BY u.created_at"
+  echo "---ALREADY-HOLDS-THEM---"
+  psql_q "WITH who AS (SELECT u.id, u.created_at, public.name_they_gave(u.id) AS nm, right(regexp_replace(coalesce(CASE WHEN u.email LIKE '%@phone.poetech.us' THEN split_part(u.email,'@',1) END,p.phone,''),'[^0-9]','','g'),10) AS cell FROM auth.users u LEFT JOIN public.account_phones p ON p.user_id=u.id WHERE EXISTS (SELECT 1 FROM public.usage_events e WHERE e.owner=u.id AND e.door='lovecorner') AND NOT EXISTS (SELECT 1 FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.slug='colg' AND m.user_id=u.id)),
+      w AS (SELECT *, '%'||regexp_replace(nm,'^.*?([^ ]+) +([^ ]+) *\$','\1%\2')||'%' AS pat FROM who),
+      c AS (SELECT c.table_name t, c.column_name k, c.data_type d FROM information_schema.columns c JOIN information_schema.tables x ON x.table_schema=c.table_schema AND x.table_name=c.table_name AND x.table_type='BASE TABLE' WHERE c.table_schema='public' AND c.data_type IN ('uuid','text','character varying','jsonb')),
+      hits AS (SELECT w.nm, w.created_at, c.t, c.k, (xpath('//n/text()', query_to_xml(CASE WHEN c.d='uuid' THEN format('SELECT count(*) AS n FROM public.%I WHERE %I=%L', c.t, c.k, w.id)
+          ELSE format('SELECT count(*) AS n FROM public.%I WHERE %I::text ILIKE %L OR (length(%L)=10 AND length(%I::text)<400 AND right(regexp_replace(%I::text,%L,%L,%L),10)=%L)', c.t, c.k, w.pat, w.cell, c.k, c.k, '[^0-9]', '', 'g', w.cell) END, false, true, '')))[1]::text::int AS n
+        FROM w CROSS JOIN c)
+      SELECT coalesce(nm,'?')||' | account '||created_at::date||' | '||string_agg(t||'.'||k||'='||n, ', ' ORDER BY t,k) FROM hits WHERE n>0 GROUP BY nm, created_at"
+  psql_q "SELECT coalesce(public.name_they_gave(e.owner),'?')||' | door='||coalesce(e.door,'(none)')||' first='||min(e.at)::date||' last='||max(e.at)::date||' n='||count(*) FROM public.usage_events e WHERE NOT EXISTS (SELECT 1 FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.slug='colg' AND m.user_id=e.owner) AND e.owner IN (SELECT owner FROM public.usage_events WHERE door='lovecorner') GROUP BY e.owner, e.door ORDER BY 1"
+  psql_q "SELECT 'marks with a door began '||(min(at) FILTER (WHERE door IS NOT NULL))::date||', oldest mark kept '||min(at)::date FROM public.usage_events"
   echo "---INVITED---"
   psql_q "SELECT split_part(v.email,'@',2)||' | '||v.role||' | taken_up='||(v.accepted_at IS NOT NULL)||' until='||v.expires_at::date FROM public.instance_invites v JOIN public.instances i ON i.id=v.instance_id WHERE i.slug='colg' ORDER BY v.expires_at"
   echo "---ASKED---"
