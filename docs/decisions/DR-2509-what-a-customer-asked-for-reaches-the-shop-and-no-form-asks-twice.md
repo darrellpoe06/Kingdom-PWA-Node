@@ -52,7 +52,7 @@ Requests already waiting appear the first time the shop opens its board. Nothing
 | Every road in: name and cell from an email or a cell sign-up | both filled | closed |
 | When it fails: the list cannot be read | it says so | closed |
 | Who watches it: every release | the walk runs on every change | closed |
-| The other nineteen tables: written once, never live, read by no screen | left out of the test copy | open: Darrell says which are wanted; re-review: 2027-01-04 |
+| The other nineteen tables: written once, never live, read by no screen; and the roll has no screen to fill it | left out of the test copy | open: Darrell says which are wanted; re-review: 2027-01-04 |
 | Signed in as them: customer, shop, rider, coordinator | walked | closed |
 
 ## Verification
