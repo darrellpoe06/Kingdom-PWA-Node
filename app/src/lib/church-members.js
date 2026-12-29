@@ -152,6 +152,13 @@ export function wayInSteps({ counts, invites, claims } = {}) {
       unit: 'people on the door',
     },
     {
+      id: 'came',
+      title: 'Somebody comes on their own, and you say yes',
+      detail: 'Anybody may sign in at this app. They join nothing by it. You see them at the top of this page, by the name they gave, and one tap brings them in as a member.',
+      count: null,
+      unit: 'waiting on you',
+    },
+    {
       id: 'claim',
       title: 'A family-style claim link waits on your confirmation',
       detail: 'Invites sent as a one-time link (the family way) are two-party: they open it, you confirm them here.',
