@@ -21,7 +21,7 @@ export default function Enroll() {
     };
   }, []);
   const c = courseById(id);
-  const book = BOOKS.find((b) => b.id === id);
+  const book = BOOKS.find((b) => b.id === id && !b.later);
   const item = c || (id === 'complete' ? COMPLETE : book && { title: book.name, price: book.price });
   const what = item ? `${item.title} — ${money(item.price)}` : null;
   const open = Boolean(mode && what);
@@ -79,6 +79,12 @@ export default function Enroll() {
             {said}
           </p>
           {/student profile|Academy account/.test(said) && <Go to="account">Set up my student profile</Go>}
+          {/Confirm your email/.test(said) && <Go to="account">Open My account</Go>}
+          {open && (
+            <p className="pa-muted">
+              Refunds within 14 days, with conditions for downloads and substantially completed courses. <Go to="terms">Read the terms</Go>.
+            </p>
+          )}
         </div>
       </div>
     </section>

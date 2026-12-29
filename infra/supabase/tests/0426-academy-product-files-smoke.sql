@@ -25,6 +25,9 @@ INSERT INTO academy_orders (user_id, product_id, price_cents, square_order_id)
 
 SELECT pg_temp.act('9'); SET LOCAL ROLE authenticated;
 SELECT pg_temp.expect((SELECT count(*) FROM academy_product_files WHERE path = 'smoke/digital.pdf') = 1, 'a bundle buyer cannot list the book');
+-- Since 0444 the download is recorded first; then the file opens.
+SELECT pg_temp.expect((SELECT count(*) FROM storage.objects WHERE name = 'smoke/digital.pdf') = 0, 'the book opens with no download recorded');
+SELECT academy_record_download((SELECT id FROM academy_product_files WHERE path = 'smoke/digital.pdf'));
 SELECT pg_temp.expect((SELECT count(*) FROM storage.objects WHERE name = 'smoke/digital.pdf') = 1, 'a bundle buyer cannot open the book');
 SELECT pg_temp.blocked($q$INSERT INTO academy_product_files (product_id, path, label) VALUES ('digital', 'x', 'x')$q$, 'a buyer added a file');
 SELECT pg_temp.blocked($q$DELETE FROM academy_product_files$q$, 'a buyer removed a file');

@@ -167,7 +167,16 @@ $SUDO chmod 600 "$TMP"
 $SUDO mv "$TMP" "$ENV_FILE"
 echo "ENV-WRITTEN=1"
 
-$SUDO $DOCKER restart supabase-auth >/dev/null 2>&1
+# `docker restart` keeps the settings the container was created with, so it would never read the new .env.
+# Create the auth container again from the same composition it came from. Only auth; nothing else moves.
+label() { $SUDO $DOCKER inspect -f "{{index .Config.Labels \"$1\"}}" supabase-auth 2>/dev/null; }
+WORKDIR=$(label com.docker.compose.project.working_dir)
+PROJECT=$(label com.docker.compose.project)
+[ -n "$PROJECT" ] && [ -d "$WORKDIR" ] || { echo "AUTH-NOT-RECREATED=no compose labels on supabase-auth" >&2; exit 8; }
+COMPOSE="$DOCKER compose"
+$SUDO $DOCKER compose version >/dev/null 2>&1 || COMPOSE="$DOCKER-compose"
+(cd "$WORKDIR" && $SUDO $COMPOSE -p "$PROJECT" --env-file "$ENV_FILE" up -d --no-deps auth) >/dev/null 2>&1 ||
+  { echo "AUTH-NOT-RECREATED=compose up failed" >&2; exit 8; }
 i=0
 HEALTH=000
 while [ $i -lt 12 ]; do

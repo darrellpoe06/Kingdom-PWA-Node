@@ -145,7 +145,24 @@ export function Reset() {
   );
 }
 
+/** Opened from the mailed link: prove the address, then take the link's token out of the address bar. */
+function useVerifyLink() {
+  const [said, setSaid] = useState(null);
+  useEffect(() => {
+    const at = new URL(window.location.href);
+    const token = at.searchParams.get('verify');
+    if (!token) return;
+    at.searchParams.delete('verify');
+    window.history.replaceState({}, '', at);
+    A.confirmVerification(token).then(setSaid);
+  }, []);
+  return said;
+}
+
+const proved = (profile, user) => String(profile?.verified_email || '').toLowerCase() === String(user?.email || '').toLowerCase();
+
 export function Account() {
+  const linked = useVerifyLink();
   const session = useSession();
   const [state, setState] = useState(null);
   const [v, set, setAll] = useFields({ full_name: '', phone: '', marketing_consent: false });
@@ -162,11 +179,16 @@ export function Account() {
     return () => {
       on = false;
     };
-  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [id, linked]); // eslint-disable-line react-hooks/exhaustive-deps
   if (session === undefined) return <Frame title="My account" lead="One moment…" />;
   if (!session)
     return (
       <Frame title="My account" lead="Sign in to see your account.">
+        {linked && (
+          <p role="status" className={linked.ok ? 'pa-said' : 'pa-said pa-said-no'}>
+            {linked.message}
+          </p>
+        )}
         <p className="pa-row">
           <Go to="login" className="pa-btn pa-btn-red">
             Sign in
@@ -195,6 +217,16 @@ export function Account() {
           <p className="pa-lead">You are signed in. Set up a student profile to enroll in courses.</p>
           <Field label="Full name" id="full_name" autoComplete="name" value={v.full_name} onChange={set('full_name')} />
           <Check label="Email me about new courses and offers." checked={v.marketing_consent} onChange={set('marketing_consent')} />
+        </Form>
+      )}
+      {linked && (
+        <p role="status" className={linked.ok ? 'pa-said' : 'pa-said pa-said-no'}>
+          {linked.message}
+        </p>
+      )}
+      {state?.profile && !proved(state.profile, user) && (
+        <Form button="Send the confirmation link" onSubmit={() => A.sendVerification(supabase)}>
+          <p className="pa-lead">Confirm your email address before your first purchase.</p>
         </Form>
       )}
       {state?.profile && (

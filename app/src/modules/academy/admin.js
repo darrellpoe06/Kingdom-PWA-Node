@@ -1,6 +1,7 @@
 // The administrator's calls. Nothing here grants power: every write is refused by the database unless the
 // signed-in account is an Academy administrator (migration 0420). Bounded; never throws.
-import { COURSES } from './catalog.js';
+import { COURSES, money } from './catalog.js';
+import { refundCheck, REFUND_DAYS } from './refund.js';
 import { call, no, NO_ANSWER } from './account.js';
 import { MEDIA_BUCKET } from './lms.js';
 
@@ -225,7 +226,7 @@ export async function loadStore(client, { ms } = {}) {
     call(
       client
         .from('academy_orders')
-        .select('id, buyer_email, product_id, price_cents, status, test, paid_at, shipped_at')
+        .select('id, user_id, buyer_email, product_id, price_cents, status, test, paid_at, shipped_at')
         .neq('status', 'pending')
         .order('paid_at', { ascending: false }),
       ms
@@ -233,6 +234,37 @@ export async function loadStore(client, { ms } = {}) {
   ]);
   const bad = [products, files, orders].find((r) => !r.ok);
   return bad || { ok: true, products: products.data || [], files: files.data || [], orders: orders.data || [] };
+}
+
+/** What the refund terms give for one order today, from that buyer's own records. Reads only. */
+export async function refundFacts(client, order, products, { ms } = {}) {
+  const mine = (table, columns) => call(client.from(table).select(columns).eq('user_id', order.user_id), ms);
+  const [lessons, progress, downloads, certificates] = await Promise.all([
+    call(client.from('academy_lessons').select('course_id').eq('status', 'published'), ms),
+    mine('academy_progress', 'lesson_id, completed_at'),
+    mine('academy_downloads', 'product_id'),
+    mine('academy_certificates', 'course_id, revoked_at'),
+  ]);
+  const bad = [lessons, progress, downloads, certificates].find((r) => !r.ok);
+  if (bad) return bad;
+  const size = {};
+  for (const l of lessons.data || []) size[l.course_id] = (size[l.course_id] || 0) + 1;
+  const found = refundCheck({
+    order,
+    size,
+    prices: Object.fromEntries(products.map((p) => [p.id, p.price_cents])),
+    progress: progress.data || [],
+    downloads: downloads.data || [],
+    certificates: (certificates.data || []).filter((c) => !c.revoked_at),
+  });
+  const title = (id) => products.find((p) => p.id === id)?.title || id;
+  const message = [
+    `Day ${found.days} of ${REFUND_DAYS}.`,
+    found.downloaded.length ? `Downloaded: ${found.downloaded.map(title).join(', ')}.` : 'Nothing downloaded.',
+    found.substantial.length ? `Substantially completed: ${found.substantial.map(title).join(', ')}.` : 'No course substantially completed.',
+    `The terms give ${money(found.refundCents / 100)}.`,
+  ].join(' ');
+  return { ok: true, message, ...found };
 }
 
 export async function setOnSale(client, productId, onSale, { ms } = {}) {

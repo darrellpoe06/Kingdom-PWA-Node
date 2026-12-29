@@ -4017,6 +4017,21 @@
       "notes": "Tokens not measured."
     },
     {
+      "id": "academy-launch-rules-20261229",
+      "date": "2026-12-29",
+      "task": "Academy launch set, access and refund terms, download record, Academy-only email proof, chapter 3 table",
+      "drs": [
+        "DR-2511"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
+      "notes": ""
+    },
+    {
       "id": "academy-quizzes-and-certificates",
       "date": "2026-12-27",
       "task": "Academy reuse review, server-graded quizzes, certificates, bookmarks and read-aloud",

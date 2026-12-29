@@ -80,6 +80,14 @@ export default function AdminStore() {
             {day(o.paid_at)} {o.buyer_email}: {titleOf(o.product_id)}, {money(o.price_cents / 100)}
             {o.test ? ' (test)' : ''}
             {o.status === 'refunded' ? ' (refunded)' : ''}
+            {o.status === 'paid' && o.user_id && (
+              <>
+                {' '}
+                <button type="button" className={`pa-btn pa-btn-line ${FOCUS}`} onClick={() => act.run(() => A.refundFacts(supabase, o, products))}>
+                  Refund check
+                </button>
+              </>
+            )}
             {['printed', 'collection'].includes(o.product_id) && o.status === 'paid' && (
               <>
                 {' '}
@@ -95,6 +103,9 @@ export default function AdminStore() {
           </li>
         ))}
       </ul>
+      <p className="pa-muted">
+        Refunds are made in your Square dashboard. A full refund ends the buyer’s access by itself; a part refund leaves access in place.
+      </p>
       <p className="pa-muted">The shipping address for a printed book is on the order in your Square dashboard.</p>
     </div>
   );
