@@ -15,7 +15,7 @@
 // same rows (Darrell: "keeping both with latest Synced data").
 // =============================================================================
 import FinishDetails from './FinishDetails.jsx';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useRef, useCallback, useEffect, useMemo, useState } from 'react';
 import HeldChanges from './HeldChanges.jsx';
 import supabase, { resolveInitialSession, readPersistedSession, signOut } from '../lib/supabase.js';
 import PasswordAuth from './PasswordAuth.jsx';
@@ -159,6 +159,11 @@ export default function PropertiesDoor() {
   const standing = useMemo(() => (typeof window === 'undefined' ? null : readStatusTarget(window.location.search)), []);
   const view = doorSession(DOORS.properties, session || null);
   const shown = left ? null : view.session;
+  // WHY THEY CAME IS READ ONCE, WHEN THEY COME IN (2026-12-28, DR-2502). It rides the address, and the app tidies the address: read
+  // again at the first scroll it answered differently, and the whole screen was swapped with a half-typed form on it.
+  const cameTo = useRef(null);
+  if (!shown) cameTo.current = null;
+  else if (cameTo.current === null) cameTo.current = { landlord: readWhoIntent(window.location.search) === 'landlord' };
 
   // The platform staples (DR-0827), the same keys the PoeTech shell writes, so
   // one choice follows a person between the apps on the same phone.
@@ -349,7 +354,7 @@ export default function PropertiesDoor() {
             face. Anyone else, and anyone with a seat, gets the app. */}
         {/* A button to add what is missing, when the person wants to. It never opens by itself (DR-2473). */}
         {shown && <FinishDetails />}
-        {shown && (readWhoIntent(window.location.search) === 'landlord'
+        {shown && (cameTo.current.landlord
           ? <OwnSpace session={shown} />
           : <PropertiesApp surface="door" renderCameras={() => <Cameras />} />)}
         </>)}

@@ -23,7 +23,8 @@ const PORT = 4173;
 const REST = 3997;
 const BASE = `http://127.0.0.1:${PORT}`;
 const SHOTS = process.env.E2E_SHOTS || 'e2e-shots';
-const DB = process.env.PRACTICE_DB || 'full_db_ci';
+const FROM = 'full_db_ci'; // the whole database, built from its real chain by full-db-ci.sh
+const DB = 'practice_people_ci'; // a new copy of it for each run, so nobody from the last one is still there
 const SECRET = 'e2e-door-journeys-throwaway-secret-0123456789abcdef'; // the throwaway one the test build's public key is made with
 const FAR = Math.floor(Date.now() / 1000) + 3600 * 24 * 365;
 mkdirSync(SHOTS, { recursive: true });
@@ -190,8 +191,8 @@ const sees = (page, words, ms = 20000) => page.getByText(words).locator('visible
 const PIN = '249924';
 
 /** A tenant with no account, from the front page to signed in, as a person does it. */
-async function newTenant({ page, step }, { email, name, cell }) {
-  await step('opens Poe Properties and taps "I Live Here"', async () => {
+async function newTenant({ page, step }, { email, name, cell, card = /^\s*I live here\s*$/i, called = '"I Live Here"' }) {
+  await step(`opens Poe Properties and taps ${called}`, async () => {
     await page.goto(`${BASE}/properties/app/`, { waitUntil: 'domcontentloaded' });
     await page
       .getByText(/I live here/i)
@@ -211,6 +212,22 @@ async function newTenant({ page, step }, { email, name, cell }) {
     await fill(/confirm your pin/i, PIN);
     await page.locator('button[type=submit]:visible').first().click();
     await until(() => sql(`SELECT count(*) FROM auth.users WHERE email = ${q(email)}`), '1');
+  });
+}
+/** An owner's invitation, written as the People tab writes it. */
+const invite = (role, email, name, { tenancy = null, scope = '*', can = [] } = {}) =>
+  sql(`INSERT INTO property_access_invites (instance_id, email, role_label, tenancy_id, scope_ref, capabilities, display_name, invited_by)
+       VALUES ('${PLACE()}', ${q(email)}, ${q(role)}, ${tenancy ? q(tenancy) : 'NULL'}, ${q(scope)}, ARRAY[${can.map(q).join(',')}]::text[], ${q(name)}, '${OWNER}')`);
+/** Somebody who has an account comes back. */
+async function signIn({ page, step }, email, card, called) {
+  await step(`opens Poe Properties, taps ${called} and signs in`, async () => {
+    await page.goto(`${BASE}/properties/app/`, { waitUntil: 'domcontentloaded' });
+    await page.getByText(card).locator('visible=true').first().click({ timeout: 20000 });
+    await tap(page, /sign in \/ create a profile/i);
+    await page.locator('input[type=email]:visible').first().fill(email);
+    await page.locator('input[type=password]:visible').first().fill(PIN);
+    await tap(page, /^sign in/i);
+    await sees(page, /sign out of poe properties/i);
   });
 }
 const tab = (page, name) => tap(page, new RegExp(`^${name}$`, 'i'));
@@ -279,7 +296,13 @@ export const PEOPLE = {
       await step('still signs in with the cell and PIN she chose', async () => {
         const r = await page.evaluate(
           async ([who, secret]) =>
-            (await fetch('/api/my-account', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'phone-sign-in', phone: who, pin: secret }) })).status,
+            (
+              await fetch('/api/my-account', {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ do: 'phone-sign-in', phone: who, pin: secret }),
+              })
+            ).status,
           ['2175550143', PIN]
         );
         if (r !== 200) throw new Error(`signing in by cell answered ${r}`);
@@ -290,15 +313,108 @@ export const PEOPLE = {
       });
     },
   },
+  roommate: {
+    who: 'somebody who lives with the tenant, invited by an owner',
+    walk: async (x) => {
+      const { page, step } = x;
+      const t = home('14 Practice Lane', 'Dan Rowe', { email: 'dan.rowe@practice.test' });
+      sql(
+        `INSERT INTO tenant_messages (instance_id, tenancy_id, sender_user_id, from_role, body, sent_at) VALUES ('${PLACE()}', '${t}', '${OWNER}', 'landlord', 'The plumber comes at noon', now() - interval '1 hour')`
+      );
+      invite('household', 'lena.rowe@practice.test', 'Lena Rowe', { tenancy: t, scope: '14 Practice Lane' });
+      await newTenant(x, {
+        email: 'lena.rowe@practice.test',
+        name: 'Lena Rowe',
+        cell: '2175550144',
+        card: /I live here with my family/i,
+        called: '"I Live Here with My Family"',
+      });
+      await step('is in the same home, and is not the tenant on it', async () => {
+        await sees(page, /14 Practice Lane/);
+        await until(() => sql(`SELECT count(*) FROM tenancy_household WHERE tenancy_id = '${t}' AND active`), '1');
+        if (sql(`SELECT tenant_user_id IS NULL FROM rental_tenancies WHERE id = '${t}'`) !== 't') throw new Error('she was made the tenant');
+      });
+      await step('reads the message about the plumber', async () => {
+        await tab(page, 'Messages');
+        await sees(page, 'The plumber comes at noon');
+      });
+    },
+  },
+  worker: {
+    who: 'a 1099 worker, invited by an owner to one home',
+    walk: async (x) => {
+      const { page, step } = x;
+      home('16 Practice Lane', 'Ann Lee');
+      invite('field_worker', 'paul.dean@practice.test', 'Paul Dean', { scope: '16 Practice Lane', can: ['property.history', 'docs.add'] });
+      await newTenant(x, {
+        email: 'paul.dean@practice.test',
+        name: 'Paul Dean',
+        cell: '2175550145',
+        card: /I (do the work|fix|work)/i,
+        called: 'the worker\u2019s card',
+      });
+      await step('sees the home he is sent to, and no other', async () => {
+        await sees(page, /16 Practice Lane/);
+        if (await page.getByText(/1[24] Practice Lane/).count()) throw new Error('he sees a home he is not sent to');
+      });
+    },
+  },
+  manager: {
+    who: 'a manager, invited to every home',
+    walk: async (x) => {
+      const { page, step } = x;
+      const t = home('18 Practice Lane', 'Joy Hill', { email: 'joy.hill@practice.test' });
+      invite('manager', 'mary.stone@practice.test', 'Mary Stone', {
+        can: ['request.manage', 'message.tenant', 'notice.post', 'rentroll.view', 'rent.confirm', 'application.review'],
+      });
+      await newTenant(x, {
+        email: 'mary.stone@practice.test',
+        name: 'Mary Stone',
+        cell: '2175550146',
+        card: /I manage properties/i,
+        called: '"I Manage Properties"',
+      });
+      await step('sees the homes', async () => sees(page, /18 Practice Lane/));
+      await step('writes to the tenant', async () => {
+        await page.locator('select:visible').filter({ hasText: '18 Practice Lane' }).first().selectOption({ label: '18 Practice Lane' });
+        await tab(page, 'Messages');
+        await page.locator('textarea:visible').first().fill('Welcome, Joy');
+        await tap(page, /^send/i);
+        await until(() => sql(`SELECT count(*) FROM tenant_messages WHERE tenancy_id = '${t}' AND body = 'Welcome, Joy'`), '1');
+      });
+    },
+  },
+  owner: {
+    who: 'an owner with an account',
+    walk: async (x) => {
+      const { page, step, shot } = x;
+      const t = home('20 Practice Lane', 'Eve Marsh', { email: 'eve.marsh@practice.test', phone: '2175550147' });
+      await signIn(x, 'owner@practice.test', /I own properties/i, '"I Own Properties"');
+      await step('sees who is in the app and who is not', async () => {
+        await page.locator('select:visible').filter({ hasText: 'Every property' }).first().selectOption({ label: 'Every property' });
+        await page.getByText('Tenants in the app').locator('visible=true').first().click({ timeout: 15000 });
+        await sees(page, /Eve Marsh/);
+        await shot('who-is-in');
+      });
+      await step('corrects a tenant\u2019s contact information', async () => {
+        await page.locator('select:visible').filter({ hasText: '20 Practice Lane' }).first().selectOption({ label: '20 Practice Lane' });
+        await tab(page, 'People');
+        await tap(page, /^edit contact information$/i);
+        await page.getByTestId('who-phone').fill('217-555-0148');
+        await page.getByTestId('who-otherEmail').fill('eve.other@practice.test');
+        await page.getByTestId('who-save').click();
+        await until(() => sql(`SELECT right(regexp_replace(tenant_phone, '[^0-9]', '', 'g'), 10) FROM rental_tenancies WHERE id = '${t}'`), '2175550148');
+        await until(() => sql(`SELECT details ->> 'otherEmail' FROM tenancy_details WHERE tenancy_id = '${t}'`), 'eve.other@practice.test');
+      });
+    },
+  },
 };
 
-/** Everybody from the last walk is gone before the next. Only ever a throwaway copy: the name is checked. */
-function clean() {
-  if (!/_ci$/.test(DB)) throw new Error(`${DB} is not a practice copy`);
-  const homes = `SELECT id FROM rental_tenancies WHERE rental_ref ~ 'Practice'`;
-  sql(`DELETE FROM tenant_messages WHERE tenancy_id IN (${homes}); DELETE FROM tenant_maintenance_requests WHERE tenancy_id IN (${homes});
-       DELETE FROM property_access_invites WHERE scope_ref ~ 'Practice'; DELETE FROM rental_tenancies WHERE rental_ref ~ 'Practice';
-       DELETE FROM rentals WHERE slug ~ 'Practice'; DELETE FROM auth.users WHERE email LIKE '%@practice.test' AND id <> '${OWNER}'`);
+/** A new practice copy. The names are fixed here, so it can never be pointed at another database. */
+function fresh() {
+  const run = (text) => execFileSync('psql', ['-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-qAt', '-c', text], { encoding: 'utf8' });
+  run(`DROP DATABASE IF EXISTS ${DB} WITH (FORCE)`);
+  run(`CREATE DATABASE ${DB} TEMPLATE ${FROM}`);
 }
 /** Each fix, taken away: the walk must stop, or it proves nothing. */
 const BREAKS = {
@@ -307,8 +423,7 @@ const BREAKS = {
 
 async function main() {
   const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright-core');
-  clean();
-  const was = arg('break') && sql(`SELECT pg_get_functiondef('public.come_home(uuid,text[])'::regprocedure)`);
+  fresh();
   if (arg('break')) sql(BREAKS[arg('break')]);
   landlord();
   const rest = spawn(process.env.E2E_POSTGREST || 'postgrest', [], {
@@ -367,7 +482,6 @@ async function main() {
     await browser?.close();
     server.close();
     rest.kill();
-    if (was) sql(was);
   }
   console.log(failed.length ? `\npractice-people: ${failed.length} stopped\n  ${failed.join('\n  ')}` : '\npractice-people: everyone got through');
   process.exit(failed.length ? 1 : 0);

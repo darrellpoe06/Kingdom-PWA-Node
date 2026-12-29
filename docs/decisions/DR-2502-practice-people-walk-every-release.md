@@ -17,6 +17,8 @@ A real tenant was the first person to walk our front door. Each part had passed 
 - The first practice tenant, on her first walk, got in and read "Nobody lives at this door yet". The page hid what came before a date the read never asked for, since October 21. No tenant was connected yet, so none had met it.
 - An account with a full name and no separate first and last name was asked for its name. It had one.
 - With the top tucked away, Poe Properties still had two bars. They are one now, 49 to 51 px from 412 px up, with everything that was on them.
+- The first practice roommate showed that once any roommate signed in, every owner would be shown a tenant's page: the app read every roommate's record as the reader's own. Fixed (`loadMyHousehold`).
+- The first practice owner opened Edit contact information and it closed on him with his typing in it. After signing in from "I Own Properties" the door chose its screen again at the first scroll. It is chosen once now.
 
 ## Impact
 
@@ -24,7 +26,7 @@ A break on the way in stops the release, not a person.
 
 ## Decision
 
-1. Practice people are made up. They live only in a throwaway copy of the whole database, built from the real migrations. The walk refuses a database whose name does not end in `_ci`.
+1. Practice people are made up. They live only in a throwaway copy of the whole database, built from the real migrations and made new for each run. Its name is fixed in the script, so it cannot be pointed at another.
 2. They use the built app in a phone-sized Chrome and tap what a person taps. Each step is checked on the screen and in the database.
 3. The same walk runs with the fix taken away and must stop.
 4. A new kind of person, or a new way in, gets a walk in the same release.
@@ -35,7 +37,7 @@ A break on the way in stops the release, not a person.
 | Gap | Now | State |
 |---|---|---|
 | Every surface: only Poe Properties is walked | the tenant's screens | open: The Love Corner, Moore Divahs, TLC, PoeTech; re-review: 2026-12-31 |
-| Every person: one kind of twelve | new tenant | open: roommate, applicant, worker, manager, owner, outside landlord next; re-review: 2026-12-30 |
+| Every person: five kinds of twelve | new tenant, roommate, worker, manager, owner | open: applicant and outside landlord next; re-review: 2026-12-30 |
 | Not in the app yet: what the walk found is in the build log | a red check | open: the last walk shown in the app with the logs (DR-2500); re-review: 2026-12-31 |
 | What was already there: `door-journeys.mjs` | kept; the walk runs after it, on the same build | closed |
 | What could be lost | no control was removed; the sizes are a drop-down under 1100 px in the one bar | closed |
@@ -47,4 +49,4 @@ A break on the way in stops the release, not a person.
 
 ## Verification
 
-`practice-people.sh` on the whole database: eight steps pass; with `come_home` emptied, it stops at "is in her own home". `a-person-is-shown-by-name-and-number.test.jsx`, `a-tenant-sees-what-the-app-loads.test.js`, `properties-door-looks-like-poetech.test.jsx`.
+`practice-people.sh` on the whole database: every step of five people passes; with `come_home` emptied, it stops at "is in her own home". `a-person-is-shown-by-name-and-number.test.jsx`, `a-tenant-sees-what-the-app-loads.test.js`, `properties-door-looks-like-poetech.test.jsx`.

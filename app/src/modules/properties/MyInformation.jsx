@@ -162,7 +162,13 @@ export default function MyInformation({ tenancy, look = false, onChanged = () =>
           <p className={SMALL}>Your cell and email here are how we reach you. You still sign in the same way as before.</p>
           {wrong && <p className="text-sm text-[#8C2F2F]">{wrong}</p>}
           <div className="flex flex-wrap gap-2 mt-2">
-            <button type="button" className={`${MAIN} focus:outline focus:outline-2`} disabled={busy || Boolean(wrong) || !(reach || answers.length)} onClick={save} data-testid="save-my-information">
+            <button
+              type="button"
+              className={`${MAIN} focus:outline focus:outline-2`}
+              disabled={busy || Boolean(wrong) || !(reach || answers.length)}
+              onClick={save}
+              data-testid="save-my-information"
+            >
               {busy ? 'Saving\u2026' : 'Save'}
             </button>
             <button type="button" className={PLAIN} onClick={() => setOpen(false)}>

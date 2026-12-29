@@ -6,7 +6,9 @@ const ROWS = [{ tenancy_id: 't1', member_user_id: 'lena', display_name: 'Lena', 
 /** A database whose rules let this person read every row, as an owner may. */
 const db = (me) => ({
   auth: { getSession: async () => ({ data: { session: { user: { id: me } } } }), getUser: async () => ({ data: { user: { id: me } } }) },
-  from: () => ({ select: () => ({ eq: async (col, v) => ({ data: ROWS.filter((r) => r[col] === v), error: null }), then: (go) => go({ data: ROWS, error: null }) }) }),
+  from: () => ({
+    select: () => ({ eq: async (col, v) => ({ data: ROWS.filter((r) => r[col] === v), error: null }), then: (go) => go({ data: ROWS, error: null }) }),
+  }),
 });
 
 describe('whose roommate record it is', () => {

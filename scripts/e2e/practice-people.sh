@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 bash scripts/full-db-ci.sh | tail -1
-export PRACTICE_URI="${PRACTICE_URI:-postgres://postgres:postgres@localhost:5432/full_db_ci}"
+export PRACTICE_URI="${PRACTICE_URI:-postgres://postgres:postgres@localhost:5432/practice_people_ci}"
 node scripts/e2e/practice-people.mjs app/dist
 if node scripts/e2e/practice-people.mjs app/dist --only=new-tenant --break=let-in; then
   echo "::error::the walk passed with the fix taken away, so it proves nothing"
