@@ -4,7 +4,7 @@
     "functions": 41,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 416,
+    "tables": 417,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -3172,6 +3172,12 @@
     {
       "table": "weight_entries",
       "definedIn": "infra/supabase/migrations-auto/0164-road-to-150-program-weight-and-water.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "who_they_were",
+      "definedIn": "infra/supabase/migrations-auto/0447-everybody-is-kept-from-first-to-latest.sql",
       "rls": true,
       "policies": 1
     },

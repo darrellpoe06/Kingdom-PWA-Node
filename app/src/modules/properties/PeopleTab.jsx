@@ -11,6 +11,7 @@
 // given back. Only the owner is handed the three buttons.
 // =============================================================================
 import React, { useMemo, useState } from 'react';
+import PersonHistory from './PersonHistory.jsx';
 import { CAPABILITY_LABELS, ROLE_CEILING, defaultInviteCapabilities } from './model.js';
 import { peopleOnDoor, placeable, twoOf, whyNotReady } from './people.js';
 import { formatPhone } from '../../lib/member-contact.js';
@@ -161,6 +162,7 @@ export default function PeopleTab({
               <div className="text-xs text-[#5A5751]" style={serif}>
                 {[p.everywhere ? 'Every rental' : '', ...p.grants].filter(Boolean).join(' · ')}
               </div>
+              {onRevoke && <PersonHistory record="property_access_invites" ids={p.ids} />}
               {onCapabilities && (ROLE_CEILING[p.roleLabel] || []).length > 0 && <WhatTheyMayDo person={p} onSave={onCapabilities} />}
               {extra && extra(p)}
               {onRevoke && <Btn onClick={() => onRevoke(p)}>Take away access</Btn>}

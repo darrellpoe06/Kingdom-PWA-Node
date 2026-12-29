@@ -1070,6 +1070,14 @@ const NODES = [
     reads: [{ res: 'db:household_told_us', file: 'app/src/modules/properties/household-cloud.js', token: "from('household_told_us')" }],
     seeds: [], ends: 'The owner or manager reads the latest and the first under Who lives here, and calls or writes to them.',
   }),
+  // DR-2518: every name, cell and email somebody has had. The tables write it themselves; owners and admins read it.
+  app('app/src/modules/properties/PersonHistory.jsx', {
+    id: 'who-they-were', name: 'Everybody is kept from first to latest',
+    purpose: 'An owner sees each name, cell and email a worker, a manager, a member or somebody on the bus ministry has had, with who changed it and when.',
+    writes: [{ res: 'db:who_they_were', file: 'infra/supabase/migrations-auto/0447-everybody-is-kept-from-first-to-latest.sql', token: 'INSERT INTO who_they_were' }],
+    reads: [{ res: 'db:who_they_were', file: 'app/src/modules/properties/PersonHistory.jsx', token: "rpc('first_to_latest'" }],
+    seeds: [], ends: 'The owner reads the first and the latest, and calls or writes to the right one.',
+  }),
   // DR-2508: who signed in at the church app and is not in the church. The office says member or visitor.
   app('app/src/components/WhoCame.jsx', {
     id: 'church-who-came', name: 'The church office is told who came',
