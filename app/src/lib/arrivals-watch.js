@@ -27,6 +27,7 @@ import { applyAppBadge, applyTitleBadge } from './dm-notify.js';
 import { DM_UNREAD_EVENT } from './notify-readiness.js';
 import { jobArrivals } from './assigned-work.js';
 import { homeName } from '../modules/properties/homes.js';
+import { isReviewerStranger } from './reviewer-lens.js';
 import {
   ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals, graceArrivals, arrivalsAtDoor,
   combineArrivals, loadSeen, saveSeen, markSeen, unseenArrivals, arrivalCount, badgeText, ringableIds, newSince,
@@ -151,13 +152,25 @@ const defaultLoaders = {
 };
 
 /**
+ * What a person with no invite may be told: the public lesson catalog and the church
+ * channel. EVERY other loader reads the signed-in person's own rows, so under the "as a
+ * new user" lens it answers nothing. An allow-list: a loader added later is hidden
+ * until it is named here (DR-2504).
+ */
+const PUBLIC_LOADERS = Object.freeze(['catalog', 'services']);
+export const strangerLoaders = (loaders) => Object.fromEntries(Object.entries(loaders).map(([k, load]) => [k, PUBLIC_LOADERS.includes(k) ? load : async () => async () => null]));
+
+/**
  * Start the watcher. Safe anywhere: no-ops without a window, follows sign-in
  * and sign-out, returns a stop function. `deps` are injected for tests.
  */
 export function startArrivalsWatch(win = typeof window !== 'undefined' ? window : undefined, deps = {}) {
   if (!win) return () => {};
   const client = deps.supabase || supabase;
-  const loaders = { ...defaultLoaders, ...(deps.loaders || {}) };
+  // Entering, leaving or switching the lens reloads the page, so one read at the start holds.
+  const stranger = isReviewerStranger(win.localStorage);
+  const every = { ...defaultLoaders, ...(deps.loaders || {}) };
+  const loaders = stranger ? strangerLoaders(every) : every;
   const subscribeAuth = deps.onAuthChange || onAuthChange;
   let stop = null;
 
@@ -259,6 +272,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
       agree({ p_rings: state.choice.rings, p_quiet: state.choice.quiet });
     };
     const onUnread = (e) => {
+      if (stranger) return; // his own messages are not a new person's
       const d = (e && e.detail) || {};
       state.parts.message = messageArrival({ count: d.next, newest: d.newest });
       publish(state, state.loaded);

@@ -142,6 +142,24 @@ for (const [file, least] of [
   }
 }
 
+// --- 4. who applied for a home is read behind the lens, or not at all --------
+// 2026-12-28 (DR-2504): the arrivals watcher read rental applications as the steward and
+// put an applicant's name on the "as a new user" screen. Rules 1-3 could not see it: they
+// hold the files that ASK the lens, and this one never did. So a file outside the
+// Properties module (which asks once, at its own door) that reads these rows must ask.
+const APPLICANT_ROWS = /applications-cloud|tenant-form-cloud|application-review-cloud|from\(\s*['"`](?:rental_applications|tenant_portal_requests|application_[a-z]+)['"`]/;
+for (const p of files) {
+  const rel = p
+    .slice(SRC.length + 1)
+    .split('\\')
+    .join('/');
+  if (rel.startsWith('modules/properties/')) continue;
+  const s = readFileSync(p, 'utf8');
+  if (APPLICANT_ROWS.test(s) && !/isReviewerStranger\s*\(/.test(s)) {
+    fail(`${rel} reads who applied for a home and never CALLS isReviewerStranger — a private person's name would show on the "as a new user" screen`);
+  }
+}
+
 if (findings.length) {
   console.error('reviewer-lens-registry-guard: the banner and the lens disagree\n');
   for (const f of findings) console.error(`  - ${f}`);
