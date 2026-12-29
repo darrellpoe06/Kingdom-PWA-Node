@@ -300,7 +300,7 @@ elif [ "$MODE" = "academy" ]; then
   psql_q "SELECT 'recordings='||count(*) FROM public.academy_media"
   echo "---ACADEMY-LAUNCH-RULES---"
   psql_q "SELECT 'file rule requires a download record: '||count(*) FROM pg_policies WHERE schemaname='storage' AND policyname='academy_product_object_read' AND qual LIKE '%academy_downloads%'"
-  psql_q "SELECT 'chapter 3 table lines='||count(*) FILTER (WHERE t.line LIKE '|%')||' of '||count(*) FROM public.academy_lessons l, regexp_split_to_table(btrim(l.body), chr(10)) AS t(line) WHERE l.id='financial-freedom-c3-8'"
+  psql_q "SELECT 'corrected lesson '||l.id||': lines='||count(*)||' table='||count(*) FILTER (WHERE t.line LIKE '|%') FROM public.academy_lessons l, regexp_split_to_table(btrim(l.body), chr(10)) AS t(line) WHERE l.id IN ('financial-freedom-c3-4','financial-freedom-c3-8','financial-freedom-c4-8','financial-freedom-c6-3','financial-freedom-c7-5','financial-freedom-c7-6','homeowner-c8-4','homeowner-c8-5','homeowner-c9-2','homeowner-c9-3','homeowner-c9-5','investor-c10-3','investor-c10-6','investor-c12-2','empire-c18-6','empire-c21-1','empire-c22-1','empire-c23-1','legacy-c25-2','legacy-c25-4') GROUP BY l.id ORDER BY l.id"
   psql_q "SELECT 'students='||count(*)||' proved='||count(verified_email)||' downloads='||(SELECT count(*) FROM public.academy_downloads) FROM public.academy_customers"
   echo "---ACADEMY-TEST-PURCHASES---"
   psql_q "SELECT 'test orders: '||coalesce(string_agg(status||'='||n, ' '), 'none') FROM (SELECT status, count(*) n FROM public.academy_orders WHERE test GROUP BY status) t"
