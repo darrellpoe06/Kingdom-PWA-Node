@@ -19,6 +19,7 @@ A real tenant was the first person to walk our front door. Each part had passed 
 - With the top tucked away, Poe Properties still had two bars. They are one now, 49 to 51 px from 412 px up, with everything that was on them.
 - The first practice roommate showed that once any roommate signed in, every owner would be shown a tenant's page: the app read every roommate's record as the reader's own. Fixed (`loadMyHousehold`).
 - The first practice owner opened Edit contact information and it closed on him with his typing in it. After signing in from "I Own Properties" the door chose its screen again at the first scroll. It is chosen once now.
+- The first practice landlord typed his name and got a space named after half his email. It is named after him now. Then his first home would not save: a blank rent was refused by the database, for every owner, and the screen said "write-failed". Fixed.
 
 ## Impact
 
@@ -37,11 +38,12 @@ A break on the way in stops the release, not a person.
 | Gap | Now | State |
 |---|---|---|
 | Every surface: only Poe Properties is walked | the tenant's screens | open: The Love Corner, Moore Divahs, TLC, PoeTech; re-review: 2026-12-31 |
-| Every person: five kinds of twelve | new tenant, roommate, worker, manager, owner | open: applicant and outside landlord next; re-review: 2026-12-30 |
+| Every person: all seven kinds in Poe Properties | tenant, roommate, worker, manager, applicant, outside landlord, owner | closed |
 | Not in the app yet: what the walk found is in the build log | a red check | open: the last walk shown in the app with the logs (DR-2500); re-review: 2026-12-31 |
 | What was already there: `door-journeys.mjs` | kept; the walk runs after it, on the same build | closed |
 | What could be lost | no control was removed; the sizes are a drop-down under 1100 px in the one bar | closed |
 | Every road in: an email with a PIN | walked, with the real account server part | open: cell only, Google, an invitation link; re-review: 2026-12-30 |
+| What an applicant reads: the rental rules an owner edited are refused to somebody with no account, so they see the built-in ones | found in the applicant's walk | open: give them the edited ones; re-review: 2026-12-30 |
 | When it fails: it names the person, the step and what was on the screen, with a picture | proven by taking the fix away | closed |
 | Who watches it: every release | wired in the checks | closed |
 | Signed in as them: Ruth, a made-up tenant | in, reads, answers, sends a repair, comes back | closed |
@@ -49,4 +51,4 @@ A break on the way in stops the release, not a person.
 
 ## Verification
 
-`practice-people.sh` on the whole database: every step of five people passes; with `come_home` emptied, it stops at "is in her own home". `a-person-is-shown-by-name-and-number.test.jsx`, `a-tenant-sees-what-the-app-loads.test.js`, `properties-door-looks-like-poetech.test.jsx`.
+`practice-people.sh` on the whole database: every step of seven people passes; with `come_home` emptied, it stops at "is in her own home". `a-person-is-shown-by-name-and-number.test.jsx`, `a-tenant-sees-what-the-app-loads.test.js`, `properties-door-looks-like-poetech.test.jsx`.
