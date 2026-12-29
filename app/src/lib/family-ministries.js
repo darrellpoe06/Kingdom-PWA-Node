@@ -23,7 +23,7 @@ export const FAMILY_MINISTRIES = {
   tlc: {
     name: 'TLC Therapy Solutions',
     tagline: 'Real Solutions for Real Life · Christ-centered if desired',
-    clinicians: 7,
+    clinicians: 8,
     insurers: ['BCBS', 'Aetna', 'UHC', 'VA', 'Cigna'],
     modes: 'by telehealth',
     bookingUrl: 'https://tlctherapysolutions-scheduleappointment.as.me/',

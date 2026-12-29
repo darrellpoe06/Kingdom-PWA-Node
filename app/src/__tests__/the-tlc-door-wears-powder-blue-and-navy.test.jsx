@@ -185,9 +185,9 @@ describe('the home and the welcome say what the practice approved', () => {
 describe('a practice with a team, by telehealth (the practice, 2026-12-28)', () => {
   it('Christina Poe, LCSW stays an active treating clinician among the team; the count is counted, not typed', () => {
     expect(TLC_TEAM[0].name).toBe('Christina Poe, LCSW');
-    expect(TLC_TEAM).toHaveLength(7);
+    expect(TLC_TEAM).toHaveLength(8);
     expect(FAMILY_MINISTRIES.tlc.clinicians).toBe(TLC_TEAM.length);
-    expect(tlcClinicianLine()).toBe('7-clinician team');
+    expect(tlcClinicianLine()).toBe('8-clinician team');
     // the brand speaks of the team, not of one clinician
     expect(TLC_BRAND.blurb).toBe('Connect with our team of licensed mental health professionals.');
   });

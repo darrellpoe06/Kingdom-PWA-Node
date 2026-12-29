@@ -41,3 +41,7 @@ Inside TLC only. Other doors and the family app's own palette choice are unchang
 | Where | Before | After |
 | --- | --- | --- |
 | Signed-in staff screens against real records | not observed | previewed with empty stand-in data only: open, re-review: 2027-01-04 |
+
+## Addendum (2026-12-28): Jeffrey Boyd joins the care-team list
+
+The practice confirmed Jeffrey Boyd is a current clinician and asked for the card. The list is now eight. The headshot is bundled with the app (`app/src/assets/tlc/`). Boyd has no profile page yet, so the card opens the same general team page as other clinicians without one. The specialty wording (adult therapy, trauma-informed) is a first draft for the practice to confirm. Online scheduling is managed in Acuity and was not changed.
