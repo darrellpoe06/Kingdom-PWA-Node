@@ -2364,7 +2364,7 @@
       "table": "parishioners",
       "definedIn": "infra/supabase/migrations-auto/0442-the-church-office-is-told-who-came.sql",
       "rls": true,
-      "policies": 5
+      "policies": 6
     },
     {
       "table": "past_application_access",
