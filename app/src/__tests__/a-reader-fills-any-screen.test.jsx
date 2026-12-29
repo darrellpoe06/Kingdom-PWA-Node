@@ -3,11 +3,12 @@ import { describe, it, expect, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import FullScreenButton from '../components/learn-studio/FullScreenButton.jsx';
 import { FULLSCREEN_ATTR, FULLSCREEN_EVENT } from '../lib/reader-controller.js';
 
-const css = readFileSync(new URL('../components/learn-studio/lesson-experience.css', import.meta.url), 'utf8');
-const rule = (name) => new RegExp(`\\n\\${name} \\{([^}]*)\\}`).exec(css)[1];
+const css = readFileSync(resolve(process.cwd(), 'src/components/learn-studio/lesson-experience.css'), 'utf8');
+const rule = (name) => new RegExp(`\n\\${name} \\{([^}]*)\\}`).exec(css)[1];
 let box, root;
 afterEach(() => {
   act(() => root?.unmount());

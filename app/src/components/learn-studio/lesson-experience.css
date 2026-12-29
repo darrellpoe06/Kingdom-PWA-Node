@@ -1547,6 +1547,8 @@
 }
 .le-player .le-stage:not(.le-stage--full):not(:fullscreen) {
   max-height: max(160px, calc(100svh - var(--le-chrome-top, 0px) - 300px));
+  /* On a wide screen the height is held, and the picture still runs from side to side (DR-2519). */
+  width: 100%;
 }
 .le-start-over {
   margin-left: 0.25rem;
@@ -1828,6 +1830,11 @@ html[data-reader-fullscreen='true'] .le-readdock {
   bottom: 0;
   margin-left: 0;
   margin-right: 0;
+}
+@media (min-width: 1100px) {
+  .le-player .le-stage-img {
+    object-position: 50% 30%;
+  }
 }
 /* On a phone the row slides sideways; this button never slides out of reach. */
 .le-bookbar .le-bb--full {
