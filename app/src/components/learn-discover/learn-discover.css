@@ -39,8 +39,8 @@
   color: var(--ld-ink);
   box-sizing: border-box;
   font-family: 'DM Sans', system-ui, sans-serif;
-  max-width: 1100px;
-  margin: 0 auto;
+  max-width: none; /* the whole width of any screen (DR-0406, DR-2519) */
+  margin: 0;
   padding: 0 0 40px;
   overflow-x: hidden;
 }
@@ -320,4 +320,17 @@
   .ld-hero-photo .ld-ph { object-position: 50% 32%; }
   /* the open Bible moves to the lower right corner, clear of the title */
   .ld-hero-bible { top: auto; bottom: 6px; right: 10px; width: 150px; }
+}
+
+/* A laptop, a TV or the church wall: the banner and its words grow with the screen, so the page fills it (DR-2519). */
+@media (min-width: 1101px) {
+  .ld-hero { min-height: max(250px, min(17vw, 38vh)); }
+  .ld-h1-a, .ld-h1-b { font-size: clamp(3rem, 4.2vw, 7rem); }
+  .ld-tag { font-size: clamp(1.02rem, 1.5vw, 2.4rem); }
+  .ld-stat { font-size: clamp(.7rem, 1vw, 1.6rem); }
+  .ld-hero-bible { width: clamp(128px, 12vw, 340px); }
+}
+/* An iPad: the title was cut to "The Wor" beside the open Bible. It takes the width, and the Bible sits under it. */
+@media (min-width: 760px) and (max-width: 1100px) {
+  .ld-hero-copy { padding: 14px 12px 84px 8px; }
 }

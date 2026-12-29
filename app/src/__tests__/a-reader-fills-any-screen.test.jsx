@@ -23,6 +23,10 @@ describe('a reader fills any screen', () => {
       expect(rule(name)).not.toMatch(/margin: 0 auto/);
     }
   });
+  it('the Learn home is not held in a middle column either', () => {
+    const home = readFileSync(resolve(process.cwd(), 'src/components/learn-discover/learn-discover.css'), 'utf8');
+    expect(/\n\.ld-root \{([^}]*)\}/.exec(home)[1]).toMatch(/max-width: none/);
+  });
   it('the button turns full screen on and off, and follows Esc', async () => {
     const heard = [];
     const hear = (e) => heard.push(e.detail);
