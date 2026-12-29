@@ -34,6 +34,7 @@ import LessonNav from './LessonNav.jsx';
 import LikeButton, { useDoubleTapLike } from '../LikeButton.jsx';
 import { lessonLikeId } from '../../lib/likes.js';
 import useChromeTop from './useChromeTop.js';
+import FullScreenButton from './FullScreenButton.jsx';
 import { sentenceKeyOf } from '../../lib/learn-resume.js';
 import { titleClosingFor } from '../../lib/lesson-title-answers.js';
 import { prayerParagraph } from '../../lib/lesson-prayer.js';
@@ -1038,7 +1039,7 @@ export default function LessonExperience({
 
 const SCALE_KEY = 'poe-lesson-experience:read-scale';
 const BOOKMARK_KEY = (id) => `poe-lesson-experience:${id}:bookmark`;
-const SCALES = [0.9, 1, 1.15, 1.3];
+const SCALES = [0.6, 0.75, 0.9, 1, 1.15, 1.3, 1.6, 2];
 
 export const PIN_PICTURE_KEY = 'poe-lesson-experience:pin-picture';
 
@@ -1095,7 +1096,7 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
   const [scaleAt, setScaleAt] = useState(() => {
     const v = Number(saved.get(SCALE_KEY, 1));
     const i = SCALES.indexOf(v);
-    return i >= 0 ? i : 1;
+    return i >= 0 ? i : SCALES.indexOf(1);
   });
   const [mark, setMark] = useState(() => Number(saved.get(BOOKMARK_KEY(lesson.id), -1)));
   const [pen, setPen] = useState(false);
@@ -1492,6 +1493,7 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
               {pinPicture ? 'Picture on' : 'Picture off'}
             </button>
           )}
+          <FullScreenButton className={`le-bb le-bb--text le-bb--full ${RING}`} />
           <span className="le-spacer" />
         </div>
       </div>
