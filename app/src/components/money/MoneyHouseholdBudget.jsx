@@ -396,7 +396,7 @@ export default function MoneyHouseholdBudget({ money: ctx }) {
                       aria-label={`Category for ${g.sample}`}
                       value={picked[g.payee] || ''}
                       onChange={(e) => setPicked({ ...picked, [g.payee]: e.target.value })}
-                      className={`border border-[#E8E4DC] rounded px-1 min-h-[32px] ${FOCUS}`}
+                      className={`border border-[#E8E4DC] rounded px-1 min-h-[36px] ${FOCUS}`}
                     >
                       <option value="">Choose…</option>
                       {options.map((o) => (
