@@ -58,7 +58,7 @@ export default function ChooseWhatTheyOpen({ m, name, grants = [], myRole, isSel
       {CHURCH_JOBS.map((j) =>
         jobsOf(grants, m.userId).includes(j) ? (
           <p key={j.key} className="text-base text-[#3F5226]" data-job={j.key}>
-            ✓ {name} is a {j.name.toLowerCase()}.
+            ✓ {name} is in the {j.name}.
           </p>
         ) : (
           <div key={j.key} className="pb-1">
@@ -72,7 +72,7 @@ export default function ChooseWhatTheyOpen({ m, name, grants = [], myRole, isSel
                 setBusy('');
               }}
             >
-              Make {name} a {j.name.toLowerCase()}
+              Put {name} in the {j.name}
             </button>
             <span className="block text-sm text-[#5A5751] mt-1">{j.note}</span>
           </div>

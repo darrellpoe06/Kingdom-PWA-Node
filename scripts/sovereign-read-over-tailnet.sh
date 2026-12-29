@@ -347,7 +347,7 @@ elif [ "$MODE" = "church" ]; then
   psql_q "SELECT coalesce(public.name_they_gave(u.id),'(no name)')||' | by='||CASE WHEN u.email LIKE '%@phone.poetech.us' THEN 'cell' ELSE 'email' END||' made='||to_char(u.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' last_sign_in='||coalesce(to_char(u.last_sign_in_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI'),'never')||' doors='||coalesce((SELECT string_agg(DISTINCT coalesce(e.door,'?'),',') FROM public.usage_events e WHERE e.owner=u.id),'none')
       FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.slug='colg' AND m.user_id=u.id) ORDER BY u.created_at"
   echo "---INVITED---"
-  psql_q "SELECT split_part(v.email,'@',2)||' | '||v.role||' | taken_up='||(v.accepted_at IS NOT NULL)||' until='||v.expires_at::date FROM public.instance_invites v JOIN public.instances i ON i.id=v.instance_id WHERE i.slug='colg' ORDER BY v.created_at"
+  psql_q "SELECT split_part(v.email,'@',2)||' | '||v.role||' | taken_up='||(v.accepted_at IS NOT NULL)||' until='||v.expires_at::date FROM public.instance_invites v JOIN public.instances i ON i.id=v.instance_id WHERE i.slug='colg' ORDER BY v.expires_at"
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then

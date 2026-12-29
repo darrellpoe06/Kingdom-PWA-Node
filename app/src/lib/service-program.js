@@ -588,7 +588,7 @@ export async function getServiceProgramAccess(displayName) {
     supabase.rpc('user_in_choir', { instance_uuid: tenantId }),
     supabase.rpc('user_is_worship_finalizer', { instance_uuid: tenantId }),
     supabase.from('choir_members').select('choir_role').eq('instance_id', tenantId).eq('user_id', session.user.id).maybeSingle(),
-    supabase.rpc('church_area', { p_instance: tenantId, p_area: 'media' }), // a technician reads the media team's part (DR-2523)
+    supabase.rpc('church_area', { p_instance: tenantId, p_area: 'it' }), // the IT department reads the media team's part (DR-2523)
   ]);
   // Every read that failed is NAMED, never swallowed into "not on the team":
   // a refused screen must say what was read, so the next screenshot is a

@@ -183,7 +183,10 @@ function OwnDoorPlan() {
   );
 }
 
-export default function ChurchInfraPlan() {
+/** `parts`: 'it' is the network, the cameras and the church's own door; 'ai' is the rig and the tools. Two departments (DR-2523). */
+export default function ChurchInfraPlan({ parts = ['it', 'ai'] }) {
+  const it = parts.includes('it');
+  const ai = parts.includes('ai');
   const nodes = verifiedComputeNodes(SEED_DEVICES);
   const byWs = milestonesByWorkstream(MILESTONES);
   const sum = summarizePlan(MILESTONES);
@@ -237,7 +240,7 @@ export default function ChurchInfraPlan() {
             </div>
           ))}
           {/* The planned rig — honestly flagged */}
-          <div className="border border-dashed border-[#B85838] p-3 sm:col-span-2">
+          {ai && <div className="border border-dashed border-[#B85838] p-3 sm:col-span-2">
             <div className="flex items-center gap-2">
               <span className="text-[#B85838]" aria-hidden="true"><UiIcon name="sliders" /></span>
               <span className="text-sm text-[#1A1815]" style={serif}>{PLANNED_RIG.name}</span>
@@ -246,21 +249,21 @@ export default function ChurchInfraPlan() {
             <p className="mt-1.5 text-[0.75rem] text-[#1A1815]">{PLANNED_RIG.specs.gpus}</p>
             <p className="mt-1 text-[0.6875rem] text-[#5A5751]">{PLANNED_RIG.specs.purpose}</p>
             <p className="mt-1.5 text-[0.6875rem] text-[#B85838]"><span className={labelCls}>Unverified</span> — {PLANNED_RIG.specs.caveat}</p>
-          </div>
+          </div>}
         </div>
       </section>
 
       {/* Network posture — the "Network" half of this surface's own description
           ("Network, devices, and the media/AI node plan"). Derived from the
           register by church-network-topology.js + church-network-security.js. */}
-      <ChurchNetworkPosture devices={SEED_DEVICES} />
+      {it && <ChurchNetworkPosture devices={SEED_DEVICES} />}
 
       {/* The open-source tools weighed against these machines (DR-1099):
           verdict, placement, licence, egress, opportunities and constraints. */}
-      <OpenSourceCandidates />
+      {ai && <OpenSourceCandidates />}
 
       {/* Milestones by workstream */}
-      {WORKSTREAMS.map((w) => (
+      {WORKSTREAMS.filter((w) => (w.id === 'compute' ? ai : it)).map((w) => (
         <section key={w.id} className={card}>
           <div className="flex items-center gap-2">
             <span className="text-[#B85838]" aria-hidden="true"><UiIcon name={w.icon} /></span>
@@ -273,7 +276,7 @@ export default function ChurchInfraPlan() {
       ))}
 
       {/* COLG's own app — thechurchofthelivinggod.com (DR-0133) */}
-      <OwnDoorPlan />
+      {it && <OwnDoorPlan />}
     </div>
   );
 }

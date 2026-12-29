@@ -42,10 +42,10 @@ function Came({ r, busy, onAnswer }) {
             type="button"
             disabled={busy}
             className={`${BTN} bg-white text-[#1A1815]`}
-            aria-label={`Bring ${name} in as a ${j.name.toLowerCase()}`}
+            aria-label={`Bring ${name} in to the ${j.name}`}
             onClick={() => onAnswer(r, 'member', j)}
           >
-            Bring in as a {j.name.toLowerCase()}
+            Bring in to the {j.name}
           </button>
         ))}
         {!r.visitor && (
@@ -101,9 +101,9 @@ export default function WhoCame({ onAnswered = null }) {
     }
     setSaid(
       given && !given.ok
-        ? `${name} is in as a member, but not everything a ${job.name.toLowerCase()} needs was opened. Open People, then their Rights, and press it again.`
+        ? `${name} is in as a member, but not everything the ${job.name} needs was opened. Open People, then their Rights, and press it again.`
         : given
-        ? `${name} is in as a ${job.name.toLowerCase()}. Their tabs open the next time they open the app.`
+        ? `${name} is in the ${job.name}. Their tabs open the next time they open the app.`
         : as === 'member'
         ? `${name} is in. The church\u2019s pages open the next time they open the app.`
         : `${name} is kept as a visitor. You can still bring them in.`

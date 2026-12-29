@@ -8,16 +8,19 @@ export const CHURCH_AREAS = Object.freeze([
   { key: 'write:ministries', name: 'Ministries', note: 'Every ministry’s roster, plans and meetings.' },
   { key: 'write:events', name: 'Campus rentals and conferences', note: 'Rooms, sessions, conferences and who signed up.' },
   { key: 'write:projects', name: 'Projects', note: 'The project board, the video wall and what each project costs.' },
-  { key: 'write:media', name: 'Recordings and devices', note: 'The recordings ledger, speakers’ names, the list of church equipment and the plan for the church’s systems.' },
+  { key: 'write:media', name: 'Recordings and devices', note: 'The recordings ledger, speakers’ names and the list of church equipment.' },
+  { key: 'write:it', name: 'IT and network', note: 'The list of church equipment, and the plan for the network, the machines and the cameras.' },
+  { key: 'write:ai', name: 'AI', note: 'The plan for the church’s own AI: the machines it runs on, the tools weighed for it, and the rule of fairness.' },
 ]);
-/** A job at the church, and the areas it needs, given in one tap (DR-2523). The boxes stay: any one can come off after. */
+/** A department, and the areas it needs, given in one tap (DR-2523). The boxes stay: any one can come off after. */
 export const CHURCH_JOBS = Object.freeze([
   {
-    key: 'technician',
-    name: 'Technician',
-    areas: ['write:projects', 'write:media'],
-    note: 'Opens Projects to change, the Video Wall with what it costs, Devices, Harvest, the Infra Plan and the media team’s Order of Service.',
+    key: 'it',
+    name: 'IT department',
+    areas: ['write:it', 'write:projects'],
+    note: 'The network plan, Devices, Projects, the Video Wall with what it costs, and the media team’s Order of Service.',
   },
+  { key: 'ai', name: 'AI department', areas: ['write:ai', 'write:projects'], note: 'The plan for the church’s own AI, and Projects.' },
 ]);
 /** The jobs this person holds: every area of it is open. */
 export const jobsOf = (grants = [], userId) => CHURCH_JOBS.filter((j) => j.areas.every((k) => grants.some((g) => g.userId === userId && g.capability === k)));
@@ -32,8 +35,11 @@ export async function giveJob(job, give) {
 export const NEVER_IN_AN_AREA = 'Giving, the books, people’s records, sermon prep, and adding or removing people are never opened by these.';
 
 const has = (caps, area) => Array.isArray(caps) && caps.includes(`write:${area}`);
-/** The tabs that were only for staff, for someone given that one area. */
-export const areaOpensTab = (tab, caps) => (tab === 'videowall' ? has(caps, 'projects') : tab === 'harvest' || tab === 'devices' || tab === 'infra-plan' ? has(caps, 'media') : false);
+/** The tabs that were only for staff, and the areas that open each. */
+const OPENED_BY = { videowall: ['projects'], harvest: ['media'], devices: ['media', 'it'], 'infra-plan': ['it', 'ai'] };
+export const areaOpensTab = (tab, caps) => (OPENED_BY[tab] || []).some((a) => has(caps, a));
+/** The parts of the Infra Plan this person opens: IT and AI are two departments. The office opens both. */
+export const planParts = (office, caps) => ['it', 'ai'].filter((a) => office || has(caps, a));
 
 /** What this person was given, in the words above: ['Choir', 'Classes']. */
 export const areasOf = (grants = [], userId) =>

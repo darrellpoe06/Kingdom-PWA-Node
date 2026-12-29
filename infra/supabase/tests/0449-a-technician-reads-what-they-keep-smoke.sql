@@ -18,6 +18,9 @@ DO $$
 DECLARE i text := quote_literal(pg_temp.u('1')); t text;
   speakers text := 'SELECT count(*)::text FROM church_speakers WHERE instance_id = ' || quote_literal(pg_temp.u('1'));
   add_project text := format('WITH d AS (INSERT INTO church_projects (instance_id, key, title) VALUES (%L, %%L, ''Camera two'') RETURNING 1) SELECT count(*)::text FROM d', pg_temp.u('1'));
+  devices text := 'SELECT count(*)::text FROM church_devices WHERE instance_id = ' || quote_literal(pg_temp.u('1'));
+  part text := format('SELECT church_area(%s::uuid, ''it'')::text || '' '' || church_area(%s::uuid, ''ai'')::text', i, i);
+  give text := 'SELECT set_member_capability(pg_temp.u(''1''), pg_temp.u(%L), %L, %s)::text';
 BEGIN
   INSERT INTO church_speakers (instance_id, canonical_name, name_key) VALUES (pg_temp.u('1'), 'Guest', 'guest');
   PERFORM pg_temp.want(pg_temp.as_('b', speakers), '0', 'a member reads no recordings');
@@ -32,6 +35,20 @@ BEGIN
   PERFORM pg_temp.want(pg_temp.as_('b', format('SELECT church_office(%s::uuid)::text', i)), 'false', 'never the office: giving, the books, the people');
   PERFORM pg_temp.want(pg_temp.as_('b', format('SELECT set_member_capability(%s::uuid, %L::uuid, ''write:media'', true)::text', i, pg_temp.u('c'))), 'refused', 'and gives nothing to anybody');
   PERFORM pg_temp.want(pg_temp.as_('c', speakers), '0', 'another member still reads none');
+  -- IT and AI are two departments.
+  INSERT INTO church_devices (instance_id, slug, name) VALUES (pg_temp.u('1'), 'dev-0449', 'Switch');
+  PERFORM pg_temp.want(pg_temp.as_('c', devices), '0', 'a member with no area does not read the equipment');
+  UPDATE church_devices SET owner_user_id = pg_temp.u('c') WHERE slug = 'dev-0449';
+  PERFORM pg_temp.want(pg_temp.as_('c', devices), '1', 'their own device they do');
+  UPDATE church_devices SET owner_user_id = NULL WHERE slug = 'dev-0449';
+  PERFORM pg_temp.as_('a', format(give, 'c', 'write:ai', 'true'));
+  PERFORM pg_temp.want(pg_temp.as_('c', part), 'false true', 'the AI department is not the IT department');
+  PERFORM pg_temp.want(pg_temp.as_('c', devices), '0', 'and the equipment stays with IT');
+  PERFORM pg_temp.as_('a', format(give, 'c', 'write:ai', 'false')); PERFORM pg_temp.as_('a', format(give, 'c', 'write:it', 'true'));
+  PERFORM pg_temp.want(pg_temp.as_('c', part), 'true false', 'nor the other way');
+  PERFORM pg_temp.want(pg_temp.as_('c', devices), '1', 'the IT department reads the equipment');
+  PERFORM pg_temp.want(pg_temp.as_('c', 'WITH d AS (UPDATE church_devices SET name = ''Switch 2'' WHERE slug = ''dev-0449'' RETURNING 1) SELECT count(*)::text FROM d'), '1', 'and corrects it');
+  PERFORM pg_temp.want(pg_temp.as_('c', speakers), '0', 'and not the recordings');
   PERFORM pg_temp.as_('a', format('SELECT set_member_capability(%s::uuid, %L::uuid, ''write:media'', false)::text', i, pg_temp.u('b')));
   PERFORM pg_temp.want(pg_temp.as_('b', speakers), '0', 'taken back, it shuts at once');
 END $$;

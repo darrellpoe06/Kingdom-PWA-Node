@@ -726,7 +726,7 @@ export const PEOPLE = {
     },
   },
   technician: {
-    who: 'a church technician, brought in by the office in one tap',
+    who: 'somebody brought in to the church’s IT department in one tap, and the AI department after',
     walk: async (x) => {
       const { page, step, shot, device } = x;
       staff('6', 'desk@practice.test', 'Lena Ford', 'colg', 'church', 'admin');
@@ -734,19 +734,19 @@ export const PEOPLE = {
       await step('makes a profile, and the church does not know him yet', async () => {
         await page.goto(`${BASE}/lovecorner/app/`, { waitUntil: 'domcontentloaded' });
         await page.getByText(/^\s*sign in\s*$/i).locator('visible=true').first().click();
-        await fillProfile(page, { email: 'cal.reed@practice.test', name: 'Cal Reed', cell: '2175550171' });
+        await fillProfile(page, { email: 'cal.reed@practice.test', name: 'Cal Reed', cell: '2175550187' });
         await until(() => sql(`SELECT count(*) > 0 FROM usage_events e JOIN auth.users u ON u.id = e.owner WHERE u.email = 'cal.reed@practice.test' AND e.door = 'lovecorner'`), 't');
       });
       const theirs = await device();
-      await step('the office brings him in as a technician with one tap', async () => {
+      await step('the office brings him in to the IT department with one tap', async () => {
         await intoChurch(theirs, '/lovecorner/app/?view=church&sub=members', 'desk@practice.test');
         await sees(theirs, /Cal Reed/);
         await theirs.screenshot({ path: join(SHOTS, 'technician-office.png') });
-        await tap(theirs, /Bring Cal Reed in as a technician/);
-        await until(() => sql(`SELECT m.role || ' ' || string_agg(c.capability, ',' ORDER BY c.capability) FROM instance_members m JOIN auth.users u ON u.id = m.user_id JOIN member_capabilities c ON c.user_id = u.id AND c.instance_id = m.instance_id WHERE u.email = 'cal.reed@practice.test' GROUP BY m.role`), 'member write:media,write:projects');
-        await sees(theirs, /Cal Reed is in as a technician/);
+        await tap(theirs, /Bring Cal Reed in to the IT department/);
+        await until(() => sql(`SELECT m.role || ' ' || string_agg(c.capability, ',' ORDER BY c.capability) FROM instance_members m JOIN auth.users u ON u.id = m.user_id JOIN member_capabilities c ON c.user_id = u.id AND c.instance_id = m.instance_id WHERE u.email = 'cal.reed@practice.test' GROUP BY m.role`), 'member write:it,write:projects');
+        await sees(theirs, /Cal Reed is in the IT department/);
       });
-      for (const [sub, words] of [['harvest', /Harvest/], ['videowall', /wall/i], ['devices', /device/i], ['infra-plan', /plan/i], ['program', /order of service/i]])
+      for (const [sub, words] of [['videowall', /wall/i], ['devices', /device/i], ['infra-plan', /Security cameras/], ['program', /order of service/i]])
         await step(`he opens ${sub}, and it is not locked`, async () => {
           await page.goto(at(sub), { waitUntil: 'domcontentloaded' });
           await sees(page, words);
@@ -762,6 +762,15 @@ export const PEOPLE = {
         await page.getByRole('button', { name: /^add project$/i }).click();
         await until(() => sql(`SELECT count(*) FROM church_projects WHERE title = 'Second camera'`), '1');
         await shot('project');
+      });
+      await step('the AI part stays shut until the office opens that department, and then opens', async () => {
+        await page.goto(at('infra-plan'), { waitUntil: 'domcontentloaded' });
+        await sees(page, /Security cameras/);
+        if (await page.getByText(/Sovereign compute rig/).count()) throw new Error('the AI part is on his screen already');
+        sql(`INSERT INTO member_capabilities (instance_id, user_id, capability) SELECT m.instance_id, m.user_id, 'write:ai' FROM instance_members m JOIN auth.users u ON u.id = m.user_id WHERE u.email = 'cal.reed@practice.test'`);
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await sees(page, /Sovereign compute rig/);
+        await shot('ai');
       });
       await step('and never sees the giving book or anybody\u2019s record', async () => {
         await page.goto(at('giving-book'), { waitUntil: 'domcontentloaded' });
