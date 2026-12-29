@@ -78,6 +78,12 @@ export const RAILS_ATTR = 'data-reader-rails';
 export const FULLSCREEN_ATTR = 'data-reader-fullscreen';
 /** Said on the window when a page's own button turns full screen on or off (DR-2519). */
 export const FULLSCREEN_EVENT = 'poetech:reader-fullscreen';
+/** Tell `set` whenever a page's own button turns it on or off; returns the way to stop. */
+export function hearFullScreen(set) {
+  const said = (e) => set(!!e.detail);
+  window.addEventListener(FULLSCREEN_EVENT, said);
+  return () => window.removeEventListener(FULLSCREEN_EVENT, said);
+}
 
 function store(s) {
   if (s) return s;

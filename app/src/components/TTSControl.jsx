@@ -56,7 +56,7 @@ import { PITCH_STEPS, pitchStep } from '../lib/voice-shape.js';
 // A POINTER FOR A REMOTE (DR-0802): an option, off by default, offered on a TV.
 import RemotePointer from './RemotePointer.jsx';
 import { loadPointerPref, savePointerPref } from '../lib/remote-pointer.js';
-import { loadControllerPref, saveControllerPref, controllerLayout, flippedControllerPref, controllerToggleLabel, controllerToggleTitle, railWidth, railButtonIds, nextInCycle, railWord, markRails, enterFullScreen, exitFullScreen, leavesFullScreen, FULLSCREEN_ATTR, FULLSCREEN_EVENT } from '../lib/reader-controller.js';
+import { loadControllerPref, saveControllerPref, controllerLayout, flippedControllerPref, controllerToggleLabel, controllerToggleTitle, railWidth, railButtonIds, nextInCycle, railWord, markRails, enterFullScreen, exitFullScreen, leavesFullScreen, FULLSCREEN_ATTR, hearFullScreen } from '../lib/reader-controller.js';
 import { deviceClipCache, rememberReadingKeys, recallReadingKeys, formatSaved, loadCapMb, saveCapMb, CAP_CHOICES_MB } from '../lib/clip-cache.js';
 // THE ONE LESSON LANDING (lib/learn-open.js, DR-0642): opens a lesson at a
 // saved sentence, scrolls it under the top bars and marks it. Read through a
@@ -564,14 +564,9 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
   }, [controller]);
   const [pointerOn, setPointerOn] = useState(() => loadPointerPref());
   const flipPointer = useCallback(() => { noteUse('reader.pointer'); setPointerOn((p) => savePointerPref(!p)); }, []);
-  const [fullScreen, setFullScreen] = useState(false);
+  const [fullScreen, setFullScreen] = useState(false); useEffect(() => hearFullScreen(setFullScreen), []); // DR-2519
   const goFullScreen = useCallback(() => { setFullScreen(true); enterFullScreen(typeof document !== 'undefined' ? document : null); }, []);
   const leaveFullScreen = useCallback(() => { setFullScreen(false); exitFullScreen(typeof document !== 'undefined' ? document : null); }, []);
-  useEffect(() => {
-    const said = (e) => setFullScreen(!!e.detail);
-    window.addEventListener(FULLSCREEN_EVENT, said);
-    return () => window.removeEventListener(FULLSCREEN_EVENT, said);
-  }, []);
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
     if (!fullScreen) { try { document.documentElement.removeAttribute(FULLSCREEN_ATTR); } catch { /* ignore */ } return undefined; }

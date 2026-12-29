@@ -33,8 +33,7 @@ import { withPeople } from '../../lib/lesson-people.js';
 import LessonNav from './LessonNav.jsx';
 import LikeButton, { useDoubleTapLike } from '../LikeButton.jsx';
 import { lessonLikeId } from '../../lib/likes.js';
-import useChromeTop from './useChromeTop.js';
-import FullScreenButton from './FullScreenButton.jsx';
+import useChromeTop from './useChromeTop.js'; import FullScreenButton from './FullScreenButton.jsx';
 import { sentenceKeyOf } from '../../lib/learn-resume.js';
 import { titleClosingFor } from '../../lib/lesson-title-answers.js';
 import { prayerParagraph } from '../../lib/lesson-prayer.js';
@@ -1493,8 +1492,7 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
               {pinPicture ? 'Picture on' : 'Picture off'}
             </button>
           )}
-          <FullScreenButton className={`le-bb le-bb--text le-bb--full ${RING}`} />
-          <span className="le-spacer" />
+          <FullScreenButton className={`le-bb le-bb--text le-bb--full ${RING}`} /><span className="le-spacer" />
         </div>
       </div>
     </section>
