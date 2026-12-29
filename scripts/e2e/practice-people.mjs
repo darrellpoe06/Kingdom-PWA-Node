@@ -669,6 +669,15 @@ export const PEOPLE = {
         await sees(page, /A blue dress for Easter/);
         await shot('order');
       });
+      await step('and sees the class seat the shop wrote down for her', async () => {
+        const shop = `(SELECT id FROM instances WHERE slug = 'moore-divahs')`;
+        const by = `(SELECT id FROM auth.users WHERE email = 'shop@practice.test')`;
+        sql(`INSERT INTO class_sessions (instance_id, created_by, slug, format, project, date_iso, location, price_cents, seat_cap) VALUES (${shop}, ${by}, 'practice-class', 'group', 'Apron', now() + interval '9 days', 'The studio', 4500, 10);
+             INSERT INTO class_signups (instance_id, created_by, slug, session_slug, student_name, contact_value, paid_at) VALUES (${shop}, ${by}, 'practice-seat', 'practice-class', 'Tia Cole', 'tia.cole@practice.test', now())`);
+        await page.goto(`${BASE}/moore/app/`, { waitUntil: 'domcontentloaded' });
+        await sees(page, /for Tia Cole · your seat is held/);
+        await shot('seat');
+      });
       await step('another customer sees none of it', async () => {
         const other = await device();
         await other.goto(`${BASE}/moore/app/`, { waitUntil: 'domcontentloaded' });
@@ -677,7 +686,7 @@ export const PEOPLE = {
         await fillProfile(other, { email: 'bea.lyon@practice.test', name: 'Bea Lyon', cell: '2175550182' });
         await sees(other, /Signed in as/i);
         await other.waitForTimeout(3000);
-        if (await other.getByText(/Tia Cole|in blue/).count()) throw new Error('one customer reads another');
+        if (await other.getByText(/Tia Cole|in blue|your seat is held/).count()) throw new Error('one customer reads another');
       });
     },
   },
@@ -719,6 +728,34 @@ export const PEOPLE = {
           await theirs.waitForTimeout(6000);
           if (await theirs.getByText(/Zoe|Lambs/).count()) throw new Error('a child\u2019s name is on their screen');
         });
+    },
+  },
+  colleague: {
+    who: 'a new colleague at TLC, and the office',
+    walk: async (x) => {
+      const { page, step, shot, device } = x;
+      const office = staff('7', 'office.tlc@practice.test', 'Vera Hale', 'tlc', 'therapy-practice', 'owner');
+      const made = sql(`BEGIN; SET LOCAL role authenticated; SET LOCAL request.jwt.claims = '{"sub":"${office}","role":"authenticated","email":"office.tlc@practice.test"}'; SELECT 'made ' || (tlc_onboarding_invite('kay.ross@practice.test') ->> 'token'); COMMIT`);
+      const link = (made.match(/made (\S+)/) || [])[1];
+      await step('opens the link the office sent and makes a profile', async () => {
+        if (!link) throw new Error(`the office could not invite: ${made}`);
+        await page.goto(`${BASE}/tlc/app/?tlc=1&onboard=${link}`, { waitUntil: 'domcontentloaded' });
+        await sees(page, /You have been invited to onboard/i);
+        await shot('invited');
+        await fillProfile(page, { email: 'kay.ross@practice.test', name: 'Kay Ross', cell: '2175550197' });
+        await until(() => sql(`SELECT count(*) FROM tlc_onboarding_packets WHERE applicant_email = 'kay.ross@practice.test'`), '1');
+        await page.waitForTimeout(2500);
+        await shot('packet');
+      });
+      await step('somebody else cannot open that link', async () => {
+        const other = await device();
+        await other.goto(`${BASE}/tlc/app/?tlc=1&onboard=${link}`, { waitUntil: 'domcontentloaded' });
+        await other.waitForTimeout(1500);
+        await fillProfile(other, { email: 'pat.low@practice.test', name: 'Pat Low', cell: '2175550198' });
+        await other.waitForTimeout(5000);
+        const n = sql(`SELECT count(*) FROM tlc_onboarding_packets p JOIN auth.users u ON u.id = p.applicant_user_id WHERE u.email = 'pat.low@practice.test'`);
+        if (n !== '0') throw new Error('a stranger got the packet');
+      });
     },
   },
   counseling: {

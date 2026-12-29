@@ -43,7 +43,7 @@ Nobody's access changes by this landing. It costs nothing.
 | Gap | Now | State |
 |---|---|---|
 | Every surface: the Members page and the bell | both | closed |
-| Every person: visitor and office walked; member, driver and teacher | a member is refused by the database and sees no list | open: walk the bus driver and a class teacher; re-review: 2026-12-31 |
+| Every person: visitor and office walked; member, driver and teacher | a member is refused by the database and sees no list | closed: the coordinator, a teacher and a plain member are walked |
 | Not in the app yet: a place to write the office's first hello from this list | the office opens Messages after | open: re-review: 2026-12-31 |
 | What was already there: invite, leaders, claim links | untouched, and still five of the six steps | closed |
 | What could be lost: a visitor marked by mistake | kept in the list, brought in any time | closed |

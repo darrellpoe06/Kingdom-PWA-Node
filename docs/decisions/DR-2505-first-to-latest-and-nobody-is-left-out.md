@@ -37,7 +37,7 @@ Every tenancy, and whoever has to reach the people in it.
 |---|---|---|
 | Every surface: Poe Properties | tenants | open: workers' and managers' own details, and the church, Moore Divahs and TLC people; re-review: 2026-12-31 |
 | Every person: tenant, manager, owner | each sees what is theirs to see | closed |
-| Not in the app yet: who said it when an account changes hands | the role is shown, not the name | open: show the name to owners; re-review: 2026-12-30 |
+| Not in the app yet: who said it when an account changes hands | owners read the name, everybody else the role | closed in DR-2516 |
 | What was already there: the notes, What has changed, Edit | kept | closed |
 | What could be lost | nothing from here on; values replaced before today are gone except where a note or a paper holds them | closed |
 | Every road in: the app, the form, Signups, a file brought in | all write the same table | closed |

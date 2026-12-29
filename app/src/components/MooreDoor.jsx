@@ -235,6 +235,42 @@ function MyOrders({ onReorder = null }) {
   );
 }
 
+// ---- My class seats — the signed-in person's own (0087), with the day and place of the class (DR-2516) ----
+function MyClassSeats() {
+  const [state, setState] = useState({ phase: 'checking', rows: [] });
+  useEffect(() => {
+    let on = true;
+    const read = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!data?.session) return { phase: 'signed-out', rows: [] };
+      const [mine, open] = await Promise.all([supabase.rpc('my_moore_class_seats'), publicRpc('moore_public_classes', { p_instance_slug: BIZ.doorDataInstanceSlug })]);
+      if (mine.error) return { phase: 'error', rows: [] };
+      const classes = Object.fromEntries((open.data || []).map((c) => [c.slug, c]));
+      return { phase: 'ready', rows: (mine.data || []).map((r) => ({ ...r, session: classes[r.session_slug] || null })) };
+    };
+    read().then((s) => { if (on) setState(s); }, () => { if (on) setState({ phase: 'error', rows: [] }); });
+    return () => { on = false; };
+  }, []);
+  if (state.phase === 'checking' || state.phase === 'signed-out') return null;
+  if (state.phase === 'error') return <p className="text-xs text-[#5A5751]">Your class seats could not be read just now. Nothing is lost.</p>;
+  if (state.rows.length === 0) return <p className="text-xs text-[#5A5751]">No class seats yet.</p>;
+  return (
+    <ul className="space-y-2">
+      {state.rows.map(({ session: c, ...r }) => (
+        <li key={r.slug} className="rounded-xl border border-[#E8E2D8] bg-white p-3">
+          <div className="text-sm font-semibold text-[#1A1815]" style={SERIF}>
+            {c ? `${(CLASS_FORMATS[c.format] || {}).label || c.format}${c.project ? ` — ${c.project}` : ''}` : 'A class that has passed'}
+          </div>
+          <div className="text-xs text-[#5A5751]">
+            {c && c.date_iso ? `${new Date(c.date_iso).toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' })}${c.location ? ` · ${c.location}` : ''} · ` : ''}
+            for {r.student_name} · {r.paid_at ? 'your seat is held' : 'your seat is held once it is paid'}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // ---- Messages — the customer's own thread with Shay (0091 lane) -------------
 function MyMessages() {
   const [state, setState] = useState({ phase: 'checking', rows: [] });
@@ -434,6 +470,10 @@ function MooreTab() {
       <div>
         <h3 className="font-semibold text-[#1A1815]" style={SERIF}>My orders</h3>
         <div className="mt-2"><MyOrders onReorder={(o) => { setReorderNote(buildReorderNote(o)); scrollToOrder(); }} /></div>
+      </div>
+      <div>
+        <h3 className="font-semibold text-[#1A1815]" style={SERIF}>My class seats</h3>
+        <div className="mt-2"><MyClassSeats /></div>
       </div>
     </div>
   );

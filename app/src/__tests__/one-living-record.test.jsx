@@ -95,6 +95,21 @@ describe('one record, kept up to date', () => {
   });
 });
 
+it('an owner reads who made a change, and everybody else the role alone (DR-2516)', async () => {
+  const { fieldStories, changeLines } = await import('../modules/properties/tenant-form.js');
+  const { loadRecordChanges } = await import('../modules/properties/tenant-form-cloud.js');
+  const row = { id: 'c1', changes: { cell: { was: '', now: '1' } }, by_role: 'landlord', at: '2026-12-28T12:00:00Z' };
+  const client = (names) => {
+    const q = { select: () => q, eq: () => q, order: () => q, limit: async () => ({ data: [row], error: null }) };
+    return { from: () => q, rpc: async () => names };
+  };
+  const owner = await loadRecordChanges('t', client({ data: [{ change_id: 'c1', name: 'June Park' }], error: null }));
+  expect(fieldStories(owner.changes)[0].values[0].by).toBe('an owner, June Park');
+  expect(changeLines(owner.changes)[0].by).toMatch(/, June Park$/);
+  const other = await loadRecordChanges('t', client({ data: null, error: { message: 'no' } }));
+  expect(fieldStories(other.changes)[0].values[0].by).toBe('an owner');
+});
+
 describe('is the landlord real', () => {
   const app = {
     id: 'me',
