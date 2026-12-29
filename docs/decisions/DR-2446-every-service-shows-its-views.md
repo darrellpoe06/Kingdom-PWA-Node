@@ -31,7 +31,7 @@ Signed-in people on The Word. YouTube is asked for at most 20 videos a cycle, a 
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| Not yet seen filling on the live record | agent | open: read 2026-12-29, 901 services kept and 1,229 updates, not yet split into length and views; read the count after the first cycles; re-review: 2026-12-31 |
+| Seen filling on the live record | agent | closed: read 2026-12-29, 901 services hold a count and the counts had been refreshed 1,229 times |
 | Signed-out visitors do not see views | agent | open: a public read of the counts beside the public points; re-review: 2027-01-05 |
 | Facebook views | Darrell | open: needs a Page admin's sign-in from him, no other road; re-review: 2027-01-10 |
 

@@ -9135,6 +9135,21 @@
       "notes": "DR-2033"
     },
     {
+      "id": "office-hello-2026-12-29",
+      "date": "2026-12-29",
+      "task": "The office says hello to somebody just brought in (DR-2508)",
+      "drs": [
+        "DR-2508"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "a-new-service-rings-the-bell",
       "date": "2026-11-19",
       "task": "Arrivals gains a new-service kind read from the church channel feed; a tap marks one item seen",
