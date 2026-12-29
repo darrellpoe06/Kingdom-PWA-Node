@@ -22,7 +22,6 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       SQUARE_TOKEN: ${{ secrets.ACADEMY_SQUARE_SANDBOX_TOKEN }}
-      # One App Password serves sign-in mail and order mail. A separate order address brings its own password.
       ACADEMY_MAIL_ADDRESS: ${{ secrets.ACADEMY_MAIL_ADDRESS || 'darrellpoe06@gmail.com' }}
       ACADEMY_MAIL_APP_PASSWORD: ${{ secrets.ACADEMY_MAIL_APP_PASSWORD || (!secrets.ACADEMY_MAIL_ADDRESS && secrets.SMTP_APP_PASSWORD) || '' }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
