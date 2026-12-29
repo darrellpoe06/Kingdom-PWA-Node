@@ -34,8 +34,12 @@ The new-user screen no longer shows the owner's private alerts. Owners and manag
 | Gap | Now | State |
 |---|---|---|
 | Every surface: the bar, the bell, the phone's badge | one feed, closed at its source | closed |
-| Every person: owner, manager, everyone else | the database decides, unchanged | closed |
+| Every person: owner, manager, everyone else | the database decides, unchanged; tried on the hosted copy | open: the same count on the house database; re-review: 2026-12-29 |
 | "As myself" view | still shows his own rows, as its banner says | closed |
+| Not in the app yet: a view as one chosen role in every app | Properties has it (tenant, household, worker, manager); the other apps do not | open: the same view elsewhere; re-review: 2027-01-04 |
+| What was already there: both review views, the bar, the bell | kept as they were for owners and managers | closed |
+| Every road in: the bar's button, a direct link to Applications | both open the public homes page under the lens | closed |
+| When it fails: a private read added later | hidden by default under the lens, and the bar checks for itself | closed |
 | What could be lost: the owners' alert | a test holds it | closed |
 | Who watches it: other private rows read outside their module | the guard covers applications and tenant forms | open: the same rule for the other private tables; re-review: 2027-01-04 |
 
