@@ -1074,7 +1074,7 @@ const NODES = [
   app('app/src/modules/properties/PersonHistory.jsx', {
     id: 'who-they-were', name: 'Everybody is kept from first to latest',
     purpose: 'An owner sees each name, cell and email a worker, a manager, a member or somebody on the bus ministry has had, with who changed it and when.',
-    writes: [],
+    writes: [{ res: 'db:who_they_were', file: 'infra/supabase/migrations-auto/0447-everybody-is-kept-from-first-to-latest.sql', token: 'INSERT INTO who_they_were' }],
     reads: [{ res: 'db:who_they_were', file: 'app/src/modules/properties/PersonHistory.jsx', token: "rpc('first_to_latest'" }],
     seeds: [], ends: 'The owner reads the first and the latest, and calls or writes to the right one.',
   }),
