@@ -17,6 +17,9 @@ GRANT SELECT ON public.church_visitors TO authenticated;
 DROP POLICY IF EXISTS church_visitors_read ON public.church_visitors;
 CREATE POLICY church_visitors_read ON public.church_visitors FOR SELECT TO authenticated USING (church_office(instance_id));
 
+SELECT public.apply_viewer_readonly_overlay();
+SELECT public.apply_assistant_scope_overlay();
+
 CREATE OR REPLACE FUNCTION public.church_newcomers() RETURNS TABLE (instance_id uuid, user_id uuid, name text, first_at timestamptz, last_at timestamptz, written text[], visitor boolean)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, auth AS $$
   WITH church AS (SELECT i.id FROM instances i WHERE i.slug = 'colg' AND i.instance_type = 'church' AND church_office(i.id)),
