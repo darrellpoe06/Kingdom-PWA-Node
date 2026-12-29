@@ -23,7 +23,7 @@ export default function FullScreenButton({ className }) {
     <button
       type="button"
       aria-pressed={on}
-      className={className}
+      className={`focus:outline focus:outline-2 ${className}`}
       onClick={flip}
       aria-label={on ? 'Exit full screen' : 'Full screen'}
       data-testid="le-read-fullscreen"
