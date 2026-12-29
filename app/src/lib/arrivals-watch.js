@@ -368,6 +368,11 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
         // A tenant reads back their own form; only somebody else's is news.
         if (!cancelled && f && f.ok) state.parts.tenantForms = tenantFormArrivals(f.requests.filter((q) => q.requested_by !== uid), state.homes);
       } catch { /* the last picture of the forms stands */ }
+      // What is read already is shown now; it does not prime the ringer, so nothing rings twice when the rest comes.
+      if (!cancelled) {
+        if (state.early.length) state.seen = markSeen(state.seen, combineArrivals(state.parts), state.early);
+        publish(state, false);
+      }
       await sides;
       // The arrival the person tapped before this page loaded (arrivals.js,
       // OPENED_KEY): marked seen once this watcher holds it, then forgotten.
