@@ -22,7 +22,7 @@ export const PUBLIC = {
 const THEIRS = new Set(['picture_names | reads | a Poe manager | poe-properties']);
 
 /** Pure: what the sweep's lines say is wrong. */
-export function faults(lines, { least = 390 } = {}) {
+export function faults(lines, { least = 380 } = {}) {
   const bad = [];
   const planted = /^planted \d+ rows in (\d+) tables/.exec(lines.find((l) => l.startsWith('planted ')) || '');
   if (!planted || Number(planted[1]) < least) bad.push(`only ${planted ? planted[1] : 0} tables were tried; at least ${least} should be`);

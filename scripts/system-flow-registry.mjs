@@ -1073,6 +1073,7 @@ const NODES = [
     reads: [
       { res: 'db:usage_events', file: 'app/src/lib/church-newcomers.js', token: "rpc('church_newcomers'" },
       { res: 'db:church_visitors', file: 'app/src/lib/church-newcomers.js', token: "rpc('church_newcomers'" },
+      { res: 'db:parishioners', file: 'infra/supabase/migrations-auto/0442-the-church-office-is-told-who-came.sql', token: 'FROM parishioners r' },
     ],
     seeds: [], ends: 'The person is in the church, or is kept as a visitor who can be brought in later.',
   }),
