@@ -20,6 +20,7 @@ import React, { useEffect, useState } from 'react';
 import { SectionTitle } from './shared.jsx';
 import { getAssignments } from '../lib/assignments.js';
 import { ENGAGEMENTS, engagementOf, engagementFindings } from '../lib/engagement-guard.js';
+import PersonHistory from '../modules/properties/PersonHistory.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import SampleModeNotice from './money/SampleModeNotice.jsx';
 import { smsHref } from '../lib/dispatch.js';
@@ -340,6 +341,7 @@ function ContractorRow({ c, isLast, entities, onEdit, onDelete, editing, editFor
             </div>
           )}
           <div><label className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Notes</label><textarea className="w-full p-2 border border-[#E8E4DC] text-sm bg-white" rows="2" value={editForm.notes} onChange={e => setEditForm({ ...editForm, notes: e.target.value })} /></div>
+          {c.remoteUuid && <PersonHistory record="contractors_1099" ids={[c.remoteUuid]} />}
           <div className="flex gap-2">
             <button type="button" onClick={onSave} className="flex-1 bg-[#1A1815] text-white px-4 py-2 text-xs uppercase tracking-wider font-semibold hover:bg-[#B85838] focus:outline focus:outline-2 focus:outline-[#B85838]">Save changes</button>
             <button type="button" onClick={onCancel} className="px-4 py-2 border border-[#1A1815] text-xs uppercase tracking-wider hover:bg-white focus:outline focus:outline-2 focus:outline-[#B85838]">Cancel</button>

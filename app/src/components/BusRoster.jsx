@@ -1,5 +1,6 @@
 // The bus ministry's people: who drives, who runs it, and whose phone is connected (0412, DR-2451).
 import React, { useEffect, useRef, useState } from 'react';
+import PersonHistory from '../modules/properties/PersonHistory.jsx';
 import { QRCodeSVG } from 'qrcode.react';
 import DirectMessages from './DirectMessages.jsx';
 import { CHURCH_TITLES, DRIVER_ROLES, JOB_DUTIES, driverRoleLabel, fullName, inviteStanding } from '../lib/bus-ministry.js';
@@ -204,6 +205,7 @@ function Person({ d, canEdit, office, remove, connect, invite, handed, setRole, 
           {standing.words}
         </p>
       )}
+      {office && <PersonHistory record="bus_drivers" ids={[d.id]} />}
       {office && !d.userId && <Invite d={d} invite={invite} handed={handed} start={start} />}
       {mine && !d.userId && <Connect d={d} connect={connect} />}
       {mine && (
