@@ -13124,6 +13124,22 @@
       "notes": "Wall measured first-to-last commit only; the earlier trial merges are not in commits. Plain split 17 conflicts; stored place merged clean but wrong; v3: 0 conflicts across #3041/#3048/#3060, index fresh, 5/7 new tests red on old file"
     },
     {
+      "id": "academy-launch-prep-20261229",
+      "date": "2026-12-29",
+      "task": "Poe Properties Academy launch preparation: live content count, covers, downloads, homepage banner behind the switch, email lane repair",
+      "drs": [
+        "DR-2444",
+        "DR-2479"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 1,
+      "notes": ""
+    },
+    {
       "id": "lessons-first-on-learn-home",
       "date": "2026-11-26",
       "task": "The new Learn home showed no lesson without scrolling; the lessons now list first, in order, one tap into the new look",
