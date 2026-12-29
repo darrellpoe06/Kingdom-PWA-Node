@@ -34,7 +34,7 @@ rule that turns on downloads needs a record of them, and there was none.
 5. **The Academy's own email check** (`/api/academy-verify-email`): a signed link, 48 hours, one every two minutes.
    Checkout refuses a student whose proved address is not their sign-in address. The server alone writes it. The
    sitewide sign-in settings are not changed.
-6. Migration 0444 also pairs one run-together table in chapter 3 back into rows, from the lesson's own sentences.
+6. 0444's chapter 3 pairing changed nothing live: the lesson there is the first load. The corrected file fixes it.
 
 ## Impact
 
@@ -45,7 +45,7 @@ Academy tables, the Academy's product file rule and one lesson. No other door's 
 | Gap | Now | State |
 |---|---|---|
 | Every surface: the Academy's account, enrolment, terms, dashboard and administration pages | changed together | closed |
-| Every person: visitor, student, buyer, administrator | each walked on the private copy | closed |
+| Every person: visitor, student, buyer, administrator | 20 live lessons are the first load, tables run together; one upload corrects them | open: owner loads the corrected file; re-review: 2026-12-30 |
 | Not in the app yet: no sender password, so no proof link can be sent and no one can buy | owner saves `SMTP_APP_PASSWORD` | open: before launch; re-review: 2026-12-30 |
 | What was already there: held-back products keep their prices and their server path | proved through the server | closed |
 | What could be lost: a buyer's access on a part refund is kept | handled by the owner | open: rare; re-review: 2027-01-31 |
