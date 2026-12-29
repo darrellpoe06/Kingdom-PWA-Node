@@ -199,7 +199,7 @@ async function fillProfile(page, { email, name, cell }) {
   await fill(/^email/i, email);
   await fill(/choose a 6-digit pin/i, PIN);
   await fill(/confirm your pin/i, PIN);
-  await page.locator('button[type=submit]:visible').first().click();
+  await page.getByRole('button', { name: /create profile/i }).locator('visible=true').first().click();
 }
 /** A tenant with no account, from the front page to signed in, as a person does it. */
 async function newTenant({ page, step }, { email, name, cell, card = /^\s*I live here\s*$/i, called = '"I Live Here"' }) {
@@ -218,6 +218,25 @@ async function newTenant({ page, step }, { email, name, cell, card = /^\s*I live
 const invite = (role, email, name, { tenancy = null, scope = '*', can = [] } = {}) =>
   sql(`INSERT INTO property_access_invites (instance_id, email, role_label, tenancy_id, scope_ref, capabilities, display_name, invited_by)
        VALUES ('${PLACE()}', ${q(email)}, ${q(role)}, ${tenancy ? q(tenancy) : 'NULL'}, ${q(scope)}, ARRAY[${can.map(q).join(',')}]::text[], ${q(name)}, '${OWNER}')`);
+/** Somebody who already works in one of the other apps: an account and a seat, as they have today. */
+function staff(n, email, name, slug, type, role) {
+  const id = `00000000-0000-4000-a000-0000000${n}2509`;
+  sql(`INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, created_at, updated_at) VALUES ('00000000-0000-0000-0000-000000000000', '${id}', 'authenticated', 'authenticated', ${q(email)}, '', now(), now());
+       INSERT INTO instances (slug, display_name, instance_type) SELECT ${q(slug)}, ${q(slug)}, ${q(type)} WHERE NOT EXISTS (SELECT 1 FROM instances WHERE slug = ${q(slug)});
+       INSERT INTO instance_members (instance_id, user_id, role, display_name) VALUES ((SELECT id FROM instances WHERE slug = ${q(slug)}), '${id}', ${q(role)}, ${q(name)}) ON CONFLICT DO NOTHING`);
+  people.set(email, { id, email, meta: { name } });
+  return id;
+}
+/** The church app's own sign-in, by email and PIN. */
+async function intoChurch(page, path, email) {
+  await page.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' });
+  await page.getByText(/^\s*sign in\s*$/i).locator('visible=true').first().click();
+  await tap(page, /already have a profile\? sign in/i);
+  await tap(page, /use email instead/i);
+  await page.locator('input[type=email]:visible').first().fill(email);
+  await page.locator('input[type=password]:visible').first().fill(PIN);
+  await page.locator('button[type=submit]:visible').first().click();
+}
 /** Somebody who has an account comes back. */
 async function signIn({ page, step }, email, card, called) {
   await step(`opens Poe Properties, taps ${called} and signs in`, async () => {
@@ -543,6 +562,117 @@ export const PEOPLE = {
         await page.waitForTimeout(6000);
         await shot('member');
         if (await page.locator('[data-who-came]').count()) throw new Error('a member is shown who came');
+      });
+    },
+  },
+  rider: {
+    who: 'somebody who needs a ride to church, and the bus coordinator',
+    walk: async (x) => {
+      const { page, step, shot, device } = x;
+      const lead = staff('c', 'bus@practice.test', 'Hank Moss', 'colg', 'church', 'member');
+      sql(`INSERT INTO bus_drivers (instance_id, user_id, display_name, driver_role) VALUES ((SELECT id FROM instances WHERE slug = 'colg'), '${lead}', 'Hank Moss', 'coordinator')`);
+      const bus = '/lovecorner/app/?view=church&sub=bus';
+      const ride = () => sql(`SELECT coalesce(max(rider_name || ' ' || right(regexp_replace(rider_phone, '[^0-9]', '', 'g'), 10) || ' ' || status), 'none') FROM bus_ride_requests`);
+      await step('opens the bus page and makes a profile', async () => {
+        await page.goto(`${BASE}${bus}`, { waitUntil: 'domcontentloaded' });
+        await page.getByText(/^\s*sign in\s*$/i).locator('visible=true').first().click();
+        await fillProfile(page, { email: 'ida.reed@practice.test', name: 'Ida Reed', cell: '2175550171' });
+        await sees(page, /Need a ride to church/i);
+      });
+      await step('is not asked again for the name and cell she just gave', async () => {
+        const box = page.getByPlaceholder('First and last');
+        for (let i = 0; i < 60 && !(await page.getByPlaceholder('217-555-0100').inputValue()); i += 1) await page.waitForTimeout(250);
+        const got = `${await box.inputValue()} ${await page.getByPlaceholder('217-555-0100').inputValue()}`;
+        await shot('form');
+        if (got !== 'Ida Reed (217) 555-0171') throw new Error(`the boxes hold "${got}"`);
+      });
+      await step('asks for a ride', async () => {
+        await page.locator('label', { hasText: /^Pickup address/i }).locator('xpath=following-sibling::input').fill('9 Practice Lane');
+        await page.getByText(/The regular van/i).click();
+        await tap(page, /^send ride request$/i);
+        await until(ride, 'Ida Reed 2175550171 new');
+      });
+      const theirs = await device();
+      await step('the coordinator sees it and says the ride is set', async () => {
+        await intoChurch(theirs, bus, 'bus@practice.test');
+        await theirs.getByRole('tab', { name: /ride requests/i }).first().click({ timeout: 20000 });
+        await sees(theirs, /Ida Reed/);
+        await tap(theirs, /^ride set|^scheduled/i);
+        await until(ride, 'Ida Reed 2175550171 scheduled');
+        await theirs.screenshot({ path: join(SHOTS, 'rider-coordinator.png') });
+      });
+      await step('she reads it in her own requests', async () => {
+        await page.goto(`${BASE}${bus}`, { waitUntil: 'domcontentloaded' });
+        await sees(page, /your ride requests/i);
+        await page.getByText(/^(ride set|scheduled)$/i).locator('visible=true').first().waitFor({ timeout: 20000 });
+        await shot('set');
+      });
+    },
+  },
+  customer: {
+    who: 'somebody who wants something made at Moore Divahs, and the shop',
+    walk: async (x) => {
+      const { page, step, shot, device } = x;
+      staff('d', 'shop@practice.test', 'June Park', 'moore-divahs', 'business', 'owner');
+      await step('signs up from My orders without leaving the shop\u2019s app', async () => {
+        await page.goto(`${BASE}/moore/app/`, { waitUntil: 'domcontentloaded' });
+        await tap(page, /^sign in$/i);
+        await tap(page, /new here\? create a profile/i);
+        if (!page.url().includes('/moore/app/')) throw new Error(`she was taken to ${page.url()}`);
+        await fillProfile(page, { email: 'tia.cole@practice.test', name: 'Tia Cole', cell: '2175550181' });
+        await sees(page, /Signed in as/i);
+      });
+      await step('sends an order inquiry with her name and email already there', async () => {
+        const box = page.getByLabel('Your name', { exact: true });
+        for (let i = 0; i < 40 && !(await box.inputValue()); i += 1) await page.waitForTimeout(250);
+        const got = `${await box.inputValue()} ${await page.getByLabel('Your email or handle').inputValue()}`;
+        if (got !== 'Tia Cole tia.cole@practice.test') throw new Error(`the boxes hold "${got}"`);
+        await page.getByLabel('Details').fill('A blue dress for Easter');
+        await tap(page, /^send my order inquiry$/i);
+        await sees(page, /\u2713/);
+        await shot('sent');
+      });
+      await step('and writes to the shop', async () => {
+        await page.getByLabel(/^Message Shay$/).fill('Do you have it in blue?');
+        await tap(page, /^send$/i);
+        await sees(page, /Do you have it in blue/);
+      });
+      const theirs = await device();
+      await step('the shop signs in and sees both', async () => {
+        await theirs.goto(`${BASE}/moore/app/`, { waitUntil: 'domcontentloaded' });
+        await tap(theirs, /^admin login$/i);
+        if (await theirs.getByRole('button', { name: /use email instead/i }).count()) await tap(theirs, /use email instead/i);
+        await theirs.locator('input[type=email]:visible').first().fill('shop@practice.test');
+        await theirs.locator('input[type=password]:visible').first().fill(PIN);
+        await theirs.locator('button[type=submit]:visible').first().click();
+        await sees(theirs, /Signed in as the shop/i);
+        await theirs.waitForTimeout(3000);
+        await theirs.screenshot({ path: join(SHOTS, 'customer-shop.png'), fullPage: true });
+        await sees(theirs, /Tia Cole/);
+        await sees(theirs, /A blue dress for Easter/);
+        await tap(theirs, /^Start the order for Tia Cole$/);
+        await until(() => sql(`SELECT o.customer_name || ' ' || o.description || ' ' || l.stage FROM custom_orders o, crm_leads l WHERE l.name = 'Tia Cole' AND o.customer_name = l.name`), 'Tia Cole A blue dress for Easter booked');
+        await theirs.getByRole('tab', { name: /messages/i }).first().click();
+        await theirs.locator('button', { hasText: /Tia Cole.*needs reply/ }).first().click({ timeout: 15000 });
+        await theirs.getByLabel('Reply to customer').fill('Yes, I have the blue');
+        await theirs.getByLabel('Reply to customer').locator('xpath=following-sibling::button').click();
+        await until(() => sql(`SELECT count(*) FROM business_messages WHERE sender = 'steward'`), '1');
+      });
+      await step('the customer reads the answer and sees her order', async () => {
+        await page.goto(`${BASE}/moore/app/`, { waitUntil: 'domcontentloaded' });
+        await sees(page, /Yes, I have the blue/);
+        await sees(page, /A blue dress for Easter/);
+        await shot('order');
+      });
+      await step('another customer sees none of it', async () => {
+        const other = await device();
+        await other.goto(`${BASE}/moore/app/`, { waitUntil: 'domcontentloaded' });
+        await tap(other, /^user login$/i);
+        await tap(other, /new here\? create a profile/i);
+        await fillProfile(other, { email: 'bea.lyon@practice.test', name: 'Bea Lyon', cell: '2175550182' });
+        await sees(other, /Signed in as/i);
+        await other.waitForTimeout(3000);
+        if (await other.getByText(/Tia Cole|in blue/).count()) throw new Error('one customer reads another');
       });
     },
   },

@@ -5,7 +5,7 @@ import { answerNewcomer, loadNewcomers } from '../lib/church-newcomers.js';
 
 const serif = { fontFamily: 'Fraunces, serif' };
 const BTN = 'text-xs px-3 min-h-[44px] border border-[#1A1815] font-semibold disabled:opacity-50 focus:outline focus:outline-2 focus:outline-[#B85838]';
-const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '');
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 
 function Came({ r, busy, onAnswer }) {
   const name = r.name || 'No name given';

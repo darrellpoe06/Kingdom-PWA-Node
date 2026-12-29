@@ -12,6 +12,7 @@
 // Accessibility (WCAG 2.1 AA on white, mirrors ConferenceRegisterForm): #1A1815
 // body, #5A5751 secondary, #7A1F1F error, #B85838 focus ring, >=44px targets,
 // labelled inputs, aria-live on the result + errors. Honeypot swallows bots.
+import { useWhatWeHave } from '../lib/what-we-have.js';
 import React, { useState } from 'react';
 import {
   CAMPUSES, EVENT_TYPES, MEDIA_CATEGORIES, spacesForCampus, validateBookingRequest, submitSpaceRequest,
@@ -29,6 +30,7 @@ const BLANK = {
 
 export default function VenueRequestForm({ source = 'public-request', onDone = null }) {
   const [form, setForm] = useState(BLANK);
+  useWhatWeHave(setForm, { name: 'requesterName', email: 'requesterEmail', cell: 'requesterPhone' });
   const [errors, setErrors] = useState({});
   const [state, setState] = useState('idle'); // idle | sending | sent | error
   const [hp, setHp] = useState(''); // honeypot — bots fill it, humans never see it

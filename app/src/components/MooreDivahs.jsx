@@ -23,6 +23,8 @@ import { useMooreClasses, addSession, addPaidSignup } from '../lib/use-moore-cla
 import { useMooreInventory, addInventoryItem, adjustInventoryQty } from '../lib/use-moore-inventory.js';
 import AddressField, { osmLink } from './AddressField.jsx';
 import SectionTabs from './SectionTabs.jsx';
+import ShopRequests from './ShopRequests.jsx';
+import { customerNames } from '../lib/shop-requests.js';
 import { fetchMessages, sendMessage, groupThreads } from '../lib/business-messages.js';
 import { fetchShowcase, showcaseImageUrl, sortPieces, addPiece, setPin, removePiece, updatePiece, priceInputToCents } from '../lib/showcase.js';
 import { parseBackfillLines, customersCsv, ordersCsv } from '../lib/moore-backfill.js';
@@ -682,6 +684,8 @@ function MessagesSection() {
   const [state, setState] = useState({ phase: 'loading', rows: [] });
   const [openThread, setOpenThread] = useState(null);
   const [draft, setDraft] = useState('');
+  const [names, setNames] = useState({});
+  useEffect(() => { customerNames('moore-divahs').then(setNames); }, []);
   const load = () => fetchMessages('moore-divahs').then((r) => setState({ phase: r.ok ? 'ready' : 'signed-out', rows: r.rows }));
   useEffect(() => { load(); }, []);
   const threads = useMemo(() => groupThreads(state.rows), [state.rows]);
@@ -706,7 +710,7 @@ function MessagesSection() {
             <div key={t.customerUserId} className="rounded-xl border border-[#E8E2D8] bg-white p-2">
               <button type="button" className="flex w-full items-center justify-between text-left text-sm" onClick={() => setOpenThread(openThread === t.customerUserId ? null : t.customerUserId)}>
                 <span className="text-[#1A1815]">
-                  <strong>Customer {String(t.customerUserId).slice(0, 8)}</strong>
+                  <strong>{names[t.customerUserId] || `Customer ${String(t.customerUserId).slice(0, 8)}`}</strong>
                   <span className="text-[#5A5751]"> · {t.messages.length} messages · {t.last ? new Date(t.lastAt).toLocaleString() : ''}</span>
                 </span>
                 {t.unansweredFromCustomer && <span className="rounded-full border border-[#B85838] px-2 py-0.5 text-xs text-[#B85838]">needs reply</span>}
@@ -902,7 +906,7 @@ export default function MooreDivahs() {
       id: 'orders',
       label: 'Orders',
       icon: 'pin',
-      render: () => (real.length === 0 ? (
+      render: () => (<><ShopRequests />{real.length === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-[#E8E2D8] p-6 text-center text-sm text-[#5A5751]">
           No orders yet — tap <strong>+ New order</strong> when the next DM lands.
           Every number above stays honest: it moves only when a real order does.
@@ -923,7 +927,7 @@ export default function MooreDivahs() {
             </div>
           );
         })
-      )),
+      )}</>),
     },
     { id: 'classes', label: 'Classes', icon: 'calendar', render: () => <ClassesSection /> },
     { id: 'messages', label: 'Messages', icon: 'chat', render: () => <MessagesSection /> },
