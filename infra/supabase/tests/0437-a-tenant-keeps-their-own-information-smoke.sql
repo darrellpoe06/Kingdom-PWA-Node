@@ -24,12 +24,12 @@ BEGIN
   PERFORM pg_temp.want((pg_temp.as_('b', kept) LIKE '%(555) 010-0437%')::text, 'true', 'what it said before is kept');
   PERFORM pg_temp.want(pg_temp.as_('b', format(tell, h1, '', '')), '', 'empty boxes');
   PERFORM pg_temp.want((SELECT tenant_phone FROM rental_tenancies WHERE id = h1), '5550100499', 'take nothing away');
-  PERFORM pg_temp.want((SELECT count(*)::text FROM tenancy_details_changes WHERE tenancy_id = h1), '1', 'the same again writes nothing');
+  PERFORM pg_temp.want((SELECT count(*)::text FROM tenancy_details_changes WHERE tenancy_id = h1 AND by_role = 'tenant'), '1', 'the same again writes nothing');
   PERFORM pg_temp.want(pg_temp.as_('b', format(tell, h1, '12345', '')), 'not whole', 'half a number is refused');
   PERFORM pg_temp.want(pg_temp.as_('b', format(tell, h1, '', 'ruth@')), 'not whole', 'half an email is refused');
   PERFORM pg_temp.want(pg_temp.as_('c', format(tell, h1, '5550100000', '')), 'refused', 'another tenant cannot');
   PERFORM pg_temp.want(pg_temp.as_('a', format(tell, h1, '5550100000', '')), 'refused', 'and nobody else tells it for her this way');
-  PERFORM pg_temp.want(pg_temp.as_('c', kept), 'nothing', 'another tenant reads none of it');
+  PERFORM pg_temp.want(pg_temp.as_('c', kept || ' WHERE tenancy_id = ' || quote_literal(h1)), 'nothing', 'another tenant reads none of it');
   PERFORM pg_temp.as_('b', format('SELECT public.save_tenancy_details(%L, ''{"pets": "One cat"}'')::text', h1));
   PERFORM pg_temp.want(pg_temp.as_('a', 'SELECT string_agg(body, '' | '' ORDER BY body) FROM property_team_messages WHERE from_role = ''app'''),
     'Ruth Cole at Home 1 updated their information: cell phone, email. | Ruth Cole at Home 1 updated their information: pets.', 'the owners are told what kind, not the words');

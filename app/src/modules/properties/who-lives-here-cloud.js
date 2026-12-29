@@ -2,7 +2,7 @@
 // the homes never names a column a database without 0381 lacks.
 import supabase from '../../lib/supabase.js';
 import { updateTenancy, updateRental } from './cloud.js';
-import { loadTenantRecord, saveTenancyDetails } from './tenant-form-cloud.js';
+import { loadRecordChanges, loadTenantRecord, saveTenancyDetails } from './tenant-form-cloud.js';
 
 export async function leavingDay(tenancyId, client = supabase) {
   try {
@@ -12,4 +12,4 @@ export async function leavingDay(tenancyId, client = supabase) {
     return null;
   }
 }
-export const CLOUD = Object.freeze({ updateTenancy, updateRental, leavingDay, loadTenantRecord, saveTenancyDetails });
+export const CLOUD = Object.freeze({ updateTenancy, updateRental, leavingDay, loadTenantRecord, loadRecordChanges, saveTenancyDetails });

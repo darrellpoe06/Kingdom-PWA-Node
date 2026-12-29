@@ -103,7 +103,8 @@ export function correctionsFrom(values = {}) {
 }
 
 const YEAR = 365 * 86400000;
-const WHO = { tenant: 'the tenant', landlord: 'you', manager: 'your manager' };
+const WHO = { tenant: 'the tenant', landlord: 'you', manager: 'your manager', record: 'what was already on file' };
+const FROM = { ...WHO, landlord: 'an owner', manager: 'a manager' };
 const monthOf = (at) => new Date(at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 /**
  * When a tenant's record was last looked at. Nobody starts over each year
@@ -118,7 +119,7 @@ export function lastChecked(row = {}, now = Date.now()) {
   return { due, line: `Last checked ${monthOf(at)}${by}.${due ? ' It has been a year. Ask them what has changed.' : ''}` };
 }
 
-const LABELS = Object.fromEntries([['cell', 'Cell phone'], ['email', 'Email'], ...[...CONTACT_FIELDS, ...DETAIL_FIELDS].map((f) => [f.key, f.label])]);
+const LABELS = Object.fromEntries([['name', 'Name'], ['cell', 'Cell phone'], ['email', 'Email'], ...[...CONTACT_FIELDS, ...DETAIL_FIELDS].map((f) => [f.key, f.label])]);
 /** One line for each time the record was changed or looked at, in the words the form asks. */
 export function changeLines(changes = []) {
   const label = (k) => (LABELS[k] || k).replace(/\?$/, '');
@@ -130,6 +131,23 @@ export function changeLines(changes = []) {
       v?.was && v?.now ? `${label(k)}: ${v.now} (was ${v.was})` : v?.now ? `${label(k)}: ${v.now}` : `${label(k)}: taken away (was ${v?.was})`
     ),
   }));
+}
+
+/**
+ * Every value each thing has had, first to latest, with its day and who wrote it (0440).
+ * [{ key, label, values: [{ value, at, by }] }], oldest value first; '' is a value that was taken away.
+ */
+export function fieldStories(changes = []) {
+  const by = {};
+  for (const c of [...(changes || [])].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)))
+    for (const [k, v] of Object.entries(c.changes || {})) {
+      const had = (by[k] ||= []);
+      if (!had.length && v?.was) had.push({ value: v.was, at: null, by: '' });
+      if (!had.length || had[had.length - 1].value !== (v?.now || '')) had.push({ value: v?.now || '', at: c.at, by: FROM[c.by_role] || c.by_role });
+    }
+  return Object.keys(LABELS)
+    .filter((k) => by[k])
+    .map((k) => ({ key: k, label: LABELS[k].replace(/\?$/, ''), values: by[k] }));
 }
 
 /** Asking a tenant we know to look at what we have, once a year. */

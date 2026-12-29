@@ -282,6 +282,8 @@ export const PEOPLE = {
         await page.getByTestId('mine-pets').fill('One cat');
         await shot('update');
         await page.getByTestId('save-my-information').click();
+        await sees(page, /Is this right\? Cell phone \(217\) 555-0199/);
+        await page.getByTestId('save-my-information').click();
         await until(() => sql(`SELECT tenant_phone FROM rental_tenancies WHERE id = '${t}'`), '2175550199');
         await until(() => sql(`SELECT details ->> 'pets' FROM tenancy_details WHERE tenancy_id = '${t}'`), 'One cat');
         await page.getByText('What I told you, and when').click();
@@ -515,6 +517,16 @@ export const PEOPLE = {
         await page.getByTestId('who-save').click();
         await until(() => sql(`SELECT right(regexp_replace(tenant_phone, '[^0-9]', '', 'g'), 10) FROM rental_tenancies WHERE id = '${t}'`), '2175550148');
         await until(() => sql(`SELECT details ->> 'otherEmail' FROM tenancy_details WHERE tenancy_id = '${t}'`), 'eve.other@practice.test');
+      });
+      await step('reads the first number and the latest, and puts the first one back', async () => {
+        await page.getByText('Everything we have been told, first to latest').click();
+        const cell = page.getByTestId('story-cell');
+        await cell.getByText(/Latest: .*0148/).waitFor({ timeout: 15000 });
+        await cell.getByText(/First: .*0147/).waitFor();
+        await shot('first-to-latest');
+        await cell.getByRole('button', { name: /put this one back/i }).click();
+        await until(() => sql(`SELECT right(regexp_replace(tenant_phone, '[^0-9]', '', 'g'), 10) FROM rental_tenancies WHERE id = '${t}'`), '2175550147');
+        await until(() => sql(`SELECT count(*) FROM tenancy_details_changes WHERE tenancy_id = '${t}' AND changes ? 'cell'`), '3');
       });
     },
   },

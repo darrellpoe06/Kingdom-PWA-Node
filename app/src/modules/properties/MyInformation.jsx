@@ -53,6 +53,7 @@ export default function MyInformation({ tenancy, look = false, onChanged = () =>
   const [v, setV] = useState({});
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [sure, setSure] = useState(false);
   const [said, setSaid] = useState('');
   const [bad, setBad] = useState('');
   const { id, tenant_phone: cell, tenant_email: email } = tenancy;
@@ -84,6 +85,12 @@ export default function MyInformation({ tenancy, look = false, onChanged = () =>
         ? 'An email does not look whole yet.'
         : '';
   const save = async () => {
+    // How we reach them is read back once before it is saved: a wrong digit is easy to type and hard to notice.
+    if (reach && !sure) {
+      setSure(true);
+      return;
+    }
+    setSure(false);
     setBusy(true);
     let r = reach ? await io.changeHowToReachMe(id, digits(v.cell), trim(v.email)) : { ok: true };
     if (r?.ok && answers.length) r = await io.saveTenancyDetails(id, Object.fromEntries(answers.map((k) => [k, v[k] ?? ''])));
@@ -155,11 +162,19 @@ export default function MyInformation({ tenancy, look = false, onChanged = () =>
             <fieldset key={s.title} className="mb-3 grid gap-2 sm:grid-cols-2">
               <legend className="text-xs font-semibold text-[#2F5D50] mb-1">{s.title}</legend>
               {s.fields.map((f) => (
-                <Box key={f.key} field={f} value={v[f.key]} onChange={(x) => setV((p) => ({ ...p, [f.key]: x }))} />
+                <Box key={f.key} field={f} value={v[f.key]} onChange={(x) => {
+                  setSure(false);
+                  setV((p) => ({ ...p, [f.key]: x }));
+                }} />
               ))}
             </fieldset>
           ))}
           <p className={SMALL}>Your cell and email here are how we reach you. You still sign in the same way as before.</p>
+          {sure && (
+            <p role="status" className="text-sm font-semibold text-[#1A1815] my-2 break-words" data-testid="is-this-right">
+              Is this right? {[digits(v.cell) !== digits(now.cell) && `Cell phone ${formatPhone(digits(v.cell))}`, trim(v.email).toLowerCase() !== now.email.toLowerCase() && `Email ${trim(v.email)}`].filter(Boolean).join('. ')}
+            </p>
+          )}
           {wrong && <p className="text-sm text-[#8C2F2F]">{wrong}</p>}
           <div className="flex flex-wrap gap-2 mt-2">
             <button
@@ -169,7 +184,7 @@ export default function MyInformation({ tenancy, look = false, onChanged = () =>
               onClick={save}
               data-testid="save-my-information"
             >
-              {busy ? 'Saving\u2026' : 'Save'}
+              {busy ? 'Saving\u2026' : sure ? 'Yes, save it' : 'Save'}
             </button>
             <button type="button" className={PLAIN} onClick={() => setOpen(false)}>
               Cancel

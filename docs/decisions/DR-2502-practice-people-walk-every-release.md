@@ -43,7 +43,7 @@ A break on the way in stops the release, not a person.
 | What was already there: `door-journeys.mjs` | kept; the walk runs after it, on the same build | closed |
 | What could be lost | no control was removed; the sizes are a drop-down under 1100 px in the one bar | closed |
 | Every road in: an email with a PIN | walked, with the real account server part | open: cell only, Google, an invitation link; re-review: 2026-12-30 |
-| What an applicant reads: the rental rules an owner edited are refused to somebody with no account, so they see the built-in ones | found in the applicant's walk | open: give them the edited ones; re-review: 2026-12-30 |
+| What an applicant reads: the rental rules an owner edited did not reach somebody with no account | DR-2505 | closed |
 | When it fails: it names the person, the step and what was on the screen, with a picture | proven by taking the fix away | closed |
 | Who watches it: every release | wired in the checks | closed |
 | Signed in as them: Ruth, a made-up tenant | in, reads, answers, sends a repair, comes back | closed |

@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const { default: MyInformation } = await import('../modules/properties/MyInformation.jsx');
+const { default: FirstToLatest } = await import('../modules/properties/FirstToLatest.jsx');
+const { fieldStories } = await import('../modules/properties/tenant-form.js');
 let root;
 let box;
 const at = (id) => box.querySelector(`[data-testid="${id}"]`);
@@ -70,6 +72,9 @@ describe('a tenant keeps their own information', () => {
     }
     await type('mine-cell', '555 010 0499');
     await tap('save-my-information');
+    expect(at('is-this-right').textContent).toContain('(555) 010-0499');
+    expect(io.changeHowToReachMe).not.toHaveBeenCalled();
+    await tap('save-my-information');
     expect(io.changeHowToReachMe).toHaveBeenCalledWith('t1', '5550100499', 'ruth@practice.test');
   });
   it('keeps what they typed when it did not save', async () => {
@@ -83,5 +88,39 @@ describe('a tenant keeps their own information', () => {
   it('an owner looking through a tenant’s eyes cannot change it', async () => {
     await show(make(), { look: true });
     expect(at('update-my-information')).toBeNull();
+  });
+});
+
+const CELL = [
+  { id: '3', at: '2026-12-28T18:00:00Z', by_role: 'tenant', changes: { cell: { was: '5550100441', now: '5550100442' } } },
+  { id: '1', at: '2026-12-24T18:00:00Z', by_role: 'record', changes: { cell: { was: null, now: '5550100440' }, name: { was: null, now: 'Ruth Cole' } } },
+  { id: '2', at: '2026-12-26T18:00:00Z', by_role: 'landlord', changes: { cell: { was: '5550100440', now: '5550100441' } } },
+];
+describe('the first, the latest and all between (0440)', () => {
+  it('puts them in order with who and when', () => {
+    const cell = fieldStories(CELL).find((s) => s.key === 'cell');
+    expect(cell.values.map((v) => `${v.value} ${v.by}`)).toEqual(['5550100440 what was already on file', '5550100441 an owner', '5550100442 the tenant']);
+    expect(fieldStories([CELL[2]])[0].values[0]).toMatchObject({ value: '5550100440', at: null });
+  });
+  it('an owner puts an earlier one back; a manager only reads', async () => {
+    const putBack = vi.fn(async () => ({ ok: true }));
+    const load = async () => ({ ok: true, changes: CELL });
+    box = document.createElement('div');
+    document.body.appendChild(box);
+    root = createRoot(box);
+    const open = async (el) => {
+      await act(async () => root.render(el));
+      await act(async () => {
+        at('first-to-latest').open = true;
+        at('first-to-latest').dispatchEvent(new Event('toggle'));
+      });
+    };
+    await open(<FirstToLatest key="o" tenancyId="t1" load={load} putBack={putBack} />);
+    const told = at('story-cell').textContent;
+    expect(told).toMatch(/Latest: 5550100442.*First: 5550100440/);
+    await act(async () => at('story-cell').querySelectorAll('button')[1].click());
+    expect(putBack).toHaveBeenCalledWith('cell', '5550100440');
+    await open(<FirstToLatest key="m" tenancyId="t1" load={load} />);
+    expect(at('story-cell').querySelector('button')).toBeNull();
   });
 });
