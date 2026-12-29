@@ -70,7 +70,7 @@ describe('loading quizzes', () => {
         update: () => q,
         eq: () => q,
         maybeSingle: () => q,
-        then: (f) => Promise.resolve({ data: { id: 'q1' }, error: null }).then(f),
+        then: (f) => Promise.resolve({ data: [{ id: 'q1', position: 1 }], error: null }).then(f),
       };
       return q;
     };
