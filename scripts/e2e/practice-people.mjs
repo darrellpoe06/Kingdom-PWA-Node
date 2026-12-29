@@ -676,6 +676,66 @@ export const PEOPLE = {
       });
     },
   },
+  teacher: {
+    who: 'a class teacher at the church, a second teacher, and a plain member',
+    walk: async (x) => {
+      const { page, step, shot, device } = x;
+      const cls = '/lovecorner/app/?view=church&sub=classes';
+      const one = staff('e', 'teach@practice.test', 'Opal West', 'colg', 'church', 'member');
+      const two = staff('f', 'other@practice.test', 'Neil Shaw', 'colg', 'church', 'member');
+      staff('9', 'member@practice.test', 'Faye Dunn', 'colg', 'church', 'member');
+      const make = (name, who, by) =>
+        sql(`WITH c AS (INSERT INTO church_classes (instance_id, name, age_band, meets, created_by) VALUES ((SELECT id FROM instances WHERE slug = 'colg'), ${q(name)}, 'child', 'Sundays', '${who}') RETURNING id)
+             INSERT INTO church_class_teachers (class_id, user_id, display_name) SELECT id, '${who}', ${q(by)} FROM c`);
+      make('Lambs', one, 'Opal West');
+      make('Rivers', two, 'Neil Shaw');
+      await step('signs in and sees her own class only', async () => {
+        await intoChurch(page, cls, 'teach@practice.test');
+        await sees(page, /Lambs/);
+        await page.waitForTimeout(2000);
+        if (await page.getByText(/Rivers/).count()) throw new Error('she sees another teacher\u2019s class');
+      });
+      await step('adds a child by first name', async () => {
+        if (!(await page.getByLabel(/The child.s first name/).count())) await tap(page, /add a child/i);
+        await page.getByLabel(/The child.s first name/).fill('Zoe');
+        await shot('adding');
+        await tap(page, /^(add|save)/i);
+        await until(() => sql(`SELECT count(*) FROM church_class_students WHERE first_name = 'Zoe'`), '1');
+      });
+      await step('marks the child here', async () => {
+        await page.locator('button[aria-pressed]:visible', { hasText: 'Zoe' }).first().click({ timeout: 15000 });
+        await until(() => sql(`SELECT (count(*) > 0)::text FROM church_class_marks m JOIN church_class_students s ON s.id = m.student_id WHERE s.first_name = 'Zoe'`), 'true');
+        await shot('here');
+      });
+      for (const [who, mail] of [['the second teacher', 'other@practice.test'], ['a plain member', 'member@practice.test']])
+        await step(`${who} never sees that child`, async () => {
+          const theirs = await device();
+          await intoChurch(theirs, cls, mail);
+          await theirs.waitForTimeout(6000);
+          if (await theirs.getByText(/Zoe|Lambs/).count()) throw new Error('a child\u2019s name is on their screen');
+        });
+    },
+  },
+  counseling: {
+    who: 'somebody who signs up at TLC Therapy Solutions',
+    walk: async (x) => {
+      const { page, step, shot } = x;
+      await step('makes a profile in the TLC app and is greeted by name', async () => {
+        await page.goto(`${BASE}/tlc/app/`, { waitUntil: 'domcontentloaded' });
+        await page.getByText(/^\s*sign in\s*$/i).locator('visible=true').first().click();
+        await tap(page, /new here\? create a profile/i);
+        await fillProfile(page, { email: 'dana.frost@practice.test', name: 'Dana Frost', cell: '2175550191' });
+        await sees(page, /Good (morning|afternoon|evening), Dana Frost/);
+        await shot('home');
+      });
+      await step('is given no seat with the practice and sees no staff page', async () => {
+        await page.waitForTimeout(3000);
+        const seats = sql(`SELECT count(*) FROM instance_members m JOIN auth.users u ON u.id = m.user_id JOIN instances i ON i.id = m.instance_id WHERE u.email = 'dana.frost@practice.test' AND i.instance_type = 'therapy-practice'`);
+        if (seats !== '0') throw new Error('she has a seat with the practice');
+        if (await page.getByText(/office queue|new colleague packets|who has access/i).count()) throw new Error('a staff page is on her screen');
+      });
+    },
+  },
   owner: {
     who: 'an owner with an account',
     walk: async (x) => {

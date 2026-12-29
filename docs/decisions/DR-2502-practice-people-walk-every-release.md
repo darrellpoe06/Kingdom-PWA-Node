@@ -37,7 +37,7 @@ A break on the way in stops the release, not a person.
 
 | Gap | Now | State |
 |---|---|---|
-| Every surface: only Poe Properties is walked | the tenant's screens | open: The Love Corner, Moore Divahs, TLC, PoeTech; re-review: 2026-12-31 |
+| Every surface: twelve kinds of people in four apps | Poe Properties seven; The Love Corner visitor, rider, teacher; Moore Divahs customer; TLC sign-up | open: Moore class student, TLC new colleague and office, PoeTech builder and family; re-review: 2026-12-31 |
 | Every person: all seven kinds in Poe Properties | tenant, roommate, worker, manager, applicant, outside landlord, owner | closed |
 | Not in the app yet: what the walk found is in the build log | a red check | open: the last walk shown in the app with the logs (DR-2500); re-review: 2026-12-31 |
 | What was already there: `door-journeys.mjs` | kept; the walk runs after it, on the same build | closed |
