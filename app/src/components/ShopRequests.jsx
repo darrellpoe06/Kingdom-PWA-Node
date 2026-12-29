@@ -56,7 +56,7 @@ export default function ShopRequests() {
                 {name}
               </div>
               <div className="break-all text-xs text-[#5A5751]">
-                {r.contact_value} · {new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                {r.contact_value} · {new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                 {r.stage === 'new' ? '' : ' · you reached out'}
               </div>
               {r.notes && <p className="mt-1 whitespace-pre-wrap text-sm text-[#1A1815]">{r.notes}</p>}
