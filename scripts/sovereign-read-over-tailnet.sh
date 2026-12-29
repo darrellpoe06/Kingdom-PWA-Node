@@ -89,8 +89,8 @@ DEFAULT_FUNCTIONS='list_instance_members,my_church_instance_id,church_member_rec
 DEFAULT_TABLES='board_tasks,rentals,rental_tenancies,property_rooms,feedback'
 
 case "$MODE" in
-  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes) ;;
-  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes)"; exit 2 ;;
+  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|academy) ;;
+  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|academy)"; exit 2 ;;
 esac
 case "$MODE" in feedback|homes|accounts|reading|waiting|instances|dm_keys)
   [ -n "$SEAL" ] || { echo "::error::'$MODE' answers about people and these logs are public: ask with node scripts/sealed-read.mjs $MODE. Nothing was read."; exit 2; } ;;
@@ -288,6 +288,19 @@ elif [ "$MODE" = "waiting" ]; then
             || ', by a member: ' || count(*) FILTER (WHERE lower(coalesce((SELECT u.email FROM auth.users u WHERE u.id = a.created_by), '')) <> ALL (public.lesson_governor_emails()) AND a.created_by IS NOT NULL)
             FROM agent_inbox a WHERE a.tags @> '[\"lesson\"]'::jsonb AND NOT (a.tags ?| array['lesson-approved', 'lesson-declined', 'voice-failed'])"
   psql_q "SELECT 'rentals.' || column_name || ' may be empty: ' || is_nullable || ', starts as: ' || coalesce(column_default, 'nothing') FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'rentals' AND column_name IN ('monthly_rent', 'property_type')"
+elif [ "$MODE" = "academy" ]; then
+  # IS THE ACADEMY READY (DR-2480). Counts, product ids and prices only: no lesson words, no answers, no person.
+  echo "---ACADEMY-CONTENT---"
+  psql_q "SELECT 'lessons published='||count(*) FILTER (WHERE status='published')||' draft='||count(*) FILTER (WHERE status<>'published')||' free='||count(*) FILTER (WHERE free_preview) FROM public.academy_lessons"
+  psql_q "SELECT 'course '||course_id||': published='||count(*) FILTER (WHERE status='published')||' without_text='||count(*) FILTER (WHERE btrim(body)='') FROM public.academy_lessons GROUP BY course_id ORDER BY course_id"
+  psql_q "SELECT 'quizzes published='||count(*) FILTER (WHERE status='published')||' draft='||count(*) FILTER (WHERE status<>'published')||' lessons_with_two='||(SELECT count(*) FROM (SELECT lesson_id FROM public.academy_quizzes WHERE status='published' GROUP BY lesson_id HAVING count(*)>1) d) FROM public.academy_quizzes"
+  psql_q "SELECT 'questions in published quizzes='||count(*)||' without_an_answer='||count(*) FILTER (WHERE k.question_id IS NULL) FROM public.academy_quiz_questions x JOIN public.academy_quizzes z ON z.id=x.quiz_id AND z.status='published' LEFT JOIN public.academy_quiz_keys k ON k.question_id=x.id"
+  echo "---ACADEMY-STORE---"
+  psql_q "SELECT 'product '||p.id||': price='||p.price_cents||' '||p.status||' files='||(SELECT count(*) FROM public.academy_product_files f WHERE f.product_id=p.id) FROM public.academy_products p ORDER BY p.id"
+  psql_q "SELECT 'recordings='||count(*) FROM public.academy_media"
+  echo "---ACADEMY-TEST-PURCHASES---"
+  psql_q "SELECT 'test orders: '||coalesce(string_agg(status||'='||n, ' '), 'none') FROM (SELECT status, count(*) n FROM public.academy_orders WHERE test GROUP BY status) t"
+  psql_q "SELECT 'access given by a purchase='||count(*) FILTER (WHERE source='purchase')||' certificates='||(SELECT count(*) FROM public.academy_certificates) FROM public.academy_entitlements"
 elif [ "$MODE" = "reading" ]; then
   # WHOSE READING IS ON THE RECORD (DR-2399). Counts per reader, never a name, an
   # email, an id or a lesson: enough to say whether a reader's lessons reached
