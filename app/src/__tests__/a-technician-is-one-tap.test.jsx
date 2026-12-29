@@ -35,7 +35,10 @@ describe('a technician is one tap', () => {
     const onRight = vi.fn(async () => ({}));
     box = document.body.appendChild(document.createElement('div'));
     root = createRoot(box);
-    const show = (myRole) => act(async () => root.render(<ChooseWhatTheyOpen m={{ userId: 'u', role: 'member' }} name="Cal" grants={[]} myRole={myRole} onRole={vi.fn()} onRight={onRight} />));
+    const show = (myRole) =>
+      act(async () =>
+        root.render(<ChooseWhatTheyOpen m={{ userId: 'u', role: 'member' }} name="Cal" grants={[]} myRole={myRole} onRole={vi.fn()} onRight={onRight} />)
+      );
     await show('member');
     expect(box.textContent).toBe('');
     await show('owner');
