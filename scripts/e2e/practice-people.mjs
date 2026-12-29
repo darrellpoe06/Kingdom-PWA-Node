@@ -359,6 +359,29 @@ export const PEOPLE = {
         await tab(page, 'Messages');
         await sees(page, 'The plumber comes at noon');
       });
+      await step('gives her own cell and email, and sees none of the tenant\u2019s', async () => {
+        await page.goto(`${BASE}/properties/app/`, { waitUntil: 'domcontentloaded' });
+        const add = page.getByTestId('change-how-to-reach-me');
+        await add.waitFor({ timeout: 20000 });
+        await add.click();
+        const cell = page.getByTestId('my-cell');
+        for (let i = 0; i < 40 && !(await cell.inputValue()); i += 1) await page.waitForTimeout(250);
+        if ((await cell.inputValue()) !== '(217) 555-0144') throw new Error(`the cell box holds "${await cell.inputValue()}"`);
+        await page.getByTestId('save-how-to-reach-me').click();
+        await sees(page, /Is this right/);
+        await page.getByTestId('save-how-to-reach-me').click();
+        await until(() => sql(`SELECT phone || ' ' || email FROM household_told_us WHERE tenancy_id = '${t}'`), '2175550144 lena.rowe@practice.test');
+        await sees(page, /Saved. Thank you/);
+        await page.screenshot({ path: join(SHOTS, 'roommate-reach.png') });
+        if (await page.getByText(/dan\.rowe@/).count()) throw new Error('the tenant\u2019s email is on her screen');
+      });
+      await step('sees everything she has sent, and only hers', async () => {
+        sql(`INSERT INTO tenant_messages (instance_id, tenancy_id, sender_user_id, from_role, body, sent_at) SELECT '${PLACE()}', '${t}', id, 'tenant', 'The sink is fixed, thank you', now() FROM auth.users WHERE email = 'lena.rowe@practice.test'`);
+        const list = page.getByTestId('everything-i-sent');
+        await list.locator('summary').click();
+        await list.getByText('The sink is fixed, thank you').waitFor({ timeout: 15000 });
+        if (await list.getByText(/plumber/).count()) throw new Error('the landlord\u2019s message is in her list');
+      });
     },
   },
   worker: {

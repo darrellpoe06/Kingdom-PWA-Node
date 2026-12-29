@@ -43,7 +43,7 @@ import AccessMatrix from './AccessMatrix.jsx'; import MessageWords from '../../c
 import { pickPreviewDoor, previewScope, previewDoorData, previewSeesPhoto } from './preview.js';
 import { setDoorCameraGrant } from './door-cameras.js';
 import { stageFromRecord, confirmDraft, tenancyRowFromDraft, vacantUnitRow } from './staging.js';
-import DocumentsDesk from './DocumentsDesk.jsx'; import MyInformation from './MyInformation.jsx';
+import DocumentsDesk from './DocumentsDesk.jsx'; import MyInformation from './MyInformation.jsx'; import HowToReachMe from './HowToReachMe.jsx'; import EverythingISent from './EverythingISent.jsx';
 import ApplicationsTab from './ApplicationsTab.jsx'; import PlacePeople from './PlacePeople.jsx'; import RentalsWaiting from '../../components/RentalsWaiting.jsx'; import TenantForms from './TenantForms.jsx';
 import { TimelineTab, RoomsTab, DoorsBoard, GalleryTab, FilesTab, FULL_MAX_WIDTH, FULL_QUALITY } from './DoorTabs.jsx';
 import { SystemsTab } from './SystemsTab.jsx';
@@ -1598,7 +1598,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           return <Card title={current.label}><Empty>{current.lockReason}</Empty></Card>;
         }
         switch (activeTab) {
-          case 'door': return <><DoorCard door={tenantFace && seen.vacant ? null : activeDoor} vacant={tenantFace && seen.vacant} since={tenantFace ? seen.since : null} />{role === 'tenant' && !seen.vacant && activeDoor && <MyInformation key={activeDoor.id} tenancy={activeDoor} look={previewing} onChanged={boot} />}</>;
+          case 'door': return <><DoorCard door={tenantFace && seen.vacant ? null : activeDoor} vacant={tenantFace && seen.vacant} since={tenantFace ? seen.since : null} />{role === 'tenant' && !seen.vacant && activeDoor && <MyInformation key={activeDoor.id} tenancy={activeDoor} look={previewing} onChanged={boot} />}{role === 'household' && !seen.vacant && activeDoor && <HowToReachMe key={activeDoor.id} tenancyId={activeDoor.id} look={previewing} />}{tenantFace && !previewing && !seen.vacant && activeDoor && <EverythingISent key={`sent-${activeDoor.id}`} tenancyId={activeDoor.id} />}</>;
           // THE PICTURES OF THIS PLACE (DR-1199). The tenant reads no rentals
           // row, so the door's id comes from door_of_my_tenancy (askDoorId),
           // the same lookup the cameras and the wall use; the pictures and

@@ -35,8 +35,8 @@ Tenants, and whoever has to reach them.
 | Gap | Now | State |
 |---|---|---|
 | Every surface: Poe Properties | the tenant's My place | closed |
-| Every person: roommates | they see the home and not the tenant's answers | open: a roommate's own cell and email; re-review: 2026-12-31 |
-| Not in the app yet: papers they sent, in this same list | under Documents, each with its day | open: one list of all they sent; re-review: 2026-12-31 |
+| Every person: roommates | they see the home and not the tenant's answers | closed in DR-2517: their own cell and email, kept with the day |
+| Not in the app yet: papers they sent, in this same list | under Documents, each with its day | closed in DR-2517 |
 | What was already there: the form link, Read their answers, What has changed | kept | closed |
 | What could be lost | nothing: each change keeps what it said before | closed |
 | Every road in: the app, and the form link | both write the same record | closed |
