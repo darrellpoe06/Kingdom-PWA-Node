@@ -27,8 +27,7 @@ import { askRoleIn, askPredicate, knownOrUnavailable } from './church-access.js'
 import {
   MEAL_TYPES, normalizeMealType, aggregateMeals, mealCountRows,
   isMainService, resolveServiceSermon, resolveServiceSongs, toggleSongId,
-} from './conference.js';
-import { givenName } from './given-name.js';
+} from './conference.js'; import { givenName } from './given-name.js';
 
 // Re-export the preserved meal + Service<->Choir helpers so callers have ONE
 // import surface and the shapes stay single-sourced.

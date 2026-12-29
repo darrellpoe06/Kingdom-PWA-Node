@@ -57,8 +57,7 @@ import { useReadingResume } from '../lib/reading-position.js';
 import { aboutFor } from '../lib/surface-help.js';
 import { useDocumentViewer } from './DocumentViewer.jsx';
 import { sermonDocRecord } from '../lib/document-record.js';
-import { signStorageDocument } from '../lib/document-viewer.js';
-import { namedAs } from '../lib/given-name.js';
+import { signStorageDocument } from '../lib/document-viewer.js'; import { namedAs } from '../lib/given-name.js';
 
 // The stable YouTube id for a message — the row's own video_id, else parsed from
 // its watch URL. Keys the thumbnail, the points, and the engagement counts.

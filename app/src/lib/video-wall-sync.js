@@ -17,8 +17,7 @@
 // =============================================================================
 import supabase from './supabase.js';
 import { churchInstanceId } from './church-instance.js';
-import { askRoleIn, knownOrUnavailable } from './church-access.js';
-import { givenName } from './given-name.js';
+import { askRoleIn, knownOrUnavailable } from './church-access.js'; import { givenName } from './given-name.js';
 
 const MM_PER_FOOT = 304.8;
 

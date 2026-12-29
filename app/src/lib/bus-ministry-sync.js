@@ -23,8 +23,7 @@ import {
   toRideRequestShape,
   deriveAccess, buildReminderPlan,
   STARTER_ROUTES, STARTER_VANS, DEFAULT_ARRIVE, DEFAULT_END,
-} from './bus-ministry.js';
-import { givenName } from './given-name.js';
+} from './bus-ministry.js'; import { givenName } from './given-name.js';
 
 export * from './bus-ministry.js';
 export { inviteToChurch, isValidInviteEmail };

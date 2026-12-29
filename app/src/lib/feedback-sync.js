@@ -35,8 +35,7 @@ import { held } from './held.js';
 import { postToChat, formatFeedbackMessage } from './synology-chat.js';
 import { currentDoor, PERSONAL_DOOR } from './app-doors.js';
 import { categorizeIntake } from './intake-outcome.js';
-import { submitDoorFeedback, fetchDoorFeedback } from './door-feedback-sync.js';
-import { givenName } from './given-name.js';
+import { submitDoorFeedback, fetchDoorFeedback } from './door-feedback-sync.js'; import { givenName } from './given-name.js';
 
 // THE OUTCOME RIDES BESIDE THE LIST (DR-0625, migration 0236). The category
 // and its basis, what changed and when, and the note a reply answers. Asked

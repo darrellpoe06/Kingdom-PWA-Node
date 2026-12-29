@@ -70,8 +70,7 @@ import { useOpenWithTheWord } from '../lib/show-the-word.js';
 import { TWO_RENDERINGS_NOTE } from '../lib/lesson-word.js';
 import { VerseBlock } from './VerseChips.jsx';
 import { assignLesson, listMyAssignments, listAssignedToMe, markReviewed, removeAssignment, splitAssignments } from '../lib/tlc-assignments.js';
-import { ILLINOIS_POLICY_AS_OF } from '../lib/tlc-illinois-policy.js';
-import { namedAs } from '../lib/given-name.js';
+import { ILLINOIS_POLICY_AS_OF } from '../lib/tlc-illinois-policy.js'; import { namedAs } from '../lib/given-name.js';
 
 // What every lesson runner needs from the surface without threading props
 // through the track and course cards: who is reading, and how to assign.

@@ -28,8 +28,7 @@
 // =============================================================================
 
 import supabase from './supabase.js';
-import { churchInstanceId } from './church-instance.js';
-import { givenName } from './given-name.js';
+import { churchInstanceId } from './church-instance.js'; import { givenName } from './given-name.js';
 
 // Church module: Engagement/Trivia is CHURCH content (BG's message), so it now
 // scopes to the church instance — the same tenant Choir uses — not the family

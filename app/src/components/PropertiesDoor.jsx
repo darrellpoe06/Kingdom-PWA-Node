@@ -71,8 +71,7 @@ import { UpdatePrompt } from './PwaPrompts.jsx';
 import UiIcon from './UiIcon.jsx';
 import BrowserDarkNote from './BrowserDarkNote.jsx';
 import AccessibilityNote from './AccessibilityNote.jsx';
-import { WELCOME_CSS, PoePropertiesMark, WelcomeHero, PortalCards, DoorFooter, cardCopy } from './PoePropertiesWelcome.jsx';
-import { givenName } from '../lib/given-name.js';
+import { WELCOME_CSS, PoePropertiesMark, WelcomeHero, PortalCards, DoorFooter, cardCopy } from './PoePropertiesWelcome.jsx'; import { givenName } from '../lib/given-name.js';
 
 // The focus ring the door's own buttons carry (UX-PATTERNS 2g.1), in the brand
 // red. A literal here, not an import: the ui-standards guard resolves a

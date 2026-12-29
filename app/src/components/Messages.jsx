@@ -44,8 +44,7 @@ import { readContacts, upsertContact } from '../lib/saved-contacts.js';
 import { pullMyContacts, keepContactOnServer, forgetContactEverywhere } from '../lib/contacts-store.js';
 import { consumeDmPeer, spaceLabel } from '../lib/app-doors.js';
 import ContactsImport from './ContactsImport.jsx';
-import { newestFirst } from '../lib/newest-first.js';
-import { givenName } from '../lib/given-name.js';
+import { newestFirst } from '../lib/newest-first.js'; import { givenName } from '../lib/given-name.js';
 
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
 const FIELD = 'w-full p-2 border border-[#E8E4DC] text-sm bg-white focus:outline focus:outline-2 focus:outline-[#B85838]';

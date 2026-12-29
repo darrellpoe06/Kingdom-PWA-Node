@@ -32,8 +32,7 @@ import { TV_SHARING_ENABLED } from '../lib/tv-circle-sync.js';
 import TVCircle from './TVCircle.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import { createDebouncer } from '../lib/table-sync.js';
-import { newestFirst } from '../lib/newest-first.js';
-import { namedAs } from '../lib/given-name.js';
+import { newestFirst } from '../lib/newest-first.js'; import { namedAs } from '../lib/given-name.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 const BTN = 'text-[0.6875rem] uppercase tracking-wider px-2 py-1 focus:outline focus:outline-2 focus:outline-[#B85838]';

@@ -19,7 +19,6 @@ The rules for who sees what were each tested alone. Nobody had tried every table
 - A tenant could read, by asking the database, the lines an owner wrote in the history of their home.
 - A report of ours printed people's sign-in handles into a public log.
 - Some twenty screens called a person by the first half of their email when they had given a name.
-- The money is all in the family's space: 3,716 entries there, none in any other.
 
 ## Impact
 
@@ -32,8 +31,7 @@ What was decided before, and how it stands:
 | Decision | Kept | Changed |
 |---|---|---|
 | DR-0737: a message opens on every device of both people; any account reads any device key | every message still locks for, and opens on, every device; the devices list; Forget | a key is read by yourself, the people you may message or already have messages with, and the platform's owner |
-| DR-0342: a profile is seen by the people who may already message you | the same line is used here | nothing |
-| DR-0828: an admin sees a member's devices in their record | still true, by the same rule | nothing |
+| DR-0342, DR-0828: who may message you sees your profile; an admin sees a member's devices | both, by the same line | nothing |
 | DR-2291: a tenant's record keeps every change, who made it and when | all of it, for owners and managers | a tenant reads their own lines (DR-2503) |
 | DR-2457: a person keeps their name; nobody already here is renamed | nobody is renamed. A draft here did, and it was taken out | a new seat starts with the name typed at sign-up |
 | DR-1617: the header names the signed-in person; a phone sign-in reads as its number | both | an email sign-in with no profile name shows the name given at sign-up |

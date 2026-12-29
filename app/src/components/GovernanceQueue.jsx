@@ -27,8 +27,7 @@ import { useLikes, mostLiked } from '../lib/likes.js';
 import HelpButton from './HelpButton.jsx';
 import { reactionsFor } from '../lib/reactions.js';
 import ReReviewTimeline from './ReReviewTimeline.jsx';
-import { subscribeReactions, toggleReaction, fetchReactors } from '../lib/reactions-sync.js';
-import { namedAs } from '../lib/given-name.js';
+import { subscribeReactions, toggleReaction, fetchReactors } from '../lib/reactions-sync.js'; import { namedAs } from '../lib/given-name.js';
 
 // Guarded so tests / SSR that don't run the vite define still render.
 const QUEUE = (typeof __GOVERNANCE_QUEUE__ !== 'undefined')

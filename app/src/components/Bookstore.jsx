@@ -45,8 +45,7 @@ import { productPricing, priceLabel } from '../lib/store-pricing.js';
 import { readOpen } from '../lib/store-catalog.js';
 import { deliveryReturnPaths } from '../lib/instant-delivery.js';
 import BookReviews from './BookReviews.jsx';
-import { newestFirst } from '../lib/newest-first.js';
-import { namedAs } from '../lib/given-name.js';
+import { newestFirst } from '../lib/newest-first.js'; import { namedAs } from '../lib/given-name.js';
 
 // Themed classes, never inline hex — same law as Library.jsx (2026-07-30
 // midnight-illegibility fix); pinned by library-theme-classes.test.js.

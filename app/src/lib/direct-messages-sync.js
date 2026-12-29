@@ -15,8 +15,7 @@ import {
   isEncryptedBody, isSealedV2, sealedEnvelope, sealedAccountOnDevice, heldDmKeypair, sealForDevices, openSealed,
   ensureDmDeviceId, LOCKED_PLACEHOLDER, LOCKED_BEFORE_THIS_DEVICE,
 } from './dm-encryption.js';
-import { deviceLabel } from './device-trust.js';
-import { givenName } from './given-name.js';
+import { deviceLabel } from './device-trust.js'; import { givenName } from './given-name.js';
 
 export * from './direct-messages.js';
 export { isEncryptedBody, isSealedV2, LOCKED_PLACEHOLDER, LOCKED_BEFORE_THIS_DEVICE } from './dm-encryption.js';

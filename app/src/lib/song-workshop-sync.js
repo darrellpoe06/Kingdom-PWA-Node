@@ -18,8 +18,7 @@
 // =============================================================================
 import supabase from './supabase.js';
 import { churchInstanceId } from './church-instance.js';
-import { youtubeEmbedUrl } from './choir-sync.js';
-import { givenName } from './given-name.js';
+import { youtubeEmbedUrl } from './choir-sync.js'; import { givenName } from './given-name.js';
 
 async function currentSession() {
   const { data } = await supabase.auth.getSession();

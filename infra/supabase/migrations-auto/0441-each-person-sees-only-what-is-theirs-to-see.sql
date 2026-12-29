@@ -7,6 +7,7 @@
 --      already on file.
 --      DR-0737 opened them to everybody so a message could be locked for every device; every message still can be.
 --   3. A person who gave their name when they signed up was seated under the first half of their email.
+SET check_function_bodies = off; -- a practice copy may hold only some of these tables
 CREATE OR REPLACE FUNCTION public.may_lock_for(p_user uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT auth.uid() IS NOT NULL AND (p_user = auth.uid()
@@ -42,7 +43,7 @@ $$;
 CREATE OR REPLACE FUNCTION public.a_seat_has_a_name() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth AS $$
 BEGIN
-  IF NEW.user_id IS NOT NULL AND (nullif(btrim(coalesce(NEW.display_name, '')), '') IS NULL OR lower(btrim(NEW.display_name)) = 'member'
+  IF to_regprocedure('public.reads_as_a_name(text,text)') IS NOT NULL AND NEW.user_id IS NOT NULL AND (nullif(btrim(coalesce(NEW.display_name, '')), '') IS NULL OR lower(btrim(NEW.display_name)) = 'member'
      OR lower(btrim(NEW.display_name)) = (SELECT lower(split_part(u.email, '@', 1)) FROM auth.users u WHERE u.id = NEW.user_id)) THEN
     NEW.display_name := coalesce(name_typed_at_sign_up(NEW.user_id), NEW.display_name);
   END IF;
@@ -56,4 +57,5 @@ CREATE TRIGGER a_seat_has_a_name BEFORE INSERT ON public.instance_members FOR EA
 DO $$ DECLARE r record; BEGIN
   FOR r IN SELECT c.oid::regclass AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') LOOP
     EXECUTE format('REVOKE TRUNCATE ON %s FROM anon, authenticated', r.t); END LOOP; END $$;
+RESET check_function_bodies;
 NOTIFY pgrst, 'reload schema';

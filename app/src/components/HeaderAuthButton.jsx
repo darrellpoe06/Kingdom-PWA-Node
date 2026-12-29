@@ -50,8 +50,7 @@ import { loadMyProfile } from '../lib/profiles-sync.js';
 import AccountMenu from './shell/AccountMenu.jsx';
 import PersonalizeSheet from './shell/PersonalizeSheet.jsx';
 import { poetechAccountRows, viewIdsOf } from '../lib/poetech-account-rows.js';
-import { scrollPageToTop } from '../lib/chrome-dock.js';
-import { givenName } from '../lib/given-name.js';
+import { scrollPageToTop } from '../lib/chrome-dock.js'; import { givenName } from '../lib/given-name.js';
 
 const BTN =
   'text-[0.625rem] uppercase tracking-wider px-2 py-1.5 border border-[#1A1815] text-[#1A1815] ' +

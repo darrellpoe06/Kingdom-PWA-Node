@@ -33,8 +33,7 @@ import {
   WORKER_KINDS, necThresholdLabel, classificationAdvisory,
 } from '../lib/worker-classification.js';
 import { setFullTaxId, hasFullTaxId, maskedLabel, vaultCount, exportForBackup, importFromBackup } from '../lib/tax-id-vault.js';
-import { effectiveYtdPaid } from '../lib/contractor-ytd.js';
-import { givenName } from '../lib/given-name.js';
+import { effectiveYtdPaid } from '../lib/contractor-ytd.js'; import { givenName } from '../lib/given-name.js';
 
 // tone -> foreground color for the classification/threshold notes. Uses the
 // house palette; true red is reserved (Color Theology) so 'warn' uses the

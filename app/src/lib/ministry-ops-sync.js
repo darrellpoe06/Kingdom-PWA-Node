@@ -13,8 +13,7 @@ import { held, shown, watchHeld } from './held.js';
 import { keep, kept } from './kept.js';
 import { churchInstanceId } from './church-instance.js';
 import { askRoleIn, knownOrUnavailable } from './church-access.js';
-import { toOpsShape, canManageOps } from './ministry-ops.js';
-import { givenName } from './given-name.js';
+import { toOpsShape, canManageOps } from './ministry-ops.js'; import { givenName } from './given-name.js';
 
 export * from './ministry-ops.js';
 
