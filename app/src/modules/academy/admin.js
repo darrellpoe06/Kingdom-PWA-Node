@@ -1,10 +1,24 @@
 // The administrator's calls. Nothing here grants power: every write is refused by the database unless the
 // signed-in account is an Academy administrator (migration 0420). Bounded; never throws.
 import { COURSES } from './catalog.js';
-import { call, no } from './account.js';
+import { call, no, NO_ANSWER } from './account.js';
 import { MEDIA_BUCKET } from './lms.js';
 
 export const UPLOAD_MS = 600000;
+// Loading the book is hundreds of calls, often from a phone: each gets longer, and a silent one is asked again.
+export const IMPORT_MS = 60000;
+const TRIES = 3;
+const rest = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const silent = (r) => !r.ok && r.message.endsWith(NO_ANSWER);
+/** Only for a step that is safe to repeat: it runs again while the one trouble is that no answer came. */
+async function again(step, wait = 2000) {
+  let r = await step();
+  for (let n = 1; n < TRIES && silent(r); n++) {
+    await rest(wait * n);
+    r = await step();
+  }
+  return r;
+}
 const KINDS = { mp3: 'audio', m4a: 'audio', wav: 'audio', mp4: 'video', webm: 'video', vtt: 'captions', pdf: 'document' };
 export const kindOf = (name) => KINDS[String(name).split('.').pop().toLowerCase()] || null;
 export const safeName = (name) => String(name).replace(/[^A-Za-z0-9._-]+/g, '-');
@@ -97,20 +111,19 @@ export async function createQuiz(client, lessonId, { title, passPct, text }, { m
   const id = `${lessonId}-quiz-${now}`;
   // Draft until every question and answer is in; a draft cannot be taken.
   let r = await call(client.from('academy_quizzes').insert({ id, lesson_id: lessonId, title: title.trim(), pass_pct: Math.round(pass) }), ms);
-  for (const [i, q] of parsed.questions.entries()) {
-    if (!r.ok) break;
-    r = await call(
-      client
-        .from('academy_quiz_questions')
-        .insert({ quiz_id: id, position: i + 1, prompt: q.prompt, choices: q.choices })
-        .select('id')
-        .maybeSingle(),
-      ms
-    );
-    if (r.ok) r = await call(client.from('academy_quiz_keys').insert({ question_id: r.data?.id, correct: q.correct }), ms);
+  if (r.ok) {
+    const rows = parsed.questions.map((q, i) => ({ quiz_id: id, position: i + 1, prompt: q.prompt, choices: q.choices }));
+    r = await call(client.from('academy_quiz_questions').insert(rows).select('id, position'), ms);
+  }
+  if (r.ok) {
+    const at = new Map([].concat(r.data || []).map((row) => [row.position, row.id]));
+    const keys = parsed.questions.map((q, i) => ({ question_id: at.get(i + 1), correct: q.correct }));
+    r = keys.every((k) => k.question_id)
+      ? await call(client.from('academy_quiz_keys').insert(keys), ms)
+      : no('The questions were not all saved.');
   }
   if (r.ok) r = await call(client.from('academy_quizzes').update({ status: 'published' }).eq('id', id), ms);
-  return r.ok ? { ok: true, message: 'Quiz published.' } : no(`The quiz was not published and stays a draft. ${r.message}`);
+  return r.ok ? { ok: true, id, message: 'Quiz published.' } : { ...no(`The quiz was not published and stays a draft. ${r.message}`), id };
 }
 
 export async function loadPeople(client, { ms } = {}) {
@@ -255,8 +268,27 @@ export async function markShipped(client, orderId, { ms } = {}) {
 
 export const QUIZ_FORMAT = 'poe-academy-quizzes';
 
+const dropQuizzes = (client, ids, ms, wait) => again(() => call(client.from('academy_quizzes').delete().in('id', ids), ms), wait);
+
+/** One quiz, tried again when no answer comes. A half-made one is removed first, so it is never there twice. */
+async function addQuiz(client, q, { ms, now, wait }) {
+  let r;
+  for (let n = 0; n < TRIES; n++) {
+    r = await createQuiz(client, q.lesson_id, { title: q.title, passPct: q.pass_pct, text: q.text }, { ms, now: now + n * 1000 });
+    if (r.ok || !r.id || !silent(r)) return r;
+    await rest(wait * (n + 1));
+    // The last reply may be the only thing lost: ask whether it was published before making another.
+    const at = await again(() => call(client.from('academy_quizzes').select('status').eq('id', r.id), ms), wait);
+    if (!at.ok) return r;
+    if ([].concat(at.data || [])[0]?.status === 'published') return { ok: true };
+    const gone = await dropQuizzes(client, [r.id], ms, wait);
+    if (!gone.ok) return r;
+  }
+  return r;
+}
+
 /** Loads quizzes from the owner's private file. A lesson that already has a published quiz keeps it. */
-export async function importQuizzes(client, text, { ms, now: now0 = Date.now() } = {}) {
+export async function importQuizzes(client, text, { ms = IMPORT_MS, now: now0 = Date.now(), wait = 2000 } = {}) {
   let data;
   try {
     data = JSON.parse(text);
@@ -265,8 +297,8 @@ export async function importQuizzes(client, text, { ms, now: now0 = Date.now() }
   }
   if (data?.format !== QUIZ_FORMAT || !Array.isArray(data.quizzes)) return no('That file is not a quiz file.');
   const [lessons, quizzes] = await Promise.all([
-    call(client.from('academy_lessons').select('id'), ms),
-    call(client.from('academy_quizzes').select('id, lesson_id, status'), ms),
+    again(() => call(client.from('academy_lessons').select('id'), ms), wait),
+    again(() => call(client.from('academy_quizzes').select('id, lesson_id, status'), ms), wait),
   ]);
   const bad = [lessons, quizzes].find((r) => !r.ok);
   if (bad) return bad;
@@ -274,6 +306,13 @@ export async function importQuizzes(client, text, { ms, now: now0 = Date.now() }
   const known = data.quizzes.filter((q) => have.has(q?.lesson_id));
   if (!known.length) return no('Load the lessons first, then the quizzes.');
   const published = new Map((quizzes.data || []).filter((q) => q.status === 'published').map((q) => [q.lesson_id, q.id]));
+  // A draft quiz on one of these lessons is what an interrupted load left behind.
+  const wantedLessons = new Set(known.map((q) => q.lesson_id));
+  const halfMade = (quizzes.data || []).filter((q) => q.status === 'draft' && wantedLessons.has(q.lesson_id)).map((q) => q.id);
+  if (halfMade.length) {
+    const gone = await dropQuizzes(client, halfMade, ms, wait);
+    if (!gone.ok) return gone;
+  }
   let done = 0;
   let kept = 0;
   for (const q of known) {
@@ -281,16 +320,18 @@ export async function importQuizzes(client, text, { ms, now: now0 = Date.now() }
     const old = published.get(q.lesson_id);
     if (taken) {
       // A corrected quiz replaces only the exact one it corrects.
-      const now = q.was ? await call(client.from('academy_quiz_questions').select('prompt, choices').eq('quiz_id', old).order('position'), ms) : null;
+      const now = q.was
+        ? await again(() => call(client.from('academy_quiz_questions').select('prompt, choices').eq('quiz_id', old).order('position'), ms), wait)
+        : null;
       if (!now?.ok || (await sha256(quizWords(now.data || []))) !== q.was) {
         kept += 1;
         continue;
       }
     }
-    const r = await createQuiz(client, q.lesson_id, { title: q.title, passPct: q.pass_pct, text: q.text }, { ms, now: now0 + done });
+    const r = await addQuiz(client, q, { ms, now: now0 + done * 10000, wait });
     if (!r.ok) return no(`${done} quizzes loaded, then one failed. ${r.message}`);
     if (taken) {
-      const gone = await call(client.from('academy_quizzes').delete().eq('id', old), ms);
+      const gone = await dropQuizzes(client, [old], ms, wait);
       if (!gone.ok) return no(`${done} quizzes loaded, then an old one could not be removed. ${gone.message}`);
     }
     done += 1;
@@ -310,42 +351,42 @@ const formatOf = (text) => {
  * The owner's one step: from the private files, load the lessons, publish them, load the quizzes and put every
  * course on the owner's own "My courses" page. Safe to run again: nothing is duplicated or overwritten.
  */
-export async function loadBook(client, texts, { ms } = {}) {
+export async function loadBook(client, texts, { ms = IMPORT_MS, wait = 2000 } = {}) {
   const lessonFile = texts.find((t) => formatOf(t) === IMPORT_FORMAT);
   const quizFile = texts.find((t) => formatOf(t) === QUIZ_FORMAT);
   if (!lessonFile && !quizFile) return no('Choose your lesson file and your quiz file.');
   const said = [];
   if (lessonFile) {
-    const loaded = await importLessons(client, lessonFile, { ms });
+    const loaded = await again(() => importLessons(client, lessonFile, { ms }), wait);
     if (!loaded.ok) return loaded;
-    said.push(loaded.message);
+    said.push(loaded.message.replace(' as drafts', ''));
     for (const c of COURSES) {
-      const out = await publishCourseLessons(client, c.id, { ms });
+      const out = await again(() => publishCourseLessons(client, c.id, { ms }), wait);
       if (!out.ok) return no(`${said.join(' ')} Publishing ${c.title} failed. ${out.message}`);
     }
   }
   if (quizFile) {
-    const quizzes = await importQuizzes(client, quizFile, { ms });
-    if (!quizzes.ok) return no(`${said.join(' ')} ${quizzes.message}`);
+    const quizzes = await importQuizzes(client, quizFile, { ms, wait });
+    if (!quizzes.ok) return no(`${said.join(' ')} ${quizzes.message} Choose both files again: it carries on where it stopped.`);
     said.push(quizzes.message);
   }
-  const me = await call(client.auth.getUser(), ms);
+  const me = await again(() => call(client.auth.getUser(), ms), wait);
   const id = me.ok ? me.data?.user?.id : null;
   if (id) {
-    const mine = await call(
-      client.from('academy_entitlements').upsert({ user_id: id, product_id: 'complete-academy', source: 'grant', revoked_at: null }, { onConflict: 'user_id,product_id' }),
-      ms
-    );
+    const row = { user_id: id, product_id: 'complete-academy', source: 'grant', revoked_at: null };
+    const mine = await again(() => call(client.from('academy_entitlements').upsert(row, { onConflict: 'user_id,product_id' }), ms), wait);
     if (!mine.ok) return no(`${said.join(' ')} The courses could not be added to your own page. ${mine.message}`);
   }
   const [lessons, quizzes, questions] = await Promise.all([
-    call(client.from('academy_lessons').select('id').eq('status', 'published'), ms),
-    call(client.from('academy_quizzes').select('id').eq('status', 'published'), ms),
-    call(client.from('academy_quiz_questions').select('id'), ms),
+    again(() => call(client.from('academy_lessons').select('id').eq('status', 'published'), ms), wait),
+    again(() => call(client.from('academy_quizzes').select('id').eq('status', 'published'), ms), wait),
+    again(() => call(client.from('academy_quiz_questions').select('id, quiz_id'), ms), wait),
   ]);
   if (![lessons, quizzes, questions].every((r) => r.ok)) return { ok: true, message: `${said.join(' ')} The totals could not be read back.` };
+  const live = new Set(quizzes.data.map((q) => q.id));
+  const asked = questions.data.filter((q) => live.has(q.quiz_id)).length;
   return {
     ok: true,
-    message: `${said.join(' ')} Now in the Academy: ${lessons.data.length} published lessons, ${quizzes.data.length} quizzes, ${questions.data.length} questions. All five courses are on your My courses page.`,
+    message: `${said.join(' ')} Now in the Academy: ${lessons.data.length} published lessons, ${quizzes.data.length} quizzes, ${asked} questions. All five courses are on your My courses page.`,
   };
 }

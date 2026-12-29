@@ -72,13 +72,14 @@ describe('writing a quiz', () => {
           select: () => q,
           maybeSingle: () => q,
           eq: () => q,
-          then: (f) => f(name === 'academy_quiz_keys' ? { error: { message: 'no' } } : { data: { id: 'n1' } }),
+          then: (f) => f(name === 'academy_quiz_keys' ? { error: { message: 'no' } } : { data: [{ id: 'n1', position: 1 }] }),
         };
         return q;
       },
     };
     const r = await A.createQuiz(client, 'l1', { title: 'T', passPct: 70, text: 'Q?\n* a\n- b' });
     expect(r.ok).toBe(false);
+    expect(calls).toContain('insert academy_quiz_keys');
     expect(calls).not.toContain('update academy_quizzes');
   });
 });

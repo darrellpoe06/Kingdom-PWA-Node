@@ -6816,6 +6816,21 @@
       "notes": ""
     },
     {
+      "id": "academy-loader-retry-20261228",
+      "date": "2026-12-28",
+      "task": "Academy book loader finishes over a slow connection",
+      "drs": [
+        "DR-2480"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "dr-1403-what-programs-you",
       "date": "2026-11-10",
       "task": "L298 What Programs You: a spoken teaching on daily systems, the root, strongholds, reasoning with Yahweh, and believing Him first; four bands, verses verbatim",

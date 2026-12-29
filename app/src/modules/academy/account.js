@@ -24,7 +24,7 @@ const bounded = (promise, ms) =>
     );
   });
 
-const NO_ANSWER = 'The server did not answer. Check your connection and try again.';
+export const NO_ANSWER = 'The server did not answer. Check your connection and try again.';
 export async function call(promise, ms = TIMEOUT_MS) {
   try {
     const r = await bounded(promise, ms);
