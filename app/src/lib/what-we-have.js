@@ -51,7 +51,11 @@ export function useWhatWeHave(setForm, boxes) {
       });
     };
     whatWeHave().then(put, () => {});
-    if (boxes.cell) whatWeHave({ cell: true }).then((mine) => mine && put({ cell: mine.cell, email: mine.email }), () => {});
+    if (boxes.cell)
+      whatWeHave({ cell: true }).then(
+        (mine) => mine && put({ cell: mine.cell, email: mine.email }),
+        () => {}
+      );
     return () => {
       on = false;
     };

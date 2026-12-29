@@ -7,7 +7,9 @@ const db = vi.hoisted(() => ({ rows: [], fail: false, refuse: false, moved: [], 
 vi.mock('../lib/supabase.js', () => {
   const supabase = {
     from: () => ({
-      select: () => ({ eq: () => ({ eq: () => ({ in: () => ({ order: async () => (db.fail ? { data: null, error: {} } : { data: db.rows, error: null }) }) }) }) }),
+      select: () => ({
+        eq: () => ({ eq: () => ({ in: () => ({ order: async () => (db.fail ? { data: null, error: {} } : { data: db.rows, error: null }) }) }) }),
+      }),
       update: (patch) => ({
         eq: (_, id) => ({
           select: async () => {
@@ -48,7 +50,9 @@ const press = async (words) => {
 };
 beforeEach(() => {
   Object.assign(db, { fail: false, refuse: false, moved: [], orders: [], session: null });
-  db.rows = [{ id: 'l1', name: 'Tia Cole', contact_value: 'tia@practice.test', notes: 'A blue dress', stage: 'new', created_at: '2026-12-28T18:00:00Z', history: [{}] }];
+  db.rows = [
+    { id: 'l1', name: 'Tia Cole', contact_value: 'tia@practice.test', notes: 'A blue dress', stage: 'new', created_at: '2026-12-28T18:00:00Z', history: [{}] },
+  ];
 });
 afterEach(async () => {
   if (root) await act(async () => root.unmount());
