@@ -285,8 +285,14 @@ const checkout = async (page, userId, pageId, productId) => {
   const [order] = await rows(`/rest/v1/academy_orders?user_id=eq.${userId}&product_id=eq.${productId}&status=eq.pending&order=created_at.desc&limit=1`);
   return order || null;
 };
-const buy = async (page, userId, pageId, productId, label) => {
-  const order = await checkout(page, userId, pageId, productId);
+const buy = async (page, userId, pageId, productId, label) => settle(await checkout(page, userId, pageId, productId), label);
+// A product held for later has no page button; its server path is still proved, so it is ready when offered.
+const askServer = async (token, userId, productId) => {
+  await http(`${APP}/api/academy-checkout`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: JSON.stringify({ productId }) });
+  const [order] = await rows(`/rest/v1/academy_orders?user_id=eq.${userId}&product_id=eq.${productId}&status=eq.pending&order=created_at.desc&limit=1`);
+  return order || null;
+};
+const settle = async (order, label) => {
   if (!check(`${label}: the checkout opens Square and records the order at the server's price`, order?.square_order_id)) return null;
   const paid = await pay(order.square_order_id);
   if (!check(`${label}: the test card is approved`, paid.payment, paid.error)) return null;
@@ -578,7 +584,11 @@ try {
   }
 
   const ordersBefore = (await rows('/rest/v1/academy_orders?status=eq.paid&select=id')).length;
-  const book = await buy(student, userId, 'collection', 'collection', 'book collection (printed and digital)');
+  await open(student, 'enroll/collection');
+  await shown(student.getByRole('heading', { name: /^Enroll/ }));
+  check('a product held for later is not offered', (await student.getByRole('button', { name: 'Continue to payment' }).count()) === 0);
+  const digital = await buy(student, userId, 'digital', 'digital', 'digital book');
+  const book = await settle(await askServer(token, userId, 'collection'), 'book collection (printed and digital)');
   if (book) {
     if (!sandbox)
       check(
@@ -609,7 +619,7 @@ try {
     if (await shown(refundCheck)) await refundCheck.first().click();
     check('the owner sees what the refund terms give', await shown(owner.getByText(/Day 0 of 14\. Downloaded: /)));
   }
-  check('each purchase is one paid order', (await rows('/rest/v1/academy_orders?status=eq.paid&select=id')).length === ordersBefore + (book ? 1 : 0));
+  check('each purchase is one paid order', (await rows('/rest/v1/academy_orders?status=eq.paid&select=id')).length === ordersBefore + [digital, book].filter(Boolean).length);
 
   // ---- learning ----------------------------------------------------------
   const lessons = outline('homeowner');
