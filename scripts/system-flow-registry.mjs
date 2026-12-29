@@ -1062,6 +1062,14 @@ const NODES = [
     ],
     seeds: [], ends: 'Every list of the church calls a person by the same name.',
   }),
+  // DR-2517: a roommate's own cell and email, every one kept with its day. The people who run the home read them.
+  app('app/src/modules/properties/HowToReachMe.jsx', {
+    id: 'roommate-how-to-reach-me', name: 'A roommate keeps their own cell and email',
+    purpose: 'Somebody who lives with the tenant tells the people who run the home how to reach them, and changes it themselves.',
+    writes: [{ res: 'db:household_told_us', file: 'app/src/modules/properties/household-cloud.js', token: "rpc('tell_us_how_to_reach_me'" }],
+    reads: [{ res: 'db:household_told_us', file: 'app/src/modules/properties/household-cloud.js', token: "from('household_told_us')" }],
+    seeds: [], ends: 'The owner or manager reads the latest and the first under Who lives here, and calls or writes to them.',
+  }),
   // DR-2508: who signed in at the church app and is not in the church. The office says member or visitor.
   app('app/src/components/WhoCame.jsx', {
     id: 'church-who-came', name: 'The church office is told who came',

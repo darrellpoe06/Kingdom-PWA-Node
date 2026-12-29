@@ -2,9 +2,10 @@
 import { supabase } from '../../lib/supabase.js';
 
 /** What this person has told us about themselves on this home, newest first; null when it could not be read. */
-export async function loadMyWays(tenancyId, client = supabase) {
+export async function loadMyWays(tenancyId, client = null) {
   try {
-    const { data: s } = await client.auth.getSession();
+    const db = client || supabase;
+    const { data: s } = await db.auth.getSession();
     const me = s?.session?.user?.id;
     if (!me) return null;
     const { data, error } = await client
@@ -19,9 +20,10 @@ export async function loadMyWays(tenancyId, client = supabase) {
   }
 }
 
-export async function tellThemHowToReachMe(tenancyId, phone, email, client = supabase) {
+export async function tellThemHowToReachMe(tenancyId, phone, email, client = null) {
   try {
-    const { error } = await client.rpc('tell_us_how_to_reach_me', { p_tenancy: tenancyId, p_phone: phone, p_email: email });
+    const db = client || supabase;
+    const { error } = await db.rpc('tell_us_how_to_reach_me', { p_tenancy: tenancyId, p_phone: phone, p_email: email });
     return { ok: !error };
   } catch {
     return { ok: false };
@@ -29,9 +31,10 @@ export async function tellThemHowToReachMe(tenancyId, phone, email, client = sup
 }
 
 /** For the people who run the home: [{ user_id, name, relationship, told }]; null when it could not be read. */
-export async function loadWhoElse(tenancyId, client = supabase) {
+export async function loadWhoElse(tenancyId, client = null) {
   try {
-    const { data, error } = await client.rpc('who_else_lives_here', { p_tenancy: tenancyId });
+    const db = client || supabase;
+    const { data, error } = await db.rpc('who_else_lives_here', { p_tenancy: tenancyId });
     return error || !Array.isArray(data) ? null : data;
   } catch {
     return null;
