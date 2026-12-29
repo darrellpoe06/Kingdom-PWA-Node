@@ -140,7 +140,7 @@ function AddToSpace({ row, spaces, who, onDone }) {
         phones: row.phone ? [nationalDigits(row.phone)] : [],
         account: { userId: row.userId },
       };
-      const p = await placePerson({ home: asHome(home), connect: CONNECT.connect, person, space, placement: as, toPhoneEmail: phoneLoginEmail, addUserToSpace, inviteToSpace: async () => ({ ok: false, reason: 'not-this-road' }), inviteToProperties });
+      const p = await placePerson({ home: asHome(home), connect: CONNECT.connect, startIn: CONNECT.startIn, person, space, placement: as, toPhoneEmail: phoneLoginEmail, addUserToSpace, inviteToSpace: async () => ({ ok: false, reason: 'not-this-road' }), inviteToProperties });
       if (p.outcome === 'error') { setState({ phase: 'error', text: `Could not place: ${p.detail}.` }); return; }
       setState({ phase: 'done', text: `${p.name}: ${p.detail}.` });
       onDone && onDone(p);

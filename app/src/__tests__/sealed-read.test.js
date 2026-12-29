@@ -28,3 +28,11 @@ describe('asked with no key', () => {
     });
   it('nothing about people is printed before the lock', () => expect(sh.indexOf('sealed "$OUT"')).toBeLessThan(sh.indexOf('say "$OUT"')));
 });
+describe('the phone mask', () => {
+  it('leaves the locked text whole, and still hides a number anywhere else', () => {
+    const mask = /sed -E '(\/\^SEALED-[^']+)'/.exec(sh)[1];
+    const run = (t) => execFileSync('sed', ['-E', mask], { input: t, encoding: 'utf8' });
+    expect(run('SEALED-BODY:ab5550100100cd\n')).toBe('SEALED-BODY:ab5550100100cd\n');
+    expect(run('call 555-010-0100\n')).toBe('call <phone masked>\n');
+  });
+});

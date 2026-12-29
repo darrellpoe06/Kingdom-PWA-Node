@@ -553,7 +553,7 @@ fi
 # did not agree to have their address or number read into a CI log.
 MASKED="$(printf '%s' "$OUT" \
   | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email masked>/g' \
-  | sed -E 's/(\+?1[ .-]?)?\(?[0-9]{3}\)?[ .-]?[0-9]{3}[ .-]?[0-9]{4}/<phone masked>/g')"
+  | sed -E '/^SEALED-/!s/(\+?1[ .-]?)?\(?[0-9]{3}\)?[ .-]?[0-9]{3}[ .-]?[0-9]{4}/<phone masked>/g')" # locked text holds digits by chance
 
 say "## Sovereign read - $MODE ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
 say ""

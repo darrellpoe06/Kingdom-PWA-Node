@@ -74,7 +74,7 @@ export default function PeopleYouKnow() {
   const place = async (list) => {
     if (!space || !placement || list.length === 0) return;
     setBusy(true);
-    const r = await placeMany(list, { home: asHome((homes || []).find((h) => h.tenancy_id === homeId)), homeOf: (p) => asHome(homeFor(p, homes || [])), connect: CONNECT.connect, space, placement, toPhoneEmail: phoneLoginEmail, addUserToSpace, inviteToSpace, inviteToProperties });
+    const r = await placeMany(list, { home: asHome((homes || []).find((h) => h.tenancy_id === homeId)), homeOf: (p) => asHome(homeFor(p, homes || [])), connect: CONNECT.connect, startIn: CONNECT.startIn, space, placement, toPhoneEmail: phoneLoginEmail, addUserToSpace, inviteToSpace, inviteToProperties });
     setResults(r);
     setBusy(false);
   };

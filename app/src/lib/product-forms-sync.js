@@ -48,6 +48,16 @@ export async function readProductForms(product, instanceId = null) {
   }
 }
 
+/** The rental criteria and fair housing words an applicant reads, as the owner last saved them; no account needed (0438). */
+export async function readPublicRentalRules() {
+  try {
+    const { data, error } = await withTimeout(supabase.rpc('public_rental_rules'), RPC_TIMEOUT_MS, 'reading the rules');
+    return error ? null : resolveProduct('properties', data && typeof data === 'object' ? data : {});
+  } catch {
+    return null; // the built-in words are already on the page
+  }
+}
+
 /**
  * Save one of a product's forms or documents. Refuses locally first, so a body
  * the engine would reject never reaches the database.
