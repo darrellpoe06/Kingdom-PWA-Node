@@ -4,6 +4,41 @@
 --   stand. What was missing: nobody in the office knew a person had come. The app already notes which app each person opens (0339).
 --   The office reads the name the person gave. A cell or an email is said only when the office itself had already written that same
 --   one down, on the roll or on the bus. One person with two ways to sign in is one line. Nobody joins by signing in.
+-- The church roll was written in schema-v2.7 and never reached the live database (measured 2026-12-28), while who_is_who (0436) and
+-- who_goes_first (0403) read it. Where it is absent it is made here, empty, for the church office alone (DR-2451, 5).
+DO $roll$
+BEGIN
+  IF to_regclass('public.parishioners') IS NOT NULL THEN RETURN; END IF;
+  CREATE TABLE public.parishioners (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    instance_id uuid NOT NULL REFERENCES public.instances(id) ON DELETE CASCADE,
+    created_by uuid NOT NULL REFERENCES auth.users(id),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz,
+    updated_by uuid REFERENCES auth.users(id),
+    lifecycle jsonb NOT NULL DEFAULT '{"log": [], "phase": "active"}'::jsonb,
+    links jsonb NOT NULL DEFAULT '[]'::jsonb,
+    entity_id uuid REFERENCES public.entities(id) ON DELETE SET NULL,
+    display_name text NOT NULL,
+    preferred_name text,
+    contact_email text,
+    contact_phone text,
+    membership_status text NOT NULL DEFAULT 'attendee' CHECK (membership_status IN ('attendee', 'member', 'member-in-process', 'inactive', 'removed')),
+    joined_at date,
+    baptized_at date,
+    sacraments jsonb NOT NULL DEFAULT '[]'::jsonb,
+    household_id uuid REFERENCES public.parishioners(id),
+    external_user_id uuid REFERENCES public.external_users(id),
+    care_notes text
+  );
+  CREATE INDEX parishioners_instance_idx ON public.parishioners (instance_id);
+  CREATE INDEX parishioners_household_idx ON public.parishioners (household_id);
+  ALTER TABLE public.parishioners ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON public.parishioners FROM anon, authenticated;
+  GRANT SELECT, INSERT, UPDATE, DELETE ON public.parishioners TO authenticated;
+  CREATE POLICY parishioners_office ON public.parishioners TO authenticated USING (church_office(instance_id)) WITH CHECK (church_office(instance_id));
+END $roll$;
+
 CREATE TABLE IF NOT EXISTS public.church_visitors (
   instance_id uuid NOT NULL REFERENCES public.instances(id) ON DELETE CASCADE,
   user_id     uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
