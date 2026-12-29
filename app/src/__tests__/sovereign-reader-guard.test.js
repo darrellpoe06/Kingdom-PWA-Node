@@ -120,3 +120,14 @@ describe('the shape of the lane', () => {
     expect(code).toMatch(/exit 2/);
   });
 });
+
+describe('the academy mode', () => {
+  const script = readFileSync(SCRIPT, 'utf8');
+  const block = script.slice(script.indexOf('elif [ "$MODE" = "academy" ]'), script.indexOf('elif [ "$MODE" = "reading" ]'));
+  it('reads counts and prices, never a lesson, an answer or a person', () => {
+    const queries = block.split('\n').filter((l) => l.includes('psql_q'));
+    expect(queries.length).toBeGreaterThan(6);
+    for (const q of queries) expect(q).not.toMatch(/\b(body|prompt|choices|correct|email|full_name|user_id|buyer_email|holder_name|signature)\b(?!\))/);
+    expect(block).not.toMatch(/\b(INSERT|UPDATE|DELETE|ALTER|DROP|TRUNCATE|GRANT)\b/);
+  });
+});

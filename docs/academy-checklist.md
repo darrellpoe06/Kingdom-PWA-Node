@@ -1,23 +1,53 @@
 # Poe Properties Academy: development checklist
 
-Updated 2026-12-28. "Built" means the code is merged and tested with stand-ins. "Proven live" means it was run on the
+Updated 2026-12-29. "Built" means the code is merged and tested with stand-ins. "Proven live" means it was run on the
 real site with real content.
 
-| Area | State | Content loaded | Proven live |
+| Area | State | Content | Proven live |
 | --- | --- | --- | --- |
+| Lessons | Loaded and published | 190 in five courses | Yes: counted in the live database |
+| Quizzes and grading | Loaded and published | 26 quizzes, 130 questions, each with an answer (one half-made draft, unseen) | Counted; graded on a private copy |
 | Accounts | Built; registration closed | none needed | No |
-| Administration | Built: students, access, certificates, lessons, files, quizzes, products, orders, sales | none | No |
-| Manuscript in the five courses | Import built; private file of 190 lessons ready | Waiting: owner loads it | No |
-| Lesson reader, progress, notes, bookmarks, read-aloud | Built | waiting on lessons | No |
-| Quizzes and certificates | Built; quiz loader | 130 questions drafted, waiting on the owner's review | No |
-| Interactive worksheets | Built: printed blanks become boxes | arrives with lessons | No |
-| Audio and video | Player and upload built | no recordings exist | No |
-| Bookstore | Built: digital, audio, workbook, printed, collection | no download files | No |
-| Square checkout, enrollment, refunds | Built; sandbox connected, live site answers test mode | no purchase made yet | Partly |
-| Emails | Order confirmation and shipping note built; sign-in mail waiting on its password | waiting on mail secrets | No |
-| Policies | Drafts, marked not in force | | No |
-| Free previews and sample lesson | Free lessons listed once marked; readiness assessments not written | no lesson marked | No |
-| Launch banner | Built, preview at /academy/banner; not on the homepage | artwork supplied | No |
+| Administration | Built | | Owner loaded the book |
+| Reader, progress, notes, worksheets, certificates | Built | arrives with lessons | Private copy and CI |
+| Covers | Drawn, one design for each format | in the app | On merge |
+| Digital book and workbook | Files made and handed to the owner | not yet uploaded | No |
+| Audio and video | Player and upload built | no recordings | No |
+| Square checkout, enrollment, refunds | Sandbox connected; Square's signed test event accepted | no purchase yet | Partly |
+| Products and prices | 11 priced, all off sale | no files | No |
+| Sign-in and order email | Built; lane repaired | waiting on `SMTP_APP_PASSWORD` | No |
+| Policies | Drafts, marked not in force | refunds, access, shipping undecided | No |
+| Homepage banner | On the homepage behind the launch switch: shows nothing | artwork supplied | No |
+| Free previews | Supported | no lesson marked | No |
+
+Read from the live database on 2026-12-29 by the `academy` mode of `sovereign-read` (counts only).
+
+## Launch preparation (2026-12-29)
+
+**Changed, and why:**
+
+- **Covers** (`art.jsx`): the placeholder became the drawn cover. Recorded in `controls-removed.json`.
+- **Homepage banner** (`HomeBanner.jsx`, `PropertiesDoor.jsx`): below the portals, above the rentals, fetched and shown
+  only when `LAUNCHED` is true (`academy-home-banner.test.jsx`).
+- **Downloads:** the workbook was built from the lessons' own worksheets; the digital book is the manuscript with its
+  cover and 18 run-together tables redrawn, same words. Both are private and are not in this repository.
+- **One mail password:** the Square connector uses `SMTP_APP_PASSWORD` for order mail when no separate one is set.
+- **Email lane repair** (`email-door-over-tailnet.sh`): the remote script's `read` swallowed the script's own next line,
+  so verify crashed and wire would have run the password as a command. Two tests reproduce it; the live verify now
+  completes. The lane also moved to the `house` runner, where the tailnet join works.
+
+## Gaps (launch preparation)
+
+| Where | Before | After |
+| --- | --- | --- |
+| Every surface | placeholder cover; no banner slot on the homepage | closed: cover drawn; banner waits for the switch |
+| Every person | visitors see no change until launch | closed: banner renders nothing while the switch is off |
+| Not in the app yet | book and workbook files not uploaded; no audiobook or video | open: owner uploads; audio off sale. re-review: 2027-01-15 |
+| What was already there | the test pinned the broken pipe lines | closed: it now runs what the NAS receives |
+| What could be lost | the author's own book file | closed: unchanged; the tables are redrawn in a copy |
+| Every road in | checkout in test mode is administrators only | closed: unchanged |
+| When it fails | a purchase that does not open the course | open: not yet tried live. re-review: at the first test purchase |
+| Who watches it | the `academy` read counts purchases and access | closed: run after the test purchase |
 
 ## Whole-journey proof on a private copy (2026-12-28)
 
@@ -78,15 +108,10 @@ on a private copy passes 83/83 with the book (Square faked). Not proven: the nex
 
 ## Needed from the owner
 
-- On the administration page, choose the private lesson and quiz files together in "Load the whole book".
-- Square sandbox access token, saved as the repository Actions secret `ACADEMY_SQUARE_SANDBOX_TOKEN` (never in a file
-  or in chat). The "Academy — connect Square sandbox" workflow does the rest (DR-2472).
-- A Google App Password for the sender address, saved as the repository secret `SMTP_APP_PASSWORD`; without it no
-  verification or reset email is sent.
-- For order email: repository secrets `ACADEMY_MAIL_ADDRESS` and `ACADEMY_MAIL_APP_PASSWORD` (a separate Academy
-  Gmail account is recommended), then run the Square connector again (DR-2479).
-- Mark the free lessons on the administration page.
-- Supply the end of chapter 22: the manuscript file stops mid-sentence.
-- The digital book, workbook and audiobook files; any recordings (no paid voice or video service without approval).
-- Shipping charge and time, refund terms, access length, sales tax, and approval of the policy drafts.
-- Approval of live payments, public registration and launch.
+- Upload the digital book and workbook files on the administration page, under Products.
+- Load the corrected lesson file (one table in chapter 3) together with the quiz file.
+- One test purchase in Square's sandbox: **Next**, then **Test Payment**.
+- A Google App Password for the sender address, saved as the repository secret `SMTP_APP_PASSWORD`.
+- Confirm prices, refund terms, access length, sales tax and the policy drafts.
+- Chapter 22 stops mid-sentence (page 604).
+- At launch: live Square credentials with a linked bank account, then approval of payments, registration and launch.

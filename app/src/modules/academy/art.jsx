@@ -68,12 +68,48 @@ export function Icon({ name }) {
   );
 }
 
+const SERIF = '"Playfair Display",Georgia,"Times New Roman",serif';
+const SANS = '"DM Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+
+/** The book's cover, drawn: one design for every format. The same drawing is printed on the downloads. */
 export function Cover({ kind }) {
+  const line = (y, size, fill, words, more = {}) => (
+    <text x="400" y={y} textAnchor="middle" fontSize={size} fill={fill} fontFamily={SERIF} {...more}>
+      {words}
+    </text>
+  );
   return (
-    <div className="pa-cover" role="img" aria-label={`Temporary cover placeholder: ${kind}`}>
-      <span>Placeholder cover</span>
-      <b>From Property to Prosperity</b>
-      <span>{kind}</span>
-    </div>
+    <svg className="pa-cover-art" viewBox="0 0 800 1000" role="img" aria-label={`From Property to Prosperity by Christina Poe, LCSW: ${kind}`}>
+      <rect width="800" height="1000" fill="#0B0B0C" />
+      <rect x="24" y="24" width="752" height="952" fill="none" stroke="#D4AF57" strokeWidth="4" />
+      <rect x="38" y="38" width="724" height="924" fill="none" stroke="#3A3222" strokeWidth="2" />
+      <g transform="translate(304 76) scale(3)">
+        <path d="M2 34 28 6l18 19" fill="none" stroke="#D4AF57" strokeWidth="4" />
+        <path d="M36 15 44 8l18 19" fill="none" stroke="#E0262C" strokeWidth="4" />
+        <path d="M47 11V5h6v12" fill="#E0262C" />
+        <path d="M23 24h4v4h-4zm6 0h4v4h-4zm-6 6h4v4h-4zm6 0h4v4h-4z" fill="#D4AF57" />
+      </g>
+      <text x="400" y="258" textAnchor="middle" fontSize="50" fontWeight="700" fontFamily={SERIF} fill="#F5EFE0">
+        <tspan fill="#E0262C" fontStyle="italic">
+          Poe
+        </tspan>{' '}
+        Properties
+      </text>
+      <text x="406" y="296" textAnchor="middle" fontSize="22" letterSpacing="12" fontFamily={SANS} fill="#D4AF57">
+        ACADEMY
+      </text>
+      <path d="M250 330h300" stroke="#D4AF57" strokeWidth="2" />
+      {line(438, 76, '#F5EFE0', 'From Property', { fontWeight: 700, fontStyle: 'italic' })}
+      {line(505, 54, '#F5EFE0', 'to', { fontStyle: 'italic' })}
+      {line(620, 120, '#F0D489', 'Prosperity', { fontWeight: 800, fontStyle: 'italic' })}
+      <path d="M140 664C300 630 470 630 660 646 500 642 320 650 140 664Z" fill="#C40F16" />
+      {line(722, 28, '#CFC7B2', 'The Complete Guide to Financial Freedom,')}
+      {line(760, 28, '#CFC7B2', 'Real Estate, and Generational Wealth')}
+      {line(840, 34, '#F5EFE0', 'Christina Poe, LCSW')}
+      <rect x="40" y="878" width="720" height="82" fill="#9E0B11" />
+      <text x="405" y="930" textAnchor="middle" fontSize="30" letterSpacing="7" fontWeight="700" fontFamily={SANS} fill="#FFF8EC">
+        {String(kind).toUpperCase()}
+      </text>
+    </svg>
   );
 }
