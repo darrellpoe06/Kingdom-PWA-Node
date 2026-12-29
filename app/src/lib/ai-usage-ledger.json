@@ -6876,6 +6876,21 @@
       "notes": ""
     },
     {
+      "id": "academy-loader-retry-20261228",
+      "date": "2026-12-28",
+      "task": "Academy book loader finishes over a slow connection",
+      "drs": [
+        "DR-2480"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "dr-1403-what-programs-you",
       "date": "2026-11-10",
       "task": "L298 What Programs You: a spoken teaching on daily systems, the root, strongholds, reasoning with Yahweh, and believing Him first; four bands, verses verbatim",
@@ -14797,6 +14812,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 6,
       "notes": ""
+    },
+    {
+      "id": "a-new-user-never-sees-who-applied",
+      "date": "2026-12-28",
+      "task": "The as-a-new-user screen showed an applicant's name; the alerts feed, the bar and the lens guard now hold it",
+      "drs": [
+        "DR-2504"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
+      "notes": "Proven to catch: the new test and the new guard rule both fail on the old code."
     },
     {
       "id": "lesson-ll431-nas-17408163",

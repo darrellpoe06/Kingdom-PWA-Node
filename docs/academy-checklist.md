@@ -44,6 +44,34 @@ node scripts/e2e/academy-journey.mjs --stack <scratch dir> --dist <dist>
 - **Chapter calculators** and **Previous/Next** links on each lesson.
 - **One launch switch** (`launch.js`, `LAUNCHED = false`) replaces separate preview wording and registration flags.
 
+## The loader finishes over a slow connection (2026-12-28)
+
+**Seen on the live site:** the first load of the book stored the lessons and 10 quizzes, then stopped with "The server
+did not answer". Why that one reply was missing is not known; the server's logs were not read.
+
+**What made one slow reply fatal:** a load was over 300 calls in a row, each given 20 seconds and never asked again,
+and a stopped quiz stayed behind as a half-made draft that the question total then counted.
+
+**Changed:** a quiz's questions and keys each save in one call (4 calls a quiz, not 12); loading calls get 60 seconds
+and are tried 3 times; a half-made quiz is removed before the quiz is made again; the total counts only published
+quizzes; the message says to choose both files again, and no longer says "drafts" about lessons it then published.
+
+**Proof:** four tests that lose a reply fail on the old loader and pass now; all Academy tests pass; the whole journey
+on a private copy passes 83/83 with the book (Square faked). Not proven: the next load on the live site.
+
+## Gaps
+
+| Where | Before | After |
+| --- | --- | --- |
+| Every surface | whole-book box and quiz box stopped on one silent reply | closed: both use the same retry for quizzes |
+| Every person | administrators loading content | closed: students do not run this |
+| Not in the app yet | no progress count while loading | open: not needed to finish a load. re-review: 2027-01-15 |
+| What was already there | published quizzes and edited lessons are kept | closed: unchanged |
+| What could be lost | a draft quiz on a lesson in the file is removed | closed: only an interrupted load or create leaves one |
+| Every road in | lesson box alone, quiz box, whole-book box | open: the lesson box alone keeps one try; it saves in one call. re-review: 2027-01-15 |
+| When it fails | a count and "try again" | closed: says to choose both files again |
+| Who watches it | the person loading reads the message | open: no server-side record of a stopped load. re-review: 2027-01-15 |
+
 ## Phase 3 enhancements
 
 - Advanced mortgage calculator, with Karl's Mortgage Calculator as the reference (owner's preference, 2026-12-28).

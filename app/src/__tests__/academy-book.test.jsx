@@ -57,21 +57,24 @@ describe('a corrected quiz file', () => {
     const did = [];
     const from = (table) => {
       let gone = false;
+      let added = false;
       const q = {
         select: () => q,
         order: () => q,
-        insert: () => (did.push(`insert ${table}`), q),
+        insert: () => ((added = true), did.push(`insert ${table}`), q),
         update: () => q,
         delete: () => ((gone = true), q),
-        eq: () => (gone ? (did.push(`delete ${table}`), Promise.resolve({ error: null })) : q),
+        eq: () => q,
+        in: () => q,
         maybeSingle: () => q,
         then: (f) => {
+          if (gone) return (did.push(`delete ${table}`), Promise.resolve({ error: null }).then(f));
           const data = {
             academy_lessons: [{ id: first.id }],
             academy_quizzes: [{ id: 'old', lesson_id: first.id, status: 'published' }],
             academy_quiz_questions: stored,
           }[table];
-          return Promise.resolve({ data: data || { id: 'q1' }, error: null }).then(f);
+          return Promise.resolve({ data: added || !data ? [{ id: 'q1', position: 1 }] : data, error: null }).then(f);
         },
       };
       return q;
@@ -101,6 +104,97 @@ describe('a corrected quiz file', () => {
 describe('the one-step loader', () => {
   it('refuses files that are not the lesson or quiz file', async () => {
     for (const texts of [[], ['not json'], ['{"format":"other"}']]) expect((await loadBook({}, texts)).ok).toBe(false);
+  });
+});
+
+// A small stand-in for the database. `lose` names a reply that never arrives, before or after the write happened.
+function store(lose = () => null) {
+  const tables = { academy_lessons: [], academy_quizzes: [], academy_quiz_questions: [], academy_quiz_keys: [], academy_entitlements: [] };
+  let serial = 0;
+  const from = (table) => {
+    const tests = [];
+    let op = 'select';
+    let input = null;
+    const hit = () => tables[table].filter((r) => tests.every((t) => t(r)));
+    const act = () => {
+      if (op === 'insert' || op === 'upsert') {
+        const rows = [].concat(input).map((r) => ({ id: r.id || `row-${++serial}`, ...(table === 'academy_quizzes' ? { status: 'draft' } : {}), ...r }));
+        tables[table].push(...rows);
+        return rows;
+      }
+      const rows = hit();
+      if (op === 'update') rows.forEach((r) => Object.assign(r, input));
+      if (op === 'delete') {
+        tables[table] = tables[table].filter((r) => !rows.includes(r));
+        if (table === 'academy_quizzes')
+          tables.academy_quiz_questions = tables.academy_quiz_questions.filter((x) => !rows.some((r) => r.id === x.quiz_id));
+      }
+      return rows.map((r) => ({ ...r }));
+    };
+    const q = {
+      select: () => q,
+      order: () => q,
+      maybeSingle: () => q,
+      insert: (v) => ((op = 'insert'), (input = v), q),
+      upsert: (v) => ((op = 'upsert'), (input = v), q),
+      update: (v) => ((op = 'update'), (input = v), q),
+      delete: () => ((op = 'delete'), q),
+      eq: (k, v) => (tests.push((r) => r[k] === v), q),
+      neq: (k, v) => (tests.push((r) => (r[k] || '') !== v), q),
+      in: (k, v) => (tests.push((r) => v.includes(r[k])), q),
+      then: (ok, bad) => {
+        const lost = lose({ table, op, input });
+        if (lost === 'before') return Promise.reject(new Error('gone')).then(ok, bad);
+        const data = act();
+        if (lost === 'after') return Promise.reject(new Error('gone')).then(ok, bad);
+        return Promise.resolve({ data, error: null }).then(ok, bad);
+      },
+    };
+    return q;
+  };
+  return { client: { from, auth: { getUser: async () => ({ data: { user: { id: 'me' } }, error: null }) } }, tables };
+}
+
+describe('a reply that never arrives', () => {
+  const lessons = outline('investor').slice(0, 3);
+  const files = [
+    JSON.stringify({ format: 'poe-academy-lessons', lessons: lessons.map((l) => ({ id: l.id, body: 'Words' })) }),
+    JSON.stringify({ format: 'poe-academy-quizzes', quizzes: lessons.map((l) => ({ lesson_id: l.id, title: 'Check', pass_pct: 70, text: 'One?\n* a\n- b\n\nTwo?\n- c\n* d' })) }),
+  ];
+  const once = (match, when) => {
+    let done = false;
+    return (step) => (!done && match(step) ? ((done = true), when) : null);
+  };
+  const whole = (tables) => {
+    expect(tables.academy_quizzes.map((q) => [q.lesson_id, q.status])).toEqual(lessons.map((l) => [l.id, 'published']));
+    expect(tables.academy_quiz_questions.length).toBe(6);
+  };
+
+  it.each([
+    ['the questions are not saved', (s) => s.table === 'academy_quiz_questions' && s.op === 'insert', 'before'],
+    ['the keys are saved but the answer is lost', (s) => s.table === 'academy_quiz_keys' && s.op === 'insert', 'after'],
+    ['the quiz is published but the answer is lost', (s) => s.table === 'academy_quizzes' && s.op === 'update', 'after'],
+  ])('finishes the load when %s, with no quiz twice and none half made', async (_, match, when) => {
+    const d = store(once(match, when));
+    const r = await loadBook(d.client, files, { wait: 0 });
+    expect(r.ok).toBe(true);
+    expect(r.message).toContain('3 published lessons, 3 quizzes, 6 questions');
+    expect(r.message).not.toContain('drafts');
+    whole(d.tables);
+  });
+
+  it('says to choose the files again when the server stays silent, and that run clears what was half made', async () => {
+    let down = true;
+    let saves = 0;
+    const d = store((s) => (down && s.table === 'academy_quiz_keys' && s.op === 'insert' && ++saves > 1 ? 'before' : down && saves > 1 && s.op === 'delete' ? 'before' : null));
+    const first = await loadBook(d.client, files, { wait: 0 });
+    expect(first.ok).toBe(false);
+    expect(first.message).toContain('Choose both files again');
+    expect(d.tables.academy_quizzes.some((q) => q.status === 'draft')).toBe(true);
+    down = false;
+    const second = await loadBook(d.client, files, { wait: 0 });
+    expect(second.message).toContain('3 published lessons, 3 quizzes, 6 questions');
+    whole(d.tables);
   });
 });
 
