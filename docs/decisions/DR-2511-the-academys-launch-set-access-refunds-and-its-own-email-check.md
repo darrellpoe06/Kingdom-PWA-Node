@@ -19,8 +19,7 @@ rule that turns on downloads needs a record of them, and there was none.
 - The sitewide sign-in settings accept an address without proof (`MAILER_AUTOCONFIRM` true).
 - No record of a download existed: the file's address was made as soon as the dashboard opened.
 - The live database, read 2026-12-29: 190 lessons and 26 quizzes published; eleven products priced, none on sale.
-- On a private copy with Square's sandbox the whole journey passed, 94 of 94 checks, including the proof link, the
-  refused purchase before it, the refused file before a record, and the refund check.
+- On a private copy with Square's sandbox the whole journey passed, 94 of 94 checks.
 
 ## Decision
 
@@ -30,10 +29,8 @@ rule that turns on downloads needs a record of them, and there was none.
    substantially completed when more than half its lessons are marked complete or its certificate is issued. A
    downloaded file is not refunded unless faulty and not replaceable. The Complete Academy refunds the price less the
    separate price of what was used. The wording stays marked as a draft until the owner approves it.
-3. **The wording is applied by a person.** The administrator presses Refund check beside an order and refunds in
-   Square. A full refund ends access by itself; a part refund does not.
-4. **Downloads are recorded first.** `academy_record_download` writes the record, and storage opens a product file only
-   to a person who has one.
+3. **A person applies the terms:** Refund check beside an order, then the refund in Square.
+4. **Downloads are recorded first:** storage opens a product file only to a person who has a record.
 5. **The Academy's own email check** (`/api/academy-verify-email`): a signed link, 48 hours, one every two minutes.
    Checkout refuses a student whose proved address is not their sign-in address. The server alone writes it. The
    sitewide sign-in settings are not changed.
