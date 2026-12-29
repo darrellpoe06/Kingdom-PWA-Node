@@ -115,18 +115,18 @@ function AddToSpace({ row, spaces, who, onDone }) {
   const [role, setRole] = useState('member');
   const [state, setState] = useState({ phase: 'idle', text: '' });
   useEffect(() => { if (!spaceId && spaces[0]) setSpaceId(spaces[0].instanceId); }, [spaces, spaceId]);
-  if (!row.userId || spaces.length === 0) return null;
-  const space = spaces.find((s) => s.instanceId === spaceId) || spaces[0];
+  const [picked, setPicked] = useState('');
+  const space = spaces.find((s) => s.instanceId === spaceId) || spaces[0] || null;
   // WHAT THEY ARE THERE (DR-0839; Darrell: "Want to add 1099 and other
   // options and apps to add people to"): on the Poe Properties space the
   // placements are tenant, household, 1099 worker and manager, written as the
   // invite the door claims from; everywhere else member, viewer, admin.
-  const placements = placementsFor(space);
+  const placements = space ? placementsFor(space) : [];
   // WHICH HOME (DR-2497). "Tenant" with no home let nobody in anywhere.
-  const as = placements.some((p) => p.key === role) ? role : placements[0].key;
-  const askHome = open && isPropertiesSpace(space) && NEEDS_A_HOME.includes(as);
-  const homes = useHomes(space.instanceId, askHome);
-  const [picked, setPicked] = useState('');
+  const as = placements.some((p) => p.key === role) ? role : placements[0]?.key;
+  const askHome = Boolean(open && space && isPropertiesSpace(space) && NEEDS_A_HOME.includes(as));
+  const homes = useHomes(space?.instanceId, askHome);
+  if (!row.userId || !space) return null;
   // The home that already has this person's cell or email on it is chosen for them.
   const homeId = picked || homeFor({ emails: [row.rawEmail], phones: [row.phone] }, homes || [])?.tenancy_id || '';
   const home = (homes || []).find((h) => h.tenancy_id === homeId);
