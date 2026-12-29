@@ -13963,6 +13963,21 @@
       "notes": ""
     },
     {
+      "id": "l681-afterwards-build-thine-house",
+      "date": "2026-12-29",
+      "task": "Lesson train 33: L681 from an app row (a door you own at the end of every road)",
+      "drs": [
+        "DR-2512"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll520-the-comforter",
       "date": "2026-12-20",
       "task": "L520 The Comforter, Which Is the Holy Ghost (DR-2118)",
