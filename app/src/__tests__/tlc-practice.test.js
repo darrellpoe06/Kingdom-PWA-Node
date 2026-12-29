@@ -18,7 +18,7 @@ describe('the TLC clinical-team record', () => {
       expect(t.role, `${t.name} role`).toBeTruthy();
       expect(t.specialty, `${t.name} specialty`).toBeTruthy();
       expect(t.url, `${t.name} url`).toMatch(/^https:\/\/tlctherapysolutions\.me\//);
-      expect(t.photo, `${t.name} photo`).toMatch(/^https:\/\//);
+      expect(t.photo, `${t.name} photo`).toMatch(/^https:\/\/|\/assets\/tlc\/[a-z-]+\.jpg$/);
     }
   });
 
