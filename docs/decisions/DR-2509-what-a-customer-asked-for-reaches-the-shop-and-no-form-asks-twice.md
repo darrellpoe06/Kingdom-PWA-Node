@@ -18,6 +18,7 @@ Practice people walked Moore Divahs and the church bus on a phone, as DR-2502 pr
 - The shop's message list called a customer "Customer" and eight letters of a number.
 - "Sign in" under My orders left the shop's app for a page headed PoeTech.
 - The ride form and the order form asked for the name, cell and email the person had given a minute before.
+- 0442 (DR-2508) passed every test and was refused by the live database: the church roll table is in our test copy and not there. Twenty such tables were found. "Who is who" (DR-2501) and "who goes first" (0403) read the same table, so they failed live too.
 
 ## Decision
 
@@ -33,6 +34,7 @@ What was decided before, and how it stands:
 2. The shop reads its customers by the name they gave. Nobody else does.
 3. Signing in happens inside the shop's app.
 4. A form for the person signed in starts with what we hold. Only an empty box is filled, and it is theirs to change. It is done on the ride, order, conference, venue and ministry forms. A prayer request stays blank, because somebody may want it so.
+5. The church roll is made live, empty, for the church office only. The test copy now lacks every table the live one lacks, so a change that needs one is stopped before it lands. With the first draft of 0442 it stops.
 
 ## Impact
 
@@ -50,6 +52,7 @@ Requests already waiting appear the first time the shop opens its board. Nothing
 | Every road in: name and cell from an email or a cell sign-up | both filled | closed |
 | When it fails: the list cannot be read | it says so | closed |
 | Who watches it: every release | the walk runs on every change | closed |
+| The other nineteen tables: written once, never live, read by no screen; and the roll has no screen to fill it | left out of the test copy | open: Darrell says which are wanted; re-review: 2027-01-04 |
 | Signed in as them: customer, shop, rider, coordinator | walked | closed |
 
 ## Verification

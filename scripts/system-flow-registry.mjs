@@ -1073,6 +1073,7 @@ const NODES = [
     reads: [
       { res: 'db:usage_events', file: 'app/src/lib/church-newcomers.js', token: "rpc('church_newcomers'" },
       { res: 'db:church_visitors', file: 'app/src/lib/church-newcomers.js', token: "rpc('church_newcomers'" },
+      { res: 'db:parishioners', file: 'infra/supabase/migrations-auto/0442-the-church-office-is-told-who-came.sql', token: 'FROM parishioners r' },
     ],
     seeds: [], ends: 'The person is in the church, or is kept as a visitor who can be brought in later.',
   }),
@@ -3160,6 +3161,7 @@ const RESOURCES = {
   'cf:pages-api': { label: "Cloudflare's Pages API", source: 'Cloudflare holds the deployment and routing state; this repository can only ask it, and until #2057 nothing ever did.' },
   'hosted:db': { label: 'the retired hosted database' },
   'http:nas-photos': { label: 'photo server on the NAS', route: '/nas-photos' },
+  'db:parishioners': { label: 'The church roll', source: 'The church office keeps it by hand; no screen of ours fills it yet, and it is empty live. A screen for it is a DR-2509 gap, re-review 2027-01-04.' },
   'http:api.bfl.ai': { label: 'Black Forest Labs image API (FLUX), prepaid credits', source: 'An outside paid provider: generates the text-free thumbnail masters for the Learn presentation pipeline; the workflow spends at most its per-run cap (DR-0076 budget brake).' },
   'nas:house-devices': { label: 'which machines the house can still reach (last-run.json and state.json on the NAS)', sink: 'A ledger and a bell: the family is rung once on the ntfy topic and loops-health.yml reads last-run.json over SSH, which this graph does not model as a read (DR-1882).' },
   'nas:learn-thumbs': { label: 'the paid Learn pictures kept on the NAS (masters + each run\u2019s ledger)', sink: 'The durable copy of pictures already paid for, kept because the GitHub artifact expires and the runner cache evicts in 7 days; a person reads it at /volume1/PoeTech/learn-thumbs, and a later publish or re-compose step reads the masters from here rather than paying again.' },

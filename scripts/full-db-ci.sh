@@ -27,6 +27,10 @@ for f in schema-v1.sql schema-v1.1-tenant-join.sql schema-v1.2-numeric-sync.sql 
 done
 # This copy uses 0077's prayer table, not the older one of schema v2.7.
 run -c 'DROP TABLE IF EXISTS prayer_requests CASCADE' >/dev/null 2>&1
+# These were written in the base schema and never reached the live database (read there 2026-12-28, DR-2509). A test copy that has them
+# lets a change pass here and be refused there, so they are taken away before the first migration.
+LIVE_LACKS="ai_kudos conflict_checks data_liberation_progress donor_giving forecast_snapshots giving_reconciliations legal_matters matter_counsel matter_documents matter_financial_links matter_journal matter_key_dates matter_parties ministries ministry_signups parishioners service_offerings volunteer_hours workflow_settings workflow_state"
+for t in $LIVE_LACKS; do run -c "DROP TABLE IF EXISTS public.$t CASCADE" >/dev/null 2>&1; done
 skipped=()
 for f in migrations-auto/*.sql; do
   run --single-transaction -f "$f" >/dev/null 2>&1 || skipped+=("$(basename "$f")")
