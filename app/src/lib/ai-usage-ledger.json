@@ -1782,6 +1782,21 @@
       "notes": "Wall clock measured from session start 22:33Z to this entry, ~23:50Z. The estimate without AI is an engineer-style estimate, not a measurement."
     },
     {
+      "id": "shop-requests-2026-12-28",
+      "date": "2026-12-28",
+      "task": "A customer's request reaches the shop; forms do not ask twice (DR-2509)",
+      "drs": [
+        "DR-2509"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-2027-the-bible-is-read-with-every-control",
       "date": "2026-12-17",
       "task": "Bible chapter joins the app reader; house voice lights each word; voices reader gets pause, steps, speed, following, read-on",

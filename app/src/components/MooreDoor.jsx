@@ -10,6 +10,7 @@
 // capture carries source='moore-divahs-app' so the union's inbound is visible
 // on the CRM from day one.
 // =============================================================================
+import { useWhatWeHave } from '../lib/what-we-have.js';
 import React, { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import MessageWords from './MessageWords.jsx';
 import supabase, { readPersistedSession, signOut, identityLabel } from '../lib/supabase.js';
@@ -49,6 +50,7 @@ import DoorMapButton from './shell/DoorMapButton.jsx';
 import { doorMapGroup } from '../lib/app-map.js';
 import { reportDoorFault, faultSentence, reportIfFailed } from '../lib/door-feedback-sync.js';
 import { newestFirst } from '../lib/newest-first.js';
+import { givenName } from '../lib/given-name.js';
 
 const SERIF = { fontFamily: '"Fraunces", serif' };
 const fmt$ = (cents) => `$${(cents / 100).toFixed(2)}`;
@@ -56,6 +58,7 @@ const fmt$ = (cents) => `$${(cents / 100).toFixed(2)}`;
 // ---- shared: a public capture form that lands a forced-safe CRM lead --------
 function ContactCaptureForm({ pipeline, instanceSlug, promptLabel, notePlaceholder, okMessage, prefillNotes = '', fallback = null }) {
   const [f, setF] = useState({ name: '', contactValue: '', notes: '' });
+  useWhatWeHave(setF, { name: 'name', email: 'contactValue' });
   const [state, setState] = useState('idle'); // idle | sending | ok | error
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   // One-click reorder drops the prior piece into the note — editable, and a
@@ -173,6 +176,7 @@ function PublicClasses() {
 // ---- My Orders — the signed-in client's OWN history (0087 read-own lane) ----
 function MyOrders({ onReorder = null }) {
   const [state, setState] = useState({ phase: 'checking', rows: [] });
+  const [open, setOpen] = useState(false); // signing in happens here, in her own app (DR-2509)
   useEffect(() => {
     let on = true;
     supabase.auth.getSession().then(({ data }) => {
@@ -189,8 +193,9 @@ function MyOrders({ onReorder = null }) {
     return (
       <div className="text-xs text-[#5A5751]">
         <p>
-          Have an account? <a className="inline-block px-1 py-2 font-semibold underline" href="/?login=1">Sign in</a> and come back — your orders and class seats show up here.
+          Have an account? <button type="button" className="inline-block px-1 min-h-[44px] font-semibold underline" onClick={() => setOpen(true)}>Sign in</button> — your orders and class seats show up here.
         </p>
+        {open && <PasswordAuth mode="signin" embedded onSignedIn={() => window.location.reload()} />}
         {isInAppBrowser() && <p className="mt-1 text-[#B85838]">{IN_APP_BROWSER_HINT}</p>}
       </div>
     );
@@ -607,7 +612,7 @@ function DoorAuth({ role, onRole }) {
       ]);
       if (!on) return;
       if (r?.timedOut) { setChecking(false); onRole('signed-out'); return; }
-      setWho(identityLabel(live));
+      setWho(givenName(live) || identityLabel(live));
       // An RPC ERROR is not "not a member". Collapsing the two hid a real
       // backend fault behind a customer's view (2026-09-07: the sovereign
       // box answering wrong looked exactly like "you're just a customer").

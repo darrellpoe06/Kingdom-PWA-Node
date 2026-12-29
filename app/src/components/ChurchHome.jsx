@@ -16,6 +16,7 @@
 // ChurchOneVoice) came along untouched; COLG_DEFAULT_CHURCH moved to
 // lib/default-church.js so the shell's seed and this module share one record.
 // =============================================================================
+import { useWhatWeHave } from '../lib/what-we-have.js';
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { openFloating, closeFloating, isFloating, subscribeFloating } from '../lib/floating-player.js';
 import VideoSkip from './VideoSkip.jsx';
@@ -180,6 +181,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
   const [prError, setPrError] = useState('');
   const [showPrForm, setShowPrForm] = useState(false);
   const [ministryInterest, setMinistryInterest] = useState({ name: '', email: '', interest: '', skills: '' });
+  useWhatWeHave(setMinistryInterest, { name: 'name', email: 'email' });
   const [showMinistryForm, setShowMinistryForm] = useState(false);
   const [ministryNote, setMinistryNote] = useState('');
 

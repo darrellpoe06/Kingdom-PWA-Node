@@ -17,6 +17,7 @@
 // Word-first: "Bear ye one another’s burdens" (Galatians 6:2); the reminders so
 // "all things be done decently and in order" (1 Corinthians 14:40).
 // =============================================================================
+import { useWhatWeHave } from '../lib/what-we-have.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import MessageWords from './MessageWords.jsx';
 import { SectionTitle } from './shared.jsx';
@@ -699,6 +700,7 @@ function RiderRequestPanel({ slots, myRequests, reportSkip }) {
     serviceDate: runs[0]?.date || '', serviceSlot: runs[0]?.slotId || null,
     passengers: 1, accessibleNeeded: false, vanChoice: '', notes: '',
   });
+  useWhatWeHave(setForm, { name: 'riderName', cell: 'riderPhone' });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
