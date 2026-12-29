@@ -43,7 +43,7 @@ import AccessMatrix from './AccessMatrix.jsx'; import MessageWords from '../../c
 import { pickPreviewDoor, previewScope, previewDoorData, previewSeesPhoto } from './preview.js';
 import { setDoorCameraGrant } from './door-cameras.js';
 import { stageFromRecord, confirmDraft, tenancyRowFromDraft, vacantUnitRow } from './staging.js';
-import DocumentsDesk from './DocumentsDesk.jsx';
+import DocumentsDesk from './DocumentsDesk.jsx'; import MyInformation from './MyInformation.jsx';
 import ApplicationsTab from './ApplicationsTab.jsx'; import PlacePeople from './PlacePeople.jsx'; import RentalsWaiting from '../../components/RentalsWaiting.jsx'; import TenantForms from './TenantForms.jsx';
 import { TimelineTab, RoomsTab, DoorsBoard, GalleryTab, FilesTab, FULL_MAX_WIDTH, FULL_QUALITY } from './DoorTabs.jsx';
 import { SystemsTab } from './SystemsTab.jsx';
@@ -87,11 +87,11 @@ import { tenancyRowForDoor, tenancyForTenantInvite, advertisedPriceFollows } fro
 import { areaKeyFor, describeAddress, linkToAddress } from './addressing.js';
 import { addressNow, useAddress } from './use-address.js';
 import supabase from '../../lib/supabase.js';
-import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobFacts from './JobFacts.jsx'; import JobCrew from './JobCrew.jsx'; import { MyPayYear } from './WorkerYear.jsx'; import WhoLivesHere from './WhoLivesHere.jsx'; import { PaymentRecord } from './OnlineRent.jsx'; import { loadUnpostedPay, markPayPosted, payAlreadyInBooks, payToBookEntry } from './job-crew.js'; import TellTheTenant, { LastTold } from './TellTheTenant.jsx'; import { addToJob, crewText, partOf } from './job-crew.js';
+import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobFacts from './JobFacts.jsx'; import JobCrew from './JobCrew.jsx'; import { MyPayYear } from './WorkerYear.jsx'; import { MyWorkInfo } from './WorkerInfo.jsx'; import WhoLivesHere from './WhoLivesHere.jsx'; import { PaymentRecord } from './OnlineRent.jsx'; import { loadUnpostedPay, markPayPosted, payAlreadyInBooks, payToBookEntry } from './job-crew.js'; import TellTheTenant, { LastTold } from './TellTheTenant.jsx'; import { addToJob, crewText, partOf } from './job-crew.js';
 import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-work.js';
 import PortfolioTab from './PortfolioTab.jsx';
 import WhoFixedWhat from './WhoFixedWhat.jsx';
-import TeamActivity from './TeamActivity.jsx'; import HowWeTalk, { MarkMessage, ReadItOnceMore, useMyMarks } from './HowWeTalk.jsx';
+import TeamActivity from './TeamActivity.jsx'; import MyHomeAsk from './MyHomeAsk.jsx'; import { PeopleWhoWrote } from './WhoIsIn.jsx'; import HowWeTalk, { MarkMessage, ReadItOnceMore, useMyMarks } from './HowWeTalk.jsx';
 import { isRentedDoor } from '../../lib/door-occupancy.js';
 import { boundedRead, deadlineIn, READ_TIMEOUT_MS, OPTIONAL_TIMEOUT_MS as CLAIM_TIMEOUT_MS } from '../../lib/bounded-read.js';
 import { LAUNCH_PLAN, OPPORTUNITIES, CONSTRAINTS } from './config.js';
@@ -1086,7 +1086,9 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
       instanceId: d.door.instance_id, tenancyId: d.door.id, body: body.trim(),
       fromRole: realRole === 'owner' ? 'landlord' : realRole === 'field_worker' ? 'worker' : realRole,
     });
-    say(res.waits ? NOT_SENT : res.ok ? 'Sent, and on the record.' : `Not sent: ${res.reason}`);
+    // "Sent" only when somebody on the other side can open it (DR-2497).
+    const alone = (realRole === 'owner' || realRole === 'manager') && !d.door.tenant_user_id;
+    say(res.waits ? NOT_SENT : !res.ok ? `Not sent: ${res.reason}` : alone ? `Saved, and not read yet: ${d.door.tenant_name || 'the tenant'} is not in the app. Text them too. They will read this when they come in.` : 'Sent, and on the record.');
     refresh();
   };
 
@@ -1407,7 +1409,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   // door, no grant — and the owner of a landlord-type space. The places to
   // live are not theirs to be offered; the empty board with Add a door is.
   if (!doors.length && !rentals.length && !grants.length && !seatIsOwner(seat)) {
-    return <PlacesToLive vacancies={vacancies} claim={claim} reviewer={lens} />;
+    return <>{me && !lens && <MyHomeAsk onIn={boot} />}<PlacesToLive vacancies={vacancies} claim={claim} reviewer={lens} /></>;
   }
 
   return (
@@ -1548,6 +1550,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           So every door-scoped tab now carries the door's name, and says plainly
           when none is chosen instead of rendering an empty surface that looks
           like a property with no rooms. */}
+      {!preview && (role === 'owner' || role === 'manager') && <PeopleWhoWrote instanceId={everyInstance} owner={role === 'owner'} onChanged={() => { boot(); refresh(); }} />}
       {!preview && role === 'manager' && <ClosedHomes instanceId={everyInstance} onOpened={(id) => { setActiveId(id); refresh(); }} />}
       {every && seesEvery && (
         <EveryProperty
@@ -1585,7 +1588,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
         <MyWorkOrders jobs={openAssigned(assigned.jobs)} state={assigned.state} canOpen={(j) => [...doors, ...rentals].some((d) => d.id === jobDoorId(j))}
           onOpen={(j) => { setActiveId(jobDoorId(j)); setTab('jobs'); }} post={postJobDoc} onDone={refresh} />
       )}
-      {!preview && (realRole === 'field_worker' || (realRole === 'manager' && activeTab === 'jobs')) && showsMyWork(activeTab, face.tabs.find((t) => t.id === activeTab)?.locked) && <MyPayYear />}
+      {!preview && (realRole === 'field_worker' || (realRole === 'manager' && activeTab === 'jobs')) && showsMyWork(activeTab, face.tabs.find((t) => t.id === activeTab)?.locked) && <><MyWorkInfo instanceId={seat?.instance_id || activeDoor?.instance_id || null} /><MyPayYear /></>}
       {!every && (role === 'owner' || role === 'manager') && ['rent', 'documents', 'people'].includes(activeTab) && activeRental && !isOwnHome(activeRental) && <WhoLivesHere key={activeRental.id} tenancy={activeDoor} rental={activeRental} owner={role === 'owner' && !preview} go={(t) => face.tabs.some((x) => x.id === t && !x.locked) && setTab(t)} onChanged={() => { boot(); refresh(); }} />}
       {!every && activeTab === 'rent' && activeDoor?.id && ['owner', 'manager', 'tenant'].includes(role) && <PaymentRecord key={activeDoor.id} tenancyId={activeDoor.id} landed={typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('rent_payment')} />}
       {(() => {
@@ -1595,7 +1598,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           return <Card title={current.label}><Empty>{current.lockReason}</Empty></Card>;
         }
         switch (activeTab) {
-          case 'door': return <DoorCard door={tenantFace && seen.vacant ? null : activeDoor} vacant={tenantFace && seen.vacant} since={tenantFace ? seen.since : null} />;
+          case 'door': return <><DoorCard door={tenantFace && seen.vacant ? null : activeDoor} vacant={tenantFace && seen.vacant} since={tenantFace ? seen.since : null} />{role === 'tenant' && !seen.vacant && activeDoor && <MyInformation key={activeDoor.id} tenancy={activeDoor} look={previewing} onChanged={boot} />}</>;
           // THE PICTURES OF THIS PLACE (DR-1199). The tenant reads no rentals
           // row, so the door's id comes from door_of_my_tenancy (askDoorId),
           // the same lookup the cameras and the wall use; the pictures and
@@ -1868,7 +1871,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           case 'dispatch':
             return <DispatchTab door={activeDoor} rental={activeRental} open={openWork} workers={workers} onDispatch={dispatchJob} />;
           case 'thread':
-            return <ThreadTab messages={seen.messages} names={speakerNames} me={preview ? null : me} toTeam={role === 'field_worker'} tenant={role === 'tenant'} onSend={role === 'field_worker' ? addNote : sendMessage}
+            return <ThreadTab messages={seen.messages} notIn={(role === 'owner' || role === 'manager') && activeDoor && !activeDoor.tenant_user_id && activeDoor.tenant_name ? activeDoor.tenant_name : ''} names={speakerNames} me={preview ? null : me} toTeam={role === 'field_worker'} tenant={role === 'tenant'} onSend={role === 'field_worker' ? addNote : sendMessage}
               unread={unreadNote(record.unreadable)} />;
           case 'history':
             return <>{homePeople}<HistoryTab history={history} onNote={addNote} family={role === 'owner'}
@@ -2478,12 +2481,13 @@ function DispatchTab({ door, rental, open, workers = [], onDispatch }) {
 /** Told early, we can work with it (DR-2301). It fills the box; the tenant reads it, changes it and sends it. */
 const TELL_US_EARLY = 'My rent may be late. What happened: \nWhat I am doing about it: \nWhen I expect to pay, and how much: ';
 
-export function ThreadTab({ messages, names = null, onSend, unread = null, toTeam = false, me = null, tenant = false }) {
+export function ThreadTab({ notIn = '', messages, names = null, onSend, unread = null, toTeam = false, me = null, tenant = false }) {
   const [body, setBody] = useState('');
   const [marks, setMark] = useMyMarks(me);
   return (
     <Card title="Messages">
       {unread && <p className="text-xs text-[#9B2C1E] mb-2" style={serif} data-testid="thread-unread">{unread}</p>}
+      {notIn && <p className="text-sm text-[#1A1815] border-l-2 border-[#B8860B] pl-2 mb-2" data-testid="thread-not-in">{notIn} is not in the app yet and cannot read this here. Go to Every property, then Tenants in the app, to bring them in.</p>}
       {tenant && me && <RingMyPhone />}
       {tenant && !body && (
         <div className="mb-2" data-testid="tell-us-early">

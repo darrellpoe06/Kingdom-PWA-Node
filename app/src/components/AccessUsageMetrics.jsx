@@ -20,6 +20,8 @@
 // and surfaces pending invites; CHANGING access (revoke / adjust / grant) is a
 // deliberate human steward action, never auto-performed from here.
 import OurApps from './OurApps.jsx';
+import WhoTheyAre, { NotConnected } from './WhoTheyAre.jsx';
+import { loadWhoIsWho } from '../lib/who-is-who.js';
 import EditPerson from './EditPerson.jsx';
 import SamePerson, { TwoAccountsList, accountFacts, findTwoAccounts, withFacts } from './SamePerson.jsx';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
@@ -29,7 +31,9 @@ import SectionTabs from './SectionTabs.jsx';
 import PeopleYouKnow from './PeopleYouKnow.jsx';
 import UsageCalendar from './UsageCalendar.jsx';
 import LessonsWalked from './LessonsWalked.jsx';
-import { placementsFor, isPropertiesSpace, placePerson } from '../lib/people-placement.js';
+import WhichHome, { asHome, homeFor, useHomes } from './WhichHome.jsx';
+import { CONNECT } from '../modules/properties/connect-cloud.js';
+import { NEEDS_A_HOME, placementsFor, isPropertiesSpace, placePerson } from '../lib/people-placement.js';
 import { inviteToProperties } from '../modules/properties/cloud.js';
 import { phoneLoginEmail } from '../lib/supabase.js';
 import { isPhoneDoorEmail, nationalDigits } from '../lib/member-contact.js';
@@ -111,13 +115,21 @@ function AddToSpace({ row, spaces, who, onDone }) {
   const [role, setRole] = useState('member');
   const [state, setState] = useState({ phase: 'idle', text: '' });
   useEffect(() => { if (!spaceId && spaces[0]) setSpaceId(spaces[0].instanceId); }, [spaces, spaceId]);
-  if (!row.userId || spaces.length === 0) return null;
-  const space = spaces.find((s) => s.instanceId === spaceId) || spaces[0];
+  const [picked, setPicked] = useState('');
+  const space = spaces.find((s) => s.instanceId === spaceId) || spaces[0] || null;
   // WHAT THEY ARE THERE (DR-0839; Darrell: "Want to add 1099 and other
   // options and apps to add people to"): on the Poe Properties space the
   // placements are tenant, household, 1099 worker and manager, written as the
   // invite the door claims from; everywhere else member, viewer, admin.
-  const placements = placementsFor(space);
+  const placements = space ? placementsFor(space) : [];
+  // WHICH HOME (DR-2497). "Tenant" with no home let nobody in anywhere.
+  const as = placements.some((p) => p.key === role) ? role : placements[0]?.key;
+  const askHome = Boolean(open && space && isPropertiesSpace(space) && NEEDS_A_HOME.includes(as));
+  const homes = useHomes(space?.instanceId, askHome);
+  if (!row.userId || !space) return null;
+  // The home that already has this person's cell or email on it is chosen for them.
+  const homeId = picked || homeFor({ emails: [row.rawEmail], phones: [row.phone] }, homes || [])?.tenancy_id || '';
+  const home = (homes || []).find((h) => h.tenancy_id === homeId);
   const add = async () => {
     setState({ phase: 'busy', text: 'Adding…' });
     if (isPropertiesSpace(space)) {
@@ -128,7 +140,7 @@ function AddToSpace({ row, spaces, who, onDone }) {
         phones: row.phone ? [nationalDigits(row.phone)] : [],
         account: { userId: row.userId },
       };
-      const p = await placePerson({ person, space, placement: role, toPhoneEmail: phoneLoginEmail, addUserToSpace, inviteToSpace: async () => ({ ok: false, reason: 'not-this-road' }), inviteToProperties });
+      const p = await placePerson({ home: asHome(home), connect: CONNECT.connect, person, space, placement: as, toPhoneEmail: phoneLoginEmail, addUserToSpace, inviteToSpace: async () => ({ ok: false, reason: 'not-this-road' }), inviteToProperties });
       if (p.outcome === 'error') { setState({ phase: 'error', text: `Could not place: ${p.detail}.` }); return; }
       setState({ phase: 'done', text: `${p.name}: ${p.detail}.` });
       onDone && onDone(p);
@@ -158,7 +170,8 @@ function AddToSpace({ row, spaces, who, onDone }) {
           <select aria-label="Role" value={placements.some((p) => p.key === role) ? role : placements[0].key} onChange={(e) => setRole(e.target.value)} className="text-[0.6875rem] p-1 border border-[#E8E4DC] bg-white">
             {placements.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
           </select>
-          <button type="button" onClick={add} disabled={state.phase === 'busy'} data-testid="signup-add-to-space-go"
+          {askHome && <WhichHome homes={homes} value={homeId} onChange={setPicked} />}
+          <button type="button" onClick={add} disabled={state.phase === 'busy' || (askHome && !homeId)} data-testid="signup-add-to-space-go"
             className="text-[0.5625rem] uppercase tracking-wider px-2 py-1 border border-[#1A1815] text-[#1A1815] disabled:opacity-40 focus:outline focus:outline-2 focus:outline-[#B85838]">
             Add
           </button>
@@ -219,11 +232,13 @@ function PlatformSignups() {
   // shown on each row. Its own status: if it cannot be read, the list still
   // shows and the reason is said once, never as "never opened".
   const [doorsRes, setDoorsRes] = useState({ status: 'loading', data: null });
+  const [whoIs, setWhoIs] = useState(null); // every record of each person, and whether it is connected (0436)
   const load = useCallback(async () => {
     setRes((r) => ({ status: 'loading', data: r.data }));
     const [signups, doorsRead] = await Promise.all([fetchSignupMetrics(), fetchPersonDoors()]);
     setRes(signups);
     setDoorsRes(doorsRead);
+    loadWhoIsWho().then(setWhoIs);
   }, []);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -312,6 +327,7 @@ function PlatformSignups() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
             {tiles.map((t) => <Tile key={t.label} label={t.label} value={t.value} sub={t.sub} />)}
           </div>
+          <NotConnected got={whoIs} />
           {rows.length === 0 ? (
             <p className={note + ' italic'}>No accounts yet — when someone signs up on poetech.us they'll appear here.</p>
           ) : (
@@ -345,6 +361,7 @@ function PlatformSignups() {
                         {r.beganIt ? `began PoeTech ${dayLabel(row.created_at)}` : `with us since ${dayLabel(row.created_at)}`} · {r.activeNow ? 'active now' : (r.returned ? `active, last active ${r.lastSeen}` : (r.lastSeen === 'never' ? 'never signed back in' : `last active ${r.lastSeen}`))}
                       </div>
                       {r.places.length > 0 && <div className="text-[0.625rem] text-[#5A5751]" data-testid="signup-places">Places: {r.places.join(' · ')}</div>}
+                      {whoIs?.ok && r.userId && !mask ? <WhoTheyAre recs={whoIs.data[r.userId]} /> : null}
                       {/* WHICH APPS THEY HAVE OPENED, AND WHEN (DR-1591). */}
                       {doorIndex && r.userId && !r.isOurs ? (() => {
                         const dv = doorsView(doorIndex.get(r.userId), doorsSince, nowMs);

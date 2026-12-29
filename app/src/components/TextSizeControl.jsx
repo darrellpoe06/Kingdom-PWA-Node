@@ -327,14 +327,14 @@ export function BrandLockup({ name = '', tagline = '', nameTestId = 'collapsed-s
 // the row's free width. At Largest and Big Print the index.css rule still
 // lifts it out to the fixed bottom bar, exactly as before. On a phone the
 // in-row order is set in index.css (.ts-hatch-inline), measured at 320 px.
-export function TextSizeEscapeHatch({ collapsed, onShowHeader = null, siteName = '', siteTagline = '', inline = false }) {
+export function TextSizeEscapeHatch({ collapsed, onShowHeader = null, siteName = '', siteTagline = '', inline = false, tight = false }) {
   // Read so the row re-renders on every step, and so the ts-hatch-h publisher
   // inside TextSizeControl re-measures when the position flips.
   useTextSize();
   // Only when the header is tucked away — at ANY size (see above).
   if (!collapsed) return null;
   return (
-    <div data-testid="collapsed-row" className={`ts-chrome-region ts-escape-hatch bg-[#FAF8F4] ${inline ? 'ts-hatch-inline flex-1 min-w-0' : 'border-t border-[#E8E4DC]'} px-3 py-1 flex items-center justify-end gap-2 flex-wrap`}>
+    <div data-testid="collapsed-row" className={`ts-chrome-region ts-escape-hatch bg-[#FAF8F4] ${inline ? 'ts-hatch-inline flex-1 min-w-0' : 'border-t border-[#E8E4DC]'} ${tight ? 'pp-tight px-0' : 'px-3'} py-1 flex items-center justify-end gap-2 flex-wrap`}>
       {/* THE WAY BACK FROM THE HIDEAWAY, IN WORDS, ON THE LEFT (Darrell
           2026-09-23, Fold: "Lost the whole header?!!!!!!!!!!!" / "What
           happened to the features?!"). The only control that brought the
@@ -360,7 +360,7 @@ export function TextSizeEscapeHatch({ collapsed, onShowHeader = null, siteName =
           className={`flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 border border-[#1A1815] text-[#1A1815] hover:bg-[#1A1815] hover:text-white font-semibold whitespace-nowrap focus:outline focus:outline-2 focus:outline-[#B85838]`}
           style={{ fontSize: 'calc(11px / var(--ts-chrome-scale, 1))' }}
         >
-          <UiIcon name="chevronDown" /> <span className="hidden sm:inline">Show header</span><span className="sm:hidden">Header</span>
+          <UiIcon name="chevronDown" /> <span className={`hidden ${tight ? 'min-[840px]:inline' : 'sm:inline'}`}>Show header</span><span className={tight ? 'min-[840px]:hidden' : 'sm:hidden'}>Header</span>
         </button>
       )}
       {/* THE DOOR'S NAME STAYS ON THE ROW (Darrell 2026-09-23, same sitting,
@@ -389,10 +389,12 @@ export function TextSizeEscapeHatch({ collapsed, onShowHeader = null, siteName =
           possible?"). Below 640 px the five buttons took a line of their own;
           the dropdown holds all five in one control beside the way back. From
           640 px up the full row fits and stays. */}
-      <div className="sm:hidden [&_label>span]:hidden">{/* the two small letters beside the menu give their room to the name */}
+      {/* `tight` (2026-12-28, Darrell: "a lot of space at the top"): Poe Properties' name, the way back, the sizes and the way
+          out share one bar, so below 1100 px the sizes are the same dropdown a phone has. */}
+      <div className={`${tight ? 'min-[1100px]:hidden' : 'sm:hidden'} [&_label>span]:hidden`}>{/* the two small letters beside the menu give their room to the name */}
         <TextSizeControl variant="compact" />
       </div>
-      <div className="hidden sm:flex items-center gap-2">
+      <div className={`hidden ${tight ? 'min-[1100px]:flex' : 'sm:flex'} items-center gap-2`}>
         <span className="text-[#5A5751] font-semibold whitespace-nowrap" style={{ fontSize: 'calc(11px / var(--ts-chrome-scale, 1))' }}>
           Text size
         </span>

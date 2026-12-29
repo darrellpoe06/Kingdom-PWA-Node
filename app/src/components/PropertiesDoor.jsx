@@ -15,7 +15,7 @@
 // same rows (Darrell: "keeping both with latest Synced data").
 // =============================================================================
 import FinishDetails from './FinishDetails.jsx';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useRef, useCallback, useEffect, useMemo, useState } from 'react';
 import HeldChanges from './HeldChanges.jsx';
 import supabase, { resolveInitialSession, readPersistedSession, signOut } from '../lib/supabase.js';
 import PasswordAuth from './PasswordAuth.jsx';
@@ -159,6 +159,11 @@ export default function PropertiesDoor() {
   const standing = useMemo(() => (typeof window === 'undefined' ? null : readStatusTarget(window.location.search)), []);
   const view = doorSession(DOORS.properties, session || null);
   const shown = left ? null : view.session;
+  // WHY THEY CAME IS READ ONCE, WHEN THEY COME IN (2026-12-28, DR-2502). It rides the address, and the app tidies the address: read
+  // again at the first scroll it answered differently, and the whole screen was swapped with a half-typed form on it.
+  const cameTo = useRef(null);
+  if (!shown) cameTo.current = null;
+  else if (cameTo.current === null) cameTo.current = { landlord: readWhoIntent(window.location.search) === 'landlord' };
 
   // The platform staples (DR-0827), the same keys the PoeTech shell writes, so
   // one choice follows a person between the apps on the same phone.
@@ -221,7 +226,7 @@ export default function PropertiesDoor() {
         data-testid="properties-door-header"
       >
         <div className="px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-2 py-2.5 sm:py-3">
+          <div className={`flex items-center justify-between gap-2 ${headerCollapsed ? 'py-1' : 'py-2.5 sm:py-3'}`}>
             <div className="min-w-0 ts-chrome-region pp-lockup">
               {/* The roof mark + wordmark from the mock-up: "Poe" red,
                   "Properties" black, PROPERTY MANAGEMENT between gold rules.
@@ -231,25 +236,29 @@ export default function PropertiesDoor() {
                 <h1 className="pp-wordmark text-xl sm:text-2xl">
                   <span className="pp-red">Poe</span> Properties
                 </h1>
-                <p className="pp-strap">Property Management</p>
+                <p className={`pp-strap ${headerCollapsed ? 'pp-tuck' : ''}`}>Property Management</p>
               </div>
             </div>
+            {/* ONE BAR WHEN THE TOP IS TUCKED AWAY (2026-12-28): the way back and the sizes had a second bar under this one. */}
+            <TextSizeEscapeHatch inline tight collapsed={headerCollapsed} onShowHeader={toggleHeaderChrome} />
             <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 ts-chrome-region">
               {/* On a phone the way out moves into the space below: beside the
                   name it squeezed Poe Properties down to a P (DR-2246). */}
               {shown && <span className="hidden sm:flex items-center gap-2">{wayOut}</span>}
+              {!headerCollapsed && (
               <button
                 type="button"
                 onClick={toggleHeaderChrome}
-                aria-expanded={!headerCollapsed}
-                aria-label={headerCollapsed ? 'Show the full header (tagline, comfort controls, install, share)' : 'Hide the top space — keep only the bar for more room'}
-                title={headerCollapsed ? 'Show the full header' : 'Hide the top space (keep the bar)'}
+                aria-expanded
+                aria-label="Hide the top space — keep only the bar for more room"
+                title="Hide the top space (keep the bar)"
                 data-testid="properties-door-hideaway"
                 className="shrink-0 min-h-[2.25rem] min-w-[2.25rem] flex items-center justify-center border border-[#1A1815] bg-transparent text-[#1A1815] hover:border-[#B85838] hover:text-[#B85838] focus:outline focus:outline-2 focus:outline-[#B85838]"
               >
-                <UiIcon name={headerCollapsed ? 'chevronDown' : 'chevronUp'} className="text-base" />
-                <span className="sr-only">{headerCollapsed ? 'Show header' : 'Hide header'}</span>
+                <UiIcon name="chevronUp" className="text-base" />
+                <span className="sr-only">Hide header</span>
               </button>
+              )}
             </div>
           </div>
 
@@ -321,7 +330,6 @@ export default function PropertiesDoor() {
             </div>
           )}
         </div>
-        <TextSizeEscapeHatch collapsed={headerCollapsed} onShowHeader={toggleHeaderChrome} />
       </header>
 
       <main className="w-full flex-1 p-3 sm:p-4 lg:px-8">
@@ -346,7 +354,7 @@ export default function PropertiesDoor() {
             face. Anyone else, and anyone with a seat, gets the app. */}
         {/* A button to add what is missing, when the person wants to. It never opens by itself (DR-2473). */}
         {shown && <FinishDetails />}
-        {shown && (readWhoIntent(window.location.search) === 'landlord'
+        {shown && (cameTo.current.landlord
           ? <OwnSpace session={shown} />
           : <PropertiesApp surface="door" renderCameras={() => <Cameras />} />)}
         </>)}

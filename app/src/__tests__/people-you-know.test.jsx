@@ -31,7 +31,7 @@ vi.mock('../modules/properties/cloud.js', () => ({
   inviteToProperties: async (args) => { H.propInvites.push(args); return { ok: true, invite: { id: 'inv' } }; },
 }));
 vi.mock('../lib/supabase.js', () => ({
-  default: { auth: { getSession: async () => ({ data: { session: null } }) } },
+  default: { rpc: async () => ({ data: H.homes || [], error: null }), auth: { getSession: async () => ({ data: { session: null } }) } },
   phoneLoginEmail: (p) => { const d = String(p || '').replace(/\D+/g, ''); return d ? `${d.length === 10 ? '1' + d : d}@phone.poetech.us` : ''; },
   normalizePhone: (p) => String(p || '').replace(/\D+/g, ''),
 }));
@@ -88,10 +88,13 @@ describe('the people, matched and placed (pure)', () => {
     expect(r2).toMatchObject({ outcome: 'link', link: 'L' });
     expect(invites).toEqual([['family', '15550100123@phone.poetech.us', 'member', 'i-fam']]);
     expect(await placePerson({ ...deps, person: noAccount, space: CHURCH, placement: 'member' })).toMatchObject({ outcome: 'invited' });
-    const r4 = await placePerson({ ...deps, person: noAccount, space: PROPS, placement: 'tenant' });
+    // A tenant is let into a home, never into nothing (DR-2497).
+    expect(await placePerson({ ...deps, person: noAccount, space: PROPS, placement: 'tenant' })).toMatchObject({ outcome: 'error', detail: 'choose which home is theirs first' });
+    expect(props).toEqual([]);
+    const r4 = await placePerson({ ...deps, person: noAccount, space: PROPS, placement: 'tenant', home: { id: 't1', label: 'One', ref: 'one' } });
     expect(r4).toMatchObject({ outcome: 'invited' });
     expect(r4.detail).toContain('Tenant (the lease signer) on Poe Properties');
-    expect(props).toEqual([{ instanceId: 'i-pp', email: '', phone: '5550100123', roleLabel: 'tenant', tenancyId: null, scopeRef: '*', capabilities: [], displayName: 'Christiana Poe' }]);
+    expect(props).toEqual([{ instanceId: 'i-pp', email: '', phone: '5550100123', roleLabel: 'tenant', tenancyId: 't1', scopeRef: 'one', capabilities: [], displayName: 'Christiana Poe' }]);
     const r5 = await placePerson({ ...deps, person: noAccount, space: PROPS, placement: 'field_worker' });
     expect(props[1].capabilities).toEqual(['property.history', 'docs.add']);
     expect(r5.outcome).toBe('invited');
@@ -144,6 +147,7 @@ describe('the section, rendered', () => {
   it('places everyone ticked as tenants on Poe Properties, each write seen', async () => {
     H.table = { ok: true, rows: [{ name: 'Tenant One', phones: ['(555) 010-0201'], emails: [] }, { name: 'Tenant Two', phones: [], emails: ['two@example.org'] }], reason: '' };
     H.spaces = [FAMILY, PROPS];
+    H.homes = [{ tenancy_id: 't1', home: 'One', home_ref: 'one', phone: '555-010-0201', state: 'not asked' }, { tenancy_id: 't2', home: 'Two', home_ref: 'two', email: 'Two@example.org', state: 'not asked' }];
     await mount();
     const space = container.querySelector('select[aria-label="Space"]');
     await act(async () => { space.value = 'i-pp'; space.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -155,6 +159,7 @@ describe('the section, rendered', () => {
     await act(async () => { go.click(); });
     for (let i = 0; i < 6; i += 1) await act(async () => { await Promise.resolve(); });
     expect(H.propInvites.map((a) => [a.roleLabel, a.phone, a.email, a.displayName])).toEqual([['tenant', '5550100201', '', 'Tenant One'], ['tenant', '', 'two@example.org', 'Tenant Two']]);
+    expect(H.propInvites.map((a) => a.tenancyId)).toEqual(['t1', 't2']); // each into the home with their cell or email on it
     expect(container.querySelector('[data-testid="people-results"]').textContent).toContain('2 invited');
   });
 });

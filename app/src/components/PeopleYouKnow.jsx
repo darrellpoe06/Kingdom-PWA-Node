@@ -17,7 +17,9 @@ import { inviteToProperties } from '../modules/properties/cloud.js';
 import { phoneLoginEmail } from '../lib/supabase.js';
 import { formatPhone } from '../lib/member-contact.js';
 import { categoryLabel } from '../lib/signup-metrics.js';
-import { peopleFromContacts, matchAccounts, placementsFor, placeMany, placementSummary, isPropertiesSpace } from '../lib/people-placement.js';
+import WhichHome, { asHome, homeFor, useHomes } from './WhichHome.jsx';
+import { CONNECT } from '../modules/properties/connect-cloud.js';
+import { NEEDS_A_HOME, peopleFromContacts, matchAccounts, placementsFor, placeMany, placementSummary, isPropertiesSpace } from '../lib/people-placement.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 const btn = 'text-[0.5625rem] uppercase tracking-wider px-2 py-1 border focus:outline focus:outline-2 focus:outline-[#B85838] disabled:opacity-40';
@@ -55,6 +57,9 @@ export default function PeopleYouKnow() {
   const space = spaces.find((s) => s.instanceId === spaceId) || spaces[0] || null;
   const placements = useMemo(() => placementsFor(space), [space]);
   useEffect(() => { if (!placements.some((p) => p.key === placement)) setPlacement((placements[0] && placements[0].key) || ''); }, [placements, placement]);
+  const askHome = !!space && isPropertiesSpace(space) && NEEDS_A_HOME.includes(placement);
+  const homes = useHomes(space && space.instanceId, askHome);
+  const [homeId, setHomeId] = useState('');
   const people = useMemo(() => matchAccounts(peopleFromContacts(contacts.table, contacts.device), signups), [contacts, signups]);
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -69,7 +74,7 @@ export default function PeopleYouKnow() {
   const place = async (list) => {
     if (!space || !placement || list.length === 0) return;
     setBusy(true);
-    const r = await placeMany(list, { space, placement, toPhoneEmail: phoneLoginEmail, addUserToSpace, inviteToSpace, inviteToProperties });
+    const r = await placeMany(list, { home: asHome((homes || []).find((h) => h.tenancy_id === homeId)), homeOf: (p) => asHome(homeFor(p, homes || [])), connect: CONNECT.connect, space, placement, toPhoneEmail: phoneLoginEmail, addUserToSpace, inviteToSpace, inviteToProperties });
     setResults(r);
     setBusy(false);
   };
@@ -96,11 +101,12 @@ export default function PeopleYouKnow() {
             <select aria-label="As" value={placement} onChange={(e) => setPlacement(e.target.value)} className="text-[0.6875rem] p-1 border border-[#E8E4DC] bg-white">
               {placements.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
             </select>
+            {askHome && <WhichHome homes={homes} value={homeId} onChange={setHomeId} auto="The home with their cell or email on it" />}
             <button type="button" disabled={busy || picked.size === 0 || !space} onClick={() => place(people.filter((p) => picked.has(p.key)))} data-testid="people-place-picked" className={`${btn} border-[#1A1815] text-[#1A1815]`}>
               {busy ? 'Placing…' : `Place ${picked.size} ticked`}
             </button>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a name or number" aria-label="Find a person" className="text-[0.6875rem] p-1 border border-[#E8E4DC] bg-white flex-1 min-w-[10rem]" />
-            {space && isPropertiesSpace(space) ? <span className="text-[0.625rem] text-[#5A5751]" style={serif}>Tenants and workers are invited to all doors; set a door under Properties &gt; People when one is theirs.</span> : null}
+            {space && isPropertiesSpace(space) ? <span className="text-[0.625rem] text-[#5A5751]" style={serif}>{askHome ? 'A tenant is let into the home chosen here.' : 'Workers and managers are invited to every home; set one home under Properties, People, when only one is theirs.'}</span> : null}
           </div>
           {spaces.length === 0 ? <p className="text-xs mt-1 text-[#B85838]" style={serif}>You administer no space, so nobody can be placed from here.</p> : null}
           <div className="border border-[#E8E4DC] mt-2">

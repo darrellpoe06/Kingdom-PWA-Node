@@ -1,0 +1,292 @@
+{
+  "rental_tenancies": {
+    "app": "Poe Properties",
+    "who": "a tenant on a home",
+    "state": "in",
+    "how": "Signing in with the cell or email on the home",
+    "door": "come_home",
+    "proof": "0433-a-tenant-we-wrote-down-is-let-in-smoke.sql"
+  },
+  "property_access_invites": {
+    "app": "Poe Properties",
+    "who": "a tenant, household member, 1099 worker or manager who was invited",
+    "state": "in",
+    "how": "Signing in with the cell or email on the invitation",
+    "door": "claim_property_access",
+    "proof": "0425-one-person-who-has-two-accounts-is-found-smoke.sql"
+  },
+  "tenant_portal_requests": {
+    "app": "Poe Properties",
+    "who": "somebody who filled in the tenant form",
+    "state": "in",
+    "how": "An owner approves the form, and it is filed on the home; then as a tenant",
+    "door": "file_approved_tenant_form",
+    "proof": "0358-tenant-form-smoke.sql"
+  },
+  "church_leaders": {
+    "app": "The Love Corner",
+    "who": "a church leader",
+    "state": "in",
+    "how": "Signing in with the email on the leaders list",
+    "door": "join_church_instance",
+    "proof": "0297-church-onboarding-smoke.sql"
+  },
+  "tlc_onboarding_invites": {
+    "app": "TLC",
+    "who": "a colleague who was invited",
+    "state": "in",
+    "how": "Signing in with the email on the invitation",
+    "door": "tlc_onboarding_claim",
+    "proof": "0197-tlc-prefilled-invite-smoke.sql"
+  },
+  "account_emails": {
+    "app": "Every app",
+    "who": "anyone with more than one email",
+    "state": "in",
+    "how": "It is a way to sign in",
+    "door": "either_way_sign_in_check",
+    "proof": "0427-an-account-holds-more-than-one-email-smoke.sql"
+  },
+  "account_phones": {
+    "app": "Every app",
+    "who": "anyone with a cell on their account",
+    "state": "in",
+    "how": "It is a way to sign in",
+    "door": "either_way_sign_in_check",
+    "proof": "0400-either-way-in-smoke.sql"
+  },
+  "contractors_1099": {
+    "app": "Poe Properties",
+    "who": "a 1099 worker on the payment list",
+    "state": "open",
+    "why": "In only when somebody also invites them",
+    "due": "2026-12-30"
+  },
+  "work_order_crew": {
+    "app": "Poe Properties",
+    "who": "a worker put on a job by cell",
+    "state": "open",
+    "why": "In only when somebody also invites them",
+    "due": "2026-12-30"
+  },
+  "parishioners": {
+    "app": "The Love Corner",
+    "who": "a member on the church roll",
+    "state": "open",
+    "why": "Nothing ties the roll to a sign-in: only leaders and invited people get in",
+    "due": "2026-12-30"
+  },
+  "bus_drivers": {
+    "app": "The Love Corner",
+    "who": "somebody on the bus ministry",
+    "state": "open",
+    "why": "In by the link they are sent, never by their cell or email alone",
+    "due": "2026-12-30"
+  },
+  "instance_invites": {
+    "app": "PoeTech and The Love Corner",
+    "who": "somebody invited by email",
+    "state": "open",
+    "why": "A cell sign-in is not matched, and no database test walks the invitation",
+    "due": "2026-12-30"
+  },
+  "tlc_onboarding_packets": {
+    "app": "TLC",
+    "who": "a colleague filling in their packet",
+    "state": "open",
+    "why": "Found by the account that began it; a second account of the same person is not matched",
+    "due": "2026-12-31"
+  },
+  "tlc_job_applications": {
+    "app": "TLC",
+    "who": "somebody who applied to work there",
+    "state": "open",
+    "why": "Has no way to see where it stands",
+    "due": "2027-01-04"
+  },
+  "tlc_lesson_assignments": {
+    "app": "TLC",
+    "who": "a client given a lesson",
+    "state": "open",
+    "why": "Matched by email only",
+    "due": "2026-12-31"
+  },
+  "custom_orders": {
+    "app": "Moore Divahs",
+    "who": "a customer who ordered",
+    "state": "open",
+    "why": "Sees their orders by email only, never by cell, and no database test walks it",
+    "due": "2026-12-30"
+  },
+  "class_signups": {
+    "app": "Moore Divahs",
+    "who": "somebody who signed up for a class",
+    "state": "open",
+    "why": "Sees it by email only, never by cell, and no database test walks it",
+    "due": "2026-12-30"
+  },
+  "practice_leads": {
+    "app": "TLC",
+    "who": "somebody who asked about care",
+    "state": "no login",
+    "why": "The office calls them; nothing is theirs in the app until they are a client"
+  },
+  "crm_leads": {
+    "app": "PoeTech",
+    "who": "somebody we may do business with",
+    "state": "no login",
+    "why": "Our own list; no place was promised"
+  },
+  "rental_applications": {
+    "app": "Poe Properties",
+    "who": "somebody who applied for a home",
+    "state": "open",
+    "why": "Follows it by the link they were given; signing in is not tied to it",
+    "due": "2026-12-31"
+  },
+  "door_stays": {
+    "app": "Poe Properties",
+    "who": "a guest who asked for a stay",
+    "state": "open",
+    "why": "Follows it only when signed in as they asked",
+    "due": "2027-01-04"
+  },
+  "conference_public_registrations": {
+    "app": "The Love Corner",
+    "who": "somebody registered for a conference",
+    "state": "open",
+    "why": "They press to claim it; no database test walks it",
+    "due": "2027-01-04"
+  },
+  "venue_bookings": {
+    "app": "The Love Corner",
+    "who": "somebody who asked to use the building",
+    "state": "open",
+    "why": "Has no way to see where it stands",
+    "due": "2027-01-04"
+  },
+  "academy_customers": {
+    "app": "Academy",
+    "who": "a customer",
+    "state": "in",
+    "how": "The account is made first, and the cell is added to it",
+    "door": "academy_register",
+    "proof": "0419-academy-walls-smoke.sql"
+  },
+  "academy_orders": {
+    "app": "Academy",
+    "who": "somebody who bought a course",
+    "state": "open",
+    "why": "Tied to the account that paid; a purchase under another email is not matched",
+    "due": "2027-01-04"
+  },
+  "renters": {
+    "app": "PoeTech",
+    "who": "a renter in the older Rentals list",
+    "state": "open",
+    "why": "The older list is not the one tenants sign in to; say whether it is retired",
+    "due": "2027-01-04"
+  },
+  "renter_household_members": {
+    "app": "PoeTech",
+    "who": "their household in the older list",
+    "state": "open",
+    "why": "As above",
+    "due": "2027-01-04"
+  },
+  "external_users": {
+    "app": "PoeTech",
+    "who": "an older kind of account for renters",
+    "state": "open",
+    "why": "As above",
+    "due": "2027-01-04"
+  },
+  "tenant_invites": {
+    "app": "PoeTech",
+    "who": "an older kind of tenant invitation",
+    "state": "open",
+    "why": "As above",
+    "due": "2027-01-04"
+  },
+  "dev_team": {
+    "app": "Poe Properties",
+    "who": "somebody on a building project",
+    "state": "open",
+    "why": "Written by name; no way in",
+    "due": "2027-01-04"
+  },
+  "practice_ceu_entries": {
+    "app": "TLC",
+    "who": "a learner earning hours",
+    "state": "open",
+    "why": "Kept by email; not tied to a sign-in",
+    "due": "2027-01-04"
+  },
+  "scopes": {
+    "app": "Poe Properties",
+    "who": "a contractor on a scope of work",
+    "state": "open",
+    "why": "Written by name; no way in",
+    "due": "2027-01-04"
+  },
+  "contacts": {
+    "app": "PoeTech",
+    "who": "people in somebody's own phone book",
+    "state": "no login",
+    "why": "It is that person's own list, not a promise of a place"
+  },
+  "app_interest": {
+    "app": "Every app",
+    "who": "somebody who asked about an app",
+    "state": "no login",
+    "why": "They asked to be told; nothing is theirs in it yet"
+  },
+  "bus_ride_requests": {
+    "app": "The Love Corner",
+    "who": "somebody who asked for a ride",
+    "state": "no login",
+    "why": "The office calls them; the account that asked sees it"
+  },
+  "inquiries": {
+    "app": "PoeTech",
+    "who": "somebody who wrote in",
+    "state": "no login",
+    "why": "The address is hidden on purpose"
+  },
+  "payments": {
+    "app": "PoeTech",
+    "who": "who paid",
+    "state": "no login",
+    "why": "A receipt, not a person's place"
+  },
+  "phone_sign_in_misses": {
+    "app": "Every app",
+    "who": "a cell typed at sign-in with no account",
+    "state": "no login",
+    "why": "Kept to help them, never to let them in"
+  },
+  "venue_booking_messages": {
+    "app": "The Love Corner",
+    "who": "who wrote a line on a booking",
+    "state": "no login",
+    "why": "The booking is the record"
+  },
+  "venue_rate_card_notes": {
+    "app": "The Love Corner",
+    "who": "who wrote a note on a rate",
+    "state": "no login",
+    "why": "Office staff, already in"
+  },
+  "venue_rate_cards": {
+    "app": "The Love Corner",
+    "who": "who changed a rate",
+    "state": "no login",
+    "why": "Office staff, already in"
+  },
+  "choir_team_documents": {
+    "app": "The Love Corner",
+    "who": "the number of an email a paper came in",
+    "state": "no login",
+    "why": "Not a person"
+  }
+}

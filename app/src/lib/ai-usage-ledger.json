@@ -165,6 +165,21 @@
       "notes": "Reserved L335 and DR-1581 on origin with new-lesson.mjs. Every quotation a kjv token filled from app/public/bible/kjv, none typed. Video not watched; scholars' counts and dates carried as reported in UNCHECKED; first gate run failed on short child and youth bands, lengthened; re-review 2026-12-19."
     },
     {
+      "id": "who-is-who",
+      "date": "2026-12-28",
+      "task": "Each account shown beside every record we keep of that person, with the count not connected",
+      "drs": [
+        "DR-2501"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "signed-in-person-is-the-one-named",
       "date": "2026-11-24",
       "task": "Sign-in: the apps logged people in and out and named Christina as Darrell; three causes measured (GoTrue reuse interval 0, a leftover auth slot read at boot, a per-device profile) plus the phone account named by its digits; each fixed with a proven-to-catch pin",
@@ -1690,6 +1705,21 @@
       "notes": "16/16 Learn new-look, 25/25 live player; All Courses case proven to catch."
     },
     {
+      "id": "practice-people-20261228",
+      "date": "2026-12-28",
+      "task": "Practice people, one top bar, no name asked twice",
+      "drs": [
+        "DR-2502"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov92-the-voice-is-jacobs-voice",
       "date": "2026-11-18",
       "task": "Sovereign A.I. week 92 from one word over a forwarded IT Brew issue, Cheating the system: Word first on Genesis 27:22 and Ephesians 6:6, CheatBench taught as reported (honest work, honeypot, three kinds of cheating) with no rate and no ranking, four hand-written bands, every verse generator-filled from the KJV, and the house examined by its own files (test skips, the run-alone rule, the 25th ceiling raise, the verse fill).",
@@ -3122,6 +3152,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 0.3,
       "notes": "all five came through the Research door; L447 came from his own typed words and keeps its credit"
+    },
+    {
+      "id": "our-logs-and-records-come-home",
+      "date": "2026-12-28",
+      "task": "Decision: logs, answers and the code's history come home at no cost",
+      "drs": [
+        "DR-2500"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.1,
+      "estimateWithoutAiHours": 1,
+      "notes": ""
     },
     {
       "id": "a-dormant-road-is-not-a-road",
@@ -9248,6 +9293,21 @@
       "notes": "from the REV-0263 triage of 151 notes"
     },
     {
+      "id": "whoever-we-wrote-down-gets-in",
+      "date": "2026-12-28",
+      "task": "Every place that keeps a cell or email says how that person gets in, held by the build, with the Way written",
+      "drs": [
+        "DR-2499"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "one-account-2026-12-25",
       "date": "2026-12-25",
       "task": "One account holds an email and a phone",
@@ -12869,6 +12929,21 @@
       "notes": ""
     },
     {
+      "id": "no-stored-file-blocks-a-release",
+      "date": "2026-12-28",
+      "task": "The contrast report is made fresh and not committed",
+      "drs": [
+        "DR-2495"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "king-jesus-says-dr2382",
       "date": "2026-12-25",
       "task": "What does King Jesus say: L405 and the rule for new lessons",
@@ -15190,6 +15265,21 @@
       "notes": ""
     },
     {
+      "id": "tenant-keeps-information",
+      "date": "2026-12-28",
+      "task": "A tenant updates their own information and sees what they told us, and when",
+      "drs": [
+        "DR-2503"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "the-retry-repairs-instead-of-rewriting",
       "date": "2026-11-26",
       "task": "The root cause of the two-week lesson stall: the retry prompt carried the fault list but never the draft that failed, so every attempt rewrote the whole lesson and re-rolled all 100+ quotations",
@@ -15385,6 +15475,21 @@
       "notes": ""
     },
     {
+      "id": "what-we-need-from-a-worker",
+      "date": "2026-12-28",
+      "task": "The 1099 worker's form, and what is ready beside each person",
+      "drs": [
+        "DR-2491"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "a-door-lands-on-what-it-names",
       "date": "2026-11-13",
       "task": "The Love Corner hero's Watch button changed the section correctly and never moved the reader to it, so the player stayed below the fold and the button read as dead; a requested section now arrives, on all three roads",
@@ -15445,6 +15550,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "No token meter in this session; tokens and cost are null. Every figure in the newsletter is the maker's own claim; whether the tower's models folders are filled, whether either library reports usage, and behavior with the network off are not verified; re-review 2026-12-15."
+    },
+    {
+      "id": "each-home-tells-what-happened",
+      "date": "2026-12-28",
+      "task": "Tenants write before they are matched, one press lets them in, and each home shows its own record",
+      "drs": [
+        "DR-2497"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
     },
     {
       "id": "a-lesson-number-leaves-no-hole",

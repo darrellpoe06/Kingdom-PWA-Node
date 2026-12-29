@@ -1964,6 +1964,12 @@ const NODES = [
     ],
     seeds: [], ends: 'The owners see who was texted and by whom, and each person sees what was chosen for them.',
   }),
+  app('app/src/modules/properties/worker-info.js', {
+    id: 'worker-info', name: 'What we need from a 1099 worker (DR-2491)', purpose: 'A worker, or an owner for them, writes what work they do, when they can come, who to call and how they are paid; the owner sees what is still to get.',
+    reads: [{ res: 'db:worker_details', token: "'worker_info'" }],
+    writes: [{ res: 'db:worker_details', token: "'save_worker_info'" }],
+    seeds: [], ends: 'The owner reads what is ready beside each person.',
+  }),
   app('app/src/modules/properties/owner-deletes.js', {
     id: 'owner-deletes', name: 'Only an owner deletes or puts out (DR-2396)', purpose: 'An owner deletes a tenant for good, and reads who was put out or deleted, by whom and when.',
     reads: [{ res: 'db:put_out_log', token: "from('put_out_log')" }],
@@ -2838,6 +2844,20 @@ const NODES = [
     reads: [{ res: 'db:property_access_invites', file: 'app/src/modules/properties/cloud.js', token: "from('property_access_invites')" }],
     writes: [{ res: 'db:property_access_invites', token: "from('property_access_invites')" }],
     ends: 'claim_property_access gives them what was checked, lets in a tenant whose address is on a home (0433), and the People tab shows them by name.',
+  }),
+  app('app/src/lib/who-is-who.js', {
+    id: 'who-is-who', name: 'Who each person is, from every record kept of them, and whether it is connected (DR-2501)',
+    purpose: 'An owner sees at a glance who signed in and what they already are in the spaces they run',
+    reads: [{ res: 'db:rental_tenancies', token: "'who_is_who'" }],
+    writes: [],
+    ends: 'Signups and Tenants in the app show each record and the count of people not connected.',
+  }),
+  app('app/src/modules/properties/connect-cloud.js', {
+    id: 'a-tenant-is-connected', name: 'A tenant says which home is theirs, and an owner lets them in (Poe Properties, DR-2497)',
+    purpose: 'Somebody whose sign-in matched no home writes to the owners at once, and each home tells what happened with its tenant',
+    reads: [{ res: 'db:home_asks', token: "'people_who_wrote'" }, { res: 'db:home_ask_words', token: "'my_home_ask'" }],
+    writes: [{ res: 'db:home_asks', token: "'write_about_my_home'" }, { res: 'db:home_ask_words', token: "'answer_somebody'" }],
+    ends: 'An owner connects them (connect_to_home) and what was said is the first page of their thread.',
   }),
   app('app/functions/api/device-link.js', {
     id: 'tv-signin-mint', name: '/api/device-link (turns an approval into a session)',

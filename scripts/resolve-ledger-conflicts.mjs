@@ -972,8 +972,13 @@ export function resolveInTree(cwd, { log = console.log, err = console.error } = 
   }
 
   // 2. legibility-health.json — always regenerated from the merged sources.
+  // Since DR-2495 it is made where it is used and not committed: a branch cut before that lets its copy go.
   const guard = join(cwd, 'scripts/legibility-guard.mjs');
-  if (existsSync(guard)) {
+  const ignored = existsSync(join(cwd, '.gitignore')) && readFileSync(join(cwd, '.gitignore'), 'utf8').split('\n').includes(LEGIBILITY_HEALTH);
+  if (ignored) {
+    git(['rm', '-q', '--cached', '--ignore-unmatch', '--', LEGIBILITY_HEALTH], { cwd });
+    if (unmerged.includes(LEGIBILITY_HEALTH)) log('legibility-health.json: no longer committed; this branch lets its copy go.');
+  } else if (existsSync(guard)) {
     if (unmerged.includes(LEGIBILITY_HEALTH)) git(['checkout', '--ours', '--', LEGIBILITY_HEALTH], { cwd });
     const r = spawnSync(process.execPath, [guard, '--health'], { cwd, encoding: 'utf8' });
     if (r.status !== 0) {

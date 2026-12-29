@@ -88,6 +88,7 @@ export default function PeopleTab({
   known = NONE,
   same = NONE,
   onSame = null,
+  extra = null,
 }) {
   // Email OR cell phone (Darrell, 2026-08-26). Many tenants and 1099 workers
   // have no email at all — that is the whole premise of the phone+PIN door
@@ -161,6 +162,7 @@ export default function PeopleTab({
                 {[p.everywhere ? 'Every rental' : '', ...p.grants].filter(Boolean).join(' · ')}
               </div>
               {onCapabilities && (ROLE_CEILING[p.roleLabel] || []).length > 0 && <WhatTheyMayDo person={p} onSave={onCapabilities} />}
+              {extra && extra(p)}
               {onRevoke && <Btn onClick={() => onRevoke(p)}>Take away access</Btn>}
             </div>
           ))

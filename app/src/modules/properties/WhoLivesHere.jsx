@@ -11,6 +11,7 @@ import { formatPhone } from '../../lib/member-contact.js';
 import { localToday } from '../../lib/giving-records.js';
 import { sayDate } from './document-defaults.js';
 import { DeleteTenant } from './OwnerDeletes.jsx';
+import EditTenant from './EditTenant.jsx';
 
 const CARD = 'bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3';
 const SMALL = 'text-[0.8125rem] text-[#5A5751]';
@@ -25,7 +26,6 @@ export const livesHere = (t) => Boolean(t && String(t.tenant_name || '').trim() 
 export default function WhoLivesHere({ tenancy, rental = null, owner = false, go = () => {}, onChanged = () => {}, io = CLOUD, today = localToday() }) {
   const [open, setOpen] = useState('');
   const [day, setDay] = useState('');
-  const [who, setWho] = useState({ name: '', phone: '' });
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
   const [undo, setUndo] = useState(null);
@@ -74,6 +74,7 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
       </section>
     );
   const phone = String(tenancy.tenant_phone || '').trim();
+  const email = String(tenancy.tenant_email || '').trim();
   const gone = () => {
     const was = { status: tenancy.status, lease_end: tenancy.lease_end || null, moving_out_on: leaving };
     const home = { status: rental?.status, tenant_name: rental?.tenant_name ?? null };
@@ -98,7 +99,6 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
     setSaid('');
     setUndo(null);
     setDay('');
-    setWho({ name, phone });
   };
   return (
     <section className={CARD} data-testid="who-lives-here">
@@ -128,7 +128,21 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
           'No phone number is written down.'
         )}
       </p>
+      <p className="text-sm text-[#1A1815] break-words" data-testid="who-email-shown">
+        {email ? (
+          <a className="underline inline-flex items-center min-h-[44px] text-[#2F5D50] focus:outline focus:outline-2" href={`mailto:${email}`}>
+            {email}
+          </a>
+        ) : (
+          'No email is written down.'
+        )}
+      </p>
       <div className="flex flex-wrap gap-2 mt-2">
+        {owner && (
+          <button type="button" className={PLAIN} aria-expanded={open === 'who'} data-testid="change-who" onClick={() => toggle('who')}>
+            Edit contact information
+          </button>
+        )}
         <button type="button" className={PLAIN} onClick={() => go('rent')}>
           They paid, or they are late
         </button>
@@ -139,9 +153,6 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
           <>
             <button type="button" className={PLAIN} onClick={() => go('documents')}>
               A paper: lease, renewal, notice
-            </button>
-            <button type="button" className={PLAIN} aria-expanded={open === 'who'} data-testid="change-who" onClick={() => toggle('who')}>
-              Fix their name or number
             </button>
             {leaving ? (
               <button
@@ -171,30 +182,17 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
         )}
       </div>
       {open === 'who' && (
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          <label className={SMALL}>
-            Their whole name
-            <input className={FIELD} value={who.name} data-testid="who-name" onChange={(e) => setWho({ ...who, name: e.target.value })} />
-          </label>
-          <label className={SMALL}>
-            Cell phone
-            <input className={FIELD} type="tel" value={who.phone} data-testid="who-phone" onChange={(e) => setWho({ ...who, phone: e.target.value })} />
-          </label>
-          <button
-            type="button"
-            className={MAIN}
-            disabled={busy || !who.name.trim() || (who.name.trim() === name && who.phone.trim() === phone)}
-            data-testid="who-save"
-            onClick={() =>
-              save(
-                () => patch({ tenant_name: who.name.trim(), tenant_phone: who.phone.trim() || null }, 'their name or number was corrected.'),
-                'Saved. Nothing else changed.'
-              )
-            }
-          >
-            Save
-          </button>
-        </div>
+        <EditTenant
+          tenancy={tenancy}
+          patch={patch}
+          io={io}
+          done={(words) => {
+            setSaid(words);
+            setUndo(null);
+            setOpen('');
+            onChanged();
+          }}
+        />
       )}
       {(open === 'leaving' || open === 'gone') && (
         <div className="mt-3" data-testid="say-the-day">

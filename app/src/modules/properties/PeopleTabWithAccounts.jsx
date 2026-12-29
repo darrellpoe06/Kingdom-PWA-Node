@@ -2,6 +2,8 @@
 // Poe Properties, and nowhere else.
 import React, { useCallback, useEffect, useState } from 'react';
 import PeopleTab from './PeopleTab.jsx';
+import { WorkerReady } from './WorkerInfo.jsx';
+import { WORKER_OPS } from './worker-info.js';
 import { loadPeopleToPlace, makeOne, namePerson, writeContact } from './people-cloud.js';
 
 const WHY = {
@@ -19,9 +21,18 @@ const NOT_SAVED = {
 
 export default function PeopleTabWithAccounts({ owner, instanceId, say, refresh, ...rest }) {
   const [seen, setSeen] = useState({ known: [], same: [] });
+  const [info, setInfo] = useState([]);
   const load = useCallback(async () => {
-    if (owner && instanceId) setSeen(await loadPeopleToPlace(instanceId));
+    if (!owner || !instanceId) return;
+    setSeen(await loadPeopleToPlace(instanceId));
+    const r = await WORKER_OPS.load(instanceId);
+    setInfo(r.ok ? r.data || [] : []);
   }, [owner, instanceId]);
+  const ready = (p) => {
+    if (!['field_worker', 'manager'].includes(p.roleLabel)) return null;
+    const row = info.find((x) => (x.invites || []).some((i) => p.ids.includes(i)));
+    return row ? <WorkerReady row={row} instanceId={instanceId} onSaved={load} /> : null;
+  };
   useEffect(() => {
     load();
   }, [load]);
@@ -55,5 +66,5 @@ export default function PeopleTabWithAccounts({ owner, instanceId, say, refresh,
     load();
     return n;
   };
-  return <PeopleTab {...rest} onName={owner ? details : null} known={seen.known} same={seen.same} onSame={owner ? same : null} />;
+  return <PeopleTab {...rest} onName={owner ? details : null} known={seen.known} same={seen.same} onSame={owner ? same : null} extra={owner ? ready : null} />;
 }

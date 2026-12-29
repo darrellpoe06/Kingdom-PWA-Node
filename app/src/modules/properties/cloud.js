@@ -176,9 +176,9 @@ export async function loadMyGrants(client = supabase) {
 /** Am I a household member somewhere? (their own rows only, per 0150 RLS) */
 export async function loadMyHousehold(client = supabase) {
   try {
-    const { data, error } = await client
-      .from('tenancy_household')
-      .select('tenancy_id, display_name, relationship, active');
+    // MINE only, as with grants (DR-1594): an owner may read every roommate on his homes, and is none of them (DR-2502).
+    const me = await userId(client); if (!me) return ok({ memberships: [] });
+    const { data, error } = await client.from('tenancy_household').select('tenancy_id, display_name, relationship, active').eq('member_user_id', me);
     if (error) return no('read-failed', error);
     return ok({ memberships: (data || []).filter((r) => r.active !== false) });
   } catch (e) { return no('unexpected', e); }
