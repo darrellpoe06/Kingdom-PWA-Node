@@ -1,6 +1,7 @@
 // What customers asked the shop to make, from the shop's own app (DR-2509). The request is a row of the one CRM
 // (crm_leads, DR-0081); it becomes an order only when the shop takes it.
 import supabase from './supabase.js';
+import { fetchMessages, groupThreads } from './business-messages.js';
 
 export const OPEN_STAGES = Object.freeze(['new', 'contacted', 'engaged']);
 
@@ -47,4 +48,18 @@ export async function customerNames(slug, client = supabase) {
   } catch {
     return {};
   }
+}
+
+/**
+ * What waits on the shop, for its number and its bell (DR-2514): { requests, threads }, or null when it could not be read.
+ * The database gives customers' names only to the people of the shop, so for anybody else this stops after one small read.
+ */
+export async function loadShopWaiting(client = supabase) {
+  const requests = await loadRequests(client);
+  if (!requests) return null;
+  const names = await customerNames('moore-divahs', client);
+  if (!Object.keys(names).length) return { requests, threads: [] };
+  const got = await fetchMessages('moore-divahs');
+  if (!got.ok) return null;
+  return { requests, threads: groupThreads(got.rows).map((t) => ({ ...t, name: names[t.customerUserId] })) };
 }

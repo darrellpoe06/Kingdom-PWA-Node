@@ -11464,6 +11464,21 @@
       "notes": ""
     },
     {
+      "id": "invite-shop-lease-2026-12-29",
+      "date": "2026-12-29",
+      "task": "Family invite signs in, the shop is told, missed leases added (DR-2514)",
+      "drs": [
+        "DR-2514"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 7,
+      "notes": ""
+    },
+    {
       "id": "derived-index-drift-gate",
       "date": "2026-11-30",
       "task": "The derived Learn search index sat 45 lessons stale (995 of 1040) and its --check drift mode ran in no CI job; re-derived and the named gate installed",

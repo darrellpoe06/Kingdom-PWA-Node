@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, createElement, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { arrivalLanding, arrivalNotification, arrivalsAtDoor, shopArrivals } from '../lib/arrivals.js';
 
 const db = vi.hoisted(() => ({ rows: [], fail: false, refuse: false, moved: [], orders: [], session: null, ways: { phones: [], email: '' } }));
 vi.mock('../lib/supabase.js', () => {
@@ -101,4 +102,22 @@ it('never writes over what is typed, and leaves a signed-out person alone', asyn
   await show(createElement(Form, { start: 'Somebody Else' }));
   expect(box.textContent).toMatch(/^Somebody Else/);
   expect(cellWords('123')).toBe('');
+});
+
+it('the shop is told, one line for requests and one for messages, in its own app and PoeTech only (DR-2514)', () => {
+  const items = shopArrivals({
+    requests: [
+      { stage: 'new', name: 'Tia Cole', created_at: '2026-12-28T18:00:00Z' },
+      { stage: 'new', name: 'Bea Lyon', created_at: '2026-12-29T18:00:00Z' },
+      { stage: 'contacted', name: 'Old One', created_at: '2026-12-29T19:00:00Z' },
+    ],
+    threads: [{ unansweredFromCustomer: true, name: 'Tia Cole', lastAt: '2026-12-28T19:00:00Z' }, { unansweredFromCustomer: false, lastAt: '2026-12-29T19:00:00Z' }],
+  });
+  expect(items.map((i) => i.title)).toEqual(['2 customers asked for something to be made', 'A customer wrote to the shop']);
+  expect(items[0].detail).toMatch(/^Bea Lyon is the newest/);
+  expect(JSON.stringify(items.map(arrivalNotification))).not.toMatch(/Tia|Bea/);
+  expect(arrivalLanding({ pathname: '/moore/app/', item: items[0] })).toBe('/moore/app/');
+  const at = (pathname) => arrivalsAtDoor(items, { pathname }).here.length;
+  expect([at('/moore/app/'), at('/poetech-app/'), at('/lovecorner/app/'), at('/tlc/app/'), at('/properties/app/')]).toEqual([2, 2, 0, 0, 0]);
+  expect(shopArrivals()).toEqual([]);
 });

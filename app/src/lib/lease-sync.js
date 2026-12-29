@@ -75,20 +75,22 @@ export async function ensureRenter(client, { tenantId, userId, displayName }) {
  * Upsert the door's active lease. Never throws (fire-and-forget safe).
  * Returns { ok, action: 'insert'|'update'|'skip', reason? , leaseId? }.
  */
-export async function syncLeaseForRental(client, rental, { tenantId, userId }) {
+export async function syncLeaseForRental(client, rental, { tenantId, userId, addOnly = false }) {
   try {
     if (!client || !tenantId || !userId) return { ok: false, action: 'skip', reason: 'signed-out' };
     if (!rental || !rental.remoteUuid) return { ok: false, action: 'skip', reason: 'door-not-synced' };
     if (!leaseComplete(rental)) return { ok: false, action: 'skip', reason: 'lease-incomplete' };
 
+    const existing = await client.from('leases').select('id')
+      .eq('rental_id', rental.remoteUuid).eq('status', 'active').limit(1);
+    if (existing.error) return { ok: false, action: 'skip', reason: 'lookup-failed' };
+    // The sweep at sign-in adds a lease that is missing and never writes over one: a phone can be behind (DR-2514).
+    if (addOnly && existing.data && existing.data.length) return { ok: true, action: 'skip', reason: 'already-kept' };
+
     const renterUuid = await ensureRenter(client, { tenantId, userId, displayName: rental.tenantName });
     if (!renterUuid) return { ok: false, action: 'skip', reason: 'renter-failed' };
 
     const row = toLeaseRow(rental, { tenantId, userId, rentalUuid: rental.remoteUuid, renterUuid });
-    const existing = await client.from('leases').select('id')
-      .eq('rental_id', rental.remoteUuid).eq('status', 'active').limit(1);
-    if (existing.error) return { ok: false, action: 'skip', reason: 'lookup-failed' };
-
     if (existing.data && existing.data.length) {
       const id = existing.data[0].id;
       const upd = await client.from('leases').update({
@@ -103,6 +105,19 @@ export async function syncLeaseForRental(client, rental, { tenantId, userId }) {
   } catch {
     return { ok: false, action: 'skip', reason: 'unexpected' };
   }
+}
+
+/**
+ * The homes whose lease this device holds and the cloud may lack. The cloud's copy of a home carries no lease, so each is
+ * matched to this device's own, and only while the same tenant is in it and the lease has not ended. Pure.
+ */
+export function leasesToCheck(merged, localItems, today = new Date().toLocaleDateString('en-CA')) {
+  const name = (r) => String((r && r.tenantName) || '').trim().toLowerCase();
+  const mine = new Map((localItems || []).filter((r) => r && r.lease).map((r) => [r.id, r]));
+  return (Array.isArray(merged) ? merged : [])
+    .filter((r) => r && r.remoteUuid && mine.has(r.id) && name(r) && name(r) === name(mine.get(r.id)))
+    .map((r) => ({ ...r, lease: mine.get(r.id).lease }))
+    .filter((r) => leaseComplete(r) && String(r.lease.end) >= today);
 }
 
 /** Sync every cloud-ready lease in a list of doors. Returns per-door results. */

@@ -26,7 +26,7 @@
 // (mergeRemoteRentals below) instead of replacing the list wholesale.
 import { createTableSync, getDoorsInstanceId } from './table-sync.js';
 import supabase from './supabase.js';
-import { syncLeaseForRental, syncAllLeases } from './lease-sync.js';
+import { leasesToCheck, syncLeaseForRental, syncAllLeases } from './lease-sync.js';
 import { CHANNEL_RE } from './nas-photos.js';
 
 // The UI vocab (Rentals.jsx selects). The live table has no CHECKs; these
@@ -417,10 +417,11 @@ rentalsSync.upload = async (item) => {
 
 const baseInitialSync = rentalsSync.initialSync.bind(rentalsSync);
 rentalsSync.initialSync = async (localItems) => {
-  const merged = await baseInitialSync(localItems);
+  const result = await baseInitialSync(localItems);
   try {
-    const ids = await leaseIds();
-    if (ids.tenantId && ids.userId) syncAllLeases(supabase, merged, ids);
+    const due = leasesToCheck(result?.merged, localItems);
+    const ids = due.length ? await leaseIds() : {};
+    if (ids.tenantId && ids.userId) syncAllLeases(supabase, due, { ...ids, addOnly: true });
   } catch { /* boot lease sweep is best-effort; next boot retries */ }
-  return merged;
+  return result;
 };

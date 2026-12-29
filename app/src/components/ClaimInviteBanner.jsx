@@ -11,11 +11,13 @@
 // Self-contained + fail-soft: renders NOTHING unless a ?join= token is present,
 // never throws, and clears the token from the URL after a successful claim so a
 // refresh doesn't re-prompt.
-import React, { useState, useEffect, useCallback } from 'react';
-import supabase from '../lib/supabase.js';
+import React, { Suspense, useState, useEffect, useCallback } from 'react';
+import supabase, { onAuthChange } from '../lib/supabase.js';
 import BusInviteBanner from './BusInviteBanner.jsx';
 import { waitingBusInvite } from '../lib/bus-invite.js';
 import { readClaimTokenFromUrl, claimInvite } from '../lib/family-invite.js';
+
+const AuthModal = React.lazy(() => import('./AuthModal.jsx'));
 
 export default function ClaimInviteBanner() {
   const [bus] = useState(() => waitingBusInvite());
@@ -27,14 +29,21 @@ function FamilyClaim() {
   const [signedIn, setSignedIn] = useState(null); // null = still checking
   const [state, setState] = useState('idle'); // idle | claiming | done | invalid | error
   const [msg, setMsg] = useState('');
+  const [sheet, setSheet] = useState(false); // the sign-in, opened by the invite itself (DR-2514)
 
   useEffect(() => {
     if (!token) return undefined;
     let alive = true;
     Promise.resolve(supabase.auth.getSession())
-      .then(({ data }) => { if (alive) setSignedIn(!!(data && data.session)); })
+      .then(({ data }) => {
+        if (!alive) return;
+        setSignedIn(!!(data && data.session));
+        if (!(data && data.session)) setSheet(true);
+      })
       .catch(() => { if (alive) setSignedIn(false); });
-    return () => { alive = false; };
+    // Signing in while this page is open is heard, so nobody has to open their link a second time.
+    const stop = onAuthChange((s) => { if (alive && s) { setSignedIn(true); setSheet(false); } });
+    return () => { alive = false; if (typeof stop === 'function') stop(); };
   }, [token]);
 
   const doClaim = useCallback(async () => {
@@ -53,10 +62,11 @@ function FamilyClaim() {
     } catch { /* history not available — harmless */ }
   }, [token]);
 
+  // The invite they came for stays on top of the welcome, the profile list and the tour (DR-2514).
   if (!token) return null;
 
   return (
-    <div className="bg-[#B85838] text-[#FAF8F4] px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap print:hidden" aria-live="polite" data-read-skip>
+    <div className={`${sheet && !signedIn ? '' : 'sticky top-0 z-[130] '}bg-[#B85838] text-[#FAF8F4] px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap print:hidden`} aria-live="polite" data-read-skip>
       {state === 'done' ? (
         <span className="text-[0.8125rem] font-semibold">✓ {msg}</span>
       ) : state === 'invalid' ? (
@@ -64,7 +74,11 @@ function FamilyClaim() {
       ) : state === 'error' ? (
         <span className="text-[0.8125rem]">{msg}</span>
       ) : signedIn === false ? (
-        <span className="text-[0.8125rem]">You have a family invite. Sign in (top right) to claim it — this link will still be here.</span>
+        <>
+          <span className="text-[0.8125rem]">You have a family invite. Sign in or make a profile to claim it. This link will still be here.</span>
+          <button type="button" onClick={() => setSheet(true)} className="text-sm px-4 py-2 min-h-[44px] bg-[#FAF8F4] text-[#1A1815] font-semibold hover:bg-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-white">Sign in to claim it</button>
+          {sheet && <Suspense fallback={null}><AuthModal open onClose={() => setSheet(false)} onSignedIn={() => setSheet(false)} mode="signup" /></Suspense>}
+        </>
       ) : signedIn === true ? (
         <>
           <span className="text-[0.8125rem] font-semibold">You've been invited to a family. Claim it to join.</span>
