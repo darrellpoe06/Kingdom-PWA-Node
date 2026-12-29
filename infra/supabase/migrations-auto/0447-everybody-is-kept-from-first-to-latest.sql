@@ -72,6 +72,17 @@ BEGIN
   END LOOP;
 END $$;
 
+-- Two accounts joined and taken apart again: the line a borrowed seat wrote goes with the seat (0393, 0427).
+CREATE OR REPLACE FUNCTION public.forget_a_borrowed_seat() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  DELETE FROM who_they_were w WHERE w.record = 'instance_members' AND w.subject = NEW.kept AND w.at >= NEW.joined_at
+     AND NOT coalesce(NEW.before -> 'seats' ? w.instance_id::text, false);
+  RETURN NULL;
+END $$;
+REVOKE ALL ON FUNCTION public.forget_a_borrowed_seat() FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS forget_a_borrowed_seat_t ON public.account_joins;
+CREATE TRIGGER forget_a_borrowed_seat_t AFTER UPDATE OF undone_at ON public.account_joins FOR EACH ROW WHEN (NEW.undone_at IS NOT NULL AND OLD.undone_at IS NULL) EXECUTE FUNCTION public.forget_a_borrowed_seat();
+
 -- One person's history, for the owners and admins of that space, with the name of who made each change.
 CREATE OR REPLACE FUNCTION public.first_to_latest(p_record text, p_subjects uuid[], p_instance uuid DEFAULT NULL) RETURNS TABLE (id uuid, changes jsonb, by_role text, by_name text, at timestamptz)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
