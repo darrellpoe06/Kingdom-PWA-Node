@@ -3,6 +3,7 @@
 import supabase from '../../lib/supabase.js';
 import { updateTenancy, updateRental } from './cloud.js';
 import { loadRecordChanges, loadTenantRecord, saveTenancyDetails } from './tenant-form-cloud.js';
+import { loadWhoElse } from './household-cloud.js';
 
 export async function leavingDay(tenancyId, client = supabase) {
   try {
@@ -12,4 +13,4 @@ export async function leavingDay(tenancyId, client = supabase) {
     return null;
   }
 }
-export const CLOUD = Object.freeze({ updateTenancy, updateRental, leavingDay, loadTenantRecord, loadRecordChanges, saveTenancyDetails });
+export const CLOUD = Object.freeze({ updateTenancy, updateRental, leavingDay, loadTenantRecord, loadRecordChanges, saveTenancyDetails, loadWhoElse });

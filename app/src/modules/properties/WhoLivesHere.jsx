@@ -13,6 +13,7 @@ import { sayDate } from './document-defaults.js';
 import { DeleteTenant } from './OwnerDeletes.jsx';
 import EditTenant from './EditTenant.jsx';
 import FirstToLatest from './FirstToLatest.jsx';
+import WhoElseLivesHere from './WhoElseLivesHere.jsx';
 
 const ON_THE_HOME = { name: 'tenant_name', cell: 'tenant_phone', email: 'tenant_email' };
 
@@ -241,6 +242,7 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
         </div>
       )}
       {status}
+      {io.loadWhoElse && <WhoElseLivesHere tenancyId={tenancy.id} load={io.loadWhoElse} />}
       {io.loadRecordChanges && (
         <FirstToLatest
           key={`${tenancy.tenant_name}|${phone}|${email}`}

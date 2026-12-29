@@ -152,7 +152,7 @@ export default function MyInformation({ tenancy, look = false, onChanged = () =>
             ) : (
               <p className="text-[#5A5751]">Nothing yet. What you save here is kept with its day.</p>
             )}
-            <p className={`${SMALL} mt-1`}>Your messages, repairs and papers are under their own tabs, each with its day.</p>
+            <p className={`${SMALL} mt-1`}>Your messages, repairs, papers and pictures are in one list below, each with its day.</p>
           </details>
         </>
       )}
