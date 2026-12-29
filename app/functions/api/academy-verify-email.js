@@ -19,7 +19,11 @@ const low = (v) =>
     .toLowerCase();
 
 const enc = new TextEncoder();
-const toText = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const toText = (bytes) =>
+  btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 const fromText = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 async function sign(secret, data) {
   const key = await crypto.subtle.importKey('raw', enc.encode(`academy-verify:${secret}`), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);

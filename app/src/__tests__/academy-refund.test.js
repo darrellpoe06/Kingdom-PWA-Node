@@ -9,7 +9,15 @@ const done = (course, n) => Array.from({ length: n }, (_, i) => ({ lesson_id: `$
 const at = (days) => new Date(Date.UTC(2026, 0, 1) + days * 86400000);
 const check = (order, extra = {}, days = 3) =>
   refundCheck(
-    { order: { paid_at: '2026-01-01T00:00:00Z', price_cents: prices[order], product_id: order }, prices, size, downloads: [], progress: [], certificates: [], ...extra },
+    {
+      order: { paid_at: '2026-01-01T00:00:00Z', price_cents: prices[order], product_id: order },
+      prices,
+      size,
+      downloads: [],
+      progress: [],
+      certificates: [],
+      ...extra,
+    },
     at(days)
   );
 
