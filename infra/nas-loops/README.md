@@ -113,7 +113,7 @@ cd C:\Users\dpoe\Kingdom-PWA-Node
 ssh dpoe@192.168.1.26 "printf 'REEL_FILE=/data/poetech-briefing/_reel.jsonl\nNTFY_URL=\nNTFY_TOPIC=\n' > /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-loops/.env"
 ```
 (Leave `NTFY_*` blank to log-only; fill them to get failure pings. The defaults
-already probe `127.0.0.1:5678/healthz` (n8n) + `127.0.0.1:11434` (Ollama) — override
+already probe Ollama, the photo server and the Funnel — override
 with `HEALTH_TARGETS` in `.env` if those ports differ.)
 
 ### Step 3 — prove it INERT, then ARM it (this is the one deliberate, attended step)
@@ -190,4 +190,4 @@ ssh dpoe@192.168.1.26 "tail -5 /data/poetech-briefing/_reel.jsonl"
 ### Migrate the rest (per the research-review §6)
 Non-LLM loops first (health/probe class), then reconciliation, then the autonomous
 wf06/wf27 class **last and Tier C** (those go through the AI gate, not this one).
-The 21 SAFE webhook workflows stay in n8n untouched.
+n8n is retired and stopped (DR-0617, DR-2522). Nothing goes back to it.

@@ -1889,10 +1889,6 @@ const NODES = [
     id: 'nas-storage-sync', name: 'Storage copy (retired → live)', purpose: 'Copies the files the repoint left behind to the live storage.',
     reads: [{ res: 'hosted:db', token: 'hosted' }], writes: [{ res: 'nas:storage', token: 'storage_sync.py' }], seeds: ['supabase'],
   }),
-  wf('nas-rotate-bearer.yml', {
-    id: 'nas-rotate-bearer', name: 'Rotate the wf18 bearer (n8n)', purpose: 'Rotates the PII-webhook bearer of the n8n wf18 workflow.',
-    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'nas:wf18-bearer', token: 'wf18' }], seeds: [],
-  }),
   wf('arm-voice-studio.yml', {
     id: 'arm-voice-studio', name: 'Arm the voice studio (the 4070 tower)', purpose: 'Starts the sovereign reading-voice studio on the GPU tower.',
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'tower:voice-studio', token: 'voice' }], seeds: ['voice-transport'],
@@ -3225,7 +3221,6 @@ const RESOURCES = {
   'nas:scribe-minutes': { label: 'Scribe transcripts + minutes' },
   'http:scribe-results': { label: 'what each recording became, read back', route: '/scribe' },
   'nas:ytzero-inbox': { label: 'the chosen-channels inbox', sink: 'Darrell reads it himself at its LAN page (port 3701); it is a personal inbox by design, not data another workflow uses.' },
-  'nas:wf18-bearer': { label: 'the n8n wf18 bearer', open: { blocker: 'Its only reader is n8n wf18, which leaves by Darrell’s decision (DR-0617, PR #1774). This workflow leaves with n8n once wf18’s replacement is proven.', reReview: '2026-10-01' } },
   'auth:users': { label: 'sign-in accounts' },
   'db:platform_switches': { label: 'platform-wide switches the Governor flips (downloads, DR-1656)', sink: 'Read back by every download door in the app (downloads_open); the row is the switch, so its consumer is the app itself.' },
   'db:member_subscriptions': { label: "each PoeTech+ member's own paid tier (written only by the Stripe webhook)" },
