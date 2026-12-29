@@ -23,6 +23,7 @@
 //     ("…/poetech-app/#access_token=…") boots the user straight in
 // =============================================================================
 
+import { googleAddress, googleDirectHere } from './google-direct.js';
 import { createClient } from '@supabase/supabase-js';
 import { ownChannels } from './own-channel.js';
 import { createFailoverFetch } from './sb-failover.js';
@@ -449,6 +450,10 @@ export async function promoteEmailToLogin(email) {
  * without a Google account.
  */
 export async function signInWithGoogle() {
+  if (googleDirectHere()) {
+    window.location.assign(await googleAddress()); // no secret, and back to this very page (DR-2521)
+    return { data: {}, error: null };
+  }
   const redirectTo = window.location.origin + window.location.pathname;
   return supabase.auth.signInWithOAuth({
     provider: 'google',
