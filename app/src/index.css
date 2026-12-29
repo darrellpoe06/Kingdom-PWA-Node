@@ -374,6 +374,10 @@ html[data-text-size='bigprint'] .ts-safe-sticky .one-tab-brand--float {
 .tts-controls.fixed {
   bottom: calc(16px + var(--chrome-dock-h, 0px) + var(--ts-hatch-h, 0px));
 }
+/* The mark that ends full screen sits in the top corner at its own size; the rule above stretched it down the screen. */
+.tts-controls.fixed[data-testid='reader-fullscreen-exit'] {
+  bottom: auto;
+}
 .install-prompt.fixed,
 .update-confirm.fixed,
 [data-testid='notify-offer-layer'] {

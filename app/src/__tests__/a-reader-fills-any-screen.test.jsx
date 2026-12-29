@@ -1,0 +1,46 @@
+// DR-2519: the words of a lesson take the whole width of any screen, and full screen has a button where the words are.
+import { describe, it, expect, afterEach } from 'vitest';
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import FullScreenButton from '../components/learn-studio/FullScreenButton.jsx';
+import { FULLSCREEN_ATTR, FULLSCREEN_EVENT } from '../lib/reader-controller.js';
+
+const css = readFileSync(resolve(process.cwd(), 'src/components/learn-studio/lesson-experience.css'), 'utf8');
+const rule = (name) => new RegExp(`\n\\${name} \\{([^}]*)\\}`).exec(css)[1];
+let box, root;
+afterEach(() => {
+  act(() => root?.unmount());
+  box?.remove();
+  document.documentElement.removeAttribute(FULLSCREEN_ATTR);
+});
+
+describe('a reader fills any screen', () => {
+  it('nothing holds the lesson or its words in a middle column', () => {
+    for (const name of ['.le-root', '.le-book-text']) {
+      expect(rule(name)).toMatch(/max-width: none/);
+      expect(rule(name)).not.toMatch(/margin: 0 auto/);
+    }
+  });
+  it('the button turns full screen on and off, and follows Esc', async () => {
+    const heard = [];
+    const hear = (e) => heard.push(e.detail);
+    window.addEventListener(FULLSCREEN_EVENT, hear);
+    box = document.body.appendChild(document.createElement('div'));
+    root = createRoot(box);
+    await act(async () => root.render(<FullScreenButton className="x" />));
+    const btn = box.querySelector('button');
+    const html = document.documentElement;
+    await act(async () => btn.click());
+    expect(html.hasAttribute(FULLSCREEN_ATTR)).toBe(true);
+    expect(btn.textContent).toContain('Exit full screen');
+    await act(async () => btn.click());
+    expect(html.hasAttribute(FULLSCREEN_ATTR)).toBe(false);
+    await act(async () => btn.click());
+    await act(async () => html.removeAttribute(FULLSCREEN_ATTR)); // Esc, Back or the corner mark
+    expect(btn.getAttribute('aria-label')).toBe('Full screen');
+    expect(heard).toEqual([true, false, true]);
+    window.removeEventListener(FULLSCREEN_EVENT, hear);
+  });
+});

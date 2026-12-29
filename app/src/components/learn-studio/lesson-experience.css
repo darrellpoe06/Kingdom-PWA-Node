@@ -23,8 +23,9 @@
   min-height: 100vh;
   padding: 12px 16px 8px;
   font-family: 'DM Sans', system-ui, sans-serif;
-  max-width: 900px;
-  margin: 0 auto;
+  /* A reader takes the whole width of any screen (DR-0406, DR-2519). */
+  max-width: none;
+  margin: 0;
   box-sizing: border-box;
 }
 .le-root *,
@@ -592,11 +593,12 @@
 }
 .le-book-text {
   font-family: 'Fraunces', Georgia, serif;
-  font-size: calc(1.125rem * var(--le-read-scale));
+  /* A little larger as the screen grows, so a wide line is still easy to follow from a seat (DR-2519). */
+  font-size: calc(max(1.125rem, 1.1vw) * var(--le-read-scale));
   line-height: 1.78;
   color: #2a1c12;
-  max-width: 36em;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   hyphens: auto;
   -webkit-hyphens: auto;
 }
@@ -1545,6 +1547,8 @@
 }
 .le-player .le-stage:not(.le-stage--full):not(:fullscreen) {
   max-height: max(160px, calc(100svh - var(--le-chrome-top, 0px) - 300px));
+  /* On a wide screen the height is held, and the picture still runs from side to side (DR-2519). */
+  width: 100%;
 }
 .le-start-over {
   margin-left: 0.25rem;
@@ -1807,4 +1811,48 @@
 }
 .le-more-body {
   padding: 12px 2px;
+}
+
+/* FULL SCREEN READING GOES EDGE TO EDGE, ON ANY SCREEN (DR-2519). The menus and the header step away
+   (index.css, DR-0785); the page of words takes the room they leave. */
+html[data-reader-fullscreen='true'] main:has(.le-root--read) {
+  padding-left: 0;
+  padding-right: 0;
+}
+html[data-reader-fullscreen='true'] .le-root--read {
+  padding: 0;
+}
+html[data-reader-fullscreen='true'] .le-root--read .le-book {
+  border-radius: 0;
+  min-height: 100vh;
+}
+html[data-reader-fullscreen='true'] .le-readdock {
+  bottom: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+@media (min-width: 1100px) {
+  .le-player .le-stage-img {
+    object-position: 50% 30%;
+  }
+}
+/* On a phone the row slides sideways; this button never slides out of reach. */
+.le-bookbar .le-bb--full {
+  position: sticky;
+  right: 0;
+  background: var(--le-paper);
+}
+/* The lesson carries its own way out, so the corner mark does not sit on the words. */
+html[data-reader-fullscreen='true']:has(.le-root--read) [data-testid='reader-fullscreen-exit'] {
+  display: none;
+}
+@media (max-width: 539px) {
+  .le-bb--full .le-bb-word {
+    display: none;
+  }
+  .le-bookbar .le-bb--full {
+    border-left: 1px solid #d9c7a4;
+    font-size: 1.25rem;
+    text-decoration: none;
+  }
 }
