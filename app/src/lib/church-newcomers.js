@@ -22,3 +22,25 @@ export async function answerNewcomer(userId, as, client = supabase) {
     return { ok: false };
   }
 }
+
+const rows = async (fn, client) => {
+  try {
+    const { data, error } = await client.rpc(fn);
+    return error || !Array.isArray(data) ? [] : data;
+  } catch {
+    return [];
+  }
+};
+/** The church's own lists that hold a name like this person's and are tied to nobody (DR-2524). The office alone is shown them. */
+export const loadSameNames = async (client = supabase) => (client ? rows('church_same_names', client) : []);
+/** When each person who came made their account: { userId: iso }. */
+export const loadSince = async (client = supabase) => (client ? Object.fromEntries((await rows('church_newcomers_since', client)).map((r) => [r.user_id, r.since])) : {});
+/** The office's yes: that record is this person. */
+export async function tieRecord(userId, recordId, client = supabase) {
+  try {
+    const { data, error } = await client.rpc('tie_church_record', { p_user: userId, p_record: recordId });
+    return error ? { ok: false } : { ok: true, place: data };
+  } catch {
+    return { ok: false };
+  }
+}

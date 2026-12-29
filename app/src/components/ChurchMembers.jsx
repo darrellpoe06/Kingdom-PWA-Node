@@ -40,6 +40,7 @@ import { onAuthChange } from '../lib/supabase.js';
 import SectionTabs from './SectionTabs.jsx';
 import UiIcon from './UiIcon.jsx';
 import WhoCame from './WhoCame.jsx';
+import SameNames from './SameNames.jsx';
 import PersonHistory from '../modules/properties/PersonHistory.jsx';
 import { ProfileAvatar } from './ProfileCard.jsx';
 import { useProfiles, preferredName } from '../lib/use-profiles.js';
@@ -422,6 +423,7 @@ export default function ChurchMembers() {
         )}
       </Card>
       {governs && <WhoCame onAnswered={load} />}
+      {governs && gov && <SameNames asked={(gov.members || []).length} people={Object.fromEntries((gov.members || []).map((m) => [m.userId, m.displayName || m.email || 'Member']))} />}
       {gov ? (
         <SectionTabs sections={sections} ariaLabel="Members sections" idBase="cm" variant="sub" defaultId="way-in" />
       ) : null}

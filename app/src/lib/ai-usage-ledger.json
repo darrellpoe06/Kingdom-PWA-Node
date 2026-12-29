@@ -15118,6 +15118,21 @@
       "notes": "Wall-clock is the session's own reading, no token meter."
     },
     {
+      "id": "2026-12-29-same-person",
+      "date": "2026-12-29",
+      "task": "Tie the church's own lists to the person",
+      "drs": [
+        "DR-2524"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 0.4,
+      "notes": ""
+    },
+    {
       "id": "sov87-cleanse-thou-me-from-secret-faults",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 87 built from one word over a forwarded IT Brew issue (Site unseen), all four age bands, 44-case gate",

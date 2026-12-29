@@ -737,6 +737,7 @@ export const PEOPLE = {
         await fillProfile(page, { email: 'cal.reed@practice.test', name: 'Cal Reed', cell: '2175550187' });
         await until(() => sql(`SELECT count(*) > 0 FROM usage_events e JOIN auth.users u ON u.id = e.owner WHERE u.email = 'cal.reed@practice.test' AND e.door = 'lovecorner'`), 't');
       });
+      sql(`INSERT INTO choir_members (instance_id, display_name, section, choir_role) SELECT id, 'Cal Reed', 'other', 'media' FROM instances WHERE slug = 'colg'`);
       const theirs = await device();
       await step('the office brings him in to the IT department with one tap', async () => {
         await intoChurch(theirs, '/lovecorner/app/?view=church&sub=members', 'desk@practice.test');
@@ -745,6 +746,13 @@ export const PEOPLE = {
         await tap(theirs, /Bring Cal Reed in to the IT department/);
         await until(() => sql(`SELECT m.role || ' ' || string_agg(c.capability, ',' ORDER BY c.capability) FROM instance_members m JOIN auth.users u ON u.id = m.user_id JOIN member_capabilities c ON c.user_id = u.id AND c.instance_id = m.instance_id WHERE u.email = 'cal.reed@practice.test' GROUP BY m.role`), 'member write:it,write:projects');
         await sees(theirs, /Cal Reed is in the IT department/);
+      });
+      await step('the office says the Cal Reed on the choir list is the same person, and it is tied to him', async () => {
+        await sees(theirs, /is this the same person/);
+        await theirs.screenshot({ path: join(SHOTS, 'technician-same.png') });
+        await tap(theirs, /Cal Reed is the same person as/);
+        await until(() => sql(`SELECT count(*) FROM choir_members c JOIN auth.users u ON u.id = c.user_id WHERE u.email = 'cal.reed@practice.test' AND c.choir_role = 'media'`), '1');
+        await sees(theirs, /The Choir list is tied to Cal Reed/);
       });
       for (const [sub, words] of [['videowall', /wall/i], ['devices', /device/i], ['infra-plan', /Security cameras/], ['program', /order of service/i]])
         await step(`he opens ${sub}, and it is not locked`, async () => {
