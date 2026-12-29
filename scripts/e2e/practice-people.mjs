@@ -583,7 +583,10 @@ export const PEOPLE = {
       await step('and says hello, which reaches her', async () => {
         await theirs.getByRole('link', { name: /Say hello to Nora Field/ }).click();
         const box = theirs.locator('textarea:visible').first();
-        await box.waitFor({ timeout: 20000 });
+        await box.waitFor({ timeout: 20000 }).catch(async (e) => {
+          await theirs.screenshot({ path: join(SHOTS, 'visitor-hello-stopped.png') });
+          throw new Error(`${e.message}\n${theirs.url()}\n${(await theirs.innerText('body')).slice(0, 600)}`);
+        });
         await box.fill('Welcome, Nora. We are glad you came.');
         await theirs.screenshot({ path: join(SHOTS, 'visitor-hello.png') });
         await theirs.getByRole('button', { name: /^send/i }).locator('visible=true').first().click();
@@ -877,7 +880,7 @@ export const PEOPLE = {
         await until(() => sql(`SELECT details ->> 'otherEmail' FROM tenancy_details WHERE tenancy_id = '${t}'`), 'eve.other@practice.test');
       });
       await step('reads the first number and the latest, and puts the first one back', async () => {
-        await page.getByText('Everything we have been told, first to latest').click();
+        await page.getByText('Everything we have been told, first to latest').first().click(); // the tenant's own; people on the door have theirs
         const cell = page.getByTestId('story-cell');
         await cell.getByText(/Latest: .*0148/).waitFor({ timeout: 15000 });
         await cell.getByText(/First: .*0147/).waitFor();
