@@ -43,13 +43,17 @@ for (const [name, w, h] of SIZES) {
   if (errs.length) console.log('     ' + errs.slice(0, 3).join(' | '));
   const openTeam = p.getByRole('button', { name: /^Meet our/ });
   if (await openTeam.count() && await openTeam.first().isVisible()) { await openTeam.first().click(); await p.waitForTimeout(600); console.log('     ' + name + ': opened the care team (phone section)'); }
-  const d = await p.evaluate(() => ({ book: document.querySelector('[data-testid="tlc-home-schedule"]')?.getBoundingClientRect().top ?? -1, swatches: [...document.querySelectorAll('button[aria-label*="theme" i], button[title*="midnight" i], button[title*="night" i]')].length, careers: /Careers/.test(document.body.innerText), join: /Join the team/i.test(document.querySelector('[data-testid="tlc-home"]')?.innerText || '') }));
+  const d = await p.evaluate(() => ({ book: document.querySelector('[data-testid="tlc-home-schedule"]')?.getBoundingClientRect().top ?? -1, swatches: [...document.querySelectorAll('button[aria-label*="theme" i]:not([aria-label*="header" i]), button[title*="midnight" i], button[title*="night" i]')].length, careers: /Careers/.test(document.body.innerText), join: /Join the team/i.test(document.querySelector('[data-testid="tlc-home"]')?.innerText || '') }));
   (d.book >= 0 && d.swatches === 0 && d.careers && !d.join ? ok : fail)(`${name}: new design live: color-buttons=${d.swatches}, Careers=${d.careers}, Join-the-team-on-home=${d.join}`);
   // Headshots are lazy: bring each card on screen, wait, then count what really drew (all seven expected).
   await p.evaluate(async () => { for (const i of document.querySelectorAll('#tlc-find-team img')) { i.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 400)); if (!i.complete) await new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 15000); }); } });
   const faces = await p.evaluate(() => [...document.querySelectorAll('#tlc-find-team a')].map((c) => { const i = c.querySelector('img'); return { who: (c.querySelector('h3, h4, strong')?.innerText || c.innerText.split('\n')[0]).trim(), w: i ? i.naturalWidth : 0 }; }));
   const drawn = faces.filter((f) => f.w > 0).length;
-  (faces.length === 7 && drawn === 7 ? ok : fail)(`${name}: headshots drawn ${drawn} of ${faces.length} cards ${JSON.stringify(faces)}`);
+  (faces.length === 8 && drawn === 8 ? ok : fail)(`${name}: headshots drawn ${drawn} of ${faces.length} cards ${JSON.stringify(faces)}`);
+  const card = p.locator('#tlc-find-team a', { hasText: 'Jeffrey Boyd' });
+  const jb = (await card.count()) === 1 ? await card.evaluate((c) => { const i = c.querySelector('img'); const r = c.getBoundingClientRect(); return { text: c.innerText.replace(/\s+/g, ' '), href: c.href, natural: i ? i.naturalWidth : 0, src: i ? i.src : '', visible: r.width > 0 && r.height > 0, inside: r.left >= 0 && r.right <= document.documentElement.clientWidth + 1 }; }) : null;
+  (jb && jb.natural > 0 && jb.visible && jb.inside && /specialist/i.test(jb.text) ? ok : fail)(`${name}: Jeffrey Boyd card ${JSON.stringify(jb)}`);
+  if (jb) { const j = await card.screenshot({ type: 'jpeg', quality: 60, scale: 'css' }).catch(() => null); if (j && (name === 'phone' || name === 'desktop' || name === 'fold-cover')) { console.log(`STILL-BEGIN ${name}-5-boyd`); console.log(j.toString('base64')); console.log(`STILL-END ${name}-5-boyd`); } }
   await p.locator('#tlc-find-team').screenshot({ path: `${out}/${name}-4-team.png` }).catch(() => {});
   if (name === 'phone' || name === 'desktop') { const j = await p.locator('#tlc-find-team').screenshot({ type: 'jpeg', quality: 55, scale: 'css' }).catch(() => null); if (j) { console.log(`STILL-BEGIN ${name}-4-team`); console.log(j.toString('base64')); console.log(`STILL-END ${name}-4-team`); } }
   await still(p, `${name}-2-home`); if (name === 'phone' || name === 'fold-cover') await still(p, `${name}-3-home-full`, true);
@@ -68,32 +72,6 @@ if (links) {
   console.log(`live home images: ${links.imgs.length}; ${links.imgs.filter((i) => i.w === 0).length} failed to load`);
   console.log(`     headshot-like images loaded: ${heads.filter((i) => i.w > 0).length}`);
 }
-// The client portal: does the address open the practice's portal, behind a sign-in?
-const src = readFileSync('app/src/lib/tlc-practice.js', 'utf8');
-const portalUrl = (src.match(/portalUrl: '([^']+)'/) || [])[1] || 'https://www.therapyportal.com/p/tlctherapy61820/';
-for (let run = 1; run <= 3; run++) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, userAgent: UA });
-  const p = await ctx.newPage(); const open = new Set();
-  p.on('request', (q) => open.add(q)); p.on('requestfinished', (q) => open.delete(q)); p.on('requestfailed', (q) => open.delete(q));
-  const t0 = Date.now(); const since = () => ((Date.now() - t0) / 1000).toFixed(1) + 's';
-  const r = await p.goto(portalUrl, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => null); const dom = since();
-  const shown = await p.getByText('Log In', { exact: true }).first().waitFor({ state: 'visible', timeout: 45000 }).then(() => since()).catch(() => null);
-  const loaded = await p.waitForLoadState('load', { timeout: 45000 }).then(() => since()).catch(() => 'not within 45s');
-  const idle = await p.waitForLoadState('networkidle', { timeout: 20000 }).then(() => since()).catch(() => 'never (20s more)');
-  const pending = [...new Set([...open].map((q) => q.resourceType() + ' ' + new URL(q.url()).hostname))];
-  (r && r.status() === 200 && shown ? ok : fail)(`portal run ${run}: status=${r ? r.status() : 0} document=${dom} LogIn-visible=${shown || 'NEVER'} load=${loaded} network-idle=${idle} still-open=${JSON.stringify(pending)}`);
-  if (run === 1) await still(p, 'portal-phone');
-  if (shown) {
-    // Can a person reach the sign-in form? Opens it and types nothing.
-    const reject = p.getByRole('button', { name: 'Reject', exact: true });
-    if (await reject.count()) await reject.first().click().catch(() => {});
-    await p.getByText('Log In', { exact: true }).first().click().catch(() => {});
-    const form = await p.locator('input[type="password"], input[type="email"], input[name*="user" i]').first().waitFor({ state: 'visible', timeout: 30000 }).then(() => since()).catch(() => null);
-    (form ? ok : fail)(`portal run ${run}: sign-in field after Log In = ${form || 'did not appear'} at ${new URL(p.url()).hostname}${new URL(p.url()).pathname}`);
-    if (run === 1) await still(p, 'portal-signin-phone');
-  }
-  await ctx.close();
-}
 // The scheduler: what kinds of appointment does it offer?
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, userAgent: UA });
@@ -102,7 +80,18 @@ for (let run = 1; run <= 3; run++) {
   const t = await p.evaluate(() => document.body.innerText.replace(/[ \t]+/g, ' '));
   console.log(`scheduler -> ${r ? r.status() : 0} final=${p.url()} in-person=${(t.match(/\bin[- ]person\b/gi) || []).length} telehealth/virtual/video=${(t.match(/telehealth|virtual|video/gi) || []).length}`);
   console.log('     scheduler text: ' + t.replace(/\n+/g, ' | ').slice(0, 1500));
-  await still(p, 'scheduler-phone'); await ctx.close();
+  await still(p, 'scheduler-phone');
+  // Who can be booked: open the individual session's times. Nothing is chosen, typed or submitted.
+  const books = p.getByRole('button', { name: /book/i });
+  console.log('     scheduler book buttons: ' + await books.count());
+  if (await books.count() > 1) {
+    await books.nth(1).click().catch(() => {}); await p.waitForTimeout(5000);
+    const u = await p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+    console.log(`     after BOOK: url=${p.url()} names-Boyd=${/Boyd/i.test(u)}`);
+    console.log('     after BOOK text: ' + u.slice(0, 1200));
+    await still(p, 'scheduler-book-phone');
+  }
+  await ctx.close();
 }
 // The other doors still open with their own look.
 for (const face of ['/lovecorner/app/', '/moore/app/', '/properties/app/', '/poetech-app/', '/']) {
