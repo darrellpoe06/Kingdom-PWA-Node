@@ -193,7 +193,7 @@ function MyOrders({ onReorder = null }) {
     return (
       <div className="text-xs text-[#5A5751]">
         <p>
-          Have an account? <button type="button" className="inline-block px-1 min-h-[44px] font-semibold underline" onClick={() => setOpen(true)}>Sign in</button> — your orders and class seats show up here.
+          Have an account? <button type="button" className="inline-block px-1 min-h-[44px] font-semibold underline focus:outline focus:outline-2 focus:outline-[#B85838]" onClick={() => setOpen(true)}>Sign in</button> — your orders and class seats show up here.
         </p>
         {open && <PasswordAuth mode="signin" embedded onSignedIn={() => window.location.reload()} />}
         {isInAppBrowser() && <p className="mt-1 text-[#B85838]">{IN_APP_BROWSER_HINT}</p>}
