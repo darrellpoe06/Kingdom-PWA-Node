@@ -42,6 +42,7 @@ The new-user screen no longer shows the owner's private alerts. Owners and manag
 | When it fails: a private read added later | hidden by default under the lens, and the bar checks for itself | closed |
 | What could be lost: the owners' alert | a test holds it | closed |
 | Who watches it: other private rows read outside their module | the guard covers applications and tenant forms | open: the same rule for the other private tables; re-review: 2027-01-04 |
+| Signed in as them: an outside landlord, made up, right after a made-up application (DR-2502) | nothing of the owner's homes or applicants is on his screen, on every release | closed |
 
 ## Verification
 
