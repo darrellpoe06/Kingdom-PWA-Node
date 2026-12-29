@@ -301,6 +301,18 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
 
     const refresh = async () => {
       await Promise.race([looked(state.seen.ids), new Promise((go) => { setTimeout(go, 3000); })]);
+      // Side by side and begun at once, so one more thing to look at is not one more wait before the number shows.
+      const sides = Promise.all([
+        ['graceHelp', loaders.graceHelp, (h) => graceArrivals(h, uid)],
+        ['newcomers', loaders.newcomers, newcomerArrivals],
+        ['shop', loaders.shop, shopArrivals],
+        ['claims', loaders.claims, claimArrivals],
+      ].map(async ([part, load, told]) => {
+        try {
+          const got = await (await load())(client);
+          if (!cancelled && got) state.parts[part] = told(got);
+        } catch { /* the last picture stands */ }
+      }));
       // The catalog first, on its own: no network, so a failed row read below
       // never hides a new lesson.
       try {
@@ -356,21 +368,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
         // A tenant reads back their own form; only somebody else's is news.
         if (!cancelled && f && f.ok) state.parts.tenantForms = tenantFormArrivals(f.requests.filter((q) => q.requested_by !== uid), state.homes);
       } catch { /* the last picture of the forms stands */ }
-      try {
-        const h = await (await loaders.graceHelp())(client);
-        if (!cancelled && h) state.parts.graceHelp = graceArrivals(h, uid);
-      } catch { /* the last picture stands */ }
-      // Side by side, so one more thing to look at is not one more wait before the number shows.
-      await Promise.all([
-        ['newcomers', loaders.newcomers, newcomerArrivals],
-        ['shop', loaders.shop, shopArrivals],
-        ['claims', loaders.claims, claimArrivals],
-      ].map(async ([part, load, told]) => {
-        try {
-          const got = await (await load())(client);
-          if (!cancelled && got) state.parts[part] = told(got);
-        } catch { /* the last picture stands */ }
-      }));
+      await sides;
       // The arrival the person tapped before this page loaded (arrivals.js,
       // OPENED_KEY): marked seen once this watcher holds it, then forgotten.
       const opened = peekArrivalOpened(win.sessionStorage);

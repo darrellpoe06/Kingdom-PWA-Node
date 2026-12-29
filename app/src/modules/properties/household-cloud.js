@@ -8,7 +8,7 @@ export async function loadMyWays(tenancyId, client = null) {
     const { data: s } = await db.auth.getSession();
     const me = s?.session?.user?.id;
     if (!me) return null;
-    const { data, error } = await client
+    const { data, error } = await db
       .from('household_told_us')
       .select('phone,email,at')
       .eq('tenancy_id', tenancyId)

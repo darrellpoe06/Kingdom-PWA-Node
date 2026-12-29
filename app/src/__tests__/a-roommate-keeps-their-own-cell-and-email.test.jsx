@@ -135,3 +135,17 @@ it('everything one person sent is one list, newest first, and a kind that cannot
   expect(box.textContent).toMatch(/Not everything could be read just now: paper/);
   expect(box.textContent).toMatch(/The leak/);
 });
+
+it('reads back their own rows and nobody else is asked for', async () => {
+  const asked = [];
+  const c = { select: () => c, eq: (k, v) => (asked.push([k, v]), c), order: async () => ({ data: [{ phone: '1' }], error: null }) };
+  const db = { auth: { getSession: async () => ({ data: { session: { user: { id: 'me' } } } }) }, from: () => c };
+  // The app calls it with no client of its own, so the shared one is what must answer.
+  const lib = await import('../lib/supabase.js');
+  Object.assign(lib.supabase, db);
+  expect(await loadMyWays('home')).toEqual([{ phone: '1' }]);
+  expect(asked).toEqual([
+    ['tenancy_id', 'home'],
+    ['user_id', 'me'],
+  ]);
+});
