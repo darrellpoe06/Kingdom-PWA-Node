@@ -1,5 +1,5 @@
-// The homepage promotion, NOT yet placed on the Poe Properties homepage: it goes
-// below the six portals and above the rentals once the design is approved.
+// The homepage promotion. It sits on the Poe Properties homepage below the six portals and above the
+// rentals (HomeBanner.jsx), and shows there only once the launch switch is on.
 // Wide screens show the supplied artwork; narrow ones get real text that fits.
 import React from 'react';
 import { Wordmark } from './art.jsx';

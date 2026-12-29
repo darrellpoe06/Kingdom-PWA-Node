@@ -15,7 +15,7 @@
 // same rows (Darrell: "keeping both with latest Synced data").
 // =============================================================================
 import FinishDetails from './FinishDetails.jsx';
-import React, { useRef, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useRef, useCallback, useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import HeldChanges from './HeldChanges.jsx';
 import supabase, { resolveInitialSession, readPersistedSession, signOut } from '../lib/supabase.js';
 import PasswordAuth from './PasswordAuth.jsx';
@@ -72,6 +72,9 @@ import UiIcon from './UiIcon.jsx';
 import BrowserDarkNote from './BrowserDarkNote.jsx';
 import AccessibilityNote from './AccessibilityNote.jsx';
 import { WELCOME_CSS, PoePropertiesMark, WelcomeHero, PortalCards, DoorFooter, cardCopy } from './PoePropertiesWelcome.jsx'; import { givenName } from '../lib/given-name.js';
+// The Academy's banner is a separate piece of the bundle, fetched only once the launch switch is on.
+import { LAUNCHED } from '../modules/academy/launch.js';
+const AcademyHomeBanner = lazy(() => import('../modules/academy/HomeBanner.jsx'));
 
 // The focus ring the door's own buttons carry (UX-PATTERNS 2g.1), in the brand
 // red. A literal here, not an import: the ui-standards guard resolves a
@@ -638,6 +641,11 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
         {/* The six portals are WHO_OPTIONS, unchanged: same ids, same
             needsAccount, same handler (setWho). Only the look is new. */}
         <PortalCards options={WHO_OPTIONS} onPick={setWho} />
+        {LAUNCHED && (
+          <Suspense fallback={null}>
+            <AcademyHomeBanner />
+          </Suspense>
+        )}
         {/* THE ADVERTISED APARTMENTS, WITH THEIR PICTURES, UNDER THE PORTALS
             (DR-1236). Darrell, 2026-10-27, on this very screen signed out:
             "Images below for the advertised apartments?" The same cards the

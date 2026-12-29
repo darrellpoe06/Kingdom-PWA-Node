@@ -80,9 +80,6 @@ export const ACADEMY_CSS = `
 @media (min-width:52rem){.pa-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3rem}.pa-cols-wide{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
 .pa-was{color:var(--cream);text-decoration:line-through}
 .pa-badge{display:inline-block;align-self:flex-start;border:1px solid var(--line);color:var(--gold2);border-radius:99rem;padding:.1rem .7rem;font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase}
-.pa-cover{aspect-ratio:3/4;width:min(100%,11rem);margin:0 auto .5rem;border:1px solid var(--gold);box-shadow:.6rem .6rem 0 #050505;background:linear-gradient(150deg,#1F1B14,#0B0B0C);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.9rem;gap:.5rem}
-.pa-cover b{font-family:var(--serif);font-size:1rem;line-height:1.2}
-.pa-cover span{font-size:.625rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
 .pa details{border-bottom:1px solid var(--line)}
 .pa summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:3.5rem;padding:.75rem 0;font-family:var(--serif);font-size:1.05rem}
 .pa summary::after{content:"+";color:var(--gold);font-size:1.4rem}
@@ -118,6 +115,7 @@ export const ACADEMY_CSS = `
 .pa-rise{animation:pa-rise .7s ease both}
 @keyframes pa-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.pa *{animation:none!important;transition:none!important}}
+.pa-cover-art{display:block;width:100%;max-width:13rem;height:auto;margin:0 auto 1rem;border:1px solid var(--gold);box-shadow:.6rem .6rem 0 #050505}
 .pa-banner{display:block;border:2px solid var(--gold);border-radius:.75rem;overflow:hidden;background:#0B0B0C;text-decoration:none}
 .pa-banner img{display:block;width:100%;height:auto}
 .pa-banner-small{display:block;padding:1.5rem 1.1rem;text-align:center}
