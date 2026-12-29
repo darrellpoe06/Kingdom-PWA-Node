@@ -13,7 +13,7 @@
 // entry (PasswordAuth) in the bar; Continue without an account lowers the
 // screen onto the home. No width cap (consistency-guard, DR-0246): the
 // column is the screen's own width on a phone and a fixed 24rem measure
-// from `sm` up. Pure presentation; the words are tlc-practice.js's.
+// from `sm` up; on a wall-size screen the words and the corner pictures grow (DR-2520). Pure presentation; the words are tlc-practice.js's.
 // =============================================================================
 import React, { useEffect } from 'react';
 import { TLC_BRAND } from '../lib/tlc-practice.js';
@@ -40,10 +40,10 @@ export default function TlcWelcome({ onSignIn = () => {}, onCreateAccount = () =
       className="fixed inset-0 z-[90] overflow-y-auto bg-white text-[#1A1815]"
     >
       {/* The reference's corners: the hydrangeas at the left, the sofa at the right. */}
-      <span className="pointer-events-none absolute left-0 top-0 w-36 h-44 sm:w-72 sm:h-80 bg-no-repeat bg-left-top bg-contain" aria-hidden="true" style={{ backgroundImage: `url(${TLC_HERO_LEFT})` }} />
-      <span className="pointer-events-none absolute right-0 top-0 w-36 h-40 sm:w-72 sm:h-80 bg-no-repeat bg-right-top bg-contain" aria-hidden="true" style={{ backgroundImage: `url(${TLC_HERO_RIGHT})` }} />
+      <span className="pointer-events-none absolute left-0 top-0 w-36 h-44 sm:w-72 sm:h-80 2xl:w-[30vw] 2xl:h-[33vw] bg-no-repeat bg-left-top bg-contain" aria-hidden="true" style={{ backgroundImage: `url(${TLC_HERO_LEFT})` }} />
+      <span className="pointer-events-none absolute right-0 top-0 w-36 h-40 sm:w-72 sm:h-80 2xl:w-[30vw] 2xl:h-[33vw] bg-no-repeat bg-right-top bg-contain" aria-hidden="true" style={{ backgroundImage: `url(${TLC_HERO_RIGHT})` }} />
       <div className="relative min-h-full flex flex-col items-center justify-between px-6 pt-24 sm:pt-32 pb-8 sm:pb-12 text-center">
-        <div className="flex-1 flex flex-col items-center justify-center">
+        <div className="flex-1 flex flex-col items-center justify-center min-[1800px]:[zoom:1.4]">
           {/* The mark, the name, the motto; the gold rule; the care line as the
               headline; Christ-centered care offered, never required (DR-2471). */}
           <TlcMark className="w-24 h-24 mb-1" />
@@ -56,7 +56,7 @@ export default function TlcWelcome({ onSignIn = () => {}, onCreateAccount = () =
           <p className="text-base text-[#1A1815] sm:w-96 mx-auto" style={{ fontFamily: '"Fraunces", serif', fontStyle: 'italic' }}>{TLC_BRAND.tagline}</p>
           <p className="text-sm text-[#5A5751] sm:w-96 mx-auto mt-1">{TLC_BRAND.blurb}</p>
         </div>
-        <div className="w-full sm:w-96 flex flex-col gap-3 mt-7">
+        <div className="w-full sm:w-96 flex flex-col gap-3 mt-7 min-[1800px]:[zoom:1.4]">
           <button type="button" onClick={onSignIn} className={`${TLC_BTN_PRIMARY} w-full min-h-[3.25rem] text-base`}>Sign in</button>
           <button type="button" onClick={onCreateAccount} className={`${TLC_BTN_SECONDARY} w-full min-h-[3.25rem] text-base`}>Create an account</button>
           <button type="button" onClick={onContinue} className={`mt-2 text-sm underline underline-offset-4 text-[#5A5751] hover:text-[#1A1815] py-2 ${FOCUS}`}>Continue without an account</button>
