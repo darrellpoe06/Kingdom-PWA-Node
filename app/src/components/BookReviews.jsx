@@ -3,6 +3,7 @@
 // =============================================================================
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadReviews, saveReviews, addReviewGated, summarize, starsLabel, mergedSummary, reviewGate, RATING_MIN, RATING_MAX } from '../lib/book-reviews.js';
+import { namedAs } from '../lib/given-name.js';
 
 const btn =
   'inline-flex items-center text-xs px-3 py-1.5 min-h-[36px] border font-semibold focus:outline focus:outline-2 focus:outline-[#B85838] disabled:opacity-60';
@@ -33,7 +34,7 @@ export default function BookReviews({ product, sub, userKey, nowIso, cloud = nul
   const post = useCallback(() => {
     const res = addReviewGated(
       reviews,
-      { userKey, authorName: userKey ? userKey.split('@')[0] : 'Reader', rating, body, at: Date.now() },
+      { userKey, authorName: userKey ? namedAs(userKey) : 'Reader', rating, body, at: Date.now() },
       { sub, product, nowIso }
     );
     if (!res.ok) {

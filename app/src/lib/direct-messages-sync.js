@@ -16,6 +16,7 @@ import {
   ensureDmDeviceId, LOCKED_PLACEHOLDER, LOCKED_BEFORE_THIS_DEVICE,
 } from './dm-encryption.js';
 import { deviceLabel } from './device-trust.js';
+import { givenName } from './given-name.js';
 
 export * from './direct-messages.js';
 export { isEncryptedBody, isSealedV2, LOCKED_PLACEHOLDER, LOCKED_BEFORE_THIS_DEVICE } from './dm-encryption.js';
@@ -27,7 +28,7 @@ async function currentSession() {
 function resolveName(session, explicit) {
   const t = (explicit || '').trim();
   if (t) return t;
-  return session?.user?.email?.split('@')[0] || 'Someone';
+  return givenName(session) || session?.user?.email?.split('@')[0] || 'Someone';
 }
 
 // --- End-to-end encryption (dm-encryption.js; keys live on the device) -------

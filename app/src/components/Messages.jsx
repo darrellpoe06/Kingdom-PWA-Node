@@ -45,6 +45,7 @@ import { pullMyContacts, keepContactOnServer, forgetContactEverywhere } from '..
 import { consumeDmPeer, spaceLabel } from '../lib/app-doors.js';
 import ContactsImport from './ContactsImport.jsx';
 import { newestFirst } from '../lib/newest-first.js';
+import { givenName } from '../lib/given-name.js';
 
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
 const FIELD = 'w-full p-2 border border-[#E8E4DC] text-sm bg-white focus:outline focus:outline-2 focus:outline-[#B85838]';
@@ -98,7 +99,7 @@ function GroupsPanel({ session, stranger = false }) {
     const r = await sendGroupMessage(supabase, {
       instanceId, roster, body: draft,
       senderUserId: session?.user?.id,
-      senderName: session?.user?.email?.split('@')[0] || 'Someone',
+      senderName: givenName(session) || session?.user?.email?.split('@')[0] || 'Someone',
     });
     setBusy(false);
     if (r.ok) { setDraft(''); setErr(''); refresh(); }

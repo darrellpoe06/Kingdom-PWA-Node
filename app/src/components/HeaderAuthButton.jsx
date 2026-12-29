@@ -51,6 +51,7 @@ import AccountMenu from './shell/AccountMenu.jsx';
 import PersonalizeSheet from './shell/PersonalizeSheet.jsx';
 import { poetechAccountRows, viewIdsOf } from '../lib/poetech-account-rows.js';
 import { scrollPageToTop } from '../lib/chrome-dock.js';
+import { givenName } from '../lib/given-name.js';
 
 const BTN =
   'text-[0.625rem] uppercase tracking-wider px-2 py-1.5 border border-[#1A1815] text-[#1A1815] ' +
@@ -74,7 +75,7 @@ export function headerName(profile, session, knownName) {
     const local = d.length === 11 && d[0] === '1' ? d.slice(1) : d;
     return local.length === 10 ? `(${local.slice(0, 3)}) ${local.slice(3, 6)}-${local.slice(6)}` : d;
   }
-  if (email) return String(email).split('@')[0];
+  if (email) return givenName(session) || String(email).split('@')[0];
   const phone = session && session.user && session.user.phone;
   return phone ? String(phone) : 'Me';
 }

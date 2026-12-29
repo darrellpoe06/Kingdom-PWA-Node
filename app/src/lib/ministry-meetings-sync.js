@@ -12,6 +12,7 @@ import { held, shown, watchHeld } from './held.js';
 import { keep, kept } from './kept.js';
 import { churchInstanceId } from './church-instance.js';
 import { toMeetingShape, meetingLoadCheck } from './ministry-meetings.js';
+import { givenName } from './given-name.js';
 
 export * from './ministry-meetings.js';
 
@@ -22,7 +23,7 @@ async function currentSession() {
 function resolveName(session, explicit) {
   const t = (explicit || '').trim();
   if (t) return t;
-  return session?.user?.email?.split('@')[0] || 'Host';
+  return givenName(session) || session?.user?.email?.split('@')[0] || 'Host';
 }
 
 export function subscribeMeetings(onChange) {

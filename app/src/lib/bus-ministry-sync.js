@@ -24,6 +24,7 @@ import {
   deriveAccess, buildReminderPlan,
   STARTER_ROUTES, STARTER_VANS, DEFAULT_ARRIVE, DEFAULT_END,
 } from './bus-ministry.js';
+import { givenName } from './given-name.js';
 
 export * from './bus-ministry.js';
 export { inviteToChurch, isValidInviteEmail };
@@ -35,7 +36,7 @@ async function currentSession() {
 function resolveDisplayName(session, explicit) {
   const trimmed = (explicit || '').trim();
   if (trimmed) return trimmed;
-  return session?.user?.email?.split('@')[0] || 'Driver';
+  return givenName(session) || session?.user?.email?.split('@')[0] || 'Driver';
 }
 async function writeContext(displayName) {
   const session = await currentSession();

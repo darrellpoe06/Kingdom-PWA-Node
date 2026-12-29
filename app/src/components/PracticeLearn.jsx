@@ -71,6 +71,7 @@ import { TWO_RENDERINGS_NOTE } from '../lib/lesson-word.js';
 import { VerseBlock } from './VerseChips.jsx';
 import { assignLesson, listMyAssignments, listAssignedToMe, markReviewed, removeAssignment, splitAssignments } from '../lib/tlc-assignments.js';
 import { ILLINOIS_POLICY_AS_OF } from '../lib/tlc-illinois-policy.js';
+import { namedAs } from '../lib/given-name.js';
 
 // What every lesson runner needs from the surface without threading props
 // through the track and course cards: who is reading, and how to assign.
@@ -208,7 +209,7 @@ function PracticeLearn({ email = '', isStaff = false, deepLink = null, guest = f
   const earnCertificate = (template, track) => {
     const completion = trackCompletion(track, progress, quizState);
     const cert = issueCertificate(template, {
-      learnerName: email ? email.split('@')[0] : 'Learner',
+      learnerName: email ? namedAs(email) : 'Learner',
       learnerEmail: email, trackTitle: track.title, completion, now: nowISO(),
     });
     setCerts((prev) => (prev.some((c) => c.id === cert.id) ? prev : [cert, ...prev]));
@@ -248,7 +249,7 @@ function PracticeLearn({ email = '', isStaff = false, deepLink = null, guest = f
       id: `cert-${course.id}`, audienceKey: 'training', title: `${course.title} — Certificate of Completion`,
       trackKey: course.id, trainingHours: courseTrainingHours(course), competency: course.field, expiresMonths: null,
     });
-    const cert = issueCertificate(tpl, { learnerName: email ? email.split('@')[0] : 'Learner', learnerEmail: email, trackTitle: course.title, now: nowISO() });
+    const cert = issueCertificate(tpl, { learnerName: email ? namedAs(email) : 'Learner', learnerEmail: email, trackTitle: course.title, now: nowISO() });
     setCerts((prev) => (prev.some((c) => c.id === cert.id) ? prev : [cert, ...prev]));
     setLibLogged((prev) => (prev.includes(course.id) ? prev : [...prev, course.id]));
   };

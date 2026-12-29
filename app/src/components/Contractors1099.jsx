@@ -34,6 +34,7 @@ import {
 } from '../lib/worker-classification.js';
 import { setFullTaxId, hasFullTaxId, maskedLabel, vaultCount, exportForBackup, importFromBackup } from '../lib/tax-id-vault.js';
 import { effectiveYtdPaid } from '../lib/contractor-ytd.js';
+import { givenName } from '../lib/given-name.js';
 
 // tone -> foreground color for the classification/threshold notes. Uses the
 // house palette; true red is reserved (Color Theology) so 'warn' uses the
@@ -377,7 +378,7 @@ function WorkerVoice({ workers = [], incidents, demo = false }) {
     setSignedIn(!!s);
     // Mirror the author name feedback-sync writes to the row (display_name =
     // email prefix), so the local echo shows the same real author the stream will.
-    setMe(s?.user?.email?.split('@')[0] || null);
+    setMe(givenName(s) || s?.user?.email?.split('@')[0] || null);
   }), []);
 
   useEffect(() => {

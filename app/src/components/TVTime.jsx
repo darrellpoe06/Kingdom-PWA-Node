@@ -33,6 +33,7 @@ import TVCircle from './TVCircle.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import { createDebouncer } from '../lib/table-sync.js';
 import { newestFirst } from '../lib/newest-first.js';
+import { namedAs } from '../lib/given-name.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 const BTN = 'text-[0.6875rem] uppercase tracking-wider px-2 py-1 focus:outline focus:outline-2 focus:outline-[#B85838]';
@@ -397,7 +398,7 @@ export default function TVTime({ email = null }) {
   const [importText, setImportText] = useState('');
   const [importMsg, setImportMsg] = useState('');
   const seq = useRef(0);
-  const me = useMemo(() => (email ? String(email).split('@')[0] : 'You'), [email]);
+  const me = useMemo(() => (email ? namedAs(email) : 'You'), [email]);
 
   const catalog = useMemo(() => [...customCatalog(state)], [state]);
   const buckets = useMemo(() => bucketShows(state, catalog), [state, catalog]);

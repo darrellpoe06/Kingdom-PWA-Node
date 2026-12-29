@@ -18,6 +18,7 @@
 import supabase from './supabase.js';
 import { churchInstanceId } from './church-instance.js';
 import { askRoleIn, knownOrUnavailable } from './church-access.js';
+import { givenName } from './given-name.js';
 
 const MM_PER_FOOT = 304.8;
 
@@ -28,7 +29,7 @@ async function currentSession() {
 function resolveDisplayName(session, explicit) {
   const trimmed = (explicit || '').trim();
   if (trimmed) return trimmed;
-  return session.user.email?.split('@')[0] || 'Member';
+  return givenName(session) || session.user.email?.split('@')[0] || 'Member';
 }
 
 // --- Pure mappers (DB row -> camelCase; exported for tests) -------------------
