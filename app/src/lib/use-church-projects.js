@@ -41,10 +41,13 @@ export function heldHere(rows, seeds = SEED_PROJECTS) {
 
 const row = (p) => ({ title: p.title.trim(), area_id: p.areaId, stage: p.stage, owner: p.owner, due_on: p.dueOn ? p.dueOn.slice(0, 10) : null, notes: p.notes });
 
+// The day it was finished goes only when somebody set or changed it; the record writes it by itself when a project is marked done.
+const finished = (p, was) => ((p.doneOn || '').slice(0, 10) === (was?.doneOn || '').slice(0, 10) ? {} : { done_on: p.doneOn ? p.doneOn.slice(0, 10) : null });
+
 export const CLOUD = {
   board: () => supabase.rpc('church_board'),
   bring: (instance, rows) => supabase.rpc('bring_church_projects', { p_instance: instance, p_rows: rows }),
-  add: (instance, p) => supabase.from('church_projects').insert({ instance_id: instance, key: p.id, ...row(p) }).select('key'),
+  add: (instance, p) => supabase.from('church_projects').insert({ instance_id: instance, key: p.id, ...row(p), ...finished(p) }).select('key'),
   change: (instance, id, patch) => supabase.from('church_projects').update(patch).eq('instance_id', instance).eq('key', id).select('key'),
   hear: (onChange) => {
     const ch = supabase.channel('church_projects-board').on('postgres_changes', { event: '*', schema: 'public', table: 'church_projects' }, onChange).subscribe();
@@ -134,7 +137,7 @@ export function useChurchBoard(io = CLOUD) {
     bad,
     reload: load,
     add: (partial) => write(() => io.add(instance, makeProject(partial, { now: new Date().toISOString() })), 'Added, for everybody.'),
-    edit: (id, p) => write(() => io.change(instance, id, row(makeProject(p))), 'Saved, for everybody.'),
+    edit: (id, p) => write(() => io.change(instance, id, { ...row(makeProject(p)), ...finished(p, projects.find((x) => x.id === id)) }), 'Saved, for everybody.'),
     setStage: (id, stage) => write(() => io.change(instance, id, { stage }), 'Moved, for everybody.'),
     advance: (id) => write(() => io.change(instance, id, { stage: nextStage(projects.find((p) => p.id === id)?.stage) }), 'Moved, for everybody.'),
     remove: (id) => write(() => io.change(instance, id, { removed_at: new Date().toISOString() }), 'Taken off the board, for everybody.'),

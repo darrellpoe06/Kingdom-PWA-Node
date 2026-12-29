@@ -98,7 +98,7 @@ export const WELCOME_CSS = `
 /* In the one tucked-away bar the row takes the bar's own color; at the two biggest sizes it is the fixed bottom bar and keeps its own. */
 html:not([data-text-size='largest']):not([data-text-size='bigprint']) .pp-tight.pp-tight{background:transparent !important}
 .pp-strap::before,.pp-strap::after{content:"";height:1px;width:calc(1.1 * var(--ts-fixed,1rem));background:var(--pp-gold);flex:none}
-.pp-welcome{max-width:calc(76 * var(--ts-fixed,1rem));margin:0 auto;padding:calc(0.5 * var(--ts-fixed,1rem)) 0 calc(2 * var(--ts-fixed,1rem))}
+.pp-welcome{max-width:none;margin:0;padding:calc(0.5 * var(--ts-fixed,1rem)) 0 calc(2 * var(--ts-fixed,1rem))}
 .pp-hero{display:grid;grid-template-columns:1fr;gap:calc(1.25 * var(--ts-fixed,1rem));align-items:center}
 @media (min-width:64rem){.pp-hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:calc(2.5 * var(--ts-fixed,1rem))}}
 .pp-hero-copy{min-width:0}
@@ -108,7 +108,7 @@ html:not([data-text-size='largest']):not([data-text-size='bigprint']) .pp-tight.
 .pp-lead{font-size:clamp(1rem,1.3vw,1.2rem);line-height:1.4;color:var(--pp-muted);max-width:34em;margin:0}
 .pp-lead+.pp-lead{margin-top:calc(0.25 * var(--ts-fixed,1rem))}
 .pp-photo{position:relative;border-radius:calc(1.125 * var(--ts-fixed,1rem));overflow:hidden;box-shadow:var(--pp-shadow);aspect-ratio:16/9;background:var(--pp-gray-disc)}
-@media (min-width:64rem){.pp-photo{aspect-ratio:530/298}}
+@media (min-width:64rem){.pp-photo{aspect-ratio:530/298;max-height:32vh;width:100%}}
 .pp-photo img{display:block;width:100%;height:100%;object-fit:cover}
 .pp-photo::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 28%)}
 :is([data-theme="midnight"],[data-theme="night"]) .pp-photo::after{background:linear-gradient(105deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 28%)}
@@ -179,7 +179,7 @@ html:not([data-text-size='largest']):not([data-text-size='bigprint']) .pp-tight.
 /* THE TWO STEPS PAST THE CARDS (2026-10-13, Darrell: "restyle the sign-in and
    vacancies pages to match"): the same white panel, serif title, red kicker
    and red pill button as the front page. */
-.pp-step{max-width:calc(76 * var(--ts-fixed,1rem));margin:0 auto;padding:calc(0.75 * var(--ts-fixed,1rem)) 0 calc(2 * var(--ts-fixed,1rem))}
+.pp-step{max-width:none;margin:0;padding:calc(0.75 * var(--ts-fixed,1rem)) 0 calc(2 * var(--ts-fixed,1rem))}
 .pp-back{display:inline-flex;align-items:center;gap:calc(0.4 * var(--ts-fixed,1rem));min-height:calc(2.75 * var(--ts-fixed,1rem));padding:0 calc(0.25 * var(--ts-fixed,1rem));margin-bottom:calc(0.75 * var(--ts-fixed,1rem));font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--pp-red-ink);background:none;border:0;cursor:pointer;border-radius:calc(0.4 * var(--ts-fixed,1rem));text-decoration:underline;text-underline-offset:.25em}
 .pp-back:hover{color:var(--pp-red-deep)}
 .pp-panel{background:var(--pp-card);border:1px solid var(--pp-line);border-radius:calc(1 * var(--ts-fixed,1rem));padding:calc(1.25 * var(--ts-fixed,1rem));box-shadow:var(--pp-shadow);color:var(--pp-ink)}

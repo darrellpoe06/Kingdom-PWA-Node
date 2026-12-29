@@ -128,7 +128,7 @@ function Fold({ id, eyebrow, title, show, band = false, children }) {
 function ClientDoor() {
   const team = useTlcRoster(); // seed cards + approved colleagues (DR-0344)
   return (
-    <div className="max-w-6xl mx-auto pt-6 pb-10 sm:pb-12 space-y-12 sm:space-y-16">
+    <div className="pt-6 pb-10 sm:pb-12 space-y-12 sm:space-y-16">
       {/* Match a Preferred Provider — FIRST (Darrell: "the first thing we see");
           the welcome card above it is TlcHome's (DR-1171), and its "Continue
           without an account" lands here. */}
@@ -432,7 +432,7 @@ export default function TlcPublicDoor() {
       <header
         className={`ts-safe-sticky sticky top-0 z-40 rounded-none bg-white border-b border-[#E8E4DC] transition-transform duration-300 will-change-transform ${headerHidden && !loginOpen ? '-translate-y-full' : 'translate-y-0'}`}
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="px-4 sm:px-6 lg:px-10">
           {/* 1 · the compact bar */}
           <div className="flex items-center justify-between gap-2 py-2.5 sm:py-3">
             {/* The brand is CHROME: .ts-chrome-region caps it (font + box) so
@@ -586,11 +586,11 @@ export default function TlcPublicDoor() {
         {onboardToken ? (
           <OnboardingDoor token={onboardToken} signedIn={signedIn} />
         ) : signedIn ? (
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-36 sm:pb-6">
+          <div className="px-4 sm:px-6 lg:px-10 pt-3 pb-36 sm:pb-6">
             <SectionTabs sections={sections} ariaLabel="TLC app sections" idBase="tlc-app" defaultId="find" activeId={activeTab} onActiveChange={setActiveTab} stripClassName="hidden sm:block" />
           </div>
         ) : (
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-36 sm:pb-6">
+          <div className="px-4 sm:px-6 lg:px-10 pt-3 pb-36 sm:pb-6">
             <SectionTabs sections={visitorSections} ariaLabel="TLC door sections" idBase="tlc-door" defaultId="find" activeId={visitorTab} onActiveChange={setVisitorTab} stripClassName="hidden sm:block" />
           </div>
         )}
@@ -607,7 +607,7 @@ export default function TlcPublicDoor() {
       )}
 
       <footer className="border-t border-[#E8E4DC] mt-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center space-y-1">
+        <div className="px-4 sm:px-6 lg:px-10 py-8 text-center space-y-1">
           <a href={TLC_BRAND.website} target="_blank" rel="noopener noreferrer" className="text-xs uppercase tracking-wider text-[#5A5751] hover:text-[#B85838] transition-colors">
             {TLC_BRAND.name} · tlctherapysolutions.me
           </a>
