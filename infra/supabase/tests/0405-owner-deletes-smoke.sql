@@ -96,8 +96,9 @@ BEGIN
   PERFORM pg_temp.want((SELECT count(*)::int FROM rent_records WHERE id = pg_temp.t('5') AND amount = 900 AND memo IS NULL), 1, 'the rent amount stays, without their words');
   PERFORM pg_temp.want((SELECT count(*)::int FROM tenant_maintenance_requests WHERE id = pg_temp.t('8')), 1, 'the repair stays with the home');
   PERFORM pg_temp.want((SELECT count(*)::int FROM tenant_messages WHERE tenancy_id = pg_temp.t('d')) + (SELECT count(*)::int FROM property_documents WHERE tenancy_id = pg_temp.t('d')) + (SELECT count(*)::int FROM tenancy_household WHERE tenancy_id = pg_temp.t('d')), 0, 'messages, papers and household');
-  PERFORM pg_temp.want((SELECT count(*)::int FROM put_out_log l WHERE to_jsonb(l)::text ILIKE '%dee%' AND instance_id = pg_temp.i()), 0, 'the log no longer names them');
-  PERFORM pg_temp.want((SELECT count(*)::int FROM door_events e WHERE e.instance_id = pg_temp.i() AND e.detail::text ILIKE '%dee%'), 0, 'nor does the home''s history');
+  -- An id can hold the letters d-e-e by chance, so ids are left out of the looking (2026-12-28).
+  PERFORM pg_temp.want((SELECT count(*)::int FROM put_out_log l WHERE regexp_replace(to_jsonb(l)::text, '[0-9a-f]{8}-[0-9a-f-]{27}', '', 'g') ILIKE '%dee%' AND instance_id = pg_temp.i()), 0, 'the log no longer names them');
+  PERFORM pg_temp.want((SELECT count(*)::int FROM door_events e WHERE e.instance_id = pg_temp.i() AND regexp_replace(e.detail::text, '[0-9a-f]{8}-[0-9a-f-]{27}', '', 'g') ILIKE '%dee%'), 0, 'nor does the home''s history');
 
   -- A test goes whole, written once, and the home is empty again.
   PERFORM pg_temp.same(pg_temp.say('8', format('SELECT public.delete_tenant(%L, true) ->> ''kept''', pg_temp.t('e'))), 'false', 'an admin deletes a test');
