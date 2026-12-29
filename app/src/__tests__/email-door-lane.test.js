@@ -16,7 +16,7 @@
 // keep verify mode genuinely read-only, and keep a wired-but-shut door RED.
 // =============================================================================
 import { describe, it, expect } from 'vitest';
-import { readFileSync, existsSync, mkdtempSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
@@ -151,5 +151,46 @@ describe('what the NAS actually receives', () => {
 
   it('wire mode receives the password as a value, never as a command to run', () => {
     expect(head(piped('wire', 'abcd efgh ijkl mnop'), 'wire')).toBe('mode=wire ap=abcdefghijklmnop');
+  });
+
+  // `docker restart` keeps the settings the container was created with, so a new password written to .env is
+  // never read. The auth container has to be created again from the unchanged composition.
+  it('CATCHES the unread password: wiring creates the auth container again', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'door-nas-'));
+    const calls = join(dir, 'docker-calls');
+    const envFile = join(dir, '.env');
+    const stack = join(dir, 'stack');
+    mkdirSync(stack);
+    writeFileSync(envFile, 'SMTP_HOST=\nSMTP_PORT=\nSMTP_USER=\nSMTP_PASS=\nMAILER_AUTOCONFIRM=true\n');
+    const fake = (name, body) => {
+      writeFileSync(join(dir, name), `#!/bin/sh\n${body}\n`);
+      chmodSync(join(dir, name), 0o755);
+    };
+    fake(
+      'docker',
+      `echo "$@" >> "${calls}"
+case "$*" in
+  *working_dir*) echo "${stack}";;
+  *com.docker.compose.project*) echo nas-supabase;;
+  exec*) echo yes;;
+esac`
+    );
+    fake('sudo', 'shift; exec "$@"');
+    fake('curl', 'printf 200');
+    const remote = piped('wire', 'abcd efgh ijkl mnop').replace('ENV_FILE=/volume1/docker/supabase/.env', `ENV_FILE=${envFile}`);
+    execFileSync('bash', ['-s'], {
+      input: remote,
+      env: { PATH: `${dir}:${process.env.PATH}`, EMAIL_DOOR_MODE: 'wire', EMAIL_DOOR_SENDER: 'a@b.test' },
+      encoding: 'utf8',
+      timeout: BUDGET_MS,
+      stdio: 'pipe',
+    });
+    const ran = readFileSync(calls, 'utf8');
+    const written = readFileSync(envFile, 'utf8');
+    rmSync(dir, { recursive: true, force: true });
+    expect(written).toContain('SMTP_PASS=abcdefghijklmnop');
+    expect(written).toContain('MAILER_AUTOCONFIRM=true');
+    expect(ran).toContain(`compose -p nas-supabase --env-file ${envFile} up -d --no-deps auth`);
+    expect(ran).not.toMatch(/^restart /m);
   });
 });
