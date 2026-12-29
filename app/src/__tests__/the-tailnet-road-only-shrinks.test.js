@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const DIR = path.resolve(__dirname, '../../../.github/workflows');
-export const CEILING = 67;
+export const CEILING = 66;
 
 export function namesTheTailnetKey(text) {
   return /\bTS_AUTHKEY\b|\bTS_OAUTH_(CLIENT_ID|SECRET)\b/.test(text);
