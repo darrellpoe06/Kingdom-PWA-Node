@@ -54,31 +54,38 @@ export default function EditTenant({ tenancy, patch, io, done }) {
         `${did.length ? `Saved ${did.join(' and ')}. The rest was not saved` : 'Not saved'}: ${r?.reason || 'the server could not be reached'}. What you typed is still here.`
       );
   };
-  const field = (id, label, type, value, set) => (
-    <label key={id} className={SMALL}>
-      {label}
-      {type === 'textarea' ? (
-        <textarea className={FIELD} rows={2} maxLength={400} value={value} data-testid={`who-${id}`} onChange={(e) => set(e.target.value)} />
-      ) : (
-        <input
-          className={FIELD}
-          type={type}
-          maxLength={400}
-          autoCapitalize={type === 'email' ? 'none' : undefined}
-          value={value}
-          data-testid={`who-${id}`}
-          onChange={(e) => set(e.target.value)}
-        />
-      )}
-    </label>
-  );
+  const box = (value, set, type = 'text') => ({
+    className: FIELD,
+    maxLength: 400,
+    value,
+    onChange: (e) => set(e.target.value),
+    ...(type === 'textarea' ? { rows: 2 } : { type, autoCapitalize: type === 'email' ? 'none' : undefined }),
+  });
   return (
     <div className="mt-3 grid gap-2 sm:grid-cols-2" data-testid="edit-tenant">
-      {field('name', 'Their whole name', 'text', who.name, (v) => setWho({ ...who, name: v }))}
-      {field('phone', 'Cell phone', 'tel', who.phone, (v) => setWho({ ...who, phone: v }))}
-      {field('email', 'Email', 'email', who.email, (v) => setWho({ ...who, email: v }))}
+      <label className={SMALL}>
+        Their whole name
+        <input data-testid="who-name" {...box(who.name, (v) => setWho({ ...who, name: v }))} />
+      </label>
+      <label className={SMALL}>
+        Cell phone
+        <input data-testid="who-phone" {...box(who.phone, (v) => setWho({ ...who, phone: v }), 'tel')} />
+      </label>
+      <label className={SMALL}>
+        Email
+        <input data-testid="who-email" {...box(who.email, (v) => setWho({ ...who, email: v }), 'email')} />
+      </label>
       <p className={`${SMALL} self-end`}>They get into this home by signing in with this cell or this email.</p>
-      {had && CONTACT_FIELDS.map((f) => field(f.key, f.label, f.type, more[f.key] || '', (v) => setMore({ ...more, [f.key]: v })))}
+      {had &&
+        CONTACT_FIELDS.map((f) => {
+          const Tag = f.type === 'textarea' ? 'textarea' : 'input';
+          return (
+            <label key={f.key} className={SMALL}>
+              {f.label}
+              <Tag data-testid={`who-${f.key}`} {...box(more[f.key] || '', (v) => setMore({ ...more, [f.key]: v }), f.type)} />
+            </label>
+          );
+        })}
       <button
         type="button"
         className={`${MAIN} focus:outline focus:outline-2`}
