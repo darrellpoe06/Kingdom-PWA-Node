@@ -40,6 +40,17 @@ describe('register', () => {
     expect(sent.emailRedirectTo).toBe(`${origin}/academy/account`);
     expect(c.rpc).toHaveBeenCalledWith('academy_register', { p_full_name: 'Ada Student', p_marketing: false });
   });
+  it('sends the confirmation link with the student’s own sign-in, and stands even if the mail does not', async () => {
+    const c = fake();
+    c.auth.getSession = async () => ({ data: { session: { access_token: 'tok' } } });
+    let asked;
+    const r = await A.register(c, good, { origin, fetchImpl: async (url, init) => ((asked = [url, init]), { ok: true, json: async () => ({ ok: true }) }) });
+    expect(asked[0]).toBe('/api/academy-verify-email');
+    expect(asked[1].headers.authorization).toBe('Bearer tok');
+    expect(r.message).toMatch(/Check your email/);
+    const failed = await A.register(c, good, { origin, fetchImpl: async () => Promise.reject(new Error('down')) });
+    expect(failed).toEqual({ ok: true, message: 'Your account is ready.' });
+  });
   it('waits for the email when the server asks for confirmation', async () => {
     const c = fake({ session: null });
     expect((await A.register(c, good, { origin })).confirm).toBe(true);

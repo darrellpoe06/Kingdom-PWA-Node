@@ -86,6 +86,7 @@ export async function startServer({ dist, env, square, port = 4180 }) {
   };
   const checkout = await import('../../app/functions/api/academy-checkout.js');
   const webhook = await import('../../app/functions/api/academy-square-webhook.js');
+  const verify = await import('../../app/functions/api/academy-verify-email.js');
   const settings = { ...env };
 
   const server = createServer(async (req, res) => {
@@ -105,8 +106,8 @@ export async function startServer({ dist, env, square, port = 4180 }) {
         res.writeHead(204);
         return res.end();
       }
-      if (url.pathname === '/api/academy-checkout' || url.pathname === '/api/academy-square-webhook') {
-        const fn = url.pathname.endsWith('checkout') ? checkout : webhook;
+      const fn = { '/api/academy-checkout': checkout, '/api/academy-square-webhook': webhook, '/api/academy-verify-email': verify }[url.pathname];
+      if (fn) {
         const request = new Request(url, {
           method: req.method,
           headers: req.headers,

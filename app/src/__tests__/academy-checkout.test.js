@@ -21,14 +21,14 @@ const PRODUCTS = [
   { id: 'ebook', kind: 'ebook', title: 'E', price_cents: 3900, status: 'published', includes: [] },
 ];
 const calls = [];
-function world({ files = [], held = [], admin = false, signedIn = true, squareDown = false, refunded = 39700 } = {}) {
+function world({ files = [], held = [], admin = false, signedIn = true, squareDown = false, refunded = 39700, verified = 'a@b.co' } = {}) {
   calls.length = 0;
   vi.stubGlobal('fetch', async (url, init = {}) => {
     calls.push({ url, method: init.method || 'GET', body: init.body ? JSON.parse(init.body) : null });
     const answer = (data, ok = true) => ({ ok, status: ok ? 200 : 401, json: async () => data });
     if (url.includes('/auth/v1/user')) return answer({ id: 'u1', email: 'a@b.co' }, signedIn);
     if (url.includes('academy_admins')) return answer(admin ? [{ user_id: 'u1' }] : []);
-    if (url.includes('academy_customers')) return answer([{ user_id: 'u1' }]);
+    if (url.includes('academy_customers')) return answer([{ user_id: 'u1', verified_email: verified }]);
     if (url.includes('academy_product_files')) return answer(files.map((product_id) => ({ product_id })));
     if (url.includes('academy_products')) return answer(PRODUCTS);
     if (url.includes('academy_entitlements')) return answer(held.map((product_id) => ({ product_id })));
@@ -163,5 +163,27 @@ describe('the browser’s half', () => {
     expect(JSON.parse(sent.body)).toEqual({ productId: 'investor' });
     expect((await shop.startCheckout(client, 'investor', { fetchImpl: says({ url: 'javascript:alert(1)' }) })).ok).toBe(false);
     expect((await shop.startCheckout(client, 'investor', { fetchImpl: says({ error: 'already-owned' }, false) })).message).toMatch(/already have/);
+  });
+});
+
+describe('the Academy-only email check before a purchase', () => {
+  it('a student who has not proved the address cannot start a payment', async () => {
+    world({ verified: null });
+    const r = await buy('investor');
+    expect(r.status).toBe(409);
+    expect(await r.json()).toEqual({ error: 'verify-email' });
+    expect(calls.some((c) => c.url.includes('payment-links'))).toBe(false);
+  });
+  it('an address proved earlier does not count after the address changes', async () => {
+    world({ verified: 'old@b.co' });
+    expect((await buy('investor')).status).toBe(409);
+  });
+  it('capital letters do not make it a different address', async () => {
+    world({ verified: 'A@B.co' });
+    expect((await buy('investor')).status).toBe(200);
+  });
+  it('an administrator may buy without it', async () => {
+    world({ verified: null, admin: true });
+    expect((await buy('investor')).status).toBe(200);
   });
 });

@@ -69,8 +69,13 @@ export async function onRequestPost({ request, env = {} }) {
     }
     if (!user?.id) return json({ error: 'sign-in-required' }, 401);
     const who = `user_id=eq.${encodeURIComponent(user.id)}`;
-    if (mode === 'test' && !(await db(`/rest/v1/academy_admins?${who}&select=user_id`))?.length) return json({ error: 'not-open' }, 503);
-    if (!(await db(`/rest/v1/academy_customers?${who}&select=user_id`))?.length) return json({ error: 'register-first' }, 409);
+    const isAdmin = async () => Boolean((await db(`/rest/v1/academy_admins?${who}&select=user_id`))?.length);
+    if (mode === 'test' && !(await isAdmin())) return json({ error: 'not-open' }, 503);
+    const [student] = (await db(`/rest/v1/academy_customers?${who}&select=user_id,verified_email`)) || [];
+    if (!student) return json({ error: 'register-first' }, 409);
+    // The Academy's own email check (academy-verify-email.js): a first purchase needs a proved address.
+    const proved = user.email && asStr(student.verified_email).toLowerCase() === asStr(user.email).toLowerCase();
+    if (!proved && !(await isAdmin())) return json({ error: 'verify-email' }, 409);
 
     const products = (await db('/rest/v1/academy_products?select=id,kind,title,price_cents,status,includes')) || [];
     const product = products.find((p) => p.id === productId);

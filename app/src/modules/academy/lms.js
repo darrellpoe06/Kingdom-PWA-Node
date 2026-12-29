@@ -142,16 +142,18 @@ export async function saveAnswers(client, user, key, answers, { ms } = {}) {
   return r.ok ? { ok: true, message: 'Saved.' } : r;
 }
 
-/** The buyer's files, each with a short-lived address. */
+/** The buyer's files. An address is made only when one is asked for. */
 export async function loadDownloads(client, { ms } = {}) {
-  const r = await call(client.from('academy_product_files').select('id, label, path').order('label'), ms);
-  if (!r.ok) return r;
-  const files = [];
-  for (const f of r.data || []) {
-    const link = await call(client.storage.from(MEDIA_BUCKET).createSignedUrl(f.path, LINK_SECONDS, { download: true }), ms);
-    if (link.ok && link.data?.signedUrl) files.push({ ...f, url: link.data.signedUrl });
-  }
-  return { ok: true, files };
+  const r = await call(client.from('academy_product_files').select('id, product_id, label, path').order('label'), ms);
+  return r.ok ? { ok: true, files: r.data || [] } : r;
+}
+
+/** Records that the file was taken (the refund terms turn on it), then makes its short-lived address. */
+export async function openDownload(client, file, { ms } = {}) {
+  const kept = await call(client.rpc('academy_record_download', { p_file: file.id }), ms);
+  if (!kept.ok) return kept;
+  const link = await call(client.storage.from(MEDIA_BUCKET).createSignedUrl(file.path, LINK_SECONDS, { download: true }), ms);
+  return link.ok && link.data?.signedUrl ? { ok: true, url: link.data.signedUrl } : no('The file could not be opened. Please try again.');
 }
 
 /** Published lessons the steward marked as free. The database answers only a signed-in person. */

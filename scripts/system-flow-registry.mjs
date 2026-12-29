@@ -2175,7 +2175,7 @@ const NODES = [
   }),
   app('app/functions/api/academy-checkout.js', {
     id: 'academy-checkout', name: 'An Academy course is bought (DR-2469)', purpose: 'A signed-in student names a course; the server takes the price from the database, records the order and returns a Square payment address. Closed unless switched on.',
-    reads: [{ res: 'cf:academy-square-env', token: 'ACADEMY_SQUARE_ACCESS_TOKEN' }, { res: 'db:academy_products', token: 'academy_products' }, { res: 'db:academy_entitlements', token: 'academy_entitlements' }],
+    reads: [{ res: 'cf:academy-square-env', token: 'ACADEMY_SQUARE_ACCESS_TOKEN' }, { res: 'db:academy_products', token: 'academy_products' }, { res: 'db:academy_entitlements', token: 'academy_entitlements' }, { res: 'db:academy_customers', token: 'verified_email' }],
     writes: [{ res: 'db:academy_orders', token: 'academy_orders' }],
     seeds: ['academy-square-webhook'],
   }),
@@ -2187,10 +2187,16 @@ const NODES = [
   }),
   app('app/src/modules/academy/admin.js', {
     id: 'academy-sales', name: 'An administrator sees what was sold', purpose: 'The administration page counts paid, unrefunded Academy orders and their total.',
-    reads: [{ res: 'db:academy_orders', token: 'academy_orders' }],
+    reads: [{ res: 'db:academy_orders', token: 'academy_orders' }, { res: 'db:academy_downloads', token: 'academy_downloads' }],
     writes: [],
     seeds: [],
-    ends: 'The steward sees the sales figures; nothing further follows.',
+    ends: 'The steward sees the sales figures and what the refund terms give; nothing further follows.',
+  }),
+  app('app/functions/api/academy-verify-email.js', {
+    id: 'academy-verify-email', name: 'A student proves their email address (DR-2511)', purpose: 'Mails a signed link and records the proved address; checkout asks for it before a first purchase.',
+    reads: [{ res: 'db:academy_customers', token: 'academy_customers' }],
+    writes: [{ res: 'db:academy_customers', token: 'verified_email' }],
+    seeds: ['academy-checkout'],
   }),
   app('app/src/modules/academy/AdminStore.jsx', {
     id: 'academy-store', name: 'The steward adds download files and ships orders', purpose: 'Puts products on sale, uploads the files buyers receive and marks printed books shipped.',
@@ -2202,6 +2208,12 @@ const NODES = [
     reads: [{ res: 'db:academy_product_files', token: 'public.academy_product_files' }],
     writes: [{ res: 'db:academy_product_files', token: 'ALTER TABLE public.academy_product_files' }],
     seeds: [], ends: 'The storage rules answer each download.',
+  }),
+  app('infra/supabase/migrations-auto/0444-academy-launch-rules.sql', {
+    id: 'academy-launch-rules', name: 'A download is recorded before the file opens (DR-2511)', purpose: 'Holds each taken file against its buyer, for the refund terms, and holds the proved email address.',
+    reads: [{ res: 'db:academy_product_files', token: 'academy_product_files' }],
+    writes: [{ res: 'db:academy_downloads', token: 'public.academy_downloads' }],
+    seeds: ['academy-sales'],
   }),
   app('app/functions/_lib/square.js', {
     id: 'square-link', name: 'The checkout becomes a Square payment link (DR-1451)', purpose: "Turns the seam's request into a Square order with the same metadata the Stripe session carries, at the catalog's price; sets the return to carry the order id.",
