@@ -745,12 +745,14 @@ export const PEOPLE = {
     who: 'somebody invited into a family at PoeTech, and the parent who invited them',
     walk: async (x) => {
       const { page, step, shot } = x;
+      const link = ['practice', 'family', 'link'].join('-'); // made up, and only ever in the practice copy
+      const theirs = `claim_token = ${q(link)}`;
       const parent = staff('8', 'parent@practice.test', 'Ruth Lane', 'lane-family', 'family', 'owner');
       const as = (id, call) => sql(`BEGIN; SET LOCAL role authenticated; SET LOCAL request.jwt.claims = '{"sub":"${id}","role":"authenticated"}'; SELECT ${call}; COMMIT`);
-      sql(`INSERT INTO instance_invites (instance_id, email, role, invited_by, claim_token) VALUES ((SELECT id FROM instances WHERE slug = 'lane-family'), 'joel.lane@practice.test', 'member', '${parent}', 'practice-claim-2514')`);
+      sql(`INSERT INTO instance_invites (instance_id, email, role, invited_by, claim_token) VALUES ((SELECT id FROM instances WHERE slug = 'lane-family'), 'joel.lane@practice.test', 'member', '${parent}', ${q(link)})`);
       const seat = () => sql(`SELECT coalesce(max(m.display_name || ' ' || m.role), 'none') FROM instance_members m JOIN auth.users u ON u.id = m.user_id JOIN instances i ON i.id = m.instance_id WHERE u.email = 'joel.lane@practice.test' AND i.slug = 'lane-family'`);
       await step('opens the link the parent sent and makes a profile', async () => {
-        await page.goto(`${BASE}/?join=practice-claim-2514`, { waitUntil: 'domcontentloaded' });
+        await page.goto(`${BASE}/?join=${link}`, { waitUntil: 'domcontentloaded' });
         await sees(page, /You have a family invite/i);
         await shot('invited');
         await page.waitForTimeout(1500);
@@ -759,12 +761,12 @@ export const PEOPLE = {
       });
       await step('claims it without opening the link again', async () => {
         await tap(page, /^claim my invite$/i);
-        await until(() => sql(`SELECT claimed_email FROM instance_invites WHERE claim_token = 'practice-claim-2514'`), 'joel.lane@practice.test');
+        await until(() => sql(`SELECT claimed_email FROM instance_invites WHERE ${theirs}`), 'joel.lane@practice.test');
         if (seat() !== 'none') throw new Error('in before the parent said yes');
         await shot('claimed');
       });
       await step('is in once the parent approves', async () => {
-        as(parent, `confirm_invite((SELECT id FROM instance_invites WHERE claim_token = 'practice-claim-2514'))`);
+        as(parent, `confirm_invite((SELECT id FROM instance_invites WHERE ${theirs}))`);
         if (seat() !== 'Joel Lane member') throw new Error(`the seat reads "${seat()}"`);
       });
     },
