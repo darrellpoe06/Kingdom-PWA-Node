@@ -16,6 +16,8 @@ export const CONNECT = {
   answer: (id, body, c = supabase) => call(c, 'answer_somebody', { p_ask: id, p_body: body }).then((r) => ringing(id, r)),
   notOurs: (id, c = supabase) => call(c, 'not_one_of_ours', { p_ask: id }),
   whoIsIn: (instanceId, c = supabase) => call(c, 'who_is_in', { p_instance: instanceId }),
+  emptyHomes: (instanceId, c = supabase) => call(c, 'empty_homes', { p_instance: instanceId }),
+  startIn: (rentalId, name, c = supabase) => call(c, 'start_a_tenancy', { p_rental: rentalId, p_name: name }),
   connect: ({ home, askId = null, as = 'tenant', user = null }, c = supabase) =>
     call(c, 'connect_to_home', { p_tenancy: home, p_ask: askId, p_as: as, p_user: user }),
   story: (home, c = supabase) => call(c, 'home_story', { p_tenancy: home }),

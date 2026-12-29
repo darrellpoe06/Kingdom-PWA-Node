@@ -12,6 +12,9 @@ import { localToday } from '../../lib/giving-records.js';
 import { sayDate } from './document-defaults.js';
 import { DeleteTenant } from './OwnerDeletes.jsx';
 import EditTenant from './EditTenant.jsx';
+import FirstToLatest from './FirstToLatest.jsx';
+
+const ON_THE_HOME = { name: 'tenant_name', cell: 'tenant_phone', email: 'tenant_email' };
 
 const CARD = 'bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3';
 const SMALL = 'text-[0.8125rem] text-[#5A5751]';
@@ -238,6 +241,22 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
         </div>
       )}
       {status}
+      {io.loadRecordChanges && (
+        <FirstToLatest
+          key={`${tenancy.tenant_name}|${phone}|${email}`}
+          tenancyId={tenancy.id}
+          load={io.loadRecordChanges}
+          putBack={
+            owner
+              ? async (key, value) => {
+                  const r = ON_THE_HOME[key] ? await patch({ [ON_THE_HOME[key]]: value }, 'an earlier name, cell or email was put back.') : await io.saveTenancyDetails(tenancy.id, { [key]: value });
+                  if (r?.ok) onChanged();
+                  return r;
+                }
+              : null
+          }
+        />
+      )}
       {owner && <DeleteTenant tenancy={tenancy} livesHere onGone={onChanged} />}
     </section>
   );

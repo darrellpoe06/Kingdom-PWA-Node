@@ -52,7 +52,7 @@ import { ApplicationFields, BeforeItGoes, IN_ORDER, leftBlank } from '../modules
 // anonymous applicant sees until the office saves its own words.
 import { originalProduct } from '../lib/product-forms.js';
 import { localToday } from '../lib/giving-records.js';
-import { readProductForms } from '../lib/product-forms-sync.js';
+import { readPublicRentalRules } from '../lib/product-forms-sync.js';
 // THE TENANTS' VERSION OF POETECH (DR-0827): the same chrome the PoeTech shell
 // and the TLC door carry, from the same shared libs, so a tenant or a 1099
 // worker gets the platform staples here too: the five themes, text size and
@@ -881,7 +881,7 @@ function BeforeYouApply() {
   const [openKey, setOpenKey] = useState('');
   useEffect(() => {
     let alive = true;
-    readProductForms('properties').then((res) => { if (alive && res.ok) setForms(res.resolved); });
+    readPublicRentalRules().then((rules) => { if (alive && rules) setForms(rules); });
     return () => { alive = false; };
   }, []);
   const pages = ['rental-criteria', 'fair-housing'].map((k) => ({ key: k, entry: forms[k] })).filter((p) => p.entry && p.entry.doc);

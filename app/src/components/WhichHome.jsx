@@ -24,15 +24,19 @@ export function homeFor({ emails = [], phones = [] }, homes = []) {
   );
   return same.length === 1 ? same[0] : null;
 }
-export const asHome = (h) => (h ? { id: h.tenancy_id, label: h.home, ref: h.home_ref } : null);
+export const asHome = (h) => (h ? { id: h.tenancy_id, label: h.home, ref: h.home_ref, ...(h.empty ? { empty: h.empty } : {}) } : null);
 
-/** The homes with somebody written down, read only while they are needed. null while reading. */
+/** The homes with somebody written down, then the ones with nobody yet (0439), read only while they are needed. null while reading. */
 export function useHomes(instanceId, on, io = CONNECT) {
   const [homes, setHomes] = useState(null);
   useEffect(() => {
     if (!on || !instanceId) return undefined;
     let here = true;
-    io.whoIsIn(instanceId).then((r) => here && setHomes(r.ok ? r.data || [] : []));
+    Promise.all([io.whoIsIn(instanceId), io.emptyHomes ? io.emptyHomes(instanceId) : { ok: true, data: [] }]).then(([r, e]) => {
+      const bare = (e.ok && e.data) || [];
+      const nobody = bare.map((h) => ({ tenancy_id: `empty:${h.rental_id}`, home: h.home, home_ref: h.home_ref, who: 'nobody yet', empty: h.rental_id }));
+      if (here) setHomes([...((r.ok && r.data) || []), ...nobody]);
+    });
     return () => {
       here = false;
     };
@@ -57,7 +61,7 @@ export default function WhichHome({ homes, value, onChange, auto = '' }) {
           </option>
         ))}
       </select>
-      {homes && <span className="text-xs text-[#5A5751]">Not there? Open that home in Poe Properties and add them under People.</span>}
+      {homes && homes.length === 0 && <span className="text-xs text-[#5A5751]">No homes could be read. Open Poe Properties and look under Doors.</span>}
     </>
   );
 }

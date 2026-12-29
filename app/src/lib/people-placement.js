@@ -117,7 +117,7 @@ export function inviteIdentityFor(person, toPhoneEmail) {
  * Answers { name, outcome: 'added'|'already'|'invited'|'link'|'error', detail }.
  */
 export const NEEDS_A_HOME = ['tenant', 'household'];
-export async function placePerson({ home: chosen = null, homeOf = null, connect = null, person, space, placement, toPhoneEmail, addUserToSpace, inviteToSpace, inviteToProperties } = {}) {
+export async function placePerson({ home: chosen = null, homeOf = null, connect = null, startIn = null, person, space, placement, toPhoneEmail, addUserToSpace, inviteToSpace, inviteToProperties } = {}) {
   const name = str(person && person.name) || 'this person';
   if (!space || !placement) return { name, outcome: 'error', detail: 'no space or placement chosen' };
   const id = inviteIdentityFor(person, toPhoneEmail);
@@ -126,8 +126,15 @@ export async function placePerson({ home: chosen = null, homeOf = null, connect 
     if (!p) return { name, outcome: 'error', detail: `${placement} is not a Poe Properties placement` };
     // A tenant with no home chosen gets into nothing (DR-2497): the word was written and the home was not.
     const atHome = NEEDS_A_HOME.includes(p.key);
-    const home = chosen || (atHome && homeOf ? homeOf(person) : null);
+    let home = chosen || (atHome && homeOf ? homeOf(person) : null);
     if (atHome && !(home && home.id)) return { name, outcome: 'error', detail: 'choose which home is theirs first' };
+    if (atHome && home.empty) {
+      // Nobody is written on this home yet: a tenant's tenancy starts here, in their name (0439). A household joins somebody.
+      if (p.key !== 'tenant') return { name, outcome: 'error', detail: 'nobody lives at that home yet, so add the tenant first' };
+      const s = startIn ? await startIn(home.empty, name) : null;
+      if (!s || !s.ok) return { name, outcome: 'error', detail: (s && s.reason) || 'it did not save' };
+      home = { ...home, id: s.data };
+    }
     if (atHome && connect && person && person.account && person.account.userId) {
       const c = await connect({ home: home.id, as: p.key, user: person.account.userId });
       return c && c.ok ? { name, outcome: 'added', detail: `${p.label} at ${home.label}, and in now` } : { name, outcome: 'error', detail: (c && c.reason) || 'it did not save' };
