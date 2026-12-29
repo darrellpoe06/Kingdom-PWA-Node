@@ -22,7 +22,7 @@ const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outlin
 const CARD = 'bg-white border border-[#E8E4DC] rounded-2xl p-4 sm:p-5';
 const EYEBROW = 'text-[0.5625rem] uppercase tracking-[0.2em] text-[#5A5751] font-semibold';
 const SERIF = { fontFamily: '"Fraunces", serif' };
-const BTN = `min-h-[36px] px-3 py-1.5 text-[0.75rem] rounded-full border border-[#1F3A2E] text-[#1F3A2E] hover:bg-[#F6F1E7] ${FOCUS}`;
+const BTN = `min-h-[36px] px-3 py-1.5 text-[0.75rem] rounded-full border border-[#1F3A2E] text-[#1F3A2E] hover:bg-[#FAF8F4] ${FOCUS}`;
 const money = (n) => (n == null ? '—' : fmt(n));
 const monthKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 const shift = (key, by) => {
