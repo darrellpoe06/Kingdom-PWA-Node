@@ -79,7 +79,13 @@ DECLARE bad text; tried int;
 BEGIN
   SELECT count(DISTINCT tbl) INTO tried FROM silo_seed WHERE done;
   IF tried < 255 THEN RAISE EXCEPTION '0412 silo: only % tables could be tried', tried; END IF;
-  IF (SELECT count(*) FROM pg_policies WHERE policyname = 'church_office_only_select') < 26 THEN RAISE EXCEPTION '0413 silo: a wall around the office''s records is gone'; END IF;
+  -- Every one of the office's records that is here has its wall (ten of the 26 names were never live, DR-2509), and none of the rest is lost.
+  SELECT string_agg(t, ', ') INTO bad FROM unnest(ARRAY['accounts', 'transactions', 'transaction_noise', 'debts', 'inflows', 'recurring_obligations', 'subscriptions', 'budget_goals',
+    'obligation_documents', 'obligation_lines', 'obligation_settlements', 'tax_calendar', 'contractors_1099', 'donor_giving', 'giving_reconciliations', 'parishioners', 'household_records', 'audit_log',
+    'legal_matters', 'matter_counsel', 'matter_documents', 'matter_financial_links', 'matter_journal', 'matter_key_dates', 'matter_parties', 'conflict_checks']) t
+   WHERE to_regclass('public.' || t) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM pg_policies p WHERE p.tablename = t AND p.policyname = 'church_office_only_select');
+  IF bad IS NOT NULL THEN RAISE EXCEPTION '0413 silo: a wall around the office''s records is gone: %', bad; END IF;
+  IF (SELECT count(*) FROM pg_policies WHERE policyname = 'church_office_only_select') < 16 THEN RAISE EXCEPTION '0413 silo: an office record is gone'; END IF;
   -- Shown to everybody on purpose: whether a church is live, its ministries, the Institute's settings, a video's views.
   SELECT string_agg(DISTINCT r.tbl || ' by ' || r.who, ', ') INTO bad FROM silo_read r JOIN instances i ON i.id = r.inst
    WHERE i.slug <> 'silo-church' AND r.tbl NOT IN ('church_live_state', 'church_ministries', 'institute_settings', 'sermon_video_stats');

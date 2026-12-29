@@ -37,6 +37,8 @@ BEGIN
   REVOKE ALL ON public.parishioners FROM anon, authenticated;
   GRANT SELECT, INSERT, UPDATE, DELETE ON public.parishioners TO authenticated;
   CREATE POLICY parishioners_office ON public.parishioners TO authenticated USING (church_office(instance_id)) WITH CHECK (church_office(instance_id));
+  -- The wall 0413 puts round the office's records, by the name its test looks for.
+  CREATE POLICY church_office_only_select ON public.parishioners AS RESTRICTIVE FOR SELECT TO authenticated USING (church_office(instance_id));
 END $roll$;
 
 CREATE TABLE IF NOT EXISTS public.church_visitors (

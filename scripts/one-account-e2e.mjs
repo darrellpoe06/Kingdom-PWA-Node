@@ -109,7 +109,7 @@ const oneAccount = async (kept, retired, keptS, retiredS) => {
   is('the unlock PIN of the phone account opens the app', (await rpc('verify_user_pin', { pin: '4821' }, s)).ok, true);
   is('the unlock PIN of the email account opens it too', (await rpc('verify_user_pin', { pin: '7306' }, s)).ok, true);
   is('any other PIN does not', (await rpc('verify_user_pin', { pin: '1590' }, s)).ok, false);
-  is('the account shows both', await rpc('my_ways_in', {}, s), { email: MAIL, phones: [`1${PHONE}`], joined_into: null });
+  is('the account shows both', await rpc('my_ways_in', {}, s), { email: MAIL, emails: [], phones: [`1${PHONE}`], joined_into: null });
   is('a wrong sign-in PIN is refused', (await byPhone(PHONE, '000000')).error, 'no-match');
   is('a wrong password is refused', idOf(await byPassword(MAIL, 'not-the-password')), null);
   const either = async (who, secret) => idOf((await door({ do: 'sign-in', who, secret })).body);
