@@ -417,7 +417,8 @@ function OwnSpace({ session }) {
   useEffect(() => { if (seated) dropIntent(); }, [seated]);
   if (seated) return <PropertiesApp surface="door" renderCameras={() => <Cameras />} />;
 
-  const name = String(session?.user?.email || '').split('@')[0] || null;
+  // The name they typed when they signed up; their email's first half only when there is none (DR-2502).
+  const name = String(session?.user?.user_metadata?.name || '').trim() || String(session?.user?.email || '').split('@')[0] || null;
   const pick = async (path) => {
     setClaiming(path); setSaid('');
     const r = await within(claimLandlordSpace({ path, name }), 15000, { ok: false, reason: 'timed-out' });

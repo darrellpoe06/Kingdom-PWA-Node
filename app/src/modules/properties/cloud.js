@@ -133,7 +133,7 @@ export async function addRental({ instanceId, address, unit = '', city = '', sta
       city: String(city || '').trim() || null, state: String(state || '').trim() || null,
       display_name: String(displayName || '').trim() || `${String(address).trim()}${unit ? ` ${String(unit).trim()}` : ''}`,
       property_type: propertyType, status: 'vacant',
-      monthly_rent: Number(monthlyRent) > 0 ? Number(monthlyRent) : null,
+      monthly_rent: Number(monthlyRent) > 0 ? Number(monthlyRent) : 0, // the column takes no blank; 0 reads as not written down
     };
     for (let n = 0; n < 5; n += 1) {
       const slug = n === 0 ? base : `${base}-${n + 1}`;

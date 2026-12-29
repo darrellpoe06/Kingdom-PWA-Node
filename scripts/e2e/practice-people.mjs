@@ -194,11 +194,7 @@ const PIN = '249924';
 async function newTenant({ page, step }, { email, name, cell, card = /^\s*I live here\s*$/i, called = '"I Live Here"' }) {
   await step(`opens Poe Properties and taps ${called}`, async () => {
     await page.goto(`${BASE}/properties/app/`, { waitUntil: 'domcontentloaded' });
-    await page
-      .getByText(/I live here/i)
-      .locator('visible=true')
-      .first()
-      .click({ timeout: 20000 });
+    await page.getByText(card).locator('visible=true').first().click({ timeout: 20000 });
   });
   await step('makes a profile with their own email', async () => {
     await tap(page, /sign in \/ create a profile/i);
@@ -384,6 +380,120 @@ export const PEOPLE = {
       });
     },
   },
+  applicant: {
+    who: 'somebody looking for a home, with no account',
+    walk: async (x) => {
+      const { page, step, shot, device } = x;
+      sql(`INSERT INTO rentals (instance_id, slug, display_name, address, city, state, status, monthly_rent, listed_at, created_by)
+           VALUES ('${PLACE()}', '22 Practice Lane', '22 Practice Lane', '22 Practice Lane', 'Champaign', 'Illinois', 'vacant', 950, now(), '${OWNER}')`);
+      await step('opens Poe Properties and finds the home', async () => {
+        await page.goto(`${BASE}/properties/app/`, { waitUntil: 'domcontentloaded' });
+        await page
+          .getByText(/looking for a place/i)
+          .locator('visible=true')
+          .first()
+          .click({ timeout: 20000 });
+        await page.getByTestId('vacancy-apply').first().click({ timeout: 20000 });
+        await page.getByTestId('apply-form').waitFor();
+      });
+      await step('answers every question and sends it, with no account', async () => {
+        const SAY = { firstName: 'Tess', lastName: 'Bell', cellPhone: '2175550149', email: 'tess.bell@practice.test' };
+        for (let round = 0; round < 4; round += 1) {
+          for (const el of await page.locator('[data-testid=apply-form] [data-field]:visible').all()) {
+            const f = await el.evaluate((e) => ({
+              tag: e.tagName,
+              type: e.type,
+              value: e.value,
+              key: e.dataset.field,
+              opts: e.options ? [...e.options].map((o) => o.value).filter(Boolean) : [],
+            }));
+            if (f.type === 'checkbox' || f.value) continue;
+            if (f.tag === 'SELECT') await el.selectOption(f.opts[0]);
+            else if (['INPUT', 'TEXTAREA'].includes(f.tag))
+              await el.fill(
+                f.key.startsWith('applicant.') && SAY[f.key.split('.')[1]]
+                  ? SAY[f.key.split('.')[1]]
+                  : { date: '1990-01-15', month: '2024-01', number: '2', email: 'a.friend@practice.test', tel: '2175550150' }[f.type] ||
+                      (/zip/i.test(f.key) ? '61820' : /income|rent|amount|monthly/i.test(f.key) ? '3000' : 'Practice')
+              );
+          }
+        }
+        await page.locator('[data-field="sign.yes"]').first().check();
+        await shot('filled');
+        await tap(page, /^send my application$/i);
+        const anyway = page
+          .getByRole('button', { name: /send it/i })
+          .locator('visible=true')
+          .first();
+        await Promise.race([page.getByTestId('apply-sent').waitFor({ timeout: 15000 }), anyway.waitFor({ timeout: 15000 }).then(() => anyway.click())]);
+        await page.getByTestId('apply-sent').waitFor({ timeout: 15000 });
+        await until(
+          () => sql(`SELECT count(*) FROM rental_applications WHERE applicant_name = 'Tess Bell' AND applicant_email = 'tess.bell@practice.test'`),
+          '1'
+        );
+      });
+      await step('sees where it stands', async () => {
+        const to = new URL(
+          await page
+            .getByRole('link', { name: /see where it stands/i })
+            .first()
+            .getAttribute('href')
+        );
+        await page.goto(`${BASE}${to.pathname}${to.search}`, { waitUntil: 'domcontentloaded' }); // the link names the live site; this is the practice one
+        await sees(page, 'We have it');
+        await shot('stands');
+      });
+      await step('and the owner reads it, on his own phone', async () => {
+        const his = await device();
+        await signIn({ page: his, step: (_w, go) => go() }, 'owner@practice.test', /I own properties/i, '');
+        await tab(his, 'Applications');
+        await sees(his, /Tess Bell/);
+      });
+    },
+  },
+  landlord: {
+    who: 'somebody else\u2019s landlord, who wants it for their own homes',
+    walk: async (x) => {
+      const { page, step, shot } = x;
+      await newTenant(x, {
+        email: 'omar.price@practice.test',
+        name: 'Omar Price',
+        cell: '2175550151',
+        card: /I own properties/i,
+        called: '"I Own Properties"',
+      });
+      await step('gets a space of their own, named after them', async () => {
+        await page.locator('[data-testid=own-space-chooser] [data-path=properties]').click({ timeout: 20000 });
+        await until(
+          () =>
+            sql(
+              `SELECT m.role FROM instance_members m JOIN auth.users u ON u.id = m.user_id JOIN instances i ON i.id = m.instance_id WHERE u.email = 'omar.price@practice.test' AND i.instance_type = 'landlord'`
+            ),
+          'owner'
+        );
+        const named = sql(
+          `SELECT i.display_name FROM instance_members m JOIN auth.users u ON u.id = m.user_id JOIN instances i ON i.id = m.instance_id WHERE u.email = 'omar.price@practice.test' AND i.instance_type = 'landlord'`
+        );
+        if (!/Omar Price/.test(named)) throw new Error(`it is named ${named}`);
+      });
+      await step('sees none of Poe Properties\u2019 homes, people or messages', async () => {
+        await sees(page, /landlord/i);
+        await page.waitForTimeout(3000);
+        await shot('own-space');
+        if (await page.getByText(/Practice Lane/).count()) throw new Error('another landlord\u2019s home is on the screen');
+      });
+      await step('adds a first home', async () => {
+        await page
+          .getByLabel(/street address/i)
+          .first()
+          .fill('5 Other Street');
+        await shot('add');
+        await tap(page, /^add this door$/i);
+        await until(() => sql(`SELECT count(*) FROM rentals WHERE address = '5 Other Street'`), '1');
+        await sees(page, /5 Other Street/);
+      });
+    },
+  },
   owner: {
     who: 'an owner with an account',
     walk: async (x) => {
@@ -421,6 +531,7 @@ const BREAKS = {
   'let-in': `CREATE OR REPLACE FUNCTION public.come_home(p_user uuid, p_mine text[]) RETURNS integer LANGUAGE sql AS 'SELECT 0'`,
 };
 
+const PHONE = { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, timezoneId: 'America/Chicago' }; // a phone, as they hold it
 async function main() {
   const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright-core');
   fresh();
@@ -447,9 +558,13 @@ async function main() {
     for (const [key, person] of Object.entries(PEOPLE)) {
       if (arg('only') && arg('only') !== key) continue;
       console.log(`\n${key}: ${person.who}`);
-      const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, timezoneId: 'America/Chicago' }); // a phone, as they hold
-      await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-      const page = await ctx.newPage();
+      const ctx = await browser.newContext(PHONE);
+      const device = async (on = null) => {
+        const c = on || (await browser.newContext(PHONE));
+        await c.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+        return c.newPage();
+      };
+      const page = await device(ctx);
       const noise = [];
       page.on('pageerror', (e) => noise.push(e.message));
       page.on('response', (r) => r.status() >= 400 && r.url().includes('/sb/rest/') && noise.push(`${r.status()} ${r.url().split('/v1/')[1]}`));
@@ -461,7 +576,7 @@ async function main() {
         console.log(`  ok  ${words}`);
       };
       try {
-        await person.walk({ page, step, shot, ctx, browser });
+        await person.walk({ page, step, shot, device });
       } catch (e) {
         failed.push(`${key}: ${at}`);
         console.log(

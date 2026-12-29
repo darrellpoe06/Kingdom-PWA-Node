@@ -484,7 +484,7 @@ export function AddDoor({ onAdd, busy = false, open = false }) {
     });
     setSaving(false);
     if (r && r.ok) { setSaid('Saved. The door is on your board.'); setF({ address: '', unit: '', city: '', state: '', property_type: 'single-family', monthly_rent: '' }); }
-    else setSaid(`Not saved: ${(r && r.reason) || 'unknown'}`);
+    else setSaid('That did not save. What you typed is still here. Check your signal and press it again.');
   };
   return (
     <form onSubmit={submit} className="mt-3 pl-2 border-l-2" style={{ borderColor: ACCENT }} data-testid="add-door">
