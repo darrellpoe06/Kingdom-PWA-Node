@@ -101,6 +101,16 @@ export async function loadTenantRecord(tenancyId, client = supabase) {
   }
 }
 
+/** A tenant's own cell and email on their own home (0437). Sent empty, one is left as it was. */
+export async function changeHowToReachMe(tenancyId, phone, email, client = supabase) {
+  try {
+    const { error } = await client.rpc('change_how_to_reach_me', { p_tenancy: tenancyId, p_phone: phone, p_email: email });
+    return error ? no('write-failed', error) : { ok: true };
+  } catch (e) {
+    return no('unexpected', e);
+  }
+}
+
 /** Every change to one tenant's record, newest first (0366). */
 export async function loadRecordChanges(tenancyId, client = supabase) {
   try {

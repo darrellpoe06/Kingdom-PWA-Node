@@ -261,6 +261,29 @@ export const PEOPLE = {
           .click({ timeout: 10000 });
         await until(() => sql(`SELECT count(*) FROM tenant_maintenance_requests WHERE tenancy_id = '${t}' AND title = 'Kitchen sink drips'`), '1');
       });
+      await step('updates her cell, emergency contact and pets, and sees what she told us with its day', async () => {
+        await tab(page, 'My place');
+        await tap(page, /^update my information$/i);
+        await page.getByTestId('mine-cell').fill('217-555-0199');
+        await page.getByTestId('mine-emergencyName').fill('Naomi Cole');
+        await page.getByTestId('mine-pets').fill('One cat');
+        await shot('update');
+        await page.getByTestId('save-my-information').click();
+        await until(() => sql(`SELECT tenant_phone FROM rental_tenancies WHERE id = '${t}'`), '2175550199');
+        await until(() => sql(`SELECT details ->> 'pets' FROM tenancy_details WHERE tenancy_id = '${t}'`), 'One cat');
+        await page.getByText('What I told you, and when').click();
+        await sees(page, /Cell phone: 2175550199/);
+        await sees(page, /Pets: One cat/);
+        await shot('told');
+      });
+      await step('still signs in with the cell and PIN she chose', async () => {
+        const r = await page.evaluate(
+          async ([who, secret]) =>
+            (await fetch('/api/my-account', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'phone-sign-in', phone: who, pin: secret }) })).status,
+          ['2175550143', PIN]
+        );
+        if (r !== 200) throw new Error(`signing in by cell answered ${r}`);
+      });
       await step('opens it again another day and is still home', async () => {
         await page.goto(`${BASE}/properties/app/`, { waitUntil: 'domcontentloaded' });
         await sees(page, /12 Practice Lane/);

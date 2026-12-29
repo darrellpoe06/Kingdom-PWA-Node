@@ -15265,6 +15265,21 @@
       "notes": ""
     },
     {
+      "id": "tenant-keeps-information",
+      "date": "2026-12-28",
+      "task": "A tenant updates their own information and sees what they told us, and when",
+      "drs": [
+        "DR-2503"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "the-retry-repairs-instead-of-rewriting",
       "date": "2026-11-26",
       "task": "The root cause of the two-week lesson stall: the retry prompt carried the fault list but never the draft that failed, so every attempt rewrote the whole lesson and re-rolled all 100+ quotations",

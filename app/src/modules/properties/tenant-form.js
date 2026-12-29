@@ -118,9 +118,10 @@ export function lastChecked(row = {}, now = Date.now()) {
   return { due, line: `Last checked ${monthOf(at)}${by}.${due ? ' It has been a year. Ask them what has changed.' : ''}` };
 }
 
+const LABELS = Object.fromEntries([['cell', 'Cell phone'], ['email', 'Email'], ...[...CONTACT_FIELDS, ...DETAIL_FIELDS].map((f) => [f.key, f.label])]);
 /** One line for each time the record was changed or looked at, in the words the form asks. */
 export function changeLines(changes = []) {
-  const label = (k) => (DETAIL_FIELDS.find((f) => f.key === k)?.label || k).replace(/\?$/, '');
+  const label = (k) => (LABELS[k] || k).replace(/\?$/, '');
   return (changes || []).map((c) => ({
     id: c.id,
     at: c.at,
