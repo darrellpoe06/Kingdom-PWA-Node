@@ -44,7 +44,7 @@ Nobody's access changes by this landing. It costs nothing.
 |---|---|---|
 | Every surface: the Members page and the bell | both | closed |
 | Every person: visitor and office walked; member, driver and teacher | a member is refused by the database and sees no list | closed: the coordinator, a teacher and a plain member are walked |
-| Not in the app yet: a place to write the office's first hello from this list | the office opens Messages after | open: re-review: 2026-12-31 |
+| Not in the app yet: the office's first hello | once somebody is brought in, one tap opens their conversation. A visitor is not written to: DR-0181 has both people in the church | closed |
 | What was already there: invite, leaders, claim links | untouched, and still five of the six steps | closed |
 | What could be lost: a visitor marked by mistake | kept in the list, brought in any time | closed |
 | Every road in: two ways to sign in, one person | one line, not two | closed |
