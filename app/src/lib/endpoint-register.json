@@ -2362,9 +2362,9 @@
     },
     {
       "table": "parishioners",
-      "definedIn": "infra/supabase/schema-v2.7-church.sql",
+      "definedIn": "infra/supabase/migrations-auto/0442-the-church-office-is-told-who-came.sql",
       "rls": true,
-      "policies": 4
+      "policies": 5
     },
     {
       "table": "past_application_access",
