@@ -100,7 +100,7 @@ export function ToolCards({ tools }) {
 export function BookCards() {
   return (
     <div className="pa-grid pa-grid-tight">
-      {BOOKS.map((b) => (
+      {BOOKS.filter((b) => !b.later).map((b) => (
         <article key={b.id} className="pa-card pa-center">
           <Cover kind={b.short} />
           <h3 style={{ fontSize: '1.1rem' }}>{b.name}</h3>

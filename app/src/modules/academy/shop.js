@@ -5,6 +5,7 @@ const WHY = {
   'not-open': 'Enrollment is not open yet.',
   'sign-in-required': 'Please sign in again.',
   'register-first': 'Set up your student profile first.',
+  'verify-email': 'Confirm your email address first: open My account and send yourself the link.',
   'already-owned': 'You already have this course. It is on your dashboard.',
   'unknown-product': 'This is not for sale yet.',
 };

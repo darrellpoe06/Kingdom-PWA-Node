@@ -523,6 +523,25 @@ try {
   );
   check('a student cannot read the answer keys', (await rows('/rest/v1/academy_quiz_keys?select=*', as)).length === 0);
 
+  // The Academy's own email check: asked before a first purchase, and only here.
+  const unproved = await http(`${APP}/api/academy-checkout`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}` },
+    body: JSON.stringify({ productId: 'homeowner' }),
+  });
+  check('a student who has not proved the address cannot pay', unproved.status === 409 && (await unproved.json()).error === 'verify-email');
+  check(
+    'a student cannot mark their own address proved',
+    !(await rest(`/rest/v1/academy_customers?user_id=eq.${userId}`, { ...as, method: 'PATCH', body: { verified_email: email } })).ok
+  );
+  await open(student, 'account');
+  await student.getByRole('button', { name: 'Send the confirmation link' }).click();
+  check('the Academy says the link was sent', await shown(student.getByText(/open the link we just sent/)));
+  const proof = (await mailTo(email, /Confirm your email for Poe Properties Academy/))?.Text?.match(/https?:\/\/\S+\/academy\/account\?verify=\S+/)?.[0];
+  check('the Academy confirmation email arrives', proof);
+  if (proof) await student.goto(proof, { waitUntil: 'networkidle' });
+  check('the link proves the address', await shown(student.getByText('Your email address is confirmed.')));
+
   // Test mode, as the live site is set today: only an administrator may pay.
   await http(`${APP}/__test/env`, { method: 'POST', body: JSON.stringify({ ACADEMY_CHECKOUT: 'test', ACADEMY_SQUARE_ENV: 'sandbox' }) });
   const closed = await http(`${APP}/api/academy-checkout`, {
@@ -572,16 +591,23 @@ try {
     if (await shown(shipped)) await shipped.first().click();
     check('the owner marks the book shipped', await shown(owner.getByText(/Shipped \d/)));
     await open(student, 'dashboard');
-    const links = student.getByRole('link', { name: /^Download / });
-    await shown(links);
+    const [stored] = await rows('/rest/v1/academy_product_files?select=path&limit=1', as);
+    const early = await rest(`/storage/v1/object/sign/academy-media/${stored?.path}`, { ...as, method: 'POST', body: { expiresIn: 60 } });
+    check('a file cannot be opened without the download being recorded', stored && !early.ok, String(early.status));
+    const buttons = student.getByRole('button', { name: /^Download / });
+    await shown(buttons);
     let good = 0;
-    const total = await links.count();
+    const total = await buttons.count();
     for (let i = 0; i < total; i += 1) {
-      const got = await http(await links.nth(i).getAttribute('href'));
-      if (got.ok) good += 1;
-      else console.log('      download answered', got.status, (await got.text()).slice(0, 160));
+      const [got] = await Promise.all([student.waitForEvent('download').catch(() => null), buttons.nth(i).click()]);
+      if (got && !(await got.failure())) good += 1;
     }
     if (!check('the buyer downloads every digital file in the collection', total === 3 && good === 3, `${good}/${total}`)) await look(student, 'downloads');
+    check('each download is recorded', (await rows(`/rest/v1/academy_downloads?user_id=eq.${userId}&select=path`)).length === 3);
+    await open(owner, 'admin');
+    const refundCheck = owner.getByRole('button', { name: 'Refund check' });
+    if (await shown(refundCheck)) await refundCheck.first().click();
+    check('the owner sees what the refund terms give', await shown(owner.getByText(/Day 0 of 14\. Downloaded: /)));
   }
   check('each purchase is one paid order', (await rows('/rest/v1/academy_orders?status=eq.paid&select=id')).length === ordersBefore + (book ? 1 : 0));
 

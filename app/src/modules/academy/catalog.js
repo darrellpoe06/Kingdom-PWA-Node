@@ -147,12 +147,13 @@ export const TOOLS = Object.freeze([
   { id: 'legacy', name: 'Generational Wealth Planner', text: 'Organize what you own and what you intend to leave your family.' },
 ]);
 
+// `later`: priced, not offered at launch (owner's decision, 2026-12-29). Remove the mark to offer it.
 export const BOOKS = Object.freeze([
-  { id: 'printed', name: 'From Property to Prosperity — Printed Book', short: 'Printed Book', price: 59 },
+  { id: 'printed', name: 'From Property to Prosperity — Printed Book', short: 'Printed Book', price: 59, later: true },
   { id: 'digital', name: 'From Property to Prosperity — Digital Book', short: 'Digital Book', price: 39 },
-  { id: 'audio', name: 'From Property to Prosperity — Audiobook', short: 'Audiobook', price: 49 },
+  { id: 'audio', name: 'From Property to Prosperity — Audiobook', short: 'Audiobook', price: 49, later: true },
   { id: 'workbook', name: 'Interactive Workbook', short: 'Workbook', price: 29 },
-  { id: 'collection', name: 'Complete Book Collection', short: 'Collection', price: 129 },
+  { id: 'collection', name: 'Complete Book Collection', short: 'Collection', price: 129, later: true },
 ]);
 
 export const FREE_PREVIEWS = Object.freeze([
@@ -169,10 +170,13 @@ export const FAQS = Object.freeze([
   },
   { q: 'Do I need real estate experience?', a: 'No. The learning path starts with the foundations of managing money before it moves into property.' },
   { q: 'Do I need to own property already?', a: 'No. Several programs are written for people who do not yet own property.' },
-  { q: 'Can I complete the courses at my own pace?', a: 'The programs are being designed for self-paced learning.' },
+  { q: 'Can I complete the courses at my own pace?', a: LAUNCHED ? 'Yes. Every program is self-paced.' : 'The programs are being designed for self-paced learning.' },
   { q: 'Can I purchase courses individually?', a: LAUNCHED ? 'Yes. Each of the five programs is priced and sold on its own.' : 'That is the plan: each of the five programs is priced on its own. Purchasing is not open yet.' },
   { q: 'What is included in the Complete Academy?', a: `The ${LAUNCHED ? '' : 'proposed '}package is: ${COMPLETE.includes.join(', ').toLowerCase()}.` },
-  { q: 'Will I receive a certificate of completion?', a: 'Certificates of completion are planned. The Academy does not claim any accreditation.' },
+  {
+    q: 'Will I receive a certificate of completion?',
+    a: `${LAUNCHED ? 'Yes, when you complete a course.' : 'Certificates of completion are planned.'} The Academy does not claim any accreditation.`,
+  },
   { q: 'Can I access the Academy from my phone?', a: 'Yes. The pages are built for phones, tablets, foldables and computers.' },
   {
     q: 'Is the Academy providing individualized financial or investment advice?',

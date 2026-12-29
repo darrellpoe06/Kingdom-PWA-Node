@@ -38,7 +38,45 @@ export const no = (message) => ({ ok: false, message });
 const clean = (v) => String(v || '').trim();
 const badEmail = (e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
-export async function register(client, { name, email, password, marketing }, { origin, ms } = {}) {
+const VERIFY = {
+  'sign-in-required': 'Please sign in again.',
+  'register-first': 'Set up your student profile first.',
+  wait: 'A link was just sent. Please wait two minutes before asking again.',
+  'mail-off': 'Email is not set up yet, so the link cannot be sent.',
+  'bad-link': 'That link is old or not complete. Send yourself a new one from My account.',
+};
+const NOT_NOW = 'That did not work just now. Please try again.';
+async function verify(body, token, { fetchImpl = fetch, ms = TIMEOUT_MS } = {}) {
+  try {
+    const r = await fetchImpl('/api/academy-verify-email', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(ms),
+    });
+    const data = await r.json().catch(() => null);
+    return r.ok && data?.ok ? { ok: true, already: Boolean(data.already) } : no(VERIFY[data?.error] || NOT_NOW);
+  } catch {
+    return no(NOT_NOW);
+  }
+}
+
+/** Mail the signed-in student the link that proves their address. */
+export async function sendVerification(client, { fetchImpl, ms } = {}) {
+  const s = await call(client.auth.getSession(), ms);
+  const token = s.ok ? s.data?.session?.access_token : null;
+  if (!token) return no(VERIFY['sign-in-required']);
+  const r = await verify({}, token, { fetchImpl, ms });
+  if (!r.ok) return r;
+  return { ok: true, message: r.already ? 'Your address is already confirmed.' : 'Check your email and open the link we just sent.' };
+}
+
+export async function confirmVerification(token, options) {
+  const r = await verify({ token }, null, options);
+  return r.ok ? { ok: true, message: 'Thank you. Your email address is confirmed.' } : r;
+}
+
+export async function register(client, { name, email, password, marketing }, { origin, ms, fetchImpl } = {}) {
   const full = clean(name);
   const mail = clean(email);
   if (!full) return no('Please enter your name.');
@@ -55,7 +93,10 @@ export async function register(client, { name, email, password, marketing }, { o
   if (!made.ok) return made;
   if (!made.data?.session) return { ok: true, confirm: true, message: 'Check your email and open the link to confirm your address.' };
   const row = await call(client.rpc('academy_register', { p_full_name: full, p_marketing: Boolean(marketing) }), ms);
-  return row.ok ? { ok: true, message: 'Your account is ready.' } : row;
+  if (!row.ok) return row;
+  // The account exists either way; a mail that will not send is asked for again from My account.
+  const sent = await sendVerification(client, { fetchImpl, ms }).catch(() => no(NOT_NOW));
+  return { ok: true, message: sent.ok ? 'Your account is ready. Check your email and open the link to confirm your address.' : 'Your account is ready.' };
 }
 
 export async function signIn(client, { email, password }, { ms } = {}) {
@@ -90,7 +131,7 @@ export async function becomeStudent(client, { name, marketing }, { ms } = {}) {
 
 /** The signed-in person's own Academy row, or null. Makes it only for someone who signed up at the Academy. */
 export async function loadProfile(client, user, { ms } = {}) {
-  const read = () => call(client.from('academy_customers').select('full_name, phone, marketing_consent').eq('user_id', user.id).maybeSingle(), ms);
+  const read = () => call(client.from('academy_customers').select('full_name, phone, marketing_consent, verified_email').eq('user_id', user.id).maybeSingle(), ms);
   let r = await read();
   if (r.ok && !r.data && user.user_metadata?.signup === 'academy') {
     const meta = user.user_metadata;

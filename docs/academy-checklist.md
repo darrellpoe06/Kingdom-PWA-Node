@@ -14,9 +14,10 @@ real site with real content.
 | Digital book and workbook | Files made and handed to the owner | not yet uploaded | No |
 | Audio and video | Player and upload built | no recordings | No |
 | Square checkout, enrollment, refunds | Sandbox connected; Square's signed test event accepted | no purchase yet | Partly |
-| Products and prices | 11 priced, all off sale | no files | No |
+| Products and prices | Approved; launch set is eight (five courses, bundle, digital book, workbook); all off sale | no files | No |
 | Sign-in and order email | Built; lane repaired | waiting on `SMTP_APP_PASSWORD` | No |
-| Policies | Drafts, marked not in force | refunds, access, shipping undecided | No |
+| Email proof before purchase (Academy only) | Built | needs the sender password | Private copy |
+| Policies | Access and refund terms written from the owner's decisions; still marked draft | shipping waits for the printed book | No |
 | Homepage banner | On the homepage behind the launch switch: shows nothing | artwork supplied | No |
 | Free previews | Supported | no lesson marked | No |
 
@@ -89,6 +90,17 @@ quizzes; the message says to choose both files again, and no longer says "drafts
 **Proof:** four tests that lose a reply fail on the old loader and pass now; all Academy tests pass; the whole journey
 on a private copy passes 83/83 with the book (Square faked). Not proven: the next load on the live site.
 
+## Launch rules (2026-12-29, DR-2511)
+
+**Changed, and why:**
+
+- **Launch set** (`catalog.js`): printed book, audiobook and collection are held for later, by the owner's decision.
+- **Terms** (`pages.jsx`, `Enroll.jsx`): access for as long as the Academy operates; 14-day refunds with conditions.
+- **Downloads** (`lms.js`, `Downloads.jsx`, 0444): recorded before the file opens. `refund.js` and the Refund check
+  button on the administration page work the terms for one order.
+- **Email proof** (`academy-verify-email.js`, `Account.jsx`, `academy-checkout.js`, 0444): asked by the Academy only.
+- **Chapter 3 table** (0444): the stored row is paired again from its own sentences. No lesson file upload is needed.
+
 ## Gaps
 
 | Where | Before | After |
@@ -108,10 +120,13 @@ on a private copy passes 83/83 with the book (Square faked). Not proven: the nex
 
 ## Needed from the owner
 
-- Upload the digital book and workbook files on the administration page, under Products.
-- Load the corrected lesson file (one table in chapter 3) together with the quiz file.
-- One test purchase in Square's sandbox: **Next**, then **Test Payment**.
-- A Google App Password for the sender address, saved as the repository secret `SMTP_APP_PASSWORD`.
-- Confirm prices, refund terms, access length, sales tax and the policy drafts.
-- Chapter 22 stops mid-sentence (page 604).
-- At launch: live Square credentials with a linked bank account, then approval of payments, registration and launch.
+In this order:
+
+1. A Google App Password for the sender address, saved as the repository secret `SMTP_APP_PASSWORD`. Without it no
+   sign-in, proof or order email can be sent, so nobody can buy.
+2. Upload the digital book and workbook on the administration page, under Products.
+3. One test purchase in Square's sandbox: **Next**, then **Test Payment**.
+4. Approve the refund terms and privacy text.
+5. Chapter 22 stops mid-sentence (page 604) and lacks its closing sections: decide the wording.
+6. Live Square credentials with a linked bank account, and a decision on sales tax.
+7. Final approval of payments, registration and launch.
