@@ -7,10 +7,11 @@
 **Area:** `infra/supabase/migrations-auto/0441-each-person-sees-only-what-is-theirs-to-see.sql`, `scripts/silo-sweep.mjs`, `scripts/decided-already.mjs`, `scripts/sovereign-read-over-tailnet.sh`, `app/src/lib/given-name.js`
 **Sent in by:** Darrell, 2026-12-28, 8:22 PM CT: "Gap analysis and make sure data is secured and [siloed] as needed also workflows." 8:34 PM: "Did you review the DRs... so that way we're not undermining what we've already decided to do?... comprehensively understand what's going on before we make any changes."
 **Pairs with:** DR-0060, DR-0076, DR-2499, DR-2500, DR-2502
+**Extends:** DR-2451, 9. `silo-every-table.sql` keeps proving each ministry inside the church. This one tries between every space, to change and delete too
 
 ## Context
 
-The rules for who sees what were each tested alone. Nobody had tried every table as every kind of person. And the first draft of this change went against a decision, because the decision had not been opened.
+The first draft of this change went against a decision, because the decision had not been opened. Who sees what was tried between spaces only for the church's own people.
 
 ## What was measured
 
@@ -18,6 +19,7 @@ The rules for who sees what were each tested alone. Nobody had tried every table
 - The other two were the message keys. Beside the key sat each device's label and when it was last used. Any account could read them, live too.
 - A tenant could read, by asking the database, the lines an owner wrote in the history of their home.
 - A report of ours printed people's sign-in handles into a public log.
+- The silo test of DR-2451 already ran on every change, for reading, as four kinds of church people. It was found after this was built.
 - Some twenty screens called a person by the first half of their email when they had given a name.
 
 ## Impact

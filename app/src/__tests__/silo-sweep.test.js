@@ -1,4 +1,6 @@
 // What the silo sweep refuses (DR-2506). The sweep itself runs on the whole database with the practice people.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PUBLIC, faults } from '../../../scripts/silo-sweep.mjs';
 import { givenName, namedAs } from '../lib/given-name.js';
@@ -10,6 +12,11 @@ describe('the silo sweep', () => {
   it('passes what is public on purpose', () => {
     expect(faults(GOOD)).toEqual([]);
     expect(Object.values(PUBLIC).every((why) => why.length > 10)).toBe(true);
+  });
+  it('agrees with the church’s own silo test on what is public (DR-2451)', () => {
+    const older = readFileSync(join(__dirname, '../../../scripts/silo-every-table.sql'), 'utf8');
+    const open = /r\.tbl NOT IN \(([^)]+)\)/.exec(older)[1].match(/\w+/g);
+    expect(open.filter((t) => !PUBLIC[t])).toEqual([]);
   });
   it('refuses a read that is not on the list, and any change at all', () => {
     expect(faults([...GOOD, 'OPEN transactions | reads | a new account | poe-family'])).toHaveLength(1);
