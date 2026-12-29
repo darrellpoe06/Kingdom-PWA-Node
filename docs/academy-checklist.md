@@ -5,7 +5,7 @@ real site with real content.
 
 | Area | State | Content | Proven live |
 | --- | --- | --- | --- |
-| Lessons | Loaded and published | 190 in five courses | Yes: counted in the live database |
+| Lessons | Loaded and published | 190 in five courses; 20 are still the first load, with run-together tables | Yes: counted in the live database |
 | Quizzes and grading | Loaded and published | 26 quizzes, 130 questions, each with an answer (one half-made draft, unseen) | Counted; graded on a private copy |
 | Accounts | Built; registration closed | none needed | No |
 | Administration | Built | | Owner loaded the book |
@@ -99,7 +99,8 @@ on a private copy passes 83/83 with the book (Square faked). Not proven: the nex
 - **Downloads** (`lms.js`, `Downloads.jsx`, 0444): recorded before the file opens. `refund.js` and the Refund check
   button on the administration page work the terms for one order.
 - **Email proof** (`academy-verify-email.js`, `Account.jsx`, `academy-checkout.js`, 0444): asked by the Academy only.
-- **Chapter 3 table** (0444): the stored row is paired again from its own sentences. No lesson file upload is needed.
+- **Chapter 3 table** (0444): changed nothing on the live site, which holds the first load of 20 lessons (line counts,
+  2026-12-29). The private corrected file updates all 20; it was run through the loader against the first load.
 
 ## Gaps
 
@@ -124,7 +125,7 @@ In this order:
 
 1. A Google App Password for the sender address, saved as the repository secret `SMTP_APP_PASSWORD`. Without it no
    sign-in, proof or order email can be sent, so nobody can buy.
-2. Upload the digital book and workbook on the administration page, under Products.
+2. On the administration page: load the corrected lesson file, then add the digital book and workbook under Products.
 3. One test purchase in Square's sandbox: **Next**, then **Test Payment**.
 4. Approve the refund terms and privacy text.
 5. Chapter 22 stops mid-sentence (page 604) and lacks its closing sections: decide the wording.
