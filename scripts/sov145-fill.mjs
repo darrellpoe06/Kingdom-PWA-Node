@@ -103,11 +103,11 @@ function fillDeep(value) {
 const REVIEW = 're-review: 2027-03-28';
 
 const FACTS = {
-  lesson: `WHERE WE STAND ON THE FACTS. REPORTED, not verified here: what the check asked, the field counts, the bans, the engineers' words and the build numbers, which differ between sources; all from the speaker and the outlets in the pasted summary. No company, app or product is named, per this class's rule; engineers are named by role. This lesson, like the speaker's show, was made with help from that company's AI, so we have held an even scale. ${REVIEW}.`,
+  lesson: `WHERE WE STAND ON THE FACTS. REPORTED, not proven: what the check asked, the field counts, the bans, the engineers' words and the build numbers, which differ between sources; all from the speaker and the outlets in the pasted summary. No company, app or product is named, per this class's rule; engineers are named by role. This lesson, like the speaker's show, was made with help from that company's AI, so we have held an even scale. ${REVIEW}.`,
   child: `WHAT IS SURE AND WHAT IS NOT. This story comes from a video and from news reports. We have not checked every part of it. This lesson was made with help from that same company's computer helper, so we tried hard to be fair. ${REVIEW}.`,
   youth: `WHAT IS SURE AND WHAT IS NOT. The details come from the video and news reports and are not checked here, and the reports don't all agree on the numbers. We don't name the company or app. This lesson was made with help from that company's AI, so we tried to be fair both ways. ${REVIEW}.`,
-  teen: `WHAT IS SURE AND WHAT IS NOT. Everything about the check, the bans and the engineers' words is reported by the speaker and the news, not verified here, and the sources differ on some numbers. No company or app is named. This lesson was built with help from that same company's AI, so it aims for an even scale. ${REVIEW}.`,
-  senior: `WHERE WE STAND ON THE FACTS. The account of the check, the bans and the engineers' words is reported, by the speaker and the outlets in the pasted summary, and not verified here; the sources differ on some figures. The company and app are not named, and this lesson, built with help from that company's AI, has tried to keep an even scale. ${REVIEW}.`,
+  teen: `WHAT IS SURE AND WHAT IS NOT. Everything about the check, the bans and the engineers' words is reported by the speaker and the news, not proven by us, and the sources differ on some numbers. No company or app is named. This lesson was built with help from that same company's AI, so it aims for an even scale. ${REVIEW}.`,
+  senior: `WHERE WE STAND ON THE FACTS. The account of the check, the bans and the engineers' words is reported, by the speaker and the outlets in the pasted summary, and not proven; the sources differ on some figures. The company and app are not named, and this lesson, built with help from that company's AI, has tried to keep an even scale. ${REVIEW}.`,
 };
 
 const TALK = {

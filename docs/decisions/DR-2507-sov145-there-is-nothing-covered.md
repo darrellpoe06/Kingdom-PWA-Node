@@ -3,7 +3,7 @@
 **Date:** 2026-12-28
 **Status:** Accepted
 **Tier:** A (one new Sovereign A.I. week in its own file, its generator and its verse test; content only)
-**Type:** lesson
+- **Type:** lesson
 **Area:** `app/src/lib/sovereign-ai-lessons/sov145-there-is-nothing-covered.js`, `scripts/sov145-fill.mjs`, `app/src/__tests__/sovereign-ai-sov145-verses.test.js`
 **Sent in by:** Darrell, through the app; app row `728e8c72-8655-4ab6-8987-17504b838530`; the intake session's train 32 (TEACHING 1).
 **Reserved:** `refs/heads/reserve/sov145` and `refs/heads/reserve/dr-2507` on origin.

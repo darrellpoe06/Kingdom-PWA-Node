@@ -137,7 +137,7 @@ describe('anchor.ref names every verse quoted in a reader place, and nothing mor
 describe('the report stays reported, the scale stays even, and evasion is never taught', () => {
   it('every reader place carries the facts paragraph, its re-review date and the disclosure that the lesson had AI help', () => {
     for (const p of ['lesson', ...FOUR_BANDS]) expect(place(MODULE, p), p).toContain(REVIEW);
-    for (const p of ['lesson', ...FOUR_BANDS]) expect(place(MODULE, p), p).toMatch(/not verified here|not checked|have not checked/);
+    for (const p of ['lesson', ...FOUR_BANDS]) expect(place(MODULE, p), p).toMatch(/not proven|not checked|have not checked/);
     for (const p of ['lesson', ...FOUR_BANDS]) expect(place(MODULE, p), p).toMatch(/made with help from that|built with help from that/);
   });
 
