@@ -20,7 +20,14 @@ export default function FullScreenButton({ className }) {
     window.dispatchEvent(new Event('resize')); // what sits under the header is measured again
   };
   return (
-    <button type="button" aria-pressed={on} className={className} onClick={flip} aria-label={on ? 'Exit full screen' : 'Full screen'} data-testid="le-read-fullscreen">
+    <button
+      type="button"
+      aria-pressed={on}
+      className={className}
+      onClick={flip}
+      aria-label={on ? 'Exit full screen' : 'Full screen'}
+      data-testid="le-read-fullscreen"
+    >
       <span aria-hidden="true">{on ? '⤡' : '⤢'}</span>
       <span className="le-bb-word"> {on ? 'Exit full screen' : 'Full screen'}</span>
     </button>
