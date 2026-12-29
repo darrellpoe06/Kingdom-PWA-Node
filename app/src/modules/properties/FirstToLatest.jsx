@@ -20,7 +20,9 @@ export default function FirstToLatest({ tenancyId, load, putBack = null }) {
   const stories = state?.ok ? fieldStories(state.changes) : [];
   return (
     <details className="mt-2 text-sm" data-testid="first-to-latest" onToggle={(e) => e.currentTarget.open && !state?.ok && read()}>
-      <summary className="cursor-pointer min-h-[44px] flex items-center text-[#1A1815] focus:outline focus:outline-2">Everything we have been told, first to latest</summary>
+      <summary className="cursor-pointer min-h-[44px] flex items-center text-[#1A1815] focus:outline focus:outline-2">
+        Everything we have been told, first to latest
+      </summary>
       {!state && <p className="text-[#5A5751]">Reading.</p>}
       {state && !state.ok && (
         <p role="alert" className="text-[#8C2F2F]">

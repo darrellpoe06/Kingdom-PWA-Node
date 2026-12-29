@@ -38,7 +38,14 @@ describe('adding somebody to an empty home', () => {
   });
   it('says so when it could not start, and lets nobody in', async () => {
     const connect = vi.fn();
-    const r = await placePerson({ home: EMPTY, startIn: async () => ({ ok: false, reason: 'somebody is already written on that home' }), connect, person: WHO, space: SPACE, placement: 'tenant' });
+    const r = await placePerson({
+      home: EMPTY,
+      startIn: async () => ({ ok: false, reason: 'somebody is already written on that home' }),
+      connect,
+      person: WHO,
+      space: SPACE,
+      placement: 'tenant',
+    });
     expect(r).toMatchObject({ outcome: 'error', detail: 'somebody is already written on that home' });
     expect(connect).not.toHaveBeenCalled();
   });
