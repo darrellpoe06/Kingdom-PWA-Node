@@ -583,7 +583,10 @@ export const PEOPLE = {
       await step('and says hello, which reaches her', async () => {
         await theirs.getByRole('link', { name: /Say hello to Nora Field/ }).click();
         const box = theirs.locator('textarea:visible').first();
-        await box.waitFor({ timeout: 20000 });
+        await box.waitFor({ timeout: 20000 }).catch(async (e) => {
+          await theirs.screenshot({ path: join(SHOTS, 'visitor-hello-stopped.png') });
+          throw new Error(`${e.message}\n${theirs.url()}\n${(await theirs.innerText('body')).slice(0, 600)}`);
+        });
         await box.fill('Welcome, Nora. We are glad you came.');
         await theirs.screenshot({ path: join(SHOTS, 'visitor-hello.png') });
         await theirs.getByRole('button', { name: /^send/i }).locator('visible=true').first().click();
@@ -877,7 +880,7 @@ export const PEOPLE = {
         await until(() => sql(`SELECT details ->> 'otherEmail' FROM tenancy_details WHERE tenancy_id = '${t}'`), 'eve.other@practice.test');
       });
       await step('reads the first number and the latest, and puts the first one back', async () => {
-        await page.getByText('Everything we have been told, first to latest').click();
+        await page.getByText('Everything we have been told, first to latest').first().click(); // the tenant's own; people on the door have theirs
         const cell = page.getByTestId('story-cell');
         await cell.getByText(/Latest: .*0148/).waitFor({ timeout: 15000 });
         await cell.getByText(/First: .*0147/).waitFor();
@@ -885,6 +888,18 @@ export const PEOPLE = {
         await cell.getByRole('button', { name: /put this one back/i }).click();
         await until(() => sql(`SELECT right(regexp_replace(tenant_phone, '[^0-9]', '', 'g'), 10) FROM rental_tenancies WHERE id = '${t}'`), '2175550147');
         await until(() => sql(`SELECT count(*) FROM tenancy_details_changes WHERE tenancy_id = '${t}' AND changes ? 'cell'`), '3');
+      });
+      await step('reads the first and the latest of a worker the same way', async () => {
+        sql(`INSERT INTO property_access_invites (id, instance_id, tenancy_id, email, role_label, display_name, invited_by, capabilities) VALUES ('00000000-0000-4000-a000-00000000e518', (SELECT id FROM instances WHERE slug = 'poe-properties'), '${t}', 'paul.dean@practice.test', 'field_worker', 'Paul Dean', '${OWNER}', '{}');
+             UPDATE property_access_invites SET display_name = 'Paul Deane' WHERE id = '00000000-0000-4000-a000-00000000e518'`);
+        await page.reload();
+        await page.locator('select:visible').filter({ hasText: '20 Practice Lane' }).first().selectOption({ label: '20 Practice Lane' });
+        await tab(page, 'People');
+        const paul = page.getByTestId('door-person').filter({ hasText: 'Paul Deane' });
+        await paul.getByText('Everything we have been told, first to latest').click();
+        await paul.getByText(/Latest: Paul Deane/).waitFor({ timeout: 15000 });
+        await paul.getByText(/First: Paul Dean$/).or(paul.getByText(/First: Paul Dean/)).first().waitFor();
+        await shot('worker-first-to-latest');
       });
     },
   },

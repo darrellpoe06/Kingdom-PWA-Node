@@ -15731,6 +15731,21 @@
       "notes": "gate proven to catch"
     },
     {
+      "id": "2026-12-29-first-to-latest",
+      "date": "2026-12-29",
+      "task": "Every name, cell and email kept for everybody",
+      "drs": [
+        "DR-2518"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 0.7,
+      "notes": ""
+    },
+    {
       "id": "fold-ll431-into-ll384",
       "date": "2026-12-19",
       "task": "Fold L431 into L384: one episode, one lesson; L384 gains WEIGHED BY THE WORD and WHY HE ALLOWS IT; redirect, folded number, baseline 84 to 83",

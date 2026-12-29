@@ -35,7 +35,7 @@ Every tenancy, and whoever has to reach the people in it.
 
 | Gap | Now | State |
 |---|---|---|
-| Every surface: Poe Properties | tenants | open: workers' and managers' own details, and the church, Moore Divahs and TLC people; re-review: 2026-12-31 |
+| Every surface: Poe Properties | tenants | closed: workers, managers, members and the bus ministry since DR-2518 |
 | Every person: tenant, manager, owner | each sees what is theirs to see | closed |
 | Not in the app yet: who said it when an account changes hands | owners read the name, everybody else the role | closed in DR-2516 |
 | What was already there: the notes, What has changed, Edit | kept | closed |

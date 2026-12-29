@@ -40,6 +40,7 @@ import { onAuthChange } from '../lib/supabase.js';
 import SectionTabs from './SectionTabs.jsx';
 import UiIcon from './UiIcon.jsx';
 import WhoCame from './WhoCame.jsx';
+import PersonHistory from '../modules/properties/PersonHistory.jsx';
 import { ProfileAvatar } from './ProfileCard.jsx';
 import { useProfiles, preferredName } from '../lib/use-profiles.js';
 import {
@@ -114,7 +115,7 @@ function WayIn({ gov }) {
 }
 
 // ── People ──────────────────────────────────────────────────────────────────
-function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, onName, kept = null, profile }) {
+function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, onName, kept = null, profile, spaceId = null }) {
   const [open, setOpen] = useState(false);
   const [askRemove, setAskRemove] = useState(false);
   const isSelf = !!(myUserId && m.userId === myUserId);
@@ -167,6 +168,7 @@ function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, onName
             </ul>
           </div>
           {onName && (m.role !== 'owner' || myRole === 'owner') && <PersonNameForm key={kept?.first || ''} name={name} kept={kept} onSave={(f) => onName(m.userId, f)} />}
+          {onName && spaceId && <div className="sm:col-span-2"><PersonHistory record="instance_members" ids={[m.userId]} instanceId={spaceId} /></div>}
           <ChooseWhatTheyOpen {...{ m, name, grants, myRole, isSelf, onRole, onRight }} />
           {editable && (
             <div className="sm:col-span-2 border border-[#E8E4DC] p-2">
@@ -233,7 +235,7 @@ function People({ gov, myUserId, onRole, onRight, onRemove, onName, names = {} }
           <ul className="mt-1.5 space-y-1.5">
             {[...g.people].sort(byLastName(names)).map((m) => (
               <Person key={m.userId || m.email} m={m} myRole={gov.myRole} myUserId={myUserId} grants={gov.grants}
-                onRole={onRole} onRight={onRight} onRemove={onRemove} onName={onName} kept={names[m.userId] || null} profile={profiles[m.userId] || null} />
+                onRole={onRole} onRight={onRight} onRemove={onRemove} onName={onName} kept={names[m.userId] || null} profile={profiles[m.userId] || null} spaceId={gov.space?.instanceId || null} />
             ))}
           </ul>
         </div>
