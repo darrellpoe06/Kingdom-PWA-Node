@@ -10,7 +10,7 @@
       "schedule": "every 10 minutes",
       "max_calls_per_day": 200,
       "timeout_seconds": 60,
-      "description": "The 'is the system up' probe (wf20 class). GETs each HEALTH_TARGETS endpoint (n8n /healthz + Ollama by default); exits 0 only when all are healthy. No LLM. Migrated first per the 2026-06-29 research-review."
+      "description": "The 'is the system up' probe (wf20 class). GETs each HEALTH_TARGETS endpoint (Ollama, the photo server and the Funnel by default); exits 0 only when all are healthy. No LLM. Migrated first per the 2026-06-29 research-review."
     },
     {
       "name": "surface-audit",

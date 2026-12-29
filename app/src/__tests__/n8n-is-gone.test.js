@@ -82,36 +82,13 @@ function walk(dir, acc = []) {
 }
 
 // Each held piece: the file, the pattern it still carries, and WHY it is held.
-const HELD = [
-  // RELEASED 2026-10-15 (DR-1047), on the condition this entry itself named:
-  // "Held until a sovereign bell replaces it end to end." scripts/ops-announce.mjs
-  // no longer carries an n8n webhook path -- RELAY_URL is the sovereign
-  // /announce road, poetech-announce.service was proven `active` on the box by
-  // nas-health run 38726513614, and install.sh mounts the Funnel path every
-  // services-sync cycle. This test is what forced the removal rather than
-  // letting a stale hold sit: it failed with "scripts/ops-announce.mjs#webhook-path
-  // no longer present -- drop it from HELD". The ledger can only shrink, and
-  // this is it shrinking by one.
-  {
-    path: 'scripts/nas-update-wf18-bearer-guard.sh', id: 'webhook-path',
-    why: 'newly VISIBLE, not newly live: the scan widened to scripts/ on 2026-10-11 and this file has printed the operator its wf18 verification curl all along. The file itself is already held in HELD_PATHS as the rotation control for the possibly-live wf18 bank-PII webhook. Held with it.',
-  },
-  {
-    path: 'scripts/nas-update-wf18-bearer-guard.sh', id: 'n8n-port',
-    why: 'the same two printed lines name 192.168.1.26:5678 because that is where the live NAS n8n answers; it is the address the operator must check by hand. Held with the file in HELD_PATHS until the wf18 webhook is proven dead.',
-  },
-  {
-    path: 'infra/nas-loops/loops/health-check.sh', id: 'n8n-port',
-    why: 'the NAS health-check still probes n8n /healthz; n8n is still running on the NAS (DR-0591 measured the Funnel root serving n8n on 2026-09-23). Held until the container is shut down.',
-  },
-];
+// EMPTY since 2026-12-29 (DR-2522): the NAS container was found stopped for two months, which is the condition each entry waited on.
+const HELD = [];
 
 // Held as whole files/dirs (no live string to scan, but still wired to live n8n).
 const HELD_PATHS = [
-  { path: 'app/functions/n8n/[[path]].js', why: 'the legacy /n8n transport to the still-running NAS n8n. No app code calls it (N8N_BASE is gone), but traffic from outside the bundle cannot be measured from here. Held until proven unused.' },
-  { path: 'infra/n8n', why: 'the NAS stack source: its docker-compose.yml also runs the live ntfy and Ollama containers, plus the property-history bridge script and restic backup. Held until those are proven on their own sovereign homes.' },
-  { path: 'docs/00-foundations/n8n-workflows/18-imported-transactions-api.json', why: 'downloaded by the held nas-rotate-bearer.yml -> scripts/nas-update-wf18-bearer-guard.sh, the rotation control for the wf18 bank-PII webhook that may still be live.' },
-  { path: '.github/workflows/nas-rotate-bearer.yml', why: 'rotation control for the possibly-live wf18 bearer; held with its script and export.' },
+  { path: 'app/functions/n8n/[[path]].js', why: 'nothing in the app calls it and nothing answers behind it, but four published lessons teach from this file by name. It leaves with their rewording; re-review: 2027-01-05 (DR-2522).' },
+  { path: 'infra/n8n', why: 'its docker-compose.yml still runs the live ntfy and Ollama containers, and it holds the property-history script and the backup. The n8n service line leaves it on his word (a Docker composition).' },
 ];
 
 const heldKey = (h) => `${h.path}#${h.id}`;
@@ -170,6 +147,12 @@ describe('n8n-is-gone: the live tree', () => {
     const heldHere = HELD_PATHS.map((h) => h.path).filter((p) => p.startsWith('docs/00-foundations/n8n-workflows/')).map((p) => p.split('/').pop());
     expect(left.filter((n) => !heldHere.includes(n))).toEqual([]);
     expect(existsSync(join(ROOT, 'docs/00-foundations/_quarantine'))).toBe(false);
+  });
+
+  it('the hourly health check does not ask for n8n, so a retired thing never reads as broken (DR-2522)', () => {
+    const live = readFileSync(join(ROOT, 'infra/nas-loops/loops/health-check.sh'), 'utf8').split('\n').find((l) => l.startsWith('TARGETS_RAW='));
+    expect(live).toMatch(/ollama=.*photo-local=.*funnel=/);
+    expect(live).not.toMatch(/n8n/);
   });
 
   it('the app source carries no n8n base resolver', () => {
