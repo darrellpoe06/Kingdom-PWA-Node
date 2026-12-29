@@ -4349,7 +4349,7 @@ ${THEME_CSS}
         {view === 'church' && churchView === 'devices' && (isChurchStaff || areaOpensTab('devices', churchAccess.capabilities)
           ? <DeviceInventory />
           : <LockedSurface surface={surfaceById['devices']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The register of what the church owns and runs — cameras, screens, machines — and what each one can do." />)}
-        {view === 'church' && churchView === 'infra-plan' && (isChurchStaff
+        {view === 'church' && churchView === 'infra-plan' && (isChurchStaff || areaOpensTab('infra-plan', churchAccess.capabilities)
           ? <ChurchInfraPlan />
           : <LockedSurface surface={surfaceById['infra-plan']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The plan for the church's own systems: what is standing, what is next, and what each step depends on." />)}
         {view === 'church' && churchView === 'observe' && (isChurchStaff
@@ -4604,7 +4604,7 @@ ${THEME_CSS}
             church staff manage, members see it read-only (gated in-component). */}
         {view === 'church' && churchView === 'projects' && (
           <SectionBoundary name="Church Projects">
-            <ChurchProjects isChurchStaff={isChurchStaff} />
+            <ChurchProjects isChurchStaff={isChurchStaff || (!reviewerMode && churchAccess.capabilities.includes('write:projects'))} />
           </SectionBoundary>
         )}
         {view === 'church' && churchView === 'ministries' && <ChurchMinistriesTab onOpen={(s) => s && s.sub && setChurchView(s.sub)} onFeedback={(k) => setFeedbackOpen(k)} />}

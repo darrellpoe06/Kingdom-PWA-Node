@@ -725,6 +725,50 @@ export const PEOPLE = {
       });
     },
   },
+  technician: {
+    who: 'a church technician, brought in by the office in one tap',
+    walk: async (x) => {
+      const { page, step, shot, device } = x;
+      staff('6', 'desk@practice.test', 'Lena Ford', 'colg', 'church', 'admin');
+      const at = (sub) => `${BASE}/lovecorner/app/?view=church&sub=${sub}`;
+      await step('makes a profile, and the church does not know him yet', async () => {
+        await page.goto(`${BASE}/lovecorner/app/`, { waitUntil: 'domcontentloaded' });
+        await page.getByText(/^\s*sign in\s*$/i).locator('visible=true').first().click();
+        await fillProfile(page, { email: 'cal.reed@practice.test', name: 'Cal Reed', cell: '2175550171' });
+        await until(() => sql(`SELECT count(*) > 0 FROM usage_events e JOIN auth.users u ON u.id = e.owner WHERE u.email = 'cal.reed@practice.test' AND e.door = 'lovecorner'`), 't');
+      });
+      const theirs = await device();
+      await step('the office brings him in as a technician with one tap', async () => {
+        await intoChurch(theirs, '/lovecorner/app/?view=church&sub=members', 'desk@practice.test');
+        await sees(theirs, /Cal Reed/);
+        await theirs.screenshot({ path: join(SHOTS, 'technician-office.png') });
+        await tap(theirs, /Bring Cal Reed in as a technician/);
+        await until(() => sql(`SELECT m.role || ' ' || string_agg(c.capability, ',' ORDER BY c.capability) FROM instance_members m JOIN auth.users u ON u.id = m.user_id JOIN member_capabilities c ON c.user_id = u.id AND c.instance_id = m.instance_id WHERE u.email = 'cal.reed@practice.test' GROUP BY m.role`), 'member write:media,write:projects');
+        await sees(theirs, /Cal Reed is in as a technician/);
+      });
+      for (const [sub, words] of [['harvest', /Harvest/], ['videowall', /wall/i], ['devices', /device/i], ['infra-plan', /plan/i], ['program', /order of service/i]])
+        await step(`he opens ${sub}, and it is not locked`, async () => {
+          await page.goto(at(sub), { waitUntil: 'domcontentloaded' });
+          await sees(page, words);
+          await page.waitForTimeout(3500);
+          await shot(sub);
+          if (await page.getByText(/Not open to you yet|Ask a steward/i).count()) throw new Error(`${sub} is locked to him`);
+          const over = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('main p, main h1, main h2, main h3')].map((e) => e.getBoundingClientRect().right)) - window.innerWidth);
+          if (over > 2) throw new Error(`${sub} runs ${Math.round(over)} pixels off the side of a phone`);
+        });
+      await step('he adds a project to the church board', async () => {
+        await page.goto(at('projects'), { waitUntil: 'domcontentloaded' });
+        await page.getByLabel('Project title').first().fill('Second camera');
+        await page.getByRole('button', { name: /^add project$/i }).click();
+        await until(() => sql(`SELECT count(*) FROM church_projects WHERE title = 'Second camera'`), '1');
+        await shot('project');
+      });
+      await step('and never sees the giving book or anybody\u2019s record', async () => {
+        await page.goto(at('giving-book'), { waitUntil: 'domcontentloaded' });
+        await sees(page, /Not open to you yet/i);
+      });
+    },
+  },
   teacher: {
     who: 'a class teacher at the church, a second teacher, and a plain member',
     walk: async (x) => {

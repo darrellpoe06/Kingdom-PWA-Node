@@ -54,7 +54,7 @@ import {
 import { ChurchDoorProfile, AddAChurch } from './ChurchDoorProfile.jsx';
 import { amPlatformSteward } from '../lib/church-profile-sync.js';
 import ChooseWhatTheyOpen from './ChooseWhatTheyOpen.jsx';
-import { CHURCH_AREAS, areasOf } from '../lib/church-areas.js';
+import { CHURCH_AREAS, areasOf, jobsOf } from '../lib/church-areas.js';
 import PersonNameForm from './PersonNameForm.jsx';
 import { byLastName, loadChurchNames, nameInChurch } from '../lib/person-name.js';
 
@@ -134,6 +134,7 @@ function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, onName
             {name}{isSelf && <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold ml-1">you</span>}
           </div>
           {m.email && <div className="text-[0.6875rem] text-[#5A5751] truncate">{m.email}</div>}
+          {m.role === 'member' && jobsOf(grants, m.userId).map((j) => <div key={j.key} className="text-sm font-semibold text-[#3F5226]" data-job>{j.name}</div>)}
           {runs.length > 0 && m.role === 'member' && <div className="text-sm text-[#1A1815]" data-runs>Administrator of {runs.join(', ')}</div>}
         </div>
         {options.length ? (
@@ -348,9 +349,10 @@ export default function ChurchMembers() {
   };
   const onRight = async (userId, capability, enabled) => {
     const r = await setMemberCapability(spaceId, userId, capability, enabled);
-    if (r && r.skipped) { setState((p) => ({ ...p, error: (r.error && r.error.message) || r.skipped })); return; }
+    if (r && r.skipped) { setState((p) => ({ ...p, error: (r.error && r.error.message) || r.skipped })); return r; }
     const grants = await listMemberCapabilities(spaceId);
     setState((p) => (p.gov ? { ...p, gov: { ...p.gov, grants } } : p));
+    return r;
   };
   const [names, setNames] = useState({});
   useEffect(() => { if (spaceId) loadChurchNames(spaceId).then(setNames).catch(() => {}); }, [spaceId]);

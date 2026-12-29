@@ -16,6 +16,8 @@ export function open(log, privateKey) {
   const body = at('SEALED-BODY');
   if (!key || !body) throw new Error('no locked answer in that log');
   const pass = privateDecrypt({ key: privateKey, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' }, Buffer.from(key, 'base64')).toString().trim();
+  // The log hides anything that happens to look like one of its own secrets, now and then inside the locked text too.
+  if (/SEALED-(KEY|BODY):[A-Za-z0-9+/=]*\*\*\*/.test(log)) throw new Error('the log covered part of the locked answer: ask again');
   const raw = Buffer.from(body, 'base64'); // openssl: "Salted__", 8 bytes of salt, then the text
   const k = pbkdf2Sync(pass, raw.subarray(8, 16), 10000, 48, 'sha256');
   const d = createDecipheriv('aes-256-cbc', k.subarray(0, 32), k.subarray(32));

@@ -226,7 +226,7 @@ export default function ChurchInfraPlan() {
       {/* Verified compute nodes — read from the register */}
       <section className={card}>
         <div className={labelCls}>Verified compute (from the device register)</div>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {nodes.map((d) => (
             <div key={d.id} className="border border-[#E8E4DC] p-3">
               <div className="flex items-start justify-between gap-2">

@@ -483,7 +483,8 @@ export function dedupeSermons(rows) {
 // deriveAccess below is UNCHANGED and is still called with exactly the two
 // values it always received. The only new outcome is `unavailable: true`, for
 // the case where one of the three questions never came back.
-export async function getChoirAccess(displayName) {
+/** `area`: the church area the asking screen belongs to. The recordings are 'media', not the choir's (DR-2523). */
+export async function getChoirAccess(displayName, area = 'choir') {
   const session = await currentSession();
   if (!session) {
     return { signedIn: false, canSee: false, canEdit: false, tenantId: null, role: null, unavailable: false, reason: 'signed-out' };
@@ -497,7 +498,7 @@ export async function getChoirAccess(displayName) {
     return { signedIn: true, canSee: false, canEdit: false, tenantId: null, role: null, unavailable: false, reason: 'no-church' };
   }
   const [roleAnswer, choirAnswer] = await Promise.all([
-    askRoleIn(tenantId, 'choir'),
+    askRoleIn(tenantId, area),
     askPredicate('user_in_choir', { instance_uuid: tenantId }),
   ]);
   const verdict = knownOrUnavailable([roleAnswer, choirAnswer], deriveAccess);

@@ -2,6 +2,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { markArrivalsSeen, SCREEN_KINDS } from '../lib/arrivals.js';
 import { messageLandingHere } from '../lib/app-doors.js';
+import { CHURCH_JOBS, giveJob } from '../lib/church-areas.js';
+import { setMemberCapability } from '../lib/member-roles.js';
 import { answerNewcomer, loadNewcomers } from '../lib/church-newcomers.js';
 
 const serif = { fontFamily: 'Fraunces, serif' };
@@ -34,6 +36,18 @@ function Came({ r, busy, onAnswer }) {
         >
           Bring in as a member
         </button>
+        {CHURCH_JOBS.map((j) => (
+          <button
+            key={j.key}
+            type="button"
+            disabled={busy}
+            className={`${BTN} bg-white text-[#1A1815]`}
+            aria-label={`Bring ${name} in as a ${j.name.toLowerCase()}`}
+            onClick={() => onAnswer(r, 'member', j)}
+          >
+            Bring in as a {j.name.toLowerCase()}
+          </button>
+        ))}
         {!r.visitor && (
           <button
             type="button"
@@ -46,6 +60,11 @@ function Came({ r, busy, onAnswer }) {
           </button>
         )}
       </div>
+      {CHURCH_JOBS.map((j) => (
+        <p key={j.key} className="text-xs text-[#5A5751] mt-1" style={serif}>
+          {j.name}: {j.note}
+        </p>
+      ))}
     </li>
   );
 }
@@ -68,11 +87,12 @@ export default function WhoCame({ onAnswered = null }) {
     load();
   }, [load]);
 
-  const answer = async (r, as) => {
+  const answer = async (r, as, job = null) => {
     setBusy(r.user_id);
     setSaid('');
     setHello(null);
     const got = await answerNewcomer(r.user_id, as);
+    const given = got.ok && job ? await giveJob(job, (k) => setMemberCapability(r.instance_id, r.user_id, k, true)) : null;
     setBusy('');
     const name = r.name || 'They';
     if (!got.ok) {
@@ -80,7 +100,11 @@ export default function WhoCame({ onAnswered = null }) {
       return;
     }
     setSaid(
-      as === 'member'
+      given && !given.ok
+        ? `${name} is in as a member, but not everything a ${job.name.toLowerCase()} needs was opened. Open People, then their Rights, and press it again.`
+        : given
+        ? `${name} is in as a ${job.name.toLowerCase()}. Their tabs open the next time they open the app.`
+        : as === 'member'
         ? `${name} is in. The church\u2019s pages open the next time they open the app.`
         : `${name} is kept as a visitor. You can still bring them in.`
     );
