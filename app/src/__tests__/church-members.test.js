@@ -90,14 +90,14 @@ describe('openInvites / wayInSteps — the join process with live numbers', () =
     ];
     expect(openInvites(rows, now).map((r) => r.id)).toEqual([1, 4]);
   });
-  it('states the five steps in order with the count each step is measured by', () => {
+  it('states the six steps in order with the count each step is measured by', () => {
     const steps = wayInSteps({ counts: countsByRole([{ role: 'owner' }, { role: 'admin' }, { role: 'member' }, { role: 'viewer' }]), invites: [{}, {}], claims: [{}] });
-    expect(steps.map((s) => s.id)).toEqual(['leader', 'invite', 'signin', 'claim', 'govern']);
+    expect(steps.map((s) => s.id)).toEqual(['leader', 'invite', 'signin', 'came', 'claim', 'govern']);
     expect(steps[0].count).toBe(2);   // owners + admins
     expect(steps[1].count).toBe(2);   // open invites
     expect(steps[2].count).toBe(4);   // people on the door
-    expect(steps[3].count).toBe(1);   // claims waiting
-    expect(steps[4].count).toBe(2);   // members + viewers adjustable
+    expect(steps[4].count).toBe(1);   // claims waiting
+    expect(steps[5].count).toBe(2);   // members + viewers adjustable
   });
   it('a count that cannot be read is null, never a painted zero (DR-0076)', () => {
     const steps = wayInSteps({});

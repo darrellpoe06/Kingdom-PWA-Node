@@ -1675,6 +1675,21 @@
       "notes": "found by reading L446 after its cut; the mend script now leaves the reference as the subject"
     },
     {
+      "id": "church-who-came-2026-12-28",
+      "date": "2026-12-28",
+      "task": "The church office is told who came (DR-2508)",
+      "drs": [
+        "DR-2508"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "each-person-picks-dr2387",
       "date": "2026-12-25",
       "task": "One look clears the bell; each person picks what rings",

@@ -83,7 +83,7 @@ describe('ChurchMembers — signed out and a plain member', () => {
     await mount();
     expect(container.querySelector('[data-not-governor]')).not.toBeNull();
     const steps = [...container.querySelectorAll('[data-step]')].map((li) => li.getAttribute('data-step'));
-    expect(steps).toEqual(['leader', 'invite', 'signin', 'claim', 'govern']);
+    expect(steps).toEqual(['leader', 'invite', 'signin', 'came', 'claim', 'govern']);
     expect(container.querySelector('[data-step-count]')).toBeNull();
     expect(chip('People')).toBeUndefined();
     expect(chip('Invite')).toBeUndefined();
