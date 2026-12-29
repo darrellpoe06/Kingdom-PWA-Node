@@ -7,7 +7,12 @@ export async function loadMyWays(tenancyId, client = supabase) {
     const { data: s } = await client.auth.getSession();
     const me = s?.session?.user?.id;
     if (!me) return null;
-    const { data, error } = await client.from('household_told_us').select('phone,email,at').eq('tenancy_id', tenancyId).eq('user_id', me).order('at', { ascending: false });
+    const { data, error } = await client
+      .from('household_told_us')
+      .select('phone,email,at')
+      .eq('tenancy_id', tenancyId)
+      .eq('user_id', me)
+      .order('at', { ascending: false });
     return error ? null : data || [];
   } catch {
     return null;

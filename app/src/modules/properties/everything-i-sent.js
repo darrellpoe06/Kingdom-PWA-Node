@@ -4,7 +4,13 @@ import { supabase } from '../../lib/supabase.js';
 
 const KINDS = [
   { table: 'tenant_messages', who: 'sender_user_id', at: 'sent_at', cols: 'id,body,sent_at', say: (r) => ['Message', r.body] },
-  { table: 'tenant_maintenance_requests', who: 'created_by', at: 'created_at', cols: 'id,title,detail,status,created_at', say: (r) => ['Repair', [r.title || r.detail, r.status && `now: ${String(r.status).replace(/[_-]/g, ' ')}`].filter(Boolean).join(', ')] },
+  {
+    table: 'tenant_maintenance_requests',
+    who: 'created_by',
+    at: 'created_at',
+    cols: 'id,title,detail,status,created_at',
+    say: (r) => ['Repair', [r.title || r.detail, r.status && `now: ${String(r.status).replace(/[_-]/g, ' ')}`].filter(Boolean).join(', ')],
+  },
   { table: 'property_documents', who: 'uploaded_by', at: 'uploaded_at', cols: 'id,title,kind,uploaded_at', say: (r) => ['Paper', r.title || r.kind || ''] },
   { table: 'property_photos', who: 'uploaded_by', at: 'uploaded_at', cols: 'id,caption,kind,uploaded_at', say: (r) => ['Picture', r.caption || ''] },
 ];
@@ -17,7 +23,13 @@ export async function loadEverythingISent(tenancyId, client = supabase) {
   const got = await Promise.all(
     KINDS.map(async (k) => {
       try {
-        const { data, error } = await client.from(k.table).select(k.cols).eq('tenancy_id', tenancyId).eq(k.who, me).order(k.at, { ascending: false }).limit(200);
+        const { data, error } = await client
+          .from(k.table)
+          .select(k.cols)
+          .eq('tenancy_id', tenancyId)
+          .eq(k.who, me)
+          .order(k.at, { ascending: false })
+          .limit(200);
         if (error) throw error;
         return {
           rows: (data || []).map((r) => {

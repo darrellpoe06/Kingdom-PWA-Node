@@ -89,7 +89,13 @@ it('the people who run the home read the latest, and the first', async () => {
   expect(q('who-else').textContent).toMatch(/Lena Rowe, sister.*\(217\) 555-0102.*First: \(217\) 555-0101/s);
 });
 it('a read that fails is never an empty list', async () => {
-  const broken = { rpc: async () => ({ data: null, error: {} }), auth: { getSession: async () => ({ data: { session: { user: { id: 'u' } } } }) }, from: () => { throw new Error('no'); } };
+  const broken = {
+    rpc: async () => ({ data: null, error: {} }),
+    auth: { getSession: async () => ({ data: { session: { user: { id: 'u' } } } }) },
+    from: () => {
+      throw new Error('no');
+    },
+  };
   expect(await loadWhoElse('t', broken)).toBeNull();
   expect(await loadMyWays('t', broken)).toBeNull();
   expect(await tellThemHowToReachMe('t', '', '', broken)).toEqual({ ok: false });
@@ -107,7 +113,12 @@ it('everything one person sent is one list, newest first, and a kind that cannot
   const client = {
     auth: { getSession: async () => ({ data: { session: { user: { id: 'me' } } } }) },
     from: (t) => {
-      const c = { select: () => c, eq: (k, v) => (asked.push([t, k, v]), c), order: () => c, limit: async () => (data[t] ? { data: data[t], error: null } : { data: null, error: {} }) };
+      const c = {
+        select: () => c,
+        eq: (k, v) => (asked.push([t, k, v]), c),
+        order: () => c,
+        limit: async () => (data[t] ? { data: data[t], error: null } : { data: null, error: {} }),
+      };
       return c;
     },
   };

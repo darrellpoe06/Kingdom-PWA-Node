@@ -4,7 +4,7 @@
     "functions": 41,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 415,
+    "tables": 416,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1930,6 +1930,12 @@
     {
       "table": "household_records",
       "definedIn": "infra/supabase/migrations-auto/0201-the-household-keeps-its-own-record-and-its-own-shelf-of-documents.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "household_told_us",
+      "definedIn": "infra/supabase/migrations-auto/0446-a-roommate-tells-us-how-to-reach-them.sql",
       "rls": true,
       "policies": 1
     },

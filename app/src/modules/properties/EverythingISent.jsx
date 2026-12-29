@@ -14,11 +14,14 @@ export default function EverythingISent({ tenancyId, load = loadEverythingISent 
   const rows = got?.rows || [];
   return (
     <details className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3 text-sm" data-testid="everything-i-sent" onToggle={open}>
-      <summary className="cursor-pointer min-h-[44px] flex items-center text-[#1A1815] font-semibold focus:outline focus:outline-2">Everything I have sent you, and when</summary>
+      <summary className="cursor-pointer min-h-[44px] flex items-center text-[#1A1815] font-semibold focus:outline focus:outline-2">
+        Everything I have sent you, and when
+      </summary>
       {!got && <p className="text-[#5A5751]">Reading.</p>}
       {got && (!got.ok || got.missed.length > 0) && (
         <p role="alert" className="text-[#8C2F2F]">
-          {got.ok ? `Not everything could be read just now: ${got.missed.join(', ').toLowerCase()}.` : 'This could not be read just now.'} Nothing is lost. Close this and open it again.
+          {got.ok ? `Not everything could be read just now: ${got.missed.join(', ').toLowerCase()}.` : 'This could not be read just now.'} Nothing is lost.
+          Close this and open it again.
         </p>
       )}
       {got?.ok && !rows.length && !got.missed.length && <p className="text-[#5A5751]">Nothing yet.</p>}

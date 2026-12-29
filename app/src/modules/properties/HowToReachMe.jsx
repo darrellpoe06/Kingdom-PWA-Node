@@ -79,7 +79,9 @@ export default function HowToReachMe({ tenancyId, look = false, io = CLOUD }) {
       <h3 className="text-[0.625rem] uppercase tracking-[0.25em] font-semibold text-[#2F5D50] mb-2">How we reach you</h3>
       {told && !open && (
         <>
-          <p className="text-sm text-[#1A1815] break-words">{[formatPhone(now.phone), now.email].filter(Boolean).join(' · ') || 'We do not have your cell or email yet.'}</p>
+          <p className="text-sm text-[#1A1815] break-words">
+            {[formatPhone(now.phone), now.email].filter(Boolean).join(' · ') || 'We do not have your cell or email yet.'}
+          </p>
           {!look && (
             <button type="button" className={`${MAIN} mt-2 focus:outline focus:outline-2`} onClick={start} data-testid="change-how-to-reach-me">
               {told.length ? 'Change it' : 'Add my cell and email'}
@@ -87,7 +89,9 @@ export default function HowToReachMe({ tenancyId, look = false, io = CLOUD }) {
           )}
           {told.length > 0 && (
             <details className="mt-1 text-sm">
-              <summary className="cursor-pointer min-h-[44px] flex items-center text-[#1A1815] focus:outline focus:outline-2">What I told you, and when</summary>
+              <summary className="cursor-pointer min-h-[44px] flex items-center text-[#1A1815] focus:outline focus:outline-2">
+                What I told you, and when
+              </summary>
               <ul>
                 {told.map((t) => (
                   <li key={t.at} className="border-t border-[#F0EDE6] py-1 text-[#1A1815] break-words">
@@ -113,7 +117,13 @@ export default function HowToReachMe({ tenancyId, look = false, io = CLOUD }) {
             )}
             {wrong && <p className="text-sm text-[#8C2F2F]">{wrong}</p>}
             <div className="flex flex-wrap gap-2 mt-2">
-              <button type="button" className={`${MAIN} focus:outline focus:outline-2`} disabled={busy || Boolean(wrong) || same || !(cell || mail)} onClick={save} data-testid="save-how-to-reach-me">
+              <button
+                type="button"
+                className={`${MAIN} focus:outline focus:outline-2`}
+                disabled={busy || Boolean(wrong) || same || !(cell || mail)}
+                onClick={save}
+                data-testid="save-how-to-reach-me"
+              >
                 {busy ? 'Saving\u2026' : sure ? 'Yes, save it' : 'Save'}
               </button>
               <button type="button" className={PLAIN} onClick={() => setOpen(false)}>
