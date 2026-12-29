@@ -4,7 +4,7 @@
     "functions": 40,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 413,
+    "tables": 414,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1357,6 +1357,12 @@
       "definedIn": "infra/supabase/migrations-auto/0037-speaker-canonical-entity.sql",
       "rls": true,
       "policies": 4
+    },
+    {
+      "table": "church_visitors",
+      "definedIn": "infra/supabase/migrations-auto/0442-the-church-office-is-told-who-came.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "class_sessions",

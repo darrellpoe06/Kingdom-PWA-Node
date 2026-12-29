@@ -10,7 +10,10 @@ vi.mock('../lib/supabase.js', () => ({
       said.calls.push([name, args]);
       if (said.fail) return { data: null, error: { message: 'no' } };
       if (name === 'church_newcomers') return { data: said.rows, error: null };
-      said.rows = args.p_as === 'member' ? said.rows.filter((r) => r.user_id !== args.p_user) : said.rows.map((r) => (r.user_id === args.p_user ? { ...r, visitor: true } : r));
+      said.rows =
+        args.p_as === 'member'
+          ? said.rows.filter((r) => r.user_id !== args.p_user)
+          : said.rows.map((r) => (r.user_id === args.p_user ? { ...r, visitor: true } : r));
       return { data: 'Grace Bell', error: null };
     },
   },
@@ -21,18 +24,38 @@ const { arrivalLanding, arrivalNotification, arrivalsAtDoor, newcomerArrivals, i
 const row = (id, name, first, over = {}) => ({ user_id: id, name, first_at: first, last_at: first, written: [], visitor: false, ...over });
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let box, root;
-const settle = () => act(async () => { for (let i = 0; i < 8; i += 1) await Promise.resolve(); });
+const settle = () =>
+  act(async () => {
+    for (let i = 0; i < 8; i += 1) await Promise.resolve();
+  });
 const show = async () => {
   box = document.body.appendChild(document.createElement('div'));
-  await act(async () => { root = createRoot(box); root.render(createElement(WhoCame)); });
+  await act(async () => {
+    root = createRoot(box);
+    root.render(createElement(WhoCame));
+  });
   await settle();
 };
 const press = async (label) => {
-  await act(async () => { box.querySelector(`[aria-label="${label}"]`).click(); });
+  await act(async () => {
+    box.querySelector(`[aria-label="${label}"]`).click();
+  });
   await settle();
 };
-beforeEach(() => { said.rows = [row('u1', 'Grace Bell', '2026-12-20T18:00:00Z'), row('u2', 'Sam Hill', '2026-12-27T18:00:00Z', { written: ['Deacon Hill, on the bus ministry'] })]; said.fail = false; said.calls = []; });
-afterEach(async () => { if (root) await act(async () => root.unmount()); if (box) box.remove(); root = null; box = null; });
+beforeEach(() => {
+  said.rows = [
+    row('u1', 'Grace Bell', '2026-12-20T18:00:00Z'),
+    row('u2', 'Sam Hill', '2026-12-27T18:00:00Z', { written: ['Deacon Hill, on the bus ministry'] }),
+  ];
+  said.fail = false;
+  said.calls = [];
+});
+afterEach(async () => {
+  if (root) await act(async () => root.unmount());
+  if (box) box.remove();
+  root = null;
+  box = null;
+});
 
 it('shows each person by the name they gave, and says where the office already wrote them down', async () => {
   await show();
