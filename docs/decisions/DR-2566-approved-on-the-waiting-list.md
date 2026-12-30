@@ -27,6 +27,13 @@
 7. An answer to the old form from the last 45 days comes in as new and rings. The words to put on the closed old form are there to copy.
 8. No amount is kept and no money moves.
 
+## What is kept from before, and what changes
+
+- DR-2280 (what is blank can still be finished) and DR-2281 (papers): kept, and now open to somebody on the list too.
+- DR-2319 (their phone is told when it moves): kept, and the new mark is told as well.
+- DR-2392 (every mark is written down with who and when): kept, with the new mark's reason beside it.
+- DR-2531 (an application brought in is the applicant's, not the landlord's): kept. Only one sent in the last weeks is no longer marked as history.
+
 ## Impact
 
 A plain approval works as it did. The listing stays up until somebody moves in, as before.

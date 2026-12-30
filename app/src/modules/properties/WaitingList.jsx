@@ -114,7 +114,7 @@ function OnTheList({ row, has, place, rentals, busy, onPaid, onPatch }) {
         )}
         <button
           type="button"
-          className={has ? primary : ghost}
+          className={`${has ? primary : ghost} focus:outline focus:outline-2`}
           disabled={busy}
           aria-expanded={doing === 'home'}
           onClick={() => toggle('home')}
