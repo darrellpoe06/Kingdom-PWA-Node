@@ -2,7 +2,7 @@
 //
 //   PGHOST=.. PGUSER=.. node scripts/silo-sweep.mjs [--from=full_db_ci]
 //
-// A new copy of the practice database gets one made-up row in every table for every space. Ten kinds of people, signed out
+// A new copy of the practice database gets one made-up row in every table for every space. Eleven kinds of people, signed out
 // included, then try to read, change and delete each one. Only what is on the list below may be read from outside, and nothing
 // may be changed. The same sweep runs with a hole made on purpose and must find it.
 import { execFileSync } from 'node:child_process';
@@ -26,7 +26,7 @@ export function faults(lines, { least = 380 } = {}) {
   const bad = [];
   const planted = /^planted \d+ rows in (\d+) tables/.exec(lines.find((l) => l.startsWith('planted ')) || '');
   if (!planted || Number(planted[1]) < least) bad.push(`only ${planted ? planted[1] : 0} tables were tried; at least ${least} should be`);
-  for (const who of ['a church member', 'a church admin', 'the Moore owner', 'a TLC member'])
+  for (const who of ['a church member', 'a church admin', 'a church IT member', 'the Moore owner', 'a TLC member'])
     if (!lines.some((l) => l.startsWith(`OWN ${who} | reads | `))) bad.push(`${who} could not read their own space, so the sweep proves nothing about them`);
   for (const l of lines.filter((x) => x.startsWith('OPEN '))) {
     const said = l.slice(5);

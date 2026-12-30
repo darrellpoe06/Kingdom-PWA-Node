@@ -21,7 +21,7 @@
 // deliberate human steward action, never auto-performed from here.
 import OurApps from './OurApps.jsx';
 import WhoTheyAre, { NotConnected } from './WhoTheyAre.jsx';
-import { loadWhoIsWho } from '../lib/who-is-who.js';
+import { knownAs, loadWhoIsWho } from '../lib/who-is-who.js';
 import EditPerson from './EditPerson.jsx';
 import SamePerson, { TwoAccountsList, accountFacts, findTwoAccounts, withFacts } from './SamePerson.jsx';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
@@ -334,7 +334,7 @@ function PlatformSignups() {
             <div className="border border-[#E8E4DC]">
               <TwoAccountsList rows={rows} label={accountLabel} found={twos} onDone={again} />
               {rows.map((row) => {
-                const r = signupRowView(row, nowMs, mask, doorIndex && doorIndex.get(row.user_id));
+                const r = signupRowView({ ...row, known_as: whoIs?.ok ? knownAs(whoIs.data[row.user_id]) : '' }, nowMs, mask, doorIndex && doorIndex.get(row.user_id));
                 // The account's own name first; the viewer's contacts fill the
                 // gap or stand beside it, labelled as theirs. Never merged.
                 const who = labelFor(contacts, { ownName: r.name, email: r.rawEmail });

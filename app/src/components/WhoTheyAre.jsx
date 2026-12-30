@@ -14,7 +14,7 @@ export default function WhoTheyAre({ recs = [] }) {
       <ul className="text-xs" data-testid="who-they-are">
         {lines.map((l, i) => (
           <li key={`${l.app}-${l.text}-${i}`} className={l.fix ? 'text-[#8C2F2F] font-semibold' : 'text-[#5A5751]'}>
-            {l.app}: {l.text}. {l.connected ? 'Connected' : 'Not connected'}
+            {l.app}: {l.text}. {l.connected ? 'Connected' : l.waits ? 'Opens for them the next time they come in' : 'Not connected'}
             {l.times > 1 ? `, ${l.times} times` : ''}
           </li>
         ))}

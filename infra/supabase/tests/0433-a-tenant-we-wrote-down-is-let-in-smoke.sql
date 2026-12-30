@@ -6,6 +6,8 @@ SELECT '00000000-0000-0000-0000-000000000000', pg_temp.u(k), 'authenticated', 'a
   FROM (VALUES ('a', 'owner0433@test.local'), ('b', 'Ruth0433@test.local'), ('c', '15550100433@phone.poetech.us'), ('d', 'shared0433@test.local'), ('e', 'nobody0433@test.local'), ('f', 'late0433@test.local')) v(k, m);
 INSERT INTO instances (id, slug, display_name, instance_type) VALUES (pg_temp.u('0'), 'home-0433', 'Rentals', 'landlord');
 INSERT INTO instance_members (instance_id, user_id, role, display_name) VALUES (pg_temp.u('0'), pg_temp.u('a'), 'owner', 'Amos Field');
+-- These wait for a sign-in, as somebody does who makes their account after the home was written down. 0454 is tried on its own.
+DO $$ BEGIN ALTER TABLE rental_tenancies DISABLE TRIGGER home_finds_its_tenant_t; EXCEPTION WHEN undefined_object THEN NULL; END $$;
 INSERT INTO rental_tenancies (id, instance_id, rental_ref, property_label, tenant_name, tenant_phone, tenant_email, tenant_user_id, status, created_at)
 SELECT pg_temp.u(k), pg_temp.u('0'), 'h' || k || '-0433', 'Home ' || k, nm, ph, em, who, 'active', now() - interval '4 days'
   FROM (VALUES ('1', 'Ruth Cole', NULL, ' ruth0433@test.local ', NULL::uuid), ('2', 'Dan Rowe', '(555) 010-0433', NULL, NULL), ('3', 'One Name', NULL, 'shared0433@test.local', NULL), ('4', 'Other Name', NULL, 'shared0433@test.local', NULL),

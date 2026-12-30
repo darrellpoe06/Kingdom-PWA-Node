@@ -198,15 +198,16 @@ export function ownNameOf(displayName, email) {
 
 // Shape one RPC signup row into the fields the list renders. `mask` toggles
 // email masking; `nowMs` stamps relative times once per render.
-const RENTAL_ROLE = { manager: 'Property manager', field_worker: '1099 worker', tenant: 'Tenant', household: 'Tenant’s household' };
+const RENTAL_ROLE = { manager: 'Poe Properties manager', field_worker: 'Poe Properties worker', tenant: 'Poe Properties tenant', household: 'Poe Properties household' };
 export const rentalRoles = (row) => (Array.isArray(row && row.rental_roles) ? row.rental_roles : []).map((k) => RENTAL_ROLE[k]).filter(Boolean);
 /** Every space a person holds a place in, by its name: "Moore Divahs, owner" (DR-2489). */
 export const placesOf = (row) => (Array.isArray(row && row.places) ? row.places : []).filter((p) => p && p.name).map((p) => `${p.name}, ${p.role}`);
+/** `known_as`: which app a person with no seat came to, and as what (knownAs, who-is-who.js): "Poe Properties tenant". */
 /** What the badge says. "Other" told nobody anything: a person with a place wears its name, and a rental role is a place too. */
 export const badgeOf = (r) => {
   const rentals = rentalRoles(r);
   if (rentals.length && ['unprovisioned', 'self-serve'].includes(r.category)) return rentals.join(', ');
-  return (r.category === 'other' && placesOf(r)[0]) || categoryLabel(r.category);
+  return (r.category === 'other' && placesOf(r)[0]) || (r.category === 'unprovisioned' && r.known_as) || categoryLabel(r.category);
 };
 
 /** `doors`: when each app was opened (person-onboarding.js). An app opened today is a person active today. */
