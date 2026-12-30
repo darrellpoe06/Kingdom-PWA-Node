@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { restRpc, readSnapshotToken } from '../lib/access-metrics-sync.js';
 import { DOORS, currentDoor } from '../lib/app-doors.js';
 import SectionTabs from './SectionTabs.jsx';
+import AppPattern from './AppPattern.jsx';
 import { usedLabel } from '../lib/used-words.js';
 import { dayLabel } from '../lib/person-onboarding.js';
 import { formatPhone, isPhoneDoorEmail, phoneDoorDigits } from '../lib/member-contact.js';
@@ -60,13 +61,15 @@ function Person({ p, label, since }) {
   );
 }
 
-function OneApp({ a, label, since }) {
+function OneApp({ a, label, since, ask, days }) {
   return (
     <section className="border border-[#E8E4DC] bg-white p-3 mb-3" data-testid={`app-${a.key}`}>
       <h4 className="flex items-center gap-2 text-base font-semibold text-[#1A1815]">
         <img src={a.icon} alt="" width="28" height="28" /> {a.label}
       </h4>
       <p className={SMALL}>{a.came.length ? `${plural(a.came.length, 'person', 'people')} came in` : 'Nobody came in'} during this time.</p>
+      {a.came.length > 0 && <AppPattern door={a.key} days={days} ask={ask} token={readSnapshotToken()} />}
+      {a.came.length > 0 && <h5 className="text-sm font-semibold text-[#1A1815] mt-3">Each person</h5>}
       <ul>
         {a.came.map((p) => (
           <Person key={p.user_id} p={p} label={label} since={since} />
@@ -131,7 +134,7 @@ export default function OurApps({ label = usedLabel, ask = restRpc }) {
             sections={byApp(got).map((a) => ({
               id: a.key,
               label: `${a.label} (${a.came.length})`,
-              render: () => <OneApp a={a} label={label} since={got.since} />,
+              render: () => <OneApp a={a} label={label} since={got.since} ask={ask} days={days} />,
             }))}
           />
           {got.since && (

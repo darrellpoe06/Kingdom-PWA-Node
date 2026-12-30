@@ -54,7 +54,7 @@ describe('the profile and the sort (pure)', () => {
     expect(usageLine(p)).toBe('17 opens across 4 views in 30 days · kept coming back to Bible (12), Books (3) · tried once: Choir, Cameras.');
     expect(usageLine(usageProfile([]))).toBe('Nothing opened in the last 30 days.');
     expect(usageProfile(null)).toBeNull();
-    expect(usageLine(null)).toBe('Their usage is theirs alone until they are in a space you steward.');
+    expect(usageLine(null)).toBe('Their usage could not be read just now.');
   });
   it('sorts by newest, last active, name, space, returned first and never returned first', () => {
     const view = (r) => ({ name: r.display_name, email: r.email, categoryLabel: r.category });
@@ -110,6 +110,6 @@ describe('the signups list, sorted and understood', () => {
     expect(container.querySelector('[data-testid="signup-usage"]')).toBeNull();
     await act(async () => { toggles[0].click(); });
     for (let i = 0; i < 4; i += 1) await act(async () => { await Promise.resolve(); });
-    expect(container.querySelector('[data-testid="signup-usage"]').textContent).toContain('theirs alone until they are in a space you steward');
+    expect(container.querySelector('[data-testid="signup-usage"]').textContent).toContain('could not be read just now');
   });
 });

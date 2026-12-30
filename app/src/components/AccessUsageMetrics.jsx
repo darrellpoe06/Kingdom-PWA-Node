@@ -29,6 +29,7 @@ import { KpiDot } from './KpiDot.jsx';
 import UiIcon from './UiIcon.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import { usedLabel } from '../lib/used-words.js';
+import PersonVisits from './PersonVisits.jsx';
 import PeopleYouKnow from './PeopleYouKnow.jsx';
 import UsageCalendar from './UsageCalendar.jsx';
 import LessonsWalked from './LessonsWalked.jsx';
@@ -53,7 +54,7 @@ import {
   fetchSignupMetrics, summaryTiles, signupRowView, sortSignups,
 } from '../lib/signup-metrics.js';
 import { emptyIndex, loadContactIndex, labelFor, countNamed } from '../lib/contact-names.js';
-import { fetchPersonDoors, indexDoors, dayLabel, doorsView } from '../lib/person-onboarding.js';
+import { fetchPersonDoors, indexDoors, dayLabel, doorLabel, doorsView } from '../lib/person-onboarding.js';
 import { listMyAdminInstances, addUserToSpace, roleLabel as memberRoleLabel } from '../lib/member-roles.js';
 import { fetchUsageFlow, topViews, viewShare } from '../lib/usage-events.js';
 
@@ -180,6 +181,7 @@ function AddToSpace({ row, spaces, who, onDone }) {
 // authority, and its refusal is said as what it is.
 function UsageFold({ userId }) {
   const [st, setSt] = useState({ phase: 'loading', rows: undefined });
+  const [picked, setPicked] = useState(undefined); // undefined: none; null: everything; else one name
   useEffect(() => {
     let alive = true;
     fetchUserUsage(userId).then((rows) => { if (alive) setSt({ phase: 'ready', rows }); }).catch(() => { if (alive) setSt({ phase: 'ready', rows: null }); });
@@ -189,19 +191,27 @@ function UsageFold({ userId }) {
   const profile = usageProfile(st.rows);
   return (
     <div className="mt-1 border-l-2 border-[#E8E4DC] pl-2" data-testid="signup-usage">
-      <p className="text-[0.625rem] text-[#1A1815]">{usageLine(profile)}</p>
+      <p className="text-[0.75rem] text-[#1A1815]">{usageLine(profile && { ...profile, kept: worded(profile.kept), once: worded(profile.once) })}</p>
       {profile && profile.rows.length > 0 ? (
-        <ul className="mt-0.5 flex flex-wrap gap-1">
-          {profile.rows.slice(0, 8).map((r) => (
-            <li key={r.name} className={`text-[0.5625rem] px-1.5 py-0.5 border ${r.views >= 3 ? 'border-[#5A6E3D] text-[#5A6E3D]' : 'border-[#E3DDD2] text-[#5A5751]'}`}>{r.name} · {r.views}</li>
-          ))}
-        </ul>
+        <>
+          {/* TAP A COUNT, SEE THOSE VISITS (DR-2536), newest first, each one opening what it names. */}
+          <div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Tap one to see just those visits">
+            {[{ name: null }, ...profile.rows].map((r) => (
+              <button key={r.name || 'all'} type="button" aria-pressed={picked === r.name} data-testid="usage-chip" onClick={() => setPicked((p) => (p === r.name ? undefined : r.name))}
+                className={`text-[0.75rem] px-2.5 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#B85838] ${picked === r.name ? 'bg-[#1A1815] text-white border-[#1A1815]' : r.views >= 3 ? 'border-[#5A6E3D] text-[#5A6E3D]' : 'border-[#E3DDD2] text-[#5A5751]'}`}>
+                {r.name ? `${usedLabel(r.name)} · ${r.views}` : 'Everything they opened'}
+              </button>
+            ))}
+          </div>
+          {picked !== undefined ? <PersonVisits userId={userId} name={picked} /> : null}
+        </>
       ) : null}
       {/* THE LESSONS THEY CHOSE (DR-0844): how far along the way, at what level. */}
       <LessonsWalked userId={userId} />
     </div>
   );
 }
+const worded = (rows) => rows.map((r) => ({ ...r, name: usedLabel(r.name) }));
 
 function PlatformSignups() {
   const [res, setRes] = useState({ status: 'loading', data: null });
@@ -336,11 +346,12 @@ function PlatformSignups() {
                       <div className="text-[0.8125rem] text-[#1A1815] truncate" data-testid="signup-row-who">
                         {who.shown || r.email}
                         {who.shown ? <span className="text-[#5A5751]"> · {r.email}</span> : null}
-                        {r.cells.length > 0 && <span className="block text-[#5A5751]" data-testid="signup-row-phone">{r.cells.join(' · ')}</span>}
                         {who.note ? (
                           <span className="text-[0.625rem] text-[#5A6E3D] ml-1" data-testid="signup-contact-note">{who.note}</span>
                         ) : null}
                       </div>
+                      {/* The name, the email and the cell, always; one we do not have says so (DR-2536). */}
+                      {!r.isOurs && <div className="text-[0.8125rem] text-[#5A5751]" data-testid="signup-row-phone">{[...r.cells, ...r.emails].join(' · ') || (r.phoneDoor ? 'No email yet' : 'No cell number yet')}</div>}
                       {/* Two different clocks, named plainly (DR-0100): "account
                           created" is when the account was provisioned — family
                           accounts are allowlisted ahead of first use, so this is
@@ -350,7 +361,7 @@ function PlatformSignups() {
                           session that is signed in right now reads "active now" —
                           not a stale weeks-old sign-in stamp. */}
                       <div className="text-[0.625rem] text-[#5A5751]">
-                        {r.beganIt ? `began PoeTech ${dayLabel(row.created_at)}` : `with us since ${dayLabel(row.created_at)}`} · {r.activeNow ? 'active now' : (r.returned ? `active, last active ${r.lastSeen}` : (r.lastSeen === 'never' ? 'never signed back in' : `last active ${r.lastSeen}`))}
+                        {r.beganIt ? `began PoeTech ${dayLabel(row.created_at)}` : `with us since ${dayLabel(row.created_at)}`}{row.signed_up_in ? `, signed up in ${doorLabel(row.signed_up_in)}` : r.isOurs || r.beganIt ? '' : ', which app was not recorded'} · {r.activeNow ? 'active now' : (r.returned ? `active, last active ${r.lastSeen}` : (r.lastSeen === 'never' ? 'never signed back in' : `last active ${r.lastSeen}`))}
                       </div>
                       {r.places.length > 0 && <div className="text-[0.625rem] text-[#5A5751]" data-testid="signup-places">Places: {r.places.join(' · ')}</div>}
                       {whoIs?.ok && r.userId && !mask ? <WhoTheyAre recs={whoIs.data[r.userId]} /> : null}
@@ -359,9 +370,11 @@ function PlatformSignups() {
                         const dv = doorsView(doorIndex.get(r.userId), doorsSince, nowMs);
                         return (
                           <div className="text-[0.625rem] text-[#5A5751]" data-testid="signup-doors" title={dv.note}>
-                            {dv.doors.map((d, i) => (
-                              <span key={d.key} className={d.opened ? 'text-[#5A6E3D]' : ''}>{i ? ' · ' : 'Apps: '}{d.text}</span>
+                            {/* Only what they opened, then the rest on one line (DR-2536). */}
+                            {dv.doors.filter((d) => d.opened).map((d, i) => (
+                              <span key={d.key} className="text-[#5A6E3D]">{i ? ' · ' : 'Opened: '}{d.text}</span>
                             ))}
+                            <span>{dv.doors.some((d) => d.opened) ? ' · ' : ''}{dv.doors.some((d) => !d.opened) ? `Not opened${dv.beforeText ? ` since ${dayLabel(doorsSince)}` : ''}: ${dv.doors.filter((d) => !d.opened).map((d) => d.label).join(', ')}` : ''}</span>
                             {dv.beforeText ? <span> · {dv.beforeText}</span> : null}
                           </div>
                         );

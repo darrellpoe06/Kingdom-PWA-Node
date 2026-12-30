@@ -198,9 +198,11 @@ export async function findTwoAccounts(ask = restRpc) {
 export async function accountFacts(ask = restRpc) {
   try {
     const token = readSnapshotToken();
-    const [facts, where] = await Promise.all([ask('admin_account_facts', {}, token), Promise.resolve(ask('admin_where_and_since', {}, token)).catch(() => ({}))]);
+    const also = (fn) => Promise.resolve(ask(fn, {}, token)).catch(() => ({}));
+    const [facts, where, came] = await Promise.all([ask('admin_account_facts', {}, token), also('admin_where_and_since'), also('admin_signed_up_in')]);
     const all = !facts.error && facts.data && typeof facts.data === 'object' ? { ...facts.data } : {};
     for (const [id, w] of Object.entries((where && !where.error && where.data) || {})) all[id] = { ...all[id], ...w };
+    for (const [id, c] of Object.entries((came && !came.error && came.data) || {})) all[id] = { ...all[id], ...c };
     return all;
   } catch {
     return {};
@@ -214,5 +216,9 @@ export function withFacts(row, facts = {}) {
   if (String(row.email || '').toLowerCase() === ORIGINATOR.email) Object.assign(rest, { since: ORIGINATOR.began, began_it: true });
   // Since the first thing on record of them, when a sign-in was made again later.
   if (rest.since && Date.parse(rest.since) < Date.parse(row.created_at)) rest.created_at = rest.since;
-  return { ...row, ...rest, display_name: ownNameOf(row.display_name, row.email) || name || row.display_name };
+  // A seat made with no name was given the front of the email, "darrellpoejr". That is not a name: theirs is shown over it (DR-2536).
+  const seat = ownNameOf(row.display_name, row.email);
+  const stem = String(row.email || '').split('@')[0].toLowerCase();
+  const chosen = seat && seat.toLowerCase() !== stem ? seat : null;
+  return { ...row, ...rest, display_name: chosen || name || row.display_name };
 }
