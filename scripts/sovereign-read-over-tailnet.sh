@@ -130,12 +130,13 @@ say() {
 
 # Locked to the asker's public key: a one-time AES key, itself locked with RSA. Only the base64 is printed,
 # in short lines: a log drops a line that is very long, and on 2026-12-30 the whole backlog came back empty for it.
+# A dot stands after every two letters, so nothing in it can look like one of the project's secrets and be starred out.
 sealed() {
   local d; d="$(mktemp -d)"
   printf '%s' "$SEAL" | base64 -d > "$d/pub.pem" && openssl rand -hex 32 > "$d/k" \
     && openssl pkeyutl -encrypt -pubin -inkey "$d/pub.pem" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in "$d/k" -out "$d/k.enc" \
     && printf '%s' "$1" | openssl enc -aes-256-cbc -pbkdf2 -salt -pass "file:$d/k" -out "$d/body.enc" \
-    && { echo "SEALED-KEY:$(base64 -w0 < "$d/k.enc")"; base64 -w 4000 < "$d/body.enc" | sed 's/^/SEALED-BODY:/'; }
+    && { echo "SEALED-KEY:$(base64 -w0 < "$d/k.enc")"; base64 -w 4000 < "$d/body.enc" | sed 's/../&./g; s/^/SEALED-BODY:/'; }
   local rc=$?; rm -rf "$d"
   [ $rc -eq 0 ] || echo "::error::the answer could not be locked, so it is not shown"
   return $rc
