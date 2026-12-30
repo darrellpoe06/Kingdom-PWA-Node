@@ -42,7 +42,7 @@ function ForTheSpeaker({ face, onClose }) {
       >
         {face.left || face.time}
       </div>
-      <div style={{ fontSize: 'min(5cqw, 7cqh)', color: '#CFC9BD' }}>{[face.title, face.note].filter(Boolean).join(', ') || 'Nothing is being timed'}</div>
+      <div style={{ fontSize: 'min(5cqw, 7cqh)', color: '#CFC9BD' }}>{face.note || 'Nothing is being timed'}</div>
       <button
         type="button"
         onClick={onClose}
@@ -149,7 +149,6 @@ export default function ServiceClock({ segments = [], io = LIVE }) {
             {face.left} <span className="text-sm font-normal text-[#5A5751]">{face.note}</span>
           </span>
         )}
-        {face.title && <span className="text-sm text-[#5A5751]">{face.title}</span>}
         <button type="button" className={`${BTN} ml-auto`} onClick={() => setBig(true)}>
           Full screen
         </button>

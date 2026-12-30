@@ -1483,6 +1483,12 @@ const NODES = [
     writes: [{ res: 'db:church_wall_plans', token: '.insert({ ...row' }],
     seeds: [], ends: 'The service runs on the wall, one button at a time or by itself.',
   }),
+  app('app/src/lib/service-clock.js', {
+    id: 'service-clock', name: 'A clock for every service (DR-2570)', purpose: 'The wall counts down to each service, the speaker sees the time left, and what each one took is kept beside what was given.',
+    reads: [{ res: 'db:church_clocks', token: "from('church_clocks')" }],
+    writes: [{ res: 'db:church_clocks', token: "'church_clock_start'" }],
+    seeds: [], ends: 'The speaker, the booth and the office read the same time left, and the last twelve are listed.',
+  }),
   app('app/src/lib/use-church-projects.js', {
     id: 'church-projects', name: 'The church\u2019s one project board (DR-2327)', purpose: 'Everybody in the church reads one board; the office changes it; what a steward\u2019s phone held before comes in once.',
     reads: [{ res: 'db:church_projects', token: "rpc('church_board'" }],

@@ -19,12 +19,12 @@ const run = (min, minutes, by = 'hand') => ({
 
 describe('what the clock says', () => {
   it('the time it is, and the time left; then the last minutes; then by how much it went past', () => {
-    expect(clockFace(run(10, 35), NOW)).toMatchObject({ time: '12:00 PM', left: '25:00', note: 'left', state: 'on' });
+    expect(clockFace(run(10, 35), NOW)).toMatchObject({ time: '12:00 PM', left: '25:00', note: 'left for The message', state: 'on' });
     expect(clockFace(run(31, 35), NOW).state).toBe('last');
-    expect(clockFace(run(37, 35), NOW)).toMatchObject({ left: '2:00', note: 'past the time', state: 'over' });
+    expect(clockFace(run(37, 35), NOW)).toMatchObject({ left: '2:00', note: 'past the time for The message', state: 'over' });
     expect(clockFace({ service: { title: 'Service', starts_at: new Date(NOW + 90 * 60000).toISOString() } }, NOW)).toMatchObject({
       left: '1:30:00',
-      note: 'until we begin',
+      note: 'until Service',
     });
     expect(clockFace(null, NOW)).toMatchObject({ time: '12:00 PM', left: '' });
   });
@@ -104,7 +104,7 @@ describe('on the screen', () => {
     await press('5 more minutes');
     expect(io.setClock).toHaveBeenCalledWith('i', 45);
     await press('Full screen');
-    expect(document.querySelector('[data-testid="speaker-clock"]').textContent).toMatch(/The Message, left/);
+    expect(document.querySelector('[data-testid="speaker-clock"]').textContent).toMatch(/left for The Message/);
     await press('Close');
     await press('They are done');
     expect(document.querySelector('[data-testid="clock-left"]')).toBeNull();
