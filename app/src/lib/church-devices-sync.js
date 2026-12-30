@@ -133,7 +133,9 @@ export async function getDeviceAccess(displayName) {
   // A read that could not be made is NOT a no (DR-1053). deriveAccess is
   // unchanged and still gets the same role it always got; the only new outcome
   // is unavailable:true, for when the question never came back.
-  const roleAnswer = await askRoleIn(tenantId, 'media');
+  // The recordings team and the IT department both keep this list (DR-2523).
+  const asked = await Promise.all([askRoleIn(tenantId, 'media'), askRoleIn(tenantId, 'it')]);
+  const roleAnswer = asked.find((a) => a.ok && deriveAccess(a.value).canEdit) || asked.find((a) => !a.ok) || asked[0];
   const verdict = knownOrUnavailable([roleAnswer], deriveAccess);
   return { signedIn: true, ...verdict, tenantId, role: roleAnswer.ok ? (roleAnswer.value ?? null) : null };
 }

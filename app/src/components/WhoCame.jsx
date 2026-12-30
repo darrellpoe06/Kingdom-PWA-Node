@@ -2,13 +2,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { markArrivalsSeen, SCREEN_KINDS } from '../lib/arrivals.js';
 import { messageLandingHere } from '../lib/app-doors.js';
-import { answerNewcomer, loadNewcomers } from '../lib/church-newcomers.js';
+import { CHURCH_JOBS, giveJob } from '../lib/church-areas.js';
+import { setMemberCapability } from '../lib/member-roles.js';
+import { answerNewcomer, loadNewcomers, loadSameNames, loadSince } from '../lib/church-newcomers.js';
+import { onList } from './SameNames.jsx';
 
 const serif = { fontFamily: 'Fraunces, serif' };
 const BTN = 'text-xs px-3 min-h-[44px] border border-[#1A1815] font-semibold disabled:opacity-50 focus:outline focus:outline-2 focus:outline-[#B85838]';
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 
-function Came({ r, busy, onAnswer }) {
+function Came({ r, busy, onAnswer, since = null, alike = [] }) {
   const name = r.name || 'No name given';
   return (
     <li className="border border-[#E8E4DC] p-3" data-testid="who-came">
@@ -16,9 +19,15 @@ function Came({ r, busy, onAnswer }) {
         {name}
       </div>
       <p className="text-xs text-[#5A5751] mt-0.5" style={serif}>
-        First came {day(r.first_at)}
-        {day(r.last_at) !== day(r.first_at) ? `, last here ${day(r.last_at)}` : ''}.
+        {since && day(since) !== day(r.first_at)
+          ? `Has had an account since ${day(since)}. Last here ${day(r.last_at)}.`
+          : `First came ${day(r.first_at)}${day(r.last_at) !== day(r.first_at) ? `, last here ${day(r.last_at)}` : ''}.`}
       </p>
+      {alike.map((s) => (
+        <p key={s.record_id} className="text-xs text-[#1A1815] mt-1" style={serif}>
+          You already have {onList(s)}. Bring them in, and you are asked if it is the same person.
+        </p>
+      ))}
       {(r.written || []).map((w) => (
         <p key={w} className="text-xs text-[#1A1815] mt-1" style={serif}>
           Same cell or email you already have for {w}.
@@ -34,6 +43,18 @@ function Came({ r, busy, onAnswer }) {
         >
           Bring in as a member
         </button>
+        {CHURCH_JOBS.map((j) => (
+          <button
+            key={j.key}
+            type="button"
+            disabled={busy}
+            className={`${BTN} bg-white text-[#1A1815]`}
+            aria-label={`Bring ${name} in to the ${j.name}`}
+            onClick={() => onAnswer(r, 'member', j)}
+          >
+            Bring in to the {j.name}
+          </button>
+        ))}
         {!r.visitor && (
           <button
             type="button"
@@ -46,12 +67,18 @@ function Came({ r, busy, onAnswer }) {
           </button>
         )}
       </div>
+      {CHURCH_JOBS.map((j) => (
+        <p key={j.key} className="text-xs text-[#5A5751] mt-1" style={serif}>
+          {j.name}: {j.note}
+        </p>
+      ))}
     </li>
   );
 }
 
 export default function WhoCame({ onAnswered = null }) {
   const [rows, setRows] = useState([]);
+  const [more, setMore] = useState({ since: {}, alike: [] });
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState('');
   const [said, setSaid] = useState('');
@@ -62,17 +89,22 @@ export default function WhoCame({ onAnswered = null }) {
     if (got) {
       setRows(got);
       markArrivalsSeen(SCREEN_KINDS['church-members']);
+      if (got.length) {
+        const [since, alike] = await Promise.all([loadSince(), loadSameNames()]);
+        setMore({ since, alike });
+      }
     }
   }, []);
   useEffect(() => {
     load();
   }, [load]);
 
-  const answer = async (r, as) => {
+  const answer = async (r, as, job = null) => {
     setBusy(r.user_id);
     setSaid('');
     setHello(null);
     const got = await answerNewcomer(r.user_id, as);
+    const given = got.ok && job ? await giveJob(job, (k) => setMemberCapability(r.instance_id, r.user_id, k, true)) : null;
     setBusy('');
     const name = r.name || 'They';
     if (!got.ok) {
@@ -80,7 +112,11 @@ export default function WhoCame({ onAnswered = null }) {
       return;
     }
     setSaid(
-      as === 'member'
+      given && !given.ok
+        ? `${name} is in as a member, but not everything the ${job.name} needs was opened. Open People, then their Rights, and press it again.`
+        : given
+        ? `${name} is in the ${job.name}. Their tabs open the next time they open the app.`
+        : as === 'member'
         ? `${name} is in. The church\u2019s pages open the next time they open the app.`
         : `${name} is kept as a visitor. You can still bring them in.`
     );
@@ -95,7 +131,7 @@ export default function WhoCame({ onAnswered = null }) {
   const list = (some) => (
     <ul className="mt-2 space-y-2">
       {some.map((r) => (
-        <Came key={r.user_id} r={r} busy={busy === r.user_id} onAnswer={answer} />
+        <Came key={r.user_id} r={r} since={more.since[r.user_id]} alike={more.alike.filter((s) => s.user_id === r.user_id)} busy={busy === r.user_id} onAnswer={answer} />
       ))}
     </ul>
   );

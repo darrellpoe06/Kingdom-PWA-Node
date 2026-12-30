@@ -87,7 +87,7 @@ import { FreshnessDot } from './components/FreshnessDot.jsx';
 import SelfServeWelcome from './components/SelfServeWelcome.jsx';
 import PinGate from './components/PinGate.jsx';
 import { decideAccess, decidePersonaSelect, shouldIssueDeviceTrust, isPersonaGated, NEXT_STEP } from './lib/multi-point-auth.js';
-import { useChurchAccess, isChurchOfficeRole } from './lib/church-access-store.js'; import { areaOpensTab } from './lib/church-areas.js';
+import { useChurchAccess, isChurchOfficeRole } from './lib/church-access-store.js'; import { areaOpensTab, planParts } from './lib/church-areas.js';
 import { isChurchStaffEmail } from './lib/church-staff.js';
 import { useIdleLock } from './lib/use-idle-lock.jsx';
 import { hasUserPin, setUserPin, verifyUserPin, listPersonaPins, verifyPersonaPin } from './lib/pin.js';
@@ -4349,8 +4349,8 @@ ${THEME_CSS}
         {view === 'church' && churchView === 'devices' && (isChurchStaff || areaOpensTab('devices', churchAccess.capabilities)
           ? <DeviceInventory />
           : <LockedSurface surface={surfaceById['devices']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The register of what the church owns and runs — cameras, screens, machines — and what each one can do." />)}
-        {view === 'church' && churchView === 'infra-plan' && (isChurchStaff
-          ? <ChurchInfraPlan />
+        {view === 'church' && churchView === 'infra-plan' && (isChurchStaff || areaOpensTab('infra-plan', churchAccess.capabilities)
+          ? <ChurchInfraPlan parts={planParts(isChurchStaff, churchAccess.capabilities)} />
           : <LockedSurface surface={surfaceById['infra-plan']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The plan for the church's own systems: what is standing, what is next, and what each step depends on." />)}
         {view === 'church' && churchView === 'observe' && (isChurchStaff
           ? <ChurchObservation observation={data.churchObservation} updateChurchObservation={updateChurchObservation} />
@@ -4604,7 +4604,7 @@ ${THEME_CSS}
             church staff manage, members see it read-only (gated in-component). */}
         {view === 'church' && churchView === 'projects' && (
           <SectionBoundary name="Church Projects">
-            <ChurchProjects isChurchStaff={isChurchStaff} />
+            <ChurchProjects isChurchStaff={isChurchStaff || (!reviewerMode && churchAccess.capabilities.includes('write:projects'))} />
           </SectionBoundary>
         )}
         {view === 'church' && churchView === 'ministries' && <ChurchMinistriesTab onOpen={(s) => s && s.sub && setChurchView(s.sub)} onFeedback={(k) => setFeedbackOpen(k)} />}

@@ -1,6 +1,6 @@
 // The owner chooses what one person opens in the church, administrators too (0416, DR-2455).
 import React, { useState } from 'react';
-import { CHURCH_AREAS, NEVER_IN_AN_AREA } from '../lib/church-areas.js';
+import { CHURCH_AREAS, CHURCH_JOBS, giveJob, jobsOf, NEVER_IN_AN_AREA } from '../lib/church-areas.js';
 
 const BTN = 'text-sm px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838] disabled:opacity-60';
 const MAIN = `${BTN} bg-[#1A1815] text-white border-[#1A1815]`;
@@ -55,6 +55,29 @@ export default function ChooseWhatTheyOpen({ m, name, grants = [], myRole, isSel
         <b>What {name} runs</b>
       </legend>
       <p className="text-sm text-[#5A5751]">A check opens that area and nothing else. Take it off and it shuts at once. {NEVER_IN_AN_AREA}</p>
+      {CHURCH_JOBS.map((j) =>
+        jobsOf(grants, m.userId).includes(j) ? (
+          <p key={j.key} className="text-base text-[#3F5226]" data-job={j.key}>
+            ✓ {name} is in the {j.name}.
+          </p>
+        ) : (
+          <div key={j.key} className="pb-1">
+            <button
+              type="button"
+              className={MAIN}
+              disabled={!!busy}
+              onClick={async () => {
+                setBusy(j.key);
+                await giveJob(j, (k) => onRight(m.userId, k, true));
+                setBusy('');
+              }}
+            >
+              Put {name} in the {j.name}
+            </button>
+            <span className="block text-sm text-[#5A5751] mt-1">{j.note}</span>
+          </div>
+        )
+      )}
       {CHURCH_AREAS.map((a) => (
         <label key={a.key} className="flex items-start gap-3 min-h-[44px] py-2 text-base text-[#1A1815] cursor-pointer">
           <input

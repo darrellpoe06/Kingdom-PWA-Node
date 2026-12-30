@@ -306,7 +306,7 @@ export default function HarvestLedger() {
     // instead of a loading line that is indistinguishable from progress.
     const timer = setTimeout(() => { if (!cancelled) setStalled(true); }, LEDGER_WAIT_MS);
     const start = async () => {
-      const a = await getChoirAccess();
+      const a = await getChoirAccess(undefined, 'media');
       if (cancelled) return;
       setAccess(a);
       if (a.canSee) {

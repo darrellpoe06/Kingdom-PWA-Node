@@ -725,6 +725,67 @@ export const PEOPLE = {
       });
     },
   },
+  technician: {
+    who: 'somebody brought in to the church’s IT department in one tap, and the AI department after',
+    walk: async (x) => {
+      const { page, step, shot, device } = x;
+      staff('6', 'desk@practice.test', 'Lena Ford', 'colg', 'church', 'admin');
+      const at = (sub) => `${BASE}/lovecorner/app/?view=church&sub=${sub}`;
+      await step('makes a profile, and the church does not know him yet', async () => {
+        await page.goto(`${BASE}/lovecorner/app/`, { waitUntil: 'domcontentloaded' });
+        await page.getByText(/^\s*sign in\s*$/i).locator('visible=true').first().click();
+        await fillProfile(page, { email: 'cal.reed@practice.test', name: 'Cal Reed', cell: '2175550187' });
+        await until(() => sql(`SELECT count(*) > 0 FROM usage_events e JOIN auth.users u ON u.id = e.owner WHERE u.email = 'cal.reed@practice.test' AND e.door = 'lovecorner'`), 't');
+      });
+      sql(`INSERT INTO choir_members (instance_id, display_name, section, choir_role) SELECT id, 'Cal Reed', 'other', 'media' FROM instances WHERE slug = 'colg'`);
+      const theirs = await device();
+      await step('the office brings him in to the IT department with one tap', async () => {
+        await intoChurch(theirs, '/lovecorner/app/?view=church&sub=members', 'desk@practice.test');
+        await sees(theirs, /Cal Reed/);
+        await theirs.screenshot({ path: join(SHOTS, 'technician-office.png') });
+        await tap(theirs, /Bring Cal Reed in to the IT department/);
+        await until(() => sql(`SELECT m.role || ' ' || string_agg(c.capability, ',' ORDER BY c.capability) FROM instance_members m JOIN auth.users u ON u.id = m.user_id JOIN member_capabilities c ON c.user_id = u.id AND c.instance_id = m.instance_id WHERE u.email = 'cal.reed@practice.test' GROUP BY m.role`), 'member write:it,write:projects');
+        await sees(theirs, /Cal Reed is in the IT department/);
+      });
+      await step('the office says the Cal Reed on the choir list is the same person, and it is tied to him', async () => {
+        await sees(theirs, /is this the same person/);
+        await theirs.screenshot({ path: join(SHOTS, 'technician-same.png') });
+        await tap(theirs, /Cal Reed is the same person as/);
+        await until(() => sql(`SELECT count(*) FROM choir_members c JOIN auth.users u ON u.id = c.user_id WHERE u.email = 'cal.reed@practice.test' AND c.choir_role = 'media'`), '1');
+        await sees(theirs, /The Choir list is tied to Cal Reed/);
+      });
+      for (const [sub, words] of [['videowall', /wall/i], ['devices', /device/i], ['infra-plan', /Security cameras/], ['program', /order of service/i]])
+        await step(`he opens ${sub}, and it is not locked`, async () => {
+          await page.goto(at(sub), { waitUntil: 'domcontentloaded' });
+          await sees(page, words);
+          await page.waitForTimeout(3500);
+          await shot(sub);
+          if (await page.getByText(/Not open to you yet|Ask a steward/i).count()) throw new Error(`${sub} is locked to him`);
+          const over = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('main p, main h1, main h2, main h3')].map((e) => e.getBoundingClientRect().right)) - window.innerWidth);
+          if (over > 2) throw new Error(`${sub} runs ${Math.round(over)} pixels off the side of a phone`);
+        });
+      await step('he adds a project to the church board', async () => {
+        await page.goto(at('projects'), { waitUntil: 'domcontentloaded' });
+        await page.getByLabel('Project title').first().fill('Second camera');
+        await page.getByRole('button', { name: /^add project$/i }).click();
+        await until(() => sql(`SELECT count(*) FROM church_projects WHERE title = 'Second camera'`), '1');
+        await shot('project');
+      });
+      await step('the AI part stays shut until the office opens that department, and then opens', async () => {
+        await page.goto(at('infra-plan'), { waitUntil: 'domcontentloaded' });
+        await sees(page, /Security cameras/);
+        if (await page.getByText(/Sovereign compute rig/).count()) throw new Error('the AI part is on his screen already');
+        sql(`INSERT INTO member_capabilities (instance_id, user_id, capability) SELECT m.instance_id, m.user_id, 'write:ai' FROM instance_members m JOIN auth.users u ON u.id = m.user_id WHERE u.email = 'cal.reed@practice.test'`);
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await sees(page, /Sovereign compute rig/);
+        await shot('ai');
+      });
+      await step('and never sees the giving book or anybody\u2019s record', async () => {
+        await page.goto(at('giving-book'), { waitUntil: 'domcontentloaded' });
+        await sees(page, /Not open to you yet/i);
+      });
+    },
+  },
   teacher: {
     who: 'a class teacher at the church, a second teacher, and a plain member',
     walk: async (x) => {

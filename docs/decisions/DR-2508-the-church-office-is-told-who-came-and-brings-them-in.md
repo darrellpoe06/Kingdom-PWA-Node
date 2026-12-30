@@ -51,7 +51,7 @@ Nobody's access changes by this landing. It costs nothing.
 | When it fails: the list cannot be read | it says so and nothing is lost | closed |
 | Who watches it: every release | the walk and the smoke run on every change | closed |
 | Signed in as them: visitor, member, office | database and screen | closed |
-| Matches from ministry lists | those hold a name only, so nothing is guessed from them | open: when a cell is kept there; re-review: 2027-01-04 |
+| Matches from ministry lists | those hold a name only: the office is asked, and nothing is guessed | closed by DR-2524 |
 | Found on the way: the lease sweep at sign-in never ran | mended in DR-2514: it only adds | closed |
 
 ## Verification

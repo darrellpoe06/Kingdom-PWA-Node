@@ -89,10 +89,10 @@ DEFAULT_FUNCTIONS='list_instance_members,my_church_instance_id,church_member_rec
 DEFAULT_TABLES='board_tasks,rentals,rental_tenancies,property_rooms,feedback'
 
 case "$MODE" in
-  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|academy) ;;
-  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|academy)"; exit 2 ;;
+  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy) ;;
+  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy)"; exit 2 ;;
 esac
-case "$MODE" in feedback|homes|accounts|reading|waiting|instances|dm_keys)
+case "$MODE" in feedback|homes|church|accounts|reading|waiting|instances|dm_keys)
   [ -n "$SEAL" ] || { echo "::error::'$MODE' answers about people and these logs are public: ask with node scripts/sealed-read.mjs $MODE. Nothing was read."; exit 2; } ;;
 esac
 case "$DAYS" in
@@ -336,6 +336,20 @@ elif [ "$MODE" = "homes" ]; then
       ||' forms='||(SELECT count(*) FROM public.tenant_portal_requests q WHERE q.requested_by=u.id)
       ||' doors='||coalesce((SELECT string_agg(DISTINCT coalesce(e.door,'?'),',') FROM public.usage_events e WHERE e.owner=u.id AND e.at>now()-interval '7 days'),'none')
       FROM auth.users u WHERE u.created_at>now()-interval '7 days' OR u.last_sign_in_at>now()-interval '3 days' ORDER BY u.created_at"
+elif [ "$MODE" = "church" ]; then
+  # Who belongs to the church app, what each one was given, and what they asked for (DR-2523). Always locked. Central time.
+  echo "---CHURCH-PEOPLE---"
+  psql_q "SELECT coalesce(m.display_name,public.name_they_gave(u.id),'(no name)')||' | '||m.role||' | by='||CASE WHEN u.email LIKE '%@phone.poetech.us' THEN 'cell' ELSE 'email' END||' last_sign_in='||coalesce(to_char(u.last_sign_in_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI'),'never')
+      ||' | given: '||coalesce((SELECT string_agg(c.capability,',' ORDER BY c.capability) FROM public.member_capabilities c WHERE c.instance_id=m.instance_id AND c.user_id=m.user_id),'none')
+      ||' | teams: '||coalesce((SELECT string_agg(DISTINCT t.ministry||':'||coalesce(t.team_role,'')||'/'||coalesce(t.job,''),',') FROM public.ministry_members t WHERE t.instance_id=m.instance_id AND t.user_id=m.user_id),'none')
+      FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id LEFT JOIN auth.users u ON u.id=m.user_id WHERE i.slug='colg' ORDER BY m.role, 1"
+  echo "---SIGNED-IN-NOT-IN-THE-CHURCH---"
+  psql_q "SELECT coalesce(public.name_they_gave(u.id),'(no name)')||' | by='||CASE WHEN u.email LIKE '%@phone.poetech.us' THEN 'cell' ELSE 'email' END||' made='||to_char(u.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' last_sign_in='||coalesce(to_char(u.last_sign_in_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI'),'never')||' doors='||coalesce((SELECT string_agg(DISTINCT coalesce(e.door,'?'),',') FROM public.usage_events e WHERE e.owner=u.id),'none')
+      FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.slug='colg' AND m.user_id=u.id) ORDER BY u.created_at"
+  echo "---INVITED---"
+  psql_q "SELECT split_part(v.email,'@',2)||' | '||v.role||' | taken_up='||(v.accepted_at IS NOT NULL)||' until='||v.expires_at::date FROM public.instance_invites v JOIN public.instances i ON i.id=v.instance_id WHERE i.slug='colg' ORDER BY v.expires_at"
+  echo "---ASKED---"
+  psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
   # ONE PERSON, ONE ACCOUNT (DR-2377). How many accounts carry an email, a phone,
   # or both; and for each pair already known to be one person, how many rows each

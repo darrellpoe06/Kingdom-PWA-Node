@@ -8675,6 +8675,21 @@
       "notes": "Darrell: Understanding is Mastered when the test and lessons are read in full 100%; black lions; taken-after is not understanding"
     },
     {
+      "id": "2026-12-29-technician",
+      "date": "2026-12-29",
+      "task": "Church technicians in one tap",
+      "drs": [
+        "DR-2523"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 0.6,
+      "notes": ""
+    },
+    {
       "id": "l598-parents-for-children-2255",
       "date": "2026-12-23",
       "task": "L598 The Parents for the Children",
@@ -15131,6 +15146,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 4,
       "notes": "Wall-clock is the session's own reading, no token meter."
+    },
+    {
+      "id": "2026-12-29-same-person",
+      "date": "2026-12-29",
+      "task": "Tie the church's own lists to the person",
+      "drs": [
+        "DR-2524"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 0.4,
+      "notes": ""
     },
     {
       "id": "sov87-cleanse-thou-me-from-secret-faults",
