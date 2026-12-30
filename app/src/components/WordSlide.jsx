@@ -46,6 +46,24 @@ function useFit(box, key) {
 export default function WordSlide({ slide }) {
   const box = useRef(null);
   const fit = useFit(box, `${slide.title}|${slide.edition}|${slide.slideScale || ''}`);
+  // A title or a few words somebody typed (DR-2540): the words themselves, as large as the Word.
+  if (slide.big)
+    return (
+      <div ref={box} data-testid="word-slide" style={{ maxWidth: 'max(1500px, 94vw)', margin: '0 auto', width: '100%', '--fit': fit }}>
+        <h1
+          style={{
+            margin: 0,
+            fontWeight: 600,
+            fontSize: size('clamp(36px, 6.4vw, 120px)'),
+            lineHeight: 1.12,
+            overflowWrap: 'break-word',
+            whiteSpace: 'pre-line',
+          }}
+        >
+          {slide.title}
+        </h1>
+      </div>
+    );
   return (
     <div ref={box} data-testid="word-slide" style={{ maxWidth: 'max(1500px, 94vw)', margin: '0 auto', width: '100%', '--fit': fit, ...DARK_VOICES }}>
       <div

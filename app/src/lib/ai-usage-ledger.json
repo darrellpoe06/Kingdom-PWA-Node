@@ -8267,6 +8267,22 @@
       "notes": "Built on Darrell's relayed words of 2026-11-18 ~12:28Z, that a step waiting on his hand is itself the defect. Reverses DR-1537's deferral while keeping DR-1526's order (the direct read was built first). Proven to catch a person's name in place of an exception class, a marker in body/prompt/fault reaching the census, and a vocabulary dropped from the SQL. Nothing measured live yet."
     },
     {
+      "id": "tap-to-the-verse-2540",
+      "date": "2026-12-30",
+      "task": "Tap to any verse, the room's slides from the teaching, a clean screen",
+      "drs": [
+        "DR-2540",
+        "DR-2541"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 0.6,
+      "notes": ""
+    },
+    {
       "id": "the-rare-word-cap-is-re-read",
       "date": "2026-11-24",
       "task": "DR-1028's overdue re-review: loop crossed the rare-word cap and the kill-switch note answered the wrong record; window re-measured, cap 80",

@@ -18,6 +18,13 @@ import { segmentsForVerse } from './scripture-highlights.js';
 /** What a hall can read from the back: a slide closes before it passes this many letters. */
 export const LETTERS_PER_SLIDE = 230;
 
+/** How much goes up at once, chosen by the one speaking (DR-2540). A section longer than a screen can hold goes on to the next. */
+export const HOW_MUCH = Object.freeze([
+  { key: 'one', name: 'One verse', letters: 1 },
+  { key: 'some', name: 'As many as read well', letters: LETTERS_PER_SLIDE },
+  { key: 'all', name: 'Whole section', letters: 900 },
+]);
+
 /** "John 3:16-18", "John 3:16", "Psalm 23", "Jude 6" → { book, chapter, from, to } or null. `to` null = to the end. */
 export function parsePassage(text) {
   const s = String(text || '')
@@ -54,8 +61,9 @@ export function pageVerses(verses = [], letters = LETTERS_PER_SLIDE) {
 }
 
 /** The slides for a run of verses. `voices` colors each speaker, the way the reader does. */
-export function wordSlides({ book, chapter, verses = [], edition = 'kjv', voices = true, letters = LETTERS_PER_SLIDE }) {
-  const pages = pageVerses(verses, letters);
+export function wordSlides({ book, chapter, verses = [], edition = 'kjv', voices = true, letters = LETTERS_PER_SLIDE, breakAt = 0 }) {
+  // The verse that was tapped begins its own screen, with what came before it still behind (DR-2540).
+  const pages = [...pageVerses(verses.filter((x) => x.v < breakAt), letters), ...pageVerses(verses.filter((x) => x.v >= breakAt), letters)];
   return pages.map((page, i) => ({
     type: 'slide',
     kind: 'word',
@@ -73,13 +81,13 @@ export function wordSlides({ book, chapter, verses = [], edition = 'kjv', voices
 }
 
 /** Read a passage and make its slides. { ok, slides, passage } or { ok:false, reason }. */
-export async function loadPassage(text, { edition = 'kjv', voices = true } = {}) {
-  const passage = parsePassage(text);
+export async function loadPassage(asked, { edition = 'kjv', voices = true, letters = LETTERS_PER_SLIDE, breakAt = 0 } = {}) {
+  const passage = asked && typeof asked === 'object' ? { book: asked.book, chapter: asked.chapter, from: asked.from, to: asked.to } : parsePassage(asked);
   if (!passage) return { ok: false, reason: 'That is not a passage I can find. Try John 3:16-18 or Psalm 23.' };
   const all = await chapterVerses(passage.book, passage.chapter, edition);
   if (!all.length) return { ok: false, reason: `${passage.book} ${passage.chapter} did not load. Check the connection and try again.` };
   const verses = all.filter((x) => x.v >= passage.from && (passage.to === null || x.v <= passage.to));
   if (!verses.length) return { ok: false, reason: `${passage.book} ${passage.chapter} has ${all.length} verses.` };
   if (voices) await loadVoiceBook(passage.book, edition);
-  return { ok: true, passage, slides: wordSlides({ ...passage, verses, edition, voices }) };
+  return { ok: true, passage, slides: wordSlides({ ...passage, verses, edition, voices, letters, breakAt }) };
 }

@@ -45,6 +45,8 @@ import { formatClassDate } from './church-classes.js';
 import { kjvText } from './scriptures.js';
 import { serviceKindLabel } from './service-day.js';
 import { lessonSections } from './lesson-format.js';
+import { allocateSections, nameAffinity } from './allocate-sections.js';
+import { planMinutes, quotedRefs, roomHeading, roomSentence, sectionSlides } from './room-slides.js';
 
 // Re-export the shared, versioned channel + clock so callers import one module.
 export { TEACH_CHANNEL, formatClock };
@@ -75,7 +77,8 @@ function sceneScriptureRefs(scene) {
   const a = (scene && scene.audience) || {};
   const out = [];
   if (a.anchorRef) String(a.anchorRef).split(';').forEach((r) => { const t = r.trim(); if (t) out.push(t); });
-  if (Array.isArray(a.citedRefs)) a.citedRefs.forEach((r) => { if (r) out.push(String(r).trim()); });
+  const cited = a.railRefs || a.citedRefs;
+  if (Array.isArray(cited)) cited.forEach((r) => { if (r) out.push(String(r).trim()); });
   return out;
 }
 
@@ -152,6 +155,8 @@ export function buildSlideForScene(scenes, index, opts = {}) {
     // Verbatim Scripture the ROOM reads (opener + the closing recap) — the Word on
     // the class screen, not just the location (Darrell 2026-07-16).
     scripture: a.scripture || null,
+    // The closing list of everything the lesson stood on: references, in columns, not a wall of text (DR-2541).
+    refList: Array.isArray(a.refList) && a.refList.length ? a.refList : null,
     dateLabel: scene.dateLabel || null,
     kicker: opts.kicker || DEFAULT_KICKER,
     // THE LESSON'S OWN TITLE, ON EVERY SLIDE (Darrell 2026-09-17: "The title to
@@ -656,7 +661,7 @@ export function parseRunOfShow(howToRun) {
     const m = seg.match(/^(.*?)\s*\((\d+(?:\.\d+)?)\)\s*:?\s*([\s\S]*)$/);
     let name; let minutes; let detail;
     if (m) { name = m[1].trim(); minutes = Number(m[2]); detail = m[3].trim(); } else {
-      const colon = seg.indexOf(':');
+      const colon = seg.search(/:(?!\d)/); // the colon in "Jeremiah 9:1" divides nothing
       name = (colon >= 0 ? seg.slice(0, colon) : seg).trim();
       detail = colon >= 0 ? seg.slice(colon + 1).trim() : '';
       minutes = undefined;
@@ -828,77 +833,7 @@ const LEVEL_KEY_TO_BAND = { child: 'child', teen: 'teen', senior: 'adult', stand
 // matched part, which keeps document order and guarantees that NOT ONE section
 // is dropped. A lesson with no headings yields one section, which lands on the
 // first teaching part rather than vanishing.
-const STOPWORDS = new Set(['the', 'a', 'an', 'and', 'or', 'of', 'to', 'in', 'on', 'it', 'is',
-  'for', 'with', 'that', 'this', 'they', 'we', 'us', 'you', 'his', 'her', 'their', 'our',
-  'be', 'as', 'at', 'by', 'from', 'so', 'but', 'not', 'any', 'all', 'why', 'how', 'what']);
-
-function keyWords(text) {
-  return new Set(String(text || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ')
-    .split(/\s+/).filter((w) => w.length > 2 && !STOPWORDS.has(w)));
-}
-
-// How well a run-of-show segment name and a section lead clause name the same
-// thing: shared significant words over the smaller of the two vocabularies.
-export function nameAffinity(a, b) {
-  const A = keyWords(a); const B = keyWords(b);
-  if (!A.size || !B.size) return 0;
-  let shared = 0;
-  A.forEach((w) => { if (B.has(w)) shared += 1; });
-  return shared / Math.min(A.size, B.size);
-}
-
-/**
- * allocateSections(sections, segmentNames) -> array (one entry per segment) of
- * the sections that part should teach. Order preserving, total, deterministic:
- * every section lands on exactly one segment and none is lost.
- */
-export function allocateSections(sections, segmentNames) {
-  const segs = Array.isArray(segmentNames) ? segmentNames : [];
-  const out = segs.map(() => []);
-  const list = Array.isArray(sections) ? sections : [];
-  if (!segs.length || !list.length) return out;
-  // Pass 1 — pin a section to a segment when both name the same thing. Each
-  // segment claims at most one anchor, and anchors must move forward through
-  // the lesson, so a later part can never claim an earlier section.
-  const anchorOf = new Array(segs.length).fill(-1);
-  let from = 0;
-  for (let i = 0; i < segs.length; i += 1) {
-    let best = -1; let bestScore = 0.5; // needs a real overlap, not one stray word
-    for (let j = from; j < list.length; j += 1) {
-      const score = nameAffinity(segs[i], list[j].label || list[j].heading);
-      if (score > bestScore) { bestScore = score; best = j; }
-    }
-    if (best >= 0) { anchorOf[i] = best; from = best + 1; }
-  }
-  // Pass 2 — spread everything else EVENLY between the anchors. Flowing each
-  // unmatched section to the nearest earlier anchor was the obvious rule and it
-  // was wrong in practice: on L142 it put nine of eleven sections on two parts
-  // and left five parts empty, which is the same blank panel in a new costume.
-  // So the anchors are fixed points and the sections BETWEEN two anchors are
-  // dealt evenly across the parts between them, in order. Every section still
-  // lands exactly once; now every part that can have content does.
-  const pairs = [];
-  anchorOf.forEach((secIdx, segIdx) => { if (secIdx >= 0) pairs.push([segIdx, secIdx]); });
-  const bounds = [[-1, -1], ...pairs, [segs.length, list.length]];
-  for (let b = 0; b < bounds.length - 1; b += 1) {
-    const [aSeg, aSec] = bounds[b];
-    const [zSeg, zSec] = bounds[b + 1];
-    if (aSec >= 0 && aSec < list.length) out[aSeg].push(list[aSec]);   // the anchor itself
-    const gapSecs = [];
-    for (let j = aSec + 1; j < zSec; j += 1) gapSecs.push(j);
-    if (!gapSecs.length) continue;
-    const gapSegs = [];
-    for (let i = Math.max(0, aSeg + 1); i < Math.min(zSeg, segs.length); i += 1) gapSegs.push(i);
-    const targets = gapSegs.length ? gapSegs : [aSeg >= 0 ? aSeg : Math.min(zSeg, segs.length - 1)];
-    gapSecs.forEach((j, k) => {
-      const t = targets[Math.min(targets.length - 1, Math.floor((k * targets.length) / gapSecs.length))];
-      out[t].push(list[j]);
-    });
-  }
-  // Document order inside each part, whatever route a section took to get here.
-  out.forEach((g) => g.sort((x, y) => list.indexOf(x) - list.indexOf(y)));
-  return out;
-}
+export { allocateSections, nameAffinity };
 
 // A SLIDE IS NOT A BIBLIOGRAPHY — CAP WHAT THE ROOM IS SHOWN.
 //
@@ -927,6 +862,14 @@ export function slideAnchorRefs(ref, max = SLIDE_REF_MAX) {
   if (all.length <= max) return all.join('; ');
   return `${all.slice(0, max).join('; ')} +${all.length - max} more`;
 }
+
+/** A part's name longer than this is a direction to the one teaching. */
+const NAME_MAX = 60;
+const TELLS = /^(open|read|teach|assign|turn|guard|close|end|walk|ask|have|let|set|invite|give|name|discuss|pray|show|start|begin|put|tell|play|send)\b/i;
+/** A theme longer than this is an index, not a line for a wall. */
+const THEME_MAX = 120;
+/** "The big idea, in your own words" is a direction to the one teaching. */
+const roomPartName = (name) => String(name || '').replace(/\s*[,\u2014-]+\s*(say it )?in your own words\s*$/i, '').trim();
 
 export function lessonPresentable(module, opts = {}) {
   const m = module || {};
@@ -987,14 +930,28 @@ export function lessonPresentable(module, opts = {}) {
     runOfShow: [],
   };
 
-  const ros = parseRunOfShow(m.facilitator?.howToRun);
+  // The room gets every reference in a list it can write down; the words of each are in the notes (DR-2541). A few are shown whole.
+  const stoodOn = [...new Set([...String(anchorRef || '').split(';').map((r) => r.trim()).filter(Boolean), ...quotedRefs(m.lesson)])];
+  const recapForRoom = stoodOn.length > SLIDE_REF_MAX || stoodOn.length > scriptureLines.length
+    ? { refList: stoodOn }
+    : { scripture: scriptureBlock };
+
+  // A plan written as one run of words has no parts to show: it is the leader's, and the room gets the lesson's own headings (DR-2541).
+  const planned = parseRunOfShow(m.facilitator?.howToRun);
+  const lessonSecs = lessonSections(m.lesson || '');
+  // Long names are directions ("Read 1 Corinthians 12 aloud; name the gifts in your own group"), not names for a wall.
+  const directions = planned.filter((x) => x.name.length > NAME_MAX || (!x.estimatedMin && TELLS.test(x.name))).length;
+  const partsToShow = planned.length > 1
+    ? !(directions * 2 >= planned.length && lessonSecs.filter((x) => x.heading).length > 2)
+    : planned.some((x) => x.estimatedMin && x.name.length <= NAME_MAX && !planMinutes(x.detail));
+  const ros = partsToShow ? planned : [];
+  const planText = ros.length ? '' : String(m.facilitator?.howToRun || '').trim();
   // THE LESSON'S OWN TEACHING, ROUTED TO THE PART THAT TEACHES IT. `m.lesson`
   // is the largest thing a lesson has and this adapter never read it, which is
   // why most parts rendered "No presenter notes for this one" while the lesson
   // held thousands of words (Darrell 2026-09-13). Split into the author's own
   // points-with-prose, then dealt across the run-of-show — total and in order,
   // so nothing is summarized, invented, or dropped (DR-0076).
-  const lessonSecs = lessonSections(m.lesson || '');
   const secsBySeg = allocateSections(lessonSecs, ros.map((seg) => seg.name));
   const benefits = Array.isArray(m.benefits) ? m.benefits : [];
   const quizQs = Array.isArray(m.quiz?.questions) ? m.quiz.questions : [];
@@ -1022,6 +979,8 @@ export function lessonPresentable(module, opts = {}) {
       // NOTES so nothing is lost; every band is outlined so a live band-switch
       // re-pitches BOTH the main idea and the points.
       const teachingFull = big ? bigLeadByAge : (deeper ? deeperLeadByAge : null);
+      let roomRefs = [];
+      const roomPartFor = roomHeading((secsBySeg[i] || []).find((x) => x.heading)?.heading) || scriptureRefsInText(seg.name)[0] || roomHeading(String(m.title || '').split(/\s+\u2014\s+/)[0]);
       let lead; let leadByAge = null; let points = null; let pointsByAge = null;
       if (teachingFull) {
         const outByAge = Object.fromEntries(BANDS.map((b) => [b, slideOutline(teachingFull[b])]));
@@ -1036,7 +995,19 @@ export function lessonPresentable(module, opts = {}) {
           notes.unshift({ kind: 'body', heading: big ? 'The teaching — say it in your own words' : 'Go deeper — say it in your own words', body: fullText });
         }
       } else {
-        lead = seg.detail || '';
+        // What the leader is to do in this part is told to the leader (DR-2541). The room sees what to talk about, or its heading.
+        lead = '';
+        // A part that teaches shows one sentence of its own teaching and the scripture it stands on.
+        const own = (secsBySeg[i] || []).filter((x) => x.heading);
+        if (own.length && !isReflect(seg.name)) {
+          lead = own.map((x) => roomSentence(x.body)).find(Boolean) || '';
+          roomRefs = quotedRefs(own.map((x) => x.body).join(' '));
+        }
+        const named = scriptureRefsInText(seg.name);
+        if (named.length) roomRefs = [...new Set([...named, ...roomRefs])];
+        if (isReflect(seg.name) && dp.length) points = dp.slice(0, 3);
+        const todo = [seg.name.length > NAME_MAX ? seg.name : '', seg.detail].filter(Boolean).join(': ');
+        if (todo) notes.unshift({ kind: 'body', heading: 'What to do in this part', body: todo });
       }
       // Talking points ride as presenter-only notes on the big-idea beat.
       if (big && tp.length) notes.push({ kind: 'list', heading: 'Say this', items: tp });
@@ -1069,13 +1040,13 @@ export function lessonPresentable(module, opts = {}) {
       }
       // The Scriptures this beat CITES -> shown verbatim on the slide (resolved from the
       // sovereign KJV corpus in AudienceSlide), so the room reads the Word directly.
-      const citedRefs = teachingFull ? scriptureRefsInText(teachingFull[baseBand] || '') : [];
+      const citedRefs = teachingFull ? scriptureRefsInText(teachingFull[baseBand] || '') : roomRefs.slice(0, 1);
       return {
         id: `${m.id || 'lesson'}-s${i + 1}`,
         indexLabel: `Part ${i + 1} of ${total}`,
         estimatedMin: seg.estimatedMin,
         audience: {
-          title: seg.name || `Part ${i + 1}`,
+          title: (seg.name.length > NAME_MAX && roomPartFor) || roomPartName(seg.name) || `Part ${i + 1}`,
           lead,
           // Every band's main idea + points, so switching the band mid-talk re-pitches
           // the WHOLE slide to the room without leaving it.
@@ -1083,6 +1054,7 @@ export function lessonPresentable(module, opts = {}) {
           points,
           pointsByAge,
           citedRefs: citedRefs.length ? citedRefs : null,
+          railRefs: roomRefs.length ? roomRefs : null,
           detail: isTakeaway(seg.name) ? (m.inApp || null) : null,
           detailLabel: handsOnLabel,
           // THE LIST GOES AT THE END (Darrell 2026-09-13: "Put the list of
@@ -1095,7 +1067,7 @@ export function lessonPresentable(module, opts = {}) {
           // asked explicitly to keep them ("keep referring to the Word and even
           // keep the Word in the lessons like we do").
           anchorRef: i === 0 ? slideAnchorRefs(anchorRef, OPENER_REF_MAX) : null,
-          anchorTheme: i === 0 ? anchorTheme : null,
+          anchorTheme: i === 0 && String(anchorTheme || '').length <= THEME_MAX ? anchorTheme : null,
           // The opener puts the anchor Word VERBATIM on the class screen for the room
           // to read together — not just the location.
           // The verbatim block is capped for the same reason: forty verses
@@ -1115,12 +1087,12 @@ export function lessonPresentable(module, opts = {}) {
         estimatedMin: 2,
         audience: {
           title: 'The Word we stood on',
-          lead: 'Every Scripture this lesson stood on — take them with you.',
+          lead: 'Take them with you.',
           // THIS is the reference section, so here the whole list belongs —
           // it is the last thing, it competes with nothing, and it is what a
           // room writes down. The cap applies to the TEACHING slides, never to
           // the closing reference slide.
-          scripture: scriptureBlock,
+          ...recapForRoom,
           anchorRef: null,
           detailLabel: handsOnLabel,
         },
@@ -1137,11 +1109,17 @@ export function lessonPresentable(module, opts = {}) {
     // A lesson with no authored run-of-show still presents as one scene — a concise
     // main idea + points for the room, the FULL age text kept in presenter notes.
     const wholeByAge = { ...textByBand };
-    const outByAge = Object.fromEntries(BANDS.map((b) => [b, slideOutline(wholeByAge[b])]));
+    // Each of the lesson's own headings is a slide, with its words in that slide's notes (DR-2541).
+    const roomSections = sectionSlides(lessonSecs);
+    const planMin = planMinutes(planText);
+    const eachMin = planMin > 0 && roomSections.length ? Math.max(1, Math.round(planMin / (roomSections.length + 1))) : undefined;
+    const outByAge = Object.fromEntries(BANDS.map((b) => [b, roomSections.length
+      ? { lead: roomSentence(wholeByAge[b]) || roomSentence(m.lesson), points: [] } // the points are the slides that follow
+      : slideOutline(wholeByAge[b])]));
     const leadByAge = Object.fromEntries(BANDS.map((b) => [b, outByAge[b].lead]));
     const pointsByAge = Object.fromEntries(BANDS.map((b) => [b, outByAge[b].points]));
     const fullText = wholeByAge[baseBand] || '';
-    const lead = leadByAge[baseBand] || m.bigIdea || '';
+    const lead = leadByAge[baseBand] || (roomSections.length ? '' : m.bigIdea) || '';
     const notes = [];
     if (fullText && (pointsByAge[baseBand].length || fullText !== lead)) {
       notes.push({ kind: 'body', heading: 'The teaching — say it in your own words', body: fullText });
@@ -1152,7 +1130,8 @@ export function lessonPresentable(module, opts = {}) {
     // teaching (ll132 alone holds 31 sections) was dropped from the deck
     // exactly like the routed path dropped it. Found by surface-hollow-guard on
     // its second run, which is the entire point of writing the gate.
-    lessonSecs.forEach((sec) => {
+    if (planText) notes.unshift({ kind: 'body', heading: 'The plan for the time', body: planText });
+    lessonSecs.filter((sec) => !roomSections.some((x) => x.notes === sec.body)).forEach((sec) => {
       const body = [sec.heading, sec.body].filter(Boolean).join(' ').trim();
       if (body) notes.push({ kind: 'body', heading: sec.label || 'The lesson', body });
     });
@@ -1162,8 +1141,9 @@ export function lessonPresentable(module, opts = {}) {
       titleScene, // the standing title background, then the lesson
       {
         id: `${m.id || 'lesson'}-s1`,
+        estimatedMin: eachMin,
         audience: {
-          title: m.title || 'The lesson',
+          title: roomSections.length ? 'The Big Idea' : m.title || 'The lesson',
           lead,
           leadByAge,
           points: pointsByAge[baseBand] || [],
@@ -1172,11 +1152,19 @@ export function lessonPresentable(module, opts = {}) {
           detailLabel: handsOnLabel,
           // Capped here too: six lessons take this branch, and a wall of
           // references is a wall on either path.
-          anchorRef: slideAnchorRefs(anchorRef, OPENER_REF_MAX), anchorTheme,
+          anchorRef: slideAnchorRefs(anchorRef, OPENER_REF_MAX),
+          anchorTheme: String(anchorTheme || '').length <= THEME_MAX ? anchorTheme : null,
         },
         notes,
         runOfShow: [],
       },
+      ...roomSections.map((x, i) => ({
+        id: `${m.id || 'lesson'}-t${i + 1}`,
+        estimatedMin: eachMin,
+        audience: { title: x.title, lead: x.lead, points: [], citedRefs: x.ref ? [x.ref] : null, railRefs: x.refs, detailLabel: handsOnLabel },
+        notes: [{ kind: 'body', heading: 'The teaching — say it in your own words', body: x.notes }],
+        runOfShow: [],
+      })),
       // THE REFERENCE SLIDE BELONGS ON THIS PATH TOO. Six lessons author no
       // timed run-of-show and so never got the closing "The Word we stood on"
       // slide — which meant capping their one teaching slide would have dropped
@@ -1187,8 +1175,8 @@ export function lessonPresentable(module, opts = {}) {
         estimatedMin: 2,
         audience: {
           title: 'The Word we stood on',
-          lead: 'Every Scripture this lesson stood on — take them with you.',
-          scripture: scriptureBlock,
+          lead: 'Take them with you.',
+          ...recapForRoom,
           detailLabel: handsOnLabel,
         },
         notes: [{ kind: 'list', heading: 'Scriptures (KJV)', items: scriptureLines }],

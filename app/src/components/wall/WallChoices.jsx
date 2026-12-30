@@ -269,7 +269,9 @@ export default function WallChoices({ things, onPick }) {
         />
       )}
       {tab === 'video' && <Videos sermons={sermons} onPick={onPick} />}
-      {tab === 'word' && <WordPicker onSlide={(slide) => onPick({ kind: 'word', slide })} />}
+      {tab === 'word' && (
+        <WordPicker lineup={false} onSlide={(slide) => onPick(slide.big ? { kind: 'words', title: slide.title, body: '' } : { kind: 'word', slide })} />
+      )}
       {tab === 'words' && <Words pieces={pieces} onPick={onPick} onRemove={remove} onKeep={keepWords} />}
       {tab === 'countdown' && <Countdowns onPick={onPick} />}
     </>

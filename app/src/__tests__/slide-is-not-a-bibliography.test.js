@@ -87,8 +87,8 @@ describe('the real corpus — no slide carries a wall of references', () => {
     const scenes = lessonPresentable(L149, { level: 'senior' }).scenes;
     const recap = scenes[scenes.length - 1];
     expect(recap.audience.title).toMatch(/The Word we stood on/);
-    const lines = String(recap.audience.scripture || '').split('\n').filter(Boolean);
-    expect(lines.length).toBeGreaterThan(40);
+    // A list to write down, in columns: forty verses printed whole were a wall no room could read (DR-2541). Their words are in the notes.
+    expect(recap.audience.refList.length).toBeGreaterThan(40);
     // and it does NOT also repeat the bare anchor list above the verses
     expect(recap.audience.anchorRef).toBeFalsy();
   });
