@@ -337,6 +337,8 @@ elif [ "$MODE" = "homes" ]; then
       ||' doors='||coalesce((SELECT string_agg(DISTINCT coalesce(e.door,'?'),',') FROM public.usage_events e WHERE e.owner=u.id AND e.at>now()-interval '7 days'),'none')
       FROM auth.users u WHERE u.created_at>now()-interval '7 days' OR u.last_sign_in_at>now()-interval '3 days' ORDER BY u.created_at"
 elif [ "$MODE" = "church" ]; then
+  psql_q "SELECT 'pick | '||coalesce(public.name_they_gave(u.id),'?')||' | '||coalesce(u.raw_user_meta_data->>'reading_voice_id','none')||' | at='||coalesce(u.raw_user_meta_data->>'reading_voice_at','')||' | last='||coalesce(u.last_sign_in_at::text,'') FROM auth.users u WHERE u.raw_user_meta_data ? 'reading_voice_id' ORDER BY u.last_sign_in_at DESC NULLS LAST LIMIT 25"
+  exit 0
   # Who belongs to the church app, what each one was given, and what they asked for (DR-2523). Always locked. Central time.
   echo "---CHURCH-PEOPLE---"
   psql_q "SELECT coalesce(m.display_name,public.name_they_gave(u.id),'(no name)')||' | '||m.role||' | by='||CASE WHEN u.email LIKE '%@phone.poetech.us' THEN 'cell' ELSE 'email' END||' last_sign_in='||coalesce(to_char(u.last_sign_in_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI'),'never')
