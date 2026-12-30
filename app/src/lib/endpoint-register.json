@@ -4,7 +4,7 @@
     "functions": 41,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 420,
+    "tables": 421,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1392,6 +1392,12 @@
       "definedIn": "infra/supabase/migrations-auto/0451-the-app-runs-the-wall.sql",
       "rls": true,
       "policies": 2
+    },
+    {
+      "table": "church_wall_plans",
+      "definedIn": "infra/supabase/migrations-auto/0452-a-service-is-planned-ahead.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "church_wall_screens",
