@@ -11,6 +11,7 @@ Reading a lesson in the installed app on his phone, he said that no matter what,
 
 ## What was measured
 
+- **The cause.** Two roads open a lesson. Opened from Learn, as nearly everyone does, it was given no voice at all: whatever was picked, it read in the phone's own, which Android silences off the screen. DR-1685, DR-1705, DR-2426, DR-2428, DR-2435 and DR-2443 each fixed the other road, with tests that passed. It was found by opening a lesson in a real browser the way a person does.
 - The page reader has joined its sentences into one recording since DR-0718. The full-page lesson, which most lessons open in, never did: it handed the phone a new short sound every few seconds and needed the page awake each time.
 - His account's saved pick is the System voice, read on the house's live records, so a phone voice was not the cause.
 - "My voice", when it could not answer, fell to the phone's own voice, which Android silences off the screen.
@@ -24,7 +25,10 @@ Reading a lesson in the installed app on his phone, he said that no matter what,
 3. "My voice" that cannot answer is followed by our house voice, never first by the phone's own.
 4. Six voices can be kept: Ryan, Amy, John, Norman, Bryce and Kristin. They are in the voice list of both pickers, with a shelf to hear, download, read in, or take each one off. No account is needed.
 5. A voice counts as kept only when it has said a word on that device. The browser is asked never to clear it.
-6. A voice the house has not got yet is refused by name, so nobody hears one man under another's name. Its own kind reads meanwhile.
+6. The voice is given where every road into a lesson meets. A check fails the build if a road opens a lesson any other way.
+7. **A Way, from tonight.** Before a fix: walk in the way the person does and see it break; list every road to the thing; fix it where they meet. After: walk the same way and see it work. A record that says done is not proof.
+8. Top on the reader reaches the top even when the page moves under it, and starts a playing lesson over.
+9. A voice the house has not got yet is refused by name, so nobody hears one man under another's name. Its own kind reads meanwhile.
 
 ## Impact
 
@@ -47,4 +51,4 @@ Everyone who listens, in all five apps. Fetching a lesson ahead is about 2.4 MB 
 
 ## Verification
 
-`voices-you-keep-and-a-lesson-that-plays-on.test.jsx`; the house voice's own self-test (58 checks); a walk in a real browser with no account and no internet. John, Norman, Bryce and Kristin were made from public domain recordings (their model cards, read 2026-12-29). Ryan's license question stays open in DR-2428.
+`voices-you-keep-and-a-lesson-that-plays-on.test.jsx`; the house voice's own self-test (58 checks); a walk in a real browser: no account, one voice downloaded, the internet off, his own lesson opened from Learn. It read in that voice, in parts of 6, 32 and 125 seconds, and went on with another tab in front. John, Norman, Bryce and Kristin were made from public domain recordings (their model cards, read 2026-12-29). Ryan's license question stays open in DR-2428.

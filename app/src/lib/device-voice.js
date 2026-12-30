@@ -350,20 +350,35 @@ async function workerFor(voice, { cachesImpl, workerFactory } = {}) {
     try { e.worker.terminate(); } catch (_) { /* gone */ }
     workers.delete(old);
   }
-  const worker = (workerFactory || defaultWorkerFactory)();
-  const entry = { worker, seq: 0, pending: new Map() };
-  worker.onmessage = (e) => {
-    const r = entry.pending.get(e.data && e.data.id);
-    if (r) { entry.pending.delete(e.data.id); r(e.data); }
+  const start = async (make) => {
+    const worker = make();
+    const entry = { worker, seq: 0, pending: new Map() };
+    worker.onmessage = (e) => {
+      const r = entry.pending.get(e.data && e.data.id);
+      if (r) { entry.pending.delete(e.data.id); r(e.data); }
+    };
+    worker.onerror = (e) => {
+      for (const r of entry.pending.values()) r({ error: `worker-error:${(e && e.message) || ''}` });
+      entry.pending.clear();
+      if (workers.get(voice) === entry) workers.delete(voice);
+    };
+    return { entry, init: await call(entry, { type: 'init', config: got.config, model: got.model, wasmBinary: got.runtime }) };
   };
-  worker.onerror = (e) => {
-    for (const r of entry.pending.values()) r({ error: `worker-error:${(e && e.message) || ''}` });
-    entry.pending.clear();
-    workers.delete(voice);
-  };
-  const init = await call(entry, { type: 'init', config: got.config, model: got.model, wasmBinary: got.runtime }, [got.model, got.runtime]);
+  let { entry, init } = await start(workerFactory || defaultWorkerFactory);
+  // With no internet a browser may refuse to load the runner even though it is kept: it is started from the kept copy
+  // itself (DR-2533; found in a real browser with the internet off).
+  if (!workerFactory && init && /^worker-error/.test(init.error || '')) {
+    try { entry.worker.terminate(); } catch (_) { /* gone */ }
+    const copy = (await cache.keys()).find((k) => /device-voice\.worker/.test(k.url));
+    const hit = copy ? await cache.match(copy) : null;
+    if (hit) {
+      const url = URL.createObjectURL(new Blob([await hit.text()], { type: 'text/javascript' }));
+      ({ entry, init } = await start(() => new Worker(url, { type: 'module' })));
+      URL.revokeObjectURL(url);
+    }
+  }
   if (!init || init.error) {
-    try { worker.terminate(); } catch (_) { /* gone */ }
+    try { entry.worker.terminate(); } catch (_) { /* gone */ }
     if (init && /protobuf|model|onnx/i.test(init.error)) {
       // A damaged model must not stay "ready" forever: drop it so the card offers the download again.
       try { await cache.delete(files[1].key); } catch (_) { /* best effort */ }
