@@ -15,7 +15,9 @@ export function lessonLineup(refsByPart = [], edits = {}) {
     for (const p of refPassages(refs)) if (!out.some((x) => holds(x, p))) out.push({ ...p, part });
   });
   // One that was changed stands where it stood.
-  const kept = out.filter((x) => !(edits.out || []).includes(nameOf(x))).map((x) => (edits.swap?.[nameOf(x)] ? { ...edits.swap[nameOf(x)], part: x.part, was: nameOf(x) } : x));
+  const kept = out
+    .filter((x) => !(edits.out || []).includes(nameOf(x)))
+    .map((x) => (edits.swap?.[nameOf(x)] ? { ...edits.swap[nameOf(x)], part: x.part, was: nameOf(x) } : x));
   for (const x of edits.add || []) {
     if (kept.some((y) => same(x, y))) continue;
     const after = kept.findLastIndex((y) => y.part <= x.part);
@@ -27,7 +29,11 @@ export function readEdits(id, store) {
   try {
     const e = JSON.parse((store || window.localStorage).getItem(KEY + id) || '{}');
     const good = (x) => x && typeof x.book === 'string' && x.chapter > 0 && x.from > 0 && x.to >= x.from;
-    return { out: (Array.isArray(e.out) ? e.out : []).filter((x) => typeof x === 'string'), add: (Array.isArray(e.add) ? e.add : []).filter((x) => good(x) && x.part >= 0), swap: Object.fromEntries(Object.entries(e.swap || {}).filter(([, x]) => good(x))) };
+    return {
+      out: (Array.isArray(e.out) ? e.out : []).filter((x) => typeof x === 'string'),
+      add: (Array.isArray(e.add) ? e.add : []).filter((x) => good(x) && x.part >= 0),
+      swap: Object.fromEntries(Object.entries(e.swap || {}).filter(([, x]) => good(x))),
+    };
   } catch {
     return { out: [], add: [], swap: {} };
   }

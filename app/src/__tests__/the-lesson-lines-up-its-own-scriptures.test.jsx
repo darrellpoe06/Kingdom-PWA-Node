@@ -16,20 +16,47 @@ const none = { out: [], add: [], swap: {} };
 let el;
 let root;
 let slide;
-const settle = async (n = 6) => { for (let i = 0; i < n; i += 1) await act(async () => { await new Promise((r) => setTimeout(r, 20)); }); };
-const until = async (t) => { for (let i = 0; i < 100 && slide.mock.calls.at(-1)?.[0]?.title !== t; i += 1) await settle(1); expect(slide.mock.calls.at(-1)?.[0]?.title).toBe(t); };
+const settle = async (n = 6) => {
+  for (let i = 0; i < n; i += 1)
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+    });
+};
+const until = async (t) => {
+  for (let i = 0; i < 100 && slide.mock.calls.at(-1)?.[0]?.title !== t; i += 1) await settle(1);
+  expect(slide.mock.calls.at(-1)?.[0]?.title).toBe(t);
+};
 const button = (t) => [...el.querySelectorAll('button')].find((b) => b.textContent.trim() === t);
-const press = async (t) => { expect(button(t), t).toBeTruthy(); await act(async () => button(t).click()); await settle(1); };
-const type = async (box, v) => act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, v); box.dispatchEvent(new Event('input', { bubbles: true })); });
-const chips = () => [...el.querySelector('[data-testid=lesson-lineup]').querySelectorAll('button')].map((b) => b.textContent.trim()).filter((t) => /\d:\d/.test(t));
-const show = async (part, running = true) => { await act(async () => root.render(<WordPicker onSlide={slide} running={running} lesson={{ id: 'L1', refs: REFS, part }} />)); await settle(1); };
+const press = async (t) => {
+  expect(button(t), t).toBeTruthy();
+  await act(async () => button(t).click());
+  await settle(1);
+};
+const type = async (box, v) =>
+  act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(box, v);
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+const chips = () =>
+  [...el.querySelector('[data-testid=lesson-lineup]').querySelectorAll('button')].map((b) => b.textContent.trim()).filter((t) => /\d:\d/.test(t));
+const show = async (part, running = true) => {
+  await act(async () => root.render(<WordPicker onSlide={slide} running={running} lesson={{ id: 'L1', refs: REFS, part }} />));
+  await settle(1);
+};
 beforeEach(() => {
   __setBibleFetcher(async (url) => {
     const body = readFileSync(`public/${String(url).replace(/^.*?bible\//, 'bible/')}`, 'utf8');
     return { ok: true, json: async () => JSON.parse(body), text: async () => body };
   });
-  window.localStorage.clear(); slide = vi.fn(); el = document.body.appendChild(document.createElement('div')); root = createRoot(el); });
-afterEach(async () => { await act(async () => root.unmount()); el.remove(); });
+  window.localStorage.clear();
+  slide = vi.fn();
+  el = document.body.appendChild(document.createElement('div'));
+  root = createRoot(el);
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  el.remove();
+});
 
 it('in order, each once, verses together', () => {
   expect(names(none)).toEqual(['Proverbs 24:27', 'Matthew 7:24–26', 'Luke 16:12']);

@@ -11,10 +11,20 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const said = (refs) => refLines(refs).map((l) => l.text);
 
 it('verse after verse is one line', () => {
-  expect(said(['Proverbs 24:27', 'Matthew 7:24', 'Matthew 7:25', 'Matthew 7:26', 'Luke 16:12', 'Matthew 5:16'])).toEqual(['Proverbs 24:27', 'Matthew 7:24-26', 'Luke 16:12', 'Matthew 5:16']);
+  expect(said(['Proverbs 24:27', 'Matthew 7:24', 'Matthew 7:25', 'Matthew 7:26', 'Luke 16:12', 'Matthew 5:16'])).toEqual([
+    'Proverbs 24:27',
+    'Matthew 7:24-26',
+    'Luke 16:12',
+    'Matthew 5:16',
+  ]);
 });
 it('verses apart share the line, and nothing is said that was not cited', () => {
-  expect(said(['1 John 3:16', 'Matthew 7:28', 'Matthew 7:24-25', 'Matthew 7:26', 'Psalm 23', '1 John 3:16', 'Matthew 5:3,5'])).toEqual(['1 John 3:16', 'Matthew 7:24-26, 28', 'Psalm 23', 'Matthew 5:3, 5']);
+  expect(said(['1 John 3:16', 'Matthew 7:28', 'Matthew 7:24-25', 'Matthew 7:26', 'Psalm 23', '1 John 3:16', 'Matthew 5:3,5'])).toEqual([
+    '1 John 3:16',
+    'Matthew 7:24-26, 28',
+    'Psalm 23',
+    'Matthew 5:3, 5',
+  ]);
   expect(said([])).toEqual([]);
 });
 it('his slide: four lines, the one being taught is lit, and the count matches', async () => {

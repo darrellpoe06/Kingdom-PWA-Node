@@ -20,11 +20,26 @@ function Change({ name, onChange, onOut }) {
   };
   return (
     <span className="flex flex-wrap items-center">
-      <input aria-label={`Change ${name}`} aria-invalid={bad} value={text} className={BOX} onChange={(e) => setText(e.target.value)} onBlur={keep} onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') keep(); }} />
+      <input
+        aria-label={`Change ${name}`}
+        aria-invalid={bad}
+        value={text}
+        className={BOX}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={keep}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === 'Enter') keep();
+        }}
+      />
       <button type="button" aria-label={`Take out ${name}`} className={`${TAP} border-l-0 bg-white text-[#1A1815]`} onClick={onOut}>
         ✕
       </button>
-      {bad && <span role="alert" className="w-full text-sm">That is not a verse we can find. Try: John 3:16-18</span>}
+      {bad && (
+        <span role="alert" className="w-full text-sm">
+          That is not a verse we can find. Try: John 3:16-18
+        </span>
+      )}
     </span>
   );
 }
@@ -55,7 +70,13 @@ export default function LessonLineup({ list, up, part, changes, onShow, onOut, o
           edit ? (
             <Change key={nameOf(x)} name={nameOf(x)} onChange={(p) => onChange(x, p)} onOut={() => onOut(x)} />
           ) : (
-            <button key={nameOf(x)} type="button" aria-pressed={isUp(x, up)} className={`${TAP} ${isUp(x, up) ? 'bg-[#1A1815] text-white' : 'bg-white text-[#1A1815]'} ${x.part === part ? 'border-2' : ''}`} onClick={() => onShow(x)}>
+            <button
+              key={nameOf(x)}
+              type="button"
+              aria-pressed={isUp(x, up)}
+              className={`${TAP} ${isUp(x, up) ? 'bg-[#1A1815] text-white' : 'bg-white text-[#1A1815]'} ${x.part === part ? 'border-2' : ''}`}
+              onClick={() => onShow(x)}
+            >
               {nameOf(x)}
             </button>
           )
@@ -77,7 +98,14 @@ export default function LessonLineup({ list, up, part, changes, onShow, onOut, o
             }
           }}
         >
-          <input aria-label="Add a scripture to this part" placeholder="Add: John 3:16-18" value={more} className={BOX} onChange={(e) => setMore(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
+          <input
+            aria-label="Add a scripture to this part"
+            placeholder="Add: John 3:16-18"
+            value={more}
+            className={BOX}
+            onChange={(e) => setMore(e.target.value)}
+            onKeyDown={(e) => e.stopPropagation()}
+          />
           <button type="submit" disabled={!add || !add.to} className={`${TAP} bg-white text-[#1A1815] disabled:opacity-40`}>
             + Add
           </button>
