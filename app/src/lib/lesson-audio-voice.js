@@ -21,7 +21,8 @@
 // (markLiteVoiceMiss), so the next lesson goes straight to the device voice
 // instead of paying the same timeout again.
 // =============================================================================
-import { synthesizeLite, markLiteVoiceMiss, mayTryLiteVoice, voiceSpeedFor, LITE_FIRST_TIMEOUT_MS, LITE_TIMEOUT_MS } from './voice-service.js';
+import { NO_SUCH_VOICE, synthesizeLite, markLiteVoiceMiss, mayTryLiteVoice, voiceSpeedFor, LITE_FIRST_TIMEOUT_MS, LITE_TIMEOUT_MS } from './voice-service.js';
+import { DEVICE_VOICES } from './our-voices.js';
 import { deviceVoiceKept, deviceVoicePiece } from './device-voice-piece.js';
 import { hasBridgeToken } from './nas-photos.js';
 import { clipKey, deviceClipCache } from './clip-cache.js';
@@ -73,7 +74,9 @@ export function liteClipFor(
     cacheMs = CACHE_LOOKUP_MS,
   } = {}
 ) {
+  let ofItsKind = null; // the house's man or woman, when it has not got the voice picked by name (DR-2533)
   return async (text, index, pace) => {
+    if (ofItsKind) return ofItsKind(text, index, pace);
     const spoken = forVoice(text);
     if (!spoken.trim()) return { error: 'empty-text' };
     const speed = voiceSpeedFor(pace);
@@ -83,7 +86,7 @@ export function liteClipFor(
       const blob = await withTimeout(store.get(key), cacheMs, null);
       if (blob && blob.size) {
         try {
-          return { url: makeUrl(blob), saved: true };
+          return { url: makeUrl(blob), blob, saved: true };
         } catch {
           /* fall to the road */
         }
@@ -105,6 +108,11 @@ export function liteClipFor(
       }
       const mine = await Promise.resolve(onDevice(spoken, speed, voice)).catch(() => null);
       if (mine && mine.url) got = mine;
+      else if (miss === NO_SUCH_VOICE) {
+        const kind = DEVICE_VOICES[voice] && DEVICE_VOICES[voice].kind === 'female' ? 'female' : 'male';
+        ofItsKind = liteClipFor(kind, { synth, cache, markMiss, mayAsk, kept, onDevice, makeUrl, cacheMs });
+        return ofItsKind(text, index, pace);
+      }
     }
     if (!got || !got.url) {
       const error = miss;
@@ -117,7 +125,7 @@ export function liteClipFor(
         /* a full device still plays */
       }
     }
-    return { url: got.url };
+    return { url: got.url, blob: got.blob };
   };
 }
 

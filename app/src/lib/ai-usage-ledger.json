@@ -870,6 +870,21 @@
       "notes": "Wall-clock is the session's own reading, no token meter."
     },
     {
+      "id": "voices-you-keep",
+      "date": "2026-12-29",
+      "task": "One joined recording for the lesson player and voices kept on the device",
+      "drs": [
+        "DR-2533"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "ll496-he-that-is-higher-than-the-highest-regardeth-the-process",
       "date": "2026-12-19",
       "task": "L496 He That Is Higher Than the Highest Regardeth: a Living Lesson from an app lesson row on an HR consultant's workplace reading of the bar exam case, whole-Word retrieval first",

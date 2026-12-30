@@ -16,7 +16,7 @@
 // type, or no navigator.connection at all (iOS Safari, Firefox) is NOT
 // unmetered: there the button stays the way (DR-1482).
 // =============================================================================
-import { checkDeviceVoice } from './device-voice.js';
+import { checkDeviceVoice, DEVICE_VOICES } from './device-voice.js';
 import { keepDeviceVoice } from './device-voice-piece.js';
 
 const UNMETERED = new Set(['wifi', 'ethernet']);
@@ -61,7 +61,7 @@ export async function keepVoiceOnWifi({
     }
   };
   // Whichever voice was picked, the man's or the woman's (DR-2428).
-  if (voice !== 'male' && voice !== 'female') return { skipped: 'no-voice' };
+  if (!DEVICE_VOICES[voice]) return { skipped: 'no-voice' };
   if (session.settled[voice]) return { skipped: 'once' };
   if (!connectionIsUnmetered(nav)) return { skipped: 'not-unmetered' };
   let dv;

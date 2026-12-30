@@ -178,7 +178,7 @@ export default function DeviceVoiceCard() {
       {error && <p className="text-[0.6875rem] text-[#B85838] mt-2" role="alert">{error}</p>}
 
       <p className="text-[0.625rem] text-[#5A5751] mt-3 border-t border-[#E8E4DC] pt-2">
-        The reader does not use this voice yet; lessons still read the way they do today. This card is where it is downloaded and tried.
+        Once it is here, lessons and pages read in it with no internet. Pick it in the voice list.
       </p>
     </div>
   );

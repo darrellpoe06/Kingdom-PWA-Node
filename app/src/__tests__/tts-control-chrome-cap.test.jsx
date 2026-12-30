@@ -73,7 +73,7 @@ describe('TTSControl panel — chrome-capped so large print never breaks it', ()
     const panel = openPanel();
     expect(panel.className).toContain('w-[16.25em]');                 // width tracks the capped em, not fixed px
     expect(panel.className).toContain('max-w-[calc(100vw-2rem)]');    // never wider than the phone
-    expect(panel.className).toContain('max-h-[calc(100dvh-7rem)]');   // never taller than the screen…
+    expect(panel.className).toContain('max-h-[calc(100dvh-8.5rem)]');   // never taller than the screen…
     expect(panel.className).toContain('overflow-y-auto');             // …it scrolls inside instead of clipping controls
   });
 
