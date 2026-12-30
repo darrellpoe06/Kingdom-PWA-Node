@@ -65,7 +65,19 @@ function Picture({ item, alt, caption, onOpen, testid }) {
  * picture itself is made bigger, DR-1575), scrolls both ways, and carries every other way to fit it, full screen or not (DR-2527).
  */
 export function FullPicture({ open, onClose, closeRef }) {
-  return <PictureViewer src={open.src} alt={open.alt} onClose={onClose} closeRef={closeRef} testid="church-office-full" name="church-office" />;
+  return (
+    <PictureViewer
+      src={open.src}
+      alt={open.alt}
+      onClose={onClose}
+      closeRef={closeRef}
+      testid="church-office-full"
+      close-testid="church-office-close"
+      scroll-testid="church-office-scroll"
+      img-testid="church-office-full-img"
+      full-aria-label={`${open.alt}, full screen`}
+    />
+  );
 }
 
 export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', heading = 'From the church office' }) {

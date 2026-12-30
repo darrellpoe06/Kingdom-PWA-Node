@@ -40,7 +40,7 @@ const keptFit = (at, otherwise) => {
 };
 
 /** `startFull`: opened to take the whole screen, so leaving it closes the picture. Otherwise it opens in the window as it always has. */
-export function PictureViewer({ src, alt = 'Picture', onClose, startFull = false, closeRef = null, testid = 'wall-picture', name = testid }) {
+export function PictureViewer({ src, alt = 'Picture', onClose, startFull = false, closeRef = null, testid, ...named }) {
   const box = useRef(null);
   const drag = useRef(null);
   const timer = useRef(null);
@@ -173,7 +173,7 @@ export function PictureViewer({ src, alt = 'Picture', onClose, startFull = false
       ref={box}
       role="dialog"
       aria-modal="true"
-      aria-label={full ? `${alt}, full screen` : alt}
+      aria-label={full ? named['full-aria-label'] : alt}
       tabIndex={-1}
       className={`wall-pic ${leaves ? 'wall-pic-over' : 'wall-pic-docked'} ${leaves && !shown ? 'wall-pic-still' : ''}`}
       data-testid={testid}
@@ -192,14 +192,14 @@ export function PictureViewer({ src, alt = 'Picture', onClose, startFull = false
         <button type="button" className="wall-pic-btn focus:outline focus:outline-2 focus:outline-[#CFA63C]" aria-pressed={full} onClick={toggleFull} data-testid={startFull ? 'wall-picture-full' : 'picture-full-screen'}>
           {full ? 'Leave full screen' : 'Full screen'}
         </button>
-        <button ref={closeRef} type="button" className="wall-pic-btn wall-pic-close focus:outline focus:outline-2 focus:outline-[#CFA63C]" onClick={onClose} data-testid={`${name}-close`}>
+        <button ref={closeRef} type="button" className="wall-pic-btn wall-pic-close focus:outline focus:outline-2 focus:outline-[#CFA63C]" onClick={onClose} data-testid={named['close-testid']}>
           Close ×
         </button>
       </div>
       <div className="wall-pic-stage">
         {fit === 'scroll' ? (
-          <div className="wall-pic-scroll focus:outline focus:outline-2 focus:outline-[#CFA63C]" data-testid={`${name}-scroll`} tabIndex={0} role="group" aria-label={`${alt}, at ${label}. Scroll to see all of it.`}>
-            <img src={src} alt={alt} draggable={false} style={{ width: label }} data-testid={`${testid}-img`} />
+          <div className="wall-pic-scroll focus:outline focus:outline-2 focus:outline-[#CFA63C]" data-testid={named['scroll-testid']} tabIndex={0} role="group" aria-label={`${alt}, at ${label}. Scroll to see all of it.`}>
+            <img src={src} alt={alt} draggable={false} style={{ width: label }} data-testid={named['img-testid']} />
           </div>
         ) : (
           <>
@@ -211,7 +211,7 @@ export function PictureViewer({ src, alt = 'Picture', onClose, startFull = false
               className="wall-pic-whole"
               style={fit === 'fill' ? { objectPosition: `${at}% ${at}%` } : undefined}
               onLoad={(e) => setAt(e.target.naturalWidth / e.target.naturalHeight > window.innerWidth / window.innerHeight ? 50 : 0)}
-              data-testid={`${testid}-img`}
+              data-testid={named['img-testid']}
             />
           </>
         )}
@@ -234,7 +234,20 @@ export function PictureViewer({ src, alt = 'Picture', onClose, startFull = false
 }
 
 /** Straight to the whole screen, over everything else on the page. */
-export const WallPicture = (props) => createPortal(<PictureViewer {...props} startFull />, document.body);
+export const WallPicture = ({ alt = 'Picture', ...props }) =>
+  createPortal(
+    <PictureViewer
+      {...props}
+      alt={alt}
+      startFull
+      testid="wall-picture"
+      close-testid="wall-picture-close"
+      scroll-testid="wall-picture-scroll"
+      img-testid="wall-picture-img"
+      full-aria-label={`${alt}, full screen`}
+    />,
+    document.body
+  );
 
 /** The button every other picture viewer carries, and the wall it opens. */
 export default function FullScreenPicture({ src, alt, className = '' }) {
