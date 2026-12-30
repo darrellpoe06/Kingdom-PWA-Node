@@ -7,7 +7,14 @@ import { readFileSync } from 'node:fs';
 
 const db = vi.hoisted(() => ({ rpc: null }));
 vi.mock('../lib/supabase.js', () => {
-  const none = { select: () => none, eq: () => none, is: () => none, order: () => none, limit: async () => ({ data: [] }), maybeSingle: async () => ({ data: null }) };
+  const none = {
+    select: () => none,
+    eq: () => none,
+    is: () => none,
+    order: () => none,
+    limit: async () => ({ data: [] }),
+    maybeSingle: async () => ({ data: null }),
+  };
   const client = { rpc: (...a) => db.rpc(...a), from: () => none };
   return { default: client, supabase: client, onAuthChange: () => () => {} };
 });
