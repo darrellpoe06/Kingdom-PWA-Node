@@ -34,9 +34,13 @@ Owner and manager, on every home's Messages, History, Work and Rent, which all r
 | --- | --- | --- |
 | Every surface | Messages, History, Work, Rent on a home; the banner on a home | done |
 | Every person | Owner, manager; tenant unchanged | done |
+| Not in the app yet | Nothing: the fix is in the app | done |
 | What was already there | The banner stays at the top; earlier tenants' messages still show on their own home | kept |
+| What could be lost | An earlier tenant's messages on their own home: still read, now only from that home | kept |
+| Every road in | Picking a home from the list, a link to a home, the board's cards, Every property | done |
 | When it fails | A failed read says it could not read, never the last home's | done |
 | Live data | Whether any message was ever written to the wrong tenancy is not measured: the live database is on the NAS, and the cloud copy holds no messages | open; re-review: 2027-01-06 |
+| Signed in as them | Owner on a phone, switching from 1003 Koehn to 1508 Holly Hill | open: Darrell; re-review: 2027-01-02 |
 | Who watches it | `a-homes-messages-stay-on-that-home.test.jsx` | done |
 
 ## Verification
