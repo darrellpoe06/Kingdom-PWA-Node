@@ -22,7 +22,7 @@
 // instead of paying the same timeout again.
 // =============================================================================
 import { NO_SUCH_VOICE, synthesizeLite, markLiteVoiceMiss, mayTryLiteVoice, voiceSpeedFor, LITE_FIRST_TIMEOUT_MS, LITE_TIMEOUT_MS } from './voice-service.js';
-import { DEVICE_VOICES } from './device-voice.js';
+import { DEVICE_VOICES } from './our-voices.js';
 import { deviceVoiceKept, deviceVoicePiece } from './device-voice-piece.js';
 import { hasBridgeToken } from './nas-photos.js';
 import { clipKey, deviceClipCache } from './clip-cache.js';

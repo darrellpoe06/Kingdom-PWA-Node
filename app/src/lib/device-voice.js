@@ -39,6 +39,7 @@
 // =============================================================================
 import ortWasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import workerUrl from './device-voice.worker.js?worker&url';
+import { DEVICE_VOICES } from './our-voices.js';
 import { forSynthesis } from './synthesis-text.js';
 
 export const DEVICE_VOICE_CACHE = 'poetech-keep-device-voice-v1';
@@ -49,19 +50,7 @@ export const DEFAULT_VOICE_BASE = 'https://huggingface.co/rhasspy/piper-voices/r
 // Stable logical cache keys: the host can change without a re-download.
 const KEY_BASE = 'https://device-voice.poetech.invalid/v1/';
 
-// THE VOICES A PERSON MAY KEEP (DR-2533). Darrell 2026-12-29: "give us an option to download a voice that's permanent...
-// you could pick whatever and it's like there because you put it on your phone." `person` and `kind` are what the
-// pickers say. John, Norman, Bryce and Kristin were made by Bryce Beattie from public domain recordings (their own
-// cards, read 2026-12-29), so they may be used in anything, paid or free.
-const piper = (name, label, person, kind) => Object.freeze({ id: `en_US-${name}-medium`, path: `en/en_US/${name}/medium/en_US-${name}-medium`, label, person, kind });
-export const DEVICE_VOICES = Object.freeze({
-  male: piper('ryan', 'Ryan (male)', 'Ryan', 'male'),
-  female: piper('amy', 'Amy (female)', 'Amy', 'female'),
-  john: piper('john', 'John (male)', 'John', 'male'),
-  norman: piper('norman', 'Norman (male)', 'Norman', 'male'),
-  bryce: piper('bryce', 'Bryce (male)', 'Bryce', 'male'),
-  kristin: piper('kristin', 'Kristin (female)', 'Kristin', 'female'),
-});
+export { DEVICE_VOICES };
 
 function voiceBase() {
   try {

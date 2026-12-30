@@ -5,7 +5,7 @@
 // same System voice for a man; the small readers (children's stories, quiz answers, study pages) and the
 // Bible's narrator never looked at the pick at all. They all ask here now.
 import { SYSTEM_VOICE_ID, houseVoiceKeyOf, isPersonVoiceId, isSystemVoiceId, loadReadingVoiceId, personKeyOf } from './reading-voice.js';
-import { DEVICE_VOICES } from './device-voice.js';
+import { DEVICE_VOICES } from './our-voices.js';
 import { SEED_PERSONAL_VOICES, SYSTEM_VOICE } from './voice-registry.js';
 import { classifyVoiceGender, resolveVoiceURIForId, standInVoiceURI } from './voice-assignment.js';
 import { DEFAULT_PITCH } from './voice-shape.js';

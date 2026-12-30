@@ -53,7 +53,7 @@ import { hasBridgeToken } from './nas-photos.js';
 import { provisionBridgeToken } from './bridge-provision.js';
 import { setDownloadVoice } from './lesson-downloads.js';
 import { genderOfPick, voiceKeyOfPick, houseVoiceURI, readingPitch } from './whose-voice.js';
-import { DEVICE_VOICES } from './device-voice.js';
+import { DEVICE_VOICES } from './our-voices.js';
 import { newReadingPin, deviceVoiceForPin, genderOfDeviceVoice } from './reading-voice-pin.js';
 import { createTripLog } from './reader-trip.js';
 import { useReadingHold } from './update-while-reading.js';
