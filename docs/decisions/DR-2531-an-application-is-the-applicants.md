@@ -6,8 +6,8 @@
 **Type:** fix
 **Area:** migrations `0453` and `0454`, `scripts/silo-sweep.sql`, `app/src/components/WhoTheyAre.jsx`, `app/src/lib/who-is-who.js`
 **Sent in by:** Darrell, 2026-12-29, 9:14 to 9:20 PM CT, with pictures of Users & usage: "Why is [a tenant] not connected?... She already tried to log in. Why is it even an issue?" And that each person should carry the app they came to, and that church IT must not see what is only his. First: "What is this and why is this happening?... help me understand this and make this work right."
-**Pairs with:** DR-2248, DR-2324, DR-2392, DR-2451, DR-2473, DR-2501, DR-2506, DR-2523
-**Amends:** DR-2248: bringing in past applications marked the landlord as the applicant. DR-2392's version of that import keeps its rule (one deleted for good never comes back) and changes only whose name goes on it. DR-2498: a tenant no longer has to come back to be let in. DR-2501: an invitation somebody has not opened yet is waiting on them, and is not counted as not connected.
+**Pairs with:** DR-0101, DR-2248, DR-2324, DR-2392, DR-2451, DR-2473, DR-2501, DR-2506, DR-2523
+**Amends:** DR-2248: bringing in past applications marked the landlord as the applicant. DR-2392's version of that import keeps its rule (one deleted for good never comes back) and changes only whose name goes on it. DR-0101: what an invitation gives and to whom is unchanged; the same steps can now run for a person the database names itself. DR-2498: a tenant no longer has to come back to be let in. DR-2501: an invitation somebody has not opened yet is waiting on them, and is not counted as not connected.
 
 ## Context
 
