@@ -68,18 +68,25 @@ function VideoOnTheWall({ video, there, time, steer }) {
   );
 }
 
-function TheComputer({ screens, time, busy, onConnect, onTakeOff }) {
+function TheComputer({ screens, time, busy, onConnect, onStop, onTakeOff }) {
   return (
     <details className={CARD} open={!screens.length}>
       <summary className={`text-base font-semibold text-[#1A1815] cursor-pointer min-h-[44px] ${RING}`}>The computer that feeds the wall</summary>
       <div className="space-y-3 mt-2">
         {wall.wallKey() ? (
-          <a href={wall.wallAddress()} className={`${MAIN} inline-flex items-center`}>
-            Open the wall on this computer
-          </a>
+          <>
+            <a href={wall.wallAddress()} className={`${MAIN} inline-flex items-center`}>
+              Open the wall on this computer
+            </a>
+            <button type="button" className={`${BTN} ml-2`} disabled={busy} onClick={onStop}>
+              Stop using this computer as the wall
+            </button>
+            <p className="text-base text-[#1A1815]">To come back here from the wall, move the mouse and press Leave the wall, or press the Escape key.</p>
+          </>
         ) : (
           <>
             <p className="text-base text-[#1A1815]">Do this once, on the computer whose picture goes to the wall and whose sound goes to the board.</p>
+            <p className="text-base text-[#1A1815]">This page then becomes the wall. To come back, move the mouse and press Leave the wall, or press the Escape key.</p>
             <button type="button" className={MAIN} disabled={busy} onClick={onConnect}>
               Make this computer the wall
             </button>
@@ -256,6 +263,11 @@ export default function RunTheWall() {
     await read();
     return got.ok;
   };
+  // This computer lets go of its key here. Its name stays in the list, with Take off beside it, until somebody presses that.
+  const stop = () => {
+    wall.keepWallKey('');
+    setSaid('This computer is not the wall any more. Press Take off beside its name to take it out of the list.');
+  };
   const connect = async () => {
     setBusy('connect');
     const got = await wall.connectThisComputer(church, /mac/i.test(navigator.platform || '') ? 'The iMac' : 'The wall computer');
@@ -397,6 +409,7 @@ export default function RunTheWall() {
         time={time}
         busy={busy === 'connect'}
         onConnect={connect}
+        onStop={stop}
         onTakeOff={async (s) => (await wall.takeScreenOff(s.id)).ok && read()}
       />
     </div>

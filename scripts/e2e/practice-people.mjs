@@ -803,6 +803,16 @@ export const PEOPLE = {
         await wall.waitForTimeout(1500);
         await wall.screenshot({ path: join(SHOTS, 'wall-welcome.png') });
       });
+      await step('he can get out of the wall at that computer, and open it again', async () => {
+        await wall.keyboard.press('Escape');
+        if (!(await wall.getByRole('dialog').count())) await wall.keyboard.press('Escape'); // the first one only left full screen
+        await wall.screenshot({ path: join(SHOTS, 'wall-leave.png') });
+        await tap(wall, /^Go back to the church app$/);
+        await wall.getByText('The computer that feeds the wall').click();
+        await wall.getByRole('link', { name: /^Open the wall on this computer$/ }).click();
+        await tap(wall, /^Start the wall$/);
+        await wall.getByTestId('wall-screen').waitFor({ timeout: 15000 });
+      });
       await step('from his phone he puts words on it, and the wall shows them', async () => {
         await intoChurch(page, '/lovecorner/app/?view=church&sub=videowall', 'wall.tech@practice.test');
         await sees(page, /The wall is connected/);
