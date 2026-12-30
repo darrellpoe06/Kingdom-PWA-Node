@@ -9,6 +9,7 @@ import { DEVICE_VOICES, checkDeviceVoice, mb, removeDeviceVoice } from '../lib/d
 import { forgetDeviceVoice, keepDeviceVoice } from '../lib/device-voice-piece.js';
 import { HOUSE_MAN_ID, HOUSE_WOMAN_ID, houseVoiceId, isSystemVoiceId } from '../lib/reading-voice.js';
 import { voiceKeyOfPick } from '../lib/whose-voice.js';
+import FamilyVoiceRows from './FamilyVoiceRows.jsx';
 
 /** Measured 2026-12-29: each voice is 63 MB, and the first one brings the 14 MB that every one of them runs on. */
 export const VOICE_BYTES = 63.2e6;
@@ -109,6 +110,7 @@ export default function VoiceShelf({
 
   return (
     <section className={`text-[#1A1815] ${className}`} aria-label="Voices to keep on this phone" data-testid="voice-shelf">
+      <FamilyVoiceRows now={now} onPick={onPick} name={name} small={small} btn={BTN} />
       <h3 className={`${name} font-bold`}>Voices to keep on this phone</h3>
       <p className={`${small} leading-snug mb-2`}>Download a voice once and it stays. It reads with no internet, and goes on reading when you leave the app.</p>
       <ul className="grid gap-2">

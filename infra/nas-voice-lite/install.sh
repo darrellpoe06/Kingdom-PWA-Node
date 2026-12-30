@@ -187,17 +187,18 @@ if [ -n "$FF" ]; then
 fi
 
 echo "== voice-lite install: the family's voices (DR-2539) =="
-# The voice maker's files, from the copy kept with us, each checked. What each voice IS is put here by voice-family.yml, never by the repo.
+# The voice maker's files, from the copy kept with us, each checked. No voice is in this repository: a voice is offered only when its file is in voices/ here.
 VM=/volume1/PoeTech/voice-maker
 VMB=https://github.com/darrellpoe06/Kingdom-PWA-Node/releases/download/voice-maker-zonos3-mini-1
 mkdir -p "$VM/voices"
-for F in SHA256SUMS zonos3-cli spk-encoder.gguf steer.gguf runtime-ubuntu-24.04.tgz zac-keep2.gguf backbone-ptq.gguf; do
+for F in SHA256SUMS zonos3-cli spk-encoder.gguf steer.gguf zac-keep2.gguf backbone-ptq.gguf; do
   [ -s "$VM/$F" ] && continue
   case "$F" in *ptq.gguf|zac*) if [ "$BIG_DONE" = "1" ]; then echo "  $F waits for the next cycle"; continue; fi; BIG_DONE=1 ;; esac
   curl -fsSL -m 280 -o "$VM/$F.part" "$VMB/$F" && mv "$VM/$F.part" "$VM/$F" && echo "  downloaded $F" || { rm -f "$VM/$F.part"; echo "  $F did not come (retried next cycle)"; }
 done
 chmod +x "$VM/zonos3-cli" 2>/dev/null || true
-[ -x "$VM/rt/ld-linux-x86-64.so.2" ] || { [ -s "$VM/runtime-ubuntu-24.04.tgz" ] && tar xzf "$VM/runtime-ubuntu-24.04.tgz" -C "$VM" && echo "  its own C library is beside it"; } || true
+RT="$SRC/runtime-ubuntu-24.04.tgz" # Ubuntu 24.04's own C library, in the repository: the box's is older than the voice maker needs
+[ -x "$VM/rt/ld-linux-x86-64.so.2" ] || { [ -s "$RT" ] && tar xzf "$RT" -C "$VM" && echo "  its own C library is beside it"; } || true
 echo "  voices here: $(ls "$VM/voices" 2>/dev/null | wc -l) of 12"
 
 echo "== voice-lite install: systemd unit, once more now the downloads have run =="

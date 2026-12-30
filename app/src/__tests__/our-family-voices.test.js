@@ -66,7 +66,18 @@ describe('when the house cannot speak it', () => {
       const a = answers(voice, asked.length);
       return a ? { url: `u-${voice}`, blob: { size: 9 } } : { error: 'voice-lite-503' };
     };
-    return { asked, clip: liteClipFor('anice', { synth, cache: () => null, markMiss: () => {}, mayAsk: () => true, kept: () => false, onDevice: async () => null, makeUrl: () => 'u' }) };
+    return {
+      asked,
+      clip: liteClipFor('anice', {
+        synth,
+        cache: () => null,
+        markMiss: () => {},
+        mayAsk: () => true,
+        kept: () => false,
+        onDevice: async () => null,
+        makeUrl: () => 'u',
+      }),
+    };
   };
   it('from the start, our own woman reads and goes on reading', async () => {
     const { asked, clip } = make((v) => v !== 'anice');
@@ -83,5 +94,40 @@ describe('when the house cannot speak it', () => {
   it('and it is given the time it takes to make', () => {
     expect(firstTimeoutFor('anice')).toBe(FAMILY_FIRST_TIMEOUT_MS);
     expect(firstTimeoutFor('male')).toBe(LITE_FIRST_TIMEOUT_MS);
+  });
+});
+
+describe('on the shelf', () => {
+  it('they come first, are heard from the house, and one tap reads in them', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    const { act, createElement } = await import('react');
+    const { createRoot } = await import('react-dom/client');
+    const { default: Rows } = await import('../components/FamilyVoiceRows.jsx');
+    const box = document.createElement('div');
+    const root = createRoot(box);
+    const onPick = vi.fn();
+    const played = [];
+    const speak = vi.fn(async ({ voice }) => (voice === 'bo' ? { error: 'x' } : { url: `u-${voice}` }));
+    class Sound {
+      constructor(u) {
+        played.push(u);
+      }
+      play = async () => {};
+      pause() {}
+    }
+    await act(async () =>
+      root.render(createElement(Rows, { here: async () => ['anice', 'bo'], speak, AudioCtor: Sound, onPick, name: '', small: '', btn: '' }))
+    );
+    const press = (label) => act(async () => box.querySelector(`[aria-label="${label}"]`).click());
+    await press('Hear Anice');
+    expect(played).toEqual(['u-anice']);
+    await press('Read in Anice’s voice');
+    expect(onPick).toHaveBeenCalledWith(houseVoiceId('anice'));
+    await press('Hear Bo');
+    expect(box.textContent).toContain('did not answer');
+    act(() => root.unmount());
+    expect(readFileSync('src/components/VoiceShelf.jsx', 'utf8').indexOf('<FamilyVoiceRows')).toBeLessThan(
+      readFileSync('src/components/VoiceShelf.jsx', 'utf8').indexOf('Voices to keep on this phone</h3>')
+    );
   });
 });

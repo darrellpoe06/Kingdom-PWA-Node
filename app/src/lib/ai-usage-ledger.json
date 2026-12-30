@@ -14279,6 +14279,21 @@
       "notes": "Reserved L308 and DR-1476 on origin with new-lesson.mjs, skipping L307 and DR-1475 held for claude/lesson-ll307. 229 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. www.irs.gov refused direct fetch (ENOTFOUND); Publication 527 read through a search restricted to irs.gov, re-review 2026-12-13."
     },
     {
+      "id": "family-voices-2539",
+      "date": "2026-12-30",
+      "task": "The family's voices: made, measured, and first on the shelf",
+      "drs": [
+        "DR-2539"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2.5,
+      "estimateWithoutAiHours": 2.5,
+      "notes": ""
+    },
+    {
       "id": "dr-1907-supabase-installer-docker-path",
       "date": "2026-12-15",
       "task": "Trace services-sync FAILED: supabase to a bare docker call, fix the installer, close the hole in the docker path guard",
