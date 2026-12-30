@@ -5,17 +5,20 @@
 // and the Scripture page. It owns which passage and which slide of it; the caller
 // owns the screen. `onSlide(slide)` is called with each slide as it is shown.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { HOW_MUCH, loadPassage } from '../lib/project-word.js';
+import { HOW_MUCH, loadPassage, parsePassage } from '../lib/project-word.js';
 import { chapterCount, readerEdition, verseCount, EDITIONS_ON_DISK } from '../lib/bible-kjv.js';
 import VerseTaps from './VerseTaps.jsx';
+import ListenForScripture from './ListenForScripture.jsx';
 import WordLineup from './WordLineup.jsx';
+import ServiceReady, { ReadyChips } from './ServiceReady.jsx';
+import { nameOf } from '../lib/word-lineup.js';
 
 const BTN =
   'min-h-[44px] px-3 text-sm font-semibold border border-[#1A1815] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838] disabled:opacity-40';
 // Back is at the left edge and Next at the right, wide enough for a thumb.
 const SIDE = 'min-h-[56px] w-[32%] shrink-0';
 
-export default function WordPicker({ start = '', onSlide, stepRef = null, lineup = true, running = true }) {
+export default function WordPicker({ start = '', onSlide, stepRef = null, lineup = true, running = true, part = null }) {
   const [text, setText] = useState(start);
   const [edition, setEdition] = useState(() => readerEdition());
   const [much, setMuch] = useState('some');
@@ -69,15 +72,23 @@ export default function WordPicker({ start = '', onSlide, stepRef = null, lineup
     [deck, at, onSlide, run, from, show]
   );
   /** A title, a name, anything: what was typed goes up as it is. */
-  const asTyped = () => {
+  const asTyped = (words = text) => {
     asked.current += 1;
-    const slide = { type: 'slide', kind: 'word', big: true, title: text.trim(), verses: [] };
+    const slide = { type: 'slide', kind: 'word', big: true, title: String(words).trim(), verses: [] };
     setSaid('');
     setFrom(null);
     setRun(false);
     setDeck([slide]);
     setAt(0);
     onSlide(slide);
+  };
+  /** A verse opens with its chapter behind it; a run of verses is that run. */
+  const putUp = (x) => (x.to > x.from ? show(x) : tapped(x));
+  /** Something made ready: a scripture opens as one, anything else goes up as it is. It is in the box too, to change quickly. */
+  const say = (words) => {
+    setText(words);
+    if (parsePassage(words) && /\d/.test(words)) show(words);
+    else asTyped(words);
   };
   const again = (more) => {
     if (from && deck.length) show(from, { verse: deck[at].verses[0].v, goesOn: run, ...more });
@@ -158,13 +169,20 @@ export default function WordPicker({ start = '', onSlide, stepRef = null, lineup
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#7A1F1F]">
           <span role="alert">{said}</span>
           {text.trim() && (
-            <button type="button" className={`${BTN} bg-white text-[#1A1815]`} onClick={asTyped}>
+            <button type="button" className={`${BTN} bg-white text-[#1A1815]`} onClick={() => asTyped()}>
               Show “{text.trim().slice(0, 40)}” just as typed
             </button>
           )}
         </div>
       )}
-      {lineup && <WordLineup passage={up && !run ? from : up} running={running} onShow={(x) => (x.to > x.from ? show(x) : tapped(x))} />}
+      {part && (
+        <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={`Ready for ${part.title}`}>
+          <ReadyChips part={part} onSay={say} />
+        </div>
+      )}
+      {lineup && running && <ServiceReady up={deck[at]?.big ? deck[at].title : up ? nameOf(run ? up : from).replace('\u2013', '-') : ''} onSay={say} />}
+      {running && <ListenForScripture onShow={putUp} />}
+      {lineup && <WordLineup passage={up && !run ? from : up} running={running} onShow={putUp} />}
       {deck.length > 0 && (
         <div className="mt-2 flex items-center gap-2">
           <button type="button" className={`${BTN} ${SIDE}`} onClick={() => step(-1)} disabled={!canStep(-1)}>

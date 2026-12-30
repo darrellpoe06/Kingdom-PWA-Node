@@ -318,6 +318,7 @@ export default function RunTheWall() {
           onGo={(plan, part) => move(() => wall.goTo(church, plan, part))}
           onHold={(held) => move(() => wall.holdPlan(church, held))}
           onEnd={() => move(() => wall.endPlan(church))}
+          onPut={put}
         />
       )}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Now or ahead">

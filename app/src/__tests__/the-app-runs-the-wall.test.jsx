@@ -55,8 +55,9 @@ describe('the clock of the wall', () => {
 
 describe('the controls', () => {
   it('open for IT, AI and media, and for nobody without one of them', () => {
-    for (const j of CHURCH_JOBS) expect(areaOpensTab('videowall', j.areas)).toBe(true);
+    for (const j of CHURCH_JOBS.filter((x) => ['it', 'ai', 'media'].includes(x.key))) expect(areaOpensTab('videowall', j.areas)).toBe(true);
     expect(areaOpensTab('videowall', ['write:choir'])).toBe(false);
+    expect(areaOpensTab('videowall', CHURCH_JOBS.find((x) => x.key === 'office').areas)).toBe(false);
   });
   it('a choice waits in Next until it is put up', async () => {
     db.rpc = vi.fn(async (fn) => ({ data: fn === 'wall_now' ? now() : null }));

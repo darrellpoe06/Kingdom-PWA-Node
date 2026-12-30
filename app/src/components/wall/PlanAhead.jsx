@@ -3,8 +3,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import WallChoices from './WallChoices.jsx';
 import WallPreview, { PictureFit } from './WallPreview.jsx';
 import WatchPlan from './WatchPlan.jsx';
-import { supabase } from '../../lib/supabase.js';
-import { toSegmentShape } from '../../lib/service-program.js';
+import ReadyEditor from './ReadyEditor.jsx';
+import { comingOrders, linesOf } from '../../lib/service-ready.js';
 import { GOES, loadPlans, newId, partsFrom, removePlan, sameLines, savePlan, timed } from '../../lib/church-wall-plan.js';
 import { sceneName } from '../../lib/church-wall.js';
 import { BTN, CARD, FIELD, MAIN } from './wall-look.js';
@@ -13,27 +13,6 @@ const two = (n) => String(n).padStart(2, '0');
 const localStamp = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}`;
 const day = (iso) => new Date(iso).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const hour = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-
-/** The orders of service from today on. */
-async function services(instance) {
-  try {
-    const { data } = await supabase
-      .from('church_service_programs')
-      .select('id, service_date, service_slot, start_time, title, status')
-      .eq('instance_id', instance)
-      .gte('service_date', localStamp(new Date()).slice(0, 10))
-      .neq('status', 'archived')
-      .order('service_date')
-      .limit(12);
-    return data || [];
-  } catch {
-    return [];
-  }
-}
-async function linesOf(program) {
-  const { data, error } = await supabase.from('church_service_segments').select('*').eq('program_id', program).order('sort_order');
-  return error ? null : data.map(toSegmentShape);
-}
 
 function Part({ p, n, count, open, things, onOpen, onChange, onMove, onRemove }) {
   return (
@@ -45,6 +24,7 @@ function Part({ p, n, count, open, things, onOpen, onChange, onMove, onRemove })
           </span>
           <span className="block text-base">{p.title || 'A part with no name'}</span>
           <span className="block font-normal">{p.scene ? `On the wall: ${sceneName(p.scene)}` : 'Nothing chosen: what was up stays up'}</span>
+          {p.ready?.length > 0 && <span className="block font-normal">Ready: {p.ready.join('; ')}</span>}
           <span className="block font-normal text-[#5A5751]">{GOES.find((g) => g.key === p.goes)?.name}</span>
         </button>
       </div>
@@ -86,6 +66,7 @@ function Part({ p, n, count, open, things, onOpen, onChange, onMove, onRemove })
             <PictureFit scene={p.scene} onFit={(scene) => onChange({ scene })} onSlide={(scene) => onChange({ scene })} />
           </WallPreview>
           <WallChoices things={things} onPick={(scene) => onChange({ scene })} />
+          <ReadyEditor part={p} onChange={(ready) => onChange({ ready })} />
           <div className="flex flex-wrap gap-2">
             <button type="button" className={BTN} onClick={() => onChange({ scene: { kind: 'welcome' } })}>
               Welcome screen
@@ -134,7 +115,7 @@ export default function PlanAhead({ church, things, run, onStart }) {
   }, [church]);
   useEffect(() => {
     reload();
-    services(church).then(setOrders);
+    comingOrders(church).then(setOrders);
   }, [church, reload]);
 
   // Pictures of this plan are read once, so every line shows what it holds.

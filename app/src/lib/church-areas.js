@@ -15,13 +15,24 @@ export const CHURCH_AREAS = Object.freeze([
 /** A department, and the areas it needs, given in one tap (DR-2523). The boxes stay: any one can come off after. */
 export const CHURCH_JOBS = Object.freeze([
   {
+    key: 'office',
+    name: 'Church office',
+    areas: ['write:calendar', 'write:events', 'write:ministries', 'write:bus'],
+    note: 'The church calendar, rooms and conferences, every ministry’s roster and meetings, and rides. Not giving, the books or people’s records.',
+  },
+  {
     key: 'it',
     name: 'IT department',
     areas: ['write:it', 'write:projects'],
     note: 'The network plan, Devices, Projects, running the Video Wall and what it costs, and the media team’s Order of Service.',
   },
   { key: 'ai', name: 'AI department', areas: ['write:ai', 'write:projects'], note: 'The plan for the church’s own AI, Projects, and running the Video Wall.' },
-  { key: 'media', name: 'Media department', areas: ['write:media'], note: 'Running the Video Wall, the recordings, Devices, and the media team’s Order of Service.' },
+  {
+    key: 'media',
+    name: 'Media department',
+    areas: ['write:media'],
+    note: 'Running the Video Wall, the recordings, Devices, and the media team’s Order of Service.',
+  },
 ]);
 /** The jobs this person holds: every area of it is open. */
 export const jobsOf = (grants = [], userId) => CHURCH_JOBS.filter((j) => j.areas.every((k) => grants.some((g) => g.userId === userId && g.capability === k)));

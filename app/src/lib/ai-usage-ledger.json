@@ -11751,6 +11751,23 @@
       "notes": ""
     },
     {
+      "id": "in-their-places-2544",
+      "date": "2026-12-30",
+      "task": "Scriptures in their places, hearing a scripture, the church office",
+      "drs": [
+        "DR-2544",
+        "DR-2545",
+        "DR-2546"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": ""
+    },
+    {
       "id": "derived-index-drift-gate",
       "date": "2026-11-30",
       "task": "The derived Learn search index sat 45 lessons stale (995 of 1040) and its --check drift mode ran in no CI job; re-derived and the named gate installed",
