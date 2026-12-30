@@ -336,6 +336,12 @@ elif [ "$MODE" = "homes" ]; then
       ||' forms='||(SELECT count(*) FROM public.tenant_portal_requests q WHERE q.requested_by=u.id)
       ||' doors='||coalesce((SELECT string_agg(DISTINCT coalesce(e.door,'?'),',') FROM public.usage_events e WHERE e.owner=u.id AND e.at>now()-interval '7 days'),'none')
       FROM auth.users u WHERE u.created_at>now()-interval '7 days' OR u.last_sign_in_at>now()-interval '3 days' ORDER BY u.created_at"
+  echo "---INVITES---"
+  psql_q "SELECT i.role_label||' | '||coalesce(i.display_name,'')||' | scope='||coalesce(i.scope_ref,'*')||' | to='||i.email||' other='||coalesce(i.other_email,'')||' phone='||coalesce(i.invited_phone,'')||' | made='||to_char(i.created_at at time zone 'America/Chicago','MM-DD HH24:MI')||' taken='||coalesce(to_char(i.claimed_at at time zone 'America/Chicago','MM-DD HH24:MI'),'no')||' by='||coalesce((SELECT u.email FROM auth.users u WHERE u.id=i.claimed_by),'')||' revoked='||i.revoked||' caps='||coalesce(cardinality(i.capabilities),0)||' | exact='||coalesce((SELECT string_agg(u.email,',') FROM auth.users u WHERE lower(u.email) IN (lower(i.email),lower(i.other_email))),'')||' kept='||coalesce((SELECT string_agg(u.email||'='||a.phone,',') FROM account_phones a JOIN auth.users u ON u.id=a.user_id WHERE right(a.phone,10)=right(regexp_replace(coalesce(i.invited_phone,i.email),'[^0-9]','','g'),10)),'') FROM property_access_invites i WHERE i.role_label IN ('manager','field_worker') ORDER BY i.display_name, i.created_at"
+  echo "---WHO-HOLDS---"
+  psql_q "SELECT u.email||' | '||d.role_label||' | '||d.scope_ref||' | '||count(*)||' | last_sign_in='||coalesce(to_char(u.last_sign_in_at at time zone 'America/Chicago','MM-DD HH24:MI'),'')||' | props='||coalesce((SELECT to_char(max(e.created_at) at time zone 'America/Chicago','MM-DD HH24:MI') FROM usage_events e WHERE e.owner=u.id AND e.door='properties'),'never') FROM delegated_capabilities d JOIN auth.users u ON u.id=d.grantee_user_id WHERE d.setting='allow' GROUP BY u.id,u.email,d.role_label,d.scope_ref,u.last_sign_in_at ORDER BY 1"
+  echo "---LINKED---"
+  psql_q "SELECT a.email||' <- '||b.email FROM person_links l JOIN auth.users a ON a.id=l.primary_user JOIN auth.users b ON b.id=l.door_user"
 elif [ "$MODE" = "church" ]; then
   # Who belongs to the church app, what each one was given, and what they asked for (DR-2523). Always locked. Central time.
   echo "---CHURCH-PEOPLE---"
