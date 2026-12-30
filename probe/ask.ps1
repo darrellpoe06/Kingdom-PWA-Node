@@ -13,3 +13,4 @@ $h=@($n.IPAddress)+'192.168.0.135'|Select-Object -Unique; $c=foreach($x in $h){f
 foreach($z in $c){ if($z.t.Status -eq 'RanToCompletion'){ "$($z.x) port $($z.q) open" }; $z.s.Close() }
 "programs here: " + ((Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*,HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*|? DisplayName -match 'yamaha|TF|OBS|dante|steinberg'|% DisplayName|Sort-Object -Unique) -join '; ')
 "usb audio here: " + ((Get-PnpDevice -Class MEDIA -PresentOnly|% FriendlyName) -join '; ')
+# again 1798670653
