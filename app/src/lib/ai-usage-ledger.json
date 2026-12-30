@@ -8464,6 +8464,21 @@
       "notes": ""
     },
     {
+      "id": "an-applicant-and-us-can-talk",
+      "date": "2026-12-30",
+      "task": "An applicant and the landlord talk inside the app before anybody moves in, with no account",
+      "drs": [
+        "DR-2578"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 24,
+      "notes": "Database rule proven on a full copy before the screens were built."
+    },
+    {
       "id": "the-rare-word-cap-is-re-read",
       "date": "2026-11-24",
       "task": "DR-1028's overdue re-review: loop crossed the rare-word cap and the kill-switch note answered the wrong record; window re-measured, cap 80",

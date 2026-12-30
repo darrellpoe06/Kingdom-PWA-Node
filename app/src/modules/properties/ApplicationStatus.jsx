@@ -8,6 +8,7 @@ import { signingWords, storedWords } from './sign-form.js';
 import { dayWords, today } from './waiting-list.js';
 import { MyPapers } from './ApplicationPapers.jsx';
 import { ApplicationFields, leftBlank } from './ApplicationFields.jsx';
+import { MyTalk } from './ApplicationTalk.jsx';
 
 const OPEN = ['submitted', 'reviewing', 'waitlisted'];
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '');
@@ -74,7 +75,7 @@ function TellMe({ id, io, can = phoneCanBeTold() }) {
   if (at === 'on')
     return (
       <p role="status" className="pp-panel-note" data-testid="tell-on">
-        Done. This phone will be told when your application moves. It will not say what we decided until you open it.
+        Done. This phone will be told when your application moves or we write to you. It will not say what until you open it.
       </p>
     );
   return (
@@ -181,7 +182,8 @@ export default function ApplicationStatus({ id, io = CLOUD, ours = false }) {
       {!ours && at.ok && at.status === 'waitlisted' && !at.homeGone && (
         <MyDay id={id} day={at.moneyOn} io={io} onSaved={async () => { const r = await io.myApplicationStatus(id); if (r?.ok) setAt({ loading: false, ...r }); }} />
       )}
-      {!ours && at.ok && OPEN.includes(at.status) && <TellMe id={id} io={io} />}
+      {!ours && at.ok && s && <MyTalk id={id} />}
+      {!ours && at.ok && [...OPEN, 'approved'].includes(at.status) && <TellMe id={id} io={io} />}
       {!ours && at.ok && s && <FinishIt id={id} io={io} />}
       {!ours && at.ok && OPEN.includes(at.status) && <MyPapers applicationId={id} />}
       {!ours && (
