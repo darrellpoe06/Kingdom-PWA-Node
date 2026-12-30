@@ -280,6 +280,9 @@ export function askTheLessons(index, question, { here = null } = {}) {
   const turn = [...spoken].sort((a, b) => index.rare(b) - index.rare(a))[0];
   let all = 0;
   for (const w of asked) all += index.rare(w);
+  // One common word is a question about that word only when it asks who or what it is. "What does God look like?" asks something else.
+  const plainAsk = /^\s*(who|what|when|where)('s| is| are| was| were| does| did)?\s+(a |an |the )?\S+(\s+mean)?\s*[?.!]*\s*$/i.test(String(question || ''));
+  if (asked.length === 1 && index.common(asked[0]) && !plainAsk) return { ok: false };
   if (asked.every((w) => index.common(w)) && asked.length === 1 && !asked.some((w) => [...index.about.values()].some((m) => (m.get(w) || 0) / ((m.get(w) || 0) + 6) >= NAMED_FOR_IT))) return { ok: false };
   let quiz = null;
   let best = null;

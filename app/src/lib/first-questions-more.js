@@ -8,7 +8,7 @@
 const HE = '(yahweh|jesus|he)';
 export const MORE_QUESTIONS = [
   [
-    /^what (did|does|do) jesus (really )?look(ed)? like|^what (color|race|colour) (is|was) jesus|^(is|was) jesus (black|white|brown|jewish)|^what (kind of|color|colour) (hair|eyes|skin) (did|does|do) jesus/,
+    /^what (did|does|do) jesus (really )?look(ed)? like|^what (color|race|colou?r) (is|was) jesus|^(is|was) jesus (black|white|brown|jewish)|^what (kind of|color|colou?r) (hair|eyes|skin) (did|does|do) jesus/,
     `Jesus let John see Him in heaven, and John wrote it down. "His head and his hairs were white like wool, as white as snow; and his eyes were as a flame of fire" (Revelation 1:14) That means bright white hair, thick like the wool on a sheep, and eyes that shine like fire. His feet were "like unto fine brass, as if they burned in a furnace" (Revelation 1:15) Brass is a shiny brown and gold metal. And who He is matters most. He said, "I am meek and lowly in heart" (Matthew 11:29) That means strong and gentle.`,
     'll456-jesus-appearance-challenging-eurocentric-views',
   ],
@@ -302,7 +302,7 @@ export const LESSON_FOR = [
   [/\bnoah\b/, 'lil8-noah-grace-the-door-yahweh-shut-and-the-bow-in-the-cloud'],
   [/\b(goliath)\b|^who (is|was) (king )?david/, 'lil3-big-and-small-goliath-and-the-mustard-seed'],
   [/(sick|bad things|suffer|sad things)/, 'll374-look-to-the-king-in-pain'],
-  [/^(who|what) (is|was|are) (jesus|christ)|jesus and yahweh|jesus yahweh/, 'll194-i-am-who-he-said-he-was-every-hearer-all-of-them'],
+  [/^(who|what) (is|was|are) (jesus|christ)|jesus (and )?yahweh/, 'll194-i-am-who-he-said-he-was-every-hearer-all-of-them'],
   [/\b(devil|satan)\b/, 'll130-three-days-and-three-nights-what-he-did-in-the-place-of-the-dead-and-why-the-devil-is-defeated-but-not-destroyed'],
   [/\b(mom|dad|mother|father|parents)\b/, 'll205-talk-about-it-together-parents-children-friends-until-we-see-yahweh-has-been-right'],
 ];
