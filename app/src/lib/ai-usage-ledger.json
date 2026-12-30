@@ -13561,6 +13561,21 @@
       "notes": "Pairwise merge measurement, ensure script, build/test/CI wiring, resolver transition, tests."
     },
     {
+      "id": "app-runs-the-wall",
+      "date": "2026-12-29",
+      "task": "The church LED wall run from the app",
+      "drs": [
+        "DR-2529"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "dr-1465-ll305-search-me-heart",
       "date": "2026-11-13",
       "task": "L305 Search Me, and Know My Heart: the heart searched with Him; his testimony beside the BLS Q3 2026 medians",

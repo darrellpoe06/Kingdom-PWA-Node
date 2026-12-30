@@ -20,6 +20,7 @@
 // video-wall-sync subscriptions, no parent props. Reuses the AA-compliant visual
 // tokens (already passing contrast-guard).
 // =============================================================================
+import RunTheWall from './wall/RunTheWall.jsx';
 import React, { useState, useEffect, useMemo } from 'react';
 import { KpiDot } from './KpiDot.jsx';
 import SectionTabs from './SectionTabs.jsx';
@@ -263,6 +264,7 @@ export default function ChurchVideoWall() {
   // effects (access, subscriptions, checklists) stay at the top level so a
   // section unmount/remount never drops a subscription or a checkbox.
   const sections = [
+    { id: 'run', label: 'Run the wall', icon: 'monitor', render: () => <RunTheWall /> },
     {
       id: 'onsite',
       label: 'On-site now',
@@ -1137,7 +1139,7 @@ ${VX1000_SOFTWARE.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}`
         </p>
       </div>
 
-      <SectionTabs sections={sections} ariaLabel="Video wall sections" idBase="vwall" defaultId="onsite" />
+      <SectionTabs sections={sections} ariaLabel="Video wall sections" idBase="vwall" defaultId="run" />
     </div>
   );
 }
