@@ -55,7 +55,9 @@ import {
 import { ChurchDoorProfile, AddAChurch } from './ChurchDoorProfile.jsx';
 import { amPlatformSteward } from '../lib/church-profile-sync.js';
 import ChooseWhatTheyOpen from './ChooseWhatTheyOpen.jsx';
-import { CHURCH_AREAS, areasOf, jobsOf } from '../lib/church-areas.js';
+import { CHURCH_AREAS, CHURCH_JOBS, areasOf, jobsOf } from '../lib/church-areas.js';
+import PutInADepartment from './PutInADepartment.jsx';
+import WhoOpensWhat from './WhoOpensWhat.jsx';
 import PersonNameForm from './PersonNameForm.jsx';
 import { byLastName, loadChurchNames, nameInChurch } from '../lib/person-name.js';
 
@@ -119,12 +121,16 @@ function WayIn({ gov }) {
 function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, onName, kept = null, profile, spaceId = null }) {
   const [open, setOpen] = useState(false);
   const [askRemove, setAskRemove] = useState(false);
+  const [job, setJob] = useState(null); // the department being looked at, before the yes (DR-2563)
+  const [jobSaid, setJobSaid] = useState('');
   const isSelf = !!(myUserId && m.userId === myUserId);
   const options = grantableRoles(myRole, m.role, { isSelf });
   const editable = canEditCapabilities(myRole, m.role, { isSelf });
   const rights = rightsFor(m.role, grants, m.userId);
   const runs = areasOf(grants, m.userId);
   const name = kept?.title ? kept.shown : preferredName(profile, m.displayName, m.email, 'Member'); // the church's own title goes with the name
+  const mayJob = !isSelf && options.length > 0 && ['member', 'viewer'].includes(m.role) && ['owner', 'admin'].includes(myRole);
+  const mine = m.role === 'member' ? jobsOf(grants, m.userId) : [];
   const removable = canRemove(myRole, m.role, { isSelf });
   return (
     <li className="border border-[#E8E4DC] p-2.5" data-person={m.userId}>
@@ -143,9 +149,19 @@ function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, onName
             aria-label={`Standing for ${name}`}
             className="text-xs p-1 border border-[#E8E4DC] bg-white"
             value={m.role}
-            onChange={(e) => onRole(m.userId, e.target.value)}
+            onChange={(e) => {
+              setJobSaid('');
+              const picked = CHURCH_JOBS.find((j) => `job:${j.key}` === e.target.value);
+              if (picked) setJob(picked);
+              else onRole(m.userId, e.target.value);
+            }}
           >
-            <option value={m.role} disabled>{roleLabel(m.role)}</option>
+            <option value={m.role} disabled>{mine.length ? mine.map((j) => j.name).join(', ') : roleLabel(m.role)}</option>
+            {mayJob && (
+              <optgroup label="Departments">
+                {CHURCH_JOBS.map((j) => <option key={j.key} value={`job:${j.key}`}>{mine.includes(j) ? `Take out of the ${j.name}` : j.key === 'office' ? 'Church office staff' : j.name}</option>)}
+              </optgroup>
+            )}
             {options.filter((o) => o !== m.role).map((o) => <option key={o} value={o}>{roleLabel(o)}</option>)}
           </select>
         ) : (
@@ -155,6 +171,8 @@ function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, onName
           {open ? 'Close' : 'Rights'}
         </button>
       </div>
+      {job && <PutInADepartment {...{ m, name, job, grants, onRole, onRight }} onClose={(words) => { setJob(null); setJobSaid(words); }} />}
+      {jobSaid && <p role="status" className="mt-2 text-sm font-semibold text-[#1A1815]">{jobSaid}</p>}
       {open && (
         <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2" data-rights>
           <div className="border border-[#E8E4DC] bg-[#FAF8F4] p-2">
@@ -228,7 +246,7 @@ function People({ gov, myUserId, onRole, onRight, onRemove, onName, names = {} }
     <Card>
       <div className="text-sm font-semibold text-[#1A1815]" style={serif}>The people on this door, by standing</div>
       <p className="text-xs text-[#5A5751] mt-0.5 leading-relaxed" style={serif}>
-        Top down: owner, admin, member, assistant, successor, child, viewer. Tap <strong>Rights</strong> to see what a person may and may not do, and to remove them; change a standing from its box. You cannot change, or remove, an owner or yourself.
+        Top down: owner, admin, member, assistant, successor, child, viewer. Tap <strong>Rights</strong> to see what a person may and may not do, and to remove them; put them in a department or change a standing from its box. You cannot change, or remove, an owner or yourself.
       </p>
       {groups.length === 0 && <p className="text-xs mt-2 text-[#5A5751]" style={serif}>No one is on this door yet.</p>}
       {groups.map((g) => (
@@ -345,8 +363,9 @@ export default function ChurchMembers() {
 
   const onRole = async (userId, role) => {
     const r = await setMemberRole(spaceId, userId, role);
-    if (r && r.skipped) { setState((p) => ({ ...p, error: (r.error && r.error.message) || r.skipped })); return; }
+    if (r && r.skipped) { setState((p) => ({ ...p, error: (r.error && r.error.message) || r.skipped })); return r; }
     await load();
+    return r;
   };
   const onRight = async (userId, capability, enabled) => {
     const r = await setMemberCapability(spaceId, userId, capability, enabled);
@@ -393,6 +412,7 @@ export default function ChurchMembers() {
   const sections = [
     { id: 'way-in', label: 'The way in', icon: 'lock', render: () => <WayIn gov={gov} /> },
     governs && { id: 'people', label: 'People', icon: 'users', render: () => <People gov={gov} myUserId={myUserId} onRole={onRole} onRight={onRight} onRemove={onRemove} onName={onName} names={names} /> },
+    governs && { id: 'who-opens-what', label: 'Who opens what', icon: 'lock', render: () => <WhoOpensWhat people={gov.members || []} grants={gov.grants} myUserId={myUserId} onRight={onRight} nameOf={(m) => (names[m.userId]?.shown || m.displayName || m.email || 'Member')} /> },
     governs && { id: 'invite', label: 'Invite', icon: 'sparkle', render: () => <Invite gov={gov} onInvite={onInvite} onConfirm={onConfirm} note={note} /> },
     // The church's own face and published giving channels (0297, DR-1066).
     governs && { id: 'door', label: 'This church’s door', icon: 'home', render: () => <ChurchDoorProfile gov={gov} /> },

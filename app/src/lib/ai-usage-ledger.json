@@ -9407,6 +9407,21 @@
       "notes": "DR-2033"
     },
     {
+      "id": "office-staff-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Office staff is one choice; who opens what",
+      "drs": [
+        "DR-2563"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
       "id": "office-hello-2026-12-29",
       "date": "2026-12-29",
       "task": "The office says hello to somebody just brought in (DR-2508)",
