@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { PUBLIC, faults } from '../../../scripts/silo-sweep.mjs';
 import { givenName, namedAs } from '../lib/given-name.js';
 
-const OWN = ['a church member', 'a church admin', 'the Moore owner', 'a TLC member'].map((w) => `OWN ${w} | reads | 100`);
+const OWN = ['a church member', 'a church admin', 'a church IT member', 'the Moore owner', 'a TLC member'].map((w) => `OWN ${w} | reads | 100`);
 const GOOD = ['planted 1640 rows in 404 tables', ...OWN, 'OPEN curriculum_courses | reads | signed out | moore-divahs'];
 
 describe('the silo sweep', () => {

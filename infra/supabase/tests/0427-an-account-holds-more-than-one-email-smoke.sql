@@ -30,7 +30,9 @@ BEGIN
   PERFORM pg_temp.want(pg_temp.opens('work0426@test.local', 'work-password'), pg_temp.u('1')::text, 'the other email opens it with its own password');
   PERFORM pg_temp.want(pg_temp.opens('work0426@test.local', 'home-password'), 'no', 'and not with a password that is not its own');
   PERFORM pg_temp.want((SELECT role FROM instance_members WHERE instance_id = pg_temp.u('e') AND user_id = pg_temp.u('1')), 'admin', 'the place she had by the other email is hers');
-  PERFORM pg_temp.want(pg_temp.as_('1', 'SELECT public.claim_property_access() ->> ''claimed'''), '1', 'an invitation sent to the other email finds her');
+  -- Taken up when the two are made one (0454), or the next time she comes in: either way it is hers.
+  PERFORM pg_temp.as_('1', 'SELECT public.claim_property_access() ->> ''claimed''');
+  PERFORM pg_temp.want((SELECT count(*)::text FROM property_access_invites WHERE claimed_by = pg_temp.u('1') AND claimed_at >= now()), '1', 'an invitation sent to the other email finds her');
   PERFORM pg_temp.want(pg_temp.as_('1', 'SELECT public.my_ways_in() ->> ''emails'''), '["work0426@test.local"]', 'and she sees it in My profile');
   PERFORM pg_temp.want(account_add_phone(pg_temp.u('1'), '15550100426', '135790', 'x') ->> 'joined' IS NOT NULL || '', 'true', 'her phone joins too');
   PERFORM pg_temp.want(pg_temp.opens('work0426@test.local', '135790'), pg_temp.u('1')::text, 'one PIN opens it by any of the three');
