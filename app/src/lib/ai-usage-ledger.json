@@ -4029,6 +4029,21 @@
       "notes": "Official hosts did not resolve from the sandbox; read as search-indexed text; tiers are in the record."
     },
     {
+      "id": "smaller-words-2547",
+      "date": "2026-12-30",
+      "task": "Smaller words, changed on the screen itself",
+      "drs": [
+        "DR-2547"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
+      "notes": ""
+    },
+    {
       "id": "sov125-a-workman-that-needeth-not-to-be-ashamed",
       "date": "2026-12-15",
       "task": "Sovereign A.I. week 125 from a forwarded college-news digest (thread 1a27b1da65d946a5): an agent-earned degree, Word first, four bands, verse generator, pinned gate, decision record",

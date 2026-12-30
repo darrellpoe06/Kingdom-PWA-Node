@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { loadPlans, stepFrom } from '../../lib/church-wall-plan.js';
 import { leftUntil, sceneName } from '../../lib/church-wall.js';
 import WordPicker from '../WordPicker.jsx';
-import { BTN, CARD, MAIN } from './wall-look.js';
+import { BTN, CARD, MAIN, sceneOfSlide } from './wall-look.js';
 
 export default function RunningPlan({ church, run, time, busy, onGo, onHold, onEnd, onPut }) {
   const [plan, setPlan] = useState(null);
@@ -47,11 +47,7 @@ export default function RunningPlan({ church, run, time, busy, onGo, onHold, onE
           <summary className="min-h-[44px] cursor-pointer text-base font-semibold text-[#1A1815] focus:outline focus:outline-2">
             Scriptures and words for this part
           </summary>
-          <WordPicker
-            lineup={false}
-            part={name(run.part)}
-            onSlide={(slide) => onPut(slide.big ? { kind: 'words', title: slide.title, body: '' } : { kind: 'word', slide })}
-          />
+          <WordPicker lineup={false} part={name(run.part)} onSlide={(slide) => onPut(sceneOfSlide(slide))} />
         </details>
       )}
       <div className="flex flex-wrap gap-2">

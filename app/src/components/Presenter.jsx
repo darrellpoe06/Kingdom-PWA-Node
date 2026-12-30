@@ -49,7 +49,7 @@ import AudienceSlide from './AudienceSlide.jsx';
 import ScreenSides, { CleanControls, leaveWholeScreen, sideTapped, wholeScreen } from './ScreenSides.jsx';
 import { addStood, leaveOut, withStood } from '../lib/word-stood.js';
 import WordPicker from './WordPicker.jsx';
-import { useSlideSize, SLIDE_SIZE_STEPS } from '../lib/slide-size.js';
+import { useSlideSize, sizeSays, SLIDE_SIZE_STEPS } from '../lib/slide-size.js';
 import {
   FOLLOW_ALONG_ENABLED, makeFollowCode, createFollowBroadcaster, followLink,
 } from '../lib/follow-along-sync.js';
@@ -437,6 +437,7 @@ export default function Presenter({
   const roomSlideRef = useRef(roomSlide);
   roomSlideRef.current = roomSlide;
   const [clean, setClean] = useState(false);
+  const stageRef = useRef(null);
   // The single broadcast path. Honors "blank": while blanked it sends the holding
   // slide, NOT the scene. Carries the LIVE age so switching the band re-pitches the
   // room's slide instantly (leadByAge), without leaving the current slide.
@@ -828,17 +829,17 @@ export default function Presenter({
       <span data-testid="presenting-room-size" style={{ display: 'flex', alignItems: 'center', gap: 4 }} title="How big the words are for the room">
         <button
           type="button"
-          onClick={() => slideSize.bump(-1)}
+          onClick={() => slideSize.bump(-1, stageRef.current)}
           disabled={slideSize.size === SLIDE_SIZE_STEPS[0].key}
           aria-label="Smaller words for the room"
           style={{ ...chip(false), minWidth: 44, opacity: slideSize.size === SLIDE_SIZE_STEPS[0].key ? 0.4 : 1 }}
         >
           A−
         </button>
-        <span aria-live="polite" style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: '0.6875rem', color: '#CFC9BD', minWidth: 42, textAlign: 'center' }}>{slideSize.step.label}</span>
+        <span aria-live="polite" style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: '0.6875rem', color: '#CFC9BD', minWidth: 42, textAlign: 'center' }}>{sizeSays(slideSize.scale)}</span>
         <button
           type="button"
-          onClick={() => slideSize.bump(1)}
+          onClick={() => slideSize.bump(1, stageRef.current)}
           disabled={slideSize.size === SLIDE_SIZE_STEPS[SLIDE_SIZE_STEPS.length - 1].key}
           aria-label="Bigger words for the room"
           style={{ ...chip(false), minWidth: 44, opacity: slideSize.size === SLIDE_SIZE_STEPS[SLIDE_SIZE_STEPS.length - 1].key ? 0.4 : 1 }}
@@ -853,11 +854,11 @@ export default function Presenter({
             every font size on the slide and nothing else on the screen, so the
             words for the room grow without the speaker's own panel growing
             with them. */}
-        <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', padding: 'clamp(24px, 5vw, 72px)', overflowY: 'auto', ...slideSize.style }} data-wall onClick={(e) => go(sideTapped(e))} title="Tap to go on. Tap the left side to go back.">
-          <div id="presenter-slide"><AudienceSlide slide={cleanSlide} invite={followCode ? { code: followCode, url: followLink(followCode) } : null} /></div>
+        <div ref={stageRef} data-stage-box style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', padding: 'clamp(24px, 5vw, 72px)', overflowY: 'auto', ...slideSize.style }} data-wall={clean ? '' : undefined} onClick={(e) => go(sideTapped(e))} title="Tap to go on. Tap the left side to go back.">
+          <div id="presenter-slide"><AudienceSlide slide={cleanSlide && { ...cleanSlide, slideScale: slideSize.scale }} invite={followCode ? { code: followCode, url: followLink(followCode) } : null} /></div>
         </div>
-        {clean ? <CleanControls onStep={go} onShow={() => { setClean(false); leaveWholeScreen(); }} /> : <ScreenSides />}
+        {clean ? <CleanControls onStep={go} onSize={(d) => slideSize.bump(d, stageRef.current)} size={sizeSays(slideSize.scale)} onShow={() => { setClean(false); leaveWholeScreen(); }} /> : <ScreenSides />}
         </div>
         {/* Always-on speaker bar — never projected content, just the controls.
             IT IS CHROME, AND IT FOLDS (DR-0451). Measured on a 360px phone

@@ -25,7 +25,16 @@ function Seal({ tall }) {
       src="/lovecorner-seal.svg"
       alt=""
       data-testid="wall-seal"
-      style={{ position: 'absolute', left: '50%', bottom: '4cqh', transform: 'translateX(-50%)', height: `${tall}cqh`, width: `${tall}cqh`, objectFit: 'cover', borderRadius: '50%' }}
+      style={{
+        position: 'absolute',
+        left: '50%',
+        bottom: '4cqh',
+        transform: 'translateX(-50%)',
+        height: `${tall}cqh`,
+        width: `${tall}cqh`,
+        objectFit: 'cover',
+        borderRadius: '50%',
+      }}
     />
   );
 }
@@ -72,7 +81,16 @@ function Countdown({ s, look, clock }) {
   return (
     <Fitted whole={s.whole} watch={`${s.title}${s.done}`} style={{ alignItems: 'center', textAlign: 'center' }}>
       {s.title && <div style={{ fontSize: size(9), color: look.second, fontWeight: 600 }}>{s.title}</div>}
-      <div role="timer" style={{ fontSize: size(!left ? 20 : left.length > 8 ? 17 : 34), fontWeight: 700, whiteSpace: left ? 'nowrap' : undefined, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
+      <div
+        role="timer"
+        style={{
+          fontSize: size(!left ? 20 : left.length > 8 ? 17 : 34),
+          fontWeight: 700,
+          whiteSpace: left ? 'nowrap' : undefined,
+          lineHeight: 1.1,
+          fontVariantNumeric: 'tabular-nums',
+        }}
+      >
         {left || s.done || 'Now'}
       </div>
     </Fitted>
@@ -126,7 +144,7 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
   } else if (s.kind === 'word') {
     const slide = s.slide || {};
     body = (
-      <Fitted whole={s.whole} watch={JSON.stringify(slide)} style={DARK_VOICES}>
+      <Fitted whole={s.whole} watch={`${JSON.stringify(slide)}${s.size || 1}`} style={DARK_VOICES}>
         <div style={{ fontSize: size(6.5), color: '#C9D9A6', fontWeight: 600, marginBottom: '2cqh' }}>
           {slide.title} <span style={{ fontSize: '0.5em', color: '#CFC9BD' }}>{[slide.edition, slide.indexLabel].filter(Boolean).join(' · ')}</span>
         </div>
@@ -169,7 +187,9 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
   } else if (s.kind === 'welcome') {
     body = (
       <Fitted whole={s.whole} watch="welcome" style={{ alignItems: 'center', textAlign: 'center' }}>
-        {s.whole && <img src="/lovecorner-seal.svg" alt="" style={{ height: '34cqh', width: '34cqh', objectFit: 'cover', borderRadius: '50%', marginBottom: '4cqh' }} />}
+        {s.whole && (
+          <img src="/lovecorner-seal.svg" alt="" style={{ height: '34cqh', width: '34cqh', objectFit: 'cover', borderRadius: '50%', marginBottom: '4cqh' }} />
+        )}
         <div style={{ fontSize: size(11), fontWeight: 700, lineHeight: 1.1, textWrap: 'balance' }}>The Church of the Living God</div>
         <div style={{ fontSize: size(9), color: LOOKS.dark.second, fontStyle: 'italic' }}>The Love Corner</div>
       </Fitted>

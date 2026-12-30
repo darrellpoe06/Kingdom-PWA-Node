@@ -4,7 +4,7 @@ import { LOOKS } from './WallStage.jsx';
 import WordPicker from '../WordPicker.jsx';
 import { resolveChurch } from '../../lib/resolve-church.js';
 import { READY_WORDS, readyCountdowns } from '../../lib/wall-ready.js';
-import { BTN, FIELD, ON, RING, cover } from './wall-look.js';
+import { BTN, FIELD, ON, RING, cover, sceneOfSlide } from './wall-look.js';
 import { extractYoutubeId } from '../../lib/youtube-title-parse.js';
 import { leftUntil } from '../../lib/church-wall.js';
 
@@ -269,9 +269,7 @@ export default function WallChoices({ things, onPick }) {
         />
       )}
       {tab === 'video' && <Videos sermons={sermons} onPick={onPick} />}
-      {tab === 'word' && (
-        <WordPicker lineup={false} onSlide={(slide) => onPick(slide.big ? { kind: 'words', title: slide.title, body: '' } : { kind: 'word', slide })} />
-      )}
+      {tab === 'word' && <WordPicker lineup={false} onSlide={(slide) => onPick(sceneOfSlide(slide))} />}
       {tab === 'words' && <Words pieces={pieces} onPick={onPick} onRemove={remove} onKeep={keepWords} />}
       {tab === 'countdown' && <Countdowns onPick={onPick} />}
     </>
