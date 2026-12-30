@@ -68,7 +68,14 @@ describe('the lessons', () => {
     expect((r.lesson || r.near)?.lessonId.startsWith(id)).toBe(true);
   });
   it('PROVEN TO CATCH: words that only stand near what was asked are not handed to a child as the answer', () => {
-    for (const q of ['What does God look like?', 'How do I hear God?', 'What did Jesus eat?', 'Is God a boy or a girl?', 'Why do I have to tell the truth?', 'What is hope?'])
+    for (const q of [
+      'What does God look like?',
+      'How do I hear God?',
+      'What did Jesus eat?',
+      'Is God a boy or a girl?',
+      'Why do I have to tell the truth?',
+      'What is hope?',
+    ])
       expect(askTheLessons(index, q).ok, q).toBe(false);
   });
   it('a question no lesson is about is said to have none', () => {

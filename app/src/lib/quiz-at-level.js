@@ -37,7 +37,9 @@ function ask(q, right, wrong, explain) {
 function wordsExplained(text) {
   const found = [];
   const re = /(?:^|[.!?”)"] )(?:To |A |An |The word )?([A-Za-z]{4,14}) (?:means|is a word for) ((?!(?:that|you|we|he|she|it|they)\b)[^.!?"“]{4,60})[.!]/gi;
-  for (const m of text.matchAll(re)) if (!/^(this|that|which|what|here|there|yahweh|jesus|they|word|name|verse)$/i.test(m[1])) found.push({ word: m[1].toLowerCase(), says: clean(m[2]), line: m[0].replace(/^[.!?”)"] /, '') });
+  for (const m of text.matchAll(re))
+    if (!/^(this|that|which|what|here|there|yahweh|jesus|they|word|name|verse)$/i.test(m[1]))
+      found.push({ word: m[1].toLowerCase(), says: clean(m[2]), line: m[0].replace(/^[.!?”)"] /, '') });
   return found.map((f, i) => {
     const wrong = [...found.slice(i + 1), ...found.slice(0, i)].filter((x) => x.word !== f.word).map((x) => x.says);
     return ask(`In this lesson, what does the word ${f.word} mean?`, f.says, wrong, f.line);
@@ -68,28 +70,55 @@ function versesToFinish(text) {
 /** What the lesson itself said, for a lesson that tells its verses and does not quote them. */
 function saysToFinish(text) {
   const bare = text.replace(/\s*\([^)]*\)/g, ''); // the notes in brackets are not what is asked
-  const plain = (bare.match(/[^.!?\n]+[.!?]/g) || []).map((x) => x.trim()).filter((x) => /^[A-Z][A-Za-z]+[ ,]/.test(x) && !/["“”:;—…[\]]|\b[A-Z]{3,} [A-Z]{3,}\b/.test(x) && x.split(/\s+/).length >= 7 && x.split(/\s+/).length <= 24);
+  const plain = (bare.match(/[^.!?\n]+[.!?]/g) || [])
+    .map((x) => x.trim())
+    .filter(
+      (x) => /^[A-Z][A-Za-z]+[ ,]/.test(x) && !/["“”:;—…[\]]|\b[A-Z]{3,} [A-Z]{3,}\b/.test(x) && x.split(/\s+/).length >= 7 && x.split(/\s+/).length <= 24
+    );
   // A lesson told in long, lively sentences is asked by the parts of them.
   if (plain.length < 6)
     // What stands in quotation marks may be a lie the lesson is answering, so it is never asked this way.
-    for (const x of bare.replace(/["“][^"“”]*["”]/g, '; ').split(/[.!?;:—\n]|--/).map((y) => y.trim().replace(/^(and|but|so|because|or),? /i, ''))) {
+    for (const x of bare
+      .replace(/["“][^"“”]*["”]/g, '; ')
+      .split(/[.!?;:—\n]|--/)
+      .map((y) => y.trim().replace(/^(and|but|so|because|or),? /i, ''))) {
       const n = x.split(/\s+/).length;
       if (n >= 6 && n <= 26 && !plain.some((p) => p.includes(x))) plain.push(x);
     }
   // A part whose last words had a note in brackets in the middle of them is not how the lesson says it.
-  const flat = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const flat = (t) =>
+    t
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
   const said = flat(text);
   for (let i = plain.length - 1; i >= 0; i -= 1) if (!said.includes(flat(plain[i].split(/\s+/).slice(-5).join(' ')))) plain.splice(i, 1);
   const step = Math.max(1, Math.floor(plain.length / 8));
-  const some = plain.filter((_, i) => i % step === 0).map((x) => {
-    const w = clean(x).split(/\s+/);
-    return { whole: x, start: w.slice(0, -3).join(' '), end: w.slice(-3).join(' ') };
-  });
-  return some.map((v, i) => ask(`Finish what the lesson said: ${v.start} …`, v.end, [...some.slice(i + 1), ...some.slice(0, i)].map((x) => x.end), v.whole));
+  const some = plain
+    .filter((_, i) => i % step === 0)
+    .map((x) => {
+      const w = clean(x).split(/\s+/);
+      return { whole: x, start: w.slice(0, -3).join(' '), end: w.slice(-3).join(' ') };
+    });
+  return some.map((v, i) =>
+    ask(
+      `Finish what the lesson said: ${v.start} …`,
+      v.end,
+      [...some.slice(i + 1), ...some.slice(0, i)].map((x) => x.end),
+      v.whole
+    )
+  );
 }
 function whereItIs(text) {
   const all = versesIn(text);
-  return all.map((v, i) => ask(`Where in the Word is this? ${v.said}`, v.ref, [...all.slice(i + 1), ...all.slice(0, i)].map((x) => x.ref), `"${v.said}" (${v.ref})`));
+  return all.map((v, i) =>
+    ask(
+      `Where in the Word is this? ${v.said}`,
+      v.ref,
+      [...all.slice(i + 1), ...all.slice(0, i)].map((x) => x.ref),
+      `"${v.said}" (${v.ref})`
+    )
+  );
 }
 
 const made = new WeakMap(); // module -> { band: quiz }

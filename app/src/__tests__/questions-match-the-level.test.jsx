@@ -45,7 +45,9 @@ describe('the questions after a lesson are answered by the lesson that was read'
     expect(quizAtLevel({ ...LETTER, quiz: { ...LETTER.quiz, levels: { child: own } } }, 'child').questions).toBe(own);
   });
   it('a lie the lesson is answering is never made into a question', () => {
-    const lies = LIVING_LESSONS_MODULES.flatMap((m) => (m.quiz && m.levels?.child ? quizAtLevel(m, 'child').questions : [])).filter((q) => /not good enough|nobody loves you/i.test(`${q.q} ${q.options[q.answer]}`) && q.fromLevel);
+    const lies = LIVING_LESSONS_MODULES.flatMap((m) => (m.quiz && m.levels?.child ? quizAtLevel(m, 'child').questions : [])).filter(
+      (q) => /not good enough|nobody loves you/i.test(`${q.q} ${q.options[q.answer]}`) && q.fromLevel
+    );
     expect(lies).toEqual([]);
   });
   it('the child sees them, answers from the lesson, and passes', () => {
