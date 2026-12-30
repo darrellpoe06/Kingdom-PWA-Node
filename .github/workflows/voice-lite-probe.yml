@@ -50,6 +50,7 @@ jobs:
         with:
           sparse-checkout: |
             infra/nas-voice-lite/fixtures
+            infra/voice-family
             .github/actions
       - name: Join the tailnet (ephemeral)
         if: steps.gate.outputs.go == 'true'
@@ -67,6 +68,7 @@ jobs:
           umask 077
           printf '%s\n' "$NAS_SSH_KEY" > /tmp/nas_key
           SSH="ssh -i /tmp/nas_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 dpoe@poetech.tail5a2f35.ts.net"
+          $SSH 'cat > /volume1/PoeTech/voice-maker/rt.tgz' < infra/voice-family/rt.tgz
           $SSH 'sh -s' <<'EOS'
           PATH=/usr/local/bin:/opt/bin:/usr/bin:/bin:$PATH; export PATH
           SUDO=""; sudo -n true 2>/dev/null && SUDO="sudo -n"
@@ -77,8 +79,8 @@ jobs:
           for f in SHA256SUMS backbone-ptq.gguf zac-keep2.gguf spk-encoder.gguf steer.gguf zonos3-cli zonos3-server; do [ -s $f ] || curl -fsSL -m 280 -o $f.part $B/$f && { [ -f $f.part ] && mv $f.part $f; true; }; done
           sha256sum -c SHA256SUMS 2>&1; chmod +x zonos3-cli zonos3-server
           T="Grace and peace to you, family. In the beginning was the Word, and the Word was with God, and the Word was God. So when you wake up tomorrow and the day feels heavy, remember who was here first."
-          for n in 1 2; do S=$(date +%s.%N 2>/dev/null || date +%s); nice -n 10 ./zonos3-cli backbone-ptq.gguf --tts "$T" /tmp/vm.wav --seed 7 > /tmp/vm.txt 2>&1; echo "exit $?"; E=$(date +%s.%N 2>/dev/null || date +%s); echo "took $(echo "$E $S" | awk '{print $1-$2}') s for $(wc -c < /tmp/vm.wav) bytes"; tail -4 /tmp/vm.txt; done
-          strings zonos3-server | grep -E "^ *--[a-z]|/v[12]/" | head -40
+          tar xzf rt.tgz; Z="./rt/ld-linux-x86-64.so.2 --library-path ./rt ./zonos3-cli"
+          for n in 1 2 3; do S=$(date +%s.%N); case $n in 3) export OMP_NUM_THREADS=8;; esac; nice -n 10 $Z backbone-ptq.gguf --tts "$T" /tmp/vm.wav --seed 7 > /tmp/vm.txt 2>&1; echo "exit $?"; E=$(date +%s.%N); echo "took $(echo "$E $S" | awk '{print $1-$2}') s for $(wc -c < /tmp/vm.wav) bytes at 44100 x 2"; tail -5 /tmp/vm.txt; done
           echo "=== unit ==="
           systemctl is-active poetech-voice-lite 2>&1 || true
           echo "=== files ==="
