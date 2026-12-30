@@ -71,4 +71,6 @@ REVOKE ALL ON FUNCTION public.speaker_plan_delete(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.speaker_plans_here(text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.speaker_plan_keep(text, uuid, text, text, date, text, boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.speaker_plan_delete(uuid) TO authenticated;
+SELECT public.apply_viewer_readonly_overlay();
+SELECT public.apply_assistant_scope_overlay();
 NOTIFY pgrst, 'reload schema';
