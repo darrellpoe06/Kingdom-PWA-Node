@@ -43,7 +43,7 @@ Owners and admins of any space, on Users and usage. Nothing a person could see i
 | Every road in | Google sign-ups say their app by the first visit, not at the first moment | open; re-review: 2027-01-05 |
 | When it fails | Each part says it could not be read | done |
 | Who watches it | Tests; and the robot's own run | done |
-| Signed in as them | The robot's old password is still on its account, so it stays red until that is reset | open: Darrell's yes; re-review: 2026-12-31 |
+| Signed in as them | The robot's password was set with Darrell's yes, and it signed in from outside at 12:24 AM on 2026-12-30 | done |
 
 ## Verification
 
