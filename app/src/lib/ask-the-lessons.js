@@ -195,9 +195,14 @@ const weigh = (index, words, has) => {
   return all ? had / all : 0;
 };
 
+const opening = (q) => (/^\s*(who|what|when|where|why|how)\b\W*(did|do|does|is|are|was|were|will|can)?/i.exec(String(q || '')) || [''])[0].toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+
 /** A question asked in a lesson's own quiz, when it is the same question. */
-function sameQuestion(index, row, asked) {
+function sameQuestion(index, row, asked, question) {
   if (!row.qset) row.qset = new Set(terms(row.q));
+  // One word in common, or a question that opens another way, is another question ("What did Jesus eat?" is not "What does eating Him mean?").
+  const size = (q) => String(q || '').trim().split(/\s+/).length;
+  if (asked.length < 2 || opening(question) !== opening(row.q) || Math.abs(size(question) - size(row.q)) > 3) return 0;
   const both = weigh(index, asked, row.qset);
   return Math.min(both, weigh(index, row.qset, new Set(asked)));
 }
@@ -246,11 +251,18 @@ function fits(question, asked, says) {
 }
 
 /** One plain sentence that holds all of what was asked, and says why when it was asked why. It answers wherever it stands. */
+/** "What did Jesus eat?" is answered by a sentence where Jesus is the one who ate, and by no other. Any other shape of question passes. */
+function sayItWasDone(question, sentence) {
+  const m = /^\s*(?:what|where|when|how)\s+did\s+(?:\w+\s+)*?(\w+)\s+(\w{3,})\W*$/i.exec(question);
+  if (!m) return true;
+  return new RegExp(`\\b${m[1]}\\b(?:\\W+(?!sa(?:id|ys?)|told|taught)\\w+){0,2}\\W+${m[2].slice(0, 3)}`, 'i').test(sentence);
+}
+
 function plainly(row, question, asked) {
   if (asked.length < 2) return -1;
   const why = /^\s*why\b/i.test(question);
   if (!row.sets) row.sets = row.says.map((x) => new Set(terms(x)));
-  return row.says.findIndex((x, i) => asked.every((w) => row.sets[i].has(w)) && x.split(/\s+/).length <= 25 && (!why || REASON.test(x)));
+  return row.says.findIndex((x, i) => sayItWasDone(question, x) && asked.every((w) => row.sets[i].has(w)) && x.split(/\s+/).length <= 25 && (!why || REASON.test(x)));
 }
 
 /** How much a lesson is about a word: 0 when it never says it, near 1 when it is named for it. */
@@ -290,7 +302,7 @@ export function askTheLessons(index, question, { here = null } = {}) {
   for (const row of index.rows) {
     const mine = row.lessonId === here ? 1.25 : 1;
     if (row.kind === 'quiz') {
-      const s = sameQuestion(index, row, asked);
+      const s = sameQuestion(index, row, asked, question);
       if (s >= ALIKE && (!quiz || s * mine > quiz.s)) quiz = { row, s: s * mine };
       continue;
     }
@@ -320,7 +332,8 @@ export function askTheLessons(index, question, { here = null } = {}) {
   const { row, r } = best;
   // A loose match is worse than none: the lesson is opened, and none of its words are handed over as the answer.
   if (best.topic < 0.35) return { ok: false };
-  if (r.cover < SURE || !best.good) return { ok: false, near: lesson(row) };
+  const oneOrOther = /^\s*(is|are|was|were|did|does|do|can)\b.*\bor\b/i.test(question); // it asks which, and a sentence near it does not say which
+  if (r.cover < SURE || !best.good || oneOrOther || !sayItWasDone(question, row.says.slice(r.at, r.to + 1).join(' '))) return { ok: false, near: lesson(row) };
   const reply = row.says.slice(r.at, Math.min(row.says.length, Math.max(r.to, r.at + 1) + 1)).join(' ');
   return { ok: true, reply, lesson: lesson(row) };
 }
