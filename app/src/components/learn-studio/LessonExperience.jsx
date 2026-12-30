@@ -62,6 +62,7 @@ import { useReadingHold } from '../../lib/update-while-reading.js';
 import { findSentence } from '../../lib/learn-resume.js';
 import ReadSections, { readSections } from './ReadSections.jsx';
 import { renderWithVerses, verseParts, VERSE_RE } from './lesson-verses.jsx';
+import { withLevelQuiz } from '../../lib/quiz-at-level.js';
 ensureLearnTheme(); // the new look follows the chosen theme (DR-1679)
 export { verseParts };
 
@@ -1016,7 +1017,8 @@ export default function LessonExperience({
                   <>
                     <ModePills mode={mode} setMode={setMode} onPresent={presentThis} likeId={likeId} />
                     <StudyMode
-                      lesson={lesson}
+                      key={level}
+                      lesson={withLevelQuiz(lesson, level)}
                       record={record}
                       number={number}
                       verses={verses}

@@ -173,6 +173,7 @@ import PoeTechShowcase from './PoeTechShowcase.jsx'; // DR-1428: a PoeTech subje
 import LessonPeople, { HeardAcross } from './LessonPeople.jsx'; import LessonVideo from './LessonVideo.jsx'; // DR-1448: the lesson's walk-through, when one is recorded
 import { LESSON_DIAGRAMS } from './lesson-diagrams.jsx'; // DR-1611: lesson figures authored outside this file
 import { useReturnToNewLook } from '../lib/use-return-to-new-look.js';
+import { withLevelQuiz } from '../lib/quiz-at-level.js';
 import LearnStudioPreview, { isLearnStudioOn } from './learn-studio/LearnStudioPreview.jsx'; // the redesigned Learn: owner preview, this device only
 import LessonExperienceDoor, { isExperienceLesson } from './learn-studio/LessonExperienceDoor.jsx'; import { experienceTools } from './learn-studio/LessonExperienceTools.jsx'; // the four-mode look for lessons with their own approved cover; the classic space's own tools travel with it
 
@@ -1572,7 +1573,7 @@ function TutorPanel({ module, onLaunch, tutorCourseMeta = null, handsOnLabel = '
               </button>
             )}
             {/* Check-for-understanding quiz (real assessment) */}
-            <QuizBlock module={module} saved={quizSaved} onRecord={recordQuizAndEngage} />
+            <QuizBlock key={ageBand} module={withLevelQuiz(module, ageBand)} saved={quizSaved} onRecord={recordQuizAndEngage} />
             {/* Explore your story — the L27 reflection, made interactive (opt-in reveal) */}
             {module.explore === 'story' && (
               <div className="mt-3 border-t border-[#E8E4DC] pt-3">

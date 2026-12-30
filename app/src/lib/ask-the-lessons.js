@@ -10,7 +10,8 @@ const STOP = new Set(
     'a an and are as at be been but by can could did do does for from get got had has have he her him his how i if in into is it its just let like me my no not of on one or ' +
     'our out she so some than that the their them then there these they this those to too up us very was we were what when where which who whom whose why will with would you your ' +
     'about tell say said says mean means know think want need please ari really thing things people person someone something anything everything also more most much many any all ' +
-    'im dont doesnt isnt cant because should shall may might must being am ask asked question answer lesson bible explain talk happen happened go went come came make made'
+    'im dont doesnt isnt cant because should shall may might must being am ask asked question answer lesson bible explain talk happen happened go went come came make made ' +
+    'even look looks looking real really actually way ways always never still every again back big little old new good okay ok right first lot lots kind world today day time better best sure someone take give put use word words mr mrs'
   ).split(' ')
 );
 // Words a child uses, and the words the lessons use for the same thing.
@@ -42,6 +43,19 @@ const SAME = [
   ['friend', 'friends', 'friendship'],
   ['baptize', 'baptized', 'baptism'],
   ['resurrection', 'rose', 'risen', 'alive'],
+  ['pain', 'hurt', 'hurts', 'hurting', 'painful', 'suffer', 'suffering', 'suffered', 'affliction', 'afflicted', 'ache'],
+  ['brave', 'courage', 'courageous', 'bold', 'boldness'],
+  ['jealous', 'jealousy', 'envy', 'envious'],
+  ['wise', 'wisdom', 'wiser'],
+  ['humble', 'humility', 'lowly', 'meek', 'meekness'],
+  ['patience', 'patient', 'patiently', 'longsuffering'],
+  ['race', 'racist', 'racism', 'races'],
+  ['demon', 'demons', 'devils'],
+  ['robot', 'robots', 'ai', 'computer', 'computers', 'machine', 'machines', 'chatbot'],
+  ['sick', 'sickness', 'ill', 'illness', 'disease'],
+  ['heal', 'healed', 'healing', 'heals'],
+  ['truth', 'true', 'truthful', 'honest', 'honesty'],
+  ['slave', 'slaves', 'slavery', 'enslaved'],
 ];
 const stem = (w) =>
   w
@@ -88,10 +102,19 @@ export function passagesOf(module, band) {
   return out;
 }
 
+// A child is not given an answer that is only in the grown-up lesson (DR-2562).
+const inText = (q, words) => {
+  if (!words) return true;
+  const all = [...new Set(terms(q.options[q.answer]))];
+  return all.length > 0 && all.filter((w) => words.has(w)).length / all.length >= 0.7;
+};
+
 /** Every passage and every quiz answer of these lessons at one age, ready to be asked. */
 function starter(band) {
   const rows = [];
   const seen = new Map();
+  const about = new Map(); // lessonId -> what the lesson is about: each word, weighed by where it stands
+  const held = new Map(); // word -> how many lessons speak of it
   const add = (row, words) => {
     row.count = new Map();
     for (const w of words) row.count.set(w, (row.count.get(w) || 0) + 1);
@@ -101,17 +124,34 @@ function starter(band) {
   };
   const lesson = ({ module, courseKey }) => {
     const base = { lessonId: module.id, courseKey, title: module.title };
-    for (const p of passagesOf(module, band)) add({ ...base, kind: 'text', ...p }, [...terms(p.head), ...terms(p.head), ...terms(p.says.join(' '))]);
+    const mine = new Map();
+    const lean = (words, n) => words.forEach((w) => mine.set(w, (mine.get(w) || 0) + n));
+    lean(terms(module.title), 5);
+    for (const p of passagesOf(module, band)) {
+      lean(terms(p.head), 3);
+      lean(terms(p.says.join(' ')), 1);
+      add({ ...base, kind: 'text', ...p }, [...terms(p.head), ...terms(p.head), ...terms(p.says.join(' '))]);
+    }
+    const words = band === 'adult' ? null : new Set(terms((module.levels && module.levels[band]) || ''));
     for (const q of (module.quiz && module.quiz.questions) || []) {
-      if (!q.q || !q.options || q.answer == null) continue;
+      if (!q.q || !q.options || q.answer == null || !inText(q, words)) continue;
+      lean(terms(q.q), 1.5);
       add({ ...base, kind: 'quiz', q: q.q, says: [`${q.options[q.answer]}${/[.!?]$/.test(q.options[q.answer]) ? '' : '.'}`, String(q.explain || '')] }, [
         ...terms(q.q),
         ...terms(q.q),
         ...terms(q.options[q.answer]),
       ]);
     }
+    about.set(module.id, mine);
+    for (const w of mine.keys()) held.set(w, (held.get(w) || 0) + 1);
   };
-  const done = () => ({ rows, idf: (w) => Math.log(1 + rows.length / (1 + (seen.get(w) || 0))) });
+  const done = () => ({
+    rows,
+    about,
+    idf: (w) => Math.log(1 + rows.length / (1 + (seen.get(w) || 0))),
+    rare: (w) => Math.log(1 + about.size / (1 + (held.get(w) || 0))),
+    common: (w) => (held.get(w) || 0) > about.size * 0.3,
+  });
   return { lesson, done };
 }
 
@@ -132,9 +172,9 @@ export async function buildAskGently(lessons, band, { slice = 25, rest = () => n
 }
 
 /** How much of what was asked must stand together in one short run of sentences before it is given as an answer. */
-export const ENOUGH = 0.8;
+export const SURE = 0.95;
 /** How alike a lesson's own question must be to the one asked before its answer is given. */
-export const ALIKE = 0.72;
+export const ALIKE = 0.9;
 const RUN = 3;
 
 /** Words from a child that need a grown-up now, not a lesson. They are never kept. */
@@ -197,25 +237,53 @@ function fits(question, asked, says) {
     return /\d(?!\d*:)|\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|thirty|forty|hundred|thousand)\b/i.test(
       says.join(' ').replace(/\([^)]*\d+:\d+[^)]*\)/g, '')
     );
+  if (asked.length === 1 && !/^(who|what|how|why) (is|are|was|were|does|do)\b(?!.*\blike\b)/.test(q)) return false;
   if (asked.length === 1 || /^(who|what) (is|are|was|were|does|do) (a |an |the )?\w+( \w+)?\W*$/.test(q))
-    return asked.some((w) => says.some((x) => defines(w, x)));
-  return true;
+    return asked.some((w) => defines(w, says[0]));
+  // Anything else is answered by one plain sentence that holds all of what was asked, and not by words that only stand near.
+  const has = new Set(terms(says[0]));
+  return says[0].split(/\s+/).length <= 25 && asked.every((w) => has.has(w));
 }
 
+/** One plain sentence that holds all of what was asked, and says why when it was asked why. It answers wherever it stands. */
+function plainly(row, question, asked) {
+  if (asked.length < 2) return -1;
+  const why = /^\s*why\b/i.test(question);
+  if (!row.sets) row.sets = row.says.map((x) => new Set(terms(x)));
+  return row.says.findIndex((x, i) => asked.every((w) => row.sets[i].has(w)) && x.split(/\s+/).length <= 25 && (!why || REASON.test(x)));
+}
+
+/** How much a lesson is about a word: 0 when it never says it, near 1 when it is named for it. */
+const holds = (index, row, w) => {
+  const n = (index.about.get(row.lessonId) || new Map()).get(w) || 0;
+  return n / (n + 6);
+};
+/** A lesson that says a word this much is a lesson about it, and not one that says it in passing. */
+export const ABOUT_IT = 0.6;
+/** The same, for a word most lessons speak of. */
+export const NAMED_FOR_IT = 0.75;
+
 /**
- * Ask the lessons.
- *   { ok: true, reply, lesson }   the lesson says it
- *   { ok: false, near: lesson }   a lesson speaks of it, but not as an answer
- *   { ok: false }                 no lesson does: a question worth a lesson
+ * Ask the lessons. First, which lesson is about what was asked; then, where in it the words stand together (DR-2561).
+ *   { ok: true, reply, lesson }              the lesson says it
+ *   { ok: false, near: lesson }              a lesson is about it, but no few words of it answer
+ *   { ok: false }                            no lesson is: a question worth a lesson
  * `here` is the lesson the child is in, asked first.
  */
 export function askTheLessons(index, question, { here = null } = {}) {
   const asked = [...new Set(terms(question))];
   if (!asked.length) return { ok: false, empty: true };
   const lesson = (row) => ({ lessonId: row.lessonId, courseKey: row.courseKey, title: row.title });
+  // The word the question turns on: the one the fewest lessons speak of. A question made only of words that most lessons
+  // hold (Jesus, love, people) cannot be told apart by them, and a loose match there gave a child nonsense.
+  const spoken = asked.filter((w) => index.rare(w) < Math.log(1 + index.about.size));
+  const turn = [...spoken].sort((a, b) => index.rare(b) - index.rare(a))[0];
+  let all = 0;
+  for (const w of asked) all += index.rare(w);
+  if (asked.every((w) => index.common(w)) && asked.length === 1 && !asked.some((w) => [...index.about.values()].some((m) => (m.get(w) || 0) / ((m.get(w) || 0) + 6) >= NAMED_FOR_IT))) return { ok: false };
   let quiz = null;
-  let text = null;
-  let near = null;
+  let best = null;
+  let plain = null;
   for (const row of index.rows) {
     const mine = row.lessonId === here ? 1.25 : 1;
     if (row.kind === 'quiz') {
@@ -223,18 +291,33 @@ export function askTheLessons(index, question, { here = null } = {}) {
       if (s >= ALIKE && (!quiz || s * mine > quiz.s)) quiz = { row, s: s * mine };
       continue;
     }
-    if (!asked.some((w) => row.count.has(w))) continue;
+    if (!turn || !row.count.has(turn)) continue;
+    const at = asked.every((w) => index.common(w)) ? -1 : plainly(row, question, asked);
+    const known = holds(index, row, turn) * mine;
+    if (at >= 0 && (!plain || known > plain.known)) plain = { row, at, known };
+    if (holds(index, row, turn) < (index.common(turn) ? NAMED_FOR_IT : ABOUT_IT)) continue;
+    let topic = 0;
+    let spot = 0;
+    for (const w of asked) {
+      const v = index.rare(w) / all;
+      topic += v * holds(index, row, w);
+      const n = row.count.get(w) || 0;
+      spot += v * (n / (n + 1.5));
+    }
     const r = run(index, row, asked);
-    const s = r.near * mine;
-    if (r.cover >= ENOUGH && (!near || s > near.s)) near = { row, s };
-    if (r.cover >= ENOUGH && fits(question, asked, row.says.slice(r.at, r.to + 1)) && (!text || s > text.s)) text = { row, s, r };
+    if (!r.cover) continue;
+    const says = row.says.slice(r.at, r.to + 1);
+    const good = fits(question, asked, says);
+    const s = (topic + spot + r.cover * 0.8 + (good ? 0.5 : 0) + (r.at === 0 ? 0.05 : 0)) * mine;
+    if (!best || s > best.s) best = { row, s, r, good, topic };
   }
   if (quiz) return { ok: true, reply: quiz.row.says.filter(Boolean).join(' '), lesson: lesson(quiz.row) };
-  if (text)
-    return {
-      ok: true,
-      reply: text.row.says.slice(text.r.at, Math.min(text.row.says.length, Math.max(text.r.to, text.r.at + 1) + 1)).join(' '),
-      lesson: lesson(text.row),
-    };
-  return near ? { ok: false, near: lesson(near.row) } : { ok: false };
+  if (plain) return { ok: true, reply: plain.row.says.slice(plain.at, plain.at + 2).join(' '), lesson: lesson(plain.row) };
+  if (!best) return { ok: false };
+  const { row, r } = best;
+  // A loose match is worse than none: the lesson is opened, and none of its words are handed over as the answer.
+  if (best.topic < 0.35) return { ok: false };
+  if (r.cover < SURE || !best.good) return { ok: false, near: lesson(row) };
+  const reply = row.says.slice(r.at, Math.min(row.says.length, Math.max(r.to, r.at + 1) + 1)).join(' ');
+  return { ok: true, reply, lesson: lesson(row) };
 }
