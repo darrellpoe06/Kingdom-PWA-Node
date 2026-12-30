@@ -22,7 +22,9 @@ export function OpensAndShut({ keys, everyone = true }) {
               <span className="block text-[#5A5751]">{a.note}</span>
             </li>
           ))}
-          {everyone && <li className="text-[#5A5751]">And what every member has: The Word, Learn, their own record, and reading the calendar and the Order of Service.</li>}
+          {everyone && (
+            <li className="text-[#5A5751]">And what every member has: The Word, Learn, their own record, and reading the calendar and the Order of Service.</li>
+          )}
         </ul>
       </div>
       <div>
@@ -55,7 +57,10 @@ export default function PutInADepartment({ m, name, job, grants, onRole, onRight
     }
     const r = has ? await takeJob(job, grants, m.userId, (k) => onRight(m.userId, k, false)) : await giveJob(job, (k) => onRight(m.userId, k, true));
     setBusy(false);
-    if (r.ok) onClose(has ? `${name} is out of the ${job.name}. Those tabs are shut.` : `${name} is in the ${job.name}. Their tabs open the next time they open the app.`);
+    if (r.ok)
+      onClose(
+        has ? `${name} is out of the ${job.name}. Those tabs are shut.` : `${name} is in the ${job.name}. Their tabs open the next time they open the app.`
+      );
     else setSaid('Not all of it went through. Press it again.');
   };
   return (

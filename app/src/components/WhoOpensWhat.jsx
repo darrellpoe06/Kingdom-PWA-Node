@@ -23,7 +23,11 @@ export default function WhoOpensWhat({ people, grants, nameOf, myUserId, onRight
         {CHURCH_JOBS.map((j) => (
           <details key={j.key} className="border border-[#C9BFA8] px-3">
             <summary className="min-h-[44px] py-2 text-base text-[#1A1815] cursor-pointer">
-              <b>{j.name}</b>: {people.filter((m) => m.role === 'member' && jobsOf(grants, m.userId).some((x) => x.key === j.key)).map(nameOf).join(', ') || 'nobody yet'}
+              <b>{j.name}</b>:{' '}
+              {people
+                .filter((m) => m.role === 'member' && jobsOf(grants, m.userId).some((x) => x.key === j.key))
+                .map(nameOf)
+                .join(', ') || 'nobody yet'}
             </summary>
             <div className="pb-3">
               <OpensAndShut keys={j.areas} />
@@ -52,14 +56,31 @@ export default function WhoOpensWhat({ people, grants, nameOf, myUserId, onRight
                   {who.map((m) => (
                     <span key={m.userId} className="inline-flex items-center border border-[#1A1815] bg-white">
                       <span className="text-sm text-[#1A1815] px-2">{nameOf(m)}</span>
-                      <button type="button" aria-label={`Take ${a.name} from ${nameOf(m)}`} className="min-h-[44px] min-w-[44px] text-sm bg-white text-[#1A1815] border-l border-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" onClick={() => change(m, a, false)}>
+                      <button
+                        type="button"
+                        aria-label={`Take ${a.name} from ${nameOf(m)}`}
+                        className="min-h-[44px] min-w-[44px] text-sm bg-white text-[#1A1815] border-l border-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
+                        onClick={() => change(m, a, false)}
+                      >
                         ✕
                       </button>
                     </span>
                   ))}
                   {!who.length && <span className="text-sm text-[#5A5751]">Nobody yet.</span>}
                   {could.length > 0 && (
-                    <select aria-label={`Give ${a.name} to`} className={PICK} value="" onChange={(e) => e.target.value && change(could.find((m) => m.userId === e.target.value), a, true)}>
+                    <select
+                      aria-label={`Give ${a.name} to`}
+                      className={PICK}
+                      value=""
+                      onChange={(e) =>
+                        e.target.value &&
+                        change(
+                          could.find((m) => m.userId === e.target.value),
+                          a,
+                          true
+                        )
+                      }
+                    >
                       <option value="">Give it to…</option>
                       {could.map((m) => (
                         <option key={m.userId} value={m.userId}>

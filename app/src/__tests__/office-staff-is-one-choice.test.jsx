@@ -15,7 +15,15 @@ vi.mock('../lib/church-profile-sync.js', () => ({ amPlatformSteward: async () =>
 vi.mock('../lib/person-name.js', async (o) => ({ ...(await o()), loadChurchNames: async () => ({}) }));
 vi.mock('../lib/church-members.js', async (o) => ({
   ...(await o()),
-  loadChurchGovernance: async () => ({ governs: true, myRole: 'owner', space: { instanceId: 'c' }, members: [...db.members], grants: [...db.grants], invites: [], claims: [] }),
+  loadChurchGovernance: async () => ({
+    governs: true,
+    myRole: 'owner',
+    space: { instanceId: 'c' },
+    members: [...db.members],
+    grants: [...db.grants],
+    invites: [],
+    claims: [],
+  }),
 }));
 vi.mock('../lib/member-roles.js', async (o) => ({
   ...(await o()),
@@ -33,7 +41,10 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const office = CHURCH_JOBS.find((j) => j.key === 'office');
 let box;
 let root;
-const settle = () => act(async () => { for (let i = 0; i < 25; i += 1) await Promise.resolve(); });
+const settle = () =>
+  act(async () => {
+    for (let i = 0; i < 25; i += 1) await Promise.resolve();
+  });
 const button = (t) => [...box.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || b.textContent).trim() === t);
 const tap = async (t) => {
   const b = button(t);
@@ -51,7 +62,11 @@ const choose = async (el, value) => {
 const standing = (n) => box.querySelector(`[aria-label="Standing for ${n}"]`);
 beforeEach(async () => {
   db.grants = [];
-  db.members = [{ userId: 'me', role: 'owner', displayName: 'June' }, { userId: 'a', role: 'member', displayName: 'Ray' }, { userId: 'b', role: 'viewer', displayName: 'Ann' }];
+  db.members = [
+    { userId: 'me', role: 'owner', displayName: 'June' },
+    { userId: 'a', role: 'member', displayName: 'Ray' },
+    { userId: 'b', role: 'viewer', displayName: 'Ann' },
+  ];
   box = document.body.appendChild(document.createElement('div'));
   root = createRoot(box);
   await act(async () => root.render(<ChurchMembers />));
