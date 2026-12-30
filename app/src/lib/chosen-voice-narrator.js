@@ -40,6 +40,8 @@ import { liteClipFor, deviceVoiceNote } from './lesson-audio-voice.js';
 import { myVoiceLine, myVoiceStatus, MY_VOICE } from './my-voice.js';
 import { silentWavDataUri } from './background-audio.js';
 import { joinClipBlobs, pieceAt } from './joined-clip.js';
+import { needsShape, shapeGot } from './voice-pitch-clip.js';
+import { DEFAULT_PITCH, VOICE_SHAPE_EVENT, shapeFor } from './voice-shape.js';
 import { probeVoiceService, synthesizeSpeech, speakTimeoutFor, voiceServiceHealth, voiceServiceEngine } from './voice-service.js';
 import { cloneStateLine, fetchCloneState, lastCloneState } from './voice-clone-state.js';
 
@@ -107,6 +109,8 @@ export function createCloneNarrator({
   ahead = 1, // sentences made ready beyond the one playing, asked for one at a time
   join = null, // (blobs) => one recording of them all, with where each sentence starts (joined-clip.js)
   makeUrl = (blob) => URL.createObjectURL(blob),
+  pitch = () => DEFAULT_PITCH, // the pitch kept for this voice; a recording is changed to it on the phone (DR-2568)
+  shape = shapeGot,
   like = null, // () => the phone voice of the picked kind: { voice, pitch, matched, gender }
   AudioCtor = typeof Audio !== 'undefined' ? Audio : null,
   revoke = (u) => {
@@ -133,6 +137,9 @@ export function createCloneNarrator({
   let block = null; // the joined recording waiting its turn: { from, count, url, offsets, pace }
   let joining = null; // the one being joined
   let noJoin = false; // this phone could not play a joined one
+  let nowPart = null; // the joined part on the element: { from, offsets }
+  let startAt = 0; // seconds into the sentence, when it goes on from the same word at a new pitch
+  let moved = false; // the pitch changed while paused: resume starts from the new pieces
   let cut = false; // the speed changed: go over to the new pieces at the next sentence
 
   const engine = {
@@ -150,6 +157,7 @@ export function createCloneNarrator({
     resume,
     stop,
     setRate,
+    reshape,
   };
 
   function report(s, i = at) {
@@ -161,13 +169,16 @@ export function createCloneNarrator({
     if (!clips.has(i)) {
       const p = Promise.resolve()
         .then(() => fetchClip(segments[i], i, clonePace(rate)))
-        .then((r) => {
-          if (r && r.url) urls.add(r.url);
-          if (r && r.url && clips.get(i) === p) {
-            here.set(i, r);
-            joinAhead();
-          }
-          return r || { error: 'voice-service-empty' };
+        .then((made) => {
+          const keep = (r) => {
+            if (r && r.url) urls.add(r.url);
+            if (r && r.url && clips.get(i) === p) {
+              here.set(i, r);
+              joinAhead();
+            }
+            return r || { error: 'voice-service-empty' };
+          };
+          return needsShape(made, pitch()) ? shape(made, pitch()).then(keep) : keep(made);
         })
         .catch((e) => ({ error: (e && e.message) || 'voice-service-error' }));
       clips.set(i, p);
@@ -373,6 +384,20 @@ export function createCloneNarrator({
           report('playing', k);
         };
         audio.src = r.url;
+        nowPart = part ? { from: i, offsets: part.offsets } : null;
+        const skip = startAt;
+        startAt = 0;
+        if (skip > 0.05) {
+          const go = () => {
+            if (myGen === gen && audio.currentTime + 0.25 < skip) audio.currentTime = skip;
+          };
+          audio.onloadedmetadata = go;
+          try {
+            audio.currentTime = skip;
+          } catch {
+            /* set again once the length is known */
+          }
+        } else audio.onloadedmetadata = null;
         // The voice SPEAKS at its pace; the element stretches only what is left (above 2x, or till a new speed's pieces come).
         spokenAt = pace;
         stretch();
@@ -452,6 +477,13 @@ export function createCloneNarrator({
       onNote('');
       return play();
     }
+    if (moved) {
+      moved = false;
+      gen += 1;
+      report('playing', at);
+      run(gen);
+      return;
+    }
     try {
       const p = audio && audio.play();
       if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -486,8 +518,55 @@ export function createCloneNarrator({
     engine._spoke = false;
     held = false;
     anyVoice = false;
+    startAt = 0;
+    moved = false;
     freeClips();
     if (status !== 'idle') report('idle');
+  }
+
+  /** The pitch was changed (DR-2568): the same word goes on in the new sound, made from the recordings already here. */
+  function reshape() {
+    if (stand) {
+      giveVoice(stand, typeof like === 'function' ? like() : null);
+      return;
+    }
+    if (status !== 'playing' && status !== 'paused') {
+      freeClips();
+      return;
+    }
+    for (const [k, p] of [...clips.entries()]) {
+      if (k < at) continue;
+      const again = p
+        .then((r) => (r && r.url ? shape(r, pitch()) : r))
+        .then((r) => {
+          if (r && r.url) urls.add(r.url);
+          if (r && r.url && clips.get(k) === again) here.set(k, r);
+          return r;
+        });
+      here.delete(k);
+      clips.set(k, again);
+    }
+    if (block) revoke(block.url);
+    block = null;
+    const mine = at;
+    const g = gen;
+    // What is playing goes on until its new self is ready, so there is no silence.
+    clip(at).then((r) => {
+      if (g !== gen || !r || !r.url) return;
+      if (at !== mine) {
+        reshape(); // it moved on meanwhile: from the sentence it is on now
+        return;
+      }
+      const began = nowPart ? nowPart.offsets[at - nowPart.from] || 0 : 0;
+      startAt = Math.max(0, (audio ? Number(audio.currentTime) || 0 : 0) - began);
+      partEnd = at;
+      if (status === 'paused') {
+        moved = true;
+        return;
+      }
+      gen += 1;
+      run(gen);
+    });
   }
 
   function setRate(r) {
@@ -591,7 +670,11 @@ export function chosenVoiceNarrator({
     } catch {
       id = null;
     }
-    const like = () => phoneVoiceFor(id, phoneVoices());
+    const pitch = () => shapeFor(id).pitch;
+    const like = () => {
+      const mine = phoneVoiceFor(id, phoneVoices());
+      return Math.abs(pitch() - DEFAULT_PITCH) < 0.001 ? mine : { ...mine, pitch: pitch() }; // the phone's voice at the pitch that was picked (DR-2568)
+    };
     // The phone reads in the picked voice, looked up as it starts: a cold phone lists its voices late.
     const phone = (o) => {
       const engine = base(o);
@@ -628,6 +711,7 @@ export function chosenVoiceNarrator({
         onEvent: opts.onEvent,
         fetchClip: systemClipFor(voiceKeyOfPick(id)),
         ahead: HOUSE_AHEAD,
+        pitch,
         join: joinClipBlobs,
         fallback: base,
         fallbackOpts: opts,
@@ -700,6 +784,7 @@ export function chosenVoiceNarrator({
       onEvent: opts.onEvent,
       fetchClip: mineOrHouse,
       ahead: 10,
+      pitch,
       join: joinClipBlobs,
       fallback: base,
       fallbackOpts: opts,
@@ -789,6 +874,15 @@ export function chosenVoiceNarrator({
       if (text != null) engine.load(text);
     };
     make();
+    const onShape = () => {
+      if (engine && typeof engine.reshape === 'function') engine.reshape();
+      else if (engine && typeof engine.setPitch === 'function') engine.setPitch(shapeFor(readVoiceId()).pitch);
+    };
+    const hear = (on) => {
+      if (typeof window === 'undefined') return;
+      window.removeEventListener(VOICE_SHAPE_EVENT, onShape);
+      if (on) window.addEventListener(VOICE_SHAPE_EVENT, onShape);
+    };
     trip.opened();
     return Object.assign(player, {
       load(t) {
@@ -801,6 +895,7 @@ export function chosenVoiceNarrator({
       play() {
         if (engine.status !== 'playing' && engine.status !== 'paused' && now() !== builtFor) make();
         heard = true;
+        hear(true);
         return engine.play();
       },
       pause() {
@@ -810,6 +905,7 @@ export function chosenVoiceNarrator({
       resume: () => engine.resume(),
       stop() {
         trip.asked('stopped');
+        hear(false);
         return engine.stop();
       },
       setRate(r) {

@@ -2445,7 +2445,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
                     aria-label={`${st.name}${on ? ' — current' : ''}`}
                     title={st.name}
                     data-testid={`reader-pitch-${st.label.toLowerCase()}`}
-                    className={`px-[0.25em] py-[0.5em] min-h-[2.25em] text-[0.5625em] uppercase tracking-wider border leading-none focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[#B85838] ${on ? 'border-[#1A1815] bg-[#1A1815] text-white' : 'border-[#E8E4DC] text-[#5A5751] hover:border-[#1A1815]'}`}
+                    className={`px-0 py-[0.5em] min-h-[2.25em] text-[0.5625em] uppercase tracking-tighter min-w-0 border leading-none focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[#B85838] ${on ? 'border-[#1A1815] bg-[#1A1815] text-white' : 'border-[#E8E4DC] text-[#5A5751] hover:border-[#1A1815]'}`}
                   >{st.label}</button>
                 );
               })}
