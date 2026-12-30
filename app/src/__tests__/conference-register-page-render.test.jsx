@@ -74,7 +74,7 @@ describe('ConferenceRegister presents as PoeTech’s branded outward face', () =
 
   it('keeps the deeper PoeTech identity ONE CLICK IN (progressive disclosure)', async () => {
     await mount();
-    const toggle = [...container.querySelectorAll('button')].find((b) => /About Family Operating Systems/i.test(b.textContent));
+    const toggle = [...container.querySelectorAll('button')].find((b) => /About PoeTech/i.test(b.textContent));
     expect(toggle).toBeTruthy();
     // collapsed by default — it is not the front door
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
@@ -89,6 +89,6 @@ describe('ConferenceRegister presents as PoeTech’s branded outward face', () =
 
   it('carries the brand: from PoeTech to the community', async () => {
     await mount();
-    expect(container.textContent).toMatch(/from Family Operating Systems to our community/i);
+    expect(container.textContent).toMatch(/from PoeTech to our community/i);
   });
 });

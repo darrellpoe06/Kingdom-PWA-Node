@@ -210,7 +210,8 @@ export const CHURCH_MINISTRIES = [
     id: 'children',
     name: "Children's Ministry",
     blurb: 'The youngest of the house — teaching, care and a safe room.',
-    surface: null,
+    // teachers, children, attendance and lessons read
+    surface: { view: 'church', sub: 'classes' },
     feedbackKey: 'church-children',
     join: 'Ask about serving with the children.',
     source: FLYER,

@@ -28,23 +28,30 @@ export { mapSegmentsToParagraphs };
 import { motionBehavior } from '../../lib/gentle-motion.js';
 import { buildFollowMap, alignSegmentSpans, rangeFor, highlightSegment, clearReadingHighlights } from '../../lib/read-follow.js';
 import LessonStories from '../LessonStories.jsx';
+import LessonPeople, { HeardAcross } from '../LessonPeople.jsx';
+import { withPeople } from '../../lib/lesson-people.js';
 import LessonNav from './LessonNav.jsx';
-import useChromeTop from './useChromeTop.js';
+import LikeButton, { useDoubleTapLike } from '../LikeButton.jsx';
+import { lessonLikeId } from '../../lib/likes.js';
+import useChromeTop from './useChromeTop.js'; import FullScreenButton from './FullScreenButton.jsx';
 import { sentenceKeyOf } from '../../lib/learn-resume.js';
 import { titleClosingFor } from '../../lib/lesson-title-answers.js';
 import { prayerParagraph } from '../../lib/lesson-prayer.js';
+import { withClearNames } from '../../lib/clear-names.js';
 import { storiesTextFor, HIGHLIGHT_KEY, HIGHLIGHT_PENS, nextPen, readHighlights, saveHighlights } from './lesson-reading.js';
 
 export { storiesTextFor, HIGHLIGHT_KEY, HIGHLIGHT_PENS, nextPen, readHighlights };
 import LessonFigures from '../LessonFigures.jsx';
 import LessonVideo from '../LessonVideo.jsx'; // the lesson's recording, the same player as the classic page
-import StudyQuiz from './StudyQuiz.jsx';
+import StudyMode from './StudyMode.jsx';
+import WordFirst from './WordFirst.jsx';
+import ReadBar, { ReadTime } from './ReadBar.jsx';
 import { Icon, CoverImage, saved, KeyPoints, ScriptureList, MoreLessons } from './lesson-parts.jsx';
 export { Icon };
-import LessonEnd from './LessonEnd.jsx';
+import LessonEnd, { LengthChoice } from './LessonEnd.jsx';
 import { takeFloor, leaveFloor } from '../../lib/voice-floor.js';
 import { setReadTarget, clearReadTarget } from '../../lib/read-target.js';
-import { ExperienceToolsContext, resumable, pacedFraction, VoiceNote, useCaptionPlace, CaptionPlaceChip, PresentChip } from './LessonExperienceTools.jsx';
+import { ExperienceToolsContext, resumable, pacedFraction, VoiceNote, BookTitle, useCaptionPlace, CaptionPlaceChip, PresentChip } from './LessonExperienceTools.jsx';
 import './lesson-experience.css';
 import { useLanding } from './landing-guard.js';
 import { ensureLearnTheme } from '../../lib/learn-theme.js';
@@ -54,8 +61,6 @@ import { rememberLessonMode } from '../../lib/learn-last-mode.js';
 import { useReadingHold } from '../../lib/update-while-reading.js';
 import { findSentence } from '../../lib/learn-resume.js';
 import ReadSections, { readSections } from './ReadSections.jsx';
-import AskAri from './AskAri.jsx';
-import { ARI } from '../../lib/ari.js';
 import { renderWithVerses, verseParts, VERSE_RE } from './lesson-verses.jsx';
 ensureLearnTheme(); // the new look follows the chosen theme (DR-1679)
 export { verseParts };
@@ -126,23 +131,27 @@ export function LessonConversation({ lesson, level: levelProp, end = true }) {
   const openFullPage = React.useContext(FullPageContext);
   const ctxLevel = React.useContext(LevelContext);
   const level = levelProp || ctxLevel;
+  const tools = React.useContext(ExperienceToolsContext);
+  const functions = (tools && tools.functions) || null;
   if (!lesson || !lesson.id) return null;
   const young = YOUNG_LEVELS.includes(level);
   if (young) {
     return (
       <section className="le-conversation" aria-label="Stories" data-read-skip="" data-young="true">
+        {level === 'child' && <LessonPeople lesson={lesson} withGrownUp />}<HeardAcross lesson={lesson} />
         <LessonVideo lesson={lesson} />
         <LessonFigures module={lesson} />
         {end && <LessonEnd lesson={lesson} level={level} onFullPage={openFullPage} />}
         <h2 className="le-conversation-title">Stories</h2>
         <p className="le-conversation-sub">The stories this lesson teaches. Posts from others are for grown-ups.</p>
         <LessonStories lesson={lesson} stories={Array.isArray(lesson.stories) ? lesson.stories : []} loadPerspectives={null} askForYours={false} />
+        {functions}
       </section>
     );
   }
   return (
     <section className="le-conversation" aria-label="Stories and perspectives" data-read-skip="">
-      <LessonVideo lesson={lesson} />
+      <HeardAcross lesson={lesson} /><LessonVideo lesson={lesson} />
       <LessonFigures module={lesson} />
       {end && <LessonEnd lesson={lesson} level={level} onFullPage={openFullPage} />}
       <h2 className="le-conversation-title">Stories &amp; Perspectives</h2>
@@ -150,6 +159,7 @@ export function LessonConversation({ lesson, level: levelProp, end = true }) {
         Read what others in your space shared on this lesson, and add yours. A steward reviews each one before your space sees it.
       </p>
       <LessonStories lesson={lesson} stories={Array.isArray(lesson.stories) ? lesson.stories : []} askForYours />
+      {functions}
     </section>
   );
 }
@@ -194,7 +204,17 @@ export function textFor(lesson, level) {
 export function readingTextFor(lesson, level) {
   // The title's answer lands after the stories (DR-1687): the reader finishes full.
   // Then the lesson ends in prayer, in Jesus' Name (Darrell 2026-12-07; lesson-prayer.js).
-  return [withSectionBreaks(textFor(lesson, level)), storiesTextFor(lesson), titleClosingFor(lesson, level), prayerParagraph(lesson, level)].filter(Boolean).join('\n\n');
+  // An old spelling in a quotation shows the name the reader knows (DR-2183; clear-names.js).
+  return withClearNames(
+    [
+      withPeople(withSectionBreaks(textFor(lesson, level)), lesson, level),
+      storiesTextFor(lesson),
+      titleClosingFor(lesson, level),
+      prayerParagraph(lesson, level),
+    ]
+      .filter(Boolean)
+      .join('\n\n')
+  );
 }
 
 /** Reads from `fromIdx` to the end of `segments`, by reloading the remainder
@@ -216,8 +236,12 @@ function playFrom(engine, segments, fromIdx, offsetRef) {
   engine.play();
 }
 
-function ModePills({ mode, setMode }) {
+// Present sits under the four ways on every one of them (DR-2374): the projector and the LED wall
+// are one tap from any screen of the lesson, not only from Watch.
+function ModePills({ mode, setMode, onPresent = null, likeId = null }) {
+  const tools = React.useContext(ExperienceToolsContext);
   return (
+    <>
     <nav className="le-modes" role="tablist" aria-label="Lesson mode">
       {MODES.map((m) => (
         <button
@@ -232,24 +256,34 @@ function ModePills({ mode, setMode }) {
         </button>
       ))}
     </nav>
+    {/* The heart and Share, together at the top of every way of taking the lesson (DR-2379). */}
+    <div className="le-social" data-testid="le-social">
+      {likeId && <LikeButton id={likeId} />}
+      {tools && tools.shareTop}
+    </div>
+    <PresentChip onPresent={onPresent} className={`le-present ${RING}`} />
+    </>
   );
 }
 
 function LevelChips({ level, setLevel }) {
   return (
-    <div className="le-levels" role="group" aria-label="Reading level">
-      {LEVELS.map((l) => (
-        <button
-          key={l.key}
-          type="button"
-          aria-pressed={level === l.key}
-          className={`le-level ${level === l.key ? 'on' : ''} ${RING}`}
-          onClick={() => setLevel(l.key)}
-        >
-          {l.label}
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="le-levels" role="group" aria-label="Reading level">
+        {LEVELS.map((l) => (
+          <button
+            key={l.key}
+            type="button"
+            aria-pressed={level === l.key}
+            className={`le-level ${level === l.key ? 'on' : ''} ${RING}`}
+            onClick={() => setLevel(l.key)}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+      <LengthChoice level={level} />
+    </>
   );
 }
 
@@ -279,18 +313,26 @@ export default function LessonExperience({
   initialLevel = 'adult',
   moreLessons = [],
   onOpenOther = null,
+  courseTitle = '',
+  onCourseList = null, // the lesson's own course, as a list (DR-2379)
   prevLesson = null,
   nextLesson = null,
   onFullPage = null,
   createNarrator = createBrowserTTS,
   lessonTools = null,
   onPresent = null,
+  autoPlay = false, // opened by a Play tap: the voice begins at once (DR-2184)
+  toExam = false, // opened by "Take the exam": Study, with the exam open and in view (DR-2374)
+  fromTop = false, // opened by its title: Read starts at the first words, the kept place offered (DR-2184)
 }) {
   const [mode, setMode] = useState(initialMode);
+  const likeId = record && record.courseKey && lesson && lesson.id ? lessonLikeId(record.courseKey, lesson.id) : null;
+  const tapLike = useDoubleTapLike(likeId);
+  const presentThis = onPresent ? () => onPresent(level) : null;
   // The way this lesson is being used is the way the next one opens (DR-1808).
   useEffect(() => {
-    rememberLessonMode(mode);
-  }, [mode]);
+    if (!(toExam && mode === initialMode)) rememberLessonMode(mode); // an exam is not how the next lesson opens
+  }, [mode, toExam, initialMode]);
   // THE PAGE'S OWN LIGHT (Darrell 2026-11-25: "dark mode needs to respect the wishes of the dark
   // mode... why so much white?" and "the screen's brightness is what some people really want... at
   // least an option"). Both are kept: the cream page stays, and one press turns the page dark. The
@@ -334,6 +376,7 @@ export default function LessonExperience({
   const engineRef = useRef(null);
   const { rate, rateRef, cycleSpeed } = useLessonSpeed(engineRef); // the device's speed (lesson-speed.js, DR-1688)
   const offsetRef = useRef(0);
+  const resumeAtRef = useRef(0);
   const stageRef = useRef(null);
   const rootRef = useRef(null);
   useChromeTop(rootRef);
@@ -361,16 +404,19 @@ export default function LessonExperience({
   // survives a trip to Watch or Listen, and saved so it survives a reload.
   // The place itself is the lesson's ONE shared place (lib/learn-resume.js, DR-0631), the
   // same record the classic page reads; the old per-level paragraph key is read only as a fallback.
-  const [readPages, setReadPages] = useState({});
+  const [readPages, setReadPages] = useState(() => (fromTop ? { [initialLevel]: 0 } : {}));
   const courseKey = record && record.courseKey;
   const readPage = readPages[level] ?? (sharedPage >= 0 ? sharedPage : Number(saved.get(PAGE_KEY(lesson.id, level), 0)) || 0);
+  // A lesson opened at its top keeps the place it already had until the reader passes it (DR-1780, DR-2184).
+  const heldPage = fromTop && level === initialLevel ? sharedPage : -1;
   const setReadPage = useCallback(
     (n) => {
       setReadPages((m) => ({ ...m, [level]: n }));
+      if (n < heldPage) return;
       saved.set(PAGE_KEY(lesson.id, level), n);
       recordReadPlace({ lessonId: lesson.id, courseKey, segments, sentence: paraMap.firstSeg[n] });
     },
-    [lesson.id, level, courseKey, segments, paraMap]
+    [lesson.id, level, courseKey, segments, paraMap, heldPage]
   );
 
   // PROGRESS ON EVIDENCE (DR-1384/1386), through the classic space's savePlace:
@@ -385,6 +431,8 @@ export default function LessonExperience({
   }, [level, started]); // eslint-disable-line react-hooks/exhaustive-deps
   const number = lessonNumberOf(lesson.id);
   const title = record?.displayTitle || lesson.title;
+  // The author's own title sits under a new display title; said twice it only pushes the words down (DR-2184).
+  const original = String(lesson.title || '').trim() === String(title || '').trim() ? '' : lesson.title;
 
   // Estimated start time of every sentence (see CHARS_PER_SEC) at the live rate.
   const starts = useMemo(() => {
@@ -439,6 +487,7 @@ export default function LessonExperience({
     const shared = placeSentence({ lessonId: lesson.id, courseKey: record && record.courseKey, segments });
     const resumeAt = shared > 0 ? shared : Number(saved.get(PROGRESS_KEY(lesson.id, level), 0));
     if (resumeAt > 0 && resumeAt < segments.length) setResumedFrom(resumeAt);
+    resumeAtRef.current = resumeAt > 0 && resumeAt < segments.length - 1 ? resumeAt : 0;
     return () => engine.stop();
   }, [text, lesson.id, level, segments.length, createNarrator, rateRef]); // eslint-disable-line react-hooks/exhaustive-deps -- segments follow text; the record's course never changes for a lesson
 
@@ -515,6 +564,7 @@ export default function LessonExperience({
   const startOver = useCallback(() => {
     const engine = engineRef.current;
     if (!engine) return;
+    setReadingOn(false);
     setResumedFrom(0);
     saved.set(PROGRESS_KEY(lesson.id, level), 0);
     claimBackground();
@@ -537,8 +587,32 @@ export default function LessonExperience({
     [segments] // eslint-disable-line react-hooks/exhaustive-deps
   );
   const skip = useCallback((delta) => jumpTo(idx + delta), [jumpTo, idx]);
-  const claimBackground = useLessonBackground({ status, position: starts[idx] || 0, duration: starts[segments.length] || 0, rate, title, album: record?.courseTitle || '',
-    controls: { play: () => play(), pause, next: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, 1)), prev: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, -1)) } });
+  // PLAY OPENS THE LESSON AND READS IT (DR-2184). Darrell 2026-12-22: "when a user hits play should
+  // begin to actually Open the lesson and start reading it with voice". Play used to open a screen that
+  // held another Play. The voice begins once, at the kept place or the first sentence. Where a browser
+  // refuses a voice it did not see tapped, the lesson's own Play button is still there.
+  const autoPlayed = useRef(false);
+  const [readingOn, setReadingOn] = useState(false);
+  useEffect(() => {
+    if (!autoPlay || autoPlayed.current || !engineRef.current || !segments.length) return;
+    autoPlayed.current = true;
+    setReadingOn(resumeAtRef.current > 0);
+    jumpTo(resumeAtRef.current);
+  }, [autoPlay, segments, jumpTo]);
+  const claimBackground = useLessonBackground({
+    status,
+    position: starts[idx] || 0,
+    duration: starts[segments.length] || 0,
+    rate,
+    title,
+    album: record?.courseTitle || '',
+    controls: {
+      play: () => play(),
+      pause,
+      next: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, 1)),
+      prev: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, -1)),
+    },
+  });
 
   const fullscreen = useCallback(() => {
     if (full) {
@@ -644,7 +718,7 @@ export default function LessonExperience({
   const speedLabel = speedLabelFor(rate);
   // Where you left off, said plainly, with the choice to start over (also after a pause something else ended).
   const leftAt = resumedFrom > 0 ? resumedFrom : idx > 0 && idx < segments.length - 1 ? idx : 0;
-  const leftNote = leftAt > 0 && status === 'idle' && (
+  const leftNote = leftAt > 0 && status === 'idle' && !(mode === 'read' && heldPage > 0) && (
     <p className="le-resume-note" data-testid="le-resume-note">
       Paused at ~{clock(starts[leftAt] || 0)}. Tap play to continue where you left off.{' '}
       <button type="button" className={`le-start-over ${RING}`} onClick={startOver} data-testid="le-start-over">
@@ -653,10 +727,19 @@ export default function LessonExperience({
     </p>
   );
 
+  // Play that picked up a kept place says so, with the way back to the first sentence beside it (DR-2184).
+  const readingOnNote = readingOn && status !== 'idle' && (
+    <p className="le-resume-note" data-testid="le-reading-on">
+      Reading on from where you left off.{' '}
+      <button type="button" className={`le-start-over ${RING}`} onClick={startOver} data-testid="le-start-over">
+        Start over
+      </button>
+    </p>
+  );
   const resumeNote = (
     <>
       <VoiceNote line={voiceNote} />
-      {leftNote}
+      {leftNote || readingOnNote}
     </>
   );
 
@@ -689,7 +772,7 @@ export default function LessonExperience({
             {lessonTools && lessonTools.screenHint}
             {
               <>
-                {resume && (
+                {resume && !(heldPage > 0) && (
                   <div className="le-resume" data-testid="lesson-experience-resume">
                     <span>Pick up where you left off</span>
                     <button type="button" className={`le-nchip on ${RING}`} onClick={continueReading}>
@@ -701,9 +784,10 @@ export default function LessonExperience({
                 {mode === 'watch' && (
                   <section className="le-watch">
                     {/* The four ways sit in the same place in every mode: first, above the lesson (DR-1808). */}
-                    <ModePills mode={mode} setMode={setMode} />
+                    <ModePills mode={mode} setMode={setMode} onPresent={presentThis} likeId={likeId} />
                     <div className="le-player">
-                      <div className={`le-stage le-cap-${capPlace} ${full ? 'le-stage--full' : ''}`} ref={stageRef} data-caption-place={capPlace}>
+                      <div className={`le-stage le-cap-${capPlace} ${full ? 'le-stage--full' : ''}`} ref={stageRef} data-caption-place={capPlace} onDoubleClick={tapLike.onDoubleClick}>
+                        {tapLike.burst}
                         <CoverImage image={record?.image} alt={record?.imageAlt} className="le-stage-img" animated />
                         <div className="le-stage-scrim" aria-hidden="true" />
                         <div className="le-stage-title">
@@ -760,13 +844,12 @@ export default function LessonExperience({
                           CC
                         </button>
                         <CaptionPlaceChip place={capPlace} onCycle={cycleCapPlace} className={RING} />
-                        <PresentChip onPresent={onPresent} className={RING} />
                         <button type="button" className={`le-chip ${RING}`} onClick={fullscreen} aria-label="Full screen">
                           ⛶
                         </button>
                       </div>
                     </div>
-                    <p className="le-original">{lesson.title}</p>
+                    {original && <p className="le-original">{original}</p>}
                     {resumeNote}
                     <div className="le-subtabs" role="tablist" aria-label="Lesson details">
                       {[
@@ -828,11 +911,13 @@ export default function LessonExperience({
                     lesson={lesson}
                     record={record}
                     title={title}
+                    original={original}
+                    keptPage={heldPage}
                     number={number}
                     paragraphs={paragraphs}
                     level={level}
                     setLevel={setLevel}
-                    modePills={<ModePills mode={mode} setMode={setMode} />}
+                    modePills={<ModePills mode={mode} setMode={setMode} onPresent={presentThis} likeId={likeId} />}
                     page={readPage}
                     setPage={setReadPage}
                     narration={{
@@ -856,8 +941,9 @@ export default function LessonExperience({
 
                 {mode === 'listen' && (
                   <section className="le-listen">
-                    <ModePills mode={mode} setMode={setMode} />
-                    <div className="le-listen-art">
+                    <ModePills mode={mode} setMode={setMode} onPresent={presentThis} likeId={likeId} />
+                    <div className="le-listen-art" onDoubleClick={tapLike.onDoubleClick}>
+                      {tapLike.burst}
                       <CoverImage image={record?.image} alt={record?.imageAlt} className="le-listen-img" />
                       <div className="le-stage-scrim" aria-hidden="true" />
                       <div className="le-listen-title">
@@ -870,7 +956,7 @@ export default function LessonExperience({
                         </div>
                       </div>
                     </div>
-                    <p className="le-original">{lesson.title}</p>
+                    {original && <p className="le-original">{original}</p>}
                     <h2 className="le-listen-h">Full Audio Lesson</h2>
                     <LevelChips level={level} setLevel={setLevel} />
                     <p className="le-listen-now" aria-live="polite">
@@ -928,11 +1014,19 @@ export default function LessonExperience({
 
                 {mode === 'study' && (
                   <>
-                    <ModePills mode={mode} setMode={setMode} />
-                    <StudyMode lesson={lesson} record={record} number={number} verses={verses} />
+                    <ModePills mode={mode} setMode={setMode} onPresent={presentThis} likeId={likeId} />
+                    <StudyMode key={level} level={level}
+                      lesson={lesson}
+                      record={record}
+                      number={number}
+                      verses={verses}
+                      toExam={toExam}
+                      conversation={<LessonConversation lesson={lesson} end={false} />}
+                    />
                   </>
                 )}
-                <LessonNav prev={prevLesson} next={nextLesson} onOpen={onOpenOther} />
+                <LessonNav title={title || lesson.title} prev={prevLesson} next={nextLesson} onOpen={onOpenOther} courseTitle={courseTitle} onCourseList={onCourseList} onAllLessons={onExit}
+                  tools={<ModePills mode={mode} setMode={(m) => { setMode(m); scrollToPara(document.querySelector('.le-root'), true); }} onPresent={presentThis} likeId={likeId} />} />
               </>
             }
           </div>
@@ -944,9 +1038,8 @@ export default function LessonExperience({
 
 const SCALE_KEY = 'poe-lesson-experience:read-scale';
 const BOOKMARK_KEY = (id) => `poe-lesson-experience:${id}:bookmark`;
-const SCALES = [0.9, 1, 1.15, 1.3];
+const SCALES = [0.6, 0.75, 0.9, 1, 1.15, 1.3, 1.6, 2];
 
-const AUTO_TURN_KEY = 'poe-lesson-experience:auto-scroll';
 export const PIN_PICTURE_KEY = 'poe-lesson-experience:pin-picture';
 
 function scrollToPara(el, instant = false) {
@@ -987,7 +1080,7 @@ function keepInView(rect, topRoom = 70) {
 // spoken is painted with the house reading highlight (lib/read-follow.js, the
 // CSS Highlight API -- no DOM change, so not one character of the lesson is
 // altered), its paragraph carries a gold rule, and the page scrolls with the voice.
-function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, modePills, page: rawPage, setPage, narration: n }) {
+function ReadMode({ lesson, record, title, original, keptPage = -1, number, paragraphs, level, setLevel, modePills, page: rawPage, setPage, narration: n }) {
   // The Key Teaching box repeats the big idea; 40 of 337 lessons already carry
   // it in their own text (measured 2026-11-25), so it shows only when it adds.
   const bigIdeaInText = useMemo(() => {
@@ -1002,7 +1095,7 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
   const [scaleAt, setScaleAt] = useState(() => {
     const v = Number(saved.get(SCALE_KEY, 1));
     const i = SCALES.indexOf(v);
-    return i >= 0 ? i : 1;
+    return i >= 0 ? i : SCALES.indexOf(1);
   });
   const [mark, setMark] = useState(() => Number(saved.get(BOOKMARK_KEY(lesson.id), -1)));
   const [pen, setPen] = useState(false);
@@ -1020,7 +1113,11 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
       return next;
     });
   };
-  const [autoTurn, setAutoTurn] = useState(() => saved.get(AUTO_TURN_KEY, '1') !== '0');
+  // AUTO-SCROLL IS ON WHEN A LESSON OPENS (Darrell 2026-12-23: "Autoscroll should be default"). It was on by
+  // default and then remembered off for good after one tap, so every later lesson read on out of sight. Off now
+  // holds for the lesson it was tapped in and is never saved.
+  const [autoTurn, setAutoTurn] = useState(true);
+  useEffect(() => setAutoTurn(true), [lesson.id]);
   // THE PICTURE STAYS WITH THE WORDS (Darrell 2026-11-30: "especially the children lessons with the
   // pictures and words... sometimes we have to choose between the reader and pictures... can they
   // coexist properly"). MEASURED: the picture sits above the words, and Read Aloud scrolls the page
@@ -1042,9 +1139,8 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
   const textRef = useRef(null);
   const followRef = useRef({ follow: null, spans: [] });
   const count = paragraphs.length;
-  // `page` is now simply the paragraph at the reading line -- Read is one
-  // continuous scroll (Darrell, 2026-11-25: "No turning pages just scrolling
-  // down"). It is still kept by the parent so the place survives mode trips.
+  // `page` is the paragraph at the reading line; Read is one continuous scroll (Darrell, 2026-11-25:
+  // "No turning pages just scrolling down"). The parent keeps it so the place survives mode trips.
   const page = Math.max(0, Math.min(count - 1, rawPage));
   const narrating = n.status !== 'idle';
   const isPlaying = n.status === 'playing';
@@ -1159,20 +1255,19 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
     setMark(next);
     saved.set(BOOKMARK_KEY(lesson.id), next);
   };
-  const toggleAutoTurn = () => {
-    setAutoTurn((v) => {
-      saved.set(AUTO_TURN_KEY, v ? '0' : '1');
-      return !v;
-    });
-  };
+  const toggleAutoTurn = () => setAutoTurn((v) => !v);
 
   return (
     <section className="le-read">
       {modePills}
       <LevelChips level={level} setLevel={setLevel} />
       <div className="le-book" style={{ '--le-read-scale': SCALES[scaleAt] }}>
-        <h1 className="le-book-title">{title}</h1>
-        <p className="le-original le-original--book">{lesson.title}</p>
+        <BookTitle title={title} />
+        {original && <p className="le-original le-original--book">{original}</p>}
+        <button type="button" className={`le-aloud-cta ${isPlaying ? 'on' : ''} ${RING}`} onClick={readAloud} aria-pressed={isPlaying}>
+          <Icon name="speaker" size={20} />
+          <span>{isPlaying ? 'Pause Read Aloud' : n.status === 'paused' ? 'Resume Read Aloud' : 'Read Aloud'}</span>
+        </button>
         {number != null && (
           <div className="le-book-rule">
             <span aria-hidden="true" />
@@ -1180,20 +1275,9 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
             <span aria-hidden="true" />
           </div>
         )}
-        <figure className={`le-read-hero${pinned ? ' le-read-hero--pinned' : ''}`} ref={heroRef} data-testid="le-read-hero" data-pinned={pinned || undefined}>
-          <CoverImage image={record?.image} alt={record?.imageAlt} className="le-read-hero-img" />
-        </figure>
-        {lesson.anchor?.ref && (
-          <div className="le-wordfirst">
-            <span className="le-wordfirst-k">WORD-FIRST</span>
-            <span className="le-wordfirst-ref">{lesson.anchor.ref}</span>
-          </div>
-        )}
-        <button type="button" className={`le-aloud-cta ${isPlaying ? 'on' : ''} ${RING}`} onClick={readAloud} aria-pressed={isPlaying}>
-          <Icon name="speaker" size={20} />
-          <span>{isPlaying ? 'Pause Read Aloud' : n.status === 'paused' ? 'Resume Read Aloud' : 'Read Aloud'}</span>
-        </button>
+        <ReadTime paragraphs={paragraphs} level={level} aloud={n.total} />
         {n.note || null}
+        <WordFirst refs={lesson.anchor?.ref} />
         {landedAt > 0 && !narrating && (
           <p className="le-resume-note" data-testid="le-read-landed">
             Picked up where you left off: paragraph {landedAt + 1} of {count}.{' '}
@@ -1210,6 +1294,19 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
             </button>
           </p>
         )}
+        {keptPage > 0 && !narrating && page < keptPage && (
+          <p className="le-resume-note" data-testid="le-read-kept">
+            You stopped at paragraph {keptPage + 1} of {count}.{' '}
+            <button type="button" className={`le-start-over ${RING}`} onClick={() => go(keptPage)} data-testid="le-read-go-to-place">
+              Go there
+            </button>
+          </p>
+        )}
+        {/* THE WORD AND THE VOICE COME BEFORE THE PICTURE (DR-2184). On his phone the picture filled the
+            first screen and hid the anchor verse and Read Aloud behind the bottom bar. */}
+        <figure className={`le-read-hero${pinned ? ' le-read-hero--pinned' : ''}`} ref={heroRef} data-testid="le-read-hero" data-pinned={pinned || undefined}>
+          <CoverImage image={record?.image} alt={record?.imageAlt} className="le-read-hero-img" />
+        </figure>
         <ReadSections paragraphs={paragraphs} page={page} onGo={go} />
         <article className="le-book-text" ref={textRef}>
           {paragraphs.map((p, i) => {
@@ -1288,6 +1385,7 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
             })}
           </ol>
         )}
+        {!narrating && <ReadBar paragraphs={paragraphs} level={level} textRef={textRef} line={READING_LINE} />}
         {narrating && (
           <div className="le-narrate" role="group" aria-label="Read Aloud">
             <div className="le-narrate-progress" aria-hidden="true">
@@ -1313,13 +1411,25 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
               Auto-scroll
             </button>
             {record && record.image && record.image.src && (
-              <button type="button" aria-pressed={pinPicture} className={`le-nchip ${pinPicture ? 'on' : ''} ${RING}`} onClick={togglePin} data-testid="le-pin-picture-dock">
+              <button
+                type="button"
+                aria-pressed={pinPicture}
+                className={`le-nchip ${pinPicture ? 'on' : ''} ${RING}`}
+                onClick={togglePin}
+                data-testid="le-pin-picture-dock"
+              >
                 Picture
               </button>
             )}
           </div>
         )}
         <div className="le-bookbar">
+          {!narrating && (
+            <button type="button" className={`le-bb le-bb--aloud ${RING}`} onClick={readAloud} aria-label="Read Aloud from this page">
+              <Icon name="speaker" size={18} />
+              Read Aloud
+            </button>
+          )}
           <button type="button" className={`le-bb ${RING}`} onClick={() => setScale(scaleAt - 1)} aria-label="Smaller text" disabled={scaleAt === 0}>
             A−
           </button>
@@ -1371,11 +1481,6 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
               Go to bookmark
             </button>
           )}
-          {!narrating && (
-            <button type="button" className={`le-bb le-bb--aloud ${RING}`} onClick={readAloud} aria-label="Read Aloud from this page">
-              <Icon name="speaker" size={18} />
-            </button>
-          )}
           {record && record.image && record.image.src && (
             <button
               type="button"
@@ -1387,112 +1492,8 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
               {pinPicture ? 'Picture on' : 'Picture off'}
             </button>
           )}
-          <span className="le-spacer" />
+          <FullScreenButton className={`le-bb le-bb--text le-bb--full ${RING}`} /><span className="le-spacer" />
         </div>
-      </div>
-    </section>
-  );
-}
-
-const NOTES_KEY = (id) => `poe-lesson-experience:${id}:notes`;
-
-function StudySection({ icon, title, open = false, children }) {
-  return (
-    <details className="le-acc" open={open}>
-      <summary className={`le-acc-sum ${RING}`}>
-        <span className="le-acc-icon">
-          <Icon name={icon} size={20} />
-        </span>
-        <span className="le-acc-title">{title}</span>
-        <span className="le-acc-chev" aria-hidden="true">
-          ⌄
-        </span>
-      </summary>
-      <div className="le-acc-body">{children}</div>
-    </details>
-  );
-}
-
-// STUDY — the reference's study guide, filled only from the lesson's own
-// fields: anchor + verses, big idea + benefits, discussion prompts, the
-// in-app practice and the REAL quiz with its real explanations.
-function StudyMode({ lesson, record, number, verses }) {
-  const tools = React.useContext(ExperienceToolsContext);
-  const [notes, setNotes] = useState(() => saved.get(NOTES_KEY(lesson.id), ''));
-  const prompts = lesson.facilitator?.discussionPrompts || [];
-  const questions = lesson.quiz?.questions || [];
-  return (
-    <section className="le-study">
-      <div className="le-study-hero">
-        <CoverImage image={record?.image} alt="" className="le-study-hero-img" />
-        <div className="le-study-hero-scrim" aria-hidden="true" />
-        <div className="le-study-hero-text">
-          <h2 className="le-study-title">Study Guide</h2>
-          {number != null && <p className="le-study-sub">Lesson {number}</p>}
-        </div>
-      </div>
-
-      <div className="le-study-card">
-        <StudySection icon="reflect" title={`Ask ${ARI.name}`} open>
-          <AskAri lesson={lesson} />
-        </StudySection>
-        {tools && tools.downloads && (
-          <StudySection icon="notes" title="Downloads & Sharing">
-            {tools.downloads}
-          </StudySection>
-        )}
-
-        <StudySection icon="scripture" title="Scripture Focus">
-          <ScriptureList lesson={lesson} verses={verses} />
-        </StudySection>
-
-        <StudySection icon="takeaways" title="Key Takeaways">
-          <KeyPoints lesson={lesson} />
-        </StudySection>
-
-        {prompts.length > 0 && (
-          <StudySection icon="reflect" title="Reflection Questions" open>
-            <ol className="le-prompts">
-              {prompts.map((p, i) => (
-                <li key={i}>
-                  <span className="le-num" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  <span>{p}</span>
-                </li>
-              ))}
-            </ol>
-          </StudySection>
-        )}
-
-        <StudySection icon="practice" title="Practice / Exercise">
-          {lesson.inApp && <p className="le-practice">{lesson.inApp}</p>}
-        </StudySection>
-
-        {questions.length > 0 && (
-          <StudySection icon="check" title="Check Your Understanding">
-            <StudyQuiz lesson={lesson} tools={tools} />
-          </StudySection>
-        )}
-
-        <StudySection icon="notes" title="My Notes">
-          <label className="le-notes-label" htmlFor={`le-notes-${lesson.id}`}>
-            Saved on this device only.
-          </label>
-          <textarea
-            id={`le-notes-${lesson.id}`}
-            className="le-notes"
-            rows={5}
-            value={notes}
-            onChange={(e) => {
-              setNotes(e.target.value);
-              saved.set(NOTES_KEY(lesson.id), e.target.value);
-            }}
-          />
-        </StudySection>
-        <StudySection icon="people" title="Stories & Perspectives">
-          <LessonConversation lesson={lesson} end={false} />
-        </StudySection>
       </div>
     </section>
   );

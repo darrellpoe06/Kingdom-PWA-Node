@@ -26,6 +26,7 @@
 //   5. CHROME THAT GROWS WITH THE TEXT. The switches are fixed-size chrome and
 //      the file declares no width cap, so the reader's text size moves the
 //      words and not the furniture (DR-0410 / DR-0438 / DR-0246).
+import { newFocusItem } from '../lib/daily-focus.js'; // his own day, not London's: this failed after six at night
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -331,7 +332,7 @@ describe("Today's Focus and My Goals are written into the world", () => {
   });
 
   it('and renders the item by its real field, not an invented one', () => {
-    const withFocus = { ...world, dailyFocus: [{ id: 'f1', label: 'Call the plumber', done: false, day: new Date().toISOString().slice(0, 10) }] };
+    const withFocus = { ...world, dailyFocus: [newFocusItem('Call the plumber')] };
     render(createElement(LifeHub, hubProps({ data: withFocus })));
     expect(text()).toContain('Call the plumber');
   });

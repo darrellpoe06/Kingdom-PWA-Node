@@ -15,6 +15,7 @@
 // RLS is the real enforcement; the client mirrors it only so the UI matches.
 // =============================================================================
 import supabase from './supabase.js';
+import { held } from './held.js';
 import { churchInstanceId } from './church-instance.js';
 import { parseAdLibs } from './choir-renditions.js';
 
@@ -75,11 +76,11 @@ export async function toggleRenditionLove(renditionId, hasLoved, displayName) {
   if (!tenantId) return { skipped: 'no-church' };
   const userId = session.user.id;
   if (hasLoved) {
-    const { error } = await supabase.from('choir_rendition_loves')
+    const { error } = await held.from('choir_rendition_loves')
       .delete().eq('instance_id', tenantId).eq('rendition_id', renditionId).eq('user_id', userId);
     return error ? { skipped: 'delete-error', error } : { saved: true, loved: false };
   }
-  const { error } = await supabase.from('choir_rendition_loves')
+  const { error } = await held.from('choir_rendition_loves')
     .insert({ instance_id: tenantId, rendition_id: renditionId, user_id: userId });
   return error ? { skipped: 'insert-error', error } : { saved: true, loved: true };
 }
@@ -97,7 +98,7 @@ export async function saveRenditionDetail(renditionId, fields = {}) {
   if (fields.adLibs !== undefined) patch.ad_libs = parseAdLibs(fields.adLibs);
   if (fields.keyboardistNotes !== undefined) patch.keyboardist_notes = (fields.keyboardistNotes || '').trim() || null;
   if (!Object.keys(patch).length) return { skipped: 'no-fields' };
-  const { error } = await supabase.from('choir_songs').update(patch).eq('id', renditionId);
+  const { error } = await held.from('choir_songs').update(patch).eq('id', renditionId);
   return error ? { skipped: 'update-error', error } : { saved: true };
 }
 
@@ -110,7 +111,7 @@ export async function saveRenditionDetail(renditionId, fields = {}) {
 export async function graduateAdLibToArrangement(rowIds, arrangement) {
   const ids = (rowIds || []).filter(Boolean);
   if (!ids.length) return { skipped: 'no-rows' };
-  const { error } = await supabase.from('choir_songs')
+  const { error } = await held.from('choir_songs')
     .update({ arrangement: (arrangement || '').trim() || null }).in('id', ids);
   return error ? { skipped: 'update-error', error } : { saved: true, count: ids.length };
 }

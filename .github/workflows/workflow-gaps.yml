@@ -1,0 +1,20 @@
+# workflow-gaps -- where work has waited too long, on one rolling issue (DR-2326).
+# Runs in the house. Brakes (DR-0248): one read a day, 5 minutes, one at a time.
+name: workflow-gaps
+on:
+  schedule:
+    - cron: '41 11 * * *'
+  workflow_dispatch: {}
+permissions: { contents: read, issues: write }
+concurrency: { group: workflow-gaps, cancel-in-progress: false }
+jobs:
+  look:
+    runs-on: house
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Look, and say what is found
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+        run: bash scripts/workflow-gaps.sh

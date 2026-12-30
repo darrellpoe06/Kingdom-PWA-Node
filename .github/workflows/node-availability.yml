@@ -64,7 +64,7 @@ permissions:
 jobs:
   probe:
     if: ${{ vars.NODE_AVAILABILITY_ENABLED != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: house  # the hosted runner's tailnet join is dead; a runner in the house needs no key (DR-1904)
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v7

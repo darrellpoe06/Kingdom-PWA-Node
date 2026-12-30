@@ -39,10 +39,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import OneVoiceInput from './OneVoiceInput.jsx';
-import LessonInbox from './LessonInbox.jsx';
+import LessonInbox from './LessonInboxLazy.jsx';
 import MemberLessonQueue from './MemberLessonQueue.jsx';
 import GovernanceQueue from './GovernanceQueue.jsx';
 import LessonReviewQueue from './LessonReviewQueue.jsx';
+import LessonRedo from './LessonRedo.jsx';
 import TowerParity from './TowerParity.jsx';
 import { deriveAppDecisions } from '../lib/decisions.js';
 import { useDeviceClass } from '../lib/use-device-class.js';
@@ -95,7 +96,7 @@ function HandoffPanel({ cls }) {
     try { await navigator.clipboard.writeText(url); setCopied('Copied.'); } catch { setCopied('Copy did not work here. The link is below to select.'); }
   };
   const share = async () => {
-    try { await navigator.share({ title: 'Continue in Family Operating Systems', url }); } catch { /* the person closed the sheet */ }
+    try { await navigator.share({ title: 'Continue in PoeTech', url }); } catch { /* the person closed the sheet */ }
   };
   return (
     <div data-testid="station-handoff">
@@ -194,6 +195,7 @@ export default function CreatingStation({
     decide: () => (!signedIn ? signInLine : !isGovernor ? governorLine : (
       <div className="space-y-3">
         <LessonReviewQueue />
+        <LessonRedo />
         <MemberLessonQueue signedIn={signedIn} />
       </div>
     )),

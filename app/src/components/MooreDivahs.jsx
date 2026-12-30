@@ -9,7 +9,9 @@
 // Money is the owner's hand: the board RECORDS how Shay collected (Square /
 // Venmo / Apple Pay); it never processes payment.
 // =============================================================================
+import { holdEnter } from '../lib/enter-sends.js';
 import React, { useEffect, useMemo, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import {
   MOORE_BRAND, ORDER_STAGE_ORDER, orderStageMeta, nextOrderStage, orderClock,
   PRODUCT_TYPES, ORDER_CHANNELS, PAY_METHODS, CHANGE_BANDS, CHANGE_REASONS,
@@ -22,12 +24,15 @@ import { useMooreClasses, addSession, addPaidSignup } from '../lib/use-moore-cla
 import { useMooreInventory, addInventoryItem, adjustInventoryQty } from '../lib/use-moore-inventory.js';
 import AddressField, { osmLink } from './AddressField.jsx';
 import SectionTabs from './SectionTabs.jsx';
+import ShopRequests from './ShopRequests.jsx';
+import { customerNames } from '../lib/shop-requests.js';
 import { fetchMessages, sendMessage, groupThreads } from '../lib/business-messages.js';
 import { fetchShowcase, showcaseImageUrl, sortPieces, addPiece, setPin, removePiece, updatePiece, priceInputToCents } from '../lib/showcase.js';
 import { parseBackfillLines, customersCsv, ordersCsv } from '../lib/moore-backfill.js';
 import { QRCodeSVG } from 'qrcode.react';
 import { MOORE_SHARE_URL, MOORE_SHARE_URL_DISPLAY } from '../lib/moore-door.js';
 import { fetchDoorFeedback, setDoorFeedbackStatus, triageOrder, unhandledCount, openFaults, DOOR_FEEDBACK_AREAS } from '../lib/door-feedback-sync.js';
+import { newestFirst } from '../lib/newest-first.js';
 
 const fmt$ = (cents) => (cents == null ? '—' : `$${(cents / 100).toFixed(2)}`);
 const SERIF = { fontFamily: '"Fraunces", serif' };
@@ -680,6 +685,8 @@ function MessagesSection() {
   const [state, setState] = useState({ phase: 'loading', rows: [] });
   const [openThread, setOpenThread] = useState(null);
   const [draft, setDraft] = useState('');
+  const [names, setNames] = useState({});
+  useEffect(() => { customerNames('moore-divahs').then(setNames); }, []);
   const load = () => fetchMessages('moore-divahs').then((r) => setState({ phase: r.ok ? 'ready' : 'signed-out', rows: r.rows }));
   useEffect(() => { load(); }, []);
   const threads = useMemo(() => groupThreads(state.rows), [state.rows]);
@@ -704,25 +711,25 @@ function MessagesSection() {
             <div key={t.customerUserId} className="rounded-xl border border-[#E8E2D8] bg-white p-2">
               <button type="button" className="flex w-full items-center justify-between text-left text-sm" onClick={() => setOpenThread(openThread === t.customerUserId ? null : t.customerUserId)}>
                 <span className="text-[#1A1815]">
-                  <strong>Customer {String(t.customerUserId).slice(0, 8)}</strong>
+                  <strong>{names[t.customerUserId] || `Customer ${String(t.customerUserId).slice(0, 8)}`}</strong>
                   <span className="text-[#5A5751]"> · {t.messages.length} messages · {t.last ? new Date(t.lastAt).toLocaleString() : ''}</span>
                 </span>
                 {t.unansweredFromCustomer && <span className="rounded-full border border-[#B85838] px-2 py-0.5 text-xs text-[#B85838]">needs reply</span>}
               </button>
               {openThread === t.customerUserId && (
                 <div className="mt-2">
+                  <form onSubmit={reply} className="mb-2 flex gap-2">
+                    <input aria-label="Reply to customer" onKeyDown={holdEnter} placeholder="Reply…" className="flex-1 rounded border border-[#E8E2D8] bg-white px-2 py-1.5 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} />
+                    <button type="submit" className="rounded-lg bg-[#B85838] px-3 py-1.5 text-sm font-semibold text-white">Send</button>
+                  </form>
                   <div className="max-h-56 space-y-1.5 overflow-y-auto rounded-lg border border-[#E8E2D8] bg-[#FAF8F4] p-2">
-                    {t.messages.map((m, i) => (
+                    {newestFirst(t.messages).map((m, i) => (
                       <div key={i} className={`max-w-[85%] rounded-lg px-2 py-1 text-sm ${m.sender === 'steward' ? 'ml-auto border border-[#5A6E3D]' : 'border border-[#E8E2D8]'} text-[#1A1815]`}>
                         <span className="block text-xs text-[#5A5751]">{m.sender === 'steward' ? 'You' : 'Customer'} · {new Date(m.created_at).toLocaleString()}</span>
-                        {m.body}
+                        <MessageWords text={m.body} />
                       </div>
                     ))}
                   </div>
-                  <form onSubmit={reply} className="mt-2 flex gap-2">
-                    <input aria-label="Reply to customer" placeholder="Reply…" className="flex-1 rounded border border-[#E8E2D8] bg-white px-2 py-1.5 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} />
-                    <button type="submit" className="rounded-lg bg-[#B85838] px-3 py-1.5 text-sm font-semibold text-white">Send</button>
-                  </form>
                 </div>
               )}
             </div>
@@ -900,7 +907,7 @@ export default function MooreDivahs() {
       id: 'orders',
       label: 'Orders',
       icon: 'pin',
-      render: () => (real.length === 0 ? (
+      render: () => (<><ShopRequests />{real.length === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-[#E8E2D8] p-6 text-center text-sm text-[#5A5751]">
           No orders yet — tap <strong>+ New order</strong> when the next DM lands.
           Every number above stays honest: it moves only when a real order does.
@@ -921,7 +928,7 @@ export default function MooreDivahs() {
             </div>
           );
         })
-      )),
+      )}</>),
     },
     { id: 'classes', label: 'Classes', icon: 'calendar', render: () => <ClassesSection /> },
     { id: 'messages', label: 'Messages', icon: 'chat', render: () => <MessagesSection /> },

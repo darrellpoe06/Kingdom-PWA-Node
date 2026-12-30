@@ -234,7 +234,7 @@ describe('L266 exists, is numbered, and is dated the day it was built', () => {
     expect(LIVING_LESSONS_ADDED['ll258-he-gave-us-everything-we-need-until-we-want-what-he-wants'] <= LIVING_LESSONS_ADDED[ID]).toBe(true);
   });
   it('names the road honestly: Darrell sent it into the app, and the speaker is named as the source names him', () => {
-    expect(L.lesson).toContain('Darrell sent a conference lecture into the app');
+    expect(L.lesson).toContain('Darrell sent a conference lecture into the PoeTech app');
     expect(L.lesson).toContain('Wes Huff at the Apologetics Canada Ontario Conference');
     expect(L.lesson).toContain('rendered here for meaning');
     // The one thing the lesson must never do with a named real person (the

@@ -76,12 +76,12 @@ async function settle() {
       await Promise.resolve();
     });
 }
-async function mount(table, confirm = () => true) {
+async function mount(table, confirm = () => true, canRemove = true) {
   container = document.createElement('div');
   document.body.appendChild(container);
   await act(async () => {
     root = createRoot(container);
-    root.render(createElement(RoomCount, { rental: RENTAL, io: table.io, confirm }));
+    root.render(createElement(RoomCount, { rental: RENTAL, canRemove, io: table.io, confirm }));
   });
   await settle();
 }
@@ -125,6 +125,14 @@ describe('on the form', () => {
     expect(at('room-count-bath-n').textContent).toBe('1');
     expect(at('room-count-half-n').textContent).toBe('0');
     expect(container.textContent).toMatch(/1 other room\(s\) are on this door too/);
+  });
+
+  it('PROVEN-TO-CATCH: only the owner takes a room away (#3532); a manager can add, never minus', async () => {
+    await mount(fakeTable(), () => true, false);
+    const minus = [...at('room-count-bedroom').querySelectorAll('button')].find((x) => x.getAttribute('aria-label').startsWith('One fewer'));
+    const plus = [...at('room-count-bedroom').querySelectorAll('button')].find((x) => x.getAttribute('aria-label').startsWith('One more'));
+    expect(minus.disabled).toBe(true);
+    expect(plus.disabled).toBe(false);
   });
 
   it('a plus on Bedrooms writes one bedroom row and shows what was read back', async () => {
@@ -197,7 +205,7 @@ describe('it is on the form a door is edited in', () => {
   it('EditRental renders it, between the place and what the door is offered as', () => {
     const src = readFileSync(resolve(__dirname, '../modules/properties/DoorTabs.jsx'), 'utf8');
     const form = src.slice(src.indexOf('function EditRental('), src.indexOf('function DoorQR('));
-    expect(form).toContain('<RoomCount rental={rental} />');
+    expect(form).toContain('<RoomCount rental={rental} canRemove={canRemove} />');
     expect(form.indexOf('<RoomCount')).toBeGreaterThan(form.indexOf("set('state')"));
     expect(form.indexOf('<RoomCount')).toBeLessThan(form.indexOf('data-testid="offering-boxes"'));
   });

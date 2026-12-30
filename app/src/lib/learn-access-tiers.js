@@ -123,7 +123,7 @@ export function lessonAccess({ department, band = 'standard', lessonIndex = 0 } 
   if (accessTier(department) === 'formation') return { free: true, needs: null, why: 'spiritual: free at every level' };
   if (ALWAYS_FREE_BANDS.includes(String(band || '').toLowerCase())) return { free: true, needs: null, why: 'the child level of every lesson is free' };
   if (!(Number(lessonIndex) > 0)) return { free: true, needs: null, why: 'the first lesson of every course is free' };
-  return { free: false, needs: PREMIUM_TIER, why: 'a rigorous level of a Family Operating Systems subject: Plus' };
+  return { free: false, needs: PREMIUM_TIER, why: 'a rigorous level of a PoeTech subject: PoeTech+' };
 }
 
 /** A summary over (course -> department) pairs, for a surface or a report. */

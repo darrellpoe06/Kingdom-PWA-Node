@@ -23,7 +23,7 @@ const NOW = Date.parse('2026-11-30T22:30:00Z');
 const RECEIPT = {
   seen: true,
   at: '2026-11-30T22:15:00Z',
-  voice_clone: { step: 'torch', of: 2, tried_at: '2026-11-30T03:00:00Z', next_try_at: '2026-12-01T03:00:00Z' },
+  voice_clone: { step: 'torch', of: 2, tried_at: '2026-11-30T03:00:00Z', next_try_at: '2026-12-01T18:00:00Z' },
 };
 const flush = async (n = 12) => {
   for (let i = 0; i < n; i += 1) await Promise.resolve();
@@ -33,7 +33,7 @@ describe('the receipt is read plainly', () => {
   it('reads the step, its place and the daily retry', () => {
     const s = cloneStateOf(RECEIPT);
     expect(s).toMatchObject({ step: 'torch', of: 2, rtf: null });
-    expect(s.nextTryAt).toBe(Date.parse('2026-12-01T03:00:00Z'));
+    expect(s.nextTryAt).toBe(Date.parse('2026-12-01T18:00:00Z'));
   });
 
   it('an older heartbeat with no clone, or a step it does not know, is null: never guessed', () => {

@@ -26,10 +26,14 @@
 //     against the room it came from.
 // =============================================================================
 
+import { everyWord } from './lesson-people.js';
 import { lessonShareText } from './lesson-format.js';
 import { SHARE_HOW_TO, lessonShareMessage, lessonSummary, withShareToken, isShareToken } from './lesson-share.js';
 import { courseDepartment } from './learn-organize.js';
 import { lessonPreviewUrl } from './learn-link-preview.js';
+
+/** The one course whose lessons arrive every day. Kept here so a screen can name it without its books. */
+export const LIVING_LESSONS_KEY = 'living-lessons';
 
 export const LEARN_LINK_PARAMS = { course: 'course', lesson: 'lesson' };
 
@@ -79,7 +83,7 @@ export const LOVE_CORNER_DEPARTMENTS = Object.freeze([
 
 export const LESSON_DOORS = Object.freeze({
   lovecorner: Object.freeze({ key: 'lovecorner', path: '/lovecorner/app/', brand: 'The Love Corner' }),
-  poetech: Object.freeze({ key: 'poetech', path: '/poetech-app/', brand: 'Family Operating Systems' }),
+  poetech: Object.freeze({ key: 'poetech', path: '/poetech-app/', brand: 'PoeTech' }),
 });
 
 /** The door a course's lessons open in, from its department. */
@@ -134,6 +138,76 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and',
     why: 'This teaching was built twice from the same messages. The two are now one lesson, which weighs every voice by the Word.',
   }),
+  'll409-the-faith-and-community-of-black-men-part-1-belief-and-practice': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll389-not-by-might-nor-by-power-the-light-the-young-are-leaving',
+    why: 'This teaching was built twice from the same research. The two are now one lesson, which weighs every voice by the Word.',
+  }),
+  'll426-finding-identity-and-truth-in-yahwehs-word-a-liberating-revelation': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested',
+    why: 'This teaching was built twice from the same video. The two are now one lesson, which weighs every voice by the Word.',
+  }),
+  'll425-the-unfinished-struggle-for-racial-justice-a-biblical-perspective': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race',
+    why: 'Folded into L383, which teaches the same sent-in clip (DR-2129).',
+  }),
+  'll427-the-importance-of-biblical-integrity-and-spiritual-preparedness': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the',
+    why: 'Folded into L388, which teaches the same sent-in video (DR-2130).',
+  }),
+  'll428-the-strategic-shift-in-black-communities-peace-and-autonomy': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll379-in-returning-and-rest-a-people-who-stayed-home-the-burden',
+    why: 'Folded into L379, which teaches the same sent-in video (DR-2131).',
+  }),
+  'll430-the-return-of-christ-and-eternal-destiny': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll391-who-only-hath-immortality-where-a-prophecy-chart-came-from',
+    why: 'Folded into L391, which teaches the same sent-in video (DR-2132).',
+  }),
+  'll433-addressing-racial-microaggressions-in-the-workplace-part-1-of-6': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll392-no-respect-of-persons-at-work-the-low-expectation-the-just',
+    why: 'Folded into L392, which teaches the same sent-in video (DR-2133).',
+  }),
+  'll434-engaging-with-diverse-perspectives-standing-on-truth': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll396-the-ear-trieth-words-the-speaker-who-was-uninvited',
+    why: 'Folded into L396, which teaches the same sent-in video (DR-2141).',
+  }),
+  'll436-pursuing-justice-with-unconditional-love': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll398-mercy-rejoiceth-against-judgment-the-all-season-soldier',
+    why: 'Folded into L398, which teaches the same sent-in episode (DR-2142).',
+  }),
+  'll444-understanding-history-through-the-lens-of-scripture-part-1-the-shaping-of': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll400-liberty-proclaimed-and-taken-back-reconstruction-and-the',
+    why: 'Folded into L400, which teaches the same sent-in conversation (DR-2143).',
+  }),
+  'll445-the-biblical-purpose-and-proper-practice-of-tongues-in-church-worship': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll378-unto-edifying-not-into-the-air',
+    why: 'Folded into L378, which teaches the same sent-in study (DR-2144).',
+  }),
+  'll446-the-rise-and-decline-of-black-towns-part-i-foundations-in-scripture': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll381-they-shall-not-build-and-another-inhabit-the-freedom-towns',
+    why: 'Folded into L381, which teaches the same sent-in documentary (DR-2145).',
+  }),
+  'll449-the-importance-of-accountability-and-unity-among-black-communities': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before',
+    why: 'Folded into L393 (DR-2153): one sent-in row, one lesson.',
+  }),
+  'll429-systemic-racism-and-its-impact-on-society': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll382-hatred-is-expensive-hamans-ten-thousand-talents-the-drained',
+    why: 'Folded into L382 (DR-2164): one sent-in row, one lesson.',
+  }),
 });
 
 /**
@@ -180,10 +254,28 @@ export function parseLessonLink(search) {
 export const LINK_RELEASE_EVENTS = Object.freeze(['click', 'keydown']);
 let arrived = null;
 
+// THE APP UPDATING ITSELF IS NOT THE READER LEAVING (2026-12-25, seen on the live site: a shared lesson
+// opened, the new version loaded the page again, and the reader was left on Learn's home). The held link
+// is also kept for this tab for two minutes, until the reader first acts, so that one reload finds it.
+const HELD = 'poetech:arrived-link';
+export const HELD_FOR_MS = 120000;
+const tab = (win, f) => {
+  try {
+    return f(win.sessionStorage);
+  } catch (_) {
+    return null;
+  }
+};
+function heldFromReload(win) {
+  const h = tab(win, (s) => JSON.parse(s.getItem(HELD) || 'null'));
+  return h && h.link && Date.now() - h.at < HELD_FOR_MS ? h.link : null;
+}
+
 function releaseOnFirstAct(win) {
   if (!win || typeof win.addEventListener !== 'function') return;
   const release = () => {
     arrived = null;
+    tab(win, (s) => s.removeItem(HELD));
     for (const ev of LINK_RELEASE_EVENTS) win.removeEventListener(ev, release, true);
   };
   for (const ev of LINK_RELEASE_EVENTS) win.addEventListener(ev, release, true);
@@ -192,8 +284,12 @@ function releaseOnFirstAct(win) {
 export function takeLessonLink(win = typeof window !== 'undefined' ? window : null) {
   const search = (win && win.location && win.location.search) || '';
   const out = parseLessonLink(search);
-  if (!out.courseKey && !out.lessonId) return arrived ? { ...arrived } : out;
+  if (!out.courseKey && !out.lessonId) {
+    if (!arrived && (arrived = heldFromReload(win))) releaseOnFirstAct(win);
+    return arrived ? { ...arrived } : out;
+  }
   arrived = { ...out };
+  tab(win, (s) => s.setItem(HELD, JSON.stringify({ at: Date.now(), link: out })));
   releaseOnFirstAct(win);
   try {
     const url = new URL(win.location.href);
@@ -206,11 +302,13 @@ export function takeLessonLink(win = typeof window !== 'undefined' ? window : nu
 /** Tests only: forget the held link (a fresh page load). */
 // Whether this page load arrived on a lesson link that is still held. The Learn door reads it so a remount during
 // the load keeps the lesson the link named, after Learn has taken the link out of the address.
-export function hasHeldLessonLink() {
+export function hasHeldLessonLink(win = typeof window !== 'undefined' ? window : null) {
+  if (!arrived && (arrived = heldFromReload(win))) releaseOnFirstAct(win);
   return !!(arrived && (arrived.courseKey || arrived.lessonId));
 }
-export function forgetArrivedLink() {
+export function forgetArrivedLink(win = typeof window !== 'undefined' ? window : null) {
   arrived = null;
+  tab(win, (s) => s.removeItem(HELD));
 }
 
 const line = (s) => String(s == null ? '' : s).trim();
@@ -271,6 +369,7 @@ export function lessonCopyBlock(module, { url = '', level = 'standard' } = {}) {
     lessonShareText(line(module.bigIdea)),
     '',
     lessonShareText(line(body)),
+    ...(everyWord(module, level) ? ['', everyWord(module, level === 'standard' ? 'adult' : level)] : []),
   ];
   if (module.anchor && module.anchor.ref) out.push('', `Anchor — ${module.anchor.ref}`);
   if (url) out.push('', url);

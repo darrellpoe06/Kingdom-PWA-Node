@@ -19,9 +19,10 @@
 // =============================================================================
 import { classifyVoiceGender } from './voice-assignment.js';
 
-/** A fresh pin for a reading that is starting. */
-export function newReadingPin(gender) {
-  return { gender: gender === 'male' ? 'male' : 'female', uri: undefined, matched: false };
+/** A fresh pin for a reading that is starting. `key` is which of our own voices reads it ('john'), its kind when none was named (DR-2533). */
+export function newReadingPin(gender, key) {
+  const kind = gender === 'male' ? 'male' : 'female';
+  return { gender: kind, key: key || kind, uri: undefined, matched: false };
 }
 
 /**

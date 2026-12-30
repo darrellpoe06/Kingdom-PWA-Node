@@ -74,7 +74,7 @@ export const BROADCAST_META = {
   // The per-week hands-on for THIS course happens at the real broadcast booth /
   // the operator's station, not on an app screen — so the label reads honestly.
   handsOnLabel: 'At your station',
-  footer: '_Taught by Darrell Poe, to the standard Yahweh sets · The Church of the Living God broadcast team · built on Family Operating Systems. Founded on the cameras Deacon Wright started with the Bishop._',
+  footer: '_Taught by Darrell Poe, to the standard Yahweh sets · The Church of the Living God broadcast team · built on PoeTech. Founded on the cameras Deacon Wright started with the Bishop._',
 };
 
 // The session rhythm every week follows — mirrors the youth class exactly (75 min)

@@ -9,9 +9,9 @@
 // fonts (no text-[Npx]), no device-font emoji (UiIcon where a glyph earns its
 // place), no width-cap classes — this file carries NO consistency-guard
 // baseline debt on purpose.
-import '../lib/build-manifests.js'; // the build-time manifests, held once (DR-1214)
 import React, { useState } from 'react';
 import { Queue } from './Queue.jsx';
+import { decisionLedger, useDecisionLedger } from '../lib/board-records.js';
 import { queueFreshness, QUEUE_STALE_DAYS } from '../lib/queue-freshness.js';
 import { compressImageFile, isLikelyImageFile } from '../lib/image.js';
 import { filesFromClipboardEvent } from '../lib/paste-input.js';
@@ -29,6 +29,7 @@ import { saveExtraction } from '../lib/use-discovery.js';
 // "~46" was already stale at 49 when the 2026-07-10 static-data hunt found it).
 import { OPPORTUNITY_LIBRARY } from '../lib/opportunity-capacity.js';
 import UiIcon from './UiIcon.jsx';
+import RequestTalk from './RequestTalk.jsx';
 import { setFeedbackTriage, triageLabel } from '../lib/feedback-loop.js';
 import { markArrivalsSeen, SCREEN_KINDS } from '../lib/arrivals.js';
 import supabase from '../lib/supabase.js';
@@ -95,18 +96,18 @@ export const FEEDBACK_AREAS = [
     ['xref-strip', '└ Cross-reference strip (rooms · equipment · leases · capex · watchlist)'],
   ]},
   { group: 'Books', items: [
-    ['books-entities', 'Books · Entities'],
-    ['books-accounts', 'Books · Accounts (cash / credit split)'],
+    ['books-entities', 'Money · Accounts · Entities'],
+    ['books-accounts', 'Money · Accounts (cash / credit split)'],
     ['buffer-fund', '└ Buffer Fund (slider + target)'],
-    ['debts', 'Books · Debts · Snowball / Avalanche'],
-    ['books-transactions', 'Books · Transactions'],
+    ['debts', 'Money · Debt Freedom · Debts · Snowball / Avalanche'],
+    ['books-transactions', 'Money · Transactions'],
     ['books-forecast', '└ 30/60/90 forecast vs trailing actuals'],
-    ['books-imported', 'Books · Imported (bank / statement import)'],
-    ['books-cart', 'Books · Subscriptions / Cart'],
-    ['books-1099', 'Books · 1099 tracking'],
+    ['books-imported', 'Money · Transactions · Imported (bank / statement import)'],
+    ['books-cart', 'Money · Bills · Subscriptions'],
+    ['books-1099', 'Money · Reports · 1099s'],
     ['worker-ops', '└ 1099 · Worker voice (worker perspectives on operations)'],
-    ['books-calendar', 'Books · Calendar (recurring · incidents · events)'],
-    ['books-legal', 'Books · Legal (entity / account legal flags)'],
+    ['books-calendar', 'Money · Bills · Calendar (recurring · incidents · events)'],
+    ['books-legal', 'Money · Accounts · Legal (entity / account legal flags)'],
   ]},
   { group: 'Inbound', items: [
     ['inbound', 'Inbound · call / inquiry capture → routing'],
@@ -139,7 +140,7 @@ export const FEEDBACK_AREAS = [
     ['scope-payment', '└ Scope · materials-paid-by + payment policy'],
     ['inventory-forecast', 'Projects · Inventory & 12-month capital forecast'],
     ['savings-prompts', '└ Savings prompts per capex item'],
-    ['build-board', 'Projects · App Build board (Building · Next · Gated · Shipped lanes)'],
+    ['build-board', 'Projects · PoeTech Build board (Building · Next · Gated · Shipped lanes)'],
     ['build-kpi', '└ KPI status dots + Key (legend)'],
     ['build-workflows', '└ Workflow status feed'],
     ['build-llm-health', '└ Local-LLM health card'],
@@ -156,7 +157,7 @@ export const FEEDBACK_AREAS = [
     ['opportunities-library', `└ Curated opportunity library (${OPPORTUNITY_LIBRARY.length} entries)`],
     ['opportunities-wrap', '└ "Wrap me with the tech" handoff'],
     ['opportunities-pipeline', '└ Active pipeline'],
-    ['services-portfolio', '└ Family Operating Systems Services Portfolio'],
+    ['services-portfolio', '└ PoeTech Services Portfolio'],
     ['skill-profiles', '└ Skill profiles'],
   ]},
   { group: 'Notes', items: [
@@ -278,6 +279,7 @@ export const FEEDBACK_AREAS = [
     ['church-devices', 'Church · Device Inventory (staff: asset register — NAS · GPU nodes · VX1000 · LED wall · network · cameras · sound + idle-GPU compute pool)'],
     ['church-infra-plan', 'Church · Infra Plan (staff: 5x3090 sovereign rig + on-prem cameras roadmap; VISION-FAIRNESS gate)'],
     ['church-observe', 'Church · Observation (staff room-photo board)'],
+    ['church-classes', 'Church · Classes (the children, their teachers, and the flock together)'],
     ['church-pulpit', "Church · The Word — Migdal (Bishop's study — historical sermons + corpus-grounded prep)"],
     ['church-scripture', 'Church · Scripture (themed, depth-adaptive KJV library — His perspective + His love, for the soul)'],
     ['pulpit-library', '└ The Word — Migdal · Message library (watch · document · reuse)'],
@@ -308,7 +310,7 @@ export const FEEDBACK_AREAS = [
     ['about-modules', 'About · planned modules + vote'],
     ['about-markets', 'About · markets we serve'],
     ['about-community', 'About · community partnership model'],
-    ['tier-gating', 'Tier gating (Foundation / Plus / Family / Premium / Business)'],
+    ['tier-gating', 'Tier gating (Foundation / PoeTech+ / Family / Premium / Business)'],
     ['tier-switcher', 'Tier switcher (header dropdown)'],
     ['admin', 'Admin · backend controls — people & access, data & loops, system & build, internal surfaces'],
   ]},
@@ -392,6 +394,7 @@ export function mergeMine(remote = [], local = []) {
 }
 
 export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey = null, initialWhere = null, myFeedback = [], outcomeDeps = OUTCOME_DEPS }) {
+  const ledger = useDecisionLedger(); // one ledger for the count and the list below it, so they always agree
   const [rating, setRating] = useState('');
   // Pre-fill area from the currently-active view if it maps to an area key.
   // `initialAreaKey` wins: a surface that KNOWS what this note is about (the
@@ -464,7 +467,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
   // The fold of earlier notes (DR-0740): closed by default, and while closed
   // it still says where every note stands, in one line.
   const [earlierOpen, setEarlierOpen] = React.useState(false);
-  const earlierTally = tallyText(myNotes, { delivery: outcomeDelivery, board: myFeedback });
+  const earlierTally = tallyText(myNotes, { delivery: outcomeDelivery, board: myFeedback, ledger });
 
   const toggleCategory = (k) => setCategories(prev => prev.includes(k) ? prev.filter(c => c !== k) : [...prev, k]);
 
@@ -570,7 +573,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
 
             <p className="text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>{receipt.body}</p>
 
-            <IntakeOutcomeList notes={myNotes} board={myFeedback} delivery={outcomeDelivery} onReply={(n) => { setReceipt(null); setReplyTo(n); }} />
+            <IntakeOutcomeList notes={myNotes} board={myFeedback} delivery={outcomeDelivery} ledger={ledger} onReply={(n) => { setReceipt(null); setReplyTo(n); }} />
 
             <div className="flex gap-2 pt-2 border-t border-[#E8E4DC]">
               <button type="button" onClick={() => { setReceipt(null); setRating(''); setCategories([]); setWhatsWorking(''); setWhatsNot(''); setWhatsMissing(''); setScreenshots([]); setFormError(''); }}
@@ -624,7 +627,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
                 {earlierTally && <span className="w-full normal-case tracking-normal font-normal text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }} data-testid="feedback-earlier-tally">{earlierTally}</span>}
               </summary>
               <div className="mt-2">
-                <IntakeOutcomeList notes={myNotes} board={myFeedback} delivery={outcomeDelivery} onReply={(n) => setReplyTo(n)} />
+                <IntakeOutcomeList notes={myNotes} board={myFeedback} delivery={outcomeDelivery} ledger={ledger} onReply={(n) => setReplyTo(n)} />
               </div>
             </details>
           )}
@@ -761,10 +764,9 @@ function feedbackSummary(f, maxLen = 60) {
 // The steward's view of every intake (DR-0625): each note's category and the
 // basis it stands on, and the exact outcome the sender reads, so nobody writes
 // a reply by hand and every automatic answer can be checked.
-const PANEL_LEDGER = (typeof __DR_LEDGER__ !== 'undefined') ? __DR_LEDGER__ : { ok: false, items: [] };
 const INTAKE_FILTERS = [['people', 'All from people'], ...CATEGORY_ORDER.map((k) => [k, INTAKE_CATEGORIES[k].label])];
 
-export function categorizeBoard(feedback = [], ledger = PANEL_LEDGER) {
+export function categorizeBoard(feedback = [], ledger = decisionLedger()) {
   const history = feedback || [];
   const byId = new Map();
   for (const f of history) {
@@ -775,7 +777,8 @@ export function categorizeBoard(feedback = [], ledger = PANEL_LEDGER) {
   return byId;
 }
 
-export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, deleteFeedback, triageDeps = null, ledger = PANEL_LEDGER, fetchImages = null }) {
+export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, deleteFeedback, triageDeps = null, ledger: given = null, fetchImages = null, talkIo = null }) {
+  const ledger = useDecisionLedger(given);
   // THE LOOP CLOSES HERE (DR-0616): every move a steward makes is written to
   // the note's row, and the sender's receipt reads it. `triaged` shows the move
   // at once while the realtime refresh catches up.
@@ -971,6 +974,7 @@ export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, d
               if (n === 0) return null;
               return <FeedbackScreenshots id={f.id} count={n} initial={imgs} {...(fetchImages ? { fetchImages } : {})} />;
             })()}
+            <RequestTalk key={f.id} quiet id={f.id} where={f.area || ''} words={[f.whatsWorking, f.whatsNot, f.whatsMissing].filter(Boolean).join('\n')} {...(talkIo ? { io: talkIo } : {})} />
           </div>
         )}
         renderCard={(f) => {

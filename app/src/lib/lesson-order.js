@@ -18,6 +18,7 @@
 // Level 1) keep the course's own order and its own week count — there is no
 // lesson number to read, and inventing one would be painting.
 // =============================================================================
+import { likesOf, lessonLikeId } from './likes-store.js';
 import { divisionOf, wantsSections, LESSON_DIVISIONS } from './lesson-sections.js';
 
 /** The lesson's own number from its id ("ll192-…" → 192, "sov3-…" → 3); null when the id carries none. */
@@ -166,6 +167,8 @@ export const LESSON_ORDERS = [
   { key: 'divisions', label: 'By the Word’s divisions' },
   // DR-1775: the lesson-level twin of the course sort's "Recently opened by you" (DR-0686).
   { key: 'opened', label: 'Recently opened by you' },
+  // DR-2379: "allowed to see what others like the most".
+  { key: 'liked', label: 'Most hearts' },
 ];
 // ALL LESSONS OPENS ON THE LATEST (DR-1808). Darrell 2026-12-08: "opening All Lessons should show the
 // latest list of All Lessons... in chronological order based on today's latest." A numbered course's
@@ -173,6 +176,14 @@ export const LESSON_ORDERS = [
 // not ordered themself now opens newest first; a course with no numbers keeps its course order
 // (offeredOrder), a picked order is still kept per course, and Previous / Next still walk by number.
 export const DEFAULT_LESSON_ORDER = 'newest';
+
+// A COURSE BEGINS AT LESSON ONE (DR-2406). Darrell 2026-12-26, on Historical Truth opening at lesson
+// eight: "Open new users into the beginning of those with lesson one... Chronological order... by
+// default to those... however keep their sorts... after they sort." His rule above was about the
+// running list. So a course taught from one lesson to the next opens on its first lesson, and the
+// weekly series, which never ends, still opens on its latest. A picked order is kept either way.
+export const RUNNING_SERIES = Object.freeze(['living-lessons']);
+export const defaultLessonOrder = (courseKey) => (RUNNING_SERIES.includes(courseKey) ? DEFAULT_LESSON_ORDER : 'number');
 
 /**
  * True when every lesson carries a recorded day and, in number order, the days
@@ -192,9 +203,9 @@ export function ordersFor({ numbered, hasSections, dated, numberIsOldest = dated
   return LESSON_ORDERS
     .filter((o) => {
       if (o.key === 'divisions') return !!hasSections;
-      if (o.key === 'opened') return !!opened;
       if (o.key === 'course') return !numbered;
-      if (o.key === 'number' || o.key === 'newest') return !!numbered;
+      if (o.key === 'opened') return !!opened;
+      if (o.key === 'number') return !!numbered; // newest first is on every course (DR-2406: "all options not a reduced amount")
       return true;
     })
     .map((o) => {
@@ -227,7 +238,7 @@ const ORDER_ALIASES = { order: 'number', az: 'title', za: 'title-desc' };
 export function canonicalOrder(order) {
   return ORDER_ALIASES[order] || order;
 }
-export function sortLessons(list, order, { lessonOf = (x) => x, titleOf = null, openedAt = () => 0 } = {}) {
+export function sortLessons(list, order, { lessonOf = (x) => x, titleOf = null, openedAt = () => 0, courseKey = '' } = {}) {
   const key = canonicalOrder(order);
   const rows = (Array.isArray(list) ? list : []).map((x, i) => {
     const m = lessonOf(x) || {};
@@ -256,6 +267,10 @@ export function sortLessons(list, order, { lessonOf = (x) => x, titleOf = null, 
       return rank.has(k) ? rank.get(k) : rank.size;
     };
     return out(rows.sort((a, b) => r(a) - r(b) || byNumber(a, b)));
+  }
+  if (key === 'liked') {
+    const at = (y) => likesOf('lesson', lessonLikeId(courseKey, y.m.id)).likes;
+    return out(rows.sort((a, b) => (at(b) - at(a)) || -byNumber(a, b)));
   }
   if (key === 'opened') {
     const at = (y) => Number(openedAt(y.m.id)) || 0;

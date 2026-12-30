@@ -170,6 +170,62 @@ const FOLDED_AWAY = {
     into: 'll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and',
     why: 'DR-2097 \u2014 L423 was built by the house model from ten rows that L390 already teaches whole: Hebrews in Egypt, Jesus a Jew of Judah, the true children of Abraham by faith, and the false crown of white superiority (DR-1957 and DR-1846 stand). L390 keeps the teaching; L423 carried nothing new and true that L390 lacked, so nothing was moved, and L390 gained its WEIGHED BY THE WORD and WHY HE ALLOWS IT sections in the adult lesson and all four bands. No ll423 will exist again.',
   },
+  409: {
+    into: 'll389-not-by-might-nor-by-power-the-light-the-young-are-leaving',
+    why: 'DR-2109 \u2014 L409 was built by the house model from row 825019ca, which L389 had already been built from (DR-1845 names it), and it repeated John 3:16 and Acts 4:12 again and again (DR-1928 stands). L409 carried nothing new and true that L389 lacked: its earnings, business and inheritance figures are the ones DR-1845 left untaught as unchecked, so nothing was moved, and L389 gained WEIGHED BY THE WORD and WHY HE ALLOWS IT in the adult lesson and all four bands. No ll409 will exist again.',
+  },
+  426: {
+    into: 'll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested',
+    why: 'DR-2110 \u2014 L426 was built by the house model from row 62aaeeab, which L397 had already been built from (DR-1853 names it), and it drifted from that row into a story about art, money and a modern state that the row does not hold (DR-1960 stands). Under DR-2084 none of that was carried, and nothing else in L426 was new and true beyond L397, so nothing was moved; L397 gained WEIGHED BY THE WORD and WHY HE ALLOWS IT in the adult lesson and all four bands. No ll426 will exist again.',
+  },
+  425: {
+    into: 'll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race',
+    why: 'Folded 2026-12-21 into L383 (DR-2129): the same row (ed450231) was taught twice; L425 repeated itself.',
+  },
+  427: {
+    into: 'll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the',
+    why: 'Folded 2026-12-21 into L388 (DR-2130): the same row (0a154fb3) was taught twice; L427 repeated itself.',
+  },
+  428: {
+    into: 'll379-in-returning-and-rest-a-people-who-stayed-home-the-burden',
+    why: 'Folded 2026-12-21 into L379 (DR-2131): the same row (7a3fe289) was taught twice; L428 repeated itself.',
+  },
+  430: {
+    into: 'll391-who-only-hath-immortality-where-a-prophecy-chart-came-from',
+    why: 'Folded 2026-12-21 into L391 (DR-2132): the same row (becabb87) was taught twice; L430 repeated itself.',
+  },
+  433: {
+    into: 'll392-no-respect-of-persons-at-work-the-low-expectation-the-just',
+    why: 'Folded 2026-12-21 into L392 (DR-2133): the same row (ea02f90b) was taught twice; L433 repeated itself.',
+  },
+  434: {
+    into: 'll396-the-ear-trieth-words-the-speaker-who-was-uninvited',
+    why: 'Folded 2026-12-22 into L396 (DR-2141): the same row (c5fc2e13) was taught twice; L434 repeated itself.',
+  },
+  436: {
+    into: 'll398-mercy-rejoiceth-against-judgment-the-all-season-soldier',
+    why: 'Folded 2026-12-22 into L398 (DR-2142): the same row (7f38006f) was taught twice; L436 repeated itself.',
+  },
+  444: {
+    into: 'll400-liberty-proclaimed-and-taken-back-reconstruction-and-the',
+    why: 'Folded 2026-12-22 into L400 (DR-2143): the same row (60d5ad86) was taught twice; L444 repeated itself.',
+  },
+  445: {
+    into: 'll378-unto-edifying-not-into-the-air',
+    why: 'Folded 2026-12-22 into L378 (DR-2144): the same row (af39569d) was taught twice; L445 repeated itself.',
+  },
+  446: {
+    into: 'll381-they-shall-not-build-and-another-inhabit-the-freedom-towns',
+    why: 'Folded 2026-12-22 into L381 (DR-2145): the same row (63e3d25d) was taught twice; L446 repeated itself.',
+  },
+  449: {
+    into: 'll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before',
+    why: 'L449 (DR-1993) was house-built from row a7df26ca, which L393 (DR-1849) already teaches; folded 2026-12-22 (DR-2153).',
+  },
+  429: {
+    into: 'll382-hatred-is-expensive-hamans-ten-thousand-talents-the-drained',
+    why: 'L429 (DR-1963) was house-built from row e1aff195, which L382 (DR-1837) already teaches; folded 2026-12-22 (DR-2164).',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 

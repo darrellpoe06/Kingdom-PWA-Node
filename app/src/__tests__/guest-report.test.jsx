@@ -124,7 +124,7 @@ describe('the family\'s card on a door', () => {
     expect(container.querySelector('svg')).not.toBeNull();
     const first = container.querySelector('[data-testid="guest-link-url"]').textContent;
     expect(first).toContain(`?report=${'b'.repeat(64)}`);
-    expect(text()).toContain('Something wrong at 805 North Prospect Avenue · Apt 2?');
+    expect(text()).toContain('Something wrong at 805 North Prospect Avenue Apt 2?');
     await click(/^New card$/);
     expect(container.querySelector('[data-testid="guest-link-url"]').textContent).toContain(`?report=${'c'.repeat(64)}`);
     await click(/^Close it$/);

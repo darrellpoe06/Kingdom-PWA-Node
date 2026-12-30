@@ -48,14 +48,14 @@ describe('prepopulated from the real records', () => {
     // The lease became a real contract on 2026-08-28 (lease-template.js), so the
     // term reads as a sentence rather than a one-line summary: "begins on X and
     // ends on Y". Both dates still come from the tenancy and nowhere else.
-    expect(text).toContain('2026-09-01');
-    expect(text).toContain('2027-08-31');
+    expect(text).toContain('September 1, 2026');
+    expect(text).toContain('August 31, 2027');
     // Every remaining blank is either a statutory value to confirm against its
     // citation, or a house DECISION the records genuinely do not hold (the late
     // fee, who pays which utility). None is a field the records could have
     // filled and did not. Pets left this list on 2026-12-20, when the landlord
     // decided it (pet-policy.js): the lease no longer asks.
-    const decisions = /lateFee|Utilities|rentersInsurance/;
+    const decisions = /lateFee|Utilities|rentersInsurance|occupants/; // who lives there comes from the tenant's record (DR-2292)
     const statutory = /deposit-|entry-notice|late-rent-cure|lease-disclosures/;
     expect(doc.blanks).not.toContain('pets');
     expect(doc.blanks.every((b) => statutory.test(b) || decisions.test(b)),
@@ -109,7 +109,7 @@ describe('nothing here poses as finished or as legal advice', () => {
   });
 
   it('a regulated document names the law and why it bites', () => {
-    const declined = buildDocument('application-declined', { application: { applicant_name: 'A', decision_reason: 'Income is 2.1x rent; our documented minimum is 3x.' } });
+    const declined = buildDocument('report-notice', { application: { applicant_name: 'A', decision_reason: 'Income is 2.1x rent; our documented minimum is 3x.' } });
     expect(declined.regulated).toMatch(/FCRA/);
     expect(declined.lines.join('\n')).toMatch(/REGULATED — /);
     expect(declined.lines.join('\n')).toMatch(/right to dispute incomplete or inaccurate information/i);
@@ -117,11 +117,12 @@ describe('nothing here poses as finished or as legal advice', () => {
     expect(declined.lines.join('\n')).toMatch(/agency did not make this decision/i);
   });
 
-  it('the decline carries the documented criterion, or names it as the blank it is', () => {
-    const withReason = buildDocument('application-declined', { application: { applicant_name: 'A', decision_reason: 'Prior landlord confirmed a balance left owing.' } });
-    expect(withReason.lines.join('\n')).toContain('Prior landlord confirmed a balance left owing.');
-    const without = buildDocument('application-declined', { application: { applicant_name: 'A' } });
-    expect(without.blanks).toContain('the documented criterion this rests on');
+  it('no paper to an applicant ever prints our reason (Darrell, 2026-12-24)', () => {
+    const application = { applicant_name: 'A', decision_reason: 'Prior landlord confirmed a balance left owing.' };
+    for (const id of ['application-declined', 'report-notice']) {
+      expect(buildDocument(id, { application }).lines.join('\n')).not.toMatch(/balance left owing|Reason:/);
+    }
+    expect(buildDocument('application-declined', { application }).lines.join('\n')).toMatch(/choose from everyone who applied/);
   });
 
   it('the contractor agreement names classification as the risk, not the wording', () => {
@@ -129,25 +130,19 @@ describe('nothing here poses as finished or as legal advice', () => {
   });
 });
 
-describe('the co-living gate reaches the paperwork too (DR-029)', () => {
-  it('a room lease CANNOT be produced for an uncleared door', () => {
+describe('a room lease opens as a draft and says what to ask first (DR-029, DR-2293)', () => {
+  it('names every check nobody has cleared', () => {
     const r = buildDocument('lease-by-room', { door, tenancy, room });
-    expect(r.ok).toBe(false);
-    expect(r.reason).toBe('coliving-not-cleared');
-    expect(r.message).toMatch(/different legal regime/i);
-  });
-
-  it('and can once every checklist item is cleared', () => {
-    const r = buildDocument('lease-by-room', { door, tenancy, room, clearances: clearAll() });
     expect(r.ok).toBe(true);
+    expect(r.before).toHaveLength(CHECKLIST_IDS.length);
+    expect(buildDocument('lease-by-room', { door, tenancy, room, clearances: clearAll() }).before).toEqual([]);
     expect(r.lines.join('\n')).toContain('Front bedroom');
-    expect(r.lines.join('\n')).toMatch(/utilities included/);
   });
 
-  it('the room lease states the privacy line to the person living there (DR-028)', () => {
-    const r = buildDocument('lease-by-room', { door, tenancy, room, clearances: clearAll() });
-    expect(r.lines.join('\n')).toMatch(/no camera, microphone or sensor inside any room/i);
-    expect(r.lines.join('\n')).toMatch(/access log at the door/i);
+  it('states the privacy line to the person living there (DR-028)', () => {
+    const t = buildDocument('lease-by-room', { door, tenancy, room }).lines.join('\n');
+    expect(t).toMatch(/no camera, microphone or sensor inside any room/i);
+    expect(t).toMatch(/access log at the door/i);
   });
 });
 

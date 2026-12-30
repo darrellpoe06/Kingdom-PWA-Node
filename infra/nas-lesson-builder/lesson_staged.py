@@ -43,6 +43,7 @@ import re
 import time
 
 import lesson_gates as gates
+import lesson_king as king
 import lesson_staged_mend as mend
 import lesson_writer as lw
 
@@ -746,7 +747,17 @@ def band_opening(title):
     return f"{main.strip()}: {sub.strip()}." if sub.strip() else main.strip() + "."
 
 
-REQUIRED = ("outline", "intro", "close", "talk", "lists", "quiz", "stories", "short")
+REQUIRED = (
+    "outline",
+    "king",
+    "intro",
+    "close",
+    "talk",
+    "lists",
+    "quiz",
+    "stories",
+    "short",
+)
 
 
 def missing_parts(parts):
@@ -801,7 +812,13 @@ def assemble(parts, corpus):
 
     title, caps = o["title"], o["title"].upper()
     n = len(o["movements"])
-    intro = [caps + ".", r(parts["intro"])]
+    stand = quote(corpus, o["anchor"][0]) if o["anchor"] else ""
+
+    # The issue, then His own words, before anything else is told (DR-2382).
+    def first(who, say=r):
+        return king.king_paragraphs(parts["king"], who, say, stand)
+
+    intro = [caps + ".", *first("lesson"), r(parts["intro"])]
     if parts.get("emailed"):
         intro.append(
             "{}. {} Every item is held up to the Word, the best light: {} {}".format(
@@ -831,7 +848,9 @@ def assemble(parts, corpus):
         heads = [m["title"].upper() for m in o["movements"]]
         end = f"{TALK_HEADING}. {rr(talk[b])} {BAND_TALK_LEAD[b]} {quote(corpus, BAND_TALK_VERSE[b])}"
         told = [f"{heads[i]}. {rr(tellings[i])}" for i in range(n)]
-        return "\n\n".join([band_opening(title), *told, end, lw.CLOSING_LINE])
+        return "\n\n".join(
+            [band_opening(title), *first(b, rr), *told, end, lw.CLOSING_LINE]
+        )
 
     def child_words(ts):  # measured without touching the run's own counts
         return len(
@@ -1466,6 +1485,17 @@ def write_lesson(
                 "\n\n".join(f"PART {i}\n{n}" for i, n in enumerate(notes, 1))
                 if notes
                 else (chunks[0] if chunks else "")
+            )
+            parts["king"] = run.part(
+                "king",
+                king.king_prompt(
+                    outline,
+                    "\n".join(f"{b}: {REGISTERS[b]['how']}" for b in BANDS),
+                ),
+                None,
+                as_json=True,
+                predict=1100,
+                read=lambda o: king.king_of(o, text_problems),
             )
             parts["intro"] = run.part(
                 "intro",

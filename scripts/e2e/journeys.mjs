@@ -59,6 +59,13 @@ export const JOURNEYS = Object.freeze([
     what: 'a lesson card on the Learning Zone page, tapped, opens that same lesson, never Learn home (the 2026-12-01 wrong-landing miss)',
   },
   {
+    id: 'latest-title-and-play-by-taps',
+    runner: 'app-journeys',
+    family: 'church',
+    status: 'active',
+    what: 'from the Learning Zone through All Lessons: a title opens the lesson at the top of Read with Read Aloud on the first screen, and Play opens it with the voice reading (the 2026-12-22 landed-in-the-quiz miss)',
+  },
+  {
     id: 'institute-buttons-by-taps',
     runner: 'app-journeys',
     family: 'church',
@@ -91,6 +98,15 @@ export const JOURNEYS = Object.freeze([
     module: 'office-assistant',
     status: 'active',
     what: 'a signed-in business-tier stand-in opens the TLC Assistant: it mounts with its daily report, and an idea typed into Content is listed back',
+  },
+
+  {
+    id: 'academy-holds-a-stranger',
+    runner: 'app-journeys',
+    family: 'top',
+    module: 'academy',
+    status: 'active',
+    what: 'a signed-out visitor at /academy/ meets the holding page with no price, and the preview sign-in opens a form (DR-2444)',
   },
 
   // ── the real schema (scripts/e2e/door-journeys.mjs, DR-0934) ─────────────

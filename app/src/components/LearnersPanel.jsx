@@ -19,11 +19,14 @@
 // =============================================================================
 
 import React, { useEffect, useState } from 'react';
-import { aggregateLearnerRecords, examAttemptsByLesson, rowToRecord, COMPETENCY_BANDS, RECORD_VERSION_IDS } from '../lib/learner-records.js';
+import { aggregateLearnerRecords, examAttemptsByLesson, rowToRecord, isActivityId, COMPETENCY_BANDS, RECORD_VERSION_IDS } from '../lib/learner-records.js';
 import { testIntegrityKpis } from '../lib/test-integrity.js';
-import { courseStanding, examsOwed, mostStudied, growthOpportunities, courseAwards, crownCount, studiedLessons, lessonsToGrow } from '../lib/course-pace.js';
+import { courseStanding, examsOwed, mostStudied, growthOpportunities, crownCount, studiedLessons, lessonsToGrow } from '../lib/course-pace.js';
 import { CROWN_VERSES } from '../lib/course-crowns.js';
 import UnderstoodGoals from './UnderstoodGoals.jsx';
+import CourseRewards from './CourseRewards.jsx';
+import ExamsWaiting from './ExamsWaiting.jsx';
+import { examsWaiting } from '../lib/one-record.js';
 import RecordFreshness from './RecordFreshness.jsx';
 import { learnerIdentity } from '../lib/learner-identity.js';
 import { emptyIndex, loadContactIndex } from '../lib/contact-names.js';
@@ -328,7 +331,7 @@ function idsFromRecords(records) {
 // at 100% rides beside it rather than inside it (DR-1386 keeps them apart).
 // The date is this learner's own measured rate or it is not shown at all: a
 // projection with no basis is a painted number (DR-0061 / P15).
-function StandingAndPace({ rows = [], userId, courseLessonIds, courseTitleOf = null }) {
+function StandingAndPace({ rows = [], userId, courseLessonIds, courseTitleOf = null, onRetake = null, onReadAgain = null, onOpenCourse = null }) {
   if (!courseLessonIds || !Object.keys(courseLessonIds).length) return null;
   const mine = rows.map(rowToRecord).filter((r) => r.userId === userId);
   const s = courseStanding(mine, courseLessonIds);
@@ -343,24 +346,8 @@ function StandingAndPace({ rows = [], userId, courseLessonIds, courseTitleOf = n
   return (
     <div className="mt-2" data-testid="standing-and-pace">
       <div className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] mb-1">Where you stand</div>
-      {/* COURSES ARE REWARDED (DR-1440): each course earns its highest award, as a lesson earns a lion. */}
-      {courseAwards(s).length > 0 && (
-        <div className="mb-2" data-testid="course-awards">
-          <div className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] mb-1">
-            Courses rewarded: {s.coursesComplete} {s.coursesComplete === 1 ? 'crown' : 'crowns'} ({s.coursesUnderstood} at 100%), {s.coursesRead} read in full
-          </div>
-          <ul className="flex flex-wrap gap-1.5">
-            {courseAwards(s).map((a) => (
-              <li key={a.courseKey} className="inline-flex items-center gap-1 border border-[#C9A227] px-2 py-1 text-xs text-[#1A1815] [overflow-wrap:anywhere]" title={a.kind === 'book' ? a.label : `${a.label}. “${CROWN_VERSES[a.kind].text}” (${CROWN_VERSES[a.kind].ref}, KJV)`} data-award={a.award} data-kind={a.kind}>
-                <RecordMark name={a.award} size={1.1} />
-                <span>{courseName(a.courseKey, courseTitleOf)}</span>
-                {a.kind === 'crownFull' ? <span className="text-[0.625rem] text-[#5A5751] font-semibold">100%</span> : null}
-                <span className="sr-only">: {a.label}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {/* COURSES ARE REWARDED (DR-1440), and each reward is a door (DR-2271). */}
+      <CourseRewards standing={s} courseLessonIds={courseLessonIds} nameOf={(k) => courseName(k, courseTitleOf)} onExam={onRetake} onRead={onReadAgain} onCourse={onOpenCourse} />
       <div className="grid gap-2" style={FIGURE_GRID} data-testid="standing-figures">
         <Figure label="Courses read in full" value={`${s.coursesRead} of ${s.coursesTotal}`} hint="Every lesson in the course read. Reading counts on its own." />
         <Figure label="Courses fully completed" value={`${s.coursesComplete} of ${s.coursesTotal}`} hint="Every lesson in the course read and its exam passed, in either order." />
@@ -461,7 +448,15 @@ function NotYetRead({ ids, readIds, courseKey, titleOf, onReadAgain }) {
   );
 }
 
-function LearnerCard({ learner, mine, showWho, rows = [], titleOf, onRetake, onReadAgain, courseLessonIds = null, courseLessonOrder = null, courseTitleOf = null, onOpenLesson = null, onOpenCourse = null, contacts = null, household = null }) {
+/** What was finished beside the lessons counted: Kids Zone games by their own name, and any retired lesson (DR-2269). */
+function besideLessons({ activitiesDone = 0, offCatalogRead = 0 }) {
+  const out = [];
+  if (activitiesDone) out.push(`Plus ${activitiesDone} Kids Zone Bible ${activitiesDone === 1 ? 'game or story' : 'games and stories'} finished. Those are not lessons, so they are not in this count.`);
+  if (offCatalogRead) out.push(`Plus ${offCatalogRead} read on ${offCatalogRead === 1 ? 'a lesson' : 'lessons'} the library no longer carries.`);
+  return out.length ? out.join(' ') : undefined;
+}
+
+function LearnerCard({ knownIds = null, learner, mine, showWho, rows = [], titleOf, onRetake, onReadAgain, courseLessonIds = null, courseLessonOrder = null, courseTitleOf = null, onOpenLesson = null, onOpenCourse = null, contacts = null, household = null }) {
   const who = learnerIdentity(learner, { contacts, mine, household });
   const unknownCompletion = (learner.courses || []).some((c) => c.completionPct === null);
   // DR-1434: each course says how many of its exams are passed, from the same
@@ -516,7 +511,7 @@ function LearnerCard({ learner, mine, showWho, rows = [], titleOf, onRetake, onR
         <Figure
           label="Lessons read"
           value={learner.lessonsRead}
-          hint={learner.offCatalogRead ? `Plus ${learner.offCatalogRead} read on lessons the catalog no longer carries, which is why this counts what is in it (DR-1719).` : undefined}
+          hint={besideLessons(learner)}
         />
         {/* WHICH VERSIONS (DR-1255, closed DR-1261): the same Word is written
             for five readers; the record says which of them this learner has
@@ -534,8 +529,9 @@ function LearnerCard({ learner, mine, showWho, rows = [], titleOf, onRetake, onR
           hint={learner.bestQuizPct === null ? 'Answer a lesson’s exam and the score lands here.' : `best ${pct(learner.bestQuizPct)}`}
         />
       </div>
+      <ExamsWaiting waiting={examsWaiting(rows.map(rowToRecord), learner.userId, knownIds)} name={mine ? null : who.name} titleOf={titleOf} onTake={mine ? onRetake : null} />
       <TakenAndGraded rows={rows} userId={learner.userId} courseLessonIds={courseLessonIds} courseLessonOrder={courseLessonOrder} courseTitleOf={courseTitleOf} titleOf={titleOf} onOpenLesson={onOpenLesson} onOpenCourse={onOpenCourse} />
-      <StandingAndPace rows={rows} userId={learner.userId} courseLessonIds={courseLessonIds} courseTitleOf={courseTitleOf} />
+      <StandingAndPace rows={rows} userId={learner.userId} courseLessonIds={courseLessonIds} courseTitleOf={courseTitleOf} onRetake={mine ? onRetake : null} onReadAgain={mine ? onReadAgain : null} onOpenCourse={onOpenCourse} />
 
       {learner.courses?.length ? (
         <>
@@ -574,7 +570,7 @@ function LearnerCard({ learner, mine, showWho, rows = [], titleOf, onRetake, onR
               </li>
             ))}
           </ul>
-          <ExamHistory rows={rows} userId={learner.userId} titleOf={titleOf} onRetake={onRetake} onReadAgain={onReadAgain} mine={mine} />
+          <ExamHistory rows={rows.filter((r) => !isActivityId(r.lessonId ?? r.lesson_id))} userId={learner.userId} titleOf={titleOf} onRetake={onRetake} onReadAgain={onReadAgain} mine={mine} />
           {unknownCompletion && (
             <p className="text-[0.6875rem] text-[#5A5751] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>
               A dash under Completion means this screen does not yet know how many lessons that course holds, so no rate is shown rather than a guessed one. Open the course once and its real count comes with it.
@@ -705,7 +701,7 @@ export default function LearnersPanel({
 
       <ul className="space-y-3">
         {shown ? (
-          <LearnerCard key={shown.userId} contacts={contacts} household={household} learner={shown} mine={shown.userId === currentUserId} showWho={showWho || shown.userId !== currentUserId} rows={rows} titleOf={nameOf} onRetake={shown.userId === currentUserId ? onRetake : null} onReadAgain={shown.userId === currentUserId ? onReadAgain : null} courseLessonIds={courseLessonIds} courseLessonOrder={courseLessonOrder} courseTitleOf={courseTitleOf} onOpenLesson={onOpenLesson} onOpenCourse={onOpenCourse} />
+          <LearnerCard key={shown.userId} knownIds={knownLessonIds} contacts={contacts} household={household} learner={shown} mine={shown.userId === currentUserId} showWho={showWho || shown.userId !== currentUserId} rows={rows} titleOf={nameOf} onRetake={shown.userId === currentUserId ? onRetake : null} onReadAgain={shown.userId === currentUserId ? onReadAgain : null} courseLessonIds={courseLessonIds} courseLessonOrder={courseLessonOrder} courseTitleOf={courseTitleOf} onOpenLesson={onOpenLesson} onOpenCourse={onOpenCourse} />
         ) : null}
       </ul>
 

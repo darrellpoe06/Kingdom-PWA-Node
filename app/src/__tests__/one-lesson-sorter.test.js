@@ -49,7 +49,7 @@ describe('one sorter for every lesson list', () => {
     const base = { numbered: true, hasSections: false, dated: true };
     expect(ordersFor(base).map((o) => o.key)).not.toContain('opened');
     expect(ordersFor({ ...base, opened: true }).map((o) => o.key)).toContain('opened');
-    expect(courseOrders([L(1, '2026-01-01'), L(2, '2026-01-02')]).map((o) => o.key)).toEqual(['number', 'newest', 'title', 'title-desc']);
+    expect(courseOrders([L(1, '2026-01-01'), L(2, '2026-01-02')]).map((o) => o.key)).toEqual(['number', 'newest', 'title', 'title-desc', 'liked']);
   });
   it('a kept pick the course does not offer opens the course default, and the old studio keys resolve', () => {
     const orders = courseOrders([L(1, '2026-01-01'), L(2, '2026-01-02')]);

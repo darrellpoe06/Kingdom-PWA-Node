@@ -22,12 +22,9 @@
 // The decisions here are deliberately narrow, and each is a real limit rather
 // than caution for its own sake:
 //
-//   PACE 1 ONLY. The NAS voice is asked to SPEAK faster (voiceSpeedFor), and
-//   the clip queue stretches only the remainder. The device voice has no
-//   speed parameter, so a clip it made would be filed under the fast key and
-//   played without the stretch that key implies — the wrong pace, which is
-//   worse than the wrong voice. Until the worker takes a speed, pace 1 (the
-//   default, and what most reading is done at) is where this helps.
+//   ANY PACE THE HOUSE VOICE SPEAKS AT, 0.5 to 2 (DR-2428). It was pace 1 only
+//   while the worker took no speed, so anyone who listens a little fast never
+//   heard it. The worker takes a speed now: the model's own length scale.
 //
 //   ALREADY DOWNLOADED ONLY. The model is ~63 MB and the runtime ~14 MB.
 //   Pulling that silently because a reading stumbled would be a surprise on a
@@ -43,8 +40,8 @@
 //   the session and says so.
 // =============================================================================
 
-/** The pace the device voice can serve — it has no speed parameter. */
-export const DEVICE_VOICE_PACE = 1;
+/** The paces the device voice can speak at, the same as the house server's. */
+export const DEVICE_VOICE_PACE = Object.freeze({ min: 0.5, max: 2 });
 
 /**
  * How much faster than real time the synthesis ran. 2 means two seconds of
@@ -79,7 +76,8 @@ export function keepsAhead(measure) {
  */
 export function mayUseDeviceVoice({ speed = 1, ready = false, stoodDown = false } = {}) {
   if (!ready || stoodDown) return false;
-  return Number(speed) === DEVICE_VOICE_PACE;
+  const n = Number(speed);
+  return n >= DEVICE_VOICE_PACE.min && n <= DEVICE_VOICE_PACE.max;
 }
 
 /**

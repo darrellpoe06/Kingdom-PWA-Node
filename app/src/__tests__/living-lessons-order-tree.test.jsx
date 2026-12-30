@@ -89,6 +89,7 @@ describe('on the real Learn tree: the default and number order', () => {
       'A to Z',
       'Z to A',
       'By the Word’s divisions',
+      'Most hearts',
     ]);
     const nums = rowNums();
     expect(nums.length).toBe(LIVING_LESSONS_MODULES.length);

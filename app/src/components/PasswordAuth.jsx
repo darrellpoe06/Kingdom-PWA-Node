@@ -17,11 +17,14 @@
 //
 // Accessibility (WCAG 2.1 AA on white): #1A1815 body, #5A5751 secondary, #7A1F1F
 // error, #B85838 focus ring, labelled inputs, >=44px targets, aria-live status.
+import { ALREADY, signUpTogether, whyNotYet } from '../lib/one-sign-up.js';
+import TwoNames, { wholeName } from './TwoNames.jsx';
+import { saveMyName, splitName } from '../lib/person-name.js';
 import React, { useState, useEffect } from 'react';
 import { authErrorMessage } from '../lib/auth-error-message.js';
 import {
   signUpWithPassword, signInWithPassword, validateCredentials, validateSignIn, sendRoyaltyLink,
-  signUpWithPhonePin, signInWithPhonePin, validatePhonePin, signInWithGoogle,
+  signUpWithPhonePin, signInWithPhonePin, signInWithPhonePassword, validatePhonePin, signInWithGoogle,
 } from '../lib/supabase.js';
 import { signInWithGooglePopup } from '../lib/oauth-popup.js';
 import { primeAuthProviders, guardProviderCached, guardProvider, resetAuthProvidersCache, cachedProviderStatus } from '../lib/auth-providers.js';
@@ -33,9 +36,9 @@ import { primeAuthProviders, guardProviderCached, guardProvider, resetAuthProvid
 // `brand` skins the entry for a specific door (DR-0174: the church door wears
 // "The Love Corner" + the church logo, not "PoeTech"). Null = PoeTech's own
 // front door, unchanged. Shape: { name, eyebrow, logo }.
-export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn = null, embedded = false, brand = null, startWith = 'phone' }) {
-  const brandName = (brand && brand.name) || 'Family Operating Systems';
-  const brandEyebrow = (brand && (brand.eyebrow || brand.name)) || 'Family Operating Systems';
+export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn = null, embedded = false, brand = null, startWith = 'phone', start = null }) {
+  const brandName = (brand && brand.name) || 'PoeTech';
+  const brandEyebrow = (brand && (brand.eyebrow || brand.name)) || 'PoeTech';
   const brandLogo = (brand && brand.logo) || null;
   const [mode, setMode] = useState(initialMode); // 'signup' | 'signin'
   // PASSWORD LEADS THE EMAIL DOOR (2026-09-07). On the sovereign stack email
@@ -59,7 +62,9 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   // leading with phone+PIN there would hand them a login that cannot match
   // their invitation (caught on the door's first render check, 2026-08-26).
   const [usePhonePin, setUsePhonePin] = useState(startWith !== 'email');
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '', phone: '', pin: '', pinConfirm: '' });
+  const [phonePassword, setPhonePassword] = useState(false); // this number, with the password of the email beside it
+  const [form, setForm] = useState({ name: start?.name ? splitName(start.name).first : '', last: start?.name ? splitName(start.name).last : '', email: start?.email || '', password: '', confirm: '', phone: start?.phone || '', pin: '', pinConfirm: '' });
+  const [without, setWithout] = useState(''); // '' | 'email' | 'phone': the one a person truly does not have (DR-2473)
   const [error, setError] = useState('');
   // The backend's raw words, rendered SMALL under the friendly sentence so a
   // screenshot diagnoses itself (2026-08-19: three historical incidents share
@@ -162,6 +167,31 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const isSignup = mode === 'signup';
+  const frame = embedded ? '' : 'max-w-sm';
+
+  // THE NAME, THE CELL PHONE AND THE EMAIL, TOGETHER (Darrell, 2026-12-28): one account from the first day, opened by either.
+  const submitTogether = async (e) => {
+    e.preventDefault();
+    setErrorDetail('');
+    const not = whyNotYet({ ...form });
+    setError(not);
+    if (not) return;
+    setStatus('working');
+    const res = await signUpTogether({ name: wholeName(form), phone: form.phone, email: form.email, pin: form.pin });
+    if (res.error) {
+      setStatus('idle');
+      const known = res.error.message === ALREADY; // our own words, not the server's
+      const m = known ? { text: ALREADY, detail: '' } : authErrorMessage(res.error, 'That didn’t work. Please check what you typed.');
+      setError(m.text);
+      setErrorDetail(m.detail);
+      return;
+    }
+    setStatus('done');
+    if (res.data?.session) {
+      saveMyName(form.name, form.last).catch(() => {});
+      if (onSignedIn) onSignedIn(res.data.session);
+    } else setError('Account created. You can sign in now with your phone and PIN.');
+  };
 
   // Phone + PIN door (Darrell 2026-07-11: "not everyone has an email so
   // cellphone and pin"). Validated locally first; the real phone + name ride in
@@ -169,16 +199,19 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   const submitPhonePin = async (e) => {
     e.preventDefault();
     setError(''); setErrorDetail('');
-    const v = validatePhonePin(form.phone, form.pin);
+    const byPassword = !isSignup && phonePassword;
+    const v = byPassword ? {} : validatePhonePin(form.phone, form.pin);
     if (v.error) { setError(v.error.message); return; }
     if (isSignup) {
-      if (!form.name.trim()) { setError('Please add your name.'); return; }
+      if (!form.name.trim()) { setError('Please add your first name.'); return; }
       if (form.pin !== form.pinConfirm) { setError('The two PINs don’t match.'); return; }
     }
     setStatus('working');
     const res = isSignup
-      ? await signUpWithPhonePin(form.phone, form.pin, form.name)
-      : await signInWithPhonePin(form.phone, form.pin);
+      ? await signUpWithPhonePin(form.phone, form.pin, wholeName(form))
+      : byPassword
+        ? await signInWithPhonePassword(form.phone, form.password)
+        : await signInWithPhonePin(form.phone, form.pin);
     if (res.error) {
       setStatus('idle');
       const m1 = authErrorMessage(res.error, 'That didn’t work — please check your phone number and PIN.');
@@ -187,6 +220,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
     }
     const hasSession = !!res.data?.session;
     setStatus('done');
+    if (hasSession && isSignup) saveMyName(form.name, form.last).catch(() => {}); // kept in two parts from the first day
     if (hasSession && onSignedIn) onSignedIn(res.data.session);
     if (!hasSession && isSignup) setError('Account created — you can sign in now with your phone and PIN.');
   };
@@ -203,12 +237,12 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
       : validateSignIn(form.email, form.password);
     if (v.error) { setError(v.error.message); return; }
     if (isSignup) {
-      if (!form.name.trim()) { setError('Please add your name.'); return; }
+      if (!form.name.trim()) { setError('Please add your first name.'); return; }
       if (form.password !== form.confirm) { setError('The two passwords don’t match.'); return; }
     }
     setStatus('working');
     const res = isSignup
-      ? await signUpWithPassword(form.email, form.password, form.name)
+      ? await signUpWithPassword(form.email, form.password, wholeName(form))
       : await signInWithPassword(form.email, form.password);
     if (res.error) {
       setStatus('idle');
@@ -221,6 +255,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
     // say so honestly rather than pretending they're in.
     const hasSession = !!res.data?.session;
     setStatus('done');
+    if (hasSession && isSignup) saveMyName(form.name, form.last).catch(() => {}); // kept in two parts from the first day
     if (hasSession && onSignedIn) onSignedIn(res.data.session);
     if (!hasSession && isSignup) setError('Account created — check your email to confirm, then sign in. (Ask Darrell to turn off email confirmation for instant access.)');
   };
@@ -228,9 +263,9 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   const tryLink = async () => {
     setError(''); setErrorDetail('');
     if (!form.email.trim() || !form.email.includes('@')) { setError('Please enter your email address.'); return; }
-    if (isSignup && !usePassword && !form.name.trim()) { setError('Please add your name.'); return; }
+    if (isSignup && !usePassword && !form.name.trim()) { setError('Please add your first name.'); return; }
     setStatus('working');
-    const { error } = await sendRoyaltyLink(form.email, { name: form.name });
+    const { error } = await sendRoyaltyLink(form.email, { name: wholeName(form) });
     if (error) { setStatus('idle'); const m3 = authErrorMessage(error, 'Could not send the sign-in link.'); setError(m3.text); setErrorDetail(m3.detail); return; }
     setStatus('linksent');
   };
@@ -283,13 +318,71 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
     );
   }
 
+  const dontHave = (which) => (
+    <button type="button" data-testid={`no-${which}`} onClick={() => { setWithout(which); setUsePhonePin(which === 'email'); setUsePassword(true); setError(''); }}
+      className="mb-3 min-h-[44px] text-xs text-[#5A5751] underline hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">
+      {which === 'email' ? 'I don’t have an email' : 'I don’t have a cell phone'}
+    </button>
+  );
+  const haveBoth = isSignup && without ? (
+    <button type="button" data-testid="have-both" onClick={() => { setWithout(''); setError(''); }}
+      className="mb-3 min-h-[44px] text-xs text-[#5A5751] underline hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">
+      I have both
+    </button>
+  ) : null;
+  if (isSignup && !without && (usePhonePin || usePassword)) {
+    return (
+      <div className={frame}>
+        {!embedded && (
+          <>
+            {brandLogo && <img src={brandLogo} alt="" className="h-10 w-10 mb-1.5" />}
+            <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">{brandEyebrow}</div>
+            <h2 className="text-2xl mt-1 mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Create your profile</h2>
+          </>
+        )}
+        <p className="text-sm text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
+          Your name, cell phone and email make one account. Your PIN opens it with either one.
+        </p>
+        <form onSubmit={submitTogether} noValidate data-testid="sign-up-together">
+          <div className="mb-3">
+            <TwoNames first={form.name} last={form.last} set={set} inputCls={inputCls} labelCls={labelCls} />
+          </div>
+          <div className="mb-3">
+            <label htmlFor="pa-phone" className={labelCls}>Cell phone number</label>
+            <input id="pa-phone" type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} className={inputCls} autoComplete="tel" placeholder="(555) 555-5555" />
+          </div>
+          <div className="mb-3">
+            <label htmlFor="pa-email" className={labelCls}>Email</label>
+            <input id="pa-email" type="email" value={form.email} onChange={set('email')} className={inputCls} autoComplete="email" />
+          </div>
+          <div className="mb-3">
+            <label htmlFor="pa-pin" className={labelCls}>Choose a 6-digit PIN</label>
+            <input id="pa-pin" type="password" inputMode="numeric" maxLength={6} value={form.pin} onChange={set('pin')} className={inputCls} autoComplete="new-password" />
+          </div>
+          <div className="mb-3">
+            <label htmlFor="pa-pinconfirm" className={labelCls}>Confirm your PIN</label>
+            <input id="pa-pinconfirm" type="password" inputMode="numeric" maxLength={6} value={form.pinConfirm} onChange={set('pinConfirm')} className={inputCls} autoComplete="new-password" />
+          </div>
+          {error && <p className="text-xs text-[#7A1F1F] mb-2" role="alert" aria-live="assertive">{error}</p>}
+          {error && errorDetail && errorDetail !== error && <p className="text-[0.625rem] text-[#5A5751] mb-2 break-all">{errorDetail}</p>}
+          <button type="submit" disabled={status === 'working'} className="w-full text-xs uppercase tracking-wider px-4 py-3 min-h-[48px] border-2 border-[#1A1815] text-white bg-[#1A1815] hover:bg-[#3a352f] disabled:opacity-50 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]">
+            {status === 'working' ? 'One moment…' : 'Create profile & enter →'}
+          </button>
+        </form>
+        <div className="mt-2 flex flex-wrap gap-x-4">{dontHave('email')}{dontHave('phone')}</div>
+        <button type="button" onClick={() => { setMode('signin'); setError(''); }} className="min-h-[44px] text-sm underline text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">Already have a profile? Sign in</button>
+        {googleDoor}
+      </div>
+    );
+  }
+
   // THE PHONE + PIN DOOR — no email at all (DR-0172). Name (first time) + phone
   // + a 6-digit PIN, and you're in. Email is added later, in settings, and is
   // never required to start. Reachable from both other doors; links back so
   // there is never a lockout.
   if (usePhonePin) {
     return (
-      <div className={embedded ? '' : 'max-w-sm'}>
+      <div className={frame}>
         {!embedded && (
           <>
             {brandLogo && <img src={brandLogo} alt="" className="h-10 w-10 mb-1.5" />}
@@ -300,23 +393,37 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
           </>
         )}
         <p className="text-sm text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
-          No email needed — just your phone number and a 6-digit PIN. {isSignup ? 'You can add an email later if you ever want one.' : 'Enter the PIN you set up.'}
+          {!isSignup && phonePassword
+            ? 'Your phone number, and the password you use with your email.'
+            : `No email needed — just your phone number and a 6-digit PIN. ${isSignup ? 'Have an email too? Add it after, and either one opens this account.' : 'Enter the PIN you set up.'}`}
         </p>
         <form onSubmit={submitPhonePin} noValidate>
+          {haveBoth}
           {isSignup && (
             <div className="mb-3">
-              <label htmlFor="pa-name" className={labelCls}>Your name</label>
-              <input id="pa-name" type="text" value={form.name} onChange={set('name')} className={inputCls} autoComplete="name" />
+              <TwoNames first={form.name} last={form.last} set={set} inputCls={inputCls} labelCls={labelCls} />
             </div>
           )}
           <div className="mb-3">
             <label htmlFor="pa-phone" className={labelCls}>Cell phone number</label>
             <input id="pa-phone" type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} className={inputCls} autoComplete="tel" placeholder="(555) 555-5555" />
           </div>
+          {!isSignup && phonePassword ? (
+          <div className="mb-3">
+            <label htmlFor="pa-phone-password" className={labelCls}>Your password</label>
+            <input id="pa-phone-password" type="password" value={form.password} onChange={set('password')} className={inputCls} autoComplete="current-password" />
+          </div>
+          ) : (
           <div className="mb-3">
             <label htmlFor="pa-pin" className={labelCls}>{isSignup ? 'Choose a 6-digit PIN' : 'Your 6-digit PIN'}</label>
             <input id="pa-pin" type="password" inputMode="numeric" maxLength={6} value={form.pin} onChange={set('pin')} className={inputCls} autoComplete={isSignup ? 'new-password' : 'current-password'} />
           </div>
+          )}
+          {!isSignup && (
+            <button type="button" data-testid="phone-pin-or-password" onClick={() => { setPhonePassword((x) => !x); setError(''); }} className="mb-3 min-h-[44px] text-xs text-[#5A5751] underline hover:text-[#1A1815]">
+              {phonePassword ? 'Use my 6-digit PIN' : 'Use my password with this number'}
+            </button>
+          )}
           {isSignup && (
             <div className="mb-3">
               <label htmlFor="pa-pinconfirm" className={labelCls}>Confirm your PIN</label>
@@ -346,7 +453,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   // button, and the emailed link signs them in. The password form is a CHOICE.
   if (!usePassword) {
     return (
-      <div className={embedded ? '' : 'max-w-sm'}>
+      <div className={frame}>
         {!embedded && (
           <>
             {brandLogo && <img src={brandLogo} alt="" className="h-10 w-10 mb-1.5" />}
@@ -363,8 +470,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
         <form onSubmit={linkSubmit} noValidate>
           {isSignup && (
             <div className="mb-3">
-              <label htmlFor="pa-name" className={labelCls}>Your name</label>
-              <input id="pa-name" type="text" value={form.name} onChange={set('name')} className={inputCls} autoComplete="name" />
+              <TwoNames first={form.name} last={form.last} set={set} inputCls={inputCls} labelCls={labelCls} />
             </div>
           )}
           <div className="mb-3">
@@ -404,7 +510,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   }
 
   return (
-    <div className={embedded ? '' : 'max-w-sm'}>
+    <div className={frame}>
       {!embedded && (
         <>
           {brandLogo && <img src={brandLogo} alt="" className="h-10 w-10 mb-1.5" />}
@@ -413,16 +519,16 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
             {isSignup ? 'Create your profile' : 'Welcome back'}
           </h2>
           <p className="text-sm text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
-            {isSignup ? 'Name, email, and a password — that’s it. This device stays signed in.' : 'Sign in with your email and password.'}
+            {isSignup ? 'Name, email, and a password — that’s it. This device stays signed in.' : 'Sign in with your email, and your password or your PIN.'}
           </p>
         </>
       )}
 
       <form onSubmit={submit} noValidate>
+        {haveBoth}
         {isSignup && (
           <div className="mb-3">
-            <label htmlFor="pa-name" className={labelCls}>Your name</label>
-            <input id="pa-name" type="text" value={form.name} onChange={set('name')} className={inputCls} autoComplete="name" />
+            <TwoNames first={form.name} last={form.last} set={set} inputCls={inputCls} labelCls={labelCls} />
           </div>
         )}
         <div className="mb-3">
@@ -430,7 +536,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
           <input id="pa-email" type="email" value={form.email} onChange={set('email')} className={inputCls} autoComplete="email" />
         </div>
         <div className="mb-3">
-          <label htmlFor="pa-password" className={labelCls}>Password <span className="text-[#5A5751] font-normal">(at least 8 characters)</span></label>
+          <label htmlFor="pa-password" className={labelCls}>Password <span className="text-[#5A5751] font-normal">{isSignup ? '(at least 8 characters)' : 'or your 6-digit PIN'}</span></label>
           <input id="pa-password" type="password" value={form.password} onChange={set('password')} className={inputCls} autoComplete={isSignup ? 'new-password' : 'current-password'} />
         </div>
         {isSignup && (

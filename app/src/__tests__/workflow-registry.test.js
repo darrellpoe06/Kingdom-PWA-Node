@@ -20,7 +20,7 @@ describe('workflow registry — n8n retired (DR-0617)', () => {
   it('carries a plain statement for every surface that used to render it', () => {
     expect(WORKFLOW_REGISTRY_RETIRED.decision).toBe('DR-0617');
     expect(WORKFLOW_REGISTRY_RETIRED.title).toMatch(/n8n workflows are retired/);
-    expect(WORKFLOW_REGISTRY_RETIRED.note).toMatch(/HELD only until/);
+    expect(WORKFLOW_REGISTRY_RETIRED.note).toMatch(/found stopped on the NAS/);
     expect(WORKFLOW_REGISTRY_RETIRED.note).toMatch(/infra\/nas-loops/);
   });
 

@@ -1,0 +1,30 @@
+{
+  "lesson": "mat2-adding-and-taking-away-loaves-fishes-and-gideons-army",
+  "sources": [
+    {
+      "title": "Told in Lesson 494",
+      "maker": "A teacher of homeowners"
+    }
+  ],
+  "people": [
+    {
+      "name": "A teacher of homeowners",
+      "who": "he explains why a house payment goes up",
+      "from": "ll494-exact-no-more-than-that-which-is-appointed-the-fixed-payment",
+      "said": [
+        {
+          "point": "One house payment is an adding problem, because the bank, the insurance company and the county each put in a number",
+          "detail": "He says the bank’s number was promised to stay the same, and the other two are set again every year, so the whole payment can rise",
+          "word": "Try it with easy numbers of our own. 700 and 200 and 100 make 1,000. If the 200 becomes 250, the payment is 1,050, and the bank changed nothing. Jesus told a builder to add it up first. \"For which of you, intending to build a tower, sitteth not down first, and counteth the cost, whether he have sufficient to finish it?\" (Luke 14:28)",
+          "young": "Do grown-ups use adding? A man who teaches about houses says yes. Three groups each put a number in one house bill: the bank, the insurance company and the county. Add them up and you have the bill. Try 7 and 2 and 1. That makes 10. If the 2 grows to 3, what is the bill now? It is 11.",
+          "weight": 3
+        }
+      ]
+    }
+  ],
+  "written": {
+    "at": "2026-12-27",
+    "by": "claude",
+    "asked": "Darrell, 2026-12-27: people who tell how they use it belong in those courses"
+  }
+}

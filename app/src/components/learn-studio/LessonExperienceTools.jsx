@@ -28,16 +28,39 @@ import { DownloadGate } from '../DownloadAccess.jsx';
 import { LessonDownloadButton } from '../LessonDownloads.jsx';
 import CopyButton from '../CopyButton.jsx';
 import ShareButton from '../ShareButton.jsx';
+import UiIcon from '../UiIcon.jsx';
 import { lessonUrl, lessonCopyBlock, lessonSharePayload, lessonDoorFor } from '../../lib/lesson-links.js';
 import { newShareToken } from '../../lib/lesson-share.js';
 import { recordLessonShare } from '../../lib/lesson-share-record.js';
 import { getPlaceFor, placeIsFinished } from '../../lib/learn-resume.js';
 import { pacedSeen } from '../../lib/test-integrity.js';
+import KeepVoiceButton from '../KeepVoiceButton.jsx';
 
 /**
  * Builds the tools for one lesson from CourseView's own state. LevelControl is
  * ChurchLearn's LessonLevelControl, passed in (importing it here would loop).
  */
+export function lessonShare(m, course, courseKey, { top = false } = {}) {
+  return (
+    <ShareButton
+      label={top ? <><UiIcon name="share" className="text-xl" /> Share</> : 'Share'}
+      title="Share this lesson using your usual apps"
+      className={top ? 'le-share' : ''}
+      payload={() =>
+        lessonSharePayload(m, {
+          url: lessonUrl({ courseKey, lessonId: m.id, course }),
+          courseTitle: (course.meta && course.meta.title) || '',
+          token: newShareToken(),
+          courseKey,
+          lessonId: m.id,
+          brand: lessonDoorFor(course).brand,
+        })
+      }
+      onShared={recordLessonShare}
+    />
+  );
+}
+
 export function experienceTools({
   module: m,
   course,
@@ -55,6 +78,7 @@ export function experienceTools({
   quizSaved = null,
   quizSaves = false,
   onRecordQuiz = null,
+  functions = null, // what the old page could do, already built for this lesson (DR-2375)
 }) {
   const courseKey = course.key || (course.meta && course.meta.key);
   const band = AGE_BANDS.find((b) => b.id === ageBand) || AGE_BANDS.find((b) => b.id === DEFAULT_AGE_BAND) || AGE_BANDS[0];
@@ -63,23 +87,10 @@ export function experienceTools({
   return {
     // SHARE, IN THE LESSON SCREEN (Darrell 2026-11-30: "There isn't really a share button to the new
     // system"). The classic page's own share: the lesson's note, a fresh token on the link, recorded.
-    share: (
-      <ShareButton
-        label="Share"
-        title="Share this lesson using your usual apps"
-        payload={() =>
-          lessonSharePayload(m, {
-            url: url(),
-            courseTitle: (course.meta && course.meta.title) || '',
-            token: newShareToken(),
-            courseKey,
-            lessonId: m.id,
-            brand: lessonDoorFor(course).brand,
-          })
-        }
-        onShared={recordLessonShare}
-      />
-    ),
+    share: lessonShare(m, course, courseKey),
+    // The same share, first thing on the lesson beside the heart (Darrell 2026-12-25).
+    shareTop: lessonShare(m, course, courseKey, { top: true }),
+    functions,
     quizSaved,
     quizSaves,
     onRecordQuiz,
@@ -139,13 +150,17 @@ export function pacedFraction({ raw, from, words, startedAt, now = Date.now() })
 }
 
 export const ExperienceToolsContext = React.createContext(null);
+export { default as BookTitle } from './BookTitle.jsx';
 
 /** Whose voice reads, in one line, when it is the listener's own (DR-1685). */
 export function VoiceNote({ line }) {
   return line ? (
-    <p className="le-resume-note" role="status" data-testid="le-voice-note">
-      {line}
-    </p>
+    <>
+      <p className="le-resume-note" role="status" data-testid="le-voice-note">
+        {line}
+      </p>
+      <KeepVoiceButton className="le-resume-note" />
+    </>
   ) : null;
 }
 
@@ -189,7 +204,7 @@ export function PresentChip({ onPresent, className = '' }) {
       data-testid="le-present"
       aria-label="Present to the room: open the presenter and the projector screen"
     >
-      Present
+      <UiIcon name="monitor" className="inline-block align-[-0.15em] mr-1" /> Present on the big screen
     </button>
   );
 }

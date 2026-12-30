@@ -119,7 +119,10 @@ describe('what a row says about the apps (pure)', () => {
     });
     const now = Date.now() + 60000; // a minute of margin, so day floors never straddle
     const a = doorsView(idx.get('a'), D(5), now);
-    expect(a.doors.map((d) => d.text)).toEqual(['Family Operating Systems: never', 'The Love Corner: never', 'Poe Properties: first 4d ago, last yesterday']);
+    expect(a.doors.map((d) => d.label)).toEqual(['PoeTech', 'The Love Corner', 'Moore Divahs', 'TLC Therapy Solutions', 'Poe Properties']);
+    expect(a.doors[4].text).toBe('Poe Properties: first 4d ago, last yesterday');
+    // Visits from before are on record, so this is not "never" (DR-2489).
+    expect(a.doors[0].text).toMatch(/^PoeTech: not since \w+ \d+, \d{4}$/);
     expect(a.beforeText).toBe('3 earlier visits, app not recorded (last 1w ago)');
     expect(a.note).toContain('not since door tracking began on');
 
@@ -128,13 +131,13 @@ describe('what a row says about the apps (pure)', () => {
     expect(old.beforeText).toContain('2 earlier visits');
 
     const none = doorsView(undefined, null, now);
-    expect(none.doors.map((d) => d.text)).toEqual(['Family Operating Systems: never', 'The Love Corner: never', 'Poe Properties: never']);
+    expect(none.doors.map((d) => d.text)).toEqual(['PoeTech: never', 'The Love Corner: never', 'Moore Divahs: never', 'TLC Therapy Solutions: never', 'Poe Properties: never']);
     expect(none.note).toContain('nothing has been recorded with its app yet');
     expect(none.beforeText).toBe('');
 
     // Another door they opened is named too.
     const tlc = doorsView(indexDoors({ people: [{ user_id: 't', doors: [{ door: 'tlc', first_at: D(2), last_at: D(2), n: 1 }] }] }).get('t'), D(5), now);
-    expect(tlc.doors.map((d) => d.key)).toEqual(['poetech', 'lovecorner', 'properties', 'tlc']);
+    expect(tlc.doors.map((d) => d.key)).toEqual(['poetech', 'lovecorner', 'moore', 'tlc', 'properties']);
     expect(tlc.doors[3].text).toBe('TLC Therapy Solutions: 2d ago');
   });
 });
@@ -207,8 +210,8 @@ describe('the Signups list says which apps each person opened, and loses nothing
     await mount();
     const lines = Array.from(container.querySelectorAll('[data-testid="signup-doors"]')).map((n) => n.textContent);
     expect(lines).toHaveLength(2);
-    expect(lines.find((l) => l.includes('Poe Properties: first 3d ago'))).toContain('Family Operating Systems: never');
-    expect(lines.some((l) => l.includes('Poe Properties: never'))).toBe(true);
+    expect(lines.find((l) => l.includes('Poe Properties: first 3d ago'))).toMatch(/Not opened: PoeTech, The Love Corner/);
+    expect(lines.some((l) => /^Not opened: .*Poe Properties/.test(l))).toBe(true);
     expect(container.querySelector('[data-testid="signup-doors-note"]').textContent).toContain('not since door tracking began on');
   });
 

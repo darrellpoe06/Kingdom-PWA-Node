@@ -275,9 +275,19 @@ export async function verifySquareSignature(body, header, key, notificationUrl) 
 export async function createSquarePaymentLink(body, { env = {}, successUrl = '', fetchImpl = fetch } = {}) {
   const base = squareBase(env);
   const headers = squareHeaders(env);
+  const create = (what) => fetchImpl(`${base}/v2/online-checkout/payment-links`, { method: 'POST', headers, body: JSON.stringify(what) });
   let created;
   try {
-    created = await fetchImpl(`${base}/v2/online-checkout/payment-links`, { method: 'POST', headers, body: JSON.stringify(body) });
+    created = await create(body);
+    // The filled-in email is a convenience. If Square refuses the address, the buyer types it on Square's page.
+    if (created && created.status === 400 && body.pre_populated_data) {
+      const why = await created.clone().json().catch(() => null);
+      if ((why?.errors || []).some((e) => asStr(e.field).startsWith('pre_populated_data'))) {
+        const { pre_populated_data: _refused, ...plain } = body;
+        if (plain.idempotency_key) plain.idempotency_key = `${plain.idempotency_key}-plain`;
+        created = await create(plain);
+      }
+    }
   } catch {
     return { error: 'square-unreachable', status: 502 };
   }

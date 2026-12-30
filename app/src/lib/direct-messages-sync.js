@@ -12,10 +12,10 @@ import { notifyNewMessage } from './push-announce.js';
 import { toDmShape, toSecurityReportShape } from './direct-messages.js';
 import {
   ensureDmKeypair, deriveDmKey, encryptDmBody, decryptDmBody,
-  isEncryptedBody, isSealedV2, sealedEnvelope, sealedForDevice, sealForDevices, openSealed,
+  isEncryptedBody, isSealedV2, sealedEnvelope, sealedAccountOnDevice, heldDmKeypair, sealForDevices, openSealed,
   ensureDmDeviceId, LOCKED_PLACEHOLDER, LOCKED_BEFORE_THIS_DEVICE,
 } from './dm-encryption.js';
-import { deviceLabel } from './device-trust.js';
+import { deviceLabel } from './device-trust.js'; import { givenName } from './given-name.js';
 
 export * from './direct-messages.js';
 export { isEncryptedBody, isSealedV2, LOCKED_PLACEHOLDER, LOCKED_BEFORE_THIS_DEVICE } from './dm-encryption.js';
@@ -27,7 +27,7 @@ async function currentSession() {
 function resolveName(session, explicit) {
   const t = (explicit || '').trim();
   if (t) return t;
-  return session?.user?.email?.split('@')[0] || 'Someone';
+  return givenName(session) || session?.user?.email?.split('@')[0] || 'Someone';
 }
 
 // --- End-to-end encryption (dm-encryption.js; keys live on the device) -------
@@ -184,10 +184,13 @@ export async function openDmShape(m, myUserId) {
   if (isSealedV2(m.body)) {
     const env = sealedEnvelope(m.body);
     const me = myDeviceId();
-    if (env && me && sealedForDevice(m.body, myUserId, me)) {
-      const kp = await myKeypair(myUserId);
-      const senderPub = kp ? await senderDevicePublic(env.from, myUserId, kp) : null;
-      text = senderPub ? await openSealed(m.body, { myPrivateJwk: kp.privateJwk, me: { userId: myUserId, deviceId: me }, senderPublicJwk: senderPub }) : null;
+    // A message sealed to this device while it was on an account since joined into this
+    // one still opens here: the device kept that key (DR-2377).
+    const sealedTo = env && me ? sealedAccountOnDevice(m.body, myUserId, me) : null;
+    if (sealedTo) {
+      const kp = sealedTo === myUserId ? await myKeypair(myUserId) : heldDmKeypair(sealedTo);
+      const senderPub = kp ? await senderDevicePublic(env.from, sealedTo, kp) : null;
+      text = senderPub ? await openSealed(m.body, { myPrivateJwk: kp.privateJwk, me: { userId: sealedTo, deviceId: me }, senderPublicJwk: senderPub }) : null;
     } else {
       placeholder = LOCKED_BEFORE_THIS_DEVICE;
     }

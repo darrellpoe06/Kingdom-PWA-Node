@@ -71,6 +71,10 @@
      is the floor for a shell that never injects the theme layer; it still
      declares a value, so the Force Dark opt-out above is intact. */
   color-scheme: light;
+  /* `only`: a browser that darkens pages by itself leaves ours alone (Darrell 2026-12-25,
+     Samsung Internet: "Colors are all black... only the text changes"). The line above
+     stays for a browser too old to know the word. Each theme says the same (theme-css.js). */
+  color-scheme: light only;
 }
 
 /* ===========================================================================
@@ -370,6 +374,10 @@ html[data-text-size='bigprint'] .ts-safe-sticky .one-tab-brand--float {
 .tts-controls.fixed {
   bottom: calc(16px + var(--chrome-dock-h, 0px) + var(--ts-hatch-h, 0px));
 }
+/* The mark that ends full screen sits in the top corner at its own size; the rule above stretched it down the screen. */
+.tts-controls.fixed[data-testid='reader-fullscreen-exit'] {
+  bottom: auto;
+}
 .install-prompt.fixed,
 .update-confirm.fixed,
 [data-testid='notify-offer-layer'] {
@@ -566,6 +574,8 @@ body:has(.fixed.inset-0.z-50) .chrome-dock {
 .lc-feature{margin:-1.5rem .5rem 0;position:relative;z-index:2}
 .lc-feat-track{display:flex;gap:.625rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 .25rem .375rem}
 .lc-feat-track::-webkit-scrollbar{display:none}
+.lc-feat-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:.625rem;padding:0 .25rem .375rem}
+.lc-office-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr));gap:.625rem}
 .lc-feat{flex:0 0 86%;max-width:22rem;scroll-snap-align:start;background:var(--lc-paper);border:1px solid var(--lc-line);border-radius:1.125rem;padding:.875rem 1rem;box-shadow:0 10px 24px rgba(26,16,18,.14);text-align:left;cursor:pointer;color:var(--lc-ink);min-width:0;display:flex;flex-direction:column;gap:.25rem}
 .lc-feat-t{font-family:var(--lc-display);font-weight:700;font-size:1.0625rem;line-height:1.2}
 .lc-sec{padding:0 .125rem}
@@ -834,7 +844,7 @@ button.lc-tile{cursor:pointer}
 .lc-adv-h{margin:0;font-family:var(--lc-display);font-weight:700;font-size:1.15rem;line-height:1.15;color:var(--lc-gold)}
 .lc-adv-p{margin:0;font-size:.84rem;line-height:1.4;color:var(--lc-white);opacity:.92}
 .lc-adv-go{margin-top:.25rem;width:100%;font-size:1rem;min-height:52px}
-@media (min-width:720px){.lc-adv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:center}.lc-adv-go{width:auto}}
+@media (min-width:720px){.lc-adv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:center}.lc-adv-go{width:auto}.lc-adv-art{max-height:58vh}.lc-cta .lc-btn-gold{max-width:24rem}}
 
 .lc-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
 .lc-trio-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:.15rem;min-height:118px;padding:.625rem;border-radius:.875rem;background:var(--lc-paper);border:1px solid var(--lc-line);color:var(--lc-ink);text-align:left;cursor:pointer}
@@ -848,6 +858,8 @@ button.lc-tile{cursor:pointer}
 /* PoeTech's bar with Learn and the Institute (2026-11-26) shares the church bar's compact buttons so it stays one row at 360px. */
 .poe-dock-church,.poe-dock-compact{min-width:2.5rem!important;padding-left:.125rem!important;padding-right:.125rem!important}
 .poe-dock-church .poe-dock-label,.poe-dock-church span:last-child,.poe-dock-compact .poe-dock-label,.poe-dock-compact span:last-child{font-size:.5rem!important;letter-spacing:0!important}
+/* A- and A+ in the bar's left corner (DR-2567): narrow on a phone, so every tab and Read keep their places. */
+@media (max-width:639px){.dock-size-corner{gap:1px}.dock-size-corner .poe-dock-btn{min-width:2.25rem!important;padding-left:0!important;padding-right:0!important}}
 .chrome-dock-row:has(.poe-dock-church),.chrome-dock-row:has(.poe-dock-compact){flex-wrap:nowrap}
 .chrome-dock-row:has(.poe-dock-church) [data-testid="dock-tabs"],.chrome-dock-row:has(.poe-dock-compact) [data-testid="dock-tabs"]{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chrome-dock-row:has(.poe-dock-church) [data-testid="dock-tabs"]::-webkit-scrollbar,.chrome-dock-row:has(.poe-dock-compact) [data-testid="dock-tabs"]::-webkit-scrollbar{display:none}
@@ -867,6 +879,14 @@ button.lc-tile{cursor:pointer}
 .lc-field-row input[type=checkbox]{width:1.25rem;height:1.25rem;accent-color:var(--lc-red)}
 .lc-roll-row{background:var(--lc-paper);border:1px solid var(--lc-line);border-radius:.875rem;padding:.625rem .75rem;display:flex;flex-direction:column;gap:.25rem}
 
+/* A FINGER NEVER LEAVES A SQUARE (Darrell 2026-12-25: "Square around the heart... feels clunky").
+   Hundreds of controls name their ring with focus:, which a tap sets too. The ring is for a
+   keyboard and for a TV remote, which moves the focus itself: only a touch screen drops it. */
+@media (pointer: coarse) {
+  :focus:not(:focus-visible) {
+    outline: none !important;
+  }
+}
 /* =============================================================================
    Focus ring — the only thing a TV remote has instead of a cursor
    =============================================================================
@@ -1075,12 +1095,36 @@ html[data-reader-rails="sides"] header[data-read-skip] {
 .lc-office-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min(100%,14rem),18rem);gap:.625rem;overflow-x:auto;padding-bottom:.25rem;scroll-snap-type:x proximity}
 .lc-office-strip .lc-office-fig{scroll-snap-align:start}
 /* The full-size viewer (DR-1575): a bar that stays put (Smaller, the size now, Larger, Close) over a box that scrolls both ways; the picture is zoom x the box's width. */
-.lc-office-full{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.94);display:flex;flex-direction:column}
-.lc-office-bar{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px}
-.lc-office-scroll{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 8px 16px}
-.lc-office-scroll img{display:block;height:auto;max-width:none;margin:0 auto;background:#fff}
 .lc-office-close{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:#fff;color:#1A1815;font-weight:700;font-size:16px;cursor:pointer}
 /* Larger / Smaller for a picture or a page (components/PictureZoom.jsx). Fixed px: the control is chrome and never grows with the text it is there to help. */
+/* A video takes the whole width and is never taller than the screen it plays on. */
+.video-fill{width:100%;max-height:min(78vh,78dvh);background:#000}
+.wall-pic{position:fixed;inset:0;z-index:2147483000;height:100vh;height:100dvh;background:#000;overflow:hidden;outline:none;display:flex;flex-direction:column}
+.wall-pic-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.wall-pic-over .wall-pic-stage{position:absolute;inset:0}
+.wall-pic-sides{position:absolute;inset:-6%;width:112%;height:112%;max-width:none;object-fit:cover;filter:blur(40px) brightness(.55)}
+.wall-pic-whole{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain}
+.wall-pic-scroll{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.wall-pic-scroll::-webkit-scrollbar{display:none}
+.wall-pic-scroll img{display:block;height:auto;max-width:none;margin:0 auto;background:#fff}
+.wall-pic[data-fit=fill] .wall-pic-whole{object-fit:cover;cursor:grab;touch-action:none}
+.wall-pic[data-fit=move] .wall-pic-whole{object-fit:cover;animation:wall-pic-move 40s ease-in-out infinite alternate}
+.wall-pic[data-fit=stretch] .wall-pic-whole{object-fit:fill}
+@keyframes wall-pic-move{0%,12%{object-position:0% 0%}88%,100%{object-position:100% 100%}}
+.wall-pic-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px}
+.wall-pic-close{margin-left:auto}
+.wall-pic-over .wall-pic-top{position:absolute;z-index:1;inset:0 0 auto;padding:12px;background:linear-gradient(rgba(0,0,0,.8),transparent);transition:opacity .2s}
+.wall-pic-btn{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:#fff;color:#1A1815;font-weight:700;font-size:16px;cursor:pointer}
+.wall-pic-bar{display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch;gap:6px;padding:8px}
+.wall-pic-docked .wall-pic-fit{padding:4px 6px;font-size:14px;line-height:1.2}
+.wall-pic-docked .wall-pic-slide{grid-column:1/-1;justify-content:center}
+.wall-pic-over .wall-pic-bar{display:flex;align-items:center;gap:8px;position:absolute;z-index:1;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center;border-radius:16px;background:rgba(0,0,0,.75);transition:opacity .2s}
+.wall-pic-fit{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.wall-pic-fit[aria-pressed=true]{background:#fff;color:#1A1815}
+.wall-pic-slide{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#fff;font-weight:700;font-size:16px}
+.wall-pic-slide input{width:min(220px,50vw);accent-color:#CFA63C}
+.wall-pic-still,.wall-pic-still *{cursor:none!important}
+.wall-pic-still .wall-pic-top,.wall-pic-still .wall-pic-bar{opacity:0;pointer-events:none}
 .pz-bar{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pz-btn{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:2px solid #1A1815;background:#fff;color:#1A1815;font-weight:700;font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .pz-btn:disabled{opacity:.45;cursor:default}
@@ -1157,6 +1201,23 @@ html[data-reader-rails="sides"] header[data-read-skip] {
 .is-rec-sub{margin:.875rem 0 .25rem;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--lc-muted)}
 .is-rec-list{list-style:none;margin:0;padding:0}
 .is-rec-list a{display:grid;grid-template-columns:auto 1fr auto;gap:.625rem;align-items:center;min-height:52px;padding:.375rem 0;border-top:1px solid var(--lc-line);color:var(--lc-ink);text-decoration:none}
+.ip-verse{margin:.375rem 0 0;padding-left:.75rem;border-left:3px solid var(--lc-gold);font-style:italic;color:var(--lc-ink)}
+.ip-verse cite{font-style:normal;font-weight:700;white-space:nowrap}
+.ip-point{margin-top:.875rem}
+.ip-steps{margin:.5rem 0 0;padding-left:1.25rem;list-style:decimal;color:var(--lc-ink)}
+.ip-steps li{padding:.25rem 0}
+.lc-notice.ip-standing{margin-top:.75rem}
+.ip-count{margin:.875rem 0 .375rem;color:var(--lc-ink)}
+.ip-count b{font-size:1.5rem}
+.ip-bar{height:.75rem;border-radius:999px;background:var(--lc-line);overflow:hidden}
+.ip-bar span{display:block;height:100%;background:var(--is-ok-ink)}
+.lc-btn.ip-next{display:block;height:auto;margin:.875rem 0;padding:.75rem 1rem;line-height:1.35;text-align:left;white-space:normal}
+.ip-stage summary .is-rec-pct::after{content:"▾";margin-left:.5rem;font-family:inherit}
+.ip-stage[open] summary .is-rec-pct::after{content:"▴"}
+.ip-stage{border-top:1px solid var(--lc-line)}
+.ip-stage summary{display:grid;grid-template-columns:1fr auto;gap:.75rem;align-items:center;min-height:56px;padding:.5rem 0;cursor:pointer;color:var(--lc-ink)}
+.is-rec-tick.ip-todo{background:transparent;border:2px solid var(--lc-muted)}
+.ip-office{margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--lc-line)}
 .is-rec-tick{width:1.75rem;height:1.75rem;border-radius:999px;display:grid;place-items:center;background:var(--is-ok-ink);color:var(--lc-white);font-weight:800}
 .is-rec-what{display:flex;flex-direction:column;min-width:0}
 .is-rec-what small{color:var(--lc-muted);font-size:.78rem}
@@ -1270,6 +1331,22 @@ html[data-reader-rails="sides"] header[data-read-skip] {
   .is-leader{max-width:none;justify-self:stretch}
   .is-leader-ph{aspect-ratio:4/5}
 }
+/* ON A BIG SCREEN THE WHOLE PICTURE SHOWS (DR-2535). The church's wall is 2560 by 1440: the picture took 42% of the width
+   whatever the height, so only his face was on the wall and his name fell off the bottom. It is sized by the height
+   now, and the words grow with the screen. */
+@container inst (min-width:54rem){
+  .is-hero{grid-template-columns:minmax(0,1fr) auto;gap:1.5rem}
+  .is-leader{justify-self:end;width:auto}
+  .is-leader-ph{width:auto;height:clamp(17rem,calc(100vh - 17rem),56rem);height:clamp(17rem,calc(100svh - 17rem),56rem);object-position:50% 0}
+  .is-title{font-size:clamp(2.6rem,4cqi,6rem)}
+  .is-tagline{font-size:clamp(1.05rem,1.5cqi,2.25rem)}
+  .is-lede{font-size:clamp(.95rem,1.15cqi,1.75rem)}
+  .is-crest{width:clamp(5rem,7cqi,11rem)}
+  .is-hero .is-btn{font-size:clamp(.9rem,1cqi,1.5rem)}
+  .is-root .is-leader-cap b{font-size:clamp(1.1rem,1.3cqi,2rem)}
+  .is-root .is-leader-cap i{font-size:clamp(1rem,1.1cqi,1.6rem)}
+  .is-root .is-leader-cap span{font-size:clamp(.85rem,.9cqi,1.25rem)}
+}
 .is-feats{grid-template-columns:repeat(auto-fit,minmax(min(100%,6.25em),1fr))}
 .is-rec-nums,.is-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5em),1fr))}
 .is-hero,.is-feats,.is-leader-cap,.is-rec-nums,.is-stats{overflow-wrap:break-word;word-break:normal;hyphens:manual}
@@ -1279,3 +1356,29 @@ html[data-reader-rails="sides"] header[data-read-skip] {
 .lpb-oncolor{display:block;position:relative;height:3px;margin-top:4px;width:100%;overflow:hidden}
 .lpb-oncolor::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.3}
 .lpb-oncolor-fill{display:block;position:relative;height:100%;min-width:2px;background:currentColor}
+
+/* THE TLC DOOR'S FLOATING COMFORT CONTROLS KEEP OUT OF THE WAY (DR-2471).
+   On a phone the read-aloud button and the A- / A+ pair stood on the home's
+   cards. While idle they now sit small against the bottom bar and let the
+   page show through; a touch, a pointer or keyboard focus brings them back to
+   full size and full strength. The open reader panel is untouched. */
+@media (max-width: 639px) {
+  html[data-tlc-door] .tts-controls.fixed:has([data-testid='reader-idle-row']) {
+    bottom: calc(6px + var(--chrome-dock-h, 0px) + var(--ts-hatch-h, 0px));
+    transform: scale(0.74);
+    transform-origin: bottom right;
+    opacity: 0.6;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  html[data-tlc-door] .tts-controls.fixed:has([data-testid='reader-idle-row']):hover,
+  html[data-tlc-door] .tts-controls.fixed:has([data-testid='reader-idle-row']):focus-within,
+  html[data-tlc-door] .tts-controls.fixed:has([data-testid='reader-idle-row']):active {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Nothing on the screen but the words: the app's bottom bar steps aside while a slide is up clean (DR-2541). */
+html[data-stage='clean'] .chrome-dock {
+  display: none;
+}

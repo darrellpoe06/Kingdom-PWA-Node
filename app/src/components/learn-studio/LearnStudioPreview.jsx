@@ -11,7 +11,7 @@
 // Darrell's wife, 2026-11-24, with every button in the app frozen: this
 // boundary is the fix for THAT CLASS of failure, whatever the exact cause.
 import { neighborLessons } from './LessonNav.jsx';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import LearnDashboard from './LearnDashboard.jsx';
 import { recordUse } from '../../lib/ux-signals.js';
 import { useHistoryValue } from '../../lib/nav-history.js';
@@ -26,7 +26,11 @@ import { courseDepartment } from '../../lib/learn-organize.js';
 export { isLearnStudioOn };
 import RECORDS from '../../lib/learn-presentation/presentation-records.json';
 import TOPICS from '../../lib/learn-presentation/presentation-topics.json';
-import LessonExperience, { LessonExperienceBoundary, textFor } from './LessonExperience.jsx';
+import { LessonExperienceBoundary, textFor } from './LessonExperience.jsx';
+import { lessonShare } from './LessonExperienceTools.jsx';
+import LessonInParts from './LessonInParts.jsx';
+import { useScreenAwake } from '../../lib/screen-awake.js';
+import LessonPresent from './LessonPresent.jsx';
 import { lastLessonMode, LESSON_MODES } from '../../lib/learn-last-mode.js';
 import { placeVersion } from './lesson-place.js';
 import { markLessonOpen, clearLessonOpen, lessonLeftOpen } from '../../lib/lesson-left-open.js';
@@ -118,6 +122,7 @@ export default function LearnStudioPreview({
   useHistoryValue(active ? active.lesson.id : null, closeActive, { base: null, key: 'ls-lesson' });
   const [experienceMode, setExperienceMode] = useState('watch');
   const [experienceLevel, setExperienceLevel] = useState('adult');
+  const [arrival, setArrival] = useState({ play: false, top: false, exam: false, n: 0 }); // how the door was tapped (DR-2184)
   const catalog = useMemo(() => allLessons(courses), [courses]);
   // A lesson still waiting for its own picture opens on the house's STANDARD picture for its subject
   // (the department's approved topic cover, as its card already shows), never an empty box (2026-11-30:
@@ -136,6 +141,18 @@ export default function LearnStudioPreview({
     return std ? { ...(ownRecord || {}), image: std, imageAlt: '', standardCover: true } : ownRecord;
   }, [active, ownRecord, topics, index]);
   const activeCourseKey = active ? courseKeyOf(active.course) : null;
+  // Every lesson knows its own course, with a cover of its own or not: the heart is filed under it, and
+  // a lesson on a stand-in cover (L406, 2026-12-25) opened with no heart at all.
+  const openRecord = useMemo(() => (active ? { ...(activeRecord || {}), courseKey: activeCourseKey } : null), [active, activeRecord, activeCourseKey]);
+  useScreenAwake(!!active, 'lesson'); // the screen stays on while a lesson is open, here too (DR-0439)
+  // PRESENT TO THE ROOM (DR-2374): the same presenter and class screen the classic page opens.
+  const [presenting, setPresenting] = useState(null); // the version on the screen, or null
+  const presentLesson = (level) => {
+    setExperienceLevel(level);
+    setExperienceMode(lastLessonMode('read'));
+    setArrival((a) => ({ ...a, play: false, top: false, exam: false })); // closing it comes back to the lesson, quietly
+    setPresenting(level);
+  };
   // THE PLACES, FRESH WHEN A LESSON CLOSES (DR-1684). The parent's places are
   // read once and refreshed only on a finish, so a lesson read halfway in the
   // Experience came back to a grid that did not know it. Each close re-reads
@@ -153,6 +170,18 @@ export default function LearnStudioPreview({
     closeLesson();
     setListRequest((n) => n + 1);
   };
+  // THE LESSON OPENS AT ITS TOP (DR-2193). Darrell 2026-12-22, a title tapped in Latest: the screen came
+  // up in the middle of the quiz. The list sits far down the Learn page, and the lesson took over that
+  // scroll depth. Every open starts at the top of the lesson, before it is painted; a door that goes to
+  // a kept place (Continue) moves down from there itself.
+  useLayoutEffect(() => {
+    if (!arrival.n) return;
+    try {
+      window.scrollTo(0, 0);
+    } catch {
+      /* no window (tests) */
+    }
+  }, [arrival.n]);
   // The Experience's witnesses write the lesson's own place (DR-1684; before,
   // onSeen/onHeard were no-ops here and a reading in the new look recorded nothing).
   const witness = useMemo(() => (active ? studioWitness(activeCourseKey, active.lesson.id) : null), [active, activeCourseKey]);
@@ -176,7 +205,7 @@ export default function LearnStudioPreview({
     return lesson && courseKey && onOpenLesson(courseKey, lesson.id);
   };
   const opens = (lesson) => ownerDevice && hasOwnText(lesson);
-  const open = (lesson, course, mode, level) => {
+  const open = (lesson, course, mode, level, { play = false, top = false, exam = false } = {}) => {
     // Recently opened is shared with the classic page (lib/ux-signals.js): a lesson opened here counts there too.
     try {
       recordUse(lesson && lesson.id);
@@ -187,15 +216,24 @@ export default function LearnStudioPreview({
     const kept = level || placeVersion(lesson && lesson.id, courseKeyOf(course));
     setExperienceLevel(LEVELS.includes(kept) ? kept : 'adult');
     // A door that names no mode opens the way the reader last used a lesson (DR-1808).
-    setExperienceMode(LESSON_MODES.includes(mode) ? mode : lastLessonMode('read'));
+    setExperienceMode(exam ? 'study' : LESSON_MODES.includes(mode) ? mode : lastLessonMode('read'));
+    setArrival((a) => ({ play, top, exam, n: a.n + 1 }));
     setActive({ lesson, course });
   };
   // Darrell, 2026-11-25: "I like the new look until a user chooses the play or
   // read button -- they should keep the new look of the system." Read / Watch
   // Video / Listen / an age chip open the Experience in the matching mode.
-  const openRead = (lesson, course, mode) => (opens(lesson) ? open(lesson, course, mode === 'video' ? 'watch' : mode === 'read' ? 'read' : null, null) : toClassic(lesson, course));
-  const openListen = (lesson, course) => (opens(lesson) ? open(lesson, course, 'listen', null) : toClassic(lesson, course));
-  const openVersion = (lesson, course, v) => (opens(lesson) ? open(lesson, course, 'read', v || 'adult') : toClassic(lesson, course));
+  // Darrell, 2026-12-22 (DR-2184): "when a user hits play should begin to actually Open the lesson and
+  // start reading it with voice... if you hit the link instead of play it opens to the top of the read
+  // version". A title opens Read at its first words; Play opens the words with the voice reading them;
+  // Listen and Watch Video begin too, each on its own screen. Continue is the door back to the place.
+  const openRead = (lesson, course, mode) => {
+    if (!opens(lesson)) return toClassic(lesson, course);
+    if (mode === 'video') return open(lesson, course, 'watch', null, { play: true });
+    return open(lesson, course, 'read', null, mode === 'play' ? { play: true } : { top: true });
+  };
+  const openListen = (lesson, course) => (opens(lesson) ? open(lesson, course, 'listen', null, { play: true }) : toClassic(lesson, course));
+  const openVersion = (lesson, course, v) => (opens(lesson) ? open(lesson, course, 'read', v || 'adult', { top: true }) : toClassic(lesson, course));
   // A More Lessons row stays in the new look too; only a lesson with no text
   // of its own (or one not in this catalog) goes to the classic reader.
   const openOther = (courseKey, lessonId) => {
@@ -208,10 +246,17 @@ export default function LearnStudioPreview({
   // Record, Play...) opens in the Experience too. Returns false when it cannot
   // (not the owner device, or no words), so the classic path runs instead.
   const openerRef = useRef(null);
-  openerRef.current = (courseKey, lessonId, { mode = null, level = null } = {}) => {
+  openerRef.current = (courseKey, lessonId, { mode = null, level = null, play = false, top = false, exam = false, course = false } = {}) => {
+    // A course chosen on the record opens on this look's own course page (DR-2374).
+    if (course) {
+      if (!ownerDevice || !(courses || []).some((c) => courseKeyOf(c) === courseKey)) return false;
+      closeLesson();
+      setCourseRequest({ key: courseKey, nonce: Date.now() });
+      return true;
+    }
     const hit = catalog.find((x) => x.lesson.id === lessonId && courseKeyOf(x.course) === courseKey);
     if (!hit || !opens(hit.lesson)) return false;
-    open(hit.lesson, hit.course, mode, LEVELS.includes(level) ? level : null);
+    open(hit.lesson, hit.course, mode, LEVELS.includes(level) ? level : null, { play, top, exam });
     return true;
   };
   // A lesson a reload left open opens again on its place (DR-1808); closing it forgets it.
@@ -235,13 +280,19 @@ export default function LearnStudioPreview({
     // registered once per mount; the ref always holds the current opener
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  if (active && ownerDevice && presenting) {
+    return <LessonPresent lesson={active.lesson} course={active.course} courseKey={activeCourseKey} level={presenting} onClose={() => setPresenting(null)} />;
+  }
   if (active && ownerDevice) {
     return (
       <LessonExperienceBoundary onExit={closeLesson}>
-        <LessonExperience
-          key={active.lesson.id}
+        <LessonInParts
+          key={`${active.lesson.id}:${arrival.n}`}
+          autoPlay={arrival.play}
+          fromTop={arrival.top}
+          toExam={arrival.exam}
           lesson={active.lesson}
-          record={activeRecord}
+          record={openRecord}
           onExit={backToLessons}
           lessonTools={
             // The classic space's full tools when the Learn page hands them over (DR-1674): reading
@@ -249,6 +300,7 @@ export default function LearnStudioPreview({
             lessonToolsFor
               ? lessonToolsFor(active.lesson, active.course)
               : {
+                  shareTop: lessonShare(active.lesson, active.course || {}, activeCourseKey, { top: true }),
                   place: witness.place,
                   onLevel: witness.onLevel,
                   onHeard: witness.onHeard,
@@ -267,7 +319,13 @@ export default function LearnStudioPreview({
           moreLessons={moreLessons}
           prevLesson={neighborLessons(active.lesson, active.course, activeCourseKey).prev}
           nextLesson={neighborLessons(active.lesson, active.course, activeCourseKey).next}
+          courseTitle={(active.course && active.course.meta && active.course.meta.title) || ''}
+          onCourseList={() => {
+            closeLesson();
+            setCourseRequest({ key: activeCourseKey, nonce: Date.now() });
+          }}
           onOpenOther={openOther}
+          onPresent={presentLesson}
           onFullPage={() => {
             closeLesson();
             toClassic(active.lesson, active.course);

@@ -54,7 +54,7 @@ concurrency:
 
 jobs:
   door:
-    runs-on: ubuntu-latest
+    runs-on: house  # the hosted runner's tailnet join died (run 52494136852); house reads the NAS (DR-1431)
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7

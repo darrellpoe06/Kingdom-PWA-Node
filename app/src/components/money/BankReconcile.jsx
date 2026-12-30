@@ -29,7 +29,7 @@ export default function BankReconcile({ data = {}, entities = [], currentDate = 
       </p>
       {reports.length === 0 && (
         <p className="mt-2 text-[0.75rem] text-[#8B6F47]" data-testid="bank-reconcile-empty">
-          No checking or savings account in this view yet. Add the account in Books, then upload its account-details screenshot and a Chase download to check it
+          No checking or savings account in this view yet. Add the account in Money, then upload its account-details screenshot and a Chase download to check it
           here.
         </p>
       )}

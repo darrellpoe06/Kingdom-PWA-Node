@@ -49,3 +49,21 @@ export function buildingKey(address, unit) {
     .replace(/\s+/g, ' ').trim();
   return k.length >= 5 ? k : '';
 }
+
+/**
+ * The picture archive a door is looked up in: its own, else its building's.
+ * 805 was photographed as one building (Darrell, 2026-12-24: "all the archive
+ * pictures for 805 the building"), so an apartment whose record names no archive
+ * reads the one its neighbors are filed under. Each apartment still chooses its
+ * own pictures and its own front.
+ */
+export function archiveOf(door, rentals = [], channelOf = () => '') {
+  if (!door) return '';
+  const own = channelOf(door);
+  if (own) return own;
+  const key = buildingKey(door.address, door.unit);
+  if (!key) return '';
+  const near = (rentals || []).filter((r) => r.instance_id === door.instance_id && buildingKey(r.address, r.unit) === key);
+  const names = [...new Set(near.map(channelOf).filter(Boolean))];
+  return names.length === 1 ? names[0] : ''; // two different archives: his to say, not ours to guess
+}

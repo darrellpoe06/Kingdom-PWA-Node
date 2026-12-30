@@ -72,7 +72,7 @@
 // RE-REVIEWED 2026-12-15: none of the three was measured. The connectors are
 // set on the account, which the repository cannot read; whether the sovereign
 // MCP server is running can now be asked from the house runner (DR-1904).
-// re-review: 2026-12-22.
+// re-review: 2027-03-23 (re-reviewed 2026-12-23: the sources are still unread from this environment).
 // The lead story (chip rentals), Samsung, the physics proof, the health
 // study, the glasses, the supplier fund, the consent piece and the tool
 // listings do not serve this teaching and are left out.

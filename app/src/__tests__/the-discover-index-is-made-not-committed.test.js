@@ -14,7 +14,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, chmodSync, existsSync, utimesSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { ensureDiscoverIndex, whyDerive, INDEX, DERIVER, SOURCES } from '../../../scripts/ensure-learn-discover-index.mjs';
+import { ensureDiscoverIndex, whyDerive, INDEX, SHELF, DERIVER, SOURCES } from '../../../scripts/ensure-learn-discover-index.mjs';
 
 const REPO = join(__dirname, '..', '..', '..');
 const read = (p) => readFileSync(join(REPO, p), 'utf8');
@@ -22,6 +22,7 @@ const read = (p) => readFileSync(join(REPO, p), 'utf8');
 const STAND_IN = [
   "import { readdirSync, writeFileSync } from 'node:fs';",
   "const lessons = readdirSync('src/lib').filter((n) => n.endsWith('.js')).sort();",
+  "writeFileSync('src/lib/learn-shelf.json', '{}');",
   "writeFileSync('src/lib/learn-discover-index.json', JSON.stringify({ lessons }) + '\\n');",
   'console.log(`wrote ${lessons.length} lessons`);',
 ].join('\n');
@@ -36,6 +37,7 @@ function makeRoot({ deriver = STAND_IN } = {}) {
   w('scripts/learn-discover-weights.json', '{}\n');
   w('app/node_modules/.bin/vite-node', '#!/bin/sh\nexec node "$@"\n');
   chmodSync(join(dir, 'app/node_modules/.bin/vite-node'), 0o755);
+  w('app/public/lesson-first/made.txt', '');
   w('app/src/lib/a.js', 'export default 1;\n');
   return { dir, w, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
 }
@@ -60,6 +62,19 @@ describe('the Discover index is made, not committed (DR-1889)', () => {
       ensureDiscoverIndex(r.dir, quiet);
       expect(whyDerive(r.dir)).toBe(null);
       expect(ensureDiscoverIndex(r.dir, quiet)).toEqual({ derived: false, why: 'current' });
+    } finally {
+      r.cleanup();
+    }
+  });
+
+  it('the shelf is made with it, and a missing one is made again (DR-2459)', () => {
+    const r = makeRoot();
+    try {
+      ensureDiscoverIndex(r.dir, quiet);
+      rmSync(join(r.dir, SHELF));
+      expect(whyDerive(r.dir)).toBe('the shelf is not here yet');
+      expect(ensureDiscoverIndex(r.dir, quiet).derived).toBe(true);
+      expect(existsSync(join(r.dir, SHELF))).toBe(true);
     } finally {
       r.cleanup();
     }

@@ -42,7 +42,7 @@ export function usageProfile(rows, { keptAt = KEPT_AT } = {}) {
 
 /** One honest line over a profile. */
 export function usageLine(profile, { windowDays = 30 } = {}) {
-  if (profile === null || profile === undefined) return 'Their usage is theirs alone until they are in a space you steward.';
+  if (profile === null || profile === undefined) return 'Their usage could not be read just now.';
   if (profile.total === 0) return `Nothing opened in the last ${windowDays} days.`;
   const kept = profile.kept.slice(0, 4).map((r) => `${r.name} (${r.views})`).join(', ');
   const once = profile.once.slice(0, 4).map((r) => r.name).join(', ');

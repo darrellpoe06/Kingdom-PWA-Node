@@ -1,0 +1,30 @@
+{
+  "lesson": "dev3-the-plumbline-no-claim-without-evidence",
+  "sources": [
+    {
+      "title": "Told in Lesson 171",
+      "maker": "Darrell Poe"
+    }
+  ],
+  "people": [
+    {
+      "name": "Darrell Poe",
+      "who": "he worked for years with the controls that run the heating and cooling of large buildings",
+      "from": "ll171-trend-it-against-the-shoreline-points-setpoints-and-the-trends-of-our-lives",
+      "said": [
+        {
+          "point": "After you write your code, trend it: record what it does over time, walk away, come back and read the line",
+          "detail": "He says this shows how well the code fits the real thing it was written to do, and whether what you believe is true is true",
+          "word": "That is evidence. The code’s own claim is not enough, and neither is the writer’s. \"Prove all things; hold fast that which is good.\" (1 Thessalonians 5:21)",
+          "young": "Darrell writes programs. He does not only say it works. He has it write down what it does, and he looks at that later to see if it was true.",
+          "weight": 3
+        }
+      ]
+    }
+  ],
+  "written": {
+    "at": "2026-12-27",
+    "by": "claude",
+    "asked": "Darrell, 2026-12-27: people who tell how they use it belong in those courses"
+  }
+}

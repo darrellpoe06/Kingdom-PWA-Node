@@ -66,9 +66,9 @@ const SHARES = {
   poetech: {
     url: null,          // AppShareQR falls back to the platform join URL
     shown: null,
-    title: 'Family Operating Systems',
+    title: 'The PoeTech app',
     blurb: 'Have someone point their phone camera at this code. It opens the install page for their exact device — no long address to type.',
-    ariaLabel: 'QR code to install Family Operating Systems',
+    ariaLabel: 'QR code to install the PoeTech app',
   },
   lovecorner: {
     url: SHARE_DOOR_URL,

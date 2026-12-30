@@ -562,17 +562,82 @@ def _psql(sql):
     return out.stdout.decode("utf-8", "replace")
 
 
-def query_rows(channel, limit, offset):
+# --- Finding one picture among many (DR-2304) ---------------------------------
+# "Can't find the front door view of 805... we have a nas full of images... why
+# can't I get them?!" An archive of 1,571 pictures answered newest-first, one
+# page at a time, with no way to ask for a month or a word. Both are optional
+# here and both are ECHOED in the answer, so an app talking to an older server
+# can tell the filter was not applied instead of showing the wrong pictures.
+ARCHIVE_MONTH = re.compile(r"^20\d{2}-(0[1-9]|1[0-2])$")
+# Letters, digits and spaces only: the word goes inside a quoted SQL literal.
+ARCHIVE_WORD = re.compile(r"^[A-Za-z0-9 ]{2,40}$")
+
+
+def _post_month(create_at):
+    try:
+        return datetime.fromtimestamp(int(create_at) / 1000, timezone.utc).strftime("%Y-%m")
+    except (ValueError, OverflowError, TypeError):
+        return ""
+
+
+def _finding(month, word):
+    """The extra SQL for a month and a word; '' for anything not in shape."""
+    sql = ""
+    if month and ARCHIVE_MONTH.match(month):
+        y, m = int(month[:4]), int(month[5:7])
+        start = datetime(y, m, 1, tzinfo=timezone.utc)
+        end = datetime(y + (m == 12), m % 12 + 1, 1, tzinfo=timezone.utc)
+        sql += " AND p.create_at >= %d AND p.create_at < %d" % (start.timestamp() * 1000, end.timestamp() * 1000)
+    if word and ARCHIVE_WORD.match(word):
+        sql += " AND (p.message ILIKE '%%%s%%' OR p.file_props->>'name' ILIKE '%%%s%%')" % (word, word)
+    return sql
+
+
+def _found_posts(fx, channel, month, word):
+    posts = _fixture_posts(fx, channel)
+    if month:
+        posts = [p for p in posts if _post_month(p.get("create_at", 0)) == month]
+    if word:
+        w = word.lower()
+        posts = [p for p in posts if w in str(p.get("text", "")).lower() or w in str(p.get("name", "")).lower()]
+    return posts
+
+
+def archive_months(channel):
+    """[{month, count}] newest first: when this archive's pictures were sent."""
     fx = chat_fixture()
     if fx is not None:
-        return [[str(p.get("id", "")), str(p.get("create_at", 0)), str(p.get("name", "")), str(p.get("text", ""))]
-                for p in _fixture_posts(fx, channel)[offset:offset + limit]]
-    sql = (
-        "SELECT p.id, p.create_at, p.file_props->>'name', COALESCE(p.message,'') "
+        tally = {}
+        for p in _fixture_posts(fx, channel):
+            m = _post_month(p.get("create_at", 0))
+            if m:
+                tally[m] = tally.get(m, 0) + 1
+        return [{"month": m, "count": tally[m]} for m in sorted(tally, reverse=True)]
+    raw = _psql(
+        "SELECT to_char(to_timestamp(p.create_at / 1000) AT TIME ZONE 'UTC', 'YYYY-MM') AS m, COUNT(*) "
         "FROM posts p JOIN channels c ON c.id = p.channel_id "
         "WHERE c.name = '%s' AND (p.file_props->>'is_image') = 'true' "
-        "AND COALESCE(p.delete_at,0) = 0 "
-        "ORDER BY p.create_at DESC LIMIT %d OFFSET %d" % (channel, limit, offset)
+        "AND COALESCE(p.delete_at,0) = 0 GROUP BY 1 ORDER BY 1 DESC" % channel
+    ).strip("\x1e\n")
+    out = []
+    for rec in raw.split("\x1e"):
+        cols = rec.strip().split("\x1f")
+        if len(cols) == 2 and ARCHIVE_MONTH.match(cols[0]) and cols[1].isdigit():
+            out.append({"month": cols[0], "count": int(cols[1])})
+    return out
+
+
+def query_rows(channel, limit, offset, month="", word=""):
+    fx = chat_fixture()
+    if fx is not None:
+        return [[str(p.get("id", "")), str(p.get("create_at", 0)), str(p.get("name", "")), str(p.get("text", "")), str(p.get("size", ""))]
+                for p in _found_posts(fx, channel, month, word)[offset:offset + limit]]
+    sql = (
+        "SELECT p.id, p.create_at, p.file_props->>'name', COALESCE(p.message,''), COALESCE(p.file_props->>'size','') "
+        "FROM posts p JOIN channels c ON c.id = p.channel_id "
+        "WHERE c.name = '%s' AND (p.file_props->>'is_image') = 'true' "
+        "AND COALESCE(p.delete_at,0) = 0%s "
+        "ORDER BY p.create_at DESC LIMIT %d OFFSET %d" % (channel, _finding(month, word), limit, offset)
     )
     raw = _psql(sql).strip("\x1e\n")
     if not raw:
@@ -585,14 +650,14 @@ def query_rows(channel, limit, offset):
     return rows
 
 
-def total_count(channel):
+def total_count(channel, month="", word=""):
     fx = chat_fixture()
     if fx is not None:
-        return len(_fixture_posts(fx, channel))
+        return len(_found_posts(fx, channel, month, word))
     sql = (
         "SELECT COUNT(*) FROM posts p JOIN channels c ON c.id = p.channel_id "
         "WHERE c.name = '%s' AND (p.file_props->>'is_image') = 'true' "
-        "AND COALESCE(p.delete_at,0) = 0" % channel
+        "AND COALESCE(p.delete_at,0) = 0%s" % (channel, _finding(month, word))
     )
     try:
         return int((_psql(sql).strip() or "0").split("\x1e")[0].strip() or "0")
@@ -634,6 +699,76 @@ def _find_original(name):
     return None
 
 
+# --- A picture the phone renamed as it sent it (DR-2304) -----------------------
+# 74 of the 121 pictures in one home's archive are named 1000012002.jpg: Android's
+# own number for the picture, given when it was shared into Chat. The same bytes
+# sit in the phone backup under the camera's name. A name can change on the way; an
+# exact length in bytes does not. So: the chat's own record of the length, and the
+# ONE picture that long in the folders of the month it was sent or the eleven
+# before it. Two of the same length is no answer, and is said as none.
+RENAMED = re.compile(r"^\d{8,14}\.(jpe?g|png|heic|webp)$", re.IGNORECASE)
+_SIZES = {}          # folder -> (its mtime, {length: [names]})
+
+
+def _sizes_in(folder):
+    try:
+        at = os.stat(folder).st_mtime
+    except OSError:
+        return {}
+    kept = _SIZES.get(folder)
+    if kept and kept[0] == at:
+        return kept[1]
+    found = {}
+    try:
+        with os.scandir(folder) as it:
+            for e in it:
+                if not e.name.startswith((".", "@")) and os.path.splitext(e.name)[1].lower() in LIBRARY_EXTS and e.is_file():
+                    found.setdefault(e.stat().st_size, []).append(e.name)
+    except OSError:
+        return {}
+    if len(_SIZES) > 2000:
+        _SIZES.clear()
+    _SIZES[folder] = (at, found)
+    return found
+
+
+def renamed_original(name, size, create_at):
+    """The path of the one backed-up picture with exactly this many bytes, or None."""
+    try:
+        size = int(size)
+        sent = datetime.fromtimestamp(int(create_at) / 1000, timezone.utc)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if size < 10000 or not RENAMED.match(name or ""):
+        return None
+    y, m = sent.year, sent.month
+    hits = {}
+    for _ in range(12):
+        for pat in library_dirs("%04d" % y, "%02d" % m):
+            for folder in glob.glob(pat):
+                for n in _sizes_in(folder).get(size, []):
+                    hits.setdefault(n, os.path.join(folder, n))  # one picture kept in two folders is one picture
+        y, m = (y - 1, 12) if m == 1 else (y, m - 1)
+    return next(iter(hits.values())) if len(hits) == 1 else None
+
+
+def chat_file_shape():
+    """What Chat keeps about a renamed picture: the KEYS and the shape of each value
+    (digits as 9, letters as a), never a value. How the next road is found."""
+    if chat_fixture() is not None:
+        return []
+    raw = _psql(
+        "SELECT k.key, k.value FROM (SELECT p.file_props::jsonb AS f FROM posts p WHERE (p.file_props->>'is_image') = 'true' "
+        "AND p.file_props->>'name' ~ '^[0-9]{8,14}[.]' ORDER BY p.create_at DESC LIMIT 1) q, jsonb_each_text(q.f) k"
+    ).strip("\x1e\n")
+    out = []
+    for rec in raw.split("\x1e") if raw else []:
+        cols = rec.split("\x1f")
+        if len(cols) == 2:
+            out.append({"key": cols[0][:60], "shape": re.sub(r"[A-Za-z]", "a", re.sub(r"\d", "9", cols[1]))[:80]})
+    return out
+
+
 def _downscale(path):
     """Fallback when the pre-made thumbnail is gone: make one in memory from the
     original. Uses Pillow if present, else the system `convert` (ImageMagick),
@@ -669,14 +804,17 @@ def _downscale(path):
         return None
 
 
-def thumb_for(name, allow_downscale=True):
+def thumb_for(name, allow_downscale=True, size="", create_at=""):
     """data:image/jpeg;base64 URL for a photo, or None. Fast path is Synology's
     pre-made thumbnail; falls back to an on-the-fly downscale of the original."""
-    data, _root = _premade_thumb(name)
+    # A renamed picture is under no folder by that name (measured: 72 of 72), and
+    # looking for it walked the whole backup each time: 11 seconds for one page.
+    renamed = bool(RENAMED.match(name or ""))
+    data = None if renamed else _premade_thumb(name)[0]
     if data is None and allow_downscale:
-        orig = _find_original(name)
+        orig = renamed_original(name, size, create_at) if renamed else _find_original(name)
         if orig:
-            data = _downscale(orig)
+            data = _premade_thumb(os.path.basename(orig))[0] or _downscale(orig)
     if not data:
         return None
     return "data:image/jpeg;base64," + base64.b64encode(data).decode("ascii")
@@ -715,12 +853,12 @@ def post_by_id(channel, photo_id):
     if fx is not None:
         for p in _fixture_posts(fx, channel):
             if str(p.get("id", "")) == str(photo_id):
-                return (str(p.get("create_at", 0)), str(p.get("name", "")), str(p.get("text", "")))
+                return (str(p.get("create_at", 0)), str(p.get("name", "")), str(p.get("text", "")), str(p.get("size", "")))
         return None
     if not re.match(r"^\d{1,20}$", str(photo_id)):
         return None
     sql = (
-        "SELECT p.create_at, p.file_props->>'name', COALESCE(p.message,'') "
+        "SELECT p.create_at, p.file_props->>'name', COALESCE(p.message,''), COALESCE(p.file_props->>'size','') "
         "FROM posts p JOIN channels c ON c.id = p.channel_id "
         "WHERE c.name = '%s' AND p.id = %s AND (p.file_props->>'is_image') = 'true' "
         "AND COALESCE(p.delete_at,0) = 0 LIMIT 1" % (channel, photo_id)
@@ -729,7 +867,7 @@ def post_by_id(channel, photo_id):
     if not raw:
         return None
     cols = raw.split("\x1e")[0].split("\x1f")
-    return (cols[0], cols[1], cols[2]) if len(cols) >= 3 else None
+    return (cols[0], cols[1], cols[2], cols[3]) if len(cols) >= 4 else None
 
 
 # --- THE WHOLE LIBRARY BY MONTH (DR-1002) -------------------------------------
@@ -897,9 +1035,9 @@ def listing_size(path, max_edge):
         return None
 
 
-def build_photos(channel, limit, offset, allow_downscale=True):
+def build_photos(channel, limit, offset, allow_downscale=True, month="", word=""):
     photos = []
-    for cid, create_at, name, text in query_rows(channel, limit, offset):
+    for cid, create_at, name, text, bytes_long in (row[:5] for row in query_rows(channel, limit, offset, month, word)):
         try:
             date = datetime.fromtimestamp(int(create_at) / 1000, timezone.utc).strftime("%Y-%m-%d")
         except (ValueError, OverflowError):
@@ -909,7 +1047,7 @@ def build_photos(channel, limit, offset, allow_downscale=True):
             "date": date,
             "name": name or "",
             "text": (text or "")[:280],
-            "thumb": thumb_for(name, allow_downscale),
+            "thumb": thumb_for(name, allow_downscale, bytes_long, create_at),
         })
     return photos
 
@@ -1248,8 +1386,8 @@ def make_handler(args):
                 if not post:
                     self._send(404, {"ok": False, "error": "no such picture in this archive"})
                     return
-                create_at, name, text = post
-                orig = _find_original(name)
+                create_at, name, text, bytes_long = post
+                orig = _find_original(name) or renamed_original(name, bytes_long, create_at)
                 if not orig:
                     self._send(404, {"ok": False, "error": "the original is not on this NAS", "name": name})
                     return
@@ -1346,6 +1484,28 @@ def make_handler(args):
                     "bytes": len(data), "image": "data:image/jpeg;base64," + base64.b64encode(data).decode("ascii"),
                 })
                 return
+            if path.endswith("/property-photos/shape") or path == "/property-photos/shape":
+                if not bearer_ok(self.headers.get("Authorization"), token):
+                    self._send(401, {"error": "unauthorized"})
+                    return
+                try:
+                    self._send(200, {"shape": chat_file_shape()})
+                except Exception as err:
+                    self._send(500, {"error": "shape failed: %s" % type(err).__name__})
+                return
+            if path.endswith("/property-photos/months") or path == "/property-photos/months":
+                if not bearer_ok(self.headers.get("Authorization"), token):
+                    self._send(401, {"error": "unauthorized", "months": []})
+                    return
+                channel = (parse_qs(parsed.query).get("channel", [""])[0] or "").strip()
+                if not SAFE_CHANNEL.match(channel):
+                    self._send(400, {"error": "bad channel", "months": []})
+                    return
+                try:
+                    self._send(200, {"months": archive_months(channel)})
+                except Exception as err:
+                    self._send(500, {"error": "months failed: %s" % type(err).__name__, "months": []})
+                return
             if not (path.endswith("/property-photos") or path == "/property-photos"):
                 self._send(404, {"error": "not found", "photos": [], "count": 0})
                 return
@@ -1363,11 +1523,18 @@ def make_handler(args):
             except ValueError:
                 self._send(400, {"error": "bad limit/offset", "photos": [], "count": 0})
                 return
+            month = (q.get("month", [""])[0] or "").strip()
+            word = (q.get("word", [""])[0] or "").strip()
+            if (month and not ARCHIVE_MONTH.match(month)) or (word and not ARCHIVE_WORD.match(word)):
+                self._send(400, {"error": "bad month/word", "photos": [], "count": 0})
+                return
             try:
-                photos = build_photos(channel, limit, offset)
+                photos = build_photos(channel, limit, offset, month=month, word=word)
                 self._send(200, {
                     "count": len(photos),
-                    "total": total_count(channel),
+                    "total": total_count(channel, month, word),
+                    "month": month,
+                    "word": word,
                     "photos": photos,
                 })
             except Exception as err:  # never leak internals; stay honest + quiet
@@ -1852,6 +2019,37 @@ def selftest():
            and body["photos"][0]["date"] == "2024-01-22" and body["photos"][0]["text"] == "the porch")
         if _road != "none":
             ok("http: the thumbnail is served (road: %s)" % _road, bool(body["photos"][0]["thumb"]) and body["photos"][0]["thumb"].startswith("data:image/jpeg;base64,"))
+        st, _h, body = _get("/property-photos/shape", bearer=False)
+        ok("http: what Chat keeps about a file needs the bearer", st == 401)
+        _mdir = os.path.join(_d2, "photos", "2024", "08")
+        os.makedirs(_mdir, exist_ok=True)
+        for _n, _len in (("20240810_120000.jpg", 20001), ("20240811_120000.jpg", 20002), ("20240812_120000.jpg", 20002)):
+            with open(os.path.join(_mdir, _n), "wb") as _fh:
+                _fh.write(b"x" * _len)
+        _sent = 1726500000000  # 2024-09-16
+        ok("renamed: the one picture of exactly that length is found, a month before it was sent",
+           os.path.basename(renamed_original("1000012002.jpg", "20001", _sent) or "") == "20240810_120000.jpg")
+        ok("renamed: CATCHES two of the same length: no guess", renamed_original("1000012002.jpg", "20002", _sent) is None)
+        ok("renamed: CATCHES a picture kept after it was sent, a missing length, and a name that was not renamed",
+           renamed_original("1000012002.jpg", "20001", 1704067200000) is None
+           and renamed_original("1000012002.jpg", "", _sent) is None and renamed_original("IMG_3832.jpg", "20001", _sent) is None)
+        for _n in os.listdir(_mdir):
+            os.remove(os.path.join(_mdir, _n))
+        st, _h, body = _get("/property-photos/months?channel=805NProspect", bearer=False)
+        ok("http: the months of an archive need the bearer", st == 401)
+        st, _h, body = _get("/property-photos/months?channel=805NProspect")
+        ok("http: an archive says which months hold its pictures", st == 200 and body["months"] == [{"month": "2024-01", "count": 1}])
+        st, _h, body = _get("/property-photos?channel=805NProspect&month=2024-01&word=porch")
+        ok("http: a month and a word find the picture, and the answer says both were applied",
+           st == 200 and body["total"] == 1 and body["month"] == "2024-01" and body["word"] == "porch")
+        st, _h, body = _get("/property-photos?channel=805NProspect&month=2023-05")
+        ok("http: another month does not hold it", st == 200 and body["total"] == 0 and body["photos"] == [])
+        st, _h, body = _get("/property-photos?channel=805NProspect&word=x%27%3B--")
+        ok("http: CATCHES a word that is not a word (400, never into the query)", st == 400)
+        ok("find: the month is a span of time and the word a plain match",
+           _finding("2024-12", "front") == " AND p.create_at >= 1733011200000 AND p.create_at < 1735689600000"
+           " AND (p.message ILIKE '%front%' OR p.file_props->>'name' ILIKE '%front%')")
+        ok("find: CATCHES a quote in the word or a bad month: nothing is added", _finding("2024-13", "a' OR 1") == "")
         st, _h, body = _get("/property-photo?channel=805NProspect&id=9001&max=1920")
         if _road != "none":
             ok("http: one picture at listing size, long edge <= 1920 (road: %s)" % _road,

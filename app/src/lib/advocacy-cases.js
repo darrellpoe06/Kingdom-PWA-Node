@@ -115,7 +115,7 @@ export const POLICY_SHELF = [
     gives: 'School districts are public bodies. Rosters, seat counts, enrollment criteria, policies, and communications about decisions are public records reachable by written request; denials must cite exemptions and are reviewable by the Attorney General’s Public Access Counselor.',
     useIt: 'This fills the their-data tier: when the record shows a claim like “no open seats,” the seat counts and rosters that test the claim are FOIA-reachable. Name the records precisely and date-bound the request.',
     sources: [
-      { label: 'Statute (ILGA)', url: 'https://www.ilga.gov/legislation/ilcs/ilcs3.asp?ActID=85' },
+      { label: 'Statute (ILGA)', url: 'https://www.ilga.gov/Legislation/ILCS/Articles?ActID=85&ChapterID=2' },
     ],
     asOf: '2026-08-04',
   },
@@ -127,7 +127,7 @@ export const POLICY_SHELF = [
     gives: 'Board meetings, agendas, and minutes are public; the Act requires public bodies to provide an opportunity for public comment. Historical board decisions live in the published minutes.',
     useIt: 'Minutes are the documented-decision archive — quote them as the board’s own words. Public comment is the on-the-record rung of the escalation ladder.',
     sources: [
-      { label: 'Statute (ILGA)', url: 'https://www.ilga.gov/legislation/ilcs/ilcs3.asp?ActID=84' },
+      { label: 'Statute (ILGA)', url: 'https://www.ilga.gov/Legislation/ILCS/Articles?ActID=84&ChapterID=2' },
     ],
     asOf: '2026-08-04',
   },

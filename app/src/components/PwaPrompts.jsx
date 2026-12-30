@@ -57,7 +57,7 @@ export function currentFace(search, pathname) {
       return { key: 'lovecorner', label: 'The Love Corner' };
     }
   } catch { /* fall through to default */ }
-  return { key: 'poetech', label: 'Family Operating Systems' };
+  return { key: 'poetech', label: 'PoeTech' };
 }
 const DISMISS_KEY = (face) => `pwa-install-dismissed:${face.key}`;
 
@@ -120,7 +120,7 @@ export function InstallPrompt() {
   // so the nudge shows once they are free.
   const held = useIntakeHeld();
   // Install identity is a page-load property — read the launch URL once (stable).
-  const face = useMemo(() => (typeof window !== 'undefined' ? currentFace(window.location.search) : { key: 'poetech', label: 'Family Operating Systems' }), []);
+  const face = useMemo(() => (typeof window !== 'undefined' ? currentFace(window.location.search) : { key: 'poetech', label: 'PoeTech' }), []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

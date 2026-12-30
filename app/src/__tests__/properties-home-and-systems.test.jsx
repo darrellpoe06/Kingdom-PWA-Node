@@ -126,7 +126,8 @@ describe('DoorsBoard — the home has a place, and none of the machinery', () =>
     );
     expect(text(host)).toContain('Your doors (1)');
     expect(text(host)).toContain('Our homes (1)');
-    expect(text(host)).toContain('0 rented \u00b7 1 available');   // the home is in neither number
+    // The one rental pays, so it is rented (DR-2273). The home is in neither number.
+    expect(text(host)).toContain('1 rented \u00b7 0 available');
     unmount();
   });
 

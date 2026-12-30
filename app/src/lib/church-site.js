@@ -119,6 +119,7 @@ export function parseChurchPage(json) {
     paragraphs,
     pictures,
     images: Array.isArray(json && json.images) ? json.images.filter((s) => typeof s === 'string') : [],
+    slides: Array.isArray(json && json.slides) ? json.slides.filter((s) => typeof s === 'string') : [],
   };
 }
 
@@ -144,7 +145,8 @@ export function digestChurchSite({ calendar = null, letters = null, events = nul
   }
   if (events) {
     const seen = new Set();
-    const flyers = [...events.pictures.map((p) => p.path), ...events.images]
+    // The slideshow first: it is the office's own order, newest first (DR-2267).
+    const flyers = [...(events.slides || []), ...events.pictures.map((p) => p.path), ...events.images]
       .filter((path) => {
         if (seen.has(path)) return false;
         seen.add(path);

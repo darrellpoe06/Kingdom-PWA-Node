@@ -36,3 +36,7 @@ The PostgreSQL legs and the NAS Python 3.8 leg pull the same official images fro
 - The mirror's own proof is this PR's CI. The PostgreSQL and Python 3.8 legs pull from `public.ecr.aws` and must go green. After merge, the deploy is proved on the merge commit (DR-0107).
 - The church walls, replayed step by step on a local PostgreSQL 16: main's smoke fails at line 116; with this change it prints `CALENDAR DAYS SMOKE: PASS`, and both Python selftests pass.
 - Every test that reads `ci.yml` passes: 40 files, 859 tests. `workflows-parse`, `workflow-register` (24500 of 24500 lines, none added), `workflow-list-order-guard` and `eol-register` are OK.
+
+## Moved again, 2026-12-24
+
+AWS's public copy has a limit too. Four database legs on two pushes ended with `error from registry: Data limit exceeded`, each costing a 20-minute round while the code was sound. The PostgreSQL legs now pull `mirror.gcr.io/library/postgres:16`, the same official image. Python 3.8.15 stays where it is: no failure measured, and an old tag may not be kept there. The road that ends this for good is our own copy in our own registry; re-review 2026-12-31.

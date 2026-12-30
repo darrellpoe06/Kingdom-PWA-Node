@@ -26,9 +26,21 @@ export function parsePassage(ref) {
   return { book, chapter: Number(m[2]), from, to, file: book.replace(/ /g, '') };
 }
 
-/** The lessons whose anchor is one short plain passage. */
+/**
+ * The lessons whose anchor is one short plain passage, one lesson per passage
+ * (the first in index order), so two lessons that share an anchor never give
+ * the same Word two days running.
+ */
 export function wordCandidates(index) {
-  return (index.lessons || []).filter((l) => parsePassage(l.r));
+  const seen = new Set();
+  return (index.lessons || []).filter((l) => {
+    const p = parsePassage(l.r);
+    if (!p) return false;
+    const key = `${p.book} ${p.chapter}:${p.from}-${p.to}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /** A whole number for a calendar day, the same everywhere on that day (local date). */

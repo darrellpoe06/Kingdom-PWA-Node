@@ -60,6 +60,7 @@ import { listPendingClaims, confirmInvite } from '../lib/family-invite.js';
 import { contactOf, reachLabel, whenLabel, samePersonHints, contactCoverage } from '../lib/member-contact.js';
 import { emptyIndex, loadContactIndex, labelFor } from '../lib/contact-names.js';
 import MemberInspect from './MemberInspect.jsx';
+import EditPerson from './EditPerson.jsx';
 import PersonRecord from './PersonRecord.jsx';
 import ChatPane from './ChatPane.jsx';
 import LessonShareLedger from './LessonShareLedger.jsx';
@@ -644,6 +645,7 @@ export default function AdminConsole({
                           ))}
                         </div>
                       )}
+                      <EditPerson row={{ user_id: m.userId }} onDone={(name) => name && setMembers((p) => ({ ...p, list: p.list.map((x) => (x.userId === m.userId ? { ...x, displayName: name } : x)) }))} />
                       {knownFor === m.userId && (
                         <PersonRecord instanceId={scopeInstance} member={m} contactIndex={contactIdx} />
                       )}

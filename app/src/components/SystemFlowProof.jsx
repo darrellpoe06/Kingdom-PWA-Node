@@ -78,7 +78,7 @@ export default function SystemFlowProof({ graph: rawGraph, deps = LIVE, nowMs: f
             : `no live reading (${proof.reason}) — nothing below is counted as flowing`}
         </p>
         <p className="text-[0.625rem] text-[#5A5751] mt-1" style={MONO}>
-          {s.loopsClosed}/{s.loops} declared loops close · every one of {s.workflows} workflows and {s.riders} NAS jobs has its place · {s.tablesInGraph} of {s.tablesInSchema} tables are in a flow so far
+          {s.loopsClosed}/{s.loops} declared loops close · every one of {s.workflows} workflows and {s.riders} NAS jobs has its place · {s.tablesInGraph} of {s.tablesInSchema} tables are in a flow so far{s.handoffs ? ` · ${s.handoffs} of ${s.nodes} steps say who picks up their work` : ''}
         </p>
       </div>
 

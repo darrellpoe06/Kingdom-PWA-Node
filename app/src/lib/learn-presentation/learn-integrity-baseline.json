@@ -681,12 +681,12 @@
    "department": "Serve the House",
    "position": 1,
    "title": "Own the iron — what \"sovereign infrastructure\" means",
-   "contentSha": "e4afab51b3d12f1886486d89480d3a13ae4a01b33f6b3e67e3394b9347625e11",
+   "contentSha": "360a08cd971e447335d947e1c87c9ac7614f4fda342cf1f62f30175d7a649a38",
    "versions": {
     "child": "2f3fb6482cdbd8b82ceb53f5daf89dbf28025959b8e9896d97672b82c6d8cca4",
-    "youth": "8d2169c19fe0e4e71430f8935e30aaf5309f3aa434a802767b0c946dee74b398",
-    "teen": "e87bf54ac1511a3646a027d7eaa9029d0cc50d2fbd9bc22da862bb2a4729ef28",
-    "adult": "530dfe74710a004279919a483aaf9f2c2f58eea4f894281544d1fcef03c0d675",
+    "youth": "760c1b692492401f0a3250e239f3425631fda94632758ce19dc958f0ff248a3f",
+    "teen": "cca3bc620882e5a4859952920d1f9d21f6e299dfefb2c7490e996ec14e58ad15",
+    "adult": "72d519f9610c27fc996c8d22a6e29d88ef8cd5579be6edeb6101635044cf5e68",
     "senior": "24aebc964082f5490eeb8da0693f450bd90e4c28bd49c2d00f56601e612512c7"
    }
   },
@@ -726,13 +726,13 @@
    "department": "Serve the House",
    "position": 4,
    "title": "Walls and gates — the UniFi gateway",
-   "contentSha": "9d6b8da170195075d157b76abfd7c85ceb29603a75eb12db9770ea8e5b3acfbd",
+   "contentSha": "e2457dff35004fc8d135de9051e11a7fb175f711e2ff5fdbc93983719d94b28d",
    "versions": {
     "child": "19393bc985f1f5cee77825c86b3d5c7a8c4883d9190cd59180db70ad074e75ad",
-    "youth": "6799af72d30c3b499425c70acc2d71f741bc4ffb4193eb0c423440a305958d33",
-    "teen": "cd5d4965e4abccaf13e13f4f491379844fb15cac6a190132f6fa1c6375e81b35",
-    "adult": "4ddcc222a0e666d05da0e1525a4e2dd2436a9743797b67ec1fa405a8adbf42cd",
-    "senior": "b94b9b20201562e7d36b6c613738c7104d0e16a2bd01cf844810daff9b75a6fd"
+    "youth": "66571bcec789410b0e4cc2063693460f85e0e0891238f023ba677af77f97c97b",
+    "teen": "ec350551b67507f67cdfad47569154279bceab123e283a8bbe863b9aab69b2fc",
+    "adult": "59ac81e31cbfacb50224a5289f35e16034b10ccdd1c5401c19cd89cdb11c6932",
+    "senior": "4b4a3b6a25df1666d28ec0df37a6415174fec3fc6038eed09ad6f15666d0e341"
    }
   },
   {
@@ -741,13 +741,13 @@
    "department": "Serve the House",
    "position": 5,
    "title": "Reaching it safely from anywhere — Tailscale & WireGuard",
-   "contentSha": "e1e7216b839fb390f2b0c022e16270f56de4323157b61474e214f7b662813af1",
+   "contentSha": "ed0df3834da1b6b69d4e3d7aea61ad38a8c297606c33f1bb8d613e1dc804cc5c",
    "versions": {
     "child": "2567c7bdf740e5eb793165a3f6d5abf07674a2b2bf8343378360ad91159225ff",
-    "youth": "8673b9f6d6f08366285c49a5fc41470897c5822d10055c2e7429a5043782e614",
-    "teen": "d160c41845a7f909c1592cdeb5f2338ac21194540331bc2dff6fffa3ea0714ba",
-    "adult": "f9d34923436f8cb360fd7c3813fa6cf6bf3bcd286135a27a354162bc2bc5553e",
-    "senior": "9bdece09d37d729d46db81b011bc0ba6e250e40277e7c4de631c379c126e03f2"
+    "youth": "a542599b72a2519eea0b2ee4ae06a95aaf8e0cbab1b2647b471734ee3262b133",
+    "teen": "13f230f18c174f42ae2cc010ed8a36d8ccd1d21515261e7744e2d88dc08bcc71",
+    "adult": "470ce995d838751dfb25117560ceb454e23fe4861a23fd51aa1ee480c0d4dee8",
+    "senior": "ef8d98f05aabf5f47b553506565ffc5c0c4f783ed3faba79afeddf071443922c"
    }
   },
   {
@@ -771,13 +771,13 @@
    "department": "Serve the House",
    "position": 7,
    "title": "Why we’re building a GPU farm — CPU vs GPU and VRAM",
-   "contentSha": "580fbf68274c798694f481096b177392f049834d47053f985d2204f2202e8c9c",
+   "contentSha": "1defb0f5b06e014618bd696db951710be3c023104dc904bfed73c7c38476973e",
    "versions": {
     "child": "0a7dab33a6542a711be080ccea745e1ef40bf1bd9082cf2e03c8bc6397f55c98",
-    "youth": "365e028d522247b8795da37fd34fc50102887082c57e4dd339cc00511198aa49",
-    "teen": "63bb6a0d8ecd27be961ab6b0dd00e32b39baa62293ed4fb98565a4a80caf5efa",
-    "adult": "9f7b6b1683d0f349b182f861607cb67d716bcc9d52c03907e0218c44b1582a91",
-    "senior": "0b205dc3517cac4b6f9e8d7621a492bf8348505c79bd21a4fdbaa62053881144"
+    "youth": "a7b06024ec254fcafa5bc645ff9d78cfcb68f241546eaf7557dfb667b6b12526",
+    "teen": "0785e269dca69d25346c5bc89edec9ade805db8fa67b2ffac2b477a523f852c2",
+    "adult": "e5512635847e6a007a58b9ac78574bff5a7cbfe6d84671a6a402ee3423f70cde",
+    "senior": "3a10bdb323ca20aa618c51d0c5ef768b55ce556be48b4420156973e155aea5ca"
    }
   },
   {
@@ -786,13 +786,13 @@
    "department": "Serve the House",
    "position": 8,
    "title": "The house of God — COLG’s sovereign stack",
-   "contentSha": "5aabb7b0f10c18a652c2fb52b4f23cbf69a1973f13bb9a1916fb2c7aee2d6a26",
+   "contentSha": "978d0522f1180292d471d0df3368d8442b4f3c4f7923948a663958484d713546",
    "versions": {
     "child": "11162a5f11e9e341c1dcee5ad62f56d99b71c24be197ab5602af771a0f8874c2",
-    "youth": "272ee89a5260e8330cef505e3bdee4620ffb587ed831cb2ef1571a1d29321efe",
-    "teen": "7152e03c28662da23cce703071bf4026483b5582633a7ae0ec99892b4486e13b",
-    "adult": "26964b19f8f93e04a02294b33e8cc4dfbc04844418488be224fb5676fa3d8fb4",
-    "senior": "416b4f5e40ef480e9ff612f51da0ff9ff7024704ddc1e2a9e31a46d961846ff9"
+    "youth": "26efddd641b4018b9753e09c989301d6c4a4a855c8cd5e075b3c6545fcc4fec4",
+    "teen": "9e2259a086e7d6673b5cc5dd8a4ab7b8c898a4c4aea45d04a4871830b8786d08",
+    "adult": "e37e47828c9e8e8b50a7d61a0703204b6ca10ca5da565c54866adfb40b620186",
+    "senior": "327feefa1b743369507102b3de5561b93bcd2ba8480e36f079dfe161abe89e5f"
    }
   },
   {
@@ -831,13 +831,13 @@
    "department": "A.I. The Way",
    "position": 1,
    "title": "The generator in the garage — why local-first",
-   "contentSha": "bc6105601cf8fee1c8cca68ef98da5031c64af757038c54469e1dd7b1495785c",
+   "contentSha": "fa80fa75e5138f8a33dea77dff83e35e221982dfb7fa31a059bd39f75a86a839",
    "versions": {
     "child": "dea16ecaffea990b5bb77df30e73c691af881b09c69892bd76345c75bc222e0f",
-    "youth": "6cb54731c83d2f04f78f70ffd1c2aab21c840ef48f4ea3e1c34007ec4ff32f74",
-    "teen": "094e63f7788879e49fb1af2e3e57e161472ffc6318f43c7dc04deb5c7f63dd1b",
-    "adult": "5c7988f507b6c04e1e4c45ceb1a1a36131972705010431f0b6f80794c707486d",
-    "senior": "d6cc541a57ceecba19845473429a1a800ce60ab1973b31aa1f14b6324abf331d"
+    "youth": "863ac69293547eea18cba736e7873a042b37e93946cec1013e43f60e4025747d",
+    "teen": "be2cbdad6af82be6c427ff3b989f5e7b69800fb6017c93022f2bf4b8af2b6cc4",
+    "adult": "cb85d6093cab208df585a7cfb763a07701e5817f837f709e5473b8e5acd7e3a3",
+    "senior": "076f468aa57f97a05f7e0841a8793041bd99d910c9d61b215fa89c0a31b2c653"
    }
   },
   {
@@ -1343,13 +1343,13 @@
    "department": "A.I. The Way",
    "position": 37,
    "title": "Stop paying a model to redecide what is already settled - a just weight answers the same every time, and judgment is what the understanding heart is for",
-   "contentSha": "1bef0cc6c7240d19367a315856d7fe503cdc30c845145e23b6f5ab67d1f88f9a",
+   "contentSha": "2d1bf62f5e1e4678e48d23c07b5381c82c9c4f406b47ae454d948f6ca9ea22fe",
    "versions": {
     "child": "a9986b6077cdf2fefb2fd4ef3e74f29168e9d6a3cec2a2b51fb4827f04953267",
-    "youth": "df611f21c3611a2b4bb55b2970a3559816136dac9bb131e97e4603b3e3dbf10e",
-    "teen": "2d7dd63fbd8b8f45bdf3ac14b28cd8efbf211c71410f55230980dce594b13f8b",
-    "adult": "ff1925c08b1f187189088dc718b121540d46e9262d112f1681d48b5540ccb1e0",
-    "senior": "e82b61d25fda1620a06051c742394dd62035d1ff00895a02cf8219cf952e65db"
+    "youth": "a354dfd70041621728c59f64ba27ee798f224c38355d0c5a5996748bb1b81136",
+    "teen": "5a9cdf6bae0d48168c20129daf5ce55695e9d898e3f7b4eb3942dd1fb3226db8",
+    "adult": "2fd15ae51112508b9b64db028c94ebad6cf31f568165d93dbfb7d024f9e02850",
+    "senior": "9f4e3753073e5f55c4fe1e14714c77f0a31489a2736dbe740cd874ec4ba7c767"
    }
   },
   {
@@ -1493,12 +1493,12 @@
    "department": "A.I. The Way",
    "position": 47,
    "title": "The purse opens after the wall falls — deferred maintenance, the alarm nobody answers, and the house that droppeth through",
-   "contentSha": "99e69d25465f4c0b2db4fc8b4e178971f8540e7ddd731266bbc51d1c3b00fbea",
+   "contentSha": "9b420b82f797cc41723f24379089e5835c4f40744bd1278f9ceb0daec0877a82",
    "versions": {
     "child": "0a039212ba6662a59c7dff3eb557787dd7a43d45256b23ead515b9b16c19929c",
     "youth": "823d3e2f52554d0c282d7bd502b1172d9875d3315bf3732cdf5dde410277ffc1",
     "teen": "594343f2c7cd412ab6f0466d3fc4a0f67e892a4aae7e2b02acedeae1827c320d",
-    "adult": "3872e509c3e32736238f5db2fb43a45ff3bf5b6efe363eba77b2fa562b7d8749",
+    "adult": "0f91717eef42c75d22698a4348cf25c866624dd9ee01426a20e095461d434a0b",
     "senior": "a07ea21945af3785a5c8e8fddb81e157273bc441f28ed6ebec3d5ab5f6b9165b"
    }
   },
@@ -2003,13 +2003,13 @@
    "department": "A.I. The Way",
    "position": 81,
    "title": "What hast thou that thou didst not receive - who owns the work a machine helped write, the name written beside it, and the fix that was known and not applied",
-   "contentSha": "cdaca2eddda4cbb12dad0ed2d7546cc4a2af66f71eaa06f51c0725a8918fa202",
+   "contentSha": "78aa322e43963ac091bb2c27b544c22d1af0ec2803a64eac51f98775edd5da15",
    "versions": {
     "child": "18807b714203d0ab54d8d7b03a1d57c7b41ee20a31d5534b762811e3c1d4b9ec",
     "youth": "c60253cf6d151cb9e496758b1783e88eb6d0ec629c5b21cead6f469a9d38f411",
-    "teen": "9844ede3b940e43dabeae413a5bf064c11d6b7805852967884c43b569bf23ae9",
-    "adult": "7bdf912a8ee8069ae3c6044c21ed9597b3a71fb7d3cdf86048f68dea922b217a",
-    "senior": "31fa00418161414e1ab340ae69ee9b7e8a5d2d5d4b883d9777281938425999f6"
+    "teen": "e54ff5c44bd7ae85c9d8fb219ffc969e772d8990721687e853e6294187e005fc",
+    "adult": "5dafbb7b843bc2f20abc897216253ec8861fdb4a86012b799c8b08fe6ab0c2cc",
+    "senior": "aceff99327b2dbd6aba44122ad89f63d90c99c10c0f998b30d389012c8b9bb71"
    }
   },
   {
@@ -2018,12 +2018,12 @@
    "department": "A.I. The Way",
    "position": 82,
    "title": "How beautiful are the feet - how a message travels from where it starts to the one who needs it, the watchman asked again and again, and the runner who arrived first with nothing to tell",
-   "contentSha": "8ebc5a75186babb7dc6fa7eae7356a143854557ca77beb9a5c86830e9658bbe6",
+   "contentSha": "7c17ec001c8b039eeec89ae307f6ac837c0485d3dd046ec2f8279d9d712d4569",
    "versions": {
     "child": "ac0a53fcc9290159bb13e0ce45c4294b7e9adca2c87dd171915c86ef54b79a0d",
     "youth": "4ccf06bafa4124b53a96b6b9d51a2d78df6234cf039c8904f76fbd3aae20f66f",
     "teen": "a6640b1c64059fd8eb1a148723c404ab3643d6afbce768d99054907ce0a1dbbd",
-    "adult": "1dd7f873d8bfc081a13f1542f2aad88ea0524f3157dd8d3e9162f227057e97dc",
+    "adult": "ddf1b5f8809af7031d64cd7d732c14e5dba0c591eb9ca1cae60ded7eda144442",
     "senior": "04abd1e717c0d73ce1e8a2be0e500da792298ee10faaf01caee692e88e23e4c6"
    }
   },
@@ -2033,12 +2033,12 @@
    "department": "A.I. The Way",
    "position": 83,
    "title": "That they may continue many days - all or nothing, the rule the record knows, one blessing and two hands, and the deed that outlives the siege",
-   "contentSha": "ba287175cc3f03700acf983cc5a4ed0a50847953599868ddddf0bd1e005e9815",
+   "contentSha": "ea8d9f291d480307957d6309944af8ce3a0d32b6e4d7c4e7cd847e0ad592fb46",
    "versions": {
     "child": "2656204f621b3e4034f5c009ab47b4cee890a410958cf390ca3f8b4015670d56",
     "youth": "c77c7709b1690d673b915d123ae1f614c1c64a63470d16d609bbc82d4b2edfd4",
     "teen": "8a08d85bde02070692ab3496259af46f932a1df775e7349c07c1499d3522e401",
-    "adult": "85da0a0ef92ec469382c417ddc01fcb678538dd49affb93dbdc9c41e44e24974",
+    "adult": "ae6f3bacbe24d698870deaed6331fc0250586dcdbbea1b5147054972008f9cdc",
     "senior": "66669e9d983b168fb53feab1490e5445a02b3c20bc8428d0bc5232129df1bc73"
    }
   },
@@ -2063,12 +2063,12 @@
    "department": "A.I. The Way",
    "position": 85,
    "title": "And it fell not - the storm that comes to every house, the test you run before it comes, and the second road that held",
-   "contentSha": "6e0a7b5d52da9ffd23e324f5db1ccdaa9ab1eb640a049933f2f545dc816b65a7",
+   "contentSha": "5c55a3b322fea871f8781f0b2f4923f27fcd48a6001d4f03ec1abd33752d2aa9",
    "versions": {
     "child": "92fa94b4af199ac3d58f3f785cd7a7fbc906515aec314f558e1f21137e0af577",
     "youth": "f42bf08bc20eb9a849b723beace4ce37d9ff912be7416f00cb41a034c1e80a0f",
     "teen": "8ec88a3a4b68632b7e606b3786f529062d24449c5a32b06a21835bced5a0bc4d",
-    "adult": "45bea13733364f84413a1b6c177b718b3f9839559bf60426970ec62917486754",
+    "adult": "65c53c2f349c0270c2e596b658ffcc709dbfa291fbb04200ea440923e110f108",
     "senior": "61429bced12b2aa8764f084223b5fac89e5811e5cdbc91ffd553cea6d372774b"
    }
   },
@@ -2093,13 +2093,13 @@
    "department": "A.I. The Way",
    "position": 87,
    "title": "Cleanse thou me from secret faults - the flaw nobody saw in the ground everybody stands on, the breaches the keepers left standing, and the chest beside the altar",
-   "contentSha": "1138c9f2230f656c664a38dba82d2ace2bdf4931bb9809370ddc8d75fff068cc",
+   "contentSha": "e38e47c1ebdf3d654a41e8f187bbd9a3427887496bba6981aa49f5b01a4ff2ab",
    "versions": {
     "child": "e5077d17f87fb9081e36625212b8748b1e504be4e9aa789fb9e5993b1c0b8853",
     "youth": "82283b4c0081c7e7add0f380fdd7d02c832faa51a8f59c72fa415371510a4b4e",
     "teen": "9de3cf34f2cd08e369741cebc050208a70422b51749f311067f59aea105f2e2e",
-    "adult": "716235ddfd72b4312716b69050016f4ca233cd50ec20c7ca05813805f744269f",
-    "senior": "91c5dbbfe8eb2a13a2963d7daf709a5f5898b612f75c792f0882ecca493af983"
+    "adult": "4b7958b6222483bd8ebd24d087d68d530343a3c72e8af448dfd4121c224a88e9",
+    "senior": "acd4a540b09d09eb0e9044834c760dba5e9ffd8d25aeaa10e11a4c2032a5bac6"
    }
   },
   {
@@ -2738,13 +2738,13 @@
    "department": "A.I. The Way",
    "position": 6,
    "title": "The safe-use blueprint — and the sovereign answer",
-   "contentSha": "e8a08a5b007b71f68679eccca1a680124349ca8b15994757271af7057e1efc2b",
+   "contentSha": "4cf937bca12f5f14c0491a3e5437e353556166f03e89d00208491012488096a3",
    "versions": {
     "child": "c26ad34817c9bf4aba73b787b452c50c0391acafc8a1005eb0aac90e4d043fa5",
-    "youth": "7fa4f05faa5bc4861d5d44c988adff725078609db256754ebaa1cf1bab6c4692",
-    "teen": "2ba197529d40ebdd62043ec4c74a7ab31111676a6ec48088427c6fa62d3abf8a",
-    "adult": "51644e54f1185588a5a939da8d80d79ee23f35a0202a9d556ec583447bca58da",
-    "senior": "cf87b983e6a7296fc65e16b9c99716cb5ea88ebe134f0f8bac6a3032309ab454"
+    "youth": "d124de619742ec4a18a86cd27c09abd2515bed42c3cbd1b533d535735320a272",
+    "teen": "d56d03ae2bb4b7c5f41be302a90a1317426a939fb788ae08d81136a25ea044ee",
+    "adult": "eed192cadd8b1b3abcc5a7576fcffc49766b4665359f2d3ff014643d6fdba95b",
+    "senior": "e1d7422285523c8af703412399f38041a6cb7ae8c53ceff0f22d7ea6c5c3f0b8"
    }
   },
   {
@@ -2975,8 +2975,8 @@
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 16,
-   "title": "Rule Your Spirit, Repair the Bond (difficult conversations, The Way)",
-   "contentSha": "39010721f6a1a5d6f0a31f59ea88cd0cc33e929d1e30fe371d510fe851dd5744",
+   "title": "Rule Your spirit, Repair the Bond (difficult conversations, The Way)",
+   "contentSha": "dae168436cea97e83a4747095826229192c051cd497741786d9699ca49a4974b",
    "versions": {
     "child": "2eab0ef2247d0054626e7e672ec964b8cec86569fb955b746dd8f8143f374e4f",
     "teen": "b77342e40d9b0948bae99927c4a1520b902795435d4da840b7d8f7c83c3795b6",
@@ -3368,11 +3368,11 @@
    "department": "Living Lessons",
    "position": 44,
    "title": "Safe to Speak (psychological safety meets the Word)",
-   "contentSha": "98b2b372f981cbdee3c90aa4b6bc6e78df3f9b2820dd1694864480dd8f375bc8",
+   "contentSha": "8fad2d8cd8ffbad666b0ccad1652f39aa5aa210926be40ec77a4f9b671dab16f",
    "versions": {
     "child": "b75792e1bfec08bb763477a1f0e62f92775d4052674eecffeb814cbef3b0d106",
     "teen": "49e1a409c02b7e6ca3eeb4761b2900771ec941a420b54317ee626c61f9132c28",
-    "adult": "39f7d94a1051ccc35480c3ce1a06505793f4de4b4461a9f187a0327897b33b03",
+    "adult": "b7c79bc94a382bcf77370c51a3df065c43e30c3d690132e4477a8b573124029d",
     "senior": "f02466c56f269b25a4ff8a1b9b8c44c9a98a58a9d9bbaaedf4197d4b8da5303a"
    }
   },
@@ -3776,11 +3776,11 @@
    "department": "Living Lessons",
    "position": 73,
    "title": "The House of El — the Borrowed Name and the Only Saviour",
-   "contentSha": "5790bd98db5fd40e2076e4d9c6004d730c0ab4de3d5fa3e9447ba5eb67e6bffc",
+   "contentSha": "ed43700f3b870300d8ffd00b56879ba92c4208df37064202fdd22201e54ea24b",
    "versions": {
     "child": "2e9a6b5e21bfbb823cdc98c3822b1ca92cb90e61aafde327c33bb9d9eadc7094",
     "teen": "7c436678fbc4ee3eb34cead41ace16cc4abb5f023467e50dfac0f4e81705ad50",
-    "adult": "f5010a854ef5dcf459c1c4ef7c25e32fdd5ad4744806cdd3ef63e42db180301c",
+    "adult": "075fa0edddf932386d4cc864ac92f0a7329a23760a54371e10d5a566698eaeea",
     "senior": "73bf05d0048a9389bc1743c2796a04b2ae7d3537dfdb7b3a83a5feb1cb07aadc"
    }
   },
@@ -3875,12 +3875,12 @@
    "department": "Living Lessons",
    "position": 80,
    "title": "The Four Warnings of a Hardening Heart — Judas, Peter, and the Examined Heart",
-   "contentSha": "95f4f72c96889cdf33beb0358facc877dd053c8de51e45c72f349afad5927f71",
+   "contentSha": "f4eb33cdfe33f7247c0a65fb5da9a4ac9f1f78385bb6d669d83dc04a17c8c8b5",
    "versions": {
     "child": "63cf4a2ba563101ed955d68ab8fd060493eaa40c627a2a8658c81bf3f07b6785",
     "teen": "d79c3667cb1bfa95832aa64877fa1cafd8f453fa94d3bb2c655d8fd73c38d582",
-    "adult": "04c2c3bacf237908b014981ad9f9b73eb47ccd3e1f694ac33ac6dfdddc87a7ae",
-    "senior": "9c0f8f459967373851a9dfa42a45a91aaaedc22bc97d0ea2f2aab48749c74f15"
+    "adult": "803ecce32bc86e04bf240a9f8ac5d0b9c6071e79301fb9c297ad9e9afd0759fc",
+    "senior": "35886854493d32fe8f80f63307f73baa65cd6a449eef59788229fe1c68163661"
    }
   },
   {
@@ -4368,8 +4368,8 @@
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 113,
-   "title": "The Spirit Is Willing, but the Flesh Is Weak — Telling the Two Apart, Ruling Your Own Spirit, and the Long Work Yahweh Has Given His Time To",
-   "contentSha": "2b5042b312478bcd2a68e633be7d4433d99dc29346ed5a1948fefc004e4748d7",
+   "title": "The spirit Is Willing, but the Flesh Is Weak — Telling the Two Apart, Ruling Your Own spirit, and the Long Work Yahweh Has Given His Time To",
+   "contentSha": "44a61335e25c6291dd48a6e4fa9971b9317b909d4b203eebc2446bd3d6ebfa59",
    "versions": {
     "child": "bf428bd1b765c6ae87024e90fe997d68c634a36a609f5302b07c1379964db668",
     "youth": "8c7d4b94d1232550ad85ab18cd15eecd07213cc37174091f4e862db55de22065",
@@ -4564,13 +4564,13 @@
    "department": "Living Lessons",
    "position": 126,
    "title": "Feelings Are Fruit, Not Root — Belief, the Renewed Mind, and Declarations Bounded by His Word",
-   "contentSha": "ba8366735d9a9dca589cf86c53b6e92c9426092499be91bd625e68ce1093b115",
+   "contentSha": "84d54dacedbc3132e4488ef5ee4032632f02b58e06d4cb575d4841c323572f4f",
    "versions": {
     "child": "8059ab1c5ff82f8e90f9c9ec9c6bca6638171098d235e8e13d36ab9c2d14d25b",
     "youth": "4f40db725e6df84004b77cc1227af5676562130e28f30f8cc9bafbc8c656b246",
     "teen": "892fd623c0ae77e7f9ddc6bd4578a62af941a944d4f16e196b98e2c457e9a6f8",
     "adult": "4bace4293b414f77b9bb4957759869b08248a9aeee3cbcb8859ab38b01951bd4",
-    "senior": "3dd76e1d15bc5a8988809c0af4413f6388464e03c35c21d5c667a472c801defb"
+    "senior": "760a4b0dab831068cddcbc35914d8aec95b626b0fd64d38c302e86a7f99b62e2"
    }
   },
   {
@@ -4594,9 +4594,9 @@
    "department": "Living Lessons",
    "position": 128,
    "title": "The Prudent Man Studies — Systematic Analysis, the Ways That Protect, and Seeing Him While Blind",
-   "contentSha": "59d05bc703a19f19f2e5687bc33d8fbdc10ff08bf493216a831a36981999bcb9",
+   "contentSha": "2c97319db7877fa94abfa18ff75e87911df07cc9db3dbf4ec917ea252264c7fe",
    "versions": {
-    "child": "ce10a55e745e66e0673ecc04b7bf96c448ce9a2e628d868d87df21d41d77f6f2",
+    "child": "83cd44d86c63d2ab8d277c4369830da57c6d19c721d3f5a45269ef239974585e",
     "youth": "edce1a73353db6f3f7308ce8b5440708c2d53be7f118b2a39eeb5fcbec1ee056",
     "teen": "8a168259ab2bfa6018bdd4b0ba62dd0c3a544bcb8265e66127b283050e8501a1",
     "adult": "e6dcb6208e41080049e9f03130a56786de4af0165064ca358e5e04b6389fd9f6",
@@ -4639,10 +4639,10 @@
    "department": "Living Lessons",
    "position": 131,
    "title": "Joy Is Not Happiness — Three Days, One Strength, and the Word as the Code That Runs Each of Them",
-   "contentSha": "7bc3d3cde7aa2828d56f431df454f44224eb2133c27e4215e6f7d00aadc00fcc",
+   "contentSha": "3782c4d488007568d1868e713d6050021601c388fd8c43ed93680c58b9c89fa7",
    "versions": {
     "child": "b760caa6312c7146d5730e53d0e33bd58e69927178d1c09352d6e6c56e24b78a",
-    "youth": "056067a9f85e2f4f7b8f951da05742a5962b06ace7b36533c8011057ceecca61",
+    "youth": "667330271780062b8da6290d1950ce870cf827265d34f02f65e03380ec047627",
     "teen": "ae227a9b58f4b481287963e94d0e931db9ae0206e18a90f783c8318be733fa03",
     "adult": "c8051b493d1df7364b737f449325a55a2f6d7882a6dfaa9ec9a83bf085cb1141",
     "senior": "ed06d74bfccdb54351e5f4eb0fb8ab8bec6bbfd2f6cf3bf0a10b73cbc91724fa"
@@ -4744,12 +4744,12 @@
    "department": "Living Lessons",
    "position": 138,
    "title": "Exercised Senses — Why Perception Is Grown, Not Withheld: the Tests That Train the Eye, and What Comes After Your Ways Align With the Word",
-   "contentSha": "f2c3a0ee032786ddf670024f114484929cf8f5c5133235a0fd569f718e08d51a",
+   "contentSha": "3d116d843b270f7b5d0e879fa8a4cce88fa4140b0f891ab0007105f0612b0204",
    "versions": {
     "child": "bc8ac27a9903a194f190d1135dc2ddfc2f19954371f5dffda092b77b0d804e39",
     "youth": "3d7f4d8bedc5975ff250d972db5f957029d561ee916b77316ae90e849e7e1af5",
     "teen": "95553c2c5d53414cf5ebd14cca2acae7fbaa7f3b3c42646c3f2e603bb0f7e9ac",
-    "adult": "f65f9aac7750959177aba74edc4b310f0c97f3ad8b7472774378a496bf86b3ab",
+    "adult": "8d8067593fb3ea24fee1782ab7f0dc5daf6df64c07c0e58e399acab9273b5945",
     "senior": "63873308f1402ce9c78998f908cd2c77d691d47f1f9a7ddc2b9a5af58be7fe6d"
    }
   },
@@ -4759,12 +4759,12 @@
    "department": "Living Lessons",
    "position": 139,
    "title": "The Sceptre of Judah — Who Judah Is, Why Judah Still Matters Until the End, and Who Shiloh Is",
-   "contentSha": "9a913573721f4017b1ebbf789a1095c6fb088c0e69ab641873ee84026d729f8a",
+   "contentSha": "956b26188f74ec889671b89565ed4abdba7173aaef9d3e4dc2581abf742fec62",
    "versions": {
     "child": "79397b6309eba25aeb7d8d6ecb15669dc73dd202624bc26eeeb6394eec60dcb8",
     "youth": "34ffffa4a264400e5f2cbd9b46931ab968cb89cf0c21cb3ebe40c9cbe77fff42",
     "teen": "52ac1f89101d6d734e47f179ce49fff61ab838e2072511ae7623dbf44a1bf58d",
-    "adult": "a1b67082a463ea5681c4d78e055de284e3d7590b46ecfa11ebfb10e530e8247a",
+    "adult": "c7404cb31c8e30fd91ae5512cc35d0eaf34ccc3153ba9485165b64ff37116bcf",
     "senior": "323061278740bf691019ae88ba35025acf4076027a1532e4ea655a76f436614c"
    }
   },
@@ -4774,12 +4774,12 @@
    "department": "Living Lessons",
    "position": 140,
    "title": "The People of Judah and the People of the Way — Who They Are, Where They Are, and Whom to Listen To",
-   "contentSha": "5f6f38069e3c795753d95c1e74ea71a07c2bb9d703ab8bd29b93aa9248e00fda",
+   "contentSha": "4a4ac5560c4f4839e4795ccb618a56b227255a507978aa315ecc308b441393e1",
    "versions": {
-    "child": "803b694397ac009a73b8f4df72b6fc5062a2cb38a337821597fa6c5d1fc5201c",
+    "child": "d7ff23d2214e3d13202a490af5acad0bb93ebf7ca91a9c9229d82dd40486cb02",
     "youth": "7e664d70b4cd5d4af272f50f1d4151410cc43c8937f6d27dc001c3a4662b10ec",
     "teen": "1bb816e0842f4c809dc92130ef069ebcd6836d6bf5f19f31269abefd02cdf0f0",
-    "adult": "3157363cd76e52a2c52fa2fed248eada5b9f5dd53d988307730bb64163db40b8",
+    "adult": "07b129353ef4a2e2a893dcf334eacb1ca892d068c1cc6769ff3f43d9fe0c2d9c",
     "senior": "6cd0eb937f1c0996f0dab1797dbbbb4d68148ab4135423081a78b6f8f035efbd"
    }
   },
@@ -4804,9 +4804,9 @@
    "department": "Living Lessons",
    "position": 142,
    "title": "It Is Written Again — the Clause That Gets Left Out, and the Name That Gets Put On It",
-   "contentSha": "0644e181056be8f3916d80b03b8e5e1610e65afc5b6ec21548cd716c406ec6ef",
+   "contentSha": "b40e5093bb38980314d2e5e19ede3a726e1325c59b72fe14e11f32ebfc32b01b",
    "versions": {
-    "child": "c8b06d4b0482236c2468366ae0450dd4054cb9821381b91816a39788b0d751ad",
+    "child": "b9ce7494c478d4ddae99e53b2fe00a0b6b7c86c66b6f89fe1466f64b0eddca48",
     "youth": "91aeffd054e0a094f6e2060a4693e3252d9be69593b9db5695d2571d6d58c417",
     "teen": "e518355d620bf5ed8d19188afed7a453db6ba04be1e73d7b14b6dc658bb8cc4e",
     "adult": "024286827453c355bde6d3dff3836d41cef035c1995ae0ce9ab24227297e9ab3",
@@ -4864,12 +4864,12 @@
    "department": "Living Lessons",
    "position": 146,
    "title": "He Said It First — What It Sounds Like When Yahweh Tells You How He Feels",
-   "contentSha": "39f2fd5f2318230a31506812880c596b044f7733095ab4d4335f840102079126",
+   "contentSha": "52c620e04124803d49a181c40e5dd4f24340615e66049f71000e98ea4fd76e51",
    "versions": {
     "child": "4028e9e1b76356e51b72bff658108652fbe68bf7156b74091c66e3d0c51cf612",
     "youth": "d064d79db89ab14f9ed7ed3f324791be47ca41fa6b169ed8f52e0b6a02c17028",
     "teen": "05c997d89eb0d41e6e988fd4085b164d53f8a07e48ec0f0dee30a49f3deace10",
-    "adult": "092b6422920d7f95f7aea6142ffc8296860c1c87d14013da0e56c60990e36109",
+    "adult": "7c8b177e8b62e09d4b8eed2bea1d0b95a9d8dca7ee69055180835a2c55a0b8e3",
     "senior": "508a490e98caf0b3c915bd8800ce088ced52b64547857c717dcff63ae18a3c3f"
    }
   },
@@ -4939,13 +4939,13 @@
    "department": "Living Lessons",
    "position": 151,
    "title": "The Tongue — Death and Life in a Little Member, and the Knowledge That Governs It",
-   "contentSha": "6c8d1c9f918e4efe0012bb27581f5523e778d05374e2a8af1658ad82b97a8e9f",
+   "contentSha": "6fc17f65cc8670c2f9d54d6cc36395c3895bb84955998e9805c6468b9da7e96f",
    "versions": {
     "child": "c847c4c15e1e5c3586096e185496e0042087319ccf87c3861842a61a3f17ac4f",
     "youth": "15a1670fd33d7b8f6fd3945a82708f1c9e0ea9f0d53238090a5eae04a697dfc6",
     "teen": "9eb0d93ecf41356c45f354c1a469b45ae8bf111ff7290593a737231324f67bbf",
     "adult": "d0cfb89bf6cd4f5c8a80725c1346699de7a7bf42722e00fb417cce74b260068a",
-    "senior": "75f52a2a84026bcf1e1d7c39cab113d5fa50d45d0046cdae4261ca955ccb0bcf"
+    "senior": "cd427d2cbdc0e5c6c77533bfcb96aec6027facf8b335b9f7d9ee755a94c2c846"
    }
   },
   {
@@ -5253,11 +5253,11 @@
    "department": "Living Lessons",
    "position": 172,
    "title": "The Spirit of Your Mind — Dust, Breath, and the One Who Inhabits Eternity",
-   "contentSha": "f0283fb866870c5b9725f6eae0e949e207fa27ad0eb0d66fb79fef98a6fbf129",
+   "contentSha": "bd64f47f33d3f3c34fdd5d8985a5623b547ee144c1d2a11a69b3675b17efb974",
    "versions": {
     "child": "546ff38edaa0badb86370a41e78e359815499fcbf70f3d0c8614d1acfeae0ed0",
     "youth": "61a350726a29c1ec967b7ae29b90a5098a84dd90a57e01aa63d564caf4ae620d",
-    "teen": "78c4066b98f8a18c5a9025f500dd950015a820b5ed46f6efedd14a83bacae7c5",
+    "teen": "bea0da2a021a5a859303a3785c1bd94273835bd08c55aa39d8b95b5498126d6a",
     "adult": "4d1c477baac5ead3b55fe0d68e22ab667b8fe1aaf8a8ed2d6a6495481d8d6561",
     "senior": "94b717c53ba6f9ec1d4cac179aff176efa247121c377bb590dff931274803867"
    }
@@ -5268,11 +5268,11 @@
    "department": "Living Lessons",
    "position": 173,
    "title": "Humility Is the Strength — No Shame, and Feelings That Arrive Late",
-   "contentSha": "36af39cf58f31c3bad6d0d02eb368c74777f7e1607ad23746ef0c2dfb6182f38",
+   "contentSha": "1861ab9a4be65ebbbb34256baebc63e1c5e8d9b2ae05787215797cab51d4f8dd",
    "versions": {
     "child": "5e4d9335f72823ab9cffa9414889e9375c45540b3887a3cecb3fdba04bb1ec8b",
     "youth": "f0e5d36a2d990cfe27390696213e37326d81b8b9ecf649fe2b3e81bb4d8ba9dc",
-    "teen": "ec3d3e31ad1e055b563a0d6c14ef42cb25c1b73968b13b7a6ea576907bc59705",
+    "teen": "1e0577138669cd81dcff59c70db4d7f59a00601b2b91125ea8e34c1c47ece0ec",
     "adult": "8d8759a2754bdd3e52aa4d51763a954532f59b318d79f032f31b899da1ea0dd8",
     "senior": "0ed18535ca45e47e78fda6543f1ba591726cb48a490186f0c852675ecd3b76f6"
    }
@@ -5283,9 +5283,9 @@
    "department": "Living Lessons",
    "position": 174,
    "title": "The Levels of Disrespect, and the Gap Between What He Means and What We Say",
-   "contentSha": "b893b201ed618b6250b099ae67e742654ecb97308453b34ce34748c1dcd089d4",
+   "contentSha": "15f87ce162238eabebc208cfbe768ff46e396f795a91d0bf0c4599aa28f2f7ad",
    "versions": {
-    "child": "ae853a884139a9c955342a9833b4a99b72cb28c25ab7857f84798c5dd980d31d",
+    "child": "e522fcf5930e61eaeea1b5ad643e144e70bc3afd1e96d16f4e6831da9328fa73",
     "youth": "ba99856a239310dbf735d88706c1744061f44003ab15bd3cba872da88f29c410",
     "teen": "656612ab2bbd69151fb55772c17a7d48ddc836c150b8f1a2d24f9d0e2671063a",
     "adult": "96fdfa1f60d171430c64dcd131c8ffdfa13ce18c5b62eebee97eb68e9dc42680",
@@ -5298,9 +5298,9 @@
    "department": "Living Lessons",
    "position": 175,
    "title": "True Love Starts With an Act and a Sound Mind, and Feelings Come After the Test",
-   "contentSha": "532425e1e46998db372743df21fd4dcebe8af0e49253b2d81499652ef05562b6",
+   "contentSha": "3f8eaf3e1a6b1104b7b14ea8eb066b56b7d8126739e9fe97058627dcf183ba0c",
    "versions": {
-    "child": "149fa94cfa3111770f29ae755bb3a79a6591d0f38232686327ab7976cab6a7e4",
+    "child": "d053869a8c534da79492ee23a417a090cc4c23f8857f3135d3ceafbdb0a1b8d8",
     "youth": "e2821736c43998845a1a9d523d86de2f29d58988d9404d2b8a67757fad95b244",
     "teen": "ccbacefedb1257ab0225e3c454aae4f44628a53f7198d1671595ef09afc22acf",
     "adult": "b0fbebac9cb833a5cf4a0252d8d5241188d669538b6a6634307826d48b1390c9",
@@ -5328,12 +5328,12 @@
    "department": "Living Lessons",
    "position": 177,
    "title": "Two Minds, and the One You Feed Is the One That Runs You",
-   "contentSha": "2e9e1c63853d84ceed35ae2abe64535ccf156ff5304272d83e714ea7ec1c4187",
+   "contentSha": "152e02a797556c2a0af495071a85b94a0f5fb6556555c2e2a92429126f5ce17d",
    "versions": {
     "child": "1d9b428f4996b8ab10d3342e33efde467dfb2f5866eff6cf23cf4eebd0e70256",
     "youth": "3aee66af9bd2e83a03220fdc0fe110d4f23c04bae49752c324052d4676936865",
     "teen": "61ff1f3c31c32cf94ebae3f7c8533f8649226aab2b511f26075d88cec3f42a93",
-    "adult": "fa627cb6ed789a03a675b6767a7ab6de0e8bb82d46db5c977631353a1405cec4",
+    "adult": "6b14522839c2bd198402eab7c519f62e56aaab24a59919884c6dc8e725e17c90",
     "senior": "966625ab96183f52c489e2ce33757cbcda9c6fe2bf1c5fdcecf782289f8edfef"
    }
   },
@@ -5373,7 +5373,7 @@
    "department": "Living Lessons",
    "position": 180,
    "title": "He Giveth Thee Power to Get Wealth",
-   "contentSha": "07acbb0f30f1262fb1f0a723f254be39a47045025ae5208d9e805f28343490a2",
+   "contentSha": "a5678dbbf8ebc225b907a864d3dbadca46d4cae7c38624152d0a2150e90aa160",
    "versions": {
     "child": "f81f81e2042b43fea6b32a6e6ac1d857343209fa215f83cfa71a190ce20c4e43",
     "youth": "4a4a527d30529dcfe94537461107d56ebe34b3e762fb2c60e272ee82ed5c4399",
@@ -5553,9 +5553,9 @@
    "department": "Living Lessons",
    "position": 192,
    "title": "Two Hours Became Six — the Pattern, the Yea, the Inspection, and the Faithful Man",
-   "contentSha": "9828aecadda408ca27182759a9654be90573bd2d30415ecd6d40363d0760ef6f",
+   "contentSha": "dbbe77a7e51f7675e37269f2febadfdd35a6160127a878c0ad2c9e49fa78a788",
    "versions": {
-    "child": "bdb9f7a092c4214f3fd69eb1160f6b14744b58876e6e4ed0c45ebdbf456800cc",
+    "child": "9ec9b0a54af53b75b9cce2c81bc98d738b2334f15929655c8b20d134956c78d3",
     "youth": "29c4843807d65b61ee6c0c3ab884f327ca84ea30b6db24214608fb460b1a4444",
     "teen": "bb768222340f80ae1bf28bb7e6c46265f41c0e6f7bf7a8f805885b389686029e",
     "adult": "c2760845738bee34f4d1526b716560c59607785da9f5bfb2bd26eb0a721f8460",
@@ -5568,9 +5568,9 @@
    "department": "Living Lessons",
    "position": 193,
    "title": "What It Costs to Keep Your Soul — the Morsel, the Son, the Snare, and the Finished Work",
-   "contentSha": "ae030e3b96407b11ad5943fd0c8e0d5a6d50b6629f453c59443b6b0e665d7944",
+   "contentSha": "246592a93afe1935f7298c9fd6b84c6c2f99c2e9c64f344743d1feca19499198",
    "versions": {
-    "child": "ace4f91abe7c8fecb8ee88aac1f191655f6d7b2d8a86ddc7a7da5e2614eaf5e5",
+    "child": "3bf5854b20f6b6f555b1b1efc7528db456f3a5d391a296e6ccb5aa86d003999c",
     "youth": "65985b59d9de3bfdc729f6426609e1f426dcb9a65a46e3d2d7617e81d0f3aab8",
     "teen": "b030e8c30c48798c3b00f1e6433959ccedb6b77b0a9036318b3c6ca6812fcc38",
     "adult": "5b44c10348b0ea58347901d1199a5e5c27811fc9340035aa95204bba871a499b",
@@ -5583,12 +5583,12 @@
    "department": "Living Lessons",
    "position": 194,
    "title": "I AM: Who He Said He Was — Every Hearer, All of Them",
-   "contentSha": "e0d729a8f7e6861aa3418a8db42b4da7a6400f7d5e83cde24f80d38e0f7ca9a9",
+   "contentSha": "afd4fbc13559c429ae0b905c9a1124064539b56e80fbd8bac2b8edf5780c7e24",
    "versions": {
     "child": "f23fa7d5f1417a9b68b98725fc0e6f21b825b3bd4b41d8d02b0b135000963322",
     "youth": "3c6709c6ffb759ebaafa956d10c1caaf441e26cea3b2f02f68df633b4868c735",
     "teen": "73ddafbae07f2f087d896b18237741a6c06d322a8af0a63c5e59cd6f29bc67c0",
-    "adult": "a859420cc11ca5a154d48d898f151235654b0873813d369ad3aa48e8192d43f6",
+    "adult": "307dd46306342174eff209704bbfd96168d363b5c30cfff4f8b30331dc171b89",
     "senior": "7e2191f21a9b0ee5d722c25097942575e74004e97b0ff56b8c910d242616fe24"
    }
   },
@@ -5718,13 +5718,13 @@
    "department": "Living Lessons",
    "position": 203,
    "title": "The Word Checks Every Teller — Many Counsellors, All Under Him",
-   "contentSha": "e91ae914572047bd9665e1cbec055099a55d3f0009eb0579d0792cf58a1ed918",
+   "contentSha": "660b04f42bbb5979a15514f82d7fb523f22fafec287563f84c8259b56a640f6b",
    "versions": {
-    "child": "65538f1f6c453c0df5bf72d394edea187793dd116482d8c300ad812aa1bca628",
-    "youth": "d6c05f9d3b8697699c39b81ed170d97ddfde69671f28ce79330aa140a4a6b585",
-    "teen": "1ad5d76f9b9739ae1f05b1028455340ab3cffc1e02408029ecc0e50e370bd685",
-    "adult": "0667d9782b7a6c167efefdf4f4daef1821eb1f078719e68126621e6412326221",
-    "senior": "34ac85fef80e1610b6bd46c6b6bca1917fbbe12e401d4912c7db86d4f60420df"
+    "child": "3e0f77b52a64ad01176c3969f809b4feb12ab48fe3486ce763f5f99cb0d10c60",
+    "youth": "26821b24e93028003b80b4a02888bc30fe8396af7a11096d92c6a87fc69957aa",
+    "teen": "19530b50d5c196bb7e8ed75cd671768e6952d4be9d612307db034178840aca42",
+    "adult": "0b8f41b434995f59d598d7434614d62b4269c78c4e11d4199c25adfd50d928f0",
+    "senior": "e19d96c69878ad0de3e39bc9f4e5b73a8c207801ae238c2155c3ecd73fa176c0"
    }
   },
   {
@@ -5748,12 +5748,12 @@
    "department": "Living Lessons",
    "position": 205,
    "title": "Talk About It Together — Parents to Children, Children to Parents, Friend to Friend, Until We See Yahweh Has Been Right",
-   "contentSha": "a735634fd57dc6e11175ebaccc6c44df770d7d909d2517b470343075d528c1e8",
+   "contentSha": "4054f357b98c1ef23a8a00998b1634ba432193e48cf1dcc72924ccf9f044cb27",
    "versions": {
     "child": "ec4b3db1be18dbd1346c87b1b6f0d9f9c8fdb2d6b5b1d3345d58537499cbd5b3",
     "youth": "60ad19d5f9fe281a246e97c6ef35740fe7e2afa4cb58d7c6dbdbbc8777bf095f",
     "teen": "dc7673569353479c2b00333e7e4494269d2998af6d92ba88c3b984765c28e69f",
-    "adult": "f6649d1481fffbe533b1a1ae5c2301444e4e4d7020d619fa780a625cfdd18362",
+    "adult": "19d791b7002b17b50a36e887fb3c6ca58057a3f087c02e8a6583eeb8825cef0b",
     "senior": "d87aa93c2143b0cfd4f0aa60790ccc7185a319323da8c6b51a62f640aec13a65"
    }
   },
@@ -5763,13 +5763,13 @@
    "department": "Living Lessons",
    "position": 206,
    "title": "Kings Who Search It Out — The Word as the Book That Sets the Mind for Eternal Growth, the Joy of the Lord as Strength, and the Godhead Who All Agree",
-   "contentSha": "a9ba7d2587e8fe714ac13f79232ee26a9b75d2f92a59730b4e3756d9d789d344",
+   "contentSha": "1136aa0b7069f0b15c8a3e1fb152d2e20c205521380b249ac29814a51b092b07",
    "versions": {
-    "child": "a1e08678bc9308f374dae7e3288db0d1d4531623b28cb8d2d06d15e0fa1c1b94",
-    "youth": "33e580ad05324682c14540d921ed6f96f733ab876be8514a55394fffaf9e0f16",
-    "teen": "4d9758f9dc48597c881a7030366d6e6ea9d382ce54d0fa2b9272221ca0493d94",
-    "adult": "d155630aa5c335c3722097fa0820e07f14d9478d3a94d1dab508a8b505e6c7db",
-    "senior": "243e8033553ec1ac279815c73d105f0c612fbdd0c086a51004ad2ce1052e95b3"
+    "child": "415e6da427993ddbe0f7842144e8ecfaca9aa251817fd77bd811ed030b37761a",
+    "youth": "75a7b9f7a291343fa6beb0525d171d173f7542516c97217cb3d87c47bd02cee5",
+    "teen": "6647645b56d4a8e957481a9bc2671cf0b438708351e6ddc563a687939ab2b5e5",
+    "adult": "5f636ff0ae90c4e9dca3e406ae278134df57c6bd28af6ae7ab3e00465e6e337b",
+    "senior": "7547ccd4bbc186716c36db485e5fd9fc0516354f2fe4e56d9d6f69d8090ff7b7"
    }
   },
   {
@@ -5808,9 +5808,9 @@
    "department": "Living Lessons",
    "position": 209,
    "title": "The Step and the Wait — You Do the Work of Your Hands, Yahweh Does the Promoting, and the Wait Belongs to Him",
-   "contentSha": "eb9afee590a5783730e25c707ae298b0b4dc3f7a9dbeaf61fe518315d18668cf",
+   "contentSha": "1bd5434b96a3e3f418087f52dbed57b4b68897685d89b6436d815168a4a2f2ff",
    "versions": {
-    "child": "2fe2409e24bb9dd76a63651dc70e8aa50efb45bc06a4fd9e801b7f415b3ead4d",
+    "child": "34872c08ca7a0e67e32b3b47c14645a98c97b8c9bd6a7c5f5cdb5db3a6bc3224",
     "youth": "59f5e649639b9ef3ab636e36019f8c884f9cab683de3f2a9385b49795734fb0d",
     "teen": "45fad55bf383e8f83ea7b408afcdcb22226a7731af3929cda2f564a3eb83ee83",
     "adult": "6b21649316ca27f15e32e08b53267c448dfac8c915d6a5c847c690583772fa3b",
@@ -6303,12 +6303,12 @@
    "department": "Living Lessons",
    "position": 242,
    "title": "Deductive Reasoning Is the Word’s Way — From What He Said, Not What You Thought He Said",
-   "contentSha": "15f937e0e9ce83f154ed3f2754c7e313ed48dc9e20f2fb5117931c2ed6c5dbeb",
+   "contentSha": "ccff22ce0f34d02018cbc20315639500ee63a1b5bc428fb36971ccc57d9f503b",
    "versions": {
     "child": "7d4eceb23f717405eb6879b4b65d115442f668024d0f4d704727eaac305670e7",
     "youth": "93fd0c3494b20ced37ef20ad6e05bdcfe784ff95ad239abf7cba774e06eae454",
     "teen": "d99257c856679685e80ed1822019e12e61f0d03ad846f93f4af103d4faf20495",
-    "adult": "763fce71c1ac29e3f393235b1933e21840ed1fd445d93cfafc458ad785216d2e",
+    "adult": "67573d4379003d7418b096fa191629bba55adbf2bdaa22ce0ddf67bb88d6ece8",
     "senior": "3349227501abc31f16859d0a1c4758a1a6cde73a06e2be514afd5bf9f68e343f"
    }
   },
@@ -6333,12 +6333,12 @@
    "department": "Living Lessons",
    "position": 244,
    "title": "Your Ways Show Your God — Know Yourself in Number and in Kind, and Ask the Fruit of the Spirit",
-   "contentSha": "ebc9da7cd4bf826e85cf776fb51818de11913de2ee356a1d89535fad6227e053",
+   "contentSha": "373946594a95834568a509d31bf986b0a7d8cf544e13680266fc71bad5d04c0c",
    "versions": {
     "child": "0614f2b5dcd0121500f15a67704d6e9c269d6f9b62df7861c2a56a4f90e3cd64",
-    "youth": "831a7bc0bc0e014bc8292c736883fb0095f955ec15c377321bdb6da235db79b7",
+    "youth": "74621ec1fa48b58ae53a1db6d8258b9a2d671d83caa636a17bf5c30c9eba5385",
     "teen": "dc614dcab412268e077771e2cfd47b171eb9124d3ae1e496a1ec83f918667b27",
-    "adult": "3475737bd302f4edbc3759f6895173f56c8f824d3e9834fa3e3ccac8042bffe6",
+    "adult": "a4b586f42defd583a9c1c772e93034dd2397eb9ef95d290dfe505d51bce7e853",
     "senior": "bece4c4b9227c55c1dc9968c717b4df5ab22b5cb5b3dc3910dd4ecd32bbc3d3d"
    }
   },
@@ -6348,12 +6348,12 @@
    "department": "Living Lessons",
    "position": 245,
    "title": "His Ways Are Higher, So He Gives Us the Bread — Comprehension Comes by Eating, and the Glory Stays His",
-   "contentSha": "c7cb4611d045efd0718ad4e7cf083a7ebb79fa8fdc261af98293d9624ecc1108",
+   "contentSha": "4327aa07f81bd4019106b4e2d6727c241cc261bc889311b416ec9691b1e307c6",
    "versions": {
     "child": "51f4a335cc12c2d6576e46b699ef76f2d7e89acb5133675833929a4be90ec16b",
     "youth": "42d6009a3d194d495390c587f8e1ca7828c705270abbbf41b0cc0411c53c04a0",
     "teen": "dffb83f2c093cb3f01d9505575faa42bd93e656bc544f5c9b57fa3230cd4a683",
-    "adult": "e9d58cf299b65d45e02d175fbf9fb1a20d40c56329e16722bef67937b8b64553",
+    "adult": "d8ede4a8a1dae855f36e1889cd051f4f94a49a00a30b8662d657f7b9104116ab",
     "senior": "16da8875bef74e9bf2b051c5cc512f9f9e29211e28ac2b1fc5272da9cb47da74"
    }
   },
@@ -6438,13 +6438,13 @@
    "department": "Living Lessons",
    "position": 251,
    "title": "Laziness Is a Character Matter — the Four Domains and the Five Marks of the Sluggard",
-   "contentSha": "455ba6ead0da5874a036dda79c66334fcfb8d495837e9bdba6d58b39103da960",
+   "contentSha": "e7476a776545366dea04ee889f7da58bfe286cff8f9bcabc207ea867281abbcf",
    "versions": {
     "child": "e589f5a7c3146aa000fd6aaa36eb6f9558d57a5e99599c1270f8613bc5614b94",
-    "youth": "f004a4f1c8f5b4406556f0b763868dc6edfff7f12c8fdadcf28de8616367d4c0",
-    "teen": "55a5d6f91c68c285eaea37bf895bd02f9fb9dbd834e723764f26526b1a8cdff8",
-    "adult": "c10154374bc29f8e8a0cf34171d8d22e3a987299ff6230f3f2f248a078c9a38f",
-    "senior": "7e688bbbee687d38a0f2107699b1a7d6409ae2dd7729636f8dffcb9f0980554c"
+    "youth": "83b821a9da39639acdbd69ba24ad7e0c2db04f06762fa480a5978dd259a7455a",
+    "teen": "714642c41c9908ab39023e26feae7e7fd7ff36fbd2fa3587ff8c96f8e0e60b3b",
+    "adult": "414ffb174cda2ba99b13ca0f81810aaee81d99e9eb084aa56f1d470e9b059dbe",
+    "senior": "dd53b46aca46753ab01ee6dc222f398fcd496204182853abeb413304db35e1e1"
    }
   },
   {
@@ -6483,13 +6483,13 @@
    "department": "Living Lessons",
    "position": 254,
    "title": "Ten Christmases Left — Counting Our Days the Way Yahweh Counts Them",
-   "contentSha": "c414ac8f5e9039e6f0178bf4f6caaa7aacd9a95f55a8dbf176b246ced89d539d",
+   "contentSha": "89dcedb02a5e60c96a657339de1d5bdd2869096a4d195a385b240f9c9270aaf1",
    "versions": {
     "child": "67fd6d96fd8dfb8ac55a4d97eb1c3b39b08df248cb08f708039a848667d6af9e",
     "youth": "419214b2003032f79c2136e81f6ac519fc6a017567730239c8d416583f111dfa",
     "teen": "548649417e415ff4fe9e80b4e3f5979ec61f233168ed0a837bd02126e0a68b83",
-    "adult": "eca45e91f0b82cadc98474b1bd707e8d619619b929ac31b6595eedc7bbe56186",
-    "senior": "0eaaf2d2a372f66429f06ddd6c309f102c24d0b48d62da2a88e0fe5c4ecb1a2c"
+    "adult": "edf1ae5c86ebe8ce51d8a4abce1df695250c371972b002d1d71684d639d63ce0",
+    "senior": "88917ab02c413ff1a2b206cb50c7c92f78ebb6a1352707601f5a96248046ae4d"
    }
   },
   {
@@ -6498,12 +6498,12 @@
    "department": "Living Lessons",
    "position": 255,
    "title": "He Gave Us Everything We Need — Until We Want What He Wants",
-   "contentSha": "31c28540a206513a6835235bf43bd9c8bf33ca260ccbfd40fe523204f5273c16",
+   "contentSha": "3b09fcbde0d9483c93e2906631076a94af73df6e1422639711667beddef88b92",
    "versions": {
-    "child": "6c1d2e17b6de9a6cc8ae909b6d5bd688803ef275eb57a7295197cdd2e63678d1",
-    "youth": "86848e81917cb5fc96776d237f60c7d6a85f8b3ee2a61b87e3160e18bad1a6f9",
-    "teen": "6ffa5097dca3a97aaa2e460042773bb960d8d4145c74b1b5935e0172b544b068",
-    "adult": "cc42f36229a142c507301f5b6fc46cb3c40ab05d56f699e1c0295ee6467502dc",
+    "child": "9445f577ca0c1711991565bce41f44dda018129a7876f86aa554810a4a1ebb47",
+    "youth": "061a375dc953b6961555e1142d93a500f80f46eb3a167036e5cd7578eba71ba6",
+    "teen": "401a315b8f4688a4ea9c56d83a6d9e576a2e19cb4f597e8aade453ae5199b9bc",
+    "adult": "08fb3d19262669c2b24c49b001c02b773bb797b709c2dcc29af35e02144676fd",
     "senior": "c8fbde8c6b670b48e06d389f5a1db45b48a40b0753871be69ad13fad9d3d3b38"
    }
   },
@@ -6513,12 +6513,12 @@
    "department": "Living Lessons",
    "position": 256,
    "title": "His Name Kept in Stone and Silver — Five Witnesses to the Name That Endured",
-   "contentSha": "7957c5a8cf9c879ad4a4e5e30ddc6cd5dcdff12169cd14c310bb9dd546f6df62",
+   "contentSha": "46587cbb2e66479d0ffad3bc4ba89b802087d76ee942fdcdabd7c4cc560f75e3",
    "versions": {
     "child": "118929dc6a6661c3c71d9571d47350508c165c7c30081ca2399a44d35cc2daf3",
     "youth": "57b3ef72081b4eb4835be7b318e18f551e1c0e625c90cfaa829239e08b74e56e",
     "teen": "84dfa5faaac0f2204b89f50a7c55f696f219df16dcee2603effe6900c89a0564",
-    "adult": "364985344ecaa1839d15ecc724f1303adbf0ba0c23c35e8a0b7b56795df65989",
+    "adult": "9bf7c1776f8b059dd5af67aff15c4b77760d7cea90d8401d6372b966dc79a050",
     "senior": "796b80f70b394cc575063ebaf98f60922fde93a6d68d9483d7debb5cc483fb80"
    }
   },
@@ -6528,13 +6528,13 @@
    "department": "Living Lessons",
    "position": 257,
    "title": "The Letters of Frightened Kings — the Amarna Tablets and the Word",
-   "contentSha": "c9fb738423f259335cb26c6adf5999b990b1d56d5f63c105efa10dbe2872cd21",
+   "contentSha": "363553fd8887dc3fe279a7c83b88c56aae141bae6a3f4a968987e88cb61e2b5a",
    "versions": {
     "child": "8617d7e1af4eddb8fcca0033062724241f517c678791e2a787c2db45539b6903",
-    "youth": "50aec29087637b978e0efaee7dac6ae12bce78902a109a51578c5a31eb61f2dc",
-    "teen": "622eded20f127465e33a974cd57563c0e2fca52f0b5df94f7ee868da86263d85",
-    "adult": "a6ddbc80e4bf6678a17b414bee4e748c41b32d65da9abab991a3bb43da17bcd6",
-    "senior": "fc13f4286a461d275bd28f5f373a91f132503a42e8c8f81333441ae584b76078"
+    "youth": "9c186439565550082fb7431ccf85b0417016aae6794c55b8e412d8f552ae3f4e",
+    "teen": "c556d68c95d9cdf6dfddce1da04fbec631bfe77c25dc65e70de20b631e2f13a2",
+    "adult": "a0cee81f8495740426270379a3531bf05c2a6011e17c7247bbe9aed8bde5afb5",
+    "senior": "c7d741c4386caf0d4f1043676ee6aa6819140bdc06791c25e1848ac856c9c145"
    }
   },
   {
@@ -6558,12 +6558,12 @@
    "department": "Living Lessons",
    "position": 259,
    "title": "Nicaea Did Not Invent Him — The Word Said It First",
-   "contentSha": "8613e464dfa333427fa8f1a59ffdf752f745434c302f788148fce89b053765db",
+   "contentSha": "0a2bf60b081a6713fd5a9da910c3bbc26276676a9536e115418fbe90f8d9509e",
    "versions": {
     "child": "881271410ad325fae37b8cb3d551a6e05d2b996d835eccd723d4b560923798cc",
     "youth": "f23969d2ea43caaaf0caaab15263db4faea77c87cc7d050cd0f275c938eb9ce4",
     "teen": "73322905e936a81a7265395f70a416c0c22409cd1b4536c0f59eec77a944a248",
-    "adult": "f6d0c9bceccd04c65f19c6d5c97b1064600e54de67f6e93a2152d7ea89506ebc",
+    "adult": "8d37f4831bae52266e8f280ec943dd8e1d87f2316cfbdef5e6fe863db634a83d",
     "senior": "1c0489484638a3ff851fd30b4e5ecfb91fce691fb08adeb884a8ddc23d850f16"
    }
   },
@@ -6573,12 +6573,12 @@
    "department": "Living Lessons",
    "position": 260,
    "title": "Not One Stone — the Word Jesus Spoke Over Jerusalem, and the Year It Came True",
-   "contentSha": "48639663690ae1dfdcb680fefb749f1adce2d2e3c1beb15ffd0dd27f8f61793e",
+   "contentSha": "6e410253dd352f09588e458204ddddda21cc785ba3493ac9bc2b49482fd949fd",
    "versions": {
     "child": "fd4105713ca47109fc239c3d1bfcc120aa1e143ca9989ff42ca81a965919f96c",
     "youth": "45d8fe64374a3ab525543d1ad3edac1e093b8e7a64bd334922b1db946359ab22",
     "teen": "329ad7ce8e4d5a8cf023a72569079310e547b7d97351775c2e0fd24cfddef64e",
-    "adult": "6ecbc6b5023379aa3fe3b2bfcc4563964fd9f2adc44659d32df287bd18e3bd55",
+    "adult": "6604bf3b3423cfa743b8beb033580d4e4185e0b46493c034b2de7b9687c76c20",
     "senior": "7c74c3b2f3ff7c30b18f4ba0611740da3bbd320ce2ca60c0ff2057a0babecb0e"
    }
   },
@@ -6588,13 +6588,13 @@
    "department": "Living Lessons",
    "position": 261,
    "title": "The Judgment Seat and the Reward — Salvation Settled, Service Measured",
-   "contentSha": "b2039576de920c8d5ccbae302a0361afb230c629caf6484a03bc42d19281e8b7",
+   "contentSha": "769bc5304a53f9040b8acd0eb0fb86826cd12cc3f19d9c66371aad7abfaf2c77",
    "versions": {
     "child": "5e021ceb86915be3821c7f8ff2f39315b8aeb2ffef272903fc26e75916eb754d",
-    "youth": "60ade6a783b000236b080f92822f8a91f99177bb499eae6930571e340b456b71",
-    "teen": "674e4bee6ed052b6f25a86b6dae4d03bba35d38b2966b14ccf85f7eb294d304c",
-    "adult": "28fe30556169f178c985555a490cc5bfd530cc94bfaafe881836aad1321751bd",
-    "senior": "a1cd0fcabd65960688a5a1da5dd942946026e68377074c7e0ad620183346a535"
+    "youth": "8f7a3fc65f8bf78c429a4f96896564b5698735e06efc47edcaa3a32fe155222e",
+    "teen": "47dc52ddc4cce98b367c1e73167abd11e3f9d55352cd3956c9f3da0f889d8523",
+    "adult": "51305c74454e53af6f5087b26be241b1b026ac468ce44d7b6844d8996fbf32b3",
+    "senior": "3f58c922d164bea9a693e73dfd884b8a9d3ff06c1d67d67c39fdc19c25d5a450"
    }
   },
   {
@@ -6618,13 +6618,13 @@
    "department": "Living Lessons",
    "position": 263,
    "title": "The Manuscripts and the Names — the Word Testified First",
-   "contentSha": "327735e57e0ab6dd4f035cbb16c14a1ce5f739d12e185b439631ca7a1c78107c",
+   "contentSha": "2503655195d399c30dee10c57a854a31aa297e0675f2babe9d9b64a8b108f794",
    "versions": {
-    "child": "584ea639da8d23f8f702dd62c31939e0128b05ba46254f0021792c9f5a8a5569",
-    "youth": "b4559ada6cee6f9ea0c993ab24a5e65199a1722b7f684892146ff4421507f1b1",
-    "teen": "4e7e17554cc39c50ad1a096d714d03b00e3dc2cc5c8cd75b5cea684b037df9a8",
-    "adult": "8773419ae7692eb20d96da62047d931348680d949a2371f78177ac439a95701f",
-    "senior": "8ed807c61b3d92e80dd5340cc3479dceb8d43e8a2d29bc3d2064e571171818c7"
+    "child": "28d5d2ff6ce69f8b44eabd8f448158ebb6015fff75c8fc61ccba407edd50db01",
+    "youth": "f8b1d97067b2b8f1494d74858ff00d3479cee93738f955f30c2b3b575336299d",
+    "teen": "1d91a87dd3ef951f7f83ebe02ec0f58abbccbefbf7716efc027c7cf23e4a4cd4",
+    "adult": "395c09d318396525afe20645a51c605b0466d71be7caf482ab7df334d3a8c466",
+    "senior": "09de5f50e045b5e985ba45b7eaf48e47394c4842836966cb273d68ba93afa8d1"
    }
   },
   {
@@ -6633,12 +6633,12 @@
    "department": "Living Lessons",
    "position": 264,
    "title": "Ugarit and the Words We Read — Yahweh Is Not of That Pantheon; He Is Its Judge",
-   "contentSha": "c272db7eb1f3c0777246c749c2d9cbbc0aac6ede08b18370247e787ee9bb52eb",
+   "contentSha": "442442368ad6d0edaf63afc999f14e422b5706d5e07f6a2ada098f1c36c55d08",
    "versions": {
     "child": "b3765c4732ac9de68a54b38738da2b8220a612e807877a46a13387fecd888311",
     "youth": "b5d0b3b2760f438b87792060860aefd3ee272f09ca718a66661c66898a7dc928",
     "teen": "dc86c79adc8368b41233cc8d8ec0f6ba690e59048b0fe7362ca282120d010451",
-    "adult": "8da27b1e576453d477cb201f7d40624c41a238fe18f3fc8047ec99086719fc34",
+    "adult": "fe27df430446cd758eea29d6b261cce690683cce100714c5c04cdc0755df4867",
     "senior": "9403d30ee513ffad83ae6b101b085160d94d17fafb3752a0801e9bbed45da4f4"
    }
   },
@@ -6648,12 +6648,12 @@
    "department": "Living Lessons",
    "position": 265,
    "title": "A Way in the Sea — The Witness We Do Not Need to Invent",
-   "contentSha": "fbf6d5e15d9281ef4f78b9e6df62c322a164af6162c918cd73c64b97412def4c",
+   "contentSha": "80f02768ae90f81366d55bb65653938ce2904318875f4b05c434ca96fe0bc89a",
    "versions": {
     "child": "d0fc09e8f6cd08d8659fbcd564f395af61f30a95634ed724ef3e0573d391a264",
     "youth": "2c92e0810b2c7ccfd1393ccf500f6d41a70b008b9a9ad55330cf22f2cc2e9f4e",
     "teen": "4b2c0924d633b69c78d4702e526ddc94ac908c8858892452da12f34e48161913",
-    "adult": "75e4fb94b550cf4ba421751f9e0c8a763ec9f0da85fc52596defeb1425b9682d",
+    "adult": "0e3410bff62850f55f2139e48fd84e551efdea06dabba16fdea2ff21ebd0a17a",
     "senior": "fd6c575fb4ae0f6e65a59111cf92227afe69a7106b648c2d9475ca71d6d1c97c"
    }
   },
@@ -6663,12 +6663,12 @@
    "department": "Living Lessons",
    "position": 266,
    "title": "Where the Garden Was — And the Gate the Search Keeps Walking Past",
-   "contentSha": "2eb8aaac87c4d0d45f3ed906a9dda3d14171ca8607eedc41742840baeaa42dfb",
+   "contentSha": "c56513a83310a34b5832aa06f64294e971a04c47dc821aca30fe09d5f267e524",
    "versions": {
     "child": "48f6bfee71af1de1491becfdbb8b2a194b44b9218bde1d3bf15b5540e1cbde07",
     "youth": "3872b3ba0af52bead4d438afa9bdfa71a831fac42f962c2efeed46aed96740d9",
     "teen": "c2d24f5443fb5bb11ffe5436100d7b0235e6e1e09335aec7e149a51982e97652",
-    "adult": "023c7ec1aaf21c3d39f2c94baab65ca08a2e49a1ae69efda36c48ac86c345b8d",
+    "adult": "a9764ec30b6922edd60eafa9584a1e271b69093cce4180eeff7e2e2133270002",
     "senior": "710065137998c2f4bfdc602f3c36db7f8a94695aba61f26962b9ce96d88a0e3a"
    }
   },
@@ -7188,12 +7188,12 @@
    "department": "Living Lessons",
    "position": 301,
    "title": "What Righteousness Is — Precept upon Precept, Jewel by Jewel",
-   "contentSha": "50b2864b9530c6b52a170c2c92acb4c81ae64a305b29458d82f999ddc2d6cb02",
+   "contentSha": "b0b5ba510babd29ceb1d557d796ce757748bc0dfb45dc693753cb2653c729c62",
    "versions": {
     "child": "d68ec1de72c29e067b858a8facda4583701c2f53ca4afd6102a02546bdfc1849",
     "youth": "2ca9f68497b009b25c94a846e03d702c7253e99f10d8babfd1b9eb2d88d7a92d",
     "teen": "1c609ea88e646967f656966cd1e8e637d30ef431e9e21072bb2398e6b62e76f3",
-    "adult": "d77dbac4863e6ee7a169b2c8797d97e53088b7ac92b1651cf5d6921f56863d57",
+    "adult": "fded6ed7f2e9950f1384422e1466826000d05389b2eb4592c8f7371a335ce19d",
     "senior": "326c33ad13315455f1881f0c923469e2a54baf8e39bb3625b9de0bb0f8bbd175"
    }
   },
@@ -7278,13 +7278,13 @@
    "department": "Living Lessons",
    "position": 307,
    "title": "The Hidden Life and the Empty Chair — What Is Covered Comes to Light, and Who Sits in the Chair After You",
-   "contentSha": "978adce094725f5b9ece5be5a6d1156215c57586bbf2b4b94622c29f5393adbb",
+   "contentSha": "d1938d21ee1bf04b6e2f108c71f6bb32a236e84348f53908bd212719e6585cec",
    "versions": {
     "child": "56b2b3d008fd616c3521ff45a4f2ca770e65ae71698844d4d6fa818ad3777d6b",
     "youth": "d4917720dcce5b4af05b63da019937289d9ad9e3704c310ae7a636d4eb475257",
     "teen": "475d32690a7fd59f0edf6d45a88a3cb5e067e34d5b1d42ffecb514f30ceb7034",
-    "adult": "09462728d30fd44a384909d188de104bd28cb3f6d16df5627c979f03fbff675c",
-    "senior": "43006bedd624f71d3fe44d4d8a1fa916a96667ae7f621e84b1e09438a0767864"
+    "adult": "662ae503629ccced1942a64c7bc3b3e83fe61991cda77d8eb573bfb67787f62b",
+    "senior": "31306e284fc2281c7d09f8ed02326732b2532180064070f255e6648990776bab"
    }
   },
   {
@@ -7308,13 +7308,13 @@
    "department": "Living Lessons",
    "position": 309,
    "title": "Children Are a Heritage — When the School Closes, the House Still Teaches",
-   "contentSha": "75e265eb636a57d4eca77159f0874e434c58ad46c1870951a280fb7898329bf8",
+   "contentSha": "d6ea141f99a76d137e848a801647616c511f95a33cba4f5ca47ec8da18670e3d",
    "versions": {
     "child": "4ac3cd5391649ecd6acc87e875c2ce533de8f30e3f647e43eb885786b024e780",
     "youth": "853eaa4de1765f58f3b545d748325abf0b0c0bdc9de969d406e333acfc355421",
     "teen": "252d10c88934e1cb0eef27b94c9e088eafbc935de36c54580457ba305baeaadd",
-    "adult": "c927838b8bb7c674dbf9073d8d251e154a6141e8979b403b7a1c8ec61343ce7d",
-    "senior": "6bd8565b325cd5962c1972b2f902de0a1b390a8e8c4cf9af571b53f29e8b994f"
+    "adult": "755dd432df02355b69e4b0ce1a31691212b0e339d494fa4d80681dc0447572d9",
+    "senior": "ff5c6cec781d37afa5701eb8731506748beb2259119a052ffe5a24941ec0ff44"
    }
   },
   {
@@ -7323,12 +7323,12 @@
    "department": "Living Lessons",
    "position": 310,
    "title": "Will My Work Live On — the King Who Built a Museum, a House Called by a Name, and the City Whose Builder Is Yahweh",
-   "contentSha": "23cb89171f36a2525b3d10e7b4e5b7861be6d90504449748c747c25551e369da",
+   "contentSha": "4f4595402929b7755a1941ea64d7c73fe0e3f49519b349bd5303c8e41a6527cf",
    "versions": {
     "child": "bf9d6a67256bd49a52e3c5c15a6664c640a71c7403c073607ad25b85b0b89a7d",
     "youth": "817d4045d29b62c99e8d309ede4b9c050d43d3628cb6406316bb85b4ee50038e",
     "teen": "55e153d6189d27b542c2b92c684282dd36da42e802952a115d939a7be9bb0a4f",
-    "adult": "e42439701c4716d8e5fcc90c2e67025b743f46598a04d48f45b2a68038207ceb",
+    "adult": "28b4474e59a5d11876614e56b87826ebd97deced35f7d441aaeeffa97969881a",
     "senior": "7f7aea89d2edb55b2b3113b6d38294369e2ac429aa8327128257d59b27a9dde1"
    }
   },
@@ -7353,12 +7353,12 @@
    "department": "Living Lessons",
    "position": 312,
    "title": "Riches Make Themselves Wings — What Flew Away in One Day, and the Treasure That Cannot Fly",
-   "contentSha": "7309b703610a7d853e9d03e72e3b65ed4f73c373bb24fac8a2ddc76ef481f6d8",
+   "contentSha": "129974a7246c50f0606a2a3ed37dc2a18ec2d8243c90a83b25301804aec649d2",
    "versions": {
     "child": "ece01b4910b5d2a401f6adf0900970405926043fcedd4b977cc5110f99891253",
     "youth": "0ea31a31597206cf43f85d6ac1ca3ebd57adf960069f67baef28ae9a626dd113",
     "teen": "a5938554588830d7274c10b8e589e2a1752a349dab4495f6fd2e0ea8c78a27ea",
-    "adult": "0e682c1f051ddd8c38029f3f80da536a038ca1411883ae733383511148838654",
+    "adult": "f7c788686747f6ff91513a3e2cb3b55e1b73a5f3fc4788a9c1c837fa67d7a7e5",
     "senior": "8e6b7f833a85bdb677ba5f12fbb916b8e546ba5afaee96ee16e927808435af6f"
    }
   },
@@ -7368,13 +7368,13 @@
    "department": "Living Lessons",
    "position": 313,
    "title": "Who Judges Greatness — the Crowd That Cried Hosanna, the Stone the Builders Refused, and the Greatest Who Serves",
-   "contentSha": "b3015645c614b20481071010d8e212471f9e390689692ff36a0601070291b3e9",
+   "contentSha": "bb6511bb2ff66142ab05b250f851481a002653361ace8e5f4da6b94ebc90b0fd",
    "versions": {
     "child": "864f111c3caa81a816f95dc1d3914fdd65e7d26fdda198423b0d3745b178e9af",
-    "youth": "b8a14574c391be94e467158c7570471ba0fc4ca5802c8910159bc601c0798b6a",
-    "teen": "9aa6cbc70405f1ab745b920382d9ba25741ffc7720ed1765ce584b3b84764510",
-    "adult": "33efc73e67c6922824fd5638775dd57d9ecbfae90080c5104badb07ac939af04",
-    "senior": "0d51fd15b61b3ba05bdd5073ccb33cd5d5feb60ca88590e01c2ad0afb3e74be9"
+    "youth": "80d3c03557502aa3ebf7ed2b0510e8503d6c8a56f54d9c109268c5a2373eaac2",
+    "teen": "9bf157237c403a7d8145254739167a9961edf0a9df35e82789d2ccd8c586d162",
+    "adult": "6e6868ba2568bd995c18710afa6d724a3397709268d6642dd8fadb874602ebf4",
+    "senior": "8e2d8c6909936f63ef760b1a2c37fe5cae737edd898956f101b81d8ccf1bc3d6"
    }
   },
   {
@@ -7443,10 +7443,10 @@
    "department": "Living Lessons",
    "position": 318,
    "title": "Why Should He Take Away Thy Bed — A Lower Payment Is Not a Lower Cost",
-   "contentSha": "87a6d6311761c4f476ad22055587e1ad1592e8ba1efec8c52aa5b25c6bbde4e3",
+   "contentSha": "8ef669d6420967fad80a3fe748745f869feaf598a899f06c16303fdfe300bbeb",
    "versions": {
     "child": "aa03a0f2cc98db9ccda32f8d6630ead007c56c5f06a629239ef981f07869635c",
-    "youth": "eafe17b76f243a0a10af563f84bb6e17189b7c9a09c94e65d5f3d731cc39526e",
+    "youth": "37fe92949fffcd6d2be8eb70fb143f3806bef0db2afc8dec907952c366ccc1bc",
     "teen": "404091bb59d28d000493361b341d87bfaf6a8526e4cb9ad6797d990b72b5f793",
     "adult": "40df55464f4ecbd60dbe5e28e4ca151cbe4b4ff864bf6a763c1baaf21d76a913",
     "senior": "0dc10240b9b8134168edc1872308bcf3190c6ddf536a3e3c5b8d370725ecd35c"
@@ -7698,13 +7698,13 @@
    "department": "Living Lessons",
    "position": 335,
    "title": "The Profit of the Earth Is for All — who gains when a company goes public",
-   "contentSha": "4563c5e293a3354f7a2aa4a6d8e51effdfd682d7927543c8772e422528e96be9",
+   "contentSha": "758d776b8c8ae99e7270c5cf327ebc0af18754e839708042f245efd8e3aa6db1",
    "versions": {
-    "child": "ef8c7bf10ec1a87c6a36d27ebcb6b3adb1568bc5bfd9d03fd43414001d25a471",
-    "youth": "287a26f5cb1fb8abf373ca8f6231719a2203c240b91a40ee46555165d3b00473",
-    "teen": "a1732cce32b18e5cdc1378d33c9027cfaf2b27592754b3e2f5e9989b739c3ad3",
-    "adult": "eb658665ad674f6a4241d44fd53c18591a690c13d27a64ac3ae298ca63441925",
-    "senior": "189246f1c0f2f26d4d044168f76f1cf98405c30709d46ae47b8295da390bd412"
+    "child": "eded1b7522fb0e12b09b5825d1039bf6d0778caffb784a7a31c183811b5300b6",
+    "youth": "d39ab72df3d59706b93e0ad1e30a8db3ec80cac2674876bf56dc2e68a02f19a7",
+    "teen": "141a837cb36f767171fd2466ce276aff4ee2a285a888aced24dd3686f198dc27",
+    "adult": "192c2d71590f8e7a857726f477c1ac826899b55fb9c121089a9a2f0673055371",
+    "senior": "a2f21cda402e8830186c0a2b701f8ed0c81230ca17474e859d4ea970419daf20"
    }
   },
   {
@@ -7773,13 +7773,13 @@
    "department": "Living Lessons",
    "position": 340,
    "title": "How Relating Works: Every Direction, Measured by the Fruit of the Spirit — Inside First, So the One Relationship Can Be Full",
-   "contentSha": "2a49bba2e20a6b6dd30a2a7c39efc6fc3e281d7243586eaed540df54eb106611",
+   "contentSha": "c12d70380800bad0b42c94f874f8585183d08b5484132124506c7964061e608e",
    "versions": {
-    "child": "a0313e278a05fcc46ef6c0f7c80192af0f60851d7ea4d94493a17e20d94d3569",
-    "youth": "12d6a8c606950c07a4807401107c409630a676736431e1371cc402f739dddf5a",
-    "teen": "747c52f9dc91c857888536a77003d9ad7144ca593599250a2d0756fd2c7acdb7",
-    "adult": "5c6e6a5d88150aaef371f7e24a5897b728d46cd320b5e4cc6fea1a52debbe51e",
-    "senior": "2d0019059c780b0ba5da65d1429fe4ac73d0d1f4eab161cecbb9eb241306fd7f"
+    "child": "bfacd45fb14dc010a0d9c7af0d8aaf561fcf54c9f6ac7ea7624736e9507f61c4",
+    "youth": "b1949fa56049531f399b291aef57b64a81d65c17415c4aa1b1567665426768f5",
+    "teen": "86a602dd8970c4d9918499bf881f2cad4a7868cff9e20991c136ab4ca6e96b13",
+    "adult": "038f64ea1e389aaad2ad622129e4302a6e43d5b492a006a660e229a55800c450",
+    "senior": "b17a0e857b6ef8e002bf50fc696e30d5056ec5dd333550d32c46e2f0995254ce"
    }
   },
   {
@@ -7802,8 +7802,8 @@
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 342,
-   "title": "Better Than He That Taketh a City — Ruling Your Spirit When the Word Is Twisted",
-   "contentSha": "28b5f0151a8004c2405cd3f6c8b2d906eb4461995d6a08cafb033a7368f928c7",
+   "title": "Better Than He That Taketh a City — Ruling Your spirit When the Word Is Twisted",
+   "contentSha": "ad807f76a41158aeb787e42e0415fbce1ce8cc0b3cdf57295b19fcd4f1a141b6",
    "versions": {
     "child": "fd468db69649627df26b54acfe87d862b40a658db4d56e02aa71ae82b0e66e76",
     "youth": "01403dddd8d5e7ee77392694692d343aac327d538ff81350486d303c71a14431",
@@ -7818,11 +7818,11 @@
    "department": "Living Lessons",
    "position": 343,
    "title": "He Is Worth the Rigor — Growing, Longsuffering, and the One Loyalty",
-   "contentSha": "4d6d07fd885588b83284ed3317e4117d08a8457181d89fedd0acf6d4134ff97c",
+   "contentSha": "faac53f8e956f9194676ec588f6bae1ba7ef1b808be9e7d9917231311998ee41",
    "versions": {
     "child": "e560cd21f2d55bc58bf826f847f9aea5f0123d4cc9c1bbe0e30487f72ee8f175",
-    "youth": "b18451456ca199316ab7bceb71ecd52d08467eb7416308e1c87dd57736166353",
-    "teen": "c37d09356246d4d0a1fa59b45b8113bf1407f77c1565c8286a970e0a98f9af17",
+    "youth": "282900e303c3ff2c37bc1585a7ca6299123f13e1dadcf8ba8312f5dd65836942",
+    "teen": "2bd10fb189c44bdf88775122e2973fa6b3fe0f423f4aa255fb6070ecabcf5664",
     "adult": "d0fbdb58e3defa4a991e78ab07cf8a20d7e0d5625a5b88c3b9ba347162a8a22e",
     "senior": "bb93bc7b8ec0b11a33942fc0e0bb2b9e6f924b3c573bf39406ee304814c1a5d6"
    }
@@ -7833,12 +7833,12 @@
    "department": "Living Lessons",
    "position": 344,
    "title": "Both to Will and to Do — His Will, Our Way, and the Brightness of the Future",
-   "contentSha": "4f4ddc8f1bc26c8b0c7909bad9bf5890a9781231d51e1194562a59ca1c5ce0d7",
+   "contentSha": "69c6ee596fc8e3f653bded01aafdfd21497aa704d6901024c3d483b3d71142a7",
    "versions": {
     "child": "8faf815ebd53c156d20db9d52b77a442e4b5e2067d53595d449e5eda17d031c6",
     "youth": "3d12afc78c541d4519b152c5a448ac94c56104de65373fd3f80ecbfed079672f",
     "teen": "2151a1a8f6e2d0674ecade4d5b62c9b0affbf605146929347891750dd3f12c37",
-    "adult": "dbe74b1e5110ed384d6b0efaede73f22f09b4621d3abe14ba86815ad1e1b91a6",
+    "adult": "fef06a6067a91d40e0127141f67153ef8a429b3fbf28efe92d0cfc4d46a8c8aa",
     "senior": "a4c413836679a110f217c7f70d8ebc1211e061c5a772527349ed5cceeec0bab1"
    }
   },
@@ -7878,12 +7878,12 @@
    "department": "Living Lessons",
    "position": 347,
    "title": "Even as Thy Soul Prospereth: Yahweh’s Wealth Plan for the Family — Faithful Stewards, Free Households, and an Inheritance for Children’s Children",
-   "contentSha": "663d4ca54e5e4259eb38e3ae8fc3c9c67d680e21c0321310e0cc49a61842c7cf",
+   "contentSha": "6ed5c97301ab63fbeb2c26808c40dac3d8a2cf914dc4ba294e80425906a11753",
    "versions": {
     "child": "b9992b1aeb62ca18c6603f4c4a490b8126cea37182c50735e3be37467b3ea94e",
     "youth": "f6b77a3d4592e281883622f6add5f6f8bc4f58e2c2ec93dd462c5c989b317495",
     "teen": "53eec0da2261127cafab0d160d95cc0012252b337b9c83d1473b429950517a68",
-    "adult": "c9a2b66fb3711d84320e6fc09342e6782f990a555f46ff284aeaf03dbdbf0c99",
+    "adult": "a7fbbf5452f1ef8fb8e8f645479307d8bee1d9e0643df2534638565a11782d26",
     "senior": "221ffa8decada13ab5259eea9c03ef53fc06df6ca51b61e186fb358ab48a2f3b"
    }
   },
@@ -8133,13 +8133,13 @@
    "department": "Living Lessons",
    "position": 364,
    "title": "Led Without a Word — Love in Deed Toward the Stranger",
-   "contentSha": "869e80d65245957181cfd04cbb4bc9fdfc9bad3216aaf909e963c96f9442a056",
+   "contentSha": "53197ab46535e257a48f750154f3aabe566c636b6ec19271afe3d81437357103",
    "versions": {
-    "child": "74509cb5231666f80a07bfb5abf101468d7594ad197ca7641c1b903d0d0de670",
-    "youth": "c936bb3f4b88105d4e9d7362989a6796ece5a0eb5d380c5839e862e0b8b7d3a7",
-    "teen": "cbec035d2be3125b8992b1bebfcb72fe111ee20794af9bb4c74b53d6428d19ce",
-    "adult": "85c33d908c633f019fc0aed46f0229c1617577d17753c9914bcfb0ae63338363",
-    "senior": "9e6e714dec9e291f2d7124bb3ac505940abbb7a57bf084a039e6171c967f89c8"
+    "child": "528d532729c83fd9d239fb2845dfb772fec62f73f5c1a7a1451bf9705b84e54a",
+    "youth": "e17729aafa4c543201c4aa60d8253c55d15fbc05813ec138dfbb75c3ad67b696",
+    "teen": "6a1d3b6026b534ce745ce530d1d928aac324d2c4ef717face492cfc78632b5fc",
+    "adult": "4d938a5435457f2afbde184e6fcaaa6b56cfa60160a261a460fe7e5eef49d477",
+    "senior": "bf5147ad1268c2dea9e800aab2e607ca2f033332d5859da8be25d65a0c01c87c"
    }
   },
   {
@@ -8193,12 +8193,12 @@
    "department": "Living Lessons",
    "position": 368,
    "title": "A Good Name Is Rather to Be Chosen — The Brand Pulled Back From the Discount Rack, and the Name We Carry",
-   "contentSha": "0c118ae60aa319849ea9b7728004d68b950116756698145c2041dbda51da37f6",
+   "contentSha": "505422673af6c2f965ef2b3687272a8a72813c297174b73f2a166a1b6fc0b70c",
    "versions": {
     "child": "c7654e3052a384125f0d0a4fe1f5968b5a72ef2125de2e33aedcde71b298ffc5",
     "youth": "cb9ec78c89454e8c1358360adfbfb377c2cf52b12e4a369969880072bb9fe512",
     "teen": "0813e0a361a065575c0a52a34740ef0f261b3c12763b2a8768c6d58a472066d2",
-    "adult": "c3eed14acf35f997d8cd74bd270b2d884ff8aa7762f279b7ab8ce6b6b12de117",
+    "adult": "04bd82d0ed86c12302a5fc7b26565ffb6412dad4773f6904bb888f595d29a498",
     "senior": "4430232a9686b750e207a082c3a41a056d9a28cf901bfe3c6424d32d99d5fd46"
    }
   },
@@ -8283,13 +8283,13 @@
    "department": "Living Lessons",
    "position": 374,
    "title": "Unto Edifying, Not Into the Air — Tongues, the Amen, and the Sign",
-   "contentSha": "3ba80a7cd5b0ebc2ca04ec40ea15dc8ce125f5fb16605821f60e2faad5d7b682",
+   "contentSha": "98110624b55266120ca33277f3d0f6b2f8239d5270eb71e54e430d7964d88d5a",
    "versions": {
-    "child": "56296bf8d50cdfbb3f77606f778574ee21a7000dda8e642a38991559656e2f35",
-    "youth": "370434087f768ac0e5d339d95e50a6587585425967277ca864a86e6aefab9637",
-    "teen": "a2c6e24c2ce18e00d13db2f4f7faf9b72794007688ec7e55ac3949c881ddac98",
-    "adult": "cb338795cfd16f440264c30ab8ff358c813c440ca655d373bfb07d92654e1992",
-    "senior": "ad8e6b1508aca3f19ddf2a375eac149a5e7026dcf78316bc1bcb001b2111e397"
+    "child": "86cf17fa36aa06df202233d52d1db91bb6975c78583a7d9363659738cca354f6",
+    "youth": "dc83b1fb06cb9d528e3efc01cbaf4b3afc992a4d5761e90315d11c0227ab5c6e",
+    "teen": "326a46eb9209d473fe068979c614067a9d482b12c56c4880abfc499b1f7eb398",
+    "adult": "e6624aaadc8861409c1148acb81048c1bf9eadb388c5f377b6ef6a1c05c19349",
+    "senior": "19b5550ee229edf57222cde708af6729f3164ac9b30d1d90cd488883d93e53c1"
    }
   },
   {
@@ -8298,13 +8298,13 @@
    "department": "Living Lessons",
    "position": 375,
    "title": "In Returning and Rest — A People Who Stayed Home, the Burden Shared, and the Peace of the City",
-   "contentSha": "7cfbf2b52ca38ffb3ba43be449a17fdfb668c2a2bfa529aad17ff3d76e05cb1e",
+   "contentSha": "85dd3a8b3395e06373325ec0092ae7a5fa575061ae9532f5064740b0fba9568d",
    "versions": {
-    "child": "af0726effe6ee64c7db0d87edb48d553b5d3153b5b5189c39122adeb86cee9cc",
-    "youth": "44c161a12156a0bd922297ea1f993723b45bd69e194ca9c5f33d3f0e7a4c60fd",
-    "teen": "afd1ea0bedc2b9ded3dcb10ccecea5513e514c5a8ac147e9cd72d3c88d79ac73",
-    "adult": "0c7f09e8cfe1557d443b297f18836fc9593c99b2a8349adde131e54e7a794fa3",
-    "senior": "b860f27c4b50ec192c0ca3dce667e2818d49a4e36208224d30d9e48e3b72ce5e"
+    "child": "a841b7eee319f08119f456dc65a9c180281bd0d8ae332154e6a5d3530fcc1575",
+    "youth": "56cdf89ebcabcbbdecdf120289f7b26498bd2f55ae32c8418a0c28aad2d9d7ef",
+    "teen": "30bd0376542ca1cb1a8505ec51c840996232271b8ca6f1cf6bae710671671650",
+    "adult": "77af3a4b145026c703cf3f4f19edd12914566748a8de2c0f2bb558c12a5b8758",
+    "senior": "1915759654f9db413ba0b226f5864b643eed3b21dc2c6713d82caf7a43ad58d2"
    }
   },
   {
@@ -8328,13 +8328,13 @@
    "department": "Living Lessons",
    "position": 377,
    "title": "They Shall Not Build, and Another Inhabit: The Freedom Towns and the Landmark",
-   "contentSha": "cf1bd513e5c0e57e0a52a47d7b49dbbca1f07e862d44e4e99a65090bcbadc747",
+   "contentSha": "f87ab5229e4f26a2eae6816f3319a289e5bf4cbbb6b0a2ccf1719f53ceb4a208",
    "versions": {
-    "child": "642293f18b33ab71a43aadc2f4ddaed9955ceff62ae3b609f6b461de1b03e0e2",
-    "youth": "8d760b63cfadbf49f1e68ca6fe362ef6ea18289fb3bca151337207fcab8638b1",
-    "teen": "e4d84dffb7eb24974c50496bc29a1e7c4854e190e664ac82d5b846e867328f54",
-    "adult": "3f8711f1c5a3eb7151ef71d8f5d6de6f4b068f6f378235c2bee0a0010f7cbad3",
-    "senior": "0b1af04e562fa8f0fb5f46f8fe162d01da2909a5d859069e831ecaece81faa37"
+    "child": "ec07ee19a2c09c09544a892a24fab56fba6e1d04a71622ee9f309c20b54a7730",
+    "youth": "012b36cffad94e85ae3998826b30178dd951c2a3a2a38c8771e615a0513254a8",
+    "teen": "ae4ae014a426cf8d5ac922d2487e4d0bc95e9b0f67f47847073bd5b81e096527",
+    "adult": "42be0aebb9c4f6706e0324b3b79cbb37e84c5466fdb9c018673bcc73c49bf6b0",
+    "senior": "aea3e2f77e1cb606f4826f00217bbf22282a5c3ff202224a62b2907fa490a2b1"
    }
   },
   {
@@ -8343,13 +8343,13 @@
    "department": "Living Lessons",
    "position": 378,
    "title": "Hatred Is Expensive: Haman’s Ten Thousand Talents, the Drained Pool, and the Table Where Everyone Eats",
-   "contentSha": "38b0c55b499dae3a4d61bcae15738a8b99f4481fda275e66584bbf36c856a99b",
+   "contentSha": "10e2cb9e41dc3f4e6bd49d5d74cd450371672376f12b5ed0c04877057273f1ba",
    "versions": {
-    "child": "04c273b6fa31b08ebc14d99b9ce097a0a5f4ac3f956fd378e4ef07991282ae64",
-    "youth": "18abb07ad756685697169559a705bbfaa0bb3eed0c2e74fdda8a7d0456ade798",
-    "teen": "7a5d624cdbb4b6082c8a2203952b5ceb67b8de978281e71c8c34dcbbd851f2bf",
-    "adult": "19b9038615711157b4544675b3674a8e4a8af8f532964ceb5ac6140fb099f4f5",
-    "senior": "66d6a62a7fac41ca7760a76f011ad77377256fca3991ea7c58b18827a52bb2bf"
+    "child": "79b3778d5c2e2be34266a673dff003b274e34b0bf47c6c6e54c70021c86f06ab",
+    "youth": "8d0e531d547b7f817c70cb34ff40b3ea10d2ccd05841d9bdedd623cd128e18b5",
+    "teen": "2279f8e1e89412546f377faa17c82a1716bfe73edbb1ab51b6b795675d0aa338",
+    "adult": "a38eaa5ab6650fa400c4644ecb43eeb0766fd92c279197edce2645cebdbc90ed",
+    "senior": "bbd26dd971e7b8ba8db9a7b25966032b9917376e19f9042aba4f0780100206bc"
    }
   },
   {
@@ -8358,13 +8358,13 @@
    "department": "Living Lessons",
    "position": 379,
    "title": "Not in Word, Neither in Tongue — Thirty Years of Talk on Race, and the Love the Word Puts Into Deed",
-   "contentSha": "a982594f3175a4a7cf733a94f759daf9f4a95f8377fe5cb481190b65a77b6a2b",
+   "contentSha": "c8b3a695f765a92085f5677b6a0f75e6b17042c1566228a912b53cc44e39737f",
    "versions": {
-    "child": "bff7c5bb65f72dad377d052a0b3b6e25063e6777a491ac1b473f0cea78375540",
-    "youth": "bb7edf0e36bbefed64da1647790cc6ca3f0b50e41500f3a16ce31b18447ac9ca",
-    "teen": "9e6fefe6ba66a217db65748d744263a658709c19809ad140a1bfa50ac061af74",
-    "adult": "961f007fe82f79633dc1b3ebd42521c1b295edf76ed3e497d7303ed6af5f8007",
-    "senior": "e5ce1f962b48750246d4c2b07146b522a8bab91dcbc28184aefc3fdb647dedca"
+    "child": "44eb3acfeae7d7a0e8b974a967f1140c77c4fc7daa22433fe775b769de4c97cf",
+    "youth": "5f9e4a467047311940c9ef3a6697ffb3c172e56160af0df4b2ec7b6613e64f1d",
+    "teen": "d8d703739b8a11d2e81cd310c79839fa8685ddfe4b477b7df0277db57c030943",
+    "adult": "ebc963e40c60022fd8dcd38e8bc0e4020fffb6620ed1d56db327aa1a208650e2",
+    "senior": "2fc7bb2d137e1be968c0b1ae0bc515d59e632ef4bf9aab10beaf5730a1c606c2"
    }
   },
   {
@@ -8433,13 +8433,13 @@
    "department": "Living Lessons",
    "position": 384,
    "title": "If It First Begin at Us — Two Prayers in the Temple and the Reproach That Comes From Within",
-   "contentSha": "58394c01c083606ee79d107766cedb35488d63e05099fff3e47bab5f0a71784f",
+   "contentSha": "eeab052b5ef0b420b73859bd4893586a154bf621fc5d659611700ea8ce81dc67",
    "versions": {
-    "child": "d8ac993c35032f560aaa9d9beda80cfe75e860f95a5b794aa78275c593df2105",
-    "youth": "fe4e6d2d8777dedee9decd1ed9ee164b60b6f54fad24ef82ed240750714fcd10",
-    "teen": "bba2e7702c5a31aa863945c8333f372474577e0acd5502bf5ff78794cb94cc76",
-    "adult": "9d8bc3cac61924035c7131bff99b7f096ef8229642abfb06673d18541f4f8713",
-    "senior": "f686d9ef7ab8e1433cf1ff034def1b57222c434b5af8cd0ed555c1d489ade361"
+    "child": "41e1c0e2886234cabd3b29794faa9b0a223e76b2786a5e725e8432e675de6348",
+    "youth": "d6629c5bd50e4f38a23d7a635199129f4d6d882a7551bc732f21766ed614287b",
+    "teen": "a5b83b5dc2a7b086d482a3dd661855236a87d3a8bbcb1e3f703a3768d66a8b69",
+    "adult": "95f6a8b6f0517103a780e4803e82aab7cc13ff237b1f9fffafdee27b6b434f83",
+    "senior": "7b87fd464eefb44d6552aaffd0fd4bc103e9c92094fd1eded58f4674488e8da7"
    }
   },
   {
@@ -8448,13 +8448,13 @@
    "department": "Living Lessons",
    "position": 385,
    "title": "Not by Might, nor by Power: the Light the Young Are Leaving, the Love That Disciplines, and the Spirit’s Plan in Babylon",
-   "contentSha": "70aeca170ab72c641d7fe088b94c87b3f1e9a397020511aee4a070d076c0fd06",
+   "contentSha": "1a6f9611bd6684f252f9819107f9dfeed8efd1606b3c2c8d8f1c401ba238aa1c",
    "versions": {
-    "child": "2767217540b1ff4d27b2380b1df914dc047369bc687eb535da35067f17407d67",
-    "youth": "3c462030b8f9430839f47fa5a6a6080b03e31c4305af6b0439b2e3d7f9356b95",
-    "teen": "2d44b638d2120b97ca7b33904ae8429090025288a517b36c964793aede31ba8b",
-    "adult": "fb0c4d4f82a04f8065533309e4a669155e8c16f406183ca6914c46a9e8e8c2fb",
-    "senior": "dc977adc76495309b97e5ab7d28e1360883ab4a84ecac7587903cacc1bd004b5"
+    "child": "27995ce9e7131427d532668d397cc2cf311a540562131de7ceac654daf6b71ec",
+    "youth": "d9526aa53e5e85319a1d2b77ef878ff2c48a8f62389236a06edd541325c3c5f1",
+    "teen": "6b5e0f82aac384a523d00a2715d3abbc74c6a38b516649a523a584154ab95a42",
+    "adult": "66e4bc1ae5ce4b226678a6efd60e61f8b9322651f515e77f0309211b184f942f",
+    "senior": "498d322e405bbeb8d529f47f522480f15c0b7e47190d0373117d7c124e3ab3ec"
    }
   },
   {
@@ -8478,13 +8478,13 @@
    "department": "Living Lessons",
    "position": 387,
    "title": "Who Only Hath Immortality — Where a Prophecy Chart Came From and What the Text Says",
-   "contentSha": "4be6ee3cc809043564ecfeaf8a2e8f2d25f3a7f1c1f53d978b89ba58161e1964",
+   "contentSha": "38a434f08330860da37499238dee7a213522239bf91edd81de7d8f79f63b0514",
    "versions": {
-    "child": "2e7c6e13092492873c90efc2212b9af95be1277fcfb581106b05b4065c2e48f0",
-    "youth": "374af78c9584c0a7459727c94423dd58a736dd85aea798af233ed39f5c4e1e05",
-    "teen": "2b35451ffb996de08859147c350959b58c9b6bb7052d4edc58ad8dbeac6a8d12",
-    "adult": "842b57c9e4f971e09bcf8597d64fc64b10e5a27c30be2570eeaa4316854c3583",
-    "senior": "599d20b286bb66e2493c065225de0186f85afac176ec7c846ffe1e59ac0b3529"
+    "child": "4ff07ae51e4f50bf14ab7c009f13157835e72ba569340c079816f054802b9747",
+    "youth": "35d3593613ec8d48582b260248bd444a10c7538b3d98612dba665bf2c8b7ba3f",
+    "teen": "cd9076eebd7e92af775b65758b25aa854670d8d2b68a2bb19c5222dacdf4468a",
+    "adult": "29eacb14621368eafb51b7ce6f431c2685b76077394277a82ba73fca50f24997",
+    "senior": "33440b5e5950278bf109df1f331b2058a8e919c806812142d2511b2dac592bf1"
    }
   },
   {
@@ -8493,13 +8493,13 @@
    "department": "Living Lessons",
    "position": 388,
    "title": "No Respect of Persons at Work: The Low Expectation, the Just Weight, and the Threefold Cord",
-   "contentSha": "faf1770a24cdaf1264348adafa74fe09280c1197f9fe6594823926c14db759b0",
+   "contentSha": "d4fb9ca81ab3f3c4545c7da38f052a55ef7d46066c36bcbeeef7c1c66edee600",
    "versions": {
-    "child": "a00a8ccc62a2ba8aef1f4bef632f7b6dc2506cd8a934853b4c889b0b5beb691b",
-    "youth": "67ca51cfe4f3c0cc1d03426b77d22bf3190f62d2f0d03a577d385b1a3a6f8a08",
-    "teen": "f439a16eb35761af432956b680a5d6e9a059ad09cfb4acbdb55c4564da710807",
-    "adult": "6bd9a74a4de12c4facfce0ec8b463f6c098c41cecf9467e1aff4eadb0327ed0a",
-    "senior": "c236c7716ec42e7621a664a53391593a828e160c0b568f1b8acc481cd9dd76c7"
+    "child": "37195b3208b9fd80f0660f638e2e021d052a7c75d6e9ddb51e5e7c98248309bb",
+    "youth": "9e9b8fb67b6a7fd479d8fc96a3b652a7e609eb18e35fa4ddf8dc54f21b906c37",
+    "teen": "91c36710d6913ed803c4b076c8329c98c94b25f1d97ced044ddd0793ce371fbd",
+    "adult": "160107d9f91056213c932ac3c1a8e2cf14f7f6582c4b31b7508f5407b96a648b",
+    "senior": "154e1cf5b35352ac93b528b3510a5e0da6511507e02ba69161da3a7f419153fd"
    }
   },
   {
@@ -8508,13 +8508,13 @@
    "department": "Living Lessons",
    "position": 389,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "f24bba530e28370b5e6d968d8f3033e9da0f2b3339404f946b8c090cc12a7d4c",
+   "contentSha": "c1d66aafcaeafbd35641400f1aae801a513d2407883aa9121d5a6a056e59b658",
    "versions": {
-    "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
-    "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
-    "teen": "f89a2566034dcc2ef8be81bcda784a0242ecd75c1cb136225453578d3b644b1a",
-    "adult": "1bad8373698116d141eda37a0fc8d8fd88f163ed355ad958d979dc962df0f283",
-    "senior": "3db5f95f43b6382ec661b7f64a9aa3ec577f8065a183b553adde220b149a41c6"
+    "child": "cdaa313ba132c5091ec39d5cb93b3502439f347d0c242fab28a8ba5db58ca55f",
+    "youth": "354afd67a83b1101548967950ff311cbf4851e7f45120f752547094220af9b7f",
+    "teen": "d4fe3e2a4d15e8c14f8d92565d64600e74c2c4d67c942409acfc99a1e4a769f8",
+    "adult": "27c37c14accdf3145f80750d73c918be851ccd3eae777b7edd1f218a87e39f1c",
+    "senior": "bf174a0db11d6a98ed17ffccec71522bbcf9ece1cbe1fa6bd834d33e64118e07"
    }
   },
   {
@@ -8538,13 +8538,13 @@
    "department": "Living Lessons",
    "position": 391,
    "title": "How to Study the Word: Pray, Look, Understand, Go — Every Page Testifies of Him",
-   "contentSha": "caac9e5fe31c217e3bd42fe47cc7df25b9604b401082d5158546e39b75bf852b",
+   "contentSha": "8b676f221ca6b38490ebe5ffd7ee770f1a11c3697ccb5ca9dd5ee0a34ef7520a",
    "versions": {
     "child": "5d301e5b18a5f04df63a61959bb7e9e3e5eba5e5d4800a5aeab42c37f19047b8",
     "youth": "4b9eaa3397eb956d6fc36d5976340595fb125be32e480a0c8d5f32a81fef29e7",
     "teen": "5adee08c73f524e7008fdcda0ad8172508f6572355ab73f7139fc8769fba9e5c",
-    "adult": "0739f529a08e183847f35d3a529aa62802206a2bd1b2c1a32a82bca11eae7eda",
-    "senior": "d2881fe95fc12e97535c912602f169ea0e844e0037ad5a88ee9ad29d5189db3a"
+    "adult": "68fd868cdd74b3cd4f2cd2d6c75d4434813a59f1434aea1c6d37c28280f9a1e6",
+    "senior": "b09ca237b94fa79c0b9d0b16a180e6600ffa46acf4f8136b3368b66cb73bf83c"
    }
   },
   {
@@ -8553,13 +8553,13 @@
    "department": "Living Lessons",
    "position": 392,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "aece0c9c6b9d507e039785fc55a40ea0587f8a56f1930807853f34811b5c6421",
+   "contentSha": "6659ae78bc2c0318790f09484b74f2d62b07e9d391f1cde5c2348d3102d1a96d",
    "versions": {
-    "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
-    "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
-    "teen": "418d58dcf39832a7f6eb4084bba8791ee3f82194a93b7f9e61b0e4ea5b5146d0",
-    "adult": "af99d831b91e647a3c373b5e19b5d4a38c7bb9eec5534b8e63a8d8ad39a500f3",
-    "senior": "77810fb7fb86c0c5d1cecd16d97259275711f8ac50989666f5fe98f4e0874288"
+    "child": "3792979c633d6625169b7d7258c3532c0de0987763551517e0e6c75b54339183",
+    "youth": "41feba8a44b3e05eb5cae2db220a851d407be6d3d8c97d8666c0199d9a9a48bb",
+    "teen": "f54e798138341cd607f917b9c09100eb2aa1cf1ccea8ee874075584cf36bfce8",
+    "adult": "0b2066e03d43dcf0dbbdf8da166d10c31700458681fff35dfc1ec7798dd4a206",
+    "senior": "986d777df3003dfca3083b6373796926725855aa498c02886bcd724bb29b127e"
    }
   },
   {
@@ -8568,13 +8568,13 @@
    "department": "Living Lessons",
    "position": 393,
    "title": "The Truth Shall Make You Free: A Feed of Race Claims Tested by the Word",
-   "contentSha": "a8256f88d641bb4e279e8f2f45fb825fcd442d15a7416513dd68b66002abde0e",
+   "contentSha": "6ed85cbcfed796ff8f156dd47cfa8a6488731c22fcb3dfc0850731187e90bb1d",
    "versions": {
-    "child": "d2f86d14d0135b2e61aa8500d32af1c4cdebcd872e7a95f0f5c4c9cbb72565f2",
-    "youth": "a476aa0098855b9bd71b12be31b81e8eaccff2f8838972aa2cc4ad81f17995b2",
-    "teen": "7e4e117e696bd32ef12241d2fee142eb706ebe27abbe78fec709bb4f948d2ee2",
-    "adult": "d81e84b332f164386e4c98ac5b36e9aa3c2247d6fafbc09fb64e904bc80d8eb6",
-    "senior": "75dcef5bd52f50961867839a8e1fc84dbc32aaab248f39e27fd436cea3e77609"
+    "child": "ca5798954845eb69a12922376ffbc184bca947e70ff8e96ab6a2ad436a651a54",
+    "youth": "11463346fca4e49db1d6507fc193b9d58666e7b4fc954e041e8f78354369547e",
+    "teen": "2c523b5dad3faec778794e92f4c5d83913c2d03b9a3448d865461f210f2e1791",
+    "adult": "5f0c0d048820bef9c91aeeff42f41caa95c9f8f8800609a5f580b3572df157cf",
+    "senior": "ed58a1173511f24320b909b12192d350482b6b32d1cfd7ea90121cb9b3c2e70e"
    }
   },
   {
@@ -8583,13 +8583,13 @@
    "department": "Living Lessons",
    "position": 394,
    "title": "Mercy Rejoiceth Against Judgment: The All-Season Soldier",
-   "contentSha": "abfd0edcb3415f0c92e969cd8c5f35e74948d5340bc2fb7d31152d83faf5c593",
+   "contentSha": "f2388b53f3a705986262442422ea516af068e01acd3800b2f6ad72cef9a3e3c6",
    "versions": {
-    "child": "169966078fe7122cb9ab908b78db0bf5a5c07667430b63238d2f78303e667e6e",
-    "youth": "33bda6e4e7c0220fca7bcb464247dabc12c411a5535a7b1d88f96acbc6cda145",
-    "teen": "48918efe764ebc0b826d50095310a50baeeda65e0bd47a46516e26c718964a01",
-    "adult": "1a1b10b149e6fa1d9de9db5d7d90ba416531003df165184dc4777cd47d730808",
-    "senior": "43349adfca38fd7d0184ad6735277d6e1b85395e6904f8a527aadba029fec3e4"
+    "child": "45615496572284214c5bad9ccb4d31931ed1826d2e1af940002cfb2d82e9db98",
+    "youth": "30f6f02e275bd060928c4c2be48d455cb76c13af450f952c665f5c77e8272900",
+    "teen": "9ae28b767ba63fdebd84d4b2325d64ed4aae8795eb3e738a6c66dc8a703a24cd",
+    "adult": "7281910f556c757f5db4b917ac53ad6c8c87b574b4cfd7a78a6d40d0e4d70bcb",
+    "senior": "232a2690721194fe1103ac9a4f66f7e9519bdd125e6c288896ac364b0247b4d6"
    }
   },
   {
@@ -8613,13 +8613,13 @@
    "department": "Living Lessons",
    "position": 396,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "b99545b8c4d1403899c098441079ea6754ee4256b0038ae87701050687513c63",
+   "contentSha": "4a6c3976b6e3f2a946ba49db27dd99e5ff9acd19cb1659b32b0dad049611c7df",
    "versions": {
-    "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
-    "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
-    "teen": "cef9c39b4ce35ba54a11832f3a6342b0d1b2a0604d41ad86c2c72d64bc76ba80",
-    "adult": "0b84d8ea6bdd17d8844ece07c2d6bcf16e7871a49ff91beccc04721d3cb4c7ec",
-    "senior": "e2444d166d8bae3ce8aebae57b0f2c16b47f98c8268d53da7510459f9824cb80"
+    "child": "dc6d976d525804d9778996ed9f47cd7349c358c20c0220e664090471d398207d",
+    "youth": "b688834b373bc795af14062b7120c2c476359e0b97c808c10d62ec2dfefbb105",
+    "teen": "cd99a051da81064391a33b0676f13aa5322ce0d1d77b499e3f892e02d921b45d",
+    "adult": "7ba0bcaa3eb430cd267375745a2d1edd680ef3263021da93e918f7d3e51f4174",
+    "senior": "e3a3110acaa34ec0c4f803b4ad8a98576918b83c4f3840da81a3f856fde55666"
    }
   },
   {
@@ -9851,7 +9851,7 @@
    "department": "The Word & The Way",
    "position": 1,
    "title": "How to study an office — names, numbers, and the whole counsel",
-   "contentSha": "1196791244762f2f8cc46969a26b1e72efa2fa7fde279287740d77b6e38fef80",
+   "contentSha": "859e31da13080f32e83d39a9c7d8357889cb017db0ef2a424d3cf0fa92e0d321",
    "versions": {
     "child": "5fc798df3260e71095385ec77520416227c39e09003ce72b0375a14e9e715c0a",
     "youth": "9ab7ee3c327407ed91ca1e879f1cc6a239741f326c3a701176116e967e845474",
@@ -9865,7 +9865,7 @@
    "department": "The Word & The Way",
    "position": 2,
    "title": "Deacon — the servant with sleeves rolled up",
-   "contentSha": "05a2407d148073b48b36e3c16f0830d93deb6729e797283cb3c24b2f810d08f3",
+   "contentSha": "b90016fc75e8548118f2331d3068978c7d4147ea7168f0803280e61f88c7d2ed",
    "versions": {
     "child": "78d6d06e83c2163f11d13aeee905003a7a436bca996f5a1088bc4223ca085f87",
     "youth": "64f67e4d428152237ecb968867762a0645273268bbb1f9fc2bd53d02ede5da7d",
@@ -9879,7 +9879,7 @@
    "department": "The Word & The Way",
    "position": 3,
    "title": "Elder — maturity that shepherds",
-   "contentSha": "506c24ff2b6a2c1b5bbf79fd0feb2ac30cd1a774c12a9c688ccbdec1e11c43f6",
+   "contentSha": "07d413f3f3eaedf7aa236ddfc58ad4ebb60d6dd54bdfb79e64b962c0ddf4b622",
    "versions": {
     "child": "062d227dff1ed2881a692cea81b5ea5dc21de680c7e3ace8dc1ba561671dc0c2",
     "youth": "ca6a19b3e020fd2af77639a7ec42ee1e838ee3e1a493f31c884894838b89030d",
@@ -9893,7 +9893,7 @@
    "department": "The Word & The Way",
    "position": 4,
    "title": "Bishop / Overseer — the same shepherding office, seen from its work",
-   "contentSha": "0b907bd130ebdd70626613988f7c0275eef30aceca423f1aacc0c0320b115b63",
+   "contentSha": "bf3d6c95dc697fb98a44bc389d92b293e9eca732a7c3674e9a5592cc6d240ede",
    "versions": {
     "child": "ab2a287f5e376eab2a289459cbc03c572ccf1679696b2d59be28b041f08b8166",
     "youth": "0542bee377b42308b2241e77f02dd2afcd52b018b5edbde9f6906fe68afe99c3",
@@ -9907,7 +9907,7 @@
    "department": "The Word & The Way",
    "position": 5,
    "title": "Pastor / Shepherd — the feeding heart of the office",
-   "contentSha": "bbc470b9639c216ef33ca5930cca812bdb2754787633c05a18f4905d676e4a5a",
+   "contentSha": "629c02f5771c7c99d9d9ec8d581eff028d0cb4a4b2316cf7cb87838767de99db",
    "versions": {
     "child": "4113948b6425fce019e5adc3e1dfe74f1b1248acac4b7d34c416513caa2cc19a",
     "youth": "734004d897bb4df27e3fd01be7b05d91f185e5b5df80efdf85b1de8a8c2ef3b2",
@@ -9921,7 +9921,7 @@
    "department": "The Word & The Way",
    "position": 6,
    "title": "Apostles, prophets, evangelists — the gifts that equip the saints",
-   "contentSha": "8c7027be597fa0bc82e1e371cf2ca9a57c23355f964b9abef8f489ae48cb1e9a",
+   "contentSha": "635a5f1c1e840e0c27ff1803af4ffc52ca349c879364824266b9e9334d3f49c5",
    "versions": {
     "child": "d17b01e2ee115c7bada7c6baa70240c11d623ced3fb8082c9cec2922a8f0b94f",
     "youth": "7e9e4345baa79f2a6add7932c124479eaab380fe954cb855db7bab9503545780",
@@ -9935,7 +9935,7 @@
    "department": "The Word & The Way",
    "position": 7,
    "title": "Putting the functions to work — our world, our house, now",
-   "contentSha": "94484987ac28485da2e55aee8930b5c3c679c5ecfe0d706778f246cca2cf0b88",
+   "contentSha": "a08424f64b285ededdddfe9b0f520bacb8796b29f5258014903af2bc968e32d9",
    "versions": {
     "child": "689b9e5d4c341a6446cfc51dde4c7463fab9c54b08525893b294996a2705468f",
     "youth": "3b4bcb3ef0d291fdd89ac22811f00a5f6f153dbbbda7ed8d2cb6791fbc1795c3",
@@ -10315,12 +10315,12 @@
    "department": "Project Management",
    "position": 11,
    "title": "How the organization learns, prioritizes and decides — from information to decision-ready intelligence, with our ways inspected",
-   "contentSha": "da0fc7e6ead0d9f2e9fcbd380b055c3b70aed4344a19a11027c779ac89bc688a",
+   "contentSha": "6ba7f7a4f0f0f2d12eaf221b401f803a27ee460dfe4e3de74bba29c065ecd658",
    "versions": {
     "child": "c3c3b8445e85da5eb6038010d00803a75708a59cc0b575d2b5f1c5bd05267bc3",
     "youth": "aa2603cbe4720fef58e6f9bcf14c6f1e1d64f21461cd42344b67c04562ce2314",
     "teen": "0e947a9e166315ade095e86fc4bab5b972f888dbbec164cada46f198d07ad603",
-    "senior": "c8809a9bbe77783408feae390891a9a5b6413bdb39326eb2c8a0701392ea686f"
+    "senior": "dde502c97c426af6ac1c4bd4ed37c2cc9d73052c71d67214a803d4436cae616c"
    }
   },
   {
@@ -10387,12 +10387,12 @@
    "department": "Project Management",
    "position": 16,
    "title": "Divers weights in the bag - one message in every channel, the customer who notices, and the day this house was caught doing it",
-   "contentSha": "f902b32413f3b2dd8035b868e263226161ea43f6db60065bec1b31a4df8233d2",
+   "contentSha": "a1be5e0f50a110a2419fe3f0deb67df88267398fcff81e3e411aa03a74c3d9f5",
    "versions": {
     "child": "b2ef2c6e37a534fe60586dde2fde1d8ff3c63396c8dd7c451db3676b913c34b0",
     "youth": "e9034f77af9f0902fea370addf7c9e7193f728ce355a08c093d8d6958af9e148",
     "teen": "b614a453d955b8e5731f1993cf39f0b39a329f10d8794ca8d32b95a255632157",
-    "adult": "e6b4af86939c7cb72e01e8c2aa70b12bf8037e161dbf648224b0d63fdd2aa835",
+    "adult": "7383714487c1967e73de6e44516888027f8ea9505aa5dfc96592263d727c24f7",
     "senior": "38155620bdabc3e834d55c741581f371b8ad47aa26318c63e7190b04c6c5895e"
    }
   },
@@ -10417,12 +10417,12 @@
    "department": "Project Management",
    "position": 18,
    "title": "What is that in thine hand - capability anxiety, the path a leader owes, and the One who teaches",
-   "contentSha": "12d44301f994394dbd2b32fdd3abe50db22d5224e8310c4ae45db175a2be0753",
+   "contentSha": "4d91343e4db3f2ee14c9be5a26ed9d1974e3fd288a653deb4d48995a6c15512d",
    "versions": {
     "child": "087a3007b0f35b546cb08e94f258ba64144941a8f6d085138ae09c8ddd685c6c",
     "youth": "da2aea5ca5414e416556cc5699ecb483d427e5c51cf41d275eed8f5c6d94ffc4",
     "teen": "d02f5ee2aacbce84283f8055fa4070643d12d67ef2ba4849bd5120b3b6645cab",
-    "adult": "3dfbe96b797c93f6c1349b37477424c31d5fd7983f2a1d03fbe40f57c450818a",
+    "adult": "64fc21de8703ac77cf3131f31b34e3796b71f1c59378c37a68b6d69b75bd995b",
     "senior": "264f5007921ce3d599974c63a534d4cae305f12373ef8ca572669232ba38364d"
    }
   },
@@ -10702,7 +10702,7 @@
    "department": "The Word & The Way",
    "position": 4,
    "title": "A Creator Reading Musk Through End-Times Prophecy — How To Think It Through",
-   "contentSha": "4eb36325af02486e4ee6bedd80355001849b159e40b3d97d3f3ca27aa11462ac",
+   "contentSha": "e08fab17c7db44401d868e07ef7d2fd9bf3632f98c87f2070c282b06e29cdec0",
    "versions": {
     "child": "bde5f0a8f4b459b0639a75438e26245d9c71203bb9dcef78ac30d3b893f0181e",
     "teen": "827367055d0bc2ed92262ac37e6bd61897056e736aee4f6ba9bd89e598c510ad",
@@ -10869,11 +10869,11 @@
    "department": "The Word & The Way",
    "position": 16,
    "title": "The trades are hiring — the non-degree job market, the white-collar squeeze, and the Word on work with your hands",
-   "contentSha": "5c89deba6afa7e43b88073de2d41ae470f15545a1df26afa360c1193c6977195",
+   "contentSha": "71435de4dd214b7cefc90fe886ad5fed56d6d58b10d0c044a3ddc0614c2c6a4d",
    "versions": {
     "child": "84cf97358265dacac8c3c9543cd8fc20c82a04f640e9d6561d255ad1413a81ef",
     "teen": "21ea08a553a89c53b3de7dc7d4e01ea686c5bfd3e71050a52abab2ad5b86cd7b",
-    "adult": "3222900ae01dfc18cb76f22ce7bde9ae85f0f127a422376f647505cbb1d3d9c7",
+    "adult": "8624e2da66a8852cab47af2121b361152633872a3de0c06d79467dd1b71e8add",
     "senior": "6825ffe0a0549841bd2a9a740943013ec9df9249577af32d83b14471da813d02"
    }
   },
@@ -10955,12 +10955,12 @@
    "department": "The Word & The Way",
    "position": 22,
    "title": "The Broken Seal and the Sure Foundation — A Critical Patch and a Compromised Certificate Authority, Weighed by the Word",
-   "contentSha": "898f31ac34ad889e58417b2d7627ea4d8bdb348ce83ad06d5f1eee9c9b454bdd",
+   "contentSha": "5a0e239f97c1d7fbe14fedb79027ad221a4044da9086156de167313ca3674869",
    "versions": {
     "child": "59b8ad3a168dc7dd600b6c7a4669f5952e3d082eeaea9e48efe86ed61372969a",
     "youth": "c18999b91ae63b4f6e7b7f669d6602abe7a277de99560ce08a29cbd1563d15b2",
     "teen": "1220e9e18f9c4baccf15604a5fa9124b6d66c2f3dfe844446142ed6d7792c85b",
-    "adult": "50a4c1e25ca53ad76a6f53348f9d212a54b84c64648612f88042b4f5460f6189",
+    "adult": "611b3252f1b090f0fb1a639340dde3b78dd08878f75ff8f22d98e3358bc285a9",
     "senior": "a40d3763568385dd1d897969b09e77b512039c8c00a3ea6c338078b60f6db213"
    }
   },
@@ -10969,12 +10969,12 @@
    "course": "datasystems",
    "department": "Serve the House",
    "position": 1,
-   "title": "What Family Operating Systems is — one app, real data, for the Body",
-   "contentSha": "96be6e32ce426e7111fa553d1095a1babfa64d2f2b6b7781e6c20b526f05e205",
+   "title": "What PoeTech is — one app, real data, for the Body",
+   "contentSha": "414d4093d506176ac90b15e4fd6e19a76b1f132af88db45cdbbede06feaef1a4",
    "versions": {
-    "teen": "aac1d39f93d20683db109e135e90176adab0eccffb540a069c640de76d161830",
-    "adult": "9441e3bed5b80e402e928ef5258e30a0e0b1d1951763a88c557c61dabd2f3781",
-    "senior": "77165115ab2ff31085ba5ca26f0242c010393e14f37ca49bee354d26901bb786"
+    "teen": "550fed9e675e61747f5a95afd265048228fd31f71ec792944f5179d0887c50bc",
+    "adult": "a49d423bf677947527a87b1f4782d180d3e76c5878270bf1ec8c4075ea4ac283",
+    "senior": "447decbc0455720e7fb4b1e4a5f81ebd1b1df806feeb4ada2ebbe3347eb22f98"
    }
   },
   {
@@ -10983,11 +10983,11 @@
    "department": "Serve the House",
    "position": 2,
    "title": "Where your data lives — the shared data layer",
-   "contentSha": "09c1afc7e391f3fc668722efaf7091b49300ab79a1d4310418a8c173a0b58ee4",
+   "contentSha": "cb92aed886a87c0e6c6803473a2a23fee428aa7fa4ac1f0d158d4eae2f33dc40",
    "versions": {
     "teen": "14efc01dd2dbd91b4237f5162d4aaa8361668114bdcfb7a0427c9a97dc62df70",
-    "adult": "efd80493d4bdb76e997ec410d6e1d8a731aaa5e7a0d6cea605c96138de45cce6",
-    "senior": "41d25acb8854a7c19a62e207b788d9de3326c5e36daf82ee580696c93dfb8224"
+    "adult": "dac594fa765e10ca830db919eb07cee44ffe59019dc32a188b1a0cfd408af2c0",
+    "senior": "9e4a516d9443b23988342f8fc2a6cdfbf13b5cec7b1ab3fee91339ba4426a18b"
    }
   },
   {
@@ -10996,10 +10996,10 @@
    "department": "Serve the House",
    "position": 3,
    "title": "The improvement loops — detect, understand, execute, QC, update",
-   "contentSha": "5dbe7c6ff42924823f2c2b2aa918b441c2e2b1d35095563f2fdbdc5da8c2f0ec",
+   "contentSha": "0673a8b153216349d132b8da762bbbba198ae990d61c448fb5cdaffa460496c2",
    "versions": {
     "teen": "874dacfd21992b21c9c2fb2935d4ea2a8369d3da009f5e065ae2ef50151520e1",
-    "adult": "d03dd114b1685df0cb6d815a86c8d87900c4c697077b33c10e9ed391953668e8",
+    "adult": "aed3f1a543a91399a1a217638334ffe0eaa6b4c9d9b69b49e8d21a71ece5530c",
     "senior": "7d2b004fa9ce144444ecbeffe62f28151116dd1326b08b38524d3265bb2bcf85"
    }
   },
@@ -11009,11 +11009,11 @@
    "department": "Serve the House",
    "position": 4,
    "title": "How the modules connect — and the harvest pipeline",
-   "contentSha": "e80443c015ee20fe90fb47841fc025677bebe5580f10bc2cb74c42ff517a4ae7",
+   "contentSha": "c280e9a18eae213c3dcb6583436ab237c143475473630af79062d1b088a5a7fd",
    "versions": {
     "teen": "561e08e9453b8f88f408fd74497202c13ea0e55ee4303013cf63094847050b65",
-    "adult": "418bf190ba40f4b213d39103d31d0a3065a9d73b18647ce87a7a5ab6b276e4bf",
-    "senior": "8491d686d460892dfb48321b1d446cd797d72df9e1666f9f6540711d743a19b2"
+    "adult": "dbd622a7c568a699b46acbcf88bcbacffde26a393514369a980c23113b10d6df",
+    "senior": "8e4b55e63f9269ce57f94e11d54d3675fc7fcaffc1105539a2fe72a6b7534600"
    }
   },
   {
@@ -11022,11 +11022,11 @@
    "department": "Serve the House",
    "position": 5,
    "title": "Meet Ari — the sovereign A.I.",
-   "contentSha": "2ce7c8dc0420c39540428d7ea96d4f36726d2f9a945d27b9826168b19e0a793d",
+   "contentSha": "65b4b6ed121abdea5e53f595750db01aab117a140760ee3587f599214b6600f9",
    "versions": {
     "teen": "53dd8eb0da534ee535412be095fc53dcceabbf0a29f82ec9e1413591403ca634",
     "adult": "a8853bc83d529ea1f4993e4ff79b5ab897b7a20e8a51dd6d03f0ebcce71d9f19",
-    "senior": "6664a6a970d6b33838ad7740f3bfdb4e497d2dea061f7423edb7bcba2e7d2c30"
+    "senior": "5c55860ac1a4150aed5755599716a0817f322044be964eb541049480aa3703f6"
    }
   },
   {
@@ -11048,11 +11048,11 @@
    "department": "Serve the House",
    "position": 7,
    "title": "The GPU node — local A.I. at the church",
-   "contentSha": "3a7c5aff848ae8260e47abc888d19bb82782953719a3f7c362528d00a2e93532",
+   "contentSha": "c4f72621dfb10998c7cfac0ed95de6021ca591018833eefe6d4ff7094f4691eb",
    "versions": {
     "teen": "94665cce5d12cc308278938d6e226a454bbf89ce143e4bcfd33e847d8e1753ab",
-    "adult": "c999034c63812cbd0ccb33eb71fa04907d1b4846d7753eff6b18d0c72c11c848",
-    "senior": "97cfbd9b6e607c64f968921a6532dbe60b4b58ae3bb3fba4d42a1a44522f2871"
+    "adult": "a57f7b01cce4b5e51562825c9b47d87b32e5d3af2d1b49f24fa4062dd7fbb4c8",
+    "senior": "996a3389172f943e309bc50b09e42f5778e4a91acf5c8eba63a2bcc31dab7570"
    }
   },
   {
@@ -11074,11 +11074,11 @@
    "department": "Serve the House",
    "position": 9,
    "title": "How it all serves Sunday and Wednesday",
-   "contentSha": "721f9a346629f2ebbe281fe6495bfe0fa967255b141c3ec31c03137f8de88690",
+   "contentSha": "8ecaf03d187f2a95cc517959bf5400414cfc37ac0818d51fde36b53499181ced",
    "versions": {
     "teen": "0288450d88bdc8b7cd006f631e265e43a8912aaf149233f2759e55e6fbfec424",
-    "adult": "18c06e8ca923d728486f84985f192b92f6a10edab1f7f403fcc783a9fc9fcfdb",
-    "senior": "fab0b490aa63c56604c5cb060326f2f6ee4d645ab9ed63241b213e6cec1c33b1"
+    "adult": "8ca73027fa9b17f883aee677d89e9a7ac88672d00a170772eb879c6491a5e523",
+    "senior": "4cfbb348426f72b0dc781b5a37e10b317a1a60a0731d0af4300a2ef946c9c30f"
    }
   },
   {
@@ -11087,11 +11087,11 @@
    "department": "Serve the House",
    "position": 10,
    "title": "Skill: running a service on the wall and Presenter",
-   "contentSha": "1dc2aafbcbd15173c89bed98344450e3bff018195f381ae0f6f151f0a2ca715d",
+   "contentSha": "b056c6308c0d842e5797f9ae29df51b359f7af01fee0da6a336215bf5764c58a",
    "versions": {
     "teen": "d85ddceecbc8083a962c81ddcbfb382025db110a849c80da51ea0ca958254d65",
-    "adult": "ab1c8a4b4aa59401abe8c268f29e468d74b3b45ffd72133ed58cde13d3224236",
-    "senior": "6e87a220e14ed8dfa278609dd8ca55be8d85376b7c5146ca0512636760db069e"
+    "adult": "cc2f671fd917df72be1b9c606dc6d00b8d992087b9c7ebc1ef65f0eb9a752076",
+    "senior": "e687ec0e3a7cee0b7489c6ae58cf5ceb5ea00580a3c8796987b20fe5f2aa0b32"
    }
   },
   {
@@ -11126,11 +11126,11 @@
    "department": "Serve the House",
    "position": 13,
    "title": "Skill: roles and permissions — what you can do",
-   "contentSha": "98df98d1bf04289a791b31ba8e2d7edff30c14b63200e4a978ca1dd2c9fd1dcb",
+   "contentSha": "3dbf7ad61aab2a4d1edf228a0aadae7f76f4bff0319ced683cc5ece5bbce98b6",
    "versions": {
     "teen": "753b58bc5f8e1fdaab4fd7e7cbc73304c80ce85c15da8e6c7084e9fbef8ebb2c",
     "adult": "eee82735cda82273a2639f14d40768945dd4a43639ad9a9f303fe0c4ec51e0a0",
-    "senior": "e08708298009aafe1ed0f2b7ea9ff4dfcf2c498008c5f45cdbdda6874dbfd17d"
+    "senior": "121463823c6f6a76adf3335399befafa111018c71cbf481fc8cafc8cec76c6b4"
    }
   },
   {
@@ -11139,11 +11139,11 @@
    "department": "Serve the House",
    "position": 14,
    "title": "Your onboarding path — and this course stays true",
-   "contentSha": "6f5125d948686fde19d5f018447192cdb1754c9824e6df615872b49533e02d21",
+   "contentSha": "83ac540849771764e6b6e910187a6f9c522a10f50c0a7ae074c22ed2a576fd6d",
    "versions": {
-    "teen": "716e201d37bece254b5a238b203afa15cca4008e917dbbbf877cb830e5b3da2d",
-    "adult": "a29edae6aa2a33aa7557dffa0492fceea6c1e1e03d278ea1fb59a7e0b93797ea",
-    "senior": "cee05ad6de8b8265b1dc0e5128f3ac083f8cfaca58e42e37921486d3a1b01813"
+    "teen": "354d7998318b3f6e82be225331a0600dae6d86db4a24323d534414bb644c0b6f",
+    "adult": "aa5c5833f734e5f6ed25b0c600c7185e7185aef79510f539e582b21a741fe55d",
+    "senior": "d878065623a7d355aaf761d41208465318571f9108b00041511e681d43954ef0"
    }
   },
   {
@@ -11152,13 +11152,13 @@
    "department": "Serve the House",
    "position": 15,
    "title": "Weighed into named hands — knowing what the house actually owns",
-   "contentSha": "e90031cae8ee50996274cf55889b8b15a92a663a1a57d628763c2d45badbcb64",
+   "contentSha": "b22bed3d4bc10eda41255f1ba6dfaf3a393df20efaecbf7bf7909760297479a4",
    "versions": {
     "child": "4e4600707328e2d72601997d027e699a8acd5f3eeb66dc10a2f2c81066fe90d3",
     "youth": "09a1436a08259a76e5346cb9444b24ceca1ba88e9da1661a941d96656a93690a",
-    "teen": "39fbdd6f22b852c207a0f1239ce3e207e7509b5bc7746f7897fca73535f96b2b",
-    "adult": "f258bc4b567fcc830a67f0c3596f9aefd72fea78e02f6c51195b1f692c5c8785",
-    "senior": "1d5728d1235b5c3f6a6060fb1af9557779f73c346d52ca9ea00b204ab654c4f8"
+    "teen": "d782f7fbbdf2154be52d4a7745a2f3902900ba8137efd3839755fc0ee2a318ee",
+    "adult": "0c739f30cba2827013442ec700376fb14dd48cb2c5a0f5ca0225a59f859999f8",
+    "senior": "e620adfbafe332d0650980e68c412fbda2b81fe3e5de17e563c4e6046e4cfc7a"
    }
   },
   {
@@ -11182,13 +11182,13 @@
    "department": "Serve the House",
    "position": 17,
    "title": "What an attacker would use — the four elements, reported before any fix",
-   "contentSha": "623e95723bde5c1a43ef8824958a646d69c7fa44776283a4d4300be5de9e474a",
+   "contentSha": "bc00ef0ac1ce31abeb8ceaaff9b227178bd85ad087684d87a0cb7896a12b7967",
    "versions": {
     "child": "aa42b78babb0aa3c046bc038a1768b3d25d4ff4ea9d1f9602ab3c8fec90babec",
     "youth": "500e24c5bf61073fc634fa5ac68babad3c6f516c82697554e580561d46698b86",
-    "teen": "8b7a4c0f409e95255a4b3c880e5beb71dd6e61a7b1819773d2ed60580b060697",
-    "adult": "a8c98778f8a087ad420154243bc213a065405c1d0e1ec96398bd2d4d7dee4e37",
-    "senior": "7eb3d09bfd710c316e9f806e5dac6e1c46b072812174a8ab6fa5a47afac4b4a3"
+    "teen": "598b0ea88449eb72cd823c24130d7034980160187b4403f030b817e1f8dbf8cb",
+    "adult": "ce0bd72c72cc5129f5a8a232d8fa796e8aa902c3a84eb44caa1b58cbaa9b3abf",
+    "senior": "0aad7cda0aa3083df31c5988f5f0715b3312e1c7ace56190d215bdf935efac63"
    }
   },
   {
@@ -11227,13 +11227,13 @@
    "department": "Kingdom Life & Stewardship",
    "position": 2,
    "title": "Read before you rule — learn on the real books",
-   "contentSha": "4322b12cab45ca296720a025e96d430e3fc2e4d701a6ff58f90a73801e03c348",
+   "contentSha": "f6564f8f979bde44a9f5db98886bb4eee55631a750e54a8814d534e8c0710d74",
    "versions": {
-    "child": "8da2e1cca6fd9aa980c15b0882b389a190d90133bf3b0e180cdb30c24ede9977",
-    "youth": "cd171fd69f46a32a5d44bf53e3e67e4e9d472cf9c74de6434aaced354ac3eaec",
-    "teen": "4f3da46bb8390f5dd6685aacd08f1f0fcaab15428df5ba6ef076c540ea61d9dc",
-    "adult": "90cdc501459226debd1d1d186004ec1c1f93ac0c125e4c7a174fa5669fada047",
-    "senior": "0a9fa7d80ca5835b652f87c5fb44b95872473b973129c1ea38736f3a0dc588bd"
+    "child": "560f5ef0fc47045859730e20e534a32e9c34921f2a773c9642cb85b90e6065ef",
+    "youth": "7405cd332280e195b0a25ec5f7927aea9ed36b8df5967b7fafb06ac0af16babe",
+    "teen": "f59e033fc34a41d348d1e9a099f3915675fd81c05156ba893ee7f4f1b8db9453",
+    "adult": "4422d156c4f199a56802d3fbe38f034402d21e24960280edc87db38fb384fc23",
+    "senior": "7b2f4fbb421ab1d5ff1a89fc811799be99b1085adab05ebfc3fb6278eb131381"
    }
   },
   {
@@ -11242,7 +11242,7 @@
    "department": "Kingdom Life & Stewardship",
    "position": 3,
    "title": "A new builder for a new work — David gathered, Solomon built",
-   "contentSha": "40b37a9f08775971a1cc7e1a7e8fe5c62e087f9ca07e593a75bf11425f7e1a3d",
+   "contentSha": "c4aec72926e0e11df40545e867ff51f90274dc458bc37bb523406ffa08402222",
    "versions": {
     "child": "45009bdd565871de82baea6a2c842791dc35ae5bd2b369d66c06b85d24e2731c",
     "youth": "30225c20841c8fc802cfd6ee80b7363d30282f2cd820d21b8ca6d92450fd01ac",
@@ -11272,7 +11272,7 @@
    "department": "Kingdom Life & Stewardship",
    "position": 5,
    "title": "Ask for the double portion — then hand it forward again",
-   "contentSha": "a933e47eedfb1cd45becc61a7bc7e382585468d90b20298f37783f74bd7bfde0",
+   "contentSha": "360a1e6fdac1215e1e845375f8e7758f668a47e389c1eb1dedacc07ee00a3edf",
    "versions": {
     "child": "f6fb33c341447455a699baa55f20ab2095b3909fc8e1f9c9ae72645760448dbf",
     "youth": "867f7a2f22ab7625c6dc5eeac126623389c45c757e1817f43c4a6308a36db13e",
@@ -13818,11 +13818,11 @@
    "department": "Kingdom Life & Stewardship",
    "position": 7,
    "title": "Build what outlasts you — Greenwood, the engineered gap, and the commission",
-   "contentSha": "62c09344914cd50d941aea2b164fe3060461acb6da019aefe0035033583eaf63",
+   "contentSha": "9005d37f2322a766da64469d42e7abba06e2156b1cc052b4e498e4d9356812e6",
    "versions": {
     "child": "81852f8ae3badadd3cee7702b92d00b0c4f37082be809b59d23cbd451cfafb65",
-    "adult": "24369f6a35a0284c717e301ddacdae793cbca577b1e67cff8fbaf9ab733c1b95",
-    "senior": "5891e95594b6b5b9ac9f20ddbf1e72022ebc6997bd1f70e87c099a691f640181"
+    "adult": "88ca32ed3493b9042f7b198d2d18deb642bd51afa21cceb778b4793ca0dd462b",
+    "senior": "453e4e20d92a528a83bd1339e40bfd068415ac18ab8f0180ef7bc37d9dec6632"
    }
   },
   {
@@ -13831,11 +13831,11 @@
    "department": "Kingdom Life & Stewardship",
    "position": 8,
    "title": "Another way to create wealth — test, then build, then multiply",
-   "contentSha": "893ba976ac3d6ad432a49f88ca874323d99d6e0ba7a961fffc7edf5786d6e2d2",
+   "contentSha": "50bc9a8f1eb40bd694b4bcad60bb88f24c3fe61f7573591bb75af43be48bd236",
    "versions": {
     "child": "b5c81dde6562c957c8c4c0082482ba54f3f63961ec97799c2408887724d45afc",
-    "adult": "6b562e1e75fba56f7a70d7bc5eced1d59b1c924d93a68d2fc8b85ed8007525af",
-    "senior": "55156f45d0c4b4394b265714f59fd543a5e356c022b1a0b384bd0e2fbb726e88"
+    "adult": "cdd12950ee6450c08fbe727fac5525c70713b26015cd6f81ca510e5471fb0dcd",
+    "senior": "646acb6e49b1da7c87a8741acd79a4d0091592870eb9a5426ba5ef3004bdb0bf"
    }
   },
   {
@@ -14714,7 +14714,7 @@
    "department": "The Word & The Way",
    "position": 58,
    "title": "The unseen realm, seen — subtle lies drawn fine under the truth, and the Truth who wins",
-   "contentSha": "2df2288f81f76128a7f6d1085ca108704e801a6020d604db875a315f608f3b35",
+   "contentSha": "6a4a27d260764e07c563d82b4f1fc02761a98ab1d4ed51dd48110ba619b2f8be",
    "versions": {
     "child": "61bf0f27cc7584d87a9914151840b28dee84f0d0f4ea864ac25d1b5b4fa77514",
     "youth": "c0fb499fa7dbe384f689f80a6ed1039fb3bb2fc1bc1dbe330771f2d937f1a951",
@@ -15973,8 +15973,8 @@
    "course": "eternal-gospels",
    "department": "The Eternal Algorithms",
    "position": 22,
-   "title": "Spirits Seek a House (empty is not enough — be filled)",
-   "contentSha": "6809856ee56d6105c2519dc47acd02c84a059e5ea3108b65f997880d6f8c3d5a",
+   "title": "When spirits Seek a House (empty is not enough — be filled)",
+   "contentSha": "686153bffaca293196d5dec055d6caf235eace253c46377bccc14a5a17823b20",
    "versions": {
     "child": "446601e2db3dc7d309859c7e1aed556b0b901265ccc1f6de78503d9e3a4d695f",
     "youth": "cbaad5de992bcc84223f0945c3ccf27d5e6702f5b5e7060984db721e38f6a3a5",
@@ -16243,8 +16243,8 @@
    "course": "eternal-epistles",
    "department": "The Eternal Algorithms",
    "position": 2,
-   "title": "His Spirit Bears Witness WITH Your Spirit (two, not one)",
-   "contentSha": "e08c8b52732999eb9b242afe876c8c41cc12f0d432f2fc7a82b147ec55dcb27a",
+   "title": "His Spirit Bears Witness WITH Your spirit (two, not one)",
+   "contentSha": "5b8a0cc55da4af1c74b45851dd763bd64dc7b19b6a49a2b9c41814905ddfb24f",
    "versions": {
     "child": "a234d5bff42cb18172b3aef29d3206f4d6efdda2ab4ed53711591c9dbfea6f83",
     "youth": "62b5638f158b23b1561baee440bffee89724ebc0865cfdf0c8957e0de5f552c7",

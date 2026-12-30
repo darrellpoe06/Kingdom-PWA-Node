@@ -28,6 +28,8 @@
 import { buildSituationIndex, defaultLessonCourses } from './lessons-for-situation.js';
 import { SOVEREIGN_AI_MODULES } from './sovereign-ai-class.js';
 import { lessonQuery } from './lesson-links.js';
+import { buildStageTimes, validIso } from './lesson-stage-times.js';
+export { buildStageTimes };
 
 export const STAGE_KEYS = Object.freeze(['recorded', 'words', 'building', 'pr', 'live']);
 export const STAGE_LABELS = Object.freeze({
@@ -52,7 +54,6 @@ const tagValue = (tags, prefix) => {
   const t = (Array.isArray(tags) ? tags : []).find((x) => String(x).startsWith(prefix));
   return t ? String(t).slice(prefix.length).trim() : '';
 };
-const validIso = (s) => (s && Number.isFinite(Date.parse(s)) ? s : null);
 
 /** The pull request number a row names (`lesson-pr:<n>` or `lesson-pr:#<n>`), or null. */
 export function lessonPrOf(tags) {
@@ -78,17 +79,6 @@ export const BUILD_STAGE_WORDS = Object.freeze({
   'test-generated': 'its verse test written', reconciled: 'counts reconciled', tested: 'tested', committed: 'committed',
   pushed: 'pushed', published: 'published',
 });
-
-/** { stage: ISO time } from `build:<stage>@<time>` tags (the latest time per stage). */
-export function buildStageTimes(tags) {
-  const out = {};
-  for (const t of Array.isArray(tags) ? tags : []) {
-    const m = /^build:([a-z-]+)@(.+)$/.exec(String(t));
-    if (!m || !validIso(m[2])) continue;
-    if (!out[m[1]] || out[m[1]] < m[2]) out[m[1]] = m[2];
-  }
-  return out;
-}
 
 /** The lesson number the builder reserved (`build-lesson:L197`), or null. */
 export function buildLessonNumberOf(tags) {

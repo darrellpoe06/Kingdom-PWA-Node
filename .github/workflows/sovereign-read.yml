@@ -4,13 +4,8 @@
 # no schedule and raises no brakes question: a person asks, it answers, it
 # stops. If it ever earns a schedule that is its own decision.
 #
-# WHY IT EXISTS. Since REPOINT-ARMED the app reads the sovereign backend
-# (DR-0310) and every agent-side tool here reads the hosted project. Measured
-# 2026-09-12: the newest row in the HOSTED feedback table is 2026-08-19 — the
-# repoint day — so for 24 days the AI that DR-0067 decision 2 puts FIRST in the
-# feedback loop has been reading a fossil while the real feedback landed
-# somewhere it could not see. Same blind spot as DR-0368's re-review, which
-# asks which of the two databases each proof in this repo is actually judging.
+# WHY IT EXISTS. Since REPOINT-ARMED the app reads the sovereign backend (DR-0310) while every agent-side
+# tool read the hosted project, whose newest feedback was 24 days old on 2026-09-12.
 name: sovereign-read
 
 on:
@@ -19,7 +14,7 @@ on:
       what:
         description: 'intake (every note counted by outcome category, no text but short audit snippets; DR-0625), feedback (what people said), definitions (which functions), tables (which tables exist, with RLS and ever-inserted/deleted), instances (WHICH instance holds the rows), or dm_keys (when each account''s sealed-message key last changed, beside sealed messages per day; no bodies, no keys)'
         type: choice
-        options: [feedback, definitions, tables, instances, intake, dm_keys]
+        options: [feedback, definitions, tables, instances, intake, dm_keys, waiting, accounts, reading, homes, church, academy, asked, open, prints, orders]
         default: feedback
       days:
         description: 'how many days back to read (feedback only)'
@@ -33,6 +28,10 @@ on:
         description: 'tables only - comma-separated public table names, [a-z0-9_] only (blank = the standing list incl. board_tasks)'
         type: string
         default: ''
+      seal:
+        description: 'the public key of whoever asks; needed for anything about people (scripts/sealed-read.mjs sends it)'
+        type: string
+        default: ''
 
 concurrency:
   group: sovereign-read
@@ -40,7 +39,8 @@ concurrency:
 
 jobs:
   read:
-    runs-on: ubuntu-latest
+    runs-on: house
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -54,4 +54,5 @@ jobs:
       - name: Ask the sovereign database
         env:
           NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+          SEAL: ${{ inputs.seal }}
         run: bash scripts/sovereign-read-over-tailnet.sh "${{ inputs.what }}" "${{ inputs.days }}" "${{ inputs.functions }}" "${{ inputs.tables }}"

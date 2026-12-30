@@ -238,7 +238,7 @@ describe('journey: the landlord removes a room', () => {
   it('tells the landlord the photos survive before it removes anything', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const onPatch = vi.fn();
-    const { host } = render(<RoomsTab door={door} rooms={rooms} photos={photos2} canManage onPatch={onPatch} />);
+    const { host } = render(<RoomsTab door={door} rooms={rooms} photos={photos2} canManage canRemove onPatch={onPatch} />);
     const screen = q(host);
     click(screen.getByText('Remove'));
     expect(confirm).toHaveBeenCalledWith(expect.stringMatching(/2 photo\(s\) stay on the property's record/));
@@ -249,7 +249,7 @@ describe('journey: the landlord removes a room', () => {
   it('archives rather than deletes when confirmed', () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     const onPatch = vi.fn();
-    const { host } = render(<RoomsTab door={door} rooms={rooms} photos={photos2} canManage onPatch={onPatch} />);
+    const { host } = render(<RoomsTab door={door} rooms={rooms} photos={photos2} canManage canRemove onPatch={onPatch} />);
     const screen = q(host);
     click(screen.getByText('Remove'));
     expect(onPatch).toHaveBeenCalledWith('rm1', expect.objectContaining({ archived_at: expect.any(String) }));

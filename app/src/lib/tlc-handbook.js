@@ -53,7 +53,7 @@ export const TLC_HANDBOOK = Object.freeze({
       { label: 'Emergency & Crisis Protocol', text: 'Therapists must follow procedures for suicide risk, self-harm, domestic violence, or other crises, including contacting emergency services and notifying TLC administration.' },
     ] },
     { id: 'scheduling', title: '4. Scheduling & Attendance', items: [
-      { label: 'Use of Approved Scheduling Platform', text: 'All sessions must be scheduled through approved platforms (e.g., SimplePractice, Glide).' },
+      { label: 'Use of Approved Scheduling Platform', text: 'All sessions must be scheduled through approved platforms (e.g., Acuity, Glide). Clinical records are kept in TherapyNotes.' },
       { label: 'No-Show & Late Cancellation Policy', text: 'Therapists must adhere to TLC’s no-show and late cancellation policies, including documentation and reporting procedures.' },
       { label: 'Therapist Responsibility', text: 'Notify administration promptly of any schedule changes, vacations, or illness.' },
       { label: 'Coverage Plan', text: 'Therapists are responsible for arranging coverage if unavailable, including notifying clients and TLC administration.' },

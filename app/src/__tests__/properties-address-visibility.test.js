@@ -11,6 +11,7 @@
 // which is display_name, which IS the street on 12 of 12 doors. Withholding a
 // COLUMN is not withholding the INFORMATION.
 // =============================================================================
+import { cardLines } from '../modules/properties/listing-lines.js';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -115,11 +116,13 @@ describe('the surface stops making a claim it was breaking', () => {
     expect(addressPromise([{ address_shown: true }, { address_shown: false }])).toMatch(/^Some places show their address/);
     // An un-migrated database reads as SHOWN, never as protected.
     expect(addressPromise([{}])).toBe('The owner has chosen to show these addresses.');
-  });
+  }, 30000);
 
   it('says per card which one it is', () => {
-    expect(store()).toMatch(/Address shared when you apply/);
-    expect(store()).toMatch(/unit\.addressShown === false/);
+    const held = (addressShown) => cardLines({ rent: 900, addressShown }).map((l) => l.text).join('\n');
+    expect(held(false)).toMatch(/Address shared when you apply/);
+    expect(held(true)).not.toMatch(/Address shared/);
+    expect(store()).toMatch(/cardLines\(unit\)/);
   });
 
   it('reads an un-migrated database as SHOWN, not as protected', () => {

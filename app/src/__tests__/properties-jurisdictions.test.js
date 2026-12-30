@@ -16,7 +16,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   normalizeState, REQUIREMENT_IDS, JURISDICTIONS, KNOWN_STATES,
-  requirementsFor, legalValue, verify, outstandingRequirements,
+  requirementsFor, legalValue, verify, outstandingRequirements, LAW_PAGES,
 } from '../modules/properties/jurisdictions.js';
 import { buildDocument } from '../modules/properties/documents.js';
 
@@ -49,10 +49,11 @@ describe('the registry starts where the doors actually are', () => {
 });
 
 describe('nothing is asserted until a person verifies it', () => {
-  it('every shipped requirement is unverified and carries NO value', () => {
+  it('nothing ships as verified, and a value ships only with the page it was read from (DR-2276)', () => {
     for (const [id, req] of Object.entries(JURISDICTIONS.IL.requirements)) {
-      expect(req.status, `${id} ships as verified`).toBe('unverified');
-      expect(req.value, `${id} ships with a value`).toBeNull();
+      expect(['unverified', 'read'], id).toContain(req.status);
+      if (req.status === 'unverified') expect(req.value, `${id} ships with a value nobody read`).toBeNull();
+      else expect(LAW_PAGES[req.source.page]?.url, `${id} names no page`).toMatch(/^https:\/\/([a-z]+\.)*(ilga|house)\.gov\//);
     }
   });
 
@@ -64,10 +65,10 @@ describe('nothing is asserted until a person verifies it', () => {
   });
 
   it('an unverified value comes back as a blank carrying its citation — not a number', () => {
-    const v = legalValue('deposit-return-days', { state: 'IL' });
+    const v = legalValue('lease-disclosures', { state: 'IL' });
     expect(v.verified).toBe(false);
     expect(v.value).toBeNull();
-    expect(v.blank).toMatch(/765 ILCS 710/);
+    expect(v.blank).toMatch(/420 ILCS 46/);
     expect(v.blank).toMatch(/confirm against/);
   });
 
@@ -108,25 +109,25 @@ describe('the documents carry the citation, not a guess', () => {
   const door = { property_label: '1003 Koehn', state: 'IL', city: 'Champaign' };
   const tenancy = { tenant_name: 'Leonard Morris', deposit: 950, monthly_rent: 950, lease_end: '2027-08-31' };
 
-  it('the entry notice prints the rule to confirm, at the city level', () => {
+  it('the entry notice gives our own notice, since Illinois sets no statewide number', () => {
     const d = buildDocument('notice-entry', { door, tenancy });
-    expect(d.lines.join('\n')).toMatch(/Advance notice required here: \[.*City of Champaign/);
+    expect(d.lines.join('\n')).toMatch(/Advance notice: at least 24 hours, except in an emergency/);
   });
 
-  it('the deposit accounting prints all three deadlines as citations to confirm', () => {
+  it('the deposit accounting prints all three deadlines as the statute gives them', () => {
     const d = buildDocument('move-out-deposit', { door, tenancy });
     const text = d.lines.join('\n');
-    // Champaign OVERRIDES the return deadline, so this door cites the city —
-    // which is the layering doing its job, not a missing state citation.
-    expect(text).toMatch(/Deadline to return it: \[.*City of Champaign/);
-    expect(text).toMatch(/Deadline for the itemized statement: \[.*765 ILCS 710/);
-    expect(text).toMatch(/Interest owed: \[.*765 ILCS 715/);
-    expect(d.blanks.some((b) => b.includes('ILCS'))).toBe(true);
+    // A Champaign rule nobody has read yet does not hide the state rule we have,
+    // and the answer still says the city is to be checked.
+    expect(text).toMatch(/Deadline to return it: 45 days after the tenant moves out/);
+    expect(text).toMatch(/Deadline for the itemized statement: 30 days/);
+    expect(text).toMatch(/Interest owed: .*25 or more homes/);
+    expect(legalValue('deposit-return-days', { state: 'IL', city: 'Champaign' }).cityToCheck).toBe(true);
   });
 
-  it('the same document for a door with NO city override cites the state act', () => {
+  it('the same document for a door with NO city override reads the state act', () => {
     const d = buildDocument('move-out-deposit', { door: { ...door, city: 'Urbana' }, tenancy });
-    expect(d.lines.join('\n')).toMatch(/Deadline to return it: \[.*765 ILCS 710/);
+    expect(d.lines.join('\n')).toMatch(/Deadline to return it: 45 days/);
   });
 
   it('the lease names the disclosures the jurisdiction requires', () => {

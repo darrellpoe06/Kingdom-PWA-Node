@@ -26,6 +26,8 @@
 // Pure: every function returns the patches to apply and touches nothing.
 // =============================================================================
 
+import { homeName } from './homes.js';
+
 /** The gap between neighbours. Big enough to slot between without renumbering. */
 export const STEP = 10;
 
@@ -65,7 +67,7 @@ export function shelfOrder(rentals = []) {
  * Prospect Avenue Apt 1" in the other (DR-0978).
  */
 export function doorLabel(r) {
-  return [r?.display_name || r?.address, r?.unit].filter(Boolean).join(' \u00b7 ') || 'Unnamed door';
+  return homeName(r, 'Unnamed door');
 }
 
 /**

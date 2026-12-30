@@ -423,7 +423,7 @@ export function makeProgram(partial = {}, { now = '' } = {}) {
   const tuitionCents = p.tuitionCents == null ? DEFAULT_TUITION_CENTS : cents(p.tuitionCents);
   return {
     id: asStr(p.id) || rid('prog'),
-    name: asStr(p.name) || 'Family Operating Systems Academy Cohort',
+    name: asStr(p.name) || 'PoeTech Academy Cohort',
     tagline: asStr(p.tagline) || 'Learn and improve — one industry a day, deeper every week.',
     tuitionCents,
     capacity: Math.max(1, asNum(p.capacity, DEFAULT_CAPACITY)),
@@ -722,7 +722,7 @@ export function trackROI(catalog, tuitionCents) {
 export const SEED_PROGRAMS = [
   makeProgram({
     id: 'seed-prog-flagship',
-    name: 'Family Operating Systems Academy — Cutting-Edge Cohort',
+    name: 'PoeTech Academy — Cutting-Edge Cohort',
     tagline: 'Five industries, one a day. Same lesson three weeks, deeper each week. Any age.',
     tuitionCents: DEFAULT_TUITION_CENTS,
     capacity: 500,

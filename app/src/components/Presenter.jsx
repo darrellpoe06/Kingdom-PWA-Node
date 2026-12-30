@@ -34,7 +34,7 @@
 // #5A6E3D + #7A1F1F + #B85838 accents (>=4.5:1), focus ring #B85838, controls >=36px.
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
-  formatClock, TEACH_CHANNEL, buildSlideForScene, holdingSlide, resolveAudienceLead, resolveAudiencePoints,
+  formatClock, TEACH_CHANNEL, buildSlideForScene, sceneScriptureRefs, holdingSlide, resolveAudienceLead, resolveAudiencePoints,
   PRESENT_AGE_BANDS, DEFAULT_PRESENT_AGE, ageHint,
   PRIORITY, fitToBudget, makeScene, humanMinutes,
   loadOverlay, saveOverlay, applyOverlay, EMPTY_OVERLAY,
@@ -46,7 +46,10 @@ import {
   audienceLive, effectiveReadMode, scriptSuppressed, notesToSpeech, readingTextFor, readingLabel,
 } from '../lib/presenter-read-mode.js';
 import AudienceSlide from './AudienceSlide.jsx';
-import { useSlideSize, SLIDE_SIZE_STEPS } from '../lib/slide-size.js';
+import ScreenSides, { CleanControls, leaveWholeScreen, sideTapped, wholeScreen } from './ScreenSides.jsx';
+import { addStood, leaveOut, withStood } from '../lib/word-stood.js';
+import WordPicker from './WordPicker.jsx';
+import { useSlideSize, sizeSays, SLIDE_SIZE_STEPS } from '../lib/slide-size.js';
 import {
   FOLLOW_ALONG_ENABLED, makeFollowCode, createFollowBroadcaster, followLink,
 } from '../lib/follow-along-sync.js';
@@ -411,13 +414,40 @@ export default function Presenter({
   }, [presentableId]);
   useEffect(() => { if (atEnd && scenes.length > 0 && movedRef.current) markFinished(); }, [atEnd, scenes.length, markFinished]);
 
+  // SLIDES OR THE WORD (DR-2268; Darrell 2026-12-23: "choose between slides and
+  // the actual Word... either way"). `wordMode` opens the passage picker; `word`
+  // is the passage slide the room sees in place of the deck's. The deck keeps
+  // its place, so going back to the slides returns to the same point.
+  const [wordMode, setWordMode] = useState(false);
+  const [word, setWord] = useState(null);
+  const wordRef = useRef(null);
+  wordRef.current = wordMode ? word : null;
+  const wordStepRef = useRef(null);
+  // What was put up while speaking joins the list at the right and at the end, unless it is left out (DR-2541).
+  const [stood, setStood] = useState([]);
+  const [keepStood, setKeepStood] = useState(true);
+  const stoodRef = useRef(stood);
+  stoodRef.current = stood;
+  const wordUp = wordMode && word && !word.big ? word.title : '';
+  useEffect(() => { if (wordUp && keepStood) setStood((l) => addStood(l, wordUp)); }, [wordUp, keepStood]);
+  const roomSlide = (opts) => {
+    const own = buildSlideForScene(scenes, opts.idx, { kicker, lessonTitle: title, age: opts.age, reveal: opts.reveal });
+    return wordRef.current || withStood(own, stoodRef.current);
+  };
+  const roomSlideRef = useRef(roomSlide);
+  roomSlideRef.current = roomSlide;
+  // The lesson's own scriptures are lined up in The Word from the beginning (DR-2550).
+  const lessonRefs = useMemo(() => scenes.map(sceneScriptureRefs), [scenes]);
+  const lessonWords = useMemo(() => ({ id: presentableId || title || '', refs: lessonRefs, part: idx }), [presentableId, title, lessonRefs, idx]);
+  const [clean, setClean] = useState(false);
+  const stageRef = useRef(null);
   // The single broadcast path. Honors "blank": while blanked it sends the holding
   // slide, NOT the scene. Carries the LIVE age so switching the band re-pitches the
   // room's slide instantly (leadByAge), without leaving the current slide.
   const sendCurrent = useCallback(() => {
     const base = blankRef.current
       ? holdingSlide(title, kicker)
-      : buildSlideForScene(scenes, idxRef.current, { kicker, lessonTitle: title, age: ageRef.current, reveal: revealRef.current });
+      : roomSlideRef.current({ idx: idxRef.current, age: ageRef.current, reveal: revealRef.current });
     // Invite-the-room (Darrell 2026-07-24): while the congregation broadcast is
     // LIVE, the projected slide carries the join QR + code so the room can scan
     // and follow on their own phones — zero typing (COMMUNITY-FIRST). Audience-
@@ -441,7 +471,7 @@ export default function Presenter({
     // 2) the congregation on their OWN devices (Supabase Realtime), when live
     const f = followRef.current;
     if (f) { try { if (blankRef.current) f.hold(); else f.publish(payload); } catch (e) { /* non-fatal */ } }
-  }, [scenes, title, kicker]);
+  }, [title, kicker]);
 
   // --- BroadcastChannel: own it, answer the audience's "ready" handshake ---
   useEffect(() => {
@@ -463,7 +493,7 @@ export default function Presenter({
   // slideSize.scale joins idx/age/reveal: the room's size is part of what the
   // second screen is showing, so a change to it re-sends at once rather than
   // waiting for the next slide (DR-0453).
-  useEffect(() => { sendCurrent(); }, [idx, age, reveal, slideSize.scale, sendCurrent]);
+  useEffect(() => { sendCurrent(); }, [idx, age, reveal, slideSize.scale, word, wordMode, stood, sendCurrent]);
 
   // If the projector window is closed (or the display unplugged), reflect it.
   useEffect(() => {
@@ -489,6 +519,8 @@ export default function Presenter({
   // un-reveals, then steps into the PRIOR scene fully revealed (so you re-enter a
   // finished slide whole). Broadcast follows via the reveal-aware effect below.
   const go = useCallback((dir) => {
+    // While a passage is up, the clicker walks the passage, never the hidden deck.
+    if (wordRef.current) { wordStepRef.current?.(dir); return; }
     if (dir > 0) {
       movedRef.current = true;
       const n = pointsCountAt(idxRef.current);
@@ -519,6 +551,7 @@ export default function Presenter({
     const onKey = (e) => {
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(1); }
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+      else if (e.key === 'Escape' && document.documentElement.getAttribute('data-stage') === 'clean') { /* a clean screen gives its controls back first */ }
       else if (e.key === 'Escape' && onClose) { onClose(); }
     };
     window.addEventListener('keydown', onKey);
@@ -544,9 +577,9 @@ export default function Presenter({
 
   const resumeAudience = useCallback(() => {
     blankRef.current = false;
-    try { chRef.current?.postMessage(buildSlideForScene(scenes, idxRef.current, { kicker, lessonTitle: title, age: ageRef.current, reveal: revealRef.current })); } catch (e) { /* noop */ }
+    sendCurrent();
     setAudienceState('live');
-  }, [scenes, kicker, title]);
+  }, [sendCurrent]);
 
   // --- congregation follow-along: broadcast the live slide to their own devices ---
   const goLiveForCongregation = useCallback(() => {
@@ -560,9 +593,9 @@ export default function Presenter({
     // push the current slide immediately so a follower who joins right away sees it
     const payload = blankRef.current
       ? holdingSlide(title, kicker)
-      : buildSlideForScene(scenes, idxRef.current, { kicker, lessonTitle: title, age: ageRef.current, reveal: revealRef.current });
+      : roomSlideRef.current({ idx: idxRef.current, age: ageRef.current, reveal: revealRef.current });
     try { if (blankRef.current) followRef.current.hold(); else followRef.current.publish(payload); } catch (e) { /* non-fatal */ }
-  }, [scenes, title, kicker, sendCurrent]);
+  }, [title, kicker, sendCurrent]);
 
   const stopFollow = useCallback(() => {
     try { followRef.current?.end(); followRef.current?.close(); } catch (e) { /* non-fatal */ }
@@ -585,7 +618,7 @@ export default function Presenter({
   // A live PREVIEW of exactly what the class screen shows (age-resolved), so the
   // presenter view holds the slide AND the notes together — no window to drag, no
   // backing out (Darrell 2026-07-16).
-  const previewSlide = cur ? buildSlideForScene(scenes, idx, { kicker, lessonTitle: title, age, reveal }) : null;
+  const previewSlide = wordRef.current || cur ? roomSlide({ idx, age, reveal }) : null;
 
   // ONE-BUTTON READ ALOUD FOR THE SPEAKER (Darrell 2026-08-10: "I should be able
   // to also listen to the full message or lesson/s from here... speakers are
@@ -730,13 +763,39 @@ export default function Presenter({
     );
   }
 
+  // On the dark speaker bar the chosen one is the light one: the page's own pair read backwards there.
+  const pickedLook = (on) => (onScreen ? { ...btn.ghost, border: `1px solid ${on ? '#C9D9A6' : '#4A453D'}`, background: on ? '#C9D9A6' : 'transparent', color: on ? '#14110E' : '#CFC9BD' } : on ? btn.base : btn.ghost);
+  const slidesOrWord = (
+    <div role="radiogroup" aria-label="On the screens" data-testid="slides-or-word" style={{ display: 'flex' }}>
+      {[[false, 'Slides'], [true, 'The Word']].map(([on, label]) => (
+        <button key={label} type="button" role="radio" aria-checked={wordMode === on} onClick={() => setWordMode(on)} style={{ ...pickedLook(wordMode === on), minHeight: 44 }}>{label}</button>
+      ))}
+    </div>
+  );
+  // Kept mounted while the deck is up, so the passage is where it was left.
+  const wordPicker = (
+    <div style={{ display: wordMode ? 'block' : 'none', flexBasis: '100%', width: '100%' }}>
+      <WordPicker onSlide={setWord} stepRef={wordStepRef} running={wordMode} lesson={lessonWords} />
+      {wordUp && (
+        <button
+          type="button"
+          aria-pressed={keepStood}
+          onClick={() => { if (keepStood) setStood((l) => leaveOut(l, wordUp)); setKeepStood(!keepStood); }}
+          style={{ ...btn.ghost, marginTop: 8, minHeight: 44, textTransform: 'none', letterSpacing: 0 }}
+        >
+          {keepStood ? '✓ In our list of scriptures (tap to leave out)' : 'Left out of our list (tap to add)'}
+        </button>
+      )}
+    </div>
+  );
+
   // PRESENT ON THIS SCREEN — the room's slide fills THIS device, no popup, no second
   // browser. The speaker taps to advance; the age chips stay on the bar the whole way,
   // so the pitch can be switched to the room instantly, on the same slide, never
   // leaving to the top (Darrell 2026-07-16). A connected class-screen window still
   // mirrors this via the broadcast (age + index carry through sendCurrent).
   if (onScreen) {
-    const cleanSlide = buildSlideForScene(scenes, idx, { kicker, lessonTitle: title, age, reveal });
+    const cleanSlide = roomSlide({ idx, age, reveal });
     const chip = (on) => ({ cursor: 'pointer', fontFamily: '"JetBrains Mono", monospace', textTransform: 'uppercase', letterSpacing: '0.06em', fontSize: '0.75rem', minHeight: 40, padding: '8px 14px', border: `1px solid ${on ? '#C9D9A6' : '#4A453D'}`, background: on ? '#C9D9A6' : 'transparent', color: on ? '#14110E' : '#CFC9BD' });
     const navBtn = { cursor: 'pointer', fontFamily: '"JetBrains Mono", monospace', minHeight: 44, minWidth: 52, padding: '8px 16px', border: '1px solid #4A453D', background: 'transparent', color: '#FAF8F4', fontSize: '1.25rem', lineHeight: 1 };
     // GO STRAIGHT TO THE ONE YOU WANT (Darrell 2026-09-17: "each Lesson should
@@ -773,17 +832,17 @@ export default function Presenter({
       <span data-testid="presenting-room-size" style={{ display: 'flex', alignItems: 'center', gap: 4 }} title="How big the words are for the room">
         <button
           type="button"
-          onClick={() => slideSize.bump(-1)}
+          onClick={() => slideSize.bump(-1, stageRef.current)}
           disabled={slideSize.size === SLIDE_SIZE_STEPS[0].key}
           aria-label="Smaller words for the room"
           style={{ ...chip(false), minWidth: 44, opacity: slideSize.size === SLIDE_SIZE_STEPS[0].key ? 0.4 : 1 }}
         >
           A−
         </button>
-        <span aria-live="polite" style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: '0.6875rem', color: '#CFC9BD', minWidth: 42, textAlign: 'center' }}>{slideSize.step.label}</span>
+        <span aria-live="polite" style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: '0.6875rem', color: '#CFC9BD', minWidth: 42, textAlign: 'center' }}>{sizeSays(slideSize.scale)}</span>
         <button
           type="button"
-          onClick={() => slideSize.bump(1)}
+          onClick={() => slideSize.bump(1, stageRef.current)}
           disabled={slideSize.size === SLIDE_SIZE_STEPS[SLIDE_SIZE_STEPS.length - 1].key}
           aria-label="Bigger words for the room"
           style={{ ...chip(false), minWidth: 44, opacity: slideSize.size === SLIDE_SIZE_STEPS[SLIDE_SIZE_STEPS.length - 1].key ? 0.4 : 1 }}
@@ -793,13 +852,16 @@ export default function Presenter({
       </span>
     );
     return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 70, background: '#14110E', color: '#FAF8F4', display: 'flex', flexDirection: 'column', fontFamily: '"Fraunces", Georgia, serif' }} data-reading="true" role="dialog" aria-label={`Presenting — ${title}`}>
+      <div style={{ position: 'fixed', inset: 0, bottom: clean ? 0 : 'var(--chrome-dock-h, 0px)', zIndex: 70, background: '#14110E', color: '#FAF8F4', display: 'flex', flexDirection: 'column', fontFamily: '"Fraunces", Georgia, serif' }} data-reading="true" role="dialog" aria-label={`Presenting — ${title}`}>
         {/* THE SLIDE CARRIES THE ROOM'S SIZE (DR-0451). --slide-scale multiplies
             every font size on the slide and nothing else on the screen, so the
             words for the room grow without the speaker's own panel growing
             with them. */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', padding: 'clamp(24px, 5vw, 72px)', overflowY: 'auto', ...slideSize.style }} onClick={() => go(1)} title="Tap to advance">
-          <div id="presenter-slide"><AudienceSlide slide={cleanSlide} invite={followCode ? { code: followCode, url: followLink(followCode) } : null} /></div>
+        <div ref={stageRef} data-stage-box style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', padding: 'clamp(24px, 5vw, 72px)', overflowY: 'auto', ...slideSize.style }} data-wall={clean ? '' : undefined} onClick={(e) => go(sideTapped(e))} title="Tap to go on. Tap the left side to go back.">
+          <div id="presenter-slide"><AudienceSlide slide={cleanSlide && { ...cleanSlide, slideScale: slideSize.scale }} invite={followCode ? { code: followCode, url: followLink(followCode) } : null} /></div>
+        </div>
+        {clean ? <CleanControls onStep={go} onSize={(d) => slideSize.bump(d, stageRef.current)} size={sizeSays(slideSize.scale)} onShow={() => { setClean(false); leaveWholeScreen(); }} /> : <ScreenSides />}
         </div>
         {/* Always-on speaker bar — never projected content, just the controls.
             IT IS CHROME, AND IT FOLDS (DR-0451). Measured on a 360px phone
@@ -809,11 +871,16 @@ export default function Presenter({
             and everything else waits behind More. .ts-chrome-region caps it at
             Big Print so the words on the SLIDE grow and this frame does not
             (DR-0410). */}
-        <div className="ts-chrome-region" data-testid="presenting-bar" style={{ background: '#0E0C0A', borderTop: '1px solid #2A2620', padding: '8px clamp(10px, 2.5vw, 24px)', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}
+        <div className="ts-chrome-region" data-testid="presenting-bar" style={{ background: '#0E0C0A', borderTop: '1px solid #2A2620', padding: '8px clamp(10px, 2.5vw, 24px)', maxHeight: '72vh', overflowY: 'auto', display: clean ? 'none' : 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}
           onClick={(e) => e.stopPropagation()}>
-          <button type="button" onClick={() => go(-1)} disabled={atStart} aria-label="Previous" style={{ ...navBtn, opacity: atStart ? 0.4 : 1 }}>←</button>
-          <span style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: '0.75rem', color: '#CFC9BD', minWidth: 88, textAlign: 'center' }}>{idx + 1} / {scenes.length}</span>
-          <button type="button" onClick={() => go(1)} disabled={atEnd} aria-label="Next" style={{ ...navBtn, opacity: atEnd ? 0.4 : 1 }}>→</button>
+          {/* Back at the left edge, Next at the right (DR-2540). The Word has its own pair, below, so only one pair is ever shown. */}
+          {!wordRef.current && (
+            <div style={{ flexBasis: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <button type="button" onClick={() => go(-1)} disabled={atStart} aria-label="Previous" style={{ ...navBtn, width: '38%', opacity: atStart ? 0.4 : 1 }}>←</button>
+              <span style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: '0.75rem', color: '#CFC9BD', textAlign: 'center' }}>{idx + 1} / {scenes.length}</span>
+              <button type="button" onClick={() => go(1)} disabled={atEnd} aria-label="Next" style={{ ...navBtn, width: '38%', opacity: atEnd ? 0.4 : 1 }}>→</button>
+            </div>
+          )}
           {/* GO STRAIGHT TO THE ONE YOU WANT (DR-0451) — see the jump control's
               own note at its definition. Never make a speaker press → forty
               times in front of a room. */}
@@ -822,12 +889,15 @@ export default function Presenter({
           {/* THE ROOM'S TEXT SIZE — the one he asked for, on the screen he asked
               for it on, never more than a tap away while presenting. */}
           {roomSize}
+          {slidesOrWord}
+          {wordPicker}
           {/* The chip helper owns both states' colors (and their contrast); this
               adds no inline color of its own — an un-themeable literal here is
               exactly what the legibility guard catches, and it caught mine. */}
           <button type="button" onClick={() => setBarOpen((o) => !o)} aria-expanded={barOpen} data-testid="presenting-bar-more" style={chip(barOpen)}>
             {barOpen ? 'Less ▴' : 'More ▾'}
           </button>
+          <button type="button" onClick={() => { setClean(true); wholeScreen(); }} data-testid="presenting-clean" style={chip(false)}>Clean screen</button>
           <button type="button" onClick={() => setOnScreen(false)} style={{ ...chip(false), borderColor: '#EBA77E', color: '#EBA77E' }}>Speaker view ✕</button>
           {barOpen && (
             <div data-testid="presenting-bar-rest" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', width: '100%' }}>
@@ -915,7 +985,7 @@ export default function Presenter({
         )}
       </div>
 
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: 'clamp(16px, 3vw, 32px)' }}>
+      <div style={{ padding: 'clamp(16px, 3vw, 32px)' }}>
         {/* audience-screen controls + "through the church" framing */}
         <div style={{ ...card, background: '#fff', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           {/* The no-setup path: present on THIS device (tablet held up / cast to a TV) —
@@ -957,6 +1027,9 @@ export default function Presenter({
                 : (READ_MODES.find((m) => m.id === readModeInForce) || READ_MODES[0]).hint}
             </p>
           </div>
+          <strong style={{ fontFamily: '"Fraunces", serif', fontSize: '0.875rem' }}>On the screens:</strong>
+          {slidesOrWord}
+          {wordPicker}
           <strong style={{ flexBasis: '100%', fontFamily: '"Fraunces", serif', fontSize: '0.875rem', marginTop: 4 }}>Two screens? Class screen (projector):</strong>
           {audienceState === 'closed' && <button type="button" onClick={openAudience} style={btn.ghost}>Open class screen →</button>}
           {audienceState !== 'closed' && audienceState !== 'blocked' && (

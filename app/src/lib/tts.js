@@ -36,6 +36,7 @@
 // text size, so a member sets speed + voice ONCE on their own phone. Unsupported
 // environments degrade gracefully — every public function is null-safe and the
 // hook reports `supported: false` rather than throwing (unbreakable).
+import { myPhoneVoice } from './whose-voice.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toSpokenForm } from './speech-text.js';
 import { clauseSegments } from './speech-shape.js';
@@ -1047,12 +1048,19 @@ export function useTextToSpeech() {
       if (useDefault || v) eng.setVoice(v);
       else eng.wantVoice(voiceURI);
     }
-    eng.pitch = Number.isFinite(Number(pitch))
-      ? Number(pitch)
+    // NOBODY NAMED A VOICE, SO THE LISTENER'S PICK READS (DR-2426). The children's stories, the quiz
+    // answers and the study pages call speak(text) alone, and read in the phone's default whatever was picked.
+    let like = null;
+    if (voiceURI === undefined) {
+      like = myPhoneVoice(window.speechSynthesis.getVoices() || [], { preferredURI: prefs.voiceURI });
+      if (like.voice) eng.setVoice(like.voice);
+    }
+    eng.pitch = Number.isFinite(Number(pitch)) || (like && Number.isFinite(like.pitch))
+      ? Number(Number.isFinite(Number(pitch)) ? pitch : like.pitch)
       : (Number.isFinite(Number(prefs.pitch)) ? Number(prefs.pitch) : DEFAULT_PITCH);
     eng.load(text);
     eng.play();
-  }, [prefs.pitch]);
+  }, [prefs.pitch, prefs.voiceURI]);
 
   const pause = useCallback(() => { engineRef.current && engineRef.current.pause(); }, []);
   const resume = useCallback(() => { engineRef.current && engineRef.current.resume(); }, []);

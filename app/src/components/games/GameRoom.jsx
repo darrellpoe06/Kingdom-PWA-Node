@@ -56,7 +56,7 @@ export default function GameRoom() {
 function CenteredNote({ children }) {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 text-center bg-[#12100E]">
-      <p className="text-[#FAF8F4] text-lg max-w-md" style={{ fontFamily: 'Fraunces, serif' }}>{children}</p>
+      <p className="text-[#FAF8F4] text-lg" style={{ fontFamily: 'Fraunces, serif' }}>{children}</p>
     </div>
   );
 }

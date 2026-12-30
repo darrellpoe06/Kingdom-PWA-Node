@@ -18,7 +18,7 @@
 export const WORKFLOW_REGISTRY_RETIRED = Object.freeze({
   decision: 'DR-0617',
   title: 'n8n workflows are retired',
-  note: 'n8n is retired (DR-0132, DR-0218), and the app no longer lists n8n workflows (DR-0617). Its export library is gone from the repository; the few n8n stack files still in infra/n8n are HELD only until the live pieces they run (the ntfy bell, Ollama, the property-history bridge) are proven on their replacements. The running automation is the sovereign loop fleet in infra/nas-loops, whose currency is read live.',
+  note: 'n8n is retired (DR-0132, DR-0218), and the app no longer lists n8n workflows (DR-0617). Its export library is gone from the repository; n8n itself was found stopped on the NAS on 2026-12-29, and nothing asks for it any more (DR-2522). The files left in infra/n8n run other things: the ntfy bell and Ollama. The running automation is the sovereign loop fleet in infra/nas-loops, whose currency is read live.',
 });
 
 // Always empty: the app no longer measures or lists n8n workflows.

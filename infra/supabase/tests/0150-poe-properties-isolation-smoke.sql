@@ -70,6 +70,8 @@ INSERT INTO instance_members (instance_id, user_id, role, display_name) VALUES
   (:'inst2', :'owner2', 'owner', 'Owner Two')
 ON CONFLICT DO NOTHING;
 
+-- These wait for a sign-in; being connected at once is tried in 0454's own smoke.
+DO $$ BEGIN ALTER TABLE rental_tenancies DISABLE TRIGGER home_finds_its_tenant_t; EXCEPTION WHEN undefined_object THEN NULL; END $$;
 INSERT INTO rental_tenancies (id, instance_id, created_by, rental_ref, property_label, unit_label, tenant_name, tenant_email, monthly_rent, deposit, status) VALUES
   (:'tenA',  :'inst',  :'owner',  'PROP-A', '1003 Koehn', 'Unit 1', 'Tenant One', 'tenant150@test.local', 900, 900, 'active'),
   (:'tenB',  :'inst',  :'owner',  'PROP-B', 'Second Door','Unit 2', 'Tenant Two', 'other150@test.local',  850, 850, 'active'),
@@ -248,7 +250,8 @@ BEGIN
   PERFORM pg_temp.assert_write(w,
     format('INSERT INTO tenant_messages (instance_id, tenancy_id, from_role, body) VALUES (%L,%L,%L,%L)',
            inst, tenA, 'worker', 'Igniter is in; back Thursday morning.'),
-    'W speaks on the thread AS the worker', true);
+    'W speaks on the thread AS the worker', -- until 0368: a worker tells the team, and the team tells the tenant (DR-2294)
+    NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'tenant_messages' AND policyname = 'tenant_messages_not_from_a_worker'));
 
   -- 6. THE BOOKS ARE THE INSTANCE'S. A rent.adjust manager may correct a balance
   --    but may NEVER stamp the posting columns.

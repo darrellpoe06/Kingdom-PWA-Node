@@ -107,6 +107,6 @@ describe('viewer-overlay lineage (DR-0347)', () => {
     const wf = readFileSync(join(here, '../../../.github/workflows/rls-isolation.yml'), 'utf8');
     const legs = wf.split('\n').filter((l) => /0190-the-viewer-overlay-keeps-the-checklist/.test(l));
     expect(legs.length).toBeGreaterThanOrEqual(2);
-    for (const l of legs) expect(l).toMatch(/0190-the-viewer-overlay-keeps-the-checklist[^"]*0227-the-overlay-removes-what-it-no-longer-stamps\.sql 0301-an-overlay-leaves-a-correct-policy-alone\.sql"/);
+    for (const l of legs) expect(l).toMatch(/0190-the-viewer-overlay-keeps-the-checklist[^"]*0227-the-overlay-removes-what-it-no-longer-stamps\.sql 0301-an-overlay-leaves-a-correct-policy-alone\.sql(?: 0[4-9]\d\d-[^"]*)?"/);
   });
 });

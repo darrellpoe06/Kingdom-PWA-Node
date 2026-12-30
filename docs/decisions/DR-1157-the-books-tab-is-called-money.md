@@ -28,7 +28,7 @@ The tab, the sidebar entry, the phone's bottom-bar tab, the Hub tile, the Quick 
 
 No link, bookmark, feedback area or app changes behavior. The inside pages that still say "Books" in prose (help body text, older decision records) are history, not navigation; they are not swept.
 
-`re-review: 2026-11-04` — whether the sub-tab names or the Books help body should follow the word.
+Reviewed 2026-12-26 (late; it was due 2026-11-04): the screens follow the word. DR-2408.
 
 ## Verification
 

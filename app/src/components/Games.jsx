@@ -106,7 +106,7 @@ export default function Games({ saves = [], addSave, updateSave, deleteSave }) {
   // ---- an open mini-game takes over the Play tab ----------------------------
   if (tab === 'play' && mini === 'steward') {
     return (
-      <div className="mx-auto max-w-2xl px-1 sm:px-0 py-2">
+      <div className="mx-auto px-1 sm:px-0 py-2">
         <div className="flex items-center justify-between gap-3 mb-3">
           <SectionTitle eyebrow="A money mini-game">The Steward&rsquo;s Challenge</SectionTitle>
           <TextSizeControl />
@@ -124,7 +124,7 @@ export default function Games({ saves = [], addSave, updateSave, deleteSave }) {
   // ---- the "Explore Your Story" reflection takes over the Play tab ----------
   if (tab === 'play' && mini === 'story') {
     return (
-      <div className="mx-auto max-w-2xl px-1 sm:px-0 py-2">
+      <div className="mx-auto px-1 sm:px-0 py-2">
         <div className="flex items-center justify-end gap-3 mb-3">
           <TextSizeControl />
         </div>
@@ -136,7 +136,7 @@ export default function Games({ saves = [], addSave, updateSave, deleteSave }) {
   // ---- the "Yahweh's Story, in order" timeline game takes over the Play tab --
   if (tab === 'play' && mini === 'timeline') {
     return (
-      <div className="mx-auto max-w-2xl px-1 sm:px-0 py-2">
+      <div className="mx-auto px-1 sm:px-0 py-2">
         <div className="flex items-center justify-end gap-3 mb-3">
           <TextSizeControl />
         </div>
@@ -149,7 +149,7 @@ export default function Games({ saves = [], addSave, updateSave, deleteSave }) {
   if (tab === 'play' && activeSave) {
     const def = getGame(activeSave.gameId);
     return (
-      <div className="mx-auto max-w-2xl px-1 sm:px-0 py-2">
+      <div className="mx-auto px-1 sm:px-0 py-2">
         <div className="flex justify-end mb-2"><TextSizeControl /></div>
         <GamePlayer
           def={def}
@@ -163,7 +163,7 @@ export default function Games({ saves = [], addSave, updateSave, deleteSave }) {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-1 sm:px-0 py-2">
+    <div className="mx-auto px-1 sm:px-0 py-2">
       <div className="flex items-start justify-between gap-3">
         <SectionTitle eyebrow="Our games">Games</SectionTitle>
         <TextSizeControl />

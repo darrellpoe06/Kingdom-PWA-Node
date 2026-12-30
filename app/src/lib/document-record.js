@@ -168,7 +168,7 @@ export function teamDocRecord(d = {}, opts = {}) {
 export function legalDocRecord(d = {}, opts = {}) {
   const pointer = !d.storagePath;
   return shape({
-    shelf: 'Books → Legal',
+    shelf: 'Money → Accounts → Legal',
     createdAt: d.createdAt,
     what: [
       ['Title', d.label || ''],
@@ -187,7 +187,7 @@ export function legalDocRecord(d = {}, opts = {}) {
       ['Last changed', stamp(d.updatedAt)],
     ],
     where: [
-      ['Shelf', 'Books → Legal'],
+      ['Shelf', 'Money → Accounts → Legal'],
       ['Server', pointer ? 'No file in the app' : 'The church server, the private legal vault'],
       ['Stored at', d.storagePath || ''],
       ['Paper kept at', pointer ? (d.whereFiled || '') : ''],
@@ -278,7 +278,7 @@ export function sermonDocRecord(d = {}, opts = {}) {
  * year, the entity, the kind and the file name, and no filing time. */
 export function taxDocRecord(d = {}, opts = {}) {
   return shape({
-    shelf: 'Books → Taxes',
+    shelf: 'Money → Reports → Taxes',
     createdAt: null,
     what: [
       ['Title', d.filename || ''],
@@ -291,7 +291,7 @@ export function taxDocRecord(d = {}, opts = {}) {
       ['Filed here', 'not recorded'],
     ],
     where: [
-      ['Shelf', 'Books → Taxes'],
+      ['Shelf', 'Money → Reports → Taxes'],
       ['Server', 'Your NAS, the family tax archive (the family key is asked for)'],
       ['Stored at', d.entityId && d.year && d.filename ? `tax-documents/${d.entityId}/${d.year}/${d.filename}` : ''],
     ],
@@ -381,7 +381,7 @@ export async function fingerprintOf(blob, subtle = (globalThis.crypto && globalT
 /** The record as plain text, for "Save this record" — the archive copy. */
 export function recordText(record, { title = 'Document', presence = '', fingerprint = '', at = new Date().toISOString() } = {}) {
   if (!record) return '';
-  const lines = [`DOCUMENT RECORD — ${title}`, `Recorded ${stamp(at) || at} from Family Operating Systems`, ''];
+  const lines = [`DOCUMENT RECORD — ${title}`, `Recorded ${stamp(at) || at} from PoeTech`, ''];
   for (const s of record.sections) {
     lines.push(s.heading.toUpperCase());
     for (const [k, v] of s.rows) lines.push(`  ${k}: ${v}`);

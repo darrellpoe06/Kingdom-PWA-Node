@@ -351,7 +351,7 @@ export default function Discussions({
                 {DISCUSSION_KINDS.filter((k) => k.key !== 'handoff' || editingId).map((k) => (
                   <button key={k.key} type="button" aria-pressed={form.kind === k.key} onClick={() => setForm({ ...form, kind: k.key })}
                     className="text-[0.625rem] px-2.5 py-1.5 border uppercase tracking-wider min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                    style={form.kind === k.key ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: '#5A5751', borderColor: '#E8E4DC' }}>
+                    style={form.kind === k.key ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: 'var(--form-ink, #5A5751)', borderColor: '#E8E4DC' }}>
                     {k.glyph} {k.label}
                   </button>
                 ))}
@@ -374,7 +374,7 @@ export default function Discussions({
                     return (
                       <button key={p.id} type="button" aria-pressed={on} onClick={() => toggleProject(p.id)}
                         className="text-[0.625rem] px-2 py-1 border uppercase tracking-wider min-h-[32px] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                        style={on ? { backgroundColor: '#5A6E3D', color: 'white', borderColor: '#5A6E3D' } : { color: '#5A5751', borderColor: '#E8E4DC' }}>
+                        style={on ? { backgroundColor: '#5A6E3D', color: 'white', borderColor: '#5A6E3D' } : { color: 'var(--form-ink, #5A5751)', borderColor: '#E8E4DC' }}>
                         {on ? '✓ ' : ''}{p.title}
                       </button>
                     );
@@ -401,7 +401,7 @@ export default function Discussions({
                 {[['shared', 'Shared with family'], ['private', 'Private (you + owners)']].map(([k, label]) => (
                   <button key={k} type="button" aria-pressed={form.visibility === k} onClick={() => setForm({ ...form, visibility: k })}
                     className="text-[0.625rem] px-2.5 py-1.5 border uppercase tracking-wider min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                    style={form.visibility === k ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: '#5A5751', borderColor: '#E8E4DC' }}>
+                    style={form.visibility === k ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: 'var(--form-ink, #5A5751)', borderColor: '#E8E4DC' }}>
                     {label}
                   </button>
                 ))}

@@ -146,6 +146,17 @@ describe('RULE 3 — the words come from the registry, never a hand-typed list',
   });
 });
 
+describe('RULE 4 — who applied for a home is read behind the lens (DR-2504)', () => {
+  it('fails when a new file outside Properties reads applications and never asks', () => {
+    const p = file('lib/some-new-feed.js');
+    writeFileSync(p, "export const read = (c) => c.from('rental_applications').select('*');\n");
+    const { code, out } = run();
+    rmSync(p);
+    expect(code).toBe(1);
+    expect(out).toMatch(/some-new-feed\.js reads who applied for a home/);
+  });
+});
+
 describe('the guard cannot be quietly disarmed', () => {
   it('fails, rather than passing vacuously, when the registry is emptied', () => {
     const s = readFileSync(file('lib/reviewer-lens.js'), 'utf8');

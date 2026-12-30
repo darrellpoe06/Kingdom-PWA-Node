@@ -120,6 +120,9 @@ BEGIN
   -- The Messages edge: both decided rows owe a Message; only the Governor sees
   -- the outbox or marks one sent; a marked row leaves it; a published row owes
   -- its own Message.
+  -- The outbox hands over the hundred oldest first. This copy holds more than a hundred of its own,
+  -- so the two rows made here stand first in line (DR-2349).
+  UPDATE agent_inbox SET created_at = '2000-01-01' WHERE id IN (r1, r2);
   n := pg_temp.count_as(gov, format('SELECT count(*) FROM public.member_lesson_outbox() o WHERE o.id IN (%L, %L)', r1, r2));
   IF n <> 2 THEN RAISE EXCEPTION 'FAIL: the outbox should owe both decided rows a Message (got %)', n; END IF;
   IF pg_temp.as_user(ma, 'SELECT count(*) FROM public.member_lesson_outbox()') THEN

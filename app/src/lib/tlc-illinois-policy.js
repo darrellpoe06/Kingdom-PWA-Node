@@ -25,7 +25,7 @@
 export const ILLINOIS_POLICY_AS_OF = '2026-09-10';
 
 export const ILLINOIS_SOURCES = Object.freeze({
-  act: { label: 'Clinical Social Work and Social Work Practice Act, 225 ILCS 20', url: 'https://www.ilga.gov/legislation/ilcs/ilcs3.asp?ActID=1319&ChapterID=24' },
+  act: { label: 'Clinical Social Work and Social Work Practice Act, 225 ILCS 20', url: 'https://law.justia.com/codes/illinois/chapter-225/act-225-ilcs-20/' },
   rules: { label: '68 Ill. Adm. Code 1470 (the Act’s rules)', url: 'https://www.ilga.gov/agencies/JCAR/EntirePart?titlepart=06801470' },
   ce: { label: '68 Ill. Adm. Code 1470.95 — Continuing Education', url: 'https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-68-SS-1470.95' },
   supervision: { label: '68 Ill. Adm. Code 1470.20 — Clinical Professional Experience', url: 'https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-68-SS-1470.20' },
@@ -33,14 +33,14 @@ export const ILLINOIS_SOURCES = Object.freeze({
   idfprCe: { label: 'IDFPR CE fact sheet — LSW & LCSW', url: 'https://idfpr.illinois.gov/content/dam/soi/en/web/idfpr/forms/dpr/ce-sw.pdf' },
   ancra: { label: 'Abused and Neglected Child Reporting Act, 325 ILCS 5', url: 'https://law.justia.com/codes/illinois/chapter-325/act-325-ilcs-5/' },
   mhddca: { label: 'Mental Health and Developmental Disabilities Confidentiality Act, 740 ILCS 110', url: 'https://law.justia.com/codes/illinois/chapter-740/act-740-ilcs-110/' },
-  minors: { label: 'Mental Health and Developmental Disabilities Code, 405 ILCS 5/3-501 (minors, outpatient counseling)', url: 'https://www.ilga.gov/legislation/ilcs/documents/040500050K3-501.htm' },
+  minors: { label: 'Mental Health and Developmental Disabilities Code, 405 ILCS 5/3-550 (minors, outpatient counseling)', url: 'https://www.ilga.gov/Documents/legislation/ilcs/documents/040500050K3-550.htm' },
   telehealth: { label: 'Telehealth Act, 225 ILCS 150', url: 'https://law.justia.com/codes/illinois/chapter-225/act-225-ilcs-150/' },
   naswTelehealth: { label: 'NASW-Illinois — Practicing telehealth in Illinois and across state lines', url: 'https://www.naswil.org/post/practicing-telehealth-therapy-in-illinois-and-across-state-lines' },
   crisis: { label: 'IDHS — 988 Suicide & Crisis Lifeline (Illinois)', url: 'https://www.dhs.state.il.us/page.aspx?item=145089' },
   cessa: { label: 'Community Emergency Services and Supports Act (CESSA), 50 ILCS 754', url: 'https://www.illinois.gov/news/press-release.25192.html' },
   pipa: { label: 'Personal Information Protection Act, 815 ILCS 530', url: 'https://law.justia.com/codes/illinois/chapter-815/act-815-ilcs-530/' },
   harassment: { label: '68 Ill. Adm. Code 1130.400 — Sexual Harassment Prevention Training', url: 'https://www.ilga.gov/commission/jcar/admincode/068/068011300E04000R.html' },
-  bias: { label: '20 ILCS 2105/2105-15.7 — Implicit bias awareness training', url: 'https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=002021050K2105-15.7' },
+  bias: { label: '20 ILCS 2105/2105-15.7 — Implicit bias awareness training', url: 'https://www.ilga.gov/Documents/legislation/ilcs/documents/002021050K2105-15.7.htm' },
   dcfs: { label: 'Illinois DCFS — mandated reporter training', url: 'https://mr.dcfstraining.org/' },
 });
 
@@ -95,7 +95,7 @@ export const ILLINOIS_RULES = Object.freeze({
   }),
   'minor-consent': rule('minor-consent', {
     title: 'Minors and outpatient counseling',
-    cite: '405 ILCS 5/3-501',
+    cite: '405 ILCS 5/3-550',
     requires: 'A minor twelve or older may request and receive outpatient counseling or psychotherapy without a parent’s or guardian’s consent. Until that consent is obtained, counseling for a minor under seventeen is initially limited to eight sessions of ninety minutes; the provider may continue without parental consent after at least two unsuccessful attempts to contact the parent or guardian for consent and with the minor’s written consent. The parent or guardian is not told about the counseling without the minor’s consent unless the provider believes disclosure is necessary, and the minor is told before the parent is informed.',
     procedure: 'Record the minor’s age and who consented at intake; count the eight-session limit for an under-seventeen minor without parental consent; log each attempt to reach the parent (date, method); obtain and file the minor’s written consent before continuing; when disclosure to a parent becomes necessary, tell the minor first and document it.',
     sources: ['minors'],

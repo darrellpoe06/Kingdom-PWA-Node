@@ -8,7 +8,7 @@
 //
 //   import { writeSovLessonFile } from './lib/sov-lesson-file.mjs';
 //   writeSovLessonFile({ module: filled, added: '2026-12-09', held: [118],
-//     header: '// sov119 - ... (DR-NNNN). Where the Word came from ...',
+//     header: '// sov119 - ... (DR-2446). Where the Word came from ...',
 //     rebuild: process.argv.includes('--rebuild') });
 //
 // The file is app/src/lib/sovereign-ai-lessons/<id>.js in the contract

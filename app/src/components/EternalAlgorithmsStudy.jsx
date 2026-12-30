@@ -36,6 +36,7 @@ import { fetchPublishedAlgorithms } from '../lib/eternal-algorithms-sync.js';
 import { GODHEAD_ALGORITHMS, godheadBySection, godheadVerse, godheadToGameCards, BOOK_MASTERPIECES, booksInCatalog, algorithmsForBook, JUDGMENT_COVENANT_REVIEW, covenantAlgorithms } from '../lib/godhead-study.js';
 import { WITNESS_SOURCES, WITNESS_TAGLINE, witnessVerse, witnessScienceOnly } from '../lib/third-witness.js';
 import { witnessCopyBlock, lessonUrl, lessonSharePayload, LESSON_DOORS } from '../lib/lesson-links.js';
+import { lessonHere } from '../lib/lesson-here.js';
 import { newShareToken } from '../lib/lesson-share.js';
 import { recordLessonShare } from '../lib/lesson-share-record.js';
 import { HEALTHY_LIVING_CARE_NOTE, HEALTHY_LIVING_META } from '../lib/healthy-living-course.js';
@@ -508,7 +509,7 @@ function WitnessView() {
                 })}
               />
               <a
-                href={lessonUrl({ courseKey: HEALTHY_LIVING_META.key, lessonId: `hl-${src.id}`, path: LESSON_DOORS.lovecorner.path })}
+                href={lessonHere({ courseKey: HEALTHY_LIVING_META.key, lessonId: `hl-${src.id}`, course: { meta: { category: 'The Word & The Way' } } })}
                 className="text-[0.625rem] uppercase tracking-wider px-2.5 py-1.5 min-h-[32px] inline-flex items-center border border-[#5A6E3D] text-[#5A6E3D] hover:bg-[#5A6E3D] hover:text-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
               >
                 Open as a lesson →

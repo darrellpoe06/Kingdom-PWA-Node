@@ -18,6 +18,8 @@
 // SUPABASE_SERVICE_KEY. Unconfigured => 503; Stripe keeps retrying until the
 // Governor wires it — no silent drops.
 
+import { askDatabase, readReceipt, rentStep } from '../_lib/rent-money.js';
+
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json' } });
 
@@ -332,6 +334,15 @@ export async function onRequestPost(context) {
 
   let evt;
   try { evt = JSON.parse(payload); } catch { return json({ error: 'bad-json' }, 400); }
+  // RENT (DR-2321). Its steps go to its own record, and the database decides what is
+  // rent; it is never also counted in the payments ledger below. A failed write
+  // answers 500, so Stripe says it again; the same event twice is one step.
+  const rent = rentStep(evt);
+  if (rent) {
+    const wrote = await askDatabase(env, 'online_rent_step', { ...rent, ...(rent.p_step === 'paid' ? await readReceipt(rent.p_ref, env) : {}) });
+    if (!wrote.ok) return json({ error: 'rent-not-kept' }, 500);
+    return json({ received: true, rent: wrote.data });
+  }
   if (!HANDLED_EVENTS.includes(asStr(evt?.type))) return json({ received: true, ignored: true });
 
   const type = asStr(evt?.type);

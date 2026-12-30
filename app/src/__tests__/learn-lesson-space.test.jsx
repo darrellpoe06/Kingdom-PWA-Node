@@ -82,6 +82,7 @@ const click = (btn) =>
     btn.click();
   });
 const buttonByText = (text) => [...container.querySelectorAll('button')].find((b) => (b.textContent || '').includes(text));
+const listRows = () => container.querySelectorAll('[data-testid="course-lessons-first"] li[data-lesson-id]'); // the course's one list (DR-2375)
 const lessonCards = () => container.querySelectorAll('li[id^="learn-lesson-"]');
 
 function openLivingLessons() {
@@ -97,7 +98,7 @@ describe("the lesson's own space — no more losing your place", () => {
   it('tapping a title opens THAT lesson alone, with the space bar, and records the place', () => {
     mount();
     openLivingLessons();
-    expect(lessonCards().length).toBeGreaterThan(4); // the full stacked list first
+    expect(listRows().length).toBeGreaterThan(4); // the full list first
 
     click(buttonByText('Bodybuilding Christ'));
 
@@ -144,8 +145,7 @@ describe("the lesson's own space — no more losing your place", () => {
     expect(getPlace().lessonId).toBe('ll4-dying-to-live');
 
     click(buttonByText('← All lessons'));
-    cards = lessonCards();
-    expect(cards.length).toBeGreaterThan(4); // the full index is back
+    expect(listRows().length).toBeGreaterThan(4); // the full index is back
     expect(container.textContent).toMatch(/pick a lesson by title/i);
   });
 

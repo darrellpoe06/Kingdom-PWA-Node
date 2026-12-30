@@ -35,7 +35,7 @@
 // signed-in user. Reviewing is looking; submissions are real.
 // =============================================================================
 import React, { useState } from 'react';
-import ReviewsPeek from '../components/ReviewsPeek.jsx';
+import { ReviewsPeek } from '../components/BoardsLazy.jsx';
 
 // THE KEY, THE MODES AND THE READS LIVE IN lib/reviewer-lens.js (DR-1240) —
 // one source, light enough for a feature module to import at its own cloud

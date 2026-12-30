@@ -123,17 +123,15 @@ describe('after the course comes the lesson index — nothing in between', () =>
     expect(isBefore(idx, facilitator), 'lessons must precede the facilitator panel').toBe(true);
   });
 
-  it('the index comes BEFORE the first full lesson card (it is a jump list, not the content)', () => {
+  it('the list ends where it ends: no lesson is drawn a second time under it (DR-2375)', () => {
     mount();
-    const firstCard = container.querySelector('li[id^="learn-lesson-"]');
-    expect(firstCard, 'lesson cards must render').toBeTruthy();
-    expect(isBefore(index(), firstCard)).toBe(true);
+    expect(container.querySelectorAll('li[id^="learn-lesson-"]').length).toBe(0);
   });
 
-  it('the index names the same count as the cards it jumps to (derived, never typed)', () => {
+  it('the index names the same count as the lessons it lists (derived, never typed)', () => {
     mount();
     const stated = Number((index().textContent.match(/by title\s*·\s*(\d+)/i) || [])[1]);
     expect(Number.isFinite(stated)).toBe(true);
-    expect(container.querySelectorAll('li[id^="learn-lesson-"]').length).toBe(stated);
+    expect(container.querySelectorAll('[data-testid="course-lessons-first"] li[data-lesson-id]').length).toBe(stated);
   });
 });

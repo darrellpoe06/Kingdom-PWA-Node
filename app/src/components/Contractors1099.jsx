@@ -20,6 +20,7 @@ import React, { useEffect, useState } from 'react';
 import { SectionTitle } from './shared.jsx';
 import { getAssignments } from '../lib/assignments.js';
 import { ENGAGEMENTS, engagementOf, engagementFindings } from '../lib/engagement-guard.js';
+import PersonHistory from '../modules/properties/PersonHistory.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import SampleModeNotice from './money/SampleModeNotice.jsx';
 import { smsHref } from '../lib/dispatch.js';
@@ -33,7 +34,7 @@ import {
   WORKER_KINDS, necThresholdLabel, classificationAdvisory,
 } from '../lib/worker-classification.js';
 import { setFullTaxId, hasFullTaxId, maskedLabel, vaultCount, exportForBackup, importFromBackup } from '../lib/tax-id-vault.js';
-import { effectiveYtdPaid } from '../lib/contractor-ytd.js';
+import { effectiveYtdPaid } from '../lib/contractor-ytd.js'; import { givenName } from '../lib/given-name.js';
 
 // tone -> foreground color for the classification/threshold notes. Uses the
 // house palette; true red is reserved (Color Theology) so 'warn' uses the
@@ -298,7 +299,7 @@ function ContractorRow({ c, isLast, entities, onEdit, onDelete, editing, editFor
         </button>
         <button
           type="button"
-          onClick={() => { if (window.confirm(`Delete ${c.name}? This removes the YTD totals — make sure they're already captured in Books.`)) onDelete(c.id); }}
+          onClick={() => { if (window.confirm(`Delete ${c.name}? This removes the YTD totals — make sure they're already captured in Money.`)) onDelete(c.id); }}
           aria-label={`Delete ${c.name}`}
           className="text-xs uppercase tracking-wider text-[#5A5751] hover:text-[#B85838] hover:bg-[#FAF8F4] border border-transparent hover:border-[#B85838] px-3 py-1.5 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]"
         >
@@ -340,6 +341,7 @@ function ContractorRow({ c, isLast, entities, onEdit, onDelete, editing, editFor
             </div>
           )}
           <div><label className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Notes</label><textarea className="w-full p-2 border border-[#E8E4DC] text-sm bg-white" rows="2" value={editForm.notes} onChange={e => setEditForm({ ...editForm, notes: e.target.value })} /></div>
+          {c.remoteUuid && <PersonHistory record="contractors_1099" ids={[c.remoteUuid]} />}
           <div className="flex gap-2">
             <button type="button" onClick={onSave} className="flex-1 bg-[#1A1815] text-white px-4 py-2 text-xs uppercase tracking-wider font-semibold hover:bg-[#B85838] focus:outline focus:outline-2 focus:outline-[#B85838]">Save changes</button>
             <button type="button" onClick={onCancel} className="px-4 py-2 border border-[#1A1815] text-xs uppercase tracking-wider hover:bg-white focus:outline focus:outline-2 focus:outline-[#B85838]">Cancel</button>
@@ -377,7 +379,7 @@ function WorkerVoice({ workers = [], incidents, demo = false }) {
     setSignedIn(!!s);
     // Mirror the author name feedback-sync writes to the row (display_name =
     // email prefix), so the local echo shows the same real author the stream will.
-    setMe(s?.user?.email?.split('@')[0] || null);
+    setMe(givenName(s) || s?.user?.email?.split('@')[0] || null);
   }), []);
 
   useEffect(() => {

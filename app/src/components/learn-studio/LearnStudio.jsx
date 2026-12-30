@@ -10,6 +10,8 @@
 // directly under the new display title — visible text, never a tooltip.
 // =============================================================================
 import React, { useCallback, useMemo, useState, useEffect } from 'react';
+import OpenRow from '../OpenRow.jsx';
+import { useOpenRow } from '../../lib/open-rows.js';
 import { useHistoryValue } from '../../lib/nav-history.js';
 import {
   studioHome,
@@ -20,6 +22,9 @@ import {
   interimHeadline,
   findPresentedLesson,
 } from '../../lib/learn-presentation/presentation.js';
+import LikeButton, { useDoubleTapLike } from '../LikeButton.jsx';
+import { useLikes, mostLiked, mineLiked, lessonLikeId } from '../../lib/likes.js';
+import { allLessons } from '../../lib/learn-presentation/presentation.js';
 import { READING_VERSIONS } from '../../lib/learn-organize.js';
 import { lessonUrl, lessonSharePayload, lessonDoorFor, shareLink } from '../../lib/lesson-links.js';
 import { newShareToken } from '../../lib/lesson-share.js';
@@ -31,10 +36,11 @@ const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outlin
 import LessonsInOrder, { MiniThumb } from './LessonsInOrder.jsx';
 import { shippedSrcSet } from '../../lib/institute-studio.js';
 import { scrollToStudioTools } from '../../lib/learn-studio-bridge.js';
+import { nextOnCover } from './next-on-cover.js';
 import CourseLessonsView from './CourseLessonsView.jsx';
 import RelationshipTracks from './RelationshipTracks.jsx';
 import { relationshipTracks } from '../../lib/learn-presentation/relationship-tracks.js';
-import { PlaceLookupContext, LessonProgressFor } from '../LessonProgressBar.jsx';
+import { PlaceLookupContext, LessonProgressFor, ReadMarkContext, LessonStanding } from '../LessonProgressBar.jsx';
 import { placeLookup } from '../../lib/lesson-progress.js';
 import { subscribeSurfaceHome, takePendingSurfaceHome } from '../../lib/surface-home.js';
 import { subscribeLearnDestination, takeLearnDestination } from '../../lib/learn-destination.js';
@@ -119,7 +125,8 @@ function Art({ p, eager = false, sizes, children }) {
   const c = covers[shelf];
   return (
     <div className={`ls-interim ls-interim--${shelf}`} data-interim="true">
-      <Picture image={c && c.image} alt="" eager={eager} sizes={sizes} pendingLabel={p.department || 'Learn'} />
+      {/* A picture from its own course first (DR-2407); the department's art only where the course has none to lend. */}
+      <Picture image={p.standIn || (c && c.image)} alt="" eager={eager} sizes={sizes} pendingLabel={p.department || 'Learn'} />
       <span className="ls-interim-tint" aria-hidden="true" />
       {p.department && <span className="ls-interim-dept">{p.department}</span>}
       {children}
@@ -130,25 +137,56 @@ function Art({ p, eager = false, sizes, children }) {
 function Card({ x, onOpen }) {
   const { p } = x;
   return (
+    <div className="ls-cardbox">
     <button type="button" className={`ls-card ${RING}`} onClick={() => onOpen(x)}>
       <div className="ls-thumb">
         <Art p={p}>
           <Headline text={p.image ? p.thumbHeadline : interimHeadline(p)} />
         </Art>
         {p.duration && <span className="ls-badge">{p.duration}</span>}
-        {/* HOW FAR, ON EVERY CARD (DR-1684): read or heard, from this device's own place; nothing measured, no bar. */}
-        <LessonProgressFor courseKey={p.courseKey} lessonId={p.lessonId} look="studio" />
       </div>
       <div className="ls-card-title">{p.displayTitle}</div>
       <div className="ls-card-meta">
         {p.courseTitle} • {p.code}
       </div>
+      {/* HOW FAR, ON EVERY CARD (DR-1684), now under the title where it can be seen, with its words (DR-2406). */}
+      <LessonStanding lesson={x.lesson} courseKey={p.courseKey} here={x.here} always={x.standing} duration={p.duration} />
     </button>
+    {x.onListen && (
+      <button type="button" className={`ls-age-chip ls-card-play ${RING}`} onClick={() => x.onListen(x)} aria-label={`Play ${p.displayTitle} aloud`} data-testid={`card-play-${p.lessonId}`}>
+        ▶ Play
+      </button>
+    )}
+    <LikeButton id={lessonLikeId(p.courseKey, p.lessonId)} what={p.displayTitle} look="card" />
+    </div>
   );
 }
 
+/** What people like most, from every course: the first shelf of its kind (DR-2379). */
+function MostLiked({ courses, index, preview, onOpen, mine = false }) {
+  const rows = useLikes('lesson');
+  const items = useMemo(() => {
+    const at = new Map(allLessons(courses).map((x) => [lessonLikeId(x.course.key || (x.course.meta && x.course.meta.key), x.lesson.id), x]));
+    return (mine ? mineLiked(rows) : mostLiked(rows))
+      .map((id) => at.get(id))
+      .filter(Boolean)
+      .map((x) => ({ ...x, p: presentLesson(x.lesson, x.course, index, { preview }) }))
+      .filter((x) => x.p);
+  }, [rows, courses, index, preview, mine]);
+  return (
+    <div data-testid={mine ? 'your-hearts' : 'most-liked'}>
+      <Row icon="star" title={mine ? 'Your Hearts' : 'Most Hearts'} note={mine ? 'The lessons you gave a heart' : 'Tap the heart on any lesson to add yours'} items={items} onOpen={onOpen} />
+    </div>
+  );
+}
+
+/** How many a sliding row starts with. View all brings every one, however many there are. */
+const AT_FIRST = 12;
 function Row({ icon = 'play', title, note, items, onOpen, onSeeAll, grid = false, view = 'pictures' }) {
+  const [open, setOpen] = useOpenRow();
   if (!items || !items.length) return null;
+  const all = grid || open || view === 'list';
+  const shown = all ? items : items.slice(0, AT_FIRST);
   return (
     <section className="ls-row">
       <header className="ls-row-head">
@@ -162,25 +200,30 @@ function Row({ icon = 'play', title, note, items, onOpen, onSeeAll, grid = false
             See All ›
           </button>
         )}
+        {!grid && view !== 'list' && <OpenRow n={items.length} what={title} open={open} setOpen={setOpen} className="ls-open" />}
       </header>
       {view === 'list' ? (
         // The compact rows every lesson list offers (Pictures | List, DR-1662): same picture, full title.
         <ol className="ls-inorder-list ls-inorder-list--list">
           {items.map((x) => (
-            <li key={`${x.p.courseKey}::${x.p.lessonId}`}>
+            <li key={`${x.p.courseKey}::${x.p.lessonId}`} className="ls-inorder-li--rx">
               <button type="button" className={`ls-inorder-row ${RING}`} onClick={() => onOpen(x)} data-testid={`row-${x.p.lessonId}`}>
-                <MiniThumb image={x.p.image} label={x.p.code || ''} />
-                <span className="ls-inorder-t">{x.p.displayTitle}</span>
+                <MiniThumb image={x.p.image || x.p.standIn} label={x.p.code || ''} />
+                <span className="ls-inorder-t">
+                  {x.p.displayTitle}
+                  <LessonStanding lesson={x.lesson} courseKey={x.p.courseKey} duration={x.p.duration} />
+                </span>
                 <span className="ls-inorder-go" aria-hidden="true">
                   ▶
                 </span>
               </button>
+              <LikeButton id={lessonLikeId(x.p.courseKey, x.p.lessonId)} what={x.p.displayTitle} look="row" />
             </li>
           ))}
         </ol>
       ) : (
-        <div className={grid ? 'ls-grid ts-grid-collapse' : 'ls-scroller'}>
-          {items.map((x) => (
+        <div className={all ? 'ls-grid ts-grid-collapse' : 'ls-scroller'}>
+          {shown.map((x) => (
             <Card key={`${x.p.courseKey}::${x.p.lessonId}`} x={x} onOpen={onOpen} />
           ))}
         </div>
@@ -324,6 +367,8 @@ function TopicGrid({ topics, covers, onPick }) {
 export function LessonCover({ x, next, onBack, onRead, onListen, onVersion, onOpen }) {
   const { p } = x;
   const [shared, setShared] = useState(false);
+  const likeId = lessonLikeId(p.courseKey, p.lessonId);
+  const tapLike = useDoubleTapLike(likeId); // the page a shared link opens on has the heart too (DR-2379)
   // Darrell, 2026-11-25: "our share links do/should go to each lesson... the
   // new look needs to do that also... currently it doesn't." This used to
   // share window.location.href -- the generic Learn page, no course/lesson at
@@ -363,7 +408,8 @@ export function LessonCover({ x, next, onBack, onRead, onListen, onVersion, onOp
       <button type="button" className={`ls-back ${RING}`} onClick={onBack}>
         ‹ Back to Learn
       </button>
-      <div className="ls-cover-art">
+      <div className="ls-cover-art" onDoubleClick={tapLike.onDoubleClick}>
+        {tapLike.burst}
         <Art p={p} eager sizes="100vw">
           <Headline text={p.image ? p.thumbHeadline : interimHeadline(p)} size="cover" />
         </Art>
@@ -371,9 +417,11 @@ export function LessonCover({ x, next, onBack, onRead, onListen, onVersion, onOp
       </div>
       <h1 className="ls-cover-title">{p.displayTitle}</h1>
       {/* The author's complete original title, directly under the new title. */}
-      <p className="ls-original" data-testid="original-title">
-        {p.originalTitle}
-      </p>
+      {String(p.originalTitle || '').trim() !== String(p.displayTitle || '').trim() && (
+        <p className="ls-original" data-testid="original-title">
+          {p.originalTitle}
+        </p>
+      )}
       <p className="ls-cover-meta">
         {p.courseTitle} · Lesson {p.number ?? ''}
         {p.duration ? ` · ${p.duration} to listen` : ''}
@@ -395,6 +443,7 @@ export function LessonCover({ x, next, onBack, onRead, onListen, onVersion, onOp
           {shared ? 'Link ready' : 'Share'}
         </button>
       </div>
+      <LikeButton id={likeId} what={p.displayTitle} className="ls-cover-like" />
       {p.versions && p.versions.length > 0 && (
         <div className="ls-ages">
           <div className="ls-ages-label">Read it for your age</div>
@@ -468,6 +517,7 @@ export default function LearnStudio({
     [courses, index, places, everyPlace, progress, preview]
   );
   const findPlace = useMemo(() => placeLookup(everyPlace), [everyPlace]);
+  const mark = useCallback((lesson, key) => (markFor ? markFor(lesson, key) : done.has(lesson.id) ? '✓ READ' : ''), [markFor, done]);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(null);
   const [shelf, setShelf] = useState(null);
@@ -626,10 +676,7 @@ export default function LearnStudio({
   };
 
   if (open) {
-    const sameShelf = home.shelves.find((s) => s.items.some((y) => y.p.lessonId === open.p.lessonId));
-    const list = sameShelf ? sameShelf.items : home.discover;
-    const at = list.findIndex((y) => y.p.lessonId === open.p.lessonId);
-    const next = list.length > 1 ? list[(at + 1) % list.length] : null;
+    const next = nextOnCover(open, { courses, index, preview, shelves: home.shelves, discover: home.discover });
     return (
       <CoversContext.Provider value={topicCovers}>
         <PlaceLookupContext.Provider value={findPlace}>
@@ -647,6 +694,7 @@ export default function LearnStudio({
   return (
     <CoversContext.Provider value={topicCovers}>
       <PlaceLookupContext.Provider value={findPlace}>
+        <ReadMarkContext.Provider value={mark}>
         <div className="ls-root">
           {/* WE SEE OURSELVES FIRST (Darrell 2026-11-26: "Best start with seeing ourselves!!!"): on the
             Learn home the pictures lead, then Relationships and what you were reading; search and the Lessons
@@ -670,6 +718,8 @@ export default function LearnStudio({
               <div data-testid="ls-closest">
                 <Row icon="play" title="Closest to Finished" note="Started, furthest along first" items={home.closestToFinished} onOpen={openLesson} />
               </div>
+              <MostLiked courses={courses} index={index} preview={preview} onOpen={openLesson} />
+              <MostLiked mine courses={courses} index={index} preview={preview} onOpen={openLesson} />
             </div>
           )}
           <div className="ls-top">
@@ -730,11 +780,17 @@ export default function LearnStudio({
                 title={pickedCourse.title}
                 items={pickedCourse.items}
                 onOpen={openLesson}
-                renderPictures={(rows) => <Row title={pickedCourse.title} note={`${rows.length} lessons`} items={rows} onOpen={openLesson} grid />}
+                key={courseKey}
+                places={everyPlace}
+                isRead={(l) => !!mark(l, courseKey)}
+                onVersion={version}
+                onListen={(x) => read(x, 'play')}
+                renderPictures={(rows, note, openAs) => <Row title={pickedCourse.title} note={note} items={rows} onOpen={openAs} grid />}
                 // DR-1662: List is the compact-thumbnail list (read marks, ages, Show), in the order chosen above.
                 course={(courses || []).find((k) => (k.key || (k.meta && k.meta.key)) === courseKey) || null}
                 onResume={(x) => read(x)}
-                renderList={(order, partIds) => (
+                renderList={(order, partIds, here) => (
+
                   <LessonsInOrder
                     courses={courses}
                     index={index}
@@ -744,7 +800,8 @@ export default function LearnStudio({
                     fixedCourse={courseKey}
                     order={order}
                     onlyIds={partIds}
-                    onListen={listen}
+                    here={here}
+                    onListen={(x) => read(x, 'play')}
                     listTestId="course-list"
                     markFor={markFor}
                     onVersion={version}
@@ -846,6 +903,7 @@ export default function LearnStudio({
             </>
           )}
         </div>
+        </ReadMarkContext.Provider>
       </PlaceLookupContext.Provider>
     </CoversContext.Provider>
   );

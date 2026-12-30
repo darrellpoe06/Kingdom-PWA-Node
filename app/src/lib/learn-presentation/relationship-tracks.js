@@ -91,7 +91,7 @@ export const RELATIONSHIP_TRACKS = Object.freeze([
   Object.freeze({
     id: 'repair',
     label: 'Repair',
-    title: 'Offense, Forgiveness, Ruling Your Spirit',
+    title: 'Offense, Forgiveness, Ruling Your spirit',
     note: 'Where offense starts, how forgiveness and trust work, and how to stay steady.',
     cover: 'll16-rule-your-spirit-repair-the-bond',
     steps: Object.freeze([

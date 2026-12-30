@@ -25,7 +25,7 @@ Darrell forwarded Big Think's essay by Anna Gát, George Lucas spent 17 years bu
 | band overlap | worst pair 0.05 (ceiling 0.5) |
 | essay, tiered | the writer's reading, reported by Big Think: the founders seem to declare the public, voting with its dollars, knows best; the collection ranks by what resonates; the crowds made the filmmaker; her closing question whether he won. No verdict on any heart |
 | not read | bigthink.com refused this session (proxy 403 on CONNECT); `re-review: 2026-11-27` |
-| PoeTech, measured | no per-lesson opens recorded, only the tab (`app/src/lib/lessons-walked.js:14-15`); Learn sorts have no popularity sort (`app/src/lib/learn-organize.js:196-221`); Youth Zone has no leaderboard by design (`app/src/lib/youth-zone.js:22`); The Word — Migdal offers Most reacted and Most viewed (YouTube) beside Newest, the default (`app/src/components/Pulpit.jsx:351,356`); shared-link opens are counted so links can be checked (`app/src/lib/lesson-share-record.js:5-21`) |
+| PoeTech, measured | no per-lesson opens recorded, only the tab (`app/src/lib/lessons-walked.js:14-15`); Learn sorts have no popularity sort (`app/src/lib/learn-organize.js:196-221`); Youth Zone has no leaderboard by design (`app/src/lib/youth-zone.js:22`); The Word — Migdal offers Most reacted and Most viewed (YouTube) beside Newest, the default (`app/src/components/Pulpit.jsx:277,356`); shared-link opens are counted so links can be checked (`app/src/lib/lesson-share-record.js:5-21`) |
 
 ## Impact
 

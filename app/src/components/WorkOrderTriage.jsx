@@ -45,6 +45,7 @@ import { getInstanceId } from '../lib/table-sync.js';
 import { canCarryPictures, picturesOf, picturesOnNote, loosePictures, pictureLine } from '../lib/work-order-pictures.js';
 import { isReviewerStranger } from '../lib/reviewer-lens.js';
 import { AddPictures, PictureStrip } from './WorkOrderPictures.jsx';
+import { newestFirst } from '../lib/newest-first.js';
 
 const REQUEST_OPS = {
   setStatus: (id, status) => setWorkOrderStatus(id, status),
@@ -345,7 +346,7 @@ function Row({ w, expanded, onToggle, act, contractors, movers, busy, message, p
         <>
           {(w.fullText || '').length > 120 && <p className="px-2 pb-2 text-[0.6875rem] leading-snug whitespace-pre-wrap" data-testid="work-order-full">{w.fullText}</p>}
           <ol className="px-2 pb-2 space-y-1" data-testid="work-order-notes">
-            {w.notes.map((n, k) => (
+            {newestFirst(w.notes).map((n, k) => (
               <li key={k} className="text-[0.6875rem] leading-snug" data-testid="work-order-note">
                 <span className={`${MUTED} whitespace-nowrap`}>{cameInLabel(n.at)}</span>
                 <span> — {n.text}</span>

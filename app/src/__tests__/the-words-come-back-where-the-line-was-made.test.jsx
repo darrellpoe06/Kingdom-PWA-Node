@@ -109,7 +109,7 @@ describe('the row says where the words are', () => {
     const c = await mount(rows, { ok: true, items: [] });
     const tabs = [...c.querySelectorAll('[role="tab"]')].map((t) => t.textContent.trim());
     expect(tabs[0]).toBe('All · 4');
-    expect(tabs.slice(1).sort()).toEqual(['Family Operating Systems · 1', 'Lesson · 1', 'Prayer · 1', 'Saved · 1']);
+    expect(tabs.slice(1).sort()).toEqual(['Lesson · 1', 'PoeTech · 1', 'Prayer · 1', 'Saved · 1']);
     expect(c.querySelectorAll('[data-testid="prompt-row"]').length).toBe(4);
     const prayer = [...c.querySelectorAll('[role="tab"]')].find((t) => t.textContent.startsWith('Prayer'));
     await act(async () => { prayer.dispatchEvent(new MouseEvent('click', { bubbles: true })); });

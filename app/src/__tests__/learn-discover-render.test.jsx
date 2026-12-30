@@ -196,8 +196,8 @@ describe("categories, Today's Word and collections", () => {
   });
   it('lists courses with live counts, filtered by the real departments', async () => {
     await mount();
-    // All Courses + The Word + one chip per real department.
-    expect($$('[data-testid=ld-dept-chips] button').length).toBe(2 + INDEX.counts.departments);
+    // All Courses + The Word + Most Hearts + one chip per real department.
+    expect($$('[data-testid=ld-dept-chips] button').length).toBe(3 + INDEX.counts.departments);
     const first = $('[data-testid=ld-course]');
     const c = INDEX.courses.find((x) => x.k === first.getAttribute('data-course'));
     expect(first.textContent).toContain(`${c.n} lessons`);
@@ -213,7 +213,7 @@ describe("categories, Today's Word and collections", () => {
     // The first view is the Word, in canon order.
     expect(keys()).toEqual([...WORD_COURSE_ORDER]);
     const chips = $$('[data-testid=ld-dept-chips] button').map((b) => b.textContent);
-    expect(chips.slice(0, 4)).toEqual(['All Courses', 'The Word', 'The Eternal Algorithms', 'The Word & The Way']);
+    expect(chips.slice(0, 5)).toEqual(['All Courses', 'The Word', 'Most Hearts', 'The Eternal Algorithms', 'The Word & The Way']);
     await act(async () => {
       $('[data-testid=ld-courses-all]').click();
     });
@@ -249,5 +249,18 @@ describe("categories, Today's Word and collections", () => {
     expect($$('[data-testid=ld-featured] [data-testid=ld-lesson-card]').length).toBeGreaterThan(0);
     expect($$('[data-testid=ld-collection-relationships] [data-testid=ld-lesson-card]').length).toBeGreaterThan(5);
     expect($$('[data-testid=ld-newest] [data-testid=ld-lesson-card]').length).toBe(12);
+  });
+
+  // Darrell 2026-12-25, looking at All Courses: "Heart the series?"
+  it('every course, every series and every lesson card has its own heart, and the heart opens nothing', async () => {
+    await mount();
+    for (const [box, tile] of [['.ld-coursebox', 'ld-course'], ['.ld-serbox', 'ld-series-tile'], ['.ld-cardbox', 'ld-lesson-card']]) {
+      expect($$(box).length, box).toBeGreaterThan(0);
+      for (const b of $$(box)) {
+        const heart = b.querySelector('[data-testid=like-button]');
+        expect(heart, box).toBeTruthy();
+        expect(b.querySelector(`[data-testid=${tile}]`).contains(heart), 'a button inside a button').toBe(false);
+      }
+    }
   });
 });

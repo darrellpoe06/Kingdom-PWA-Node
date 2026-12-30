@@ -40,7 +40,8 @@ export function useOpenLessonRequest({ courses, viaStudio, resumeNow }) {
     const course = courseForRequest(live.current.courses, req);
     if (!course) return; // not in the catalog yet: keep it for when the catalog arrives
     waiting.current = null;
-    if (live.current.viaStudio(course.key, req.lessonId)) return;
+    // A tapped card opens Read at the top; a request that names a sentence goes to its place (DR-2184).
+    if (live.current.viaStudio(course.key, req.lessonId, req.atPlace ? {} : { mode: 'read', top: true })) return;
     live.current.resumeNow({ courseKey: course.key, lessonId: req.lessonId });
   }, []);
 

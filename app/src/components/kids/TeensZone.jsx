@@ -14,8 +14,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import './kids-zone.css';
 import { resolveChurch } from '../../lib/resolve-church.js';
 import { verseText } from '../../lib/bible-kjv.js';
-import { fetchLearnerRecords, saveLearnerRecord } from '../../lib/learner-records-sync.js';
-import { askTutor } from '../../lib/class-tutor.js';
+import { fetchMyRecords, saveLearnerRecord } from '../../lib/learner-records-sync.js';
+import { askAri } from '../../lib/ask-ari.js';
 import { upcomingAnnounced } from '../../lib/home-week.js';
 import { YOUTH_DOORS, TEEN_BANDS, weeklyVerse, weeklyLesson, weekIndex } from '../../lib/youth-zone.js';
 import { TriviaCard } from '../Engagement.jsx';
@@ -41,9 +41,9 @@ export default function TeensZone({
   setChurchView = null,
   now = null,
   loadVerse = verseText,
-  fetchRecords = fetchLearnerRecords,
+  fetchRecords = fetchMyRecords,
   saveRecord = saveLearnerRecord,
-  ask = askTutor,
+  ask = askAri,
   teenBand = 'youth',
   setTeenBand = null,
   setDoor = null,

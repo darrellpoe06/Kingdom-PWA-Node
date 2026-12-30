@@ -11,6 +11,7 @@
 // no device-font emoji (icons via UiIcon). Posters are external (TVmaze); a broken
 // image collapses to a titled placeholder.
 // =============================================================================
+import { entersSend } from '../lib/enter-sends.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SectionTitle } from './shared.jsx';
 import UiIcon from './UiIcon.jsx';
@@ -32,6 +33,7 @@ import { TV_SHARING_ENABLED } from '../lib/tv-circle-sync.js';
 import TVCircle from './TVCircle.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import { createDebouncer } from '../lib/table-sync.js';
+import { newestFirst } from '../lib/newest-first.js'; import { namedAs } from '../lib/given-name.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 const BTN = 'text-[0.6875rem] uppercase tracking-wider px-2 py-1 focus:outline focus:outline-2 focus:outline-[#B85838]';
@@ -280,8 +282,14 @@ function ShowCard({ show, me, state, onStatus, onRate, onAddComment, onReact, on
             <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold">Watch it through The Way</span>
             <p className="text-xs text-[#1A1815]" style={serif}>{discernmentPromptFor(show.id)}</p>
           </div>
+          <div className="flex gap-1.5 mb-2">
+            <label className="sr-only" htmlFor={`cm-${show.id}`}>Add a comment</label>
+            <input id={`cm-${show.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (entersSend(e)) send(); }}
+              placeholder="What did you think? Keep it real…" className="flex-1 text-sm px-2 py-1 border border-[#E8E4DC] text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" style={serif} />
+            <button type="button" onClick={send} disabled={!draft.trim()} className={`${BTN} border border-[#B85838] text-[#B85838] hover:bg-[#B85838] hover:text-white disabled:opacity-50`}>Post</button>
+          </div>
           <div className="space-y-2 mb-2">
-            {comments.length ? comments.map((c) => (
+            {comments.length ? newestFirst(comments).map((c) => (
               <div key={c.id} className="text-sm">
                 <span className="text-[0.6875rem] text-[#5A6E3D] font-semibold">{c.author}</span>
                 <p className="text-[#1A1815]" style={serif}>{c.text}</p>
@@ -299,12 +307,6 @@ function ShowCard({ show, me, state, onStatus, onRate, onAddComment, onReact, on
                 </div>
               </div>
             )) : <p className="text-xs text-[#5A5751] italic" style={serif}>No one’s said anything yet — start it off.</p>}
-          </div>
-          <div className="flex gap-1.5">
-            <label className="sr-only" htmlFor={`cm-${show.id}`}>Add a comment</label>
-            <input id={`cm-${show.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
-              placeholder="What did you think? Keep it real…" className="flex-1 text-sm px-2 py-1 border border-[#E8E4DC] text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" style={serif} />
-            <button type="button" onClick={send} disabled={!draft.trim()} className={`${BTN} border border-[#B85838] text-[#B85838] hover:bg-[#B85838] hover:text-white disabled:opacity-50`}>Post</button>
           </div>
         </div>
       )}
@@ -396,7 +398,7 @@ export default function TVTime({ email = null }) {
   const [importText, setImportText] = useState('');
   const [importMsg, setImportMsg] = useState('');
   const seq = useRef(0);
-  const me = useMemo(() => (email ? String(email).split('@')[0] : 'You'), [email]);
+  const me = useMemo(() => (email ? namedAs(email) : 'You'), [email]);
 
   const catalog = useMemo(() => [...customCatalog(state)], [state]);
   const buckets = useMemo(() => bucketShows(state, catalog), [state, catalog]);
@@ -609,7 +611,7 @@ export default function TVTime({ email = null }) {
       persist(next);
       const after = STATUSES.reduce((n, st) => n + bucketShows(next, customCatalog(next))[st.key].length, 0);
       setImportMsg(`Restored — ${Math.max(0, after - before)} added from your backup.`);
-    } catch { setImportMsg('That file wasn’t a Family Operating Systems backup or a TV Time export.'); }
+    } catch { setImportMsg('That file wasn’t a PoeTech backup or a TV Time export.'); }
   };
 
   const anyTracked = STATUSES.some((st) => buckets[st.key].length);
@@ -617,10 +619,10 @@ export default function TVTime({ email = null }) {
 
   return (
     <div className="w-full">
-      <SectionTitle eyebrow="Shows & movies · check off every episode · talk it · watch it through The Way">TV Time</SectionTitle>
+      <SectionTitle eyebrow="Shows & movies · check off every episode · talk it · watch it through The Way">PoeTech TV Time</SectionTitle>
 
       <p className="text-sm text-[#1A1815] mb-2" style={serif}>
-        Keep up with your shows and movies and talk about them with your people. Look one up — a show’s seasons come in and you check off each episode; a movie is a single tap to mark watched. It lives in the app (a website you install on any phone or computer), so it’s not going anywhere.
+        Keep up with your shows and movies and talk about them with your people. Look one up — a show’s seasons come in and you check off each episode; a movie is a single tap to mark watched. It lives in the PoeTech App (a website you install on any phone or computer), so it’s not going anywhere.
       </p>
       <p className="text-[0.6875rem] text-[#5A5751] mb-3" style={serif}>
         {email ? <span className="text-[#5A6E3D]">Your list follows your sign-in across your devices</span> : <span>Your list is saved on this device</span>}; <span className="text-[#5A6E3D]">circle sharing is live — start or join a circle in “Your circle” below to share your tagged shows</span>. Show info + posters: {TV_SOURCE.name}; movies: {MOVIE_SOURCE.name}.

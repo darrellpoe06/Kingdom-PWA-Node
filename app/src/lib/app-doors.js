@@ -69,10 +69,11 @@ export const DOORS = [
   {
     path: PERSONAL_DOOR,
     key: 'poetech',
-    label: 'Family Operating Systems',
+    label: 'PoeTech',
     instances: ['poe-family'],
     icon: '/icon-192.png',
     icon512: '/icon-512.png',
+    mark: '/icon-maskable-192.png', // the dark P a phone's home screen shows; the header wears it (DR-2209)
   },
   {
     path: '/lovecorner/app/',
@@ -187,6 +188,12 @@ export function currentDoor(pathname, search) {
     }
   } catch { /* malformed query: the path already decided */ }
   return byPath.get(PERSONAL_DOOR);
+}
+
+/** The name of the app a person is standing in, for a sheet every app shares (Darrell 2026-12-25,
+ *  in the church app: "This should be saying Love Corner... We want it to be the church"). */
+export function doorNameHere(loc = typeof window === 'undefined' ? null : window.location) {
+  return currentDoor(loc?.pathname, loc?.search).label;
 }
 
 // ── deep links a notification can carry ─────────────────────────────────────
@@ -304,4 +311,13 @@ export function consumeDmPeer() {
 export function resetDeepLinkForTests() {
   snapshot = null;
   snapshotTaken = false;
+}
+
+/** Which app a new account is being made in, kept on the account from its first moment (DR-2536). */
+export function signupApp(loc = typeof window === 'undefined' ? null : window.location) {
+  try {
+    return loc ? { signup_door: currentDoor(loc.pathname, loc.search).key } : {};
+  } catch {
+    return {};
+  }
 }

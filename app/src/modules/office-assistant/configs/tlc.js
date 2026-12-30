@@ -62,16 +62,16 @@ export const TLC_CONFIG = defineOfficeConfig({
     { time: '12:00–12:20', name: 'Daily CEO meeting', detail: 'Review priorities, check the calendar and deadlines, and write today’s task list.' },
     { time: '12:20–1:20', name: 'Marketing', detail: 'Create social posts, schedule content, design flyers in Canva, update the website.' },
     { time: '1:20–2:30', name: 'Business development', detail: 'Research referral sources, send emails, make outreach calls, update the outreach spreadsheet.' },
-    { time: '2:30–3:15', name: 'Poe Tech', detail: 'Test app features, record bugs/suggestions, enter customer + worker payments, verify.' },
+    { time: '2:30–3:15', name: 'PoeTech', detail: 'Test app features, record bugs/suggestions, enter customer + worker payments, verify.' },
     { time: '3:15–4:15', name: 'Executive support', detail: 'Enter QVS appointments, organize the calendar, reminders, grocery list + order (with approval), prep tomorrow.' },
     { time: '4:15–5:00', name: 'Wrap up', detail: 'Organize files + spreadsheets, finish tasks, write the daily summary, review tomorrow together (last 10–15 min debrief).' },
   ],
 
   weeklyPlan: [
     { day: 'Monday', focus: ['Weekly planning meeting', 'Create the week’s social schedule', 'Build the outreach list', 'Organize the calendar', 'Set weekly priorities'] },
-    { day: 'Tuesday', focus: ['Outreach calls + emails', 'Social media creation', 'Poe Tech testing'] },
+    { day: 'Tuesday', focus: ['Outreach calls + emails', 'Social media creation', 'PoeTech testing'] },
     { day: 'Wednesday', focus: ['Follow-up calls', 'Send flyers', 'Administrative work', 'Update spreadsheets'] },
-    { day: 'Thursday', focus: ['Outreach to new organizations', 'Poe Tech testing', 'Calendar management', 'Marketing content'] },
+    { day: 'Thursday', focus: ['Outreach to new organizations', 'PoeTech testing', 'Calendar management', 'Marketing content'] },
     { day: 'Friday', focus: ['Finish follow-ups', 'Weekly marketing report', 'Weekly outreach report', 'Organize next week', 'Review meeting'] },
   ],
 
@@ -92,7 +92,7 @@ export const TLC_CONFIG = defineOfficeConfig({
     'Any appointments I need to know about?',
     'Any flyers or graphics needed?',
     'Any clients or organizations to follow up with?',
-    'Any groceries or errands? Any Poe Tech work today?',
+    'Any groceries or errands? Any PoeTech work today?',
   ],
 
   emailTemplate:

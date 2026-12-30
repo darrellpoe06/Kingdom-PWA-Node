@@ -39,6 +39,7 @@ export function toDmShape(row, myUserId) {
     body: row.body ?? '',
     createdAt: row.created_at ?? null,
     readAt: row.read_at ?? null,
+    instanceId: row.instance_id ?? null,
     mine,
   };
 }

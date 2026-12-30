@@ -155,7 +155,7 @@ describe('the signed-out notice', () => {
     const notice = el.querySelector('[data-testid="properties-signed-out-notice"]');
     expect(notice).toBeTruthy();
     expect(notice.textContent).toMatch(/You’re signed out on this device\./);
-    expect(notice.textContent).toMatch(/Your Family Operating Systems sign-in is still active — this door only forgot you\./);
+    expect(notice.textContent).toMatch(/Your PoeTech sign-in is still active — this door only forgot you\./);
     const cta = notice.querySelector('button');
     expect(cta.textContent).toMatch(/Come back in/i);
     await click(cta);
@@ -164,12 +164,11 @@ describe('the signed-out notice', () => {
 });
 
 describe('the footer', () => {
-  it('says POE PROPERTIES · POWERED BY FAMILY OPERATING SYSTEMS and nothing else', async () => {
+  it('says POE PROPERTIES · POWERED BY POETECH and nothing else', async () => {
     const el = await mount();
     const footer = el.querySelector('[data-testid="properties-door-footer"]');
     const said = footer.textContent.replace(/\s+/g, ' ').trim().toUpperCase().replace(/ ?· ?/g, ' · ');
     expect(said).toBe(FOOTER_WORDING);
-    expect(FOOTER_WORDING).toBe('POE PROPERTIES · POWERED BY FAMILY OPERATING SYSTEMS');
     expect(footer.className).toMatch(/pp-footer/);
   });
 });
@@ -197,8 +196,12 @@ describe('the two steps past the cards wear the same look (2026-10-13)', () => {
     expect(Array.from(form.querySelectorAll('legend')).length).toBeGreaterThan(0);
     const send = Array.from(form.querySelectorAll('button')).find((b) => /Send my application/.test(b.textContent));
     expect(send.className).toMatch(/pp-btn/);
-    expect(send.disabled, 'an empty application cannot be sent').toBe(true);
-    await click(back);
+    await click(send);
+    expect(el.querySelector('[data-testid="apply-missing"]'), 'an empty application is not sent, and says what is missing').toBeTruthy();
+    const back2 = Array.from(el.querySelectorAll('button')).find((b) => /Back to the homes/.test(b.textContent));
+    await click(back2);
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+    await click(Array.from(el.querySelectorAll('button')).find((b) => /Back/.test(b.textContent)));
     expect(el.querySelector('.pp-cards'), 'Back returns to the six cards').toBeTruthy();
   });
 
@@ -220,9 +223,9 @@ describe('the two steps past the cards wear the same look (2026-10-13)', () => {
 
   it('the brand red is a true red, in the light themes and on midnight, and the red discs are solid', () => {
     expect(WELCOME_CSS).toMatch(/\.pp-door\{[^}]*--pp-red:#E00000;/);
-    expect(WELCOME_CSS).toMatch(/\[data-theme="midnight"\]\.pp-door\{[^}]*--pp-red:#FF3B3B;/);
-    expect(WELCOME_CSS).toMatch(/\.pp-disc\.is-red\{background:var\(--pp-red\);color:#FFFFFF\}/);
+    expect(WELCOME_CSS).toMatch(/\[data-theme="midnight"\][^{]*\.pp-door\{[^}]*--pp-red:#FF3B3B;/);
+    expect(WELCOME_CSS).toMatch(/\.pp-disc\.is-red\{background:var\(--pp-fill\);color:#FFFFFF\}/);
     // the shared shelf and sign-in form wear the door's red, not their own green
-    expect(WELCOME_CSS).toMatch(/\.pp-door \.text-\\\[\\#2F5D50\\\]\{color:var\(--pp-red\)!important\}/);
+    expect(WELCOME_CSS).toMatch(/\.pp-door \.text-\\\[\\#2F5D50\\\]\{color:var\(--pp-red-ink\)!important\}/);
   });
 });

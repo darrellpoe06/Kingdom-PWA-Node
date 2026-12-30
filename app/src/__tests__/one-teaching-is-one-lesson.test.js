@@ -217,7 +217,49 @@ describe('a retired lesson still answers its own link', () => {
     const OLD431 = 'll431-the-sovereignty-of-yahweh-in-current-events-understanding-his-judgment-and-kingdom';
     // 2026-12-20 (DR-2097): L423 folded into L390, the third retired id.
     const OLD423 = 'll423-understanding-true-biblical-prophecies-and-identity-part-one-the-original-israelites';
-    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423]);
+    // 2026-12-20 (DR-2109): L409 folded into ll389.
+    const OLD409 = 'll409-the-faith-and-community-of-black-men-part-1-belief-and-practice';
+    // 2026-12-20 (DR-2110): L426 folded into ll397.
+    const OLD426 = 'll426-finding-identity-and-truth-in-yahwehs-word-a-liberating-revelation';
+    // 2026-12-21 (DR-2129): L425 folded into ll383.
+    const OLD425 = 'll425-the-unfinished-struggle-for-racial-justice-a-biblical-perspective';
+    // 2026-12-21 (DR-2130): L427 folded into ll388.
+    const OLD427 = 'll427-the-importance-of-biblical-integrity-and-spiritual-preparedness';
+    // 2026-12-21 (DR-2131): L428 folded into ll379.
+    const OLD428 = 'll428-the-strategic-shift-in-black-communities-peace-and-autonomy';
+    // 2026-12-21 (DR-2132): L430 folded into ll391.
+    const OLD430 = 'll430-the-return-of-christ-and-eternal-destiny';
+    // 2026-12-21 (DR-2133): L433 folded into ll392.
+    const OLD433 = 'll433-addressing-racial-microaggressions-in-the-workplace-part-1-of-6';
+    // 2026-12-22 (DR-2141): L434 folded into ll396.
+    const OLD434 = 'll434-engaging-with-diverse-perspectives-standing-on-truth';
+    // 2026-12-22 (DR-2142): L436 folded into ll398.
+    const OLD436 = 'll436-pursuing-justice-with-unconditional-love';
+    // 2026-12-22 (DR-2143): L444 folded into ll400.
+    const OLD444 = 'll444-understanding-history-through-the-lens-of-scripture-part-1-the-shaping-of';
+    // 2026-12-22 (DR-2144): L445 folded into ll378.
+    const OLD445 = 'll445-the-biblical-purpose-and-proper-practice-of-tongues-in-church-worship';
+    // 2026-12-22 (DR-2145): L446 folded into ll381.
+    const OLD446 = 'll446-the-rise-and-decline-of-black-towns-part-i-foundations-in-scripture';
+    // 2026-12-22 (DR-2153): L449 folded into ll393.
+    const OLD449 = 'll449-the-importance-of-accountability-and-unity-among-black-communities';
+    // 2026-12-22 (DR-2164): L429 folded into ll382.
+    const OLD429 = 'll429-systemic-racism-and-its-impact-on-society';
+    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430, OLD433, OLD434, OLD436, OLD444, OLD445, OLD446, OLD449, OLD429]);
+    expect(RETIRED_LESSONS[OLD429].lessonId).toBe('ll382-hatred-is-expensive-hamans-ten-thousand-talents-the-drained');
+    expect(RETIRED_LESSONS[OLD449].lessonId).toBe('ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before');
+    expect(RETIRED_LESSONS[OLD446].lessonId).toBe('ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns');
+    expect(RETIRED_LESSONS[OLD445].lessonId).toBe('ll378-unto-edifying-not-into-the-air');
+    expect(RETIRED_LESSONS[OLD444].lessonId).toBe('ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the');
+    expect(RETIRED_LESSONS[OLD436].lessonId).toBe('ll398-mercy-rejoiceth-against-judgment-the-all-season-soldier');
+    expect(RETIRED_LESSONS[OLD434].lessonId).toBe('ll396-the-ear-trieth-words-the-speaker-who-was-uninvited');
+    expect(RETIRED_LESSONS[OLD433].lessonId).toBe('ll392-no-respect-of-persons-at-work-the-low-expectation-the-just');
+    expect(RETIRED_LESSONS[OLD430].lessonId).toBe('ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from');
+    expect(RETIRED_LESSONS[OLD428].lessonId).toBe('ll379-in-returning-and-rest-a-people-who-stayed-home-the-burden');
+    expect(RETIRED_LESSONS[OLD427].lessonId).toBe('ll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the');
+    expect(RETIRED_LESSONS[OLD425].lessonId).toBe('ll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race');
+    expect(RETIRED_LESSONS[OLD426].lessonId).toBe('ll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested');
+    expect(RETIRED_LESSONS[OLD409].lessonId).toBe('ll389-not-by-might-nor-by-power-the-light-the-young-are-leaving');
     expect(RETIRED_LESSONS[OLD423].lessonId).toBe('ll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and');
     expect(RETIRED_LESSONS[OLD].lessonId).toBe(NEW);
     expect(RETIRED_LESSONS[OLD].courseKey).toBe('living-lessons');

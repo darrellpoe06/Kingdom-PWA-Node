@@ -18,6 +18,7 @@
 // RLS is the real enforcement; the client mirrors it only so the UI matches.
 // =============================================================================
 import supabase from './supabase.js';
+import { held } from './held.js';
 import { churchInstanceId } from './church-instance.js';
 import { normalizeTitle } from './choir-songbook.js';
 import { parseServiceTitle } from './choir-sync.js';
@@ -81,11 +82,11 @@ export async function toggleSongLove(titleOrKey, hasLoved, displayName) {
   if (!tenantId) return { skipped: 'no-church' };
   const userId = session.user.id;
   if (hasLoved) {
-    const { error } = await supabase.from('choir_song_loves')
+    const { error } = await held.from('choir_song_loves')
       .delete().eq('instance_id', tenantId).eq('title_key', titleKey).eq('user_id', userId);
     return error ? { skipped: 'delete-error', error } : { saved: true, loved: false };
   }
-  const { error } = await supabase.from('choir_song_loves')
+  const { error } = await held.from('choir_song_loves')
     .insert({ instance_id: tenantId, title_key: titleKey, user_id: userId });
   return error ? { skipped: 'insert-error', error } : { saved: true, loved: true };
 }
@@ -105,7 +106,7 @@ export async function saveSongCrossRef(rowIds, fields) {
     soloist: (fields.soloist || '').trim() || null,
   };
   if (fields.sermonRef !== undefined) patch.sermon_ref = fields.sermonRef || null;
-  const { error } = await supabase.from('choir_songs').update(patch).in('id', ids);
+  const { error } = await held.from('choir_songs').update(patch).in('id', ids);
   return error ? { skipped: 'update-error', error } : { saved: true, count: ids.length };
 }
 
@@ -168,7 +169,7 @@ async function insertArchiveRows(ctx, rows) {
   const { data: existing } = await supabase.from('choir_songs').select('video_id, title').eq('instance_id', ctx.tenantId);
   const fresh = selectNewArchiveSongs(rows, (existing || []).map((e) => ({ videoId: e.video_id, title: e.title })));
   if (!fresh.length) return { imported: 0, scanned: rows.length };
-  const { error } = await supabase.from('choir_songs').insert(fresh.map((r) => archiveRowToInsert(ctx, r)));
+  const { error } = await held.from('choir_songs').insert(fresh.map((r) => archiveRowToInsert(ctx, r)));
   if (error) return { skipped: 'insert-error', error };
   return { imported: fresh.length, scanned: rows.length };
 }
@@ -234,6 +235,6 @@ export async function scanArchiveForSongs(displayName) {
 // A steward confirms an archive-seeded song is correct (clears needs_review), or
 // rejects it (deletes the seeded row). Owner/admin via RLS.
 export async function confirmArchiveSong(rowId) {
-  const { error } = await supabase.from('choir_songs').update({ needs_review: false }).eq('id', rowId);
+  const { error } = await held.from('choir_songs').update({ needs_review: false }).eq('id', rowId);
   return error ? { skipped: 'update-error', error } : { saved: true };
 }

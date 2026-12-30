@@ -19,6 +19,7 @@
 // a guest may ask for any length up to a year; 0276 / DR-0959).
 // =============================================================================
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { localToday } from '../../lib/giving-records.js';
 import { boundedRead } from '../../lib/bounded-read.js';
 import { loadBookedNights, requestAStay, loadDoorStays, addDoorStay, decideStay, loadStayPayment } from './cloud.js';
 import {
@@ -47,7 +48,7 @@ export function MonthCalendar({ year, month, taken, today, checkIn, checkOut, on
               const past = d < today;
               const chosen = checkIn && (d === checkIn || (checkOut && d >= checkIn && d < checkOut));
               const cls = isTaken ? 'bg-[#1A1815] text-[#FAF8F4] line-through'
-                : past ? 'text-[#B9B4AA]'
+                : past ? 'text-[#6B665E]'
                   : chosen ? 'bg-[#2F5D50] text-white'
                     : 'text-[#1A1815] hover:bg-[#F0EDE6]';
               return (
@@ -211,8 +212,8 @@ export function BookAStay({ rentalId, placeName = 'this place', rate = null, tod
 export function StayDesk({ instanceId, rentalId, today = iso(new Date()) }) {
   const [rows, setRows] = useState(null);
   const [msg, setMsg] = useState('');
-  const [blk, setBlk] = useState({ from: '', to: '', reason: '' });
-  const [own, setOwn] = useState({ from: '', to: '', name: '', phone: '' });
+  const [blk, setBlk] = useState({ from: localToday(), to: '', reason: '' });
+  const [own, setOwn] = useState({ from: localToday(), to: '', name: '', phone: '' });
 
   const reload = useCallback(async () => {
     const r = await boundedRead(loadDoorStays(rentalId), READ_MS, { ok: false });

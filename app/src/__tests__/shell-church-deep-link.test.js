@@ -92,7 +92,8 @@ describe('the seed leaves a deep-link URL alone', () => {
   it('and for a whole-course link, and every church sub', () => {
     const course = lessonQuery({ courseKey: 'world-issues' });
     expect(navKey(parseNav(course))).toBe(navKey(bootedFrom(course)));
-    for (const sub of VALID_CHURCH_SUBS) {
+    // The retired page is the one address the seed does rewrite, to Learn (DR-2397).
+    for (const sub of VALID_CHURCH_SUBS.filter((x) => x !== 'eternal-algorithms')) {
       const s = `?view=church&sub=${sub}`;
       expect(navKey(parseNav(s)), `seed would rewrite ?sub=${sub}`).toBe(navKey(bootedFrom(s)));
     }
@@ -145,7 +146,7 @@ describe('every Church sub-tab the shell renders is deep-linkable', () => {
   it('each one is in VALID_CHURCH_SUBS and round-trips through the URL', () => {
     for (const sub of rendered) {
       expect(VALID_CHURCH_SUBS, `?sub=${sub} renders a branch but is not routable`).toContain(sub);
-      expect(initialChurchView(`?view=church&sub=${sub}`)).toBe(sub);
+      expect(initialChurchView(`?view=church&sub=${sub}`)).toBe(sub === 'eternal-algorithms' ? 'learn' : sub); // DR-2397
     }
   });
 

@@ -185,7 +185,7 @@ describe('L260 exists, is numbered, and carries the day it joined the course', (
     expect(LIVING_LESSONS_ADDED[ID]).toBe('2026-10-27');
   });
   it('names its road honestly — sent INSIDE the app, researched on our own machines', () => {
-    expect(L.lesson).toContain('Darrell sent a video into the app');
+    expect(L.lesson).toContain('Darrell sent a video into the PoeTech app');
     expect(L.lesson).toContain('research road');
     expect(L.lesson).toContain('on our own machines');
   });

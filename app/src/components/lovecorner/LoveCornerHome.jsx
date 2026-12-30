@@ -16,7 +16,7 @@
 //   • The feature cards and the week strip are lib/home-week.js over that
 //     same record; announced events are filtered to the future; when none
 //     remain the card says so (never an invented event).
-//   • The course count is LEARN_CATALOG.length; the ministry count is the
+//   • The course count is LEARN_SHELF.length; the ministry count is the
 //     registry's length. No number here is typed.
 //   • Progress is never painted: a signed-out viewer is invited to sign in; a
 //     signed-in viewer's progress lives in Learn, where it is read from rows.
@@ -26,15 +26,16 @@
 // the one user-invited top scroll); reduced motion respected (the carousel
 // never auto-advances).
 import React, { useMemo } from 'react';
+import { CardRow } from '../OpenRow.jsx';
 import UiIcon from '../UiIcon.jsx';
-import { InstituteArt } from '../ChurchInstitute.jsx';
+import { InstituteArt } from '../InstituteArt.jsx';
 import { resolveChurch } from '../../lib/resolve-church.js';
 import { liveStatus } from '../../lib/church-live.js';
 import { featureCards, weekStrip, todayLine, nextService } from '../../lib/home-week.js';
 import { requestChurchHomeSection } from '../../lib/church-home-section.js';
-import { LEARN_CATALOG } from '../../lib/learn-catalog.js';
+import { LEARN_SHELF } from '../../lib/learn-shelf.js';
 import { CHURCH_MINISTRIES } from '../../lib/church-ministries.js';
-import { INSTITUTE_META } from '../../lib/church-institute.js';
+import { INSTITUTE_META } from '../../lib/church-institute-meta.js';
 import { motionBehavior } from '../../lib/gentle-motion.js';
 import { isChurchDoorContext } from '../../lib/church-own-door.js';
 import ChurchOfficeBoard, { useChurchSite } from './ChurchOfficeBoard.jsx';
@@ -92,7 +93,7 @@ export default function LoveCornerHome({ church = null, setChurchView = null, si
   );
   const week = useMemo(() => weekStrip(c.services || [], at), [c.services, at]);
   const today = useMemo(() => todayLine(c.services || [], at), [c.services, at]);
-  const courseCount = Array.isArray(LEARN_CATALOG) ? LEARN_CATALOG.length : 0;
+  const courseCount = LEARN_SHELF.length;
   const ministryCount = Array.isArray(CHURCH_MINISTRIES) ? CHURCH_MINISTRIES.length : 0;
 
   // A door: a sub-tab (the shell mounts it) and, for the Church home, the
@@ -321,7 +322,7 @@ export default function LoveCornerHome({ church = null, setChurchView = null, si
 
       {/* ROTATING FEATURE — swiped by the reader, never auto-advanced */}
       <div className="lc-feature" role="region" aria-label="This week at The Love Corner">
-        <div className="lc-feat-track" data-testid="lc-feature-cards">
+        <CardRow what="this week" slides="lc-feat-track" wraps="lc-feat-all" data-testid="lc-feature-cards">
           {cards.map((card) => (
             <button
               key={card.id}
@@ -335,7 +336,7 @@ export default function LoveCornerHome({ church = null, setChurchView = null, si
               <span className="lc-p">{card.body}</span>
             </button>
           ))}
-        </div>
+        </CardRow>
       </div>
 
       {/* FROM THE CHURCH OFFICE: the calendar, the letter, the flyers it published (DR-1550) */}

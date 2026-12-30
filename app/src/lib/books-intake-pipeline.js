@@ -39,16 +39,28 @@ export const STATUS_LABEL = Object.freeze({
 
 const newId = () => `bk-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
+// A step that talks to the network or the device must never leave the screen on "reading..." forever.
+// The original is already on the device before any deadline starts, so a late step costs time, not the file.
+export const CLOUD_COPY_MS = 8000;
+export const READ_MS = 45000;
+const TIMED_OUT = Symbol('timed-out');
+function withDeadline(work, ms) {
+  let t;
+  const clock = new Promise((resolve) => { t = setTimeout(() => resolve(TIMED_OUT), ms); });
+  return Promise.race([Promise.resolve(work), clock]).finally(() => clearTimeout(t));
+}
+
 /** Step 1. The original, kept before anything else happens. */
-export async function receive(file, { store, now = () => new Date().toISOString(), cloudKeep = null, demo = false } = {}) {
+export async function receive(file, { store, now = () => new Date().toISOString(), cloudKeep = null, demo = false, cloudMs = CLOUD_COPY_MS } = {}) {
   const doc = {
     id: newId(), receivedAt: now(), name: (file && file.name) || 'document', size: (file && file.size) || 0,
     type: (file && file.type) || '', blob: file, status: 'received', questions: [], links: [], cloud: null,
   };
   await store.putDoc(doc);
   if (cloudKeep && !demo) {
-    const cloud = await cloudKeep(file, doc).catch(() => ({ ok: false, reason: 'error' }));
-    doc.cloud = cloud;
+    const done = await withDeadline(Promise.resolve().then(() => cloudKeep(file, doc)).catch(() => ({ ok: false, reason: 'error' })), cloudMs);
+    // Not confirmed in time: say so, keep going. The copy on this device is what review reads.
+    doc.cloud = done === TIMED_OUT ? { ok: false, reason: 'timeout', message: 'Kept on this device; the household shelf copy was not confirmed in time.' } : done;
     await store.putDoc(doc);
   }
   return doc;
@@ -65,13 +77,17 @@ function answersOf(doc) {
  * again with the answers applied. Never throws; a failure is a question.
  */
 export async function processDoc(doc, ctx) {
-  const { store, known = {}, hint = null, reader = readAnyFile, readerDeps = {}, today } = ctx;
+  const { store, known = {}, hint = null, reader = readAnyFile, readerDeps = {}, today, readMs = READ_MS } = ctx;
   let read = doc.read || null;
   // A download read by an older table reader is read again from the kept file.
   if (read && isTableRead(read) && read.readerVersion !== TABLE_READER_VERSION && doc.blob) read = null;
   let readError = null;
   if (!read) {
-    try { read = await reader(doc.blob, readerDeps); } catch (e) { readError = (e && e.message) || 'unreadable'; }
+    try {
+      const got = await withDeadline(Promise.resolve().then(() => reader(doc.blob, readerDeps)), readMs);
+      if (got === TIMED_OUT) readError = 'reading took too long; the file is kept';
+      else read = got;
+    } catch (e) { readError = (e && e.message) || 'unreadable'; }
   }
   if (readError) {
     const questions = mergeQuestions(doc.questions, questionsFor(doc, { readError }));
@@ -345,7 +361,7 @@ export async function answer(doc, questionId, value, ctx) {
 export async function decideRows(doc, decisions, ctx) {
   const merged = { ...(doc.rowDecisions || {}) };
   for (const [k, v] of Object.entries(decisions || {})) {
-    if (!v || (!v.exclude && !v.category && !v.addAnyway)) delete merged[k];
+    if (!v || (!v.exclude && !v.category && !v.addAnyway && !v.resolved)) delete merged[k];
     else merged[k] = { ...(merged[k] || {}), ...v };
   }
   return processDoc({ ...doc, rowDecisions: merged }, ctx);

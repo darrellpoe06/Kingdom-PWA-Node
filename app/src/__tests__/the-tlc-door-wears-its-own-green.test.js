@@ -80,7 +80,10 @@ describe('the palette is the reference, measured', () => {
 
 describe('the TLC door opens in TLC’s colors, and no other door moved', () => {
   it('the door has its own fallback, registered in the picker', () => {
-    expect(TLC_DEFAULT_THEME).toBe('tlc');
+    // DR-2471: the door's first look is the approved powder blue & navy;
+    // ivory & forest stays registered in the picker, one tap away.
+    expect(TLC_DEFAULT_THEME).toBe('tlcblue');
+    expect(THEMES.some((t) => t.key === 'tlcblue')).toBe(true);
     expect(THEMES.some((t) => t.key === 'tlc')).toBe(true);
     expect(DOOR).toContain('useThemePref(TLC_DEFAULT_THEME)');
     // ...and the shell, whose hook paints the bars last, asks for it by the DOOR too.
@@ -94,6 +97,7 @@ describe('the TLC door opens in TLC’s colors, and no other door moved', () => 
     expect(THEMES[1].key).toBe('lovecorner');
     expect(THEMES[2].key).toBe('night'); // the Love Corner by night rides beside its cream sibling (DR-1483)
     expect(THEMES[3].key).toBe('tlc');
+    expect(THEMES[4].key).toBe('tlcblue'); // DR-2471 rides beside it
   });
 
   it('the theme paints the phone’s bars; the door no longer writes a fixed ink over them (DR-0744)', () => {
@@ -190,8 +194,8 @@ describe('a device that chose a palette in the family app still opens the TLC do
       expect(getThemeScope()).toBe('tlc');
       // the door's default, not the family's choice, and not the caller's
       // fallback either — every picker in the door agrees on tlc
-      expect(readThemePref(DEFAULT_THEME)).toBe('tlc');
-      expect(readThemePref('cream')).toBe('tlc');
+      expect(readThemePref(DEFAULT_THEME)).toBe('tlcblue');
+      expect(readThemePref('cream')).toBe('tlcblue');
     });
   });
 
@@ -199,9 +203,9 @@ describe('a device that chose a palette in the family app still opens the TLC do
     withStorage(() => {
       store.set('poe-theme-pref', 'heritage');
       enterTlcDoorContext('?tlc=1');
-      saveThemePref('midnight');
-      expect(readThemePref()).toBe('midnight');
-      expect(store.get('poe-theme-pref:tlc')).toBe('midnight');
+      saveThemePref('tlc');
+      expect(readThemePref()).toBe('tlcblue'); // DR-2475: TLC is locked to its light look
+      expect(store.get('poe-theme-pref:tlc')).toBe('tlc');
       expect(store.get('poe-theme-pref')).toBe('heritage');
       // back in the family app (no scope), Heritage is untouched
       setThemeScope('');

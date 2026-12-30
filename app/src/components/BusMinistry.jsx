@@ -17,7 +17,9 @@
 // Word-first: "Bear ye one another’s burdens" (Galatians 6:2); the reminders so
 // "all things be done decently and in order" (1 Corinthians 14:40).
 // =============================================================================
+import { useWhatWeHave } from '../lib/what-we-have.js';
 import React, { useEffect, useMemo, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import { SectionTitle } from './shared.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import DirectMessages from './DirectMessages.jsx';
@@ -27,13 +29,13 @@ import { resolveChurch } from '../lib/resolve-church.js';
 import {
   getBusAccess,
   subscribeDrivers, subscribeRoutes, subscribeVans, subscribeSchedule, subscribeReminders, subscribeBusMessages, subscribeRequests,
-  saveDriver, removeDriver, saveRoute, removeRoute, addStarterRoutes, saveVan, removeVan, addStarterVans,
+  saveDriver, removeDriver, connectDriver, inviteDriver, inviteHanded, setDriverRole, saveRoute, removeRoute, addStarterRoutes, saveVan, removeVan, addStarterVans,
   saveScheduleRow, removeScheduleRow, setScheduleStatus, scheduleReminders, markReminderSent, acknowledgeReminder,
   sendBusMessage, submitRequest, updateRequest,
   subscribeRideRequests, submitRideRequest, updateRideRequest,
   coverageForDate, buildReminderPlan, dueReminders, overdueReminders, remindSendOn,
   serviceSlots, upcomingServices, serviceRunLabel, rowMatchesRun,
-  serviceWindow, driverRoleLabel, scheduleStatusLabel, requestStatusLabel, DRIVER_ROLES, REQUEST_STATUS,
+  serviceWindow,  scheduleStatusLabel, requestStatusLabel, REQUEST_STATUS,
   validateRideRequest, rideRequestStatusLabel, rideRequestOpen, RIDE_REQUEST_STATUS,
   DEFAULT_ARRIVE, DEFAULT_END,
 } from '../lib/bus-ministry-sync.js';
@@ -42,6 +44,13 @@ import {
   upcomingMeetings, meetingProviderLabel, meetingStatusLabel, MEETING_PROVIDERS,
   meetingSpaceLabel, canBookSpace, spaceCap,
 } from '../lib/ministry-meetings-sync.js';
+import { newestFirst } from '../lib/newest-first.js';
+import BusRoster from './BusRoster.jsx';
+import BusTeam, { YourDriver, useBusTeam } from './BusTeam.jsx';
+import { listInstanceMembersStrict } from '../lib/member-roles.js';
+import { KEPT_CHANGED, keptWords } from '../lib/kept.js';
+import { BUS_JOINED } from '../lib/bus-invite.js';
+import { sentenceFor } from '../lib/church-access.js';
 
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
 const FIELD = 'w-full p-2 border border-[#E8E4DC] text-sm bg-white focus:outline focus:outline-2 focus:outline-[#B85838]';
@@ -67,6 +76,8 @@ export function riderProblem(skipped) {
       return 'You are signed out, so the request could not be sent. Sign in and send it again — nothing you typed is lost.';
     case 'no-church':
       return 'Your account is not linked to the church yet, so there is nowhere to send this. Ask the office to add you, then send it again.';
+    case 'enough-today':
+      return 'Three requests from you are already in today. Someone from the bus ministry will answer those first.';
     case 'incomplete':
       return 'The request needs your name, a phone number, the pickup address and which van before it can be sent.';
     case 'insert-error':
@@ -100,12 +111,31 @@ export default function BusMinistry({ church = null }) {
   const [err, setErr] = useState('');
 
   useEffect(() => onAuthChange((s) => setSignedIn(!!s)), []);
+  // Until the church answers, this page says it is checking. It never shows a leader the rider's page for a slow signal.
+  const [asked, setAsked] = useState(0);
+  const [checking, setChecking] = useState(true);
+  const [people, setPeople] = useState([]); // the church's people, for the office only: a name can be picked, not typed
   useEffect(() => {
-    if (!signedIn) { setAccess({ signedIn: false, canSee: false, canEdit: false }); return undefined; }
+    if (!access.office || !access.tenantId) return undefined;
     let alive = true;
-    getBusAccess().then((a) => { if (alive) setAccess(a); });
+    listInstanceMembersStrict(access.tenantId)
+      .then((rows) => alive && setPeople(rows.filter((m) => m.displayName).map((m) => ({ userId: m.userId, name: m.displayName })).sort((a, b) => a.name.localeCompare(b.name))))
+      .catch(() => {}); // the list only saves typing; without it a person is invited
     return () => { alive = false; };
-  }, [signedIn]);
+  }, [access.office, access.tenantId]);
+  useEffect(() => {
+    const again = () => setAsked((n) => n + 1); // an invite was just opened on this phone
+    const on = [BUS_JOINED, KEPT_CHANGED, 'online'];
+    on.forEach((n) => window.addEventListener(n, again));
+    return () => on.forEach((n) => window.removeEventListener(n, again));
+  }, []);
+  useEffect(() => {
+    if (!signedIn) { setAccess({ signedIn: false, canSee: false, canEdit: false }); setChecking(false); return undefined; }
+    let alive = true;
+    if (!asked) setChecking(true); // a re-check keeps the page that is up
+    getBusAccess().then((a) => { if (alive) { setAccess(a); setChecking(false); } });
+    return () => { alive = false; };
+  }, [signedIn, asked]);
 
   useEffect(() => {
     if (!signedIn || !access.canSee) return undefined;
@@ -151,6 +181,14 @@ export default function BusMinistry({ church = null }) {
           "Bear ye one another's burdens, and so fulfil the law of Christ." — Galatians 6:2 (KJV)
         </p>
         {err && <p className="text-xs text-[#991B1B]" role="alert">{err}</p>}
+        {checking && <p className="text-sm text-[#5A5751]" role="status">Checking your place on the bus ministry…</p>}
+        {!checking && access.unavailable && (
+          <div className={`${CARD} space-y-2`} role="alert" data-testid="bus-unavailable">
+            <p className="text-sm text-[#1A1815]">{sentenceFor(access)}</p>
+            <button type="button" onClick={() => { setChecking(true); setAsked((n) => n + 1); }} className={`${BTN} !min-h-[44px] bg-[#1A1815] text-white`}>Try again</button>
+            <p className="text-xs text-[#5A5751]">You can still ask for a ride below.</p>
+          </div>
+        )}
         <RiderRequestPanel slots={slots} myRequests={rideRequests.filter((r) => r.mine)} reportSkip={reportSkip} />
         <p className="text-xs text-[#5A5751] mt-2">
           Drive with the ministry? Ask Deacon Anderson (the coordinator) to add you to the driver roster, and the schedule, reminders, and messages will show here.
@@ -162,10 +200,10 @@ export default function BusMinistry({ church = null }) {
   const sections = [
     { id: 'sunday', label: 'Next service', icon: 'calendar', render: () => <SundayPanel {...{ slots, schedule, routes, reminders, canEdit, setErr, reportSkip }} /> },
     { id: 'schedule', label: 'Schedule', icon: 'calendar', render: () => <SchedulePanel {...{ slots, schedule, routes, vans, drivers, canEdit, reportSkip }} /> },
-    { id: 'roster', label: 'Drivers', icon: 'users', render: () => <RosterPanel {...{ drivers, canEdit, reportSkip, dmRoster }} /> },
+    { id: 'roster', label: 'Drivers', icon: 'users', render: () => <BusRoster {...{ drivers, canEdit, office: !!access.office, reportSkip, dmRoster, save: saveDriver, remove: removeDriver, connect: connectDriver, invite: inviteDriver, handed: inviteHanded, setRole: setDriverRole, people }} /> },
     { id: 'fleet', label: 'Routes & Vans', icon: 'pin', render: () => <FleetPanel {...{ routes, vans, canEdit, reportSkip }} /> },
     { id: 'reminders', label: 'Reminders', icon: 'phone', render: () => <RemindersPanel {...{ reminders, canEdit, reportSkip }} /> },
-    { id: 'meetings', label: 'Meetings', icon: 'monitor', render: () => <MeetingsPanel {...{ meetings, canEdit, reportSkip }} /> },
+    { id: 'meetings', label: 'Meetings', icon: 'monitor', render: () => <MeetingsPanel {...{ meetings, canEdit: !!access.office, reportSkip }} /> },
     { id: 'talk', label: 'Messages', icon: 'chat', render: () => <TalkPanel {...{ messages, reportSkip, dmRoster }} /> },
     { id: 'rides', label: 'Ride requests', icon: 'users', render: () => <RideRequestsPanel {...{ rideRequests, drivers, canEdit, reportSkip }} /> },
     { id: 'requests', label: 'Requests', icon: 'sliders', render: () => <RequestsPanel {...{ requests, canEdit, reportSkip }} /> },
@@ -178,6 +216,7 @@ export default function BusMinistry({ church = null }) {
         "Bear ye one another's burdens, and so fulfil the law of Christ." — Galatians 6:2 (KJV)
       </p>
       {err && <p className="text-xs text-[#991B1B]" role="alert">{err}</p>}
+      {access.keptAt && <p className="text-sm text-[#1A1815] border-l-4 border-[#E7B23C] pl-2" role="status" data-testid="as-of">{keptWords(access.keptAt)}</p>}
       <SectionTabs sections={sections} ariaLabel="Bus ministry sections" idBase="bus" />
     </div>
   );
@@ -361,65 +400,6 @@ function SchedulePanel({ slots, schedule, routes, vans, drivers, canEdit, report
 }
 
 // -----------------------------------------------------------------------------
-// Drivers roster
-// -----------------------------------------------------------------------------
-function RosterPanel({ drivers, canEdit, reportSkip, dmRoster }) {
-  const [adding, setAdding] = useState(false);
-  const [form, setForm] = useState({ displayName: '', phone: '', email: '', role: 'driver' });
-  const submit = async () => {
-    if (!form.displayName.trim()) return;
-    const r = await saveDriver(form);
-    reportSkip(r);
-    if (r?.saved) { setForm({ displayName: '', phone: '', email: '', role: 'driver' }); setAdding(false); }
-  };
-  return (
-    <div className="space-y-3">
-      {drivers.length === 0 && <p className="text-sm text-[#5A5751]">No drivers on the roster yet.{canEdit ? ' Add your drivers below — Deacon Anderson has ~4 every Sunday.' : ''}</p>}
-      {drivers.map((d) => (
-        <div key={d.id} className={`${CARD} flex items-baseline justify-between gap-2`}>
-          <div>
-            <div className="text-sm text-[#1A1815]">{d.displayName} <span className="text-[0.625rem] text-[#5A5751]">· {driverRoleLabel(d.role)}</span></div>
-            <div className="text-xs text-[#5A5751]">
-              {d.phone && <a href={`tel:${d.phone}`} className="hover:underline">{d.phone}</a>}
-              {d.phone && d.email ? ' · ' : ''}
-              {d.email && <a href={`mailto:${d.email}`} className="hover:underline">{d.email}</a>}
-            </div>
-          </div>
-          {canEdit && <button type="button" onClick={async () => reportSkip(await removeDriver(d.id))} className={`${BTN} text-[#991B1B] hover:underline`}>Remove</button>}
-        </div>
-      ))}
-
-      {canEdit && (adding ? (
-        <div className={`${CARD} space-y-2`}>
-          <label className="block"><span className={LABEL}>Name</span><input value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} className={FIELD} /></label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label className="block"><span className={LABEL}>Phone</span><input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={FIELD} placeholder="217-555-0100" /></label>
-            <label className="block"><span className={LABEL}>Email</span><input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={FIELD} /></label>
-          </div>
-          <label className="block"><span className={LABEL}>Role</span>
-            <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className={FIELD}>
-              {DRIVER_ROLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
-          </label>
-          <div className="flex gap-1.5">
-            <button type="button" onClick={submit} className={`${BTN} bg-[#B85838] text-white`}>Save</button>
-            <button type="button" onClick={() => setAdding(false)} className={`${BTN} text-[#5A5751]`}>Cancel</button>
-          </div>
-        </div>
-      ) : (
-        <button type="button" onClick={() => setAdding(true)} className={`${BTN} text-[#B85838] hover:text-[#1A1815]`}>+ Add driver</button>
-      ))}
-
-      {dmRoster.length > 0 && (
-        <div className="pt-3 border-t border-[#E8E4DC]">
-          <DirectMessages roster={dmRoster} title="Message a driver 1:1" />
-        </div>
-      )}
-    </div>
-  );
-}
-
-// -----------------------------------------------------------------------------
 // Routes & Vans
 // -----------------------------------------------------------------------------
 function FleetPanel({ routes, vans, canEdit, reportSkip }) {
@@ -545,7 +525,7 @@ function MeetingsPanel({ meetings, canEdit, reportSkip }) {
     <div className="space-y-4">
       <div className="border border-[#E8E4DC] bg-[#FAF8F4] p-3">
         <p className="text-xs text-[#5A5751]">
-          Sovereign Family Operating Systems meetings — our own, on our on-site stack (the Synology NAS today; the 5&times;RTX&nbsp;3090 rig
+          Sovereign PoeTech meetings — our own, on our on-site stack (the Synology NAS today; the 5&times;RTX&nbsp;3090 rig
           the infrastructure project is building). Two rooms, sized to that hardware: the <b>main meeting space</b> (admin
           staff &amp; monthly meetings, up to {spaceCap('main')} people — it takes the whole stack, so nothing else runs
           alongside it) and <b>ministry meetings</b> (working meetings, up to {spaceCap('ministry')}). "Count the cost,
@@ -622,7 +602,7 @@ function TalkPanel({ messages, reportSkip, dmRoster }) {
 function GroupThread({ messages, reportSkip }) {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
-  const sorted = useMemo(() => messages.slice().sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))), [messages]);
+  const sorted = useMemo(() => newestFirst(messages), [messages]);
   const send = async () => {
     if (!draft.trim()) return;
     setBusy(true);
@@ -633,20 +613,20 @@ function GroupThread({ messages, reportSkip }) {
   return (
     <div className="space-y-3">
       <p className="text-xs text-[#5A5751]">Everyone in the ministry sees this thread. "Let no corrupt communication proceed out of your mouth, but that which is good to the use of edifying" (Ephesians 4:29).</p>
-      <div className="border border-[#E8E4DC] bg-[#FAF8F4] p-3 max-h-72 overflow-y-auto space-y-2" aria-live="polite">
-        {sorted.length === 0 && <p className="text-xs text-[#5A5751]">No messages yet. Deacon Anderson can send the first word.</p>}
-        {sorted.map((m) => (
-          <div key={m.id} className="text-sm">
-            <span className="font-medium text-[#1A1815]">{m.displayName}:</span> <span className="text-[#1A1815]">{m.body}</span>
-          </div>
-        ))}
-      </div>
       <label className="block">
         <span className={LABEL}>Message the whole ministry</span>
         <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} className={FIELD} placeholder="Reminder: be here by 9:45 Sunday…" />
       </label>
       <div className="flex justify-end">
         <button type="button" disabled={busy || !draft.trim()} onClick={send} className={`${BTN} bg-[#B85838] text-white disabled:opacity-50`}>{busy ? 'Sending…' : 'Send to everyone'}</button>
+      </div>
+      <div className="border border-[#E8E4DC] bg-[#FAF8F4] p-3 max-h-72 overflow-y-auto space-y-2" aria-live="polite">
+        {sorted.length === 0 && <p className="text-xs text-[#5A5751]">No messages yet. Deacon Anderson can send the first word.</p>}
+        {sorted.map((m) => (
+          <div key={m.id} className="text-sm">
+            <span className="font-medium text-[#1A1815]">{m.displayName}:</span> <span className="text-[#1A1815]"><MessageWords text={m.body} /></span>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -713,12 +693,14 @@ function Req() {
 }
 
 function RiderRequestPanel({ slots, myRequests, reportSkip }) {
+  const team = useBusTeam(myRequests.map((r) => `${r.id}${r.status}${r.assignedDriverId}`).join());
   const runs = useMemo(() => upcomingServices(todayIso(), slots, 8), [slots]);
   const [form, setForm] = useState({
     riderName: '', riderPhone: '', pickupArea: '', pickupAddress: '',
     serviceDate: runs[0]?.date || '', serviceSlot: runs[0]?.slotId || null,
     passengers: 1, accessibleNeeded: false, vanChoice: '', notes: '',
   });
+  useWhatWeHave(setForm, { name: 'riderName', cell: 'riderPhone' });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -736,7 +718,7 @@ function RiderRequestPanel({ slots, myRequests, reportSkip }) {
     reportSkip(r);
     if (r && r.skipped) setProblem(riderProblem(r.skipped));
     if (r && r.saved) {
-      setSent(true);
+      setSent(r.waits ? 'waits' : true);
       setProblem('');
       setForm((f) => ({ ...f, pickupAddress: '', notes: '' }));
     }
@@ -747,7 +729,8 @@ function RiderRequestPanel({ slots, myRequests, reportSkip }) {
       <div className={CARD}>
         <h3 className="text-base font-semibold text-[#1A1815]" style={{ fontFamily: 'Fraunces, serif' }}>Need a ride to church?</h3>
         <p className="text-xs text-[#5A5751] mt-1 mb-3">Send the bus/van ministry a ride request. Deacon Anderson and the drivers will see it and set your pickup.</p>
-        {sent && <p className="text-xs text-[#3F5226] mb-2" role="status">Your ride request was sent. You'll see its status below — a driver will confirm your pickup.</p>}
+        {sent === true && <p className="text-xs text-[#3F5226] mb-2" role="status">Your ride request was sent. You'll see its status below — a driver will confirm your pickup.</p>}
+        {sent === 'waits' && <p className="text-base text-[#1A1815] border-l-4 border-[#E7B23C] pl-2 mb-2" role="status">Not sent yet: there is no signal. Your request is kept on this phone and goes to the bus team by itself when the signal is back. If you need the ride soon, please call them.</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
             <label className={LABEL}>Your name <Req /></label>
@@ -821,15 +804,16 @@ function RiderRequestPanel({ slots, myRequests, reportSkip }) {
                 <li key={r.id} className="border-l-2 border-[#E8E4DC] pl-3 py-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm text-[#1A1815]">{fmtDateShort(r.serviceDate)} · {r.pickupArea || r.pickupAddress || 'pickup'}</span>
-                    <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{rideRequestStatusLabel(r.status)}</span>
+                    <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{r.waiting ? 'Waiting for a signal' : rideRequestStatusLabel(r.status)}</span>
                   </div>
-                  {r.assignedDriverName && <p className="text-[0.6875rem] text-[#3F5226]">Driver: {r.assignedDriverName}</p>}
+                  <YourDriver ride={r} team={team} />
                   {r.coordinatorNote && <p className="text-[0.6875rem] text-[#5A5751]">Note: {r.coordinatorNote}</p>}
                 </li>
               ))}
             </ul>
           )}
       </div>
+      <BusTeam team={team} />
     </div>
   );
 }

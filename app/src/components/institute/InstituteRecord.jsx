@@ -7,7 +7,7 @@
 // Not signed in → it says so. No exam yet → it says so and invites the first.
 // Fewer than four dated exams → no trend is drawn, and it says when one appears.
 import React from 'react';
-import { lessonUrl } from '../../lib/lesson-links.js';
+import { lessonHere } from '../../lib/lesson-here.js';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#CFA63C]';
 const day = (iso) => {
@@ -89,7 +89,7 @@ export default function InstituteRecord({ record = null, signedIn = false, certi
               <ul className="is-rec-list" data-testid="institute-record-earned">
                 {r.earned.map((e) => (
                   <li key={e.lessonId}>
-                    <a className={FOCUS} href={lessonUrl({ courseKey: e.courseKey, lessonId: e.lessonId, course: e.courseRef })}>
+                    <a className={FOCUS} href={lessonHere({ courseKey: e.courseKey, lessonId: e.lessonId, course: e.courseRef })}>
                       <span className="is-rec-tick" aria-hidden="true">
                         ✓
                       </span>

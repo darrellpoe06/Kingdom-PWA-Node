@@ -40,7 +40,7 @@ export const ACCESS_MATRIX = Object.freeze([
     id: 'door', label: 'The door itself (address, rent, listing)',
     cells: {
       family: cell('every door', 'everything', 'instance membership', '', '0150 rentals_select'),
-      manager: cell('the doors they are delegated on', 'listings and edits on those doors', 'a delegation on the door', 'People → invite as manager; capabilities per door', '0185 rentals_delegate_read'),
+      manager: cell('the homes you give them: always, or while there is a reason', 'listings and edits on those doors', 'a delegation on the door, and the home open to them', 'Every property → Managers’ homes; check marks under People', '0185 rentals_delegate_read; 0376 manager_home_open'),
       worker: cell('the doors they are sent to', 'nothing on the door record', 'a delegation on the door (docs.add / property.history)', 'People → invite as 1099 worker, per door', '0185 rentals_delegate_read'),
       tenant: cell('their own tenancy, not the rentals row', 'nothing on the door record', 'the tenancy that names them', 'People → invite as tenant', '0150 rental_tenancies_read'),
       household: cell('as the tenant', 'nothing', 'membership on that tenancy', 'People → invite as household', '0150 tenancy_household'),

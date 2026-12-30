@@ -41,7 +41,7 @@ var DOOR_PATHS = ['/poetech-app/', '/lovecorner/app/', '/moore/app/', '/tlc/app/
 // door's manifest installs with. MUST stay in step with DOORS in
 // src/lib/app-doors.js (sw-push-handler.test.js derives both from source).
 var DOOR_ICONS = { '/poetech-app/': '/icon-192.png', '/lovecorner/app/': '/lovecorner-icon-192.png', '/moore/app/': '/moore-icon-192.png', '/tlc/app/': '/tlc-icon-192.png', '/properties/app/': '/properties-icon-192.png' };
-var DOOR_LABELS = { '/poetech-app/': 'Family Operating Systems', '/lovecorner/app/': 'The Love Corner', '/moore/app/': 'Moore Divahs', '/tlc/app/': 'TLC Therapy Solutions', '/properties/app/': 'Poe Properties' };
+var DOOR_LABELS = { '/poetech-app/': 'PoeTech', '/lovecorner/app/': 'The Love Corner', '/moore/app/': 'Moore Divahs', '/tlc/app/': 'TLC Therapy Solutions', '/properties/app/': 'Poe Properties' };
 
 // The door a URL belongs to: the longest door path it starts with, or ''.
 function doorOf(pathname) {
@@ -91,7 +91,7 @@ function shellPathFor(rawUrl) {
   try {
     var d = doorOf(new URL(rawUrl).pathname);
     if (d && d !== BASE + '/') return d + 'index.html';
-  } catch (e) { /* unparseable -> the Family Operating Systems shell below */ }
+  } catch (e) { /* unparseable -> the PoeTech shell below */ }
   return BASE + '/index.html';
 }
 
@@ -106,7 +106,7 @@ function offlineHtmlResponse() {
     + 'font-family:Georgia,\'Times New Roman\',serif;background:#FAF8F4;color:#1A1815;text-align:center;">'
     + '<div style="max-width:26rem;">'
     + '<div style="font-size:.625rem;letter-spacing:.25em;text-transform:uppercase;color:#B85838;'
-    + 'font-weight:600;margin-bottom:.75rem;">Family Operating Systems</div>'
+    + 'font-weight:600;margin-bottom:.75rem;">PoeTech</div>'
     + '<h1 style="font-size:1.25rem;margin:0 0 .5rem;font-weight:600;">You are offline</h1>'
     + '<p style="font-size:.9375rem;line-height:1.5;color:#5A5751;margin:0;">'
     + 'The connection dropped before this page could load. Reopen it once you are back online.</p>'
@@ -143,6 +143,10 @@ self.addEventListener('install', (event) => {
         .then(() => Promise.all(FACE_SHELLS.map((d) =>
           cache.add(new Request(d + 'index.html', { cache: 'reload' })).catch(() => {})
         )))
+        // The files that start the app, beside the shell that asks for them.
+        // Tolerant too: a weak signal must never leave a phone with no worker.
+        .then(() => bootFiles(CACHE)).then((files) => addAll(files))
+        .then(() => caches.open(PICTURES)).then((c) => c.add(BASE + '/lovecorner/love-corner-experience-logo-160.png').catch(() => {}))
     )
   );
 });
@@ -156,12 +160,152 @@ self.addEventListener('install', (event) => {
 var KEEP_PREFIX = 'poetech-keep-';
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE && k.indexOf(KEEP_PREFIX) !== 0).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+  event.waitUntil(tidy().then(() => self.clients.claim()));
 });
+
+// ── THE APP OPENS FROM THE PHONE (DR-2452) ──────────────────────────────────
+// Darrell 2026-12-27: "Why do I have to wait for network connection for me to
+// be able to use the app?" The network still goes first, so a fix still reaches
+// a phone with a signal on its next opening (LESSONS 2026-06-03). It now has
+// three seconds. After that the copy on the phone opens, and the app looks for
+// the newer one behind.
+var PATIENCE = 3000;
+// SHARED INTO THE APP (DR-2543). The phone's own Share sheet posts a link, words or pictures to /poetech-app/share. They are kept on
+// this phone, in SHARED, until the app has opened and taken them (lib/shared-here.js). Nothing is sent anywhere here.
+var SHARED = 'poetech-keep-shared';
+function takeShare(request) {
+  return request.formData().then(function (form) {
+    var pictures = form.getAll('pictures').filter(function (f) { return f && f.size; }).slice(0, 10);
+    var word = function (k) { return String(form.get(k) || '').slice(0, 4000); };
+    var item = { title: word('title'), text: word('text'), url: word('url'), pictures: pictures.length, at: Date.now() };
+    return caches.delete(SHARED).then(function () { return caches.open(SHARED); }).then(function (c) {
+      return Promise.all(pictures.map(function (f, i) {
+        return c.put(BASE + '/share/kept/' + i, new Response(f, { headers: { 'content-type': f.type || 'image/jpeg' } }));
+      })).then(function () { return c.put(BASE + '/share/kept/item', new Response(JSON.stringify(item), { headers: { 'content-type': 'application/json' } })); });
+    });
+  }).then(function () { return Response.redirect(self.location.origin + BASE + '/?view=research&shared=1', 303); },
+    function () { return Response.redirect(self.location.origin + BASE + '/?view=research&shared=0', 303); });
+}
+
+function openTheApp(rawUrl) {
+  var shell = shellPathFor(rawUrl);
+  return new Promise(function (done) {
+    var given = false;
+    var give = function (res) { if (!given && res) { given = true; clearTimeout(timer); done(res); } };
+    var timer = setTimeout(function () {
+      Promise.resolve(caches.match(shell)).then(give, function () { /* keep waiting on the network */ });
+    }, PATIENCE);
+    fetch(rawUrl, { cache: 'no-store' })
+      .then(function (res) { return res.redirected ? Response.redirect(res.url, 301) : res; })
+      .then(give, function () { offlineShellFor(rawUrl).then(give); });
+  });
+}
+
+// The script and style files a kept shell starts with.
+function bootFiles(name) {
+  return Promise.resolve(caches.open(name))
+    .then(function (c) { return c.match(BASE + '/index.html'); })
+    .then(function (res) { return res && res.text ? res.text() : ''; })
+    .then(function (html) {
+      var found = String(html).match(/\/poetech-app\/assets\/[A-Za-z0-9_.-]+\.(?:js|css)/g) || [];
+      return found.filter(function (f, i) { return found.indexOf(f) === i; });
+    })
+    .catch(function () { return []; });
+}
+// THE LESSON BOOKS (DR-2459). Their names last between releases, so the phone keeps them between releases too. They were
+// dropped and fetched again, 20 MB, with every one. A book this version no longer names is let go.
+var LESSONS = KEEP_PREFIX + 'lessons';
+function isLessonFile(url) { return /\/assets\/(learn-courses|living-lessons|living-lessons-files|who-he-is|lesson-parts)-[A-Za-z0-9_-]{8}\.js$/.test(String(url).split('?')[0]); }
+function homeOf(url) { return isLessonFile(url) ? LESSONS : CACHE; }
+function letGoOfOldLessons(files) {
+  var now = {};
+  files.forEach(function (f) { now[String(f).split('/').pop()] = true; });
+  return caches.open(LESSONS).then(function (c) {
+    return c.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (r) { return !now[r.url.split('?')[0].split('/').pop()]; }).map(function (r) { return c.delete(r); }));
+    });
+  }).catch(function () { /* next time */ });
+}
+// THE APP'S OWN PICTURES (DR-2459). Learn opened with no signal and every cover was a broken square. A picture that has been
+// seen is kept, shown at once, and looked at again behind, since its name does not change when it does. Only pictures the
+// app ships: a person's own photos come from another address and are never kept here. The 400 seen last.
+var PICTURES = KEEP_PREFIX + 'pictures';
+var PICTURES_KEPT = 400;
+function isAppPicture(req) {
+  try {
+    var u = new URL(req.url);
+    return (!req.method || req.method === 'GET') && u.origin === self.location.origin && u.pathname.startsWith(BASE + '/') && /\.(?:png|jpe?g|webp|svg|gif|avif)$/i.test(u.pathname);
+  } catch (e) { return false; }
+}
+function keepPicture(req, res) {
+  if (!res || res.status !== 200 || res.type !== 'basic') return undefined;
+  var copy = res.clone();
+  return caches.open(PICTURES).then(function (c) {
+    return c.put(req, copy).then(function () { return c.keys(); }).then(function (keys) {
+      return Promise.all(keys.slice(0, Math.max(0, keys.length - PICTURES_KEPT)).map(function (k) { return c.delete(k); }));
+    });
+  }).catch(function () { /* a full phone still shows the picture */ });
+}
+function hold(event, p) { try { event.waitUntil(p); } catch (e) { /* the picture still shows */ } }
+function openPicture(event) {
+  var req = event.request;
+  var fresh = fetch(req).then(function (res) { hold(event, Promise.resolve(keepPicture(req, res))); return res; });
+  return caches.match(req).then(function (kept) {
+    if (!kept) return fresh;
+    hold(event, fresh.catch(function () { /* no signal: the kept one stands */ }));
+    return kept;
+  });
+}
+function addAll(files) {
+  return Promise.resolve().then(function () {
+    // One at a time, so it never crowds out what the person is doing.
+    return files.reduce(function (before, f) {
+      return before.then(function () { return caches.open(homeOf(f)); }).then(function (cache) {
+        return Promise.resolve(cache.match(f)).then(function (have) {
+          if (have) return undefined;
+          return Promise.resolve(caches.match(f)).then(function (older) {
+            return older || fetch(f);
+          }).then(function (res) { return res && res.ok ? cache.put(f, res.clone ? res.clone() : res) : undefined; });
+        }).catch(function () { /* next time */ });
+      });
+    }, Promise.resolve());
+  });
+}
+
+// An older version's copy is let go only once this one can start by itself.
+// Before this, a new version threw the old one away first, and a phone that
+// then lost its signal had neither.
+function tidy() {
+  return bootFiles(CACHE).then(function (files) {
+    return caches.open(CACHE).then(function (c) {
+      return Promise.all(files.map(function (f) { return isLessonFile(f) ? caches.match(f) : c.match(f); }));
+    });
+  }).then(function (all) {
+    if (all.some(function (x) { return !x; })) return undefined;
+    return caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf(KEEP_PREFIX) !== 0; }).map(function (k) { return caches.delete(k); }));
+    });
+  });
+}
+
+// The files of this version, by the page's own list. On Wi-Fi, all of them, so a
+// tab never opened before still opens with no signal. On cellular, only the ones
+// this person has used, so nobody's data is spent on tabs they do not open.
+var USED = KEEP_PREFIX + 'used';
+function plainName(url) { return String(url).split('/').pop().replace(/-[A-Za-z0-9_-]{8}(\.[a-z0-9]+)$/, '$1'); }
+function keepApp(files, all) {
+  if (all) return addAll(files);
+  return caches.open(USED).then(function (u) { return u.keys(); }).then(function (names) {
+    var used = {};
+    names.forEach(function (r) { used[plainName(r.url)] = true; });
+    return addAll(files.filter(function (f) { return used[plainName(f)]; }));
+  });
+}
+function noteUsed(url) {
+  try {
+    caches.open(USED).then(function (u) { return u.put('/used/' + plainName(url), new Response('')); }).catch(function () {});
+  } catch (e) { /* only a hint */ }
+}
 
 // Page can post { type: 'SKIP_WAITING' } to ask the new SW to take over right
 // now (the user has clicked "Reload to update" in our update banner).
@@ -169,9 +313,17 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
+  if (event.data && event.data.type === 'KEEP_APP') {
+    var list = event.data.files || [];
+    event.waitUntil(keepApp(list, event.data.all === true).then(function () { return list.length ? letGoOfOldLessons(list) : undefined; }).then(tidy));
+  }
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method === 'POST' && new URL(event.request.url).pathname === BASE + '/share') {
+    event.respondWith(takeShare(event.request));
+    return;
+  }
   if (event.request.mode === 'navigate') {
     // App shell: network-first AND cache-bypassing. The old handler used a
     // plain fetch(event.request), which honors the HTTP cache — so after a new
@@ -188,11 +340,7 @@ self.addEventListener('fetch', (event) => {
     // ERR_FAILED on every device with this worker installed. When the followed
     // response is redirected, hand the browser a real redirect to the final
     // URL and let IT navigate; the second hop returns a direct 200.
-    event.respondWith(
-      fetch(event.request.url, { cache: 'no-store' })
-        .then((res) => (res.redirected ? Response.redirect(res.url, 301) : res))
-        .catch(() => offlineShellFor(event.request.url))
-    );
+    event.respondWith(openTheApp(event.request.url));
     return;
   }
   // Hashed build assets (JS chunks / CSS / fonts) are IMMUTABLE per content hash.
@@ -237,7 +385,7 @@ self.addEventListener('fetch', (event) => {
         try {
           if (res && res.ok && (res.type === 'basic' || res.type === 'default')) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+            caches.open(homeOf(req.url)).then((c) => c.put(req, copy)).catch(() => {});
           }
         } catch (_) { /* caching is best-effort */ }
         return res;
@@ -247,6 +395,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (isHashedAsset) {
+    noteUsed(req.url);
     event.respondWith(
       caches.match(req).then((cached) => cached || fetch(req).then((res) => {
         // Best-effort populate; the response is returned either way. Only cache a
@@ -254,12 +403,17 @@ self.addEventListener('fetch', (event) => {
         try {
           if (res && res.ok && (res.type === 'basic' || res.type === 'default')) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+            caches.open(homeOf(req.url)).then((c) => c.put(req, copy)).catch(() => {});
           }
         } catch (_) { /* caching is best-effort */ }
         return res;
       }))
     );
+    return;
+  }
+
+  if (isAppPicture(req)) {
+    event.respondWith(openPicture(event));
     return;
   }
 
@@ -304,7 +458,7 @@ function notifyIcon() {
 // The name a push with no title is shown under: the door's own name.
 function notifyTitle() {
   var door = registrationDoor();
-  return (door && DOOR_LABELS[door]) || 'Family Operating Systems';
+  return (door && DOOR_LABELS[door]) || 'PoeTech';
 }
 
 // THE APP-ICON BADGE (Darrell, 2026-09-09: notifications "on the app and in

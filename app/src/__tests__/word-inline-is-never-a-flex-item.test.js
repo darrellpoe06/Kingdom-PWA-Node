@@ -52,7 +52,7 @@ describe('WordInline is never itself a flex item', () => {
   });
 
   it('the lesson card wraps its anchor WordInline in one block item', () => {
-    const src = readFileSync(join(DIR, 'ChurchLearn.jsx'), 'utf8');
+    const src = ['ChurchLearn.jsx', 'LessonMore.jsx'].map((f) => readFileSync(join(DIR, f), 'utf8')).join('\n'); // (DR-2375)
     // The guarantee is the WRAPPER, not its exact spelling: WordInline's two
     // siblings (the paragraph, and the verses opened beneath it) must be one
     // block item so they can never become two flex columns.

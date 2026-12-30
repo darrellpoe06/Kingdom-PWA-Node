@@ -23,11 +23,13 @@
 
 // -----------------------------------------------------------------------------
 // Access gate (mirrors choir deriveAccess): read = any ministry member;
-// edit = owner/admin (the coordinator is made admin). RLS is the real gate.
+// edit = whoever runs the bus: the office, a coordinator, or a member the office
+// gave the right to (0412, DR-2451). RLS is the real gate.
 // -----------------------------------------------------------------------------
-export function deriveAccess(role, inMinistry) {
-  const canEdit = role === 'owner' || role === 'admin';
-  return { canEdit, canSee: canEdit || !!inMinistry };
+export function deriveAccess(role, inMinistry, runs = false) {
+  const office = role === 'owner' || role === 'admin';
+  const canEdit = office || runs === true;
+  return { office, canEdit, canSee: canEdit || !!inMinistry };
 }
 
 // -----------------------------------------------------------------------------
@@ -39,6 +41,16 @@ export const DRIVER_ROLES = [
   ['assistant', 'Assistant'],
   ['dispatch', 'Phone / Dispatch'],
 ];
+/** What each job is responsible for, in words the person holding it can work from. */
+export const JOB_DUTIES = Object.freeze({
+  coordinator: 'Runs the bus ministry: sets the schedule, assigns drivers and vans, answers every ride request, and names the assistants and dispatch.',
+  assistant: 'Helps the coordinator run it, and covers when the coordinator is away.',
+  dispatch: 'Works the phones: calls riders back, reminds drivers, and keeps each ride request up to date.',
+  driver: 'Drives the assigned route, says yes or no to each run, and calls dispatch if anything changes.',
+});
+/** The honor a name carries in this church. It opens nothing. The job is what opens a door. */
+export const CHURCH_TITLES = Object.freeze(['Bishop', 'Assistant Pastor', 'Pastor', 'Elder', 'Minister', 'Deacon', 'Deaconess', 'Mother', 'Brother', 'Sister']);
+export const fullName = ({ title = '', first = '', last = '' }) => [title, first, last].map((x) => String(x).trim()).filter(Boolean).join(' ');
 export const driverRoleLabel = (r) => (DRIVER_ROLES.find(([k]) => k === r)?.[1]) || r;
 
 export const SCHEDULE_STATUS = [
@@ -288,7 +300,32 @@ export function toDriverShape(row, myUserId) {
     notes: row.notes ?? null,
     active: row.active !== false,
     mine: !!myUserId && row.user_id === myUserId,
+    inviteMadeAt: row.invite_made_at ?? null,
+    inviteUntil: row.invite_until ?? null,
+    inviteSentAt: row.invite_sent_at ?? null,
+    inviteSentBy: row.invite_sent_by ?? null,
+    connectedAt: row.connected_at ?? null,
   };
+}
+
+const HANDED = { shared: 'shared', copied: 'copied to paste', text: 'opened as a text', email: 'opened as an email' };
+const whenSaid = (iso) =>
+  new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+/** Where a person stands, in one line. It says only what the app knows: never that a text was delivered or read (DR-2454). */
+export function inviteStanding(d, now = Date.now()) {
+  if (d.userId) return { key: 'connected', words: `Their phone is connected${d.connectedAt ? `, since ${whenSaid(d.connectedAt)}` : ''}.` };
+  if (!d.inviteMadeAt) return { key: 'none', words: 'No invite yet, so nothing shows on their phone.' };
+  if (d.inviteUntil && Date.parse(d.inviteUntil) <= now) return { key: 'ended', words: 'Their invite ran out before they used it. Make a new one.' };
+  if (!d.inviteSentAt) return { key: 'made', words: `Invite made ${whenSaid(d.inviteMadeAt)}. Not sent from here yet, and not used yet.` };
+  return { key: 'sent', words: `Invite ${HANDED[d.inviteSentBy] || 'sent'} ${whenSaid(d.inviteSentAt)}. Waiting for them to sign in.` };
+}
+
+/** What a rider can expect next, by where their request stands. */
+export function whatToExpect(status, driver) {
+  if (status === 'new') return 'The bus ministry has your request. Someone will answer it here.';
+  if (status === 'acknowledged') return driver ? `They have seen it. ${driver} is set to drive.` : 'They have seen it and are finding you a driver.';
+  if (status === 'scheduled') return driver ? `Your ride is set. ${driver} is driving, and has your phone number.` : 'Your ride is set. The driver’s name will show here.';
+  return '';
 }
 export function toRouteShape(row) {
   return {
@@ -389,6 +426,7 @@ export function toRideRequestShape(row, myUserId) {
     accessibleNeeded: !!row.accessible_needed,
     notes: row.notes ?? null,
     status: row.status ?? 'new',
+    assignedDriverId: row.assigned_driver_id ?? null,
     assignedDriverName: row.assigned_driver_name ?? null,
     coordinatorNote: row.coordinator_note ?? null,
     createdAt: row.created_at ?? null,

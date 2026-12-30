@@ -19,9 +19,9 @@
 // =============================================================================
 import { neighborLessons } from './LessonNav.jsx';
 import React, { useMemo } from 'react';
-import LessonExperience, { LessonExperienceBoundary } from './LessonExperience.jsx';
+import { LessonExperienceBoundary } from './LessonExperience.jsx';
+import LessonInParts from './LessonInParts.jsx';
 import LessonSourceCredit from './LessonSourceCredit.jsx';
-import { chosenVoiceNarrator } from '../../lib/chosen-voice-narrator.js';
 import RECORDS from '../../lib/learn-presentation/presentation-records.json';
 import APPROVED from '../../lib/learn-presentation/experience-approved.json';
 import { presentationIndex, presentLesson, VISIBLE_STATUSES } from '../../lib/learn-presentation/presentation.js';
@@ -95,14 +95,11 @@ export default function LessonExperienceDoor({
 }) {
   const record = useMemo(() => experienceRecord(lesson, course), [lesson, course]);
   const more = useMemo(() => moreExperienceLessons(lesson, course), [lesson, course]);
-  // The voice the listener chose reads here too: their own, cloned, when they
-  // picked it (DR-1685); the device voice exactly as before otherwise.
-  const narrator = useMemo(() => chosenVoiceNarrator(), []);
   const near = useMemo(() => neighborLessons(lesson, course, record && record.courseKey), [lesson, course, record]);
   if (!record) return null;
   return (
     <LessonExperienceBoundary onExit={onFullPage || onExit}>
-      <LessonExperience
+      <LessonInParts
         key={`${record.courseKey}/${lesson.id}`}
         lesson={lesson}
         record={record}
@@ -112,10 +109,10 @@ export default function LessonExperienceDoor({
         moreLessons={more}
         prevLesson={near.prev}
         nextLesson={near.next}
+        courseTitle={(course && course.meta && course.meta.title) || ''}
         onOpenOther={(courseKey, lessonId) => onOpen && onOpen(courseKey, lessonId)}
         onFullPage={onFullPage}
         lessonTools={lessonTools && { ...lessonTools, screenHint: <>{lessonTools.screenHint}<LessonSourceCredit lessonId={lesson.id} /></> }}
-        createNarrator={narrator}
         onPresent={onPresent}
       />
     </LessonExperienceBoundary>

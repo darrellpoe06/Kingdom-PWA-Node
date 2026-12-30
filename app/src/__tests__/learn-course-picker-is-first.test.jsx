@@ -124,6 +124,7 @@ describe('the course picker comes FIRST on the Learn tab', () => {
     // between the picker and that control, not whether the control exists on
     // arrival.
     openCourse();
+    act(() => container.querySelector('[data-testid="about-course"]').click()); // the course's own facts are behind one button (DR-2375)
     const share = [...container.querySelectorAll('button')]
       .find((b) => /share this course/i.test(b.textContent || ''));
     expect(share, 'the share-course control must exist').toBeTruthy();
@@ -134,7 +135,7 @@ describe('the course picker comes FIRST on the Learn tab', () => {
     mount();
     openArea('downloads'); // the catalog line is the Downloads area's (DR-1190)
     const line = [...container.querySelectorAll('p')]
-      .find((p) => /every finished lesson in the app/i.test(p.textContent || ''));
+      .find((p) => /every finished lesson in the PoeTech App/i.test(p.textContent || ''));
     expect(line, 'the catalog line must exist').toBeTruthy();
     expect(isBefore(picker(), line), 'the picker must precede the catalog line').toBe(true);
   });

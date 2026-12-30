@@ -3,6 +3,7 @@
 # which is how bg-message-lessons.py came to fail on import (DR-1648).
 # Only the per-file target is set; every other setting stays ruff's default.
 [per-file-target-version]
+"infra/church-media-golive/*.py" = "py38"
 "infra/nas-*/**/*.py" = "py38"
 # The house-runner puller runs on the NAS too (DR-1810).
 "infra/house-runner/house_runner_pull.py" = "py38"

@@ -279,7 +279,7 @@ describe('the "Updated" toast, the install nudge and the arrivals list wait', ()
     await act(async () => { window.dispatchEvent(evt); });
     expect(container.textContent).toBe('');
     await act(async () => { release(); });
-    expect(container.textContent).toContain('Install Family Operating Systems');
+    expect(container.textContent).toContain('Install PoeTech');
   });
   it('PROVEN-TO-CATCH: the dock bell does not open the list on launch while recording; it opens once the person is free', async () => {
     window.__ptArrivals = { count: 2, items: [{ id: 'a', kind: 'message', count: 2, at: new Date().toISOString(), title: 'Hello' }], all: [] };
@@ -417,6 +417,6 @@ describe('every taker of the screen consults the hold', () => {
     expect(prompts).toContain('if (!confirmed || held) return null;');
     expect(prompts).toContain('if (installed || dismissed || held) return null;');
     const bell = codeOnly(read('components', 'ArrivalsBell.jsx'));
-    expect(bell).toContain('count === 0 || held || launchOpened(win)');
+    expect(bell).toContain('count === 0 || snap.quietDay || held || launchOpened(win)');
   });
 });

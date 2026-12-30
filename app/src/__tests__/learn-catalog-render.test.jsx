@@ -62,9 +62,9 @@ describe('Learn catalog — every finished course renders in the picker', () => 
       clickCourse(entry.meta.title);
       // The course body rendered — its unit rows (Week/Lesson/Issue/Session/Voice N)
       // are on the DOM, not an error card.
-      expect(container.textContent, `${entry.key} should render its rows`).toMatch(
-        new RegExp(`(${entry.unitCap || 'Week'})\\s*1`),
-      );
+      // A course of five or more is one list (DR-2375); a shorter one draws its cards.
+      const rows = container.querySelectorAll('[data-testid="course-lessons-first"] li[data-lesson-id], li[id^="learn-lesson-"]');
+      expect(rows.length, `${entry.key} should render its rows`).toBe(entry.buildScheduleRows().length);
       expect(container.textContent).not.toContain('hit an error');
     }
   });

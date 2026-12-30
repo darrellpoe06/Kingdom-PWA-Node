@@ -7,6 +7,7 @@
 //            table name, default file = the node's own file);
 //   writes — the resources it writes, proven the same way;
 //   seeds  — the node(s) its output feeds next (each must share a resource).
+//            Required (DR-2303): a step with no next one says `ends: '<why>'`.
 //
 // Resources:
 //   db:<table>[#facet]   a table on the live database (facet = a slice of it,
@@ -367,6 +368,7 @@ const NODES = [
       { res: 'db:institute_settings', token: "from('institute_settings')" },
       { res: 'db:institute_enrollments', token: "from('institute_enrollments')" },
       { res: 'db:institute_attendance', token: "from('institute_attendance')" },
+      { res: 'db:institute_cores', token: "from('institute_cores')" },
       { res: 'db:institute_credentials', token: "from('institute_credentials')" },
       { res: 'db:learner_lesson_records', file: 'infra/supabase/migrations-auto/0325-the-institute-keeps-its-roll-its-attendance-and-its-credentials.sql', token: 'public.learner_lesson_records r' },
     ],
@@ -374,6 +376,7 @@ const NODES = [
       { res: 'db:institute_settings', token: "onConflict: 'instance_id'" },
       { res: 'db:institute_enrollments', token: "from('institute_enrollments')" },
       { res: 'db:institute_attendance', token: "onConflict: 'enrollment_id,session_date'" },
+      { res: 'db:institute_cores', token: "onConflict: 'instance_id,program_key'" },
       { res: 'db:institute_credentials', token: "rpc('institute_issue_credential'" },
     ],
     seeds: ['institute-landing'],
@@ -385,6 +388,7 @@ const NODES = [
       { res: 'db:institute_settings', file: 'app/src/lib/church-institute-sync.js', token: 'readInstituteSettings' },
       { res: 'db:institute_enrollments', file: 'app/src/lib/church-institute-sync.js', token: 'readMyEnrollments' },
       { res: 'db:institute_credentials', file: 'app/src/lib/church-institute-sync.js', token: 'readMyCredentials' },
+      { res: 'db:institute_cores', file: 'app/src/lib/church-institute-sync.js', token: 'readCores' },
     ],
     writes: [],
     seeds: [],
@@ -503,6 +507,7 @@ const NODES = [
       { res: 'db:agent_inbox#lesson', token: 'def waiting_query' },
     ],
     writes: [
+      { res: 'db:workflow_gaps', token: 'rpc/find_workflow_gaps' },
       { res: 'db:agent_inbox#lesson-queue-census', token: 'def publish' },
     ],
     seeds: ['lesson-queue-census-read'],
@@ -572,9 +577,17 @@ const NODES = [
       { res: 'db:lesson_versions', token: 'FROM public.lesson_versions' },
       { res: 'db:lesson_builder_settings', token: 'FROM public.lesson_builder_settings' },
       { res: 'db:lesson_parity_promotion', token: 'FROM public.lesson_parity_promotion' },
+      // DR-2341: the words behind each lesson, and what he asked to have redone.
+      { res: 'db:lesson_sources', file: 'infra/nas-lesson-builder/lesson_redo.py', token: 'FROM public.lesson_sources' },
+      { res: 'db:lesson_redo_orders', file: 'infra/nas-lesson-builder/lesson_redo.py', token: 'FROM public.lesson_redo_orders' },
+      { res: 'db:lesson_redo_items', file: 'infra/nas-lesson-builder/lesson_redo.py', token: 'FROM public.lesson_redo_items' },
     ],
     writes: [
       { res: 'nas:lesson-builder', token: 'write_status' },
+      { res: 'db:lesson_redo_items', file: 'infra/nas-lesson-builder/lesson_redo.py', token: 'UPDATE public.lesson_redo_items' },
+      { res: 'db:lesson_redo_orders', file: 'infra/nas-lesson-builder/lesson_redo.py', token: 'INSERT INTO public.lesson_redo_orders' },
+      { res: 'db:lesson_sources', file: 'infra/supabase/migrations-auto/0389-every-source-kept-and-lessons-redone-from-one-word.sql', token: 'INSERT INTO lesson_sources' },
+      { res: 'db:lesson_older_versions', file: 'infra/supabase/migrations-auto/0389-every-source-kept-and-lessons-redone-from-one-word.sql', token: 'INSERT INTO lesson_older_versions' },
       { res: 'db:lesson_versions', token: 'INSERT INTO public.lesson_versions' },
       { res: 'db:curriculum_lessons', token: 'INSERT INTO public.curriculum_lessons' },
       { res: 'db:lesson_decisions', token: 'UPDATE public.lesson_decisions' },
@@ -839,8 +852,8 @@ const NODES = [
     seeds: [],
   }),
   app('app/src/lib/research.js', {
-    id: 'research', name: 'Research (Vane: an answer with its sources)',
-    purpose: 'Asks one question of the research road on the NAS: Vane searches the web through our own SearxNG, answers on our own model, and returns the sources, marked unverified (DR-1101; the first tool DR-1099 brought home).',
+    id: 'research', name: 'Research (an answer with its sources)',
+    purpose: 'Asks one question of the research road on the NAS: the libraries and records themselves first (DR-2344), then Vane through our own SearxNG, answered on our own model with the sources, marked unverified (DR-1101).',
     reads: [{ res: 'device:family-key', file: 'app/src/components/ResearchTry.jsx', token: 'bridgeToken' }, { res: 'http:research', token: '/research' }],
     // Not `seeds: ['research-section']`: this module produces no row the section
     // reads back — the section imports it as a library for the road's /health
@@ -855,10 +868,11 @@ const NODES = [
       { res: 'db:agent_inbox#research', token: "from('agent_inbox')" },
       { res: 'db:agent_inbox#research-answer', token: 'ANSWER_TAG' },
       { res: 'http:research', file: 'app/src/components/ResearchSection.jsx', token: 'researchHealth' },
+      { res: 'db:newsletter_issues', file: 'app/src/components/Newsletters.jsx', token: "from('newsletter_issues')" },
     ],
     // DR-1202: the row carries what it is for (create:lesson / create:build).
-    writes: [{ res: 'db:agent_inbox#research', file: 'app/src/components/ResearchSection.jsx', token: "tags: ['research', ...chosen" }],
-    seeds: ['research-inbox'],
+    writes: [{ res: 'db:agent_inbox#research', file: 'app/src/components/ResearchSection.jsx', token: "tags: ['research', ...chosen" }, { res: 'db:newsletter_senders', file: 'app/src/components/Newsletters.jsx', token: "'newsletter_say'" }],
+    seeds: ['research-inbox', 'lesson-mail'],
   }),
   app('app/src/lib/photo-backup.js', {
     id: 'photo-backup', name: 'Photo backup (Immich: the phones’ photos, backed up at home)',
@@ -910,6 +924,13 @@ const NODES = [
     writes: [{ res: 'db:choir_sermons', token: 'stream_seconds' }],
     seeds: ['songbook'],
   }),
+  rider('service:service-views', 'infra/church-media-golive/service_views_sync.py', {
+    id: 'service-views', name: 'NAS reads how many people watched each service',
+    purpose: 'Every service video’s public views and likes, read from the house, new ones twice a day and old ones monthly.',
+    reads: [{ res: 'db:choir_sermons', token: 'choir_sermons' }, { res: 'yt:channel', token: 'yt-dlp' }],
+    writes: [{ res: 'db:sermon_video_stats', token: 'sermon_video_stats' }],
+    seeds: ['sermon-reader'],
+  }),
   // DR-1065: the historical song sweep. It had no place here because it had no
   // clock — the producer was written months ago and never ran on its own. It
   // sits downstream of the trickle (it reads the words that loader fetches) and
@@ -935,8 +956,9 @@ const NODES = [
       // The idempotence read: the `mail:` tags already on the rows, so a lost
       // state file cannot make a filed lesson look new. TAGS ONLY, never a body.
       { res: 'db:agent_inbox#lesson', token: 'def filed_tags' },
+      { res: 'db:newsletter_senders', token: 'def newsletters_on' },
     ],
-    writes: [{ res: 'db:agent_inbox#lesson', token: 'INSERT INTO public.agent_inbox' }],
+    writes: [{ res: 'db:agent_inbox#lesson', token: 'INSERT INTO public.agent_inbox' }, { res: 'db:newsletter_issues', token: 'def keep_issue' }],
     // THE REAL CONSUMER, named by the guard rather than by me. I first wrote
     // seeds: ['lesson-capture'] — plausible, because that is what the Gmail
     // WATCHER seeds — and the interconnect guard refused it: "lesson-mail says
@@ -1011,11 +1033,104 @@ const NODES = [
     purpose: 'A director seats people on any of the 23 named ministries; the team reads itself.',
     writes: [
       { res: 'db:ministry_members', file: 'app/src/lib/ministry-roster.js', token: "from('ministry_members').insert" },
+      { res: 'db:ministry_guides', file: 'app/src/lib/ministry-roster.js', token: ".from('ministry_guides')" },
     ],
     reads: [
       { res: 'db:ministry_members', file: 'app/src/lib/ministry-roster.js', token: "from('ministry_members')" },
+      { res: 'db:ministry_guides', file: 'app/src/lib/ministry-roster.js', token: "from('ministry_guides').select" },
     ],
     seeds: [],
+  }),
+  // DR-2447: a child asks; the Word and the lessons answer; what they do not answer goes to the teachers with no name.
+  app('app/src/components/kids/KidsAdventure.jsx', {
+    id: 'ask-ari', name: 'Ask Ari',
+    purpose: 'Answers a child from the Word and the lessons, on the phone, and leaves the teachers what no lesson answers.',
+    writes: [{ res: 'db:lesson_questions', file: 'app/src/lib/ask-ari.js', token: "publicRpc('leave_a_question'" }],
+    reads: [], seeds: ['church-classes'],
+  }),
+  // DR-2457: a title, a first name and a last name, kept once on the person.
+  app('app/src/components/PersonNameForm.jsx', {
+    id: 'a-persons-name', name: 'A title, a first and a last name',
+    purpose: 'The office gives a title and the person keeps their name, and every ministry says the same.',
+    writes: [
+      { res: 'db:profiles', file: 'app/src/lib/person-name.js', token: "rpc('set_my_name'" },
+      { res: 'db:instance_members', file: 'app/src/lib/person-name.js', token: "rpc('church_set_person_name'" },
+    ],
+    reads: [
+      { res: 'db:instance_members', file: 'app/src/lib/person-name.js', token: "rpc('church_names'" },
+      { res: 'db:profiles', file: 'app/src/lib/profiles-sync.js', token: "from('profiles')" },
+    ],
+    seeds: [], ends: 'Every list of the church calls a person by the same name.',
+  }),
+  // DR-2517: a roommate's own cell and email, every one kept with its day. The people who run the home read them.
+  app('app/src/modules/properties/HowToReachMe.jsx', {
+    id: 'roommate-how-to-reach-me', name: 'A roommate keeps their own cell and email',
+    purpose: 'Somebody who lives with the tenant tells the people who run the home how to reach them, and changes it themselves.',
+    writes: [{ res: 'db:household_told_us', file: 'app/src/modules/properties/household-cloud.js', token: "rpc('tell_us_how_to_reach_me'" }],
+    reads: [{ res: 'db:household_told_us', file: 'app/src/modules/properties/household-cloud.js', token: "from('household_told_us')" }],
+    seeds: [], ends: 'The owner or manager reads the latest and the first under Who lives here, and calls or writes to them.',
+  }),
+  // DR-2518: every name, cell and email somebody has had. The tables write it themselves; owners and admins read it.
+  app('app/src/modules/properties/PersonHistory.jsx', {
+    id: 'who-they-were', name: 'Everybody is kept from first to latest',
+    purpose: 'An owner sees each name, cell and email a worker, a manager, a member or somebody on the bus ministry has had, with who changed it and when.',
+    writes: [{ res: 'db:who_they_were', file: 'infra/supabase/migrations-auto/0447-everybody-is-kept-from-first-to-latest.sql', token: 'INSERT INTO who_they_were' }],
+    reads: [{ res: 'db:who_they_were', file: 'app/src/modules/properties/PersonHistory.jsx', token: "rpc('first_to_latest'" }],
+    seeds: [], ends: 'The owner reads the first and the latest, and calls or writes to the right one.',
+  }),
+  // DR-2508: who signed in at the church app and is not in the church. The office says member or visitor.
+  app('app/src/components/WhoCame.jsx', {
+    id: 'church-who-came', name: 'The church office is told who came',
+    purpose: 'Somebody signs in at the church app; the office sees the name they gave and brings them in, or keeps them as a visitor.',
+    writes: [
+      { res: 'db:church_visitors', file: 'app/src/lib/church-newcomers.js', token: "rpc('answer_newcomer'" },
+      { res: 'db:instance_members', file: 'app/src/lib/church-newcomers.js', token: "rpc('answer_newcomer'" },
+    ],
+    reads: [
+      { res: 'db:usage_events', file: 'app/src/lib/church-newcomers.js', token: "rpc('church_newcomers'" },
+      { res: 'db:church_visitors', file: 'app/src/lib/church-newcomers.js', token: "rpc('church_newcomers'" },
+      { res: 'db:parishioners', file: 'infra/supabase/migrations-auto/0442-the-church-office-is-told-who-came.sql', token: 'FROM parishioners r' },
+    ],
+    seeds: [], ends: 'The person is in the church, or is kept as a visitor who can be brought in later.',
+  }),
+  // DR-2451: the bus ministry. The office seats a coordinator, who keeps the drivers and the runs; a rider asks for a ride.
+  app('app/src/components/BusMinistry.jsx', {
+    id: 'bus-ministry', name: 'The bus ministry',
+    purpose: 'Riders ask for a ride, and the coordinator answers with a driver, a van and a time.',
+    writes: [
+      { res: 'db:bus_drivers', file: 'app/src/lib/bus-ministry-sync.js', token: "from('bus_drivers').insert" },
+      { res: 'db:bus_ride_requests', file: 'app/src/lib/bus-ministry-sync.js', token: "from('bus_ride_requests').insert" },
+    ],
+    reads: [
+      { res: 'db:bus_drivers', file: 'app/src/lib/bus-ministry-sync.js', token: "bus_drivers" },
+      { res: 'db:bus_ride_requests', file: 'app/src/lib/bus-ministry-sync.js', token: "bus_ride_requests" },
+    ],
+    seeds: [], ends: 'A rider is at church. The coordinator closes the request.',
+  }),
+  // DR-2424: the church's classes. The office seats a teacher, the teacher keeps the class, a parent reads their own child.
+  app('app/src/components/ChurchClasses.jsx', {
+    id: 'church-classes', name: 'Classes and the flock',
+    purpose: 'Teachers mark who came and what was read; each child is measured against their own work; the office sees who needs a call.',
+    writes: [
+      { res: 'db:church_classes', file: 'app/src/lib/church-class-sync.js', token: "from('church_classes').insert" },
+      { res: 'db:church_class_teachers', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_teachers').upsert" },
+      { res: 'db:church_class_students', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_students').insert" },
+      { res: 'db:church_class_marks', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_marks').upsert" },
+      { res: 'db:church_class_reads', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_reads')" },
+      { res: 'db:church_class_honors', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_honors').insert" },
+      { res: 'db:church_class_lessons', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_lessons').insert" },
+    ],
+    reads: [
+      { res: 'db:church_classes', file: 'app/src/lib/church-class-sync.js', token: "church_classes" },
+      { res: 'db:church_class_teachers', file: 'app/src/lib/church-class-sync.js', token: "church_class_teachers" },
+      { res: 'db:church_class_students', file: 'app/src/lib/church-class-sync.js', token: "church_class_students" },
+      { res: 'db:church_class_marks', file: 'app/src/lib/church-class-sync.js', token: "church_class_marks" },
+      { res: 'db:church_class_lessons', file: 'app/src/lib/church-class-sync.js', token: "church_class_lessons" },
+      { res: 'db:church_class_reads', file: 'app/src/lib/church-class-sync.js', token: "church_class_reads" },
+      { res: 'db:church_class_honors', file: 'app/src/lib/church-class-sync.js', token: "church_class_honors" },
+      { res: 'db:lesson_questions', file: 'app/src/lib/church-class-sync.js', token: "from('lesson_questions')" },
+    ],
+    seeds: [], ends: 'A teacher, a parent or the office acts on it: a lesson taught again, a call made, an honor given.',
   }),
   // DR-1066: a church is added by a form, not a migration. 0297 made the three
   // hardcoded COLG facts rows — who leads a church (church_leaders), what the
@@ -1119,6 +1234,7 @@ const NODES = [
       { res: 'db:church_calendar_leads', file: 'app/src/lib/church-calendar-office.js', token: "from('church_calendar_leads')" },
       { res: 'db:church_site_archive', file: 'app/src/lib/church-calendar-office.js', token: "rpc('church_site_archive_upload'" },
       { res: 'db:ministry_ops', file: 'app/src/lib/church-calendar-sync.js', token: "rpc('church_calendar_post'" },
+      { res: 'db:church_calendar_sends', file: 'app/src/lib/church-calendar-sync.js', token: "'church_calendar_post_once'" },
     ],
     seeds: [],
   }),
@@ -1341,6 +1457,73 @@ const NODES = [
     seeds: [],
   }),
 
+  wf('workflow-gaps.yml', {
+    id: 'workflow-gaps-read', name: 'Where work has waited too long, on one issue (DR-2326)',
+    purpose: 'Every day and on dispatch, in the house: asks the database to look, and keeps the names, counts and dates on one rolling issue a building session reads.',
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }, { res: 'db:workflow_gaps', file: 'scripts/workflow-gaps.sh', token: 'workflow_gaps_receipt' }],
+    writes: [{ res: 'gh:workflow-gap', file: 'scripts/workflow-gaps.sh', token: 'labels: ["workflow-gap"]' }],
+    seeds: [],
+    ends: 'A building session reads the issue first and works it (DR-2326); it closes itself when nothing waits.',
+  }),
+  app('app/src/lib/with-grace.js', {
+    id: 'with-grace', name: 'With Grace: reaching each other with no phone number (DR-2328)', purpose: 'Cut anybody off, agree to how we speak, hand chosen messages to the church office and be answered.',
+    reads: [{ res: 'db:dm_cut_offs', token: "read('dm_cut_offs'" }, { res: 'db:with_grace', token: "read('with_grace'" }, { res: 'db:dm_help', token: "read('dm_help'" }],
+    writes: [{ res: 'db:dm_cut_offs', token: "call('cut_off'" }, { res: 'db:with_grace', token: "call('with_grace_say'" }, { res: 'db:dm_help', token: "'ask_for_help'" }],
+    seeds: [], ends: 'The office answers in Messages and the person who asked reads it there; the bell rings both.',
+  }),
+  app('app/src/lib/church-wall.js', {
+    id: 'church-wall', name: 'The church\u2019s LED wall, run from the app (DR-2529)', purpose: 'IT, AI, media and the office put a picture, a video, the Word, words or a countdown on the wall from anywhere; the wall computer asks for it with its own key.',
+    reads: [{ res: 'db:church_walls', token: "'wall_now'" }, { res: 'db:church_wall_screens', token: "'wall_asks'" }, { res: 'db:church_wall_pieces', token: "from('church_wall_pieces')" }],
+    writes: [{ res: 'db:church_walls', token: "'wall_put'" }, { res: 'db:church_wall_screens', token: "'wall_connect'" }, { res: 'db:church_wall_pieces', token: '.insert({ instance_id' }],
+    seeds: [], ends: 'The congregation sees it on the wall.',
+  }),
+  app('app/src/lib/church-wall-plan.js', {
+    id: 'church-wall-plan', name: 'A service planned ahead for the wall (DR-2530)', purpose: 'The media team plans what the wall shows for each part of a service, watches it before the day, and it goes up on time.',
+    reads: [{ res: 'db:church_wall_plans', token: "from('church_wall_plans')" }],
+    writes: [{ res: 'db:church_wall_plans', token: '.insert({ ...row' }],
+    seeds: [], ends: 'The service runs on the wall, one button at a time or by itself.',
+  }),
+  app('app/src/lib/service-clock.js', {
+    id: 'service-clock', name: 'A clock for every service (DR-2570)', purpose: 'The wall counts down to each service, the speaker sees the time left, and what each one took is kept beside what was given.',
+    reads: [{ res: 'db:church_clocks', token: "from('church_clocks')" }],
+    writes: [{ res: 'db:church_clocks', token: "'church_clock_start'" }],
+    seeds: [], ends: 'The speaker, the booth and the office read the same time left, and the last twelve are listed.',
+  }),
+  app('app/src/lib/use-church-projects.js', {
+    id: 'church-projects', name: 'The church\u2019s one project board (DR-2327)', purpose: 'Everybody in the church reads one board; the office changes it; what a steward\u2019s phone held before comes in once.',
+    reads: [{ res: 'db:church_projects', token: "rpc('church_board'" }],
+    writes: [{ res: 'db:church_projects', token: "from('church_projects')" }],
+    seeds: [], ends: 'Read by the whole church on the Projects tab.',
+  }),
+  app('app/src/components/AriGaps.jsx', {
+    id: 'ari-gaps', name: 'What Ari found waiting (DR-2326)', purpose: 'The owners see each line where work has waited too long, and what settled this week, on Research and the ops board.',
+    reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }, { res: 'db:priority_people', token: "'who_goes_first'" }, { res: 'db:person_names', token: "'who_goes_first'" }], writes: [{ res: 'db:priority_people', token: "'put_first'" }, { res: 'db:person_names', token: "'name_person'" }], seeds: [],
+    ends: 'The owners read what waits and why, and answer it there; what an owner asked for goes back through by itself (DR-2339).',
+  }),
+  app('app/src/components/SpeakerPlans.jsx', {
+    id: 'speaker-plans', name: 'A speaker brings their lesson (DR-2549)', purpose: 'Anyone who speaks writes or uploads a lesson, sees it as the room will, and sends it; the church opens it at the stage with its scriptures lined up.',
+    reads: [{ res: 'db:speaker_plans', token: "'speaker_plans_here'" }], writes: [{ res: 'db:speaker_plans', token: "'speaker_plan_keep'" }],
+    ends: 'The one who sent it, or those who run the wall, present it from the same page.',
+  }),
+  app('app/src/components/RequestTalk.jsx', {
+    id: 'request-talk', name: 'A request talked through, then built (DR-2548)', purpose: 'On one request the owners say do it right away, plan it, research it again, ask, and agree. Our own machine answers, marked not checked.',
+    reads: [{ res: 'db:request_talk', token: "'request_talk_of'" }], writes: [{ res: 'db:request_talk', token: "'request_talk_add'" }],
+    ends: 'What gets the word stands first on the build list, and the builder reads the whole talk by the locked read before starting (sovereign-read, asked).',
+  }),
+  wf('law-watch.yml', {
+    id: 'law-watch', name: 'The laws behind our papers, read weekly (DR-2277)',
+    purpose: 'Every week and on dispatch: opens each law page the rental papers rest on and says same, changed or unread. It edits no paper; a person reads the change.',
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }],
+    writes: [{ res: 'gh:law-watch', token: '--label law-watch' }],
+    seeds: ['law-watch-surface'],
+  }),
+  app('app/src/lib/law-watch.js', {
+    id: 'law-watch-surface', name: 'Documents page, the law line',
+    purpose: 'Says on the Documents page whether a law behind a paper has changed; an unread or old reading is said, never shown as unchanged.',
+    reads: [{ res: 'gh:law-watch', token: 'labels=law-watch' }],
+    seeds: [],
+  }),
+
   // ===========================================================================
   // 11. THE DELIVERY LANE — branch → PR → gates → merge → deploy → witness
   // ===========================================================================
@@ -1392,6 +1575,11 @@ const NODES = [
     id: 'schema-health', name: 'Schema health (migration ledger in the app)',
     purpose: 'Which migrations reached the live database, read in the app.',
     reads: [{ res: 'db:_sovereign_replay', file: 'infra/supabase/migrations-auto/0235-the-migration-ledger-the-app-shows-is-the-live-ones.sql', token: 'FROM public._sovereign_replay' }], seeds: [],
+  }),
+  wf('one-account-e2e.yml', {
+    id: 'one-account-e2e', name: 'Two accounts become one, with real sign-ins',
+    purpose: 'Signs in for real by phone, email and link, joins two made-up accounts both ways, and takes them apart, before a change to that road can reach a person (DR-2377).',
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [], ends: 'A check. A red run stops the change that broke it.',
   }),
   wf('pr-janitor.yml', {
     id: 'pr-janitor', name: 'PR janitor', purpose: 'Closes PRs that carry nothing beyond main.',
@@ -1729,10 +1917,6 @@ const NODES = [
     id: 'nas-storage-sync', name: 'Storage copy (retired → live)', purpose: 'Copies the files the repoint left behind to the live storage.',
     reads: [{ res: 'hosted:db', token: 'hosted' }], writes: [{ res: 'nas:storage', token: 'storage_sync.py' }], seeds: ['supabase'],
   }),
-  wf('nas-rotate-bearer.yml', {
-    id: 'nas-rotate-bearer', name: 'Rotate the wf18 bearer (n8n)', purpose: 'Rotates the PII-webhook bearer of the n8n wf18 workflow.',
-    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'nas:wf18-bearer', token: 'wf18' }], seeds: [],
-  }),
   wf('arm-voice-studio.yml', {
     id: 'arm-voice-studio', name: 'Arm the voice studio (the 4070 tower)', purpose: 'Starts the sovereign reading-voice studio on the GPU tower.',
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'tower:voice-studio', token: 'voice' }], seeds: ['voice-transport'],
@@ -1744,6 +1928,19 @@ const NODES = [
   wf('push-vapid-keys.yml', {
     id: 'push-vapid-keys', name: 'Push keys (VAPID)', purpose: 'Mints and installs the push signing keys with no hand on the private key.',
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:push-env', token: 'VAPID' }], seeds: ['push-send'],
+  }),
+  wf('academy-square-connect.yml', {
+    id: 'academy-square-connect', name: 'Academy Square sandbox connection', purpose: "Turns the owner's one sandbox token into the checkout settings and webhook, then proves test mode on the live site.",
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:academy-square-env', token: 'wrangler' }], seeds: ['academy-checkout'],
+  }),
+  wf('academy-journey.yml', {
+    id: 'academy-journey', name: 'Academy customer journey proof', purpose: "Buys in Square's sandbox and walks a practice student to a certificate and a refund on a throwaway server, and reads the live Academy from outside.",
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'gh:step-summary', token: 'GITHUB_STEP_SUMMARY' }], seeds: [],
+    ends: 'A red run stops the launch until it is fixed; a green run is the evidence the launch decision reads.',
+  }),
+  wf('tlc-square-sandbox.yml', {
+    id: 'tlc-square-sandbox', name: 'TLC Square sandbox test payments', purpose: "Proves TLC's test payments in Square's sandbox and turns test mode on for the office.",
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:tlc-square-env', token: 'wrangler' }], seeds: ['tlc-pay'],
   }),
   wf('push-sender-credentials.yml', {
     id: 'push-sender-credentials', name: 'Push sender credentials', purpose: 'Installs the database credentials the push sender needs.',
@@ -1760,6 +1957,187 @@ const NODES = [
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }, { res: 'nas:storage', token: 'announce-token.txt' }],
     writes: [{ res: 'gh:secret', token: 'VITE_N8N_BEARER' }, { res: 'http:announce', token: 'ops-announce' }],
     seeds: ['site-health'],
+  }),
+  app('app/functions/api/rental-alert.js', {
+    id: 'rental-alert', name: 'Someone applied: the owners\u2019 and managers\u2019 phones ring (DR-2278)', purpose: 'Asks the database who may read one new application, or a message at a home or to the team (DR-2400), and rings their phones once; the words never carry the message or a person.',
+    reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'db:rental_applications', token: 'landlord_alert_for' }, { res: 'db:tenant_messages', token: 'phones_to_ring' }],
+    writes: [{ res: 'push:phone', token: 'fanOut' }],
+    seeds: [],
+  }),
+  app('app/src/modules/properties/application-review-cloud.js', {
+    id: 'application-calls', name: 'Calls about an applicant (DR-2283)', purpose: 'Every call to a landlord, reference or employer, and every tax record looked up, kept as its own row beside what the applicant wrote.',
+    reads: [{ res: 'db:application_calls', token: "from('application_calls')" }],
+    writes: [{ res: 'db:application_calls', token: "rpc('record_application_call'" }],
+    seeds: [],
+  }),
+  app('app/src/modules/properties/application-record.js', {
+    id: 'application-record', name: 'What is kept about an application, and deleting one (DR-2392)', purpose: 'Every decision with who and why, and the owner\u2019s way to delete an application for good.',
+    reads: [{ res: 'db:application_marks', token: "from('application_marks')" }, { res: 'db:application_deletions', file: 'infra/supabase/migrations-auto/0402-an-application-can-be-deleted-for-good.sql', token: 'FROM application_deletions' }],
+    writes: [{ res: 'db:application_marks', file: 'infra/supabase/migrations-auto/0402-an-application-can-be-deleted-for-good.sql', token: 'INSERT INTO application_marks' }, { res: 'db:application_deletions', token: "rpc('delete_application'" }, { res: 'db:rental_applications', token: "rpc('delete_application'" }],
+    ends: 'The landlord reads it on the application, or the application is gone.',
+  }),
+  app('app/src/modules/properties/application-papers.js', {
+    id: 'application-papers', name: 'Pay stubs and papers with an application (DR-2281)', purpose: 'An applicant sends pay stubs and letters by their application\u2019s own id; whoever may read the application opens them.',
+    reads: [{ res: 'db:application_documents', token: "from('application_documents')" }],
+    writes: [{ res: 'db:application_documents', token: "rpc('send_application_document'" }],
+    seeds: [],
+  }),
+  app('app/src/modules/properties/respect.js', {
+    id: 'how-we-talk', name: 'How everyone talks to each other (DR-2295)', purpose: 'Either side marks a message that was not respectful; the owner reads it, with what came before it, by person.',
+    reads: [{ res: 'db:message_marks', token: "from('message_marks')" }, { res: 'db:tenant_messages', token: "from('tenant_messages')" }],
+    writes: [
+      { res: 'db:message_marks', token: "rpc('write_message_mark'" },
+      { res: 'db:tenant_messages', file: 'app/src/modules/properties/cloud.js', token: "from('tenant_messages')" }, // the thread itself (postMessage)
+    ],
+    seeds: [],
+  }),
+  app('app/src/modules/properties/every-property-cloud.js', {
+    id: 'every-property', name: 'Every property at once (DR-2310)', purpose: 'One message as a private copy in each home, talk among the people who run the properties, and the reminders the app sends by itself.',
+    reads: [
+      { res: 'db:property_team_messages', token: "from('property_team_messages')" },
+      { res: 'db:property_reminder_rules', token: "from('property_reminder_rules')" },
+      { res: 'db:property_reminder_log', token: "from('property_reminder_log')" },
+    ],
+    writes: [
+      { res: 'db:tenant_messages', token: "'tell_everyone'" },
+      { res: 'db:property_team_messages', token: "'tell_the_team'" },
+      { res: 'db:property_reminder_rules', token: "'save_reminder'" },
+      { res: 'db:property_reminder_log', token: "'run_property_reminders'" },
+    ],
+    seeds: ['how-we-talk'],
+  }),
+  app('app/src/modules/properties/inbox-cloud.js', {
+    id: 'one-shared-inbox', name: 'Inbox and sent, and who texted whom (DR-2487)', purpose: 'What came in and went out for the rentals in one place, a list of texts that says who sent each one and when, and an owner\u2019s choice of who sees it and since when.',
+    reads: [
+      { res: 'db:tenant_messages', token: "from('tenant_messages')" },
+      { res: 'db:property_texts', token: "'texts_and_who_sent_them'" },
+      { res: 'db:property_inbox_access', token: "'who_sees_the_inbox'" },
+    ],
+    writes: [
+      { res: 'db:property_texts', token: "'start_texting'" },
+      { res: 'db:property_inbox_access', token: "'let_them_see'" },
+    ],
+    seeds: [], ends: 'The owners see who was texted and by whom, and each person sees what was chosen for them.',
+  }),
+  app('app/src/modules/properties/worker-info.js', {
+    id: 'worker-info', name: 'What we need from a 1099 worker (DR-2491)', purpose: 'A worker, or an owner for them, writes what work they do, when they can come, who to call and how they are paid; the owner sees what is still to get.',
+    reads: [{ res: 'db:worker_details', token: "'worker_info'" }],
+    writes: [{ res: 'db:worker_details', token: "'save_worker_info'" }],
+    seeds: [], ends: 'The owner reads what is ready beside each person.',
+  }),
+  app('app/src/modules/properties/owner-deletes.js', {
+    id: 'owner-deletes', name: 'Only an owner deletes or puts out (DR-2396)', purpose: 'An owner deletes a tenant for good, and reads who was put out or deleted, by whom and when.',
+    reads: [{ res: 'db:put_out_log', token: "from('put_out_log')" }],
+    writes: [{ res: 'db:rental_tenancies', token: "rpc('delete_tenant'" }, { res: 'db:put_out_log', file: 'infra/supabase/migrations-auto/0405-only-an-owner-deletes-or-puts-out.sql', token: 'INSERT INTO put_out_log' }],
+    seeds: [],
+    ends: 'the log is where it ends: the owners read it, and nothing acts on it',
+  }),
+  app('app/src/modules/properties/bring-records-cloud.js', {
+    id: 'bring-records', name: 'A landlord brings in their records (DR-2316)', purpose: 'A spreadsheet the landlord already keeps becomes homes, tenants, payments and repairs, all in one step, and can be taken back out.',
+    reads: [
+      { res: 'db:record_imports', token: "from('record_imports')" },
+      { res: 'db:record_import_rows', token: "'undo_landlord_import'" }, // what a file made, read to take it back out
+    ],
+    writes: [
+      { res: 'db:record_imports', token: "'import_landlord_records'" },
+      { res: 'db:record_import_rows', token: "'import_landlord_records'" },
+      { res: 'db:rentals', token: "'import_landlord_records'" },
+      { res: 'db:rental_tenancies', token: "'import_landlord_records'" },
+      { res: 'db:rent_records', token: "'import_landlord_records'" },
+      { res: 'db:tenant_maintenance_requests', token: "'import_landlord_records'" },
+    ],
+    seeds: [],
+    ends: 'Read by every page of the home it lands on; the list of files, and taking one back out, are on the page itself.',
+  }),
+  app('app/src/modules/properties/sign-form.js', {
+    id: 'form-signatures', name: 'A yes on a form is a signature (DR-2318)', purpose: 'Each form a person sends is kept as they signed it: the words, an exact copy, the name and the clock.',
+    reads: [{ res: 'db:form_signatures', token: "from('form_signatures')" }],
+    writes: [{ res: 'db:form_signatures', token: '_signed`' }],
+    seeds: [],
+    ends: "Read on the application, the tenant's home and the job it belongs to; saved or printed from there. Nobody edits or deletes one.",
+  }),
+  app('app/src/modules/properties/application-news.js', {
+    id: 'application-news', name: 'An applicant is told, and we see what they know (DR-2319)', purpose: "The applicant's phone is told when the application moves, and the landlord sees when their page was last opened and what it said.",
+    reads: [
+      { res: 'db:application_looks', token: "'what_they_know'" },
+      { res: 'db:application_phones', token: "'what_they_know'" },
+    ],
+    writes: [
+      { res: 'db:application_looks', token: "'i_looked_at_my_application'" },
+      { res: 'db:application_phones', token: "'tell_this_phone'" },
+    ],
+    seeds: [],
+    ends: 'One line on the application, and one alert to the phone that asked, sent by /api/rental-alert.',
+  }),
+  app('app/src/modules/properties/online-rent.js', {
+    id: 'online-rent', name: 'Rent paid in the app, every step kept (DR-2321)', purpose: "A tenant pays on the processor's page; each step comes back signed and is kept, and a payment that really landed becomes the rent record.",
+    reads: [
+      { res: 'db:online_rent', token: "from('online_rent')" },
+      { res: 'db:online_rent_steps', token: 'online_rent_steps(*)' },
+      { res: 'db:rent_payee', token: "'rent_pay_here'" },
+    ],
+    writes: [
+      { res: 'db:online_rent', file: 'app/functions/api/rent-checkout.js', token: "'open_online_rent'" },
+      { res: 'db:online_rent_steps', file: 'app/functions/api/stripe-webhook.js', token: "'online_rent_step'" },
+      { res: 'db:rent_records', file: 'app/functions/api/stripe-webhook.js', token: "'online_rent_step'" },
+      { res: 'db:rent_payee', token: "'set_pay_here'" },
+    ],
+    seeds: ['rent-pay'],
+    ends: 'Read by the tenant and the family on the Rent tab, saved as a file from there; the rent itself goes on to the books as every confirmed payment does.',
+  }),
+  app('app/src/modules/properties/worker-year.js', {
+    id: 'worker-year', name: 'What each worker was paid this year, for their taxes and ours (DR-2317)', purpose: "Pay for jobs and other pay become one total a worker and the owner both read, with what the tax rule asks of each.",
+    reads: [
+      { res: 'db:work_order_crew', token: "'worker_year'" },
+      { res: 'db:worker_payments', token: "'worker_year'" },
+      { res: 'db:worker_tax', token: "'worker_year'" },
+    ],
+    writes: [
+      { res: 'db:worker_payments', token: "'write_worker_payment'" },
+      { res: 'db:work_order_crew', token: "'correct_worker_payment'" },
+      { res: 'db:worker_tax', token: "'set_worker_tax'" },
+    ],
+    seeds: [],
+    ends: "The worker's own card, the owner's list and its file for the tax preparer; the pay itself goes on to the books by unposted_job_pay.",
+  }),
+  app('app/src/modules/properties/manager-homes-cloud.js', {
+    id: 'manager-homes', name: "A manager's homes, and who opened what (DR-2315)", purpose: 'The owner chooses which homes a manager has and when; opening one writes who, when and why.',
+    reads: [
+      { res: 'db:manager_homes', token: "from('manager_homes')" },
+      { res: 'db:home_openings', file: 'app/src/modules/properties/team-activity-cloud.js', token: "from('home_openings')" },
+    ],
+    writes: [
+      { res: 'db:manager_homes', token: "'set_manager_homes'" },
+      { res: 'db:home_openings', token: "'open_home'" },
+    ],
+    seeds: [],
+    ends: 'Read by the owners in What your team did, under People.',
+  }),
+  app('app/src/modules/properties/past-application-cloud.js', {
+    id: 'past-applications', name: 'A past application is the landlord\u2019s to open (DR-2324)', purpose: 'A manager reads the history; one opens while that person\u2019s new application is being decided, or when the landlord gives them all; each opening is written down.',
+    reads: [
+      { res: 'db:past_application_access', token: "from('past_application_access')" },
+      { res: 'db:past_application_openings', token: "from('past_application_openings')" },
+    ],
+    writes: [
+      { res: 'db:past_application_access', token: "'give_past_applications'" },
+      { res: 'db:past_application_openings', token: "'open_past_application'" },
+    ],
+    seeds: [],
+    ends: 'The landlord reads who opened one, when and why, on the application itself.',
+  }),
+  app('app/src/modules/properties/job-crew.js', {
+    id: 'job-crew', name: 'A job and its crew (DR-2293, DR-2294)', purpose: 'Whoever runs a job puts people on it, chooses what each sees, reads their answers, takes them off, and tells the tenant one update with a day.',
+    reads: [{ res: 'db:work_order_crew', token: "from('work_order_crew')" }, { res: 'db:job_facts', token: "'read_job_facts'" }],
+    writes: [{ res: 'db:work_order_crew', token: "'add_to_job'" }, { res: 'db:job_facts', token: "'save_job_facts'" }],
+    seeds: [],
+    ends: 'What was paid goes to the family ledger through the books\' own writer (job-pay-reaches-the-books.test.jsx); the rest is read on the Work board by whoever runs the job.',
+  }),
+  app('app/src/modules/properties/doc-reading.js', {
+    id: 'document-reading', name: 'Every opening of a paper (DR-2275)', purpose: 'Keeps a row each time a tenant or the family opens a paper, and how far they read; a tenant\u2019s signature rests on one.',
+    reads: [{ res: 'db:property_document_reads', token: "from('property_document_reads')" }],
+    writes: [{ res: 'db:property_document_reads', token: "rpc('property_document_opened'" }],
+    seeds: [],
   }),
   app('app/functions/api/push-send.js', {
     id: 'push-send', name: 'Push sender (buzzes a phone)', purpose: 'Sends a notification to the devices that asked for it.',
@@ -1828,6 +2206,54 @@ const NODES = [
       { res: 'db:workshop_registrations', token: 'workshop_registrations' },
     ],
     seeds: ['workshop-seats', 'book-owned-everywhere'],
+  }),
+  app('app/functions/api/tlc-pay.js', {
+    id: 'tlc-pay', name: 'The TLC office takes a test payment (DR-2485)', purpose: 'An office owner or admin opens a $1.00 sandbox checkout, reads the results and refunds. No live mode.',
+    reads: [{ res: 'cf:tlc-square-env', token: 'TLC_SQUARE_ACCESS_TOKEN' }, { res: 'db:instance_members', token: 'my_office_instance_role' }],
+    writes: [{ res: 'http:square-sandbox', token: 'createLink' }],
+    ends: 'A test payment is practice money: it stops at the office\u2019s Revenue view and is never posted anywhere (DR-2485).',
+  }),
+  app('app/functions/api/academy-checkout.js', {
+    id: 'academy-checkout', name: 'An Academy course is bought (DR-2469)', purpose: 'A signed-in student names a course; the server takes the price from the database, records the order and returns a Square payment address. Closed unless switched on.',
+    reads: [{ res: 'cf:academy-square-env', token: 'ACADEMY_SQUARE_ACCESS_TOKEN' }, { res: 'db:academy_products', token: 'academy_products' }, { res: 'db:academy_entitlements', token: 'academy_entitlements' }, { res: 'db:academy_customers', token: 'verified_email' }],
+    writes: [{ res: 'db:academy_orders', token: 'academy_orders' }],
+    seeds: ['academy-square-webhook'],
+  }),
+  app('app/functions/api/academy-square-webhook.js', {
+    id: 'academy-square-webhook', name: 'A paid Academy order opens the course (DR-2469)', purpose: "Square's signed word marks the order paid and grants the course once; a full refund takes it back.",
+    reads: [{ res: 'cf:academy-square-env', token: 'ACADEMY_SQUARE_WEBHOOK_SIGNATURE_KEY' }, { res: 'db:academy_orders', token: 'academy_fulfil_order' }],
+    writes: [{ res: 'db:academy_orders', token: 'academy_fulfil_order' }, { res: 'db:academy_entitlements', token: 'academy_refund_order' }],
+    seeds: ['academy-sales'],
+  }),
+  app('app/src/modules/academy/admin.js', {
+    id: 'academy-sales', name: 'An administrator sees what was sold', purpose: 'The administration page counts paid, unrefunded Academy orders and their total.',
+    reads: [{ res: 'db:academy_orders', token: 'academy_orders' }, { res: 'db:academy_downloads', token: 'academy_downloads' }],
+    writes: [],
+    seeds: [],
+    ends: 'The steward sees the sales figures and what the refund terms give; nothing further follows.',
+  }),
+  app('app/functions/api/academy-verify-email.js', {
+    id: 'academy-verify-email', name: 'A student proves their email address (DR-2511)', purpose: 'Mails a signed link and records the proved address; checkout asks for it before a first purchase.',
+    reads: [{ res: 'db:academy_customers', token: 'academy_customers' }],
+    writes: [{ res: 'db:academy_customers', token: 'verified_email' }],
+    seeds: ['academy-checkout'],
+  }),
+  app('app/src/modules/academy/AdminStore.jsx', {
+    id: 'academy-store', name: 'The steward adds download files and ships orders', purpose: 'Puts products on sale, uploads the files buyers receive and marks printed books shipped.',
+    reads: [{ res: 'db:academy_orders', token: 'loadStore' }], writes: [], seeds: [],
+    ends: 'A buyer downloads what was uploaded; a shipped book is marked.',
+  }),
+  app('infra/supabase/migrations-auto/0426-academy-product-files.sql', {
+    id: 'academy-product-files', name: 'Only a holder reads a product file', purpose: 'Download files are listed and opened only by someone who holds the product.',
+    reads: [{ res: 'db:academy_product_files', token: 'public.academy_product_files' }],
+    writes: [{ res: 'db:academy_product_files', token: 'ALTER TABLE public.academy_product_files' }],
+    seeds: [], ends: 'The storage rules answer each download.',
+  }),
+  app('infra/supabase/migrations-auto/0444-academy-launch-rules.sql', {
+    id: 'academy-launch-rules', name: 'A download is recorded before the file opens (DR-2511)', purpose: 'Holds each taken file against its buyer, for the refund terms, and holds the proved email address.',
+    reads: [{ res: 'db:academy_product_files', token: 'academy_product_files' }],
+    writes: [{ res: 'db:academy_downloads', token: 'public.academy_downloads' }],
+    seeds: ['academy-sales'],
   }),
   app('app/functions/_lib/square.js', {
     id: 'square-link', name: 'The checkout becomes a Square payment link (DR-1451)', purpose: "Turns the seam's request into a Square order with the same metadata the Stripe session carries, at the catalog's price; sets the return to carry the order id.",
@@ -2086,6 +2512,36 @@ const NODES = [
     ],
     seeds: ['record-clock'],
   }),
+  // One link, one page (DR-2246, 0358), and the history that fills it (DR-2248, 0359).
+  app('app/src/modules/properties/tenant-form-cloud.js', {
+    id: 'tenant-form', name: 'A current tenant fills in one form and is in',
+    purpose: 'The landlord texts a home its link; the tenant answers on one page and their login is made by sending it; the answers sit on the tenancy. The landlord may fill it in for them, or take it from an application they already sent.',
+    writes: [
+      { res: 'db:tenancy_details', token: "'save_tenancy_details'" },
+      { res: 'db:tenant_portal_requests', token: "'submit_tenant_form'" },
+      { res: 'db:tenancy_details_changes', token: "'save_tenancy_details'" }, // 0366 writes the change with the record
+    ],
+    reads: [
+      { res: 'db:tenancy_details', token: "from('tenancy_details').select" },
+      { res: 'db:tenancy_details_changes', token: "from('tenancy_details_changes')" },
+      { res: 'db:tenant_portal_requests', token: "from('tenant_portal_requests')" },
+      { res: 'db:rental_applications', file: 'app/src/modules/properties/applications-cloud.js', token: "from('rental_applications')" },
+    ],
+    seeds: ['portal-approval'],
+  }),
+  app('app/src/modules/properties/applications-cloud.js', {
+    id: 'rental-applications', name: 'An application is read, decided, and its sender can see where it stands',
+    purpose: 'Applications from the public form and the history kept in the old one (0359) sit in one list; the landlord marks and decides them; the sender reads the mark on a page of their own; a current tenant\u2019s own application fills in their tenant form.',
+    writes: [
+      { res: 'db:rental_applications', token: "from('rental_applications').update" },
+      { res: 'db:rental_applications', token: "rpc('import_past_applications'" },
+    ],
+    reads: [
+      { res: 'db:rental_applications', token: "from('rental_applications')" },
+      { res: 'db:rental_applications', token: "rpc('my_application_status'" },
+    ],
+    seeds: ['tenant-form'],
+  }),
   // The map, asked for (DR-0935, 0270, then DR-0977, 0280): the family finds a
   // door from its own address; the open shelf draws the area only on request.
   app('app/src/modules/properties/AreaMap.jsx', {
@@ -2243,11 +2699,11 @@ const NODES = [
   }),
   rider('service:voice-transport', 'infra/voice-studio/install.sh', {
     id: 'voice-transport', name: 'Voice transport (the road to the studio)', purpose: 'Carries the app’s /voice requests to the studio on the tower.',
-    reads: [{ res: 'tower:voice-studio', token: 'tlcmediadpt' }, { res: 'nas:voice-clone', file: 'infra/voice-studio/voice_forwarder.py', token: '127.0.0.1:8773' }], writes: [{ res: 'http:voice', token: '/voice' }], seeds: ['voice-studio'],
+    reads: [{ res: 'tower:voice-studio', token: 'tlcmediadpt' }, { res: 'nas:voice-clone', file: 'infra/voice-studio/voice_forwarder.py', token: '127.0.0.1:8774' }], writes: [{ res: 'http:voice', token: '/voice' }], seeds: ['voice-studio'],
   }),
   rider('service:voice-clone', 'infra/nas-voice-clone/nas_clone_server.py', {
     id: 'voice-clone', name: 'My voice on the NAS (Piper + OpenVoice converter)', purpose: 'Makes the reading in the listener’s own recorded voice on the NAS CPU when the tower’s studio is dark, behind the same /voice door (DR-1538).',
-    reads: [{ res: 'nas:services', file: 'infra/nas-loops/services.json', token: 'voice-clone' }], writes: [{ res: 'nas:voice-clone', token: '8773' }], seeds: ['voice-transport'],
+    reads: [{ res: 'nas:services', file: 'infra/nas-loops/services.json', token: 'voice-clone' }], writes: [{ res: 'nas:voice-clone', token: '8774' }], seeds: ['voice-transport'],
   }),
   rider('service:voice-lite', 'infra/nas-voice-lite/voice_lite_server.py', {
     id: 'voice-lite', name: 'NAS audio voice (Piper)', purpose: 'Speaks a paragraph as a real audio clip on the NAS CPU, so the stand-in voice keeps playing in the background (DR-0627).',
@@ -2414,6 +2870,62 @@ const NODES = [
     ],
     seeds: ['tv-signin-mint'],
   }),
+  app('app/src/lib/arrivals-watch.js', {
+    id: 'arrivals-looked-at', name: 'What you looked at (the bell, every device, DR-2378)',
+    purpose: 'A tapped or listed arrival is marked for the person, and every device of theirs stops counting it',
+    reads: [{ res: 'db:arrivals_looked_at', token: "rpc('arrivals_look'" }, { res: 'db:arrival_choices', token: "rpc('my_rings'" }],
+    writes: [{ res: 'db:arrivals_looked_at', token: "rpc('arrivals_look'" }, { res: 'db:arrival_choices', token: "rpc('my_rings'" }],
+    ends: 'The bell and the icon show what is left; the person has looked.',
+  }),
+  app('app/functions/api/my-account.js', {
+    id: 'one-account', name: '/api/my-account (an email and a cell phone open one account, DR-2377)',
+    purpose: 'Checks a number and PIN, adds the other way in, and moves a device to the account that was kept',
+    reads: [
+      { res: 'db:account_emails', file: 'infra/supabase/migrations-auto/0427-an-account-holds-more-than-one-email.sql', token: 'FROM account_emails' },
+      { res: 'db:account_phones', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM account_phones' },
+      { res: 'db:account_places', file: 'infra/supabase/migrations-auto/0400-phone-or-email-with-the-pin-or-the-password.sql', token: 'FROM account_places' },
+      { res: 'db:account_joins', token: 'account_joins?retired=' },
+      { res: 'db:account_join_moves', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM account_join_moves WHERE join_id' }, // account_unjoin puts them back
+      { res: 'db:phone_sign_in_misses', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM phone_sign_in_misses' }, // slows guessing
+    ],
+    writes: [
+      { res: 'db:account_emails', file: 'infra/supabase/migrations-auto/0427-an-account-holds-more-than-one-email.sql', token: 'INSERT INTO account_emails' },
+      { res: 'db:account_phones', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_phones' },
+      { res: 'db:account_places', file: 'infra/supabase/migrations-auto/0400-phone-or-email-with-the-pin-or-the-password.sql', token: 'INSERT INTO account_places' },
+      { res: 'db:phone_sign_in_misses', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO phone_sign_in_misses' },
+      { res: 'db:account_joins', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_joins' },
+      { res: 'db:account_join_moves', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_join_moves' },
+    ],
+    ends: 'The person is signed in to their one account; every surface reads that account by itself.',
+  }),
+  app('app/src/lib/this-phone.js', {
+    id: 'one-person-two-accounts', name: 'One person with two accounts is found (DR-2473)',
+    purpose: 'Notices two accounts opened on one phone, kept as a scramble for 90 days, and asks the person or the owner',
+    reads: [{ res: 'db:account_devices', file: 'infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql', token: 'FROM account_devices' }],
+    writes: [{ res: 'db:account_devices', file: 'infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql', token: 'INSERT INTO account_devices' }],
+    ends: 'The person types the PIN, or the owner says yes, and the two are one account (account_join).',
+  }),
+  app('app/src/modules/properties/people-cloud.js', {
+    id: 'a-place-on-the-rentals', name: 'Someone is given a place on the rentals, by name (Poe Properties, DR-2473)',
+    purpose: 'One invitation holds the name, the number and the email; whichever they sign in with opens it',
+    reads: [{ res: 'db:property_access_invites', file: 'app/src/modules/properties/cloud.js', token: "from('property_access_invites')" }],
+    writes: [{ res: 'db:property_access_invites', token: "from('property_access_invites')" }],
+    ends: 'claim_property_access gives them what was checked, lets in a tenant whose address is on a home (0433), and the People tab shows them by name.',
+  }),
+  app('app/src/lib/who-is-who.js', {
+    id: 'who-is-who', name: 'Who each person is, from every record kept of them, and whether it is connected (DR-2501)',
+    purpose: 'An owner sees at a glance who signed in and what they already are in the spaces they run',
+    reads: [{ res: 'db:rental_tenancies', token: "'who_is_who'" }],
+    writes: [],
+    ends: 'Signups and Tenants in the app show each record and the count of people not connected.',
+  }),
+  app('app/src/modules/properties/connect-cloud.js', {
+    id: 'a-tenant-is-connected', name: 'A tenant says which home is theirs, and an owner lets them in (Poe Properties, DR-2497)',
+    purpose: 'Somebody whose sign-in matched no home writes to the owners at once, and each home tells what happened with its tenant',
+    reads: [{ res: 'db:home_asks', token: "'people_who_wrote'" }, { res: 'db:home_ask_words', token: "'my_home_ask'" }],
+    writes: [{ res: 'db:home_asks', token: "'write_about_my_home'" }, { res: 'db:home_ask_words', token: "'answer_somebody'" }],
+    ends: 'An owner connects them (connect_to_home) and what was said is the first page of their thread.',
+  }),
   app('app/functions/api/device-link.js', {
     id: 'tv-signin-mint', name: '/api/device-link (turns an approval into a session)',
     purpose: 'Claims an approved link once with the service role and hands the TV a one-time session.',
@@ -2503,6 +3015,55 @@ const NODES = [
     writes: [],
     seeds: [],
   }),
+  // DR-2456: the Academy's tables and walls, declared before the pages that use them exist.
+  app('infra/supabase/migrations-auto/0419-academy-accounts-and-walls.sql', {
+    id: 'academy-walls', name: 'The Academy\u2019s records and walls',
+    purpose: 'Keeps students, products, purchases and study records apart from the household, and decides in the database who opens a paid lesson.',
+    reads: [
+      { res: 'db:academy_customers', token: 'public.academy_customers' },
+      { res: 'db:academy_products', token: 'public.academy_products' },
+      { res: 'db:academy_entitlements', token: 'public.academy_entitlements' },
+      { res: 'db:academy_lessons', token: 'public.academy_lessons' },
+      { res: 'db:academy_media', token: 'public.academy_media' },
+      { res: 'db:academy_progress', token: 'public.academy_progress' },
+      { res: 'db:academy_notes', token: 'public.academy_notes' },
+      { res: 'db:academy_worksheet_answers', token: 'public.academy_worksheet_answers' },
+    ],
+    writes: [
+      { res: 'db:academy_customers', token: 'ALTER TABLE public.academy_customers' },
+      { res: 'db:academy_products', token: 'ALTER TABLE public.academy_products' },
+      { res: 'db:academy_entitlements', token: 'ALTER TABLE public.academy_entitlements' },
+      { res: 'db:academy_lessons', token: 'ALTER TABLE public.academy_lessons' },
+      { res: 'db:academy_media', token: 'ALTER TABLE public.academy_media' },
+      { res: 'db:academy_progress', token: 'ALTER TABLE public.academy_progress' },
+      { res: 'db:academy_notes', token: 'ALTER TABLE public.academy_notes' },
+      { res: 'db:academy_worksheet_answers', token: 'ALTER TABLE public.academy_worksheet_answers' },
+    ],
+    seeds: [],
+    ends: 'A student opens what they own and nothing else.',
+  }),
+  app('infra/supabase/migrations-auto/0420-academy-quizzes-and-certificates.sql', {
+    id: 'academy-quizzes', name: 'Academy quizzes and certificates',
+    purpose: 'Grades quizzes in the database, issues a completion certificate only when the course is finished, and lets anyone with the code check it.',
+    reads: [
+      { res: 'db:academy_admins', token: 'public.academy_admins' },
+      { res: 'db:academy_quizzes', token: 'public.academy_quizzes' },
+      { res: 'db:academy_quiz_questions', token: 'public.academy_quiz_questions' },
+      { res: 'db:academy_quiz_keys', token: 'public.academy_quiz_keys' },
+      { res: 'db:academy_quiz_attempts', token: 'public.academy_quiz_attempts' },
+      { res: 'db:academy_certificates', token: 'public.academy_certificates' },
+    ],
+    writes: [
+      { res: 'db:academy_admins', token: 'ALTER TABLE public.academy_admins' },
+      { res: 'db:academy_quizzes', token: 'ALTER TABLE public.academy_quizzes' },
+      { res: 'db:academy_quiz_questions', token: 'ALTER TABLE public.academy_quiz_questions' },
+      { res: 'db:academy_quiz_keys', token: 'ALTER TABLE public.academy_quiz_keys' },
+      { res: 'db:academy_quiz_attempts', token: 'ALTER TABLE public.academy_quiz_attempts' },
+      { res: 'db:academy_certificates', token: 'ALTER TABLE public.academy_certificates' },
+    ],
+    seeds: [],
+    ends: 'A certificate exists only for a finished course, and anyone with its code can check it.',
+  }),
 ];
 
 // Every service rider and loop reads nas:services (the install services-sync
@@ -2530,6 +3091,14 @@ proof.reads = [
 // proof: { ts, fresh (days), consumed (SQL predicate), where (facet) }.
 // ---------------------------------------------------------------------------
 const RESOURCES = {
+  'db:academy_customers': { label: 'Academy customers' },
+  'db:academy_products': { label: 'Academy products' },
+  'db:academy_entitlements': { label: 'Academy entitlements' },
+  'db:academy_lessons': { label: 'Academy lessons' },
+  'db:academy_media': { label: 'Academy media' },
+  'db:academy_progress': { label: 'Academy progress' },
+  'db:academy_notes': { label: 'Academy notes' },
+  'db:academy_worksheet_answers': { label: 'Academy worksheet answers' },
   'db:feedback': { label: 'feedback notes', proof: { ts: 'submitted_at', fresh: 14, consumed: "triage_status <> 'new'", where: "feedback_text !~* '^\\s*\\[learn engagement\\]'" } },
   'db:feedback#triaged': { label: 'feedback notes a steward has answered', proof: { ts: 'submitted_at', fresh: 30, where: "triage_status <> 'new' AND feedback_text !~* '^\\s*\\[learn engagement\\]'", consumed: "triage_status IN ('fixed','declined')" } },
   'db:concerns': { label: 'concerns', proof: { ts: 'updated_at', fresh: 21 } },
@@ -2561,11 +3130,13 @@ const RESOURCES = {
   'file:kids-episode-script': { label: 'Bible Adventures episode script', source: 'Written by hand into the repo (scripts/kids-episode/<id>.episode.json); every KJV line in it is copied from app/public/bible/kjv by the episode builder, never typed.' },
   'db:church_site_archive': { label: 'the church office\u2019s calendars, letters and flyers, kept', sink: 'Members of the church read it in the archive under Times, by year and month (DR-1596).' },
   'db:church_calendar_leads': { label: 'the unit leaders the church office names', sink: 'A named leader may add events for their unit; the office reads and changes the list under Times (DR-1644).' },
+  'db:church_calendar_sends': { label: 'each send of a calendar event, by its own name', sink: 'church_calendar_post_once reads it, so an event sent twice by a weak signal is added once.' },
   'db:church_calendar_reads': { label: 'which office pictures have been read onto the calendar', sink: 'The daily reader reads each kept calendar and flyer once; this is its memory, read by its next pull (DR-1644).' },
   'db:ministry_ops': { label: 'the church office\u2019s calendar events and ministry operations', sink: 'Members read the calendar and the office reads its operations in the app; an archived event is read in the archive (DR-1596).' },
   'db:direct_messages': { label: 'Messages', sink: 'The member reads the Message in their own Messages thread and may reply; a reply is an ordinary Message to Darrell (DR-0639).' },
+  'gh:workflow-gap': { label: 'work that has waited too long, on one rolling issue', sink: 'Read first by a building session, by its label; closed by the same run when nothing waits (DR-2326).' },
   'db:agent_inbox#poetech': { label: 'PoeTech requests relayed to the inbox', proof: { ts: 'created_at', fresh: 60, where: "tags ? 'tell-poetech'" },
-    open: { blocker: 'Nothing reads these rows (measured 2026-09-24: no code, NAS job or routine reads the tell-poetech tag). The same words now also reach the feedback queue; this relay retires once a PoeTech request is seen landing there on the live database, not before (never dismantle what may still deliver until its replacement is proven).', reReview: '2026-10-01' } },
+    sink: 'The database puts each one on the feedback list as it lands (0384 build_request_filed), and find_workflow_gaps() puts back any it missed (DR-2326).' },
   'hosted:lesson-mirror': { label: 'lessons carried to the cloud reader (DR-0614)' },
   'hosted:lesson-progress': { label: 'the lesson builder\u2019s progress on the hosted copy: captured, its PR, the lesson id (DR-0672)' },
   'db:agent_inbox#lesson-progress': { label: 'lessons the builder has captured', proof: { ts: 'created_at', fresh: 30, where: "tags ? 'lesson-captured'" } },
@@ -2594,6 +3165,13 @@ const RESOURCES = {
   'device:family-key': { label: 'the family key on this device' },
   'code:lessons': { label: 'lessons written into the classes' },
   'db:lesson_versions': { label: 'every writer\u2019s version of a teaching, gated and kept (DR-0669)' },
+  'db:speaker_plans': { label: 'lessons speakers wrote or uploaded, theirs until they send them (DR-2549)' },
+  'db:request_talk': { label: 'what was said about one request before it is built (DR-2548)' },
+  'db:priority_people': { label: 'whose asking is the yes, chosen by the owners (DR-2343)' },
+  'db:lesson_sources': { label: 'the words behind each lesson, kept as they came (DR-2341)' },
+  'db:lesson_older_versions': { label: 'every earlier version of a redone lesson (DR-2341)', sink: 'Kept for going back and for reading how a lesson was; written by the database when a redo replaces a version.' },
+  'db:lesson_redo_orders': { label: 'what Darrell asked to have redone, and for which lessons (DR-2341)' },
+  'db:lesson_redo_items': { label: 'each lesson in a redo, where it stands and how to go back (DR-2341)' },
   'db:lesson_decisions': { label: 'Darrell\u2019s choice or merge of the versions, and its outcome (DR-0669)' },
   'db:lesson_builder_settings': { label: 'the writer mode, the backfill request, and what the builder sees (DR-0669)' },
   'db:curriculum_courses': { label: 'the NAS copy: courses', sink: 'Carried with each lesson so the copy is whole; the reader takes course facts from the bundle today (DR-0677 Phase 2 reads them).' },
@@ -2637,6 +3215,7 @@ const RESOURCES = {
   'cf:pages-api': { label: "Cloudflare's Pages API", source: 'Cloudflare holds the deployment and routing state; this repository can only ask it, and until #2057 nothing ever did.' },
   'hosted:db': { label: 'the retired hosted database' },
   'http:nas-photos': { label: 'photo server on the NAS', route: '/nas-photos' },
+  'db:parishioners': { label: 'The church roll', source: 'The church office keeps it by hand; no screen of ours fills it yet, and it is empty live. A screen for it is a DR-2509 gap, re-review 2027-01-04.' },
   'http:api.bfl.ai': { label: 'Black Forest Labs image API (FLUX), prepaid credits', source: 'An outside paid provider: generates the text-free thumbnail masters for the Learn presentation pipeline; the workflow spends at most its per-run cap (DR-0076 budget brake).' },
   'nas:house-devices': { label: 'which machines the house can still reach (last-run.json and state.json on the NAS)', sink: 'A ledger and a bell: the family is rung once on the ntfy topic and loops-health.yml reads last-run.json over SSH, which this graph does not model as a read (DR-1882).' },
   'nas:learn-thumbs': { label: 'the paid Learn pictures kept on the NAS (masters + each run\u2019s ledger)', sink: 'The durable copy of pictures already paid for, kept because the GitHub artifact expires and the runner cache evicts in 7 days; a person reads it at /volume1/PoeTech/learn-thumbs, and a later publish or re-compose step reads the masters from here rather than paying again.' },
@@ -2672,7 +3251,6 @@ const RESOURCES = {
   'nas:scribe-minutes': { label: 'Scribe transcripts + minutes' },
   'http:scribe-results': { label: 'what each recording became, read back', route: '/scribe' },
   'nas:ytzero-inbox': { label: 'the chosen-channels inbox', sink: 'Darrell reads it himself at its LAN page (port 3701); it is a personal inbox by design, not data another workflow uses.' },
-  'nas:wf18-bearer': { label: 'the n8n wf18 bearer', open: { blocker: 'Its only reader is n8n wf18, which leaves by Darrell’s decision (DR-0617, PR #1774). This workflow leaves with n8n once wf18’s replacement is proven.', reReview: '2026-10-01' } },
   'auth:users': { label: 'sign-in accounts' },
   'db:platform_switches': { label: 'platform-wide switches the Governor flips (downloads, DR-1656)', sink: 'Read back by every download door in the app (downloads_open); the row is the switch, so its consumer is the app itself.' },
   'db:member_subscriptions': { label: "each PoeTech+ member's own paid tier (written only by the Stripe webhook)" },
@@ -2683,6 +3261,9 @@ const RESOURCES = {
   'db:workshop_events': { label: 'the in-person workshops the house opened, with the price that is charged (DR-1448)' },
   'db:workshop_registrations': { label: "each person's paid workshop seat (written only by the Stripe webhook)" },
   'cf:square-env': { label: 'the Square token, location and webhook key on the Pages project', source: 'The account owner pastes them in the Cloudflare dashboard (DR-1451: a value only they mint); no workflow writes them, and Cloudflare never returns them.' },
+  'cf:academy-square-env': { label: 'the Academy\u2019s own Square settings on the Pages project (sandbox written by academy-square-connect)' },
+  'cf:tlc-square-env': { label: 'TLC\u2019s sandbox-only Square settings on the Pages project (written by tlc-square-sandbox)' },
+  'http:square-sandbox': { label: 'test payments in Square\u2019s sandbox', sink: 'The TLC office reads them back on the Revenue view; they are never written to the books (DR-2485).' },
   'http:square-webhook': { label: "Square's signed event about a payment", source: "Square sends it after a person pays on Square's own page; the signature over the notification URL + body is verified before a byte is trusted (DR-1451)." },
   'http:square-link': { label: 'a Square payment link made for one order of ours', sink: "Square's own checkout page takes the payment; what comes back is the signed webhook event and the return with the order id (DR-1451)." },
   'cf:stripe-env': { label: 'the PoeTech+ Stripe secrets on the Pages project (Cloudflare never returns the values)' },
@@ -2744,7 +3325,7 @@ const CHAINS = [
   { id: 'prompts', name: 'Prompt history', nodes: ['one-voice', 'prompt-history'] },
   { id: 'ops', name: 'Operations queue', nodes: ['ops-queue', 'ops-runner', 'ops-queue-health', 'ops-surface'] },
   { id: 'models', name: 'Ask the models', nodes: ['chat-pane', 'agent-consumer'] },
-  { id: 'sermons', name: 'Transcripts → sermons → The Word', nodes: ['choir-dates', 'transcript-trickle', 'transcript-backfill', 'video-stats', 'content-sync', 'sermon-store', 'sermon-reader', 'harvest-ledger', 'scripture-web', 'library', 'songbook', 'harvest-health', 'corpus-reconcile'] },
+  { id: 'sermons', name: 'Transcripts → sermons → The Word', nodes: ['choir-dates', 'transcript-trickle', 'transcript-backfill', 'video-stats', 'service-views', 'content-sync', 'sermon-store', 'sermon-reader', 'harvest-ledger', 'scripture-web', 'library', 'songbook', 'harvest-health', 'corpus-reconcile'] },
   { id: 'family-key', name: 'The family key', nodes: ['family-key', 'bridge-provision', 'nas-photos', 'voice-studio', 'books-taxes'] },
   { id: 'health', name: 'Site health → incidents → operations readout', nodes: ['site-health', 'level-witness', 'node-availability', 'harvest-health', 'ops-queue-health', 'ops-surface', 'ops-board', 'openclaw-tower', 'openclaw-tower-surface'] },
   { id: 'decisions', name: 'Decision readouts, the flow proof and the operations board', nodes: ['decision-board', 'flow-proof', 'ops-board', 'flow-surface'] },

@@ -7,13 +7,16 @@ import { wireUpdates, startUpdateChecks, watchLiveBuild } from './lib/sw-update.
 import { adoptGrantFromUrl } from './lib/cameras.js';
 import { wireChunkHeal } from './lib/chunk-reload-heal.js';
 import { showBootFallback } from './lib/boot-fallback.js';
-import { installGlobalErrorCapture } from './lib/error-journal.js';
+import { installGlobalErrorCapture, onRecordedError } from './lib/error-journal.js';
+import { noteTrouble } from './lib/usage-events.js';
 import { initTextSize } from './lib/text-size.js';
 import { wireDatePickerTap } from './lib/date-picker-tap.js';
 import { captureInstallPrompt } from './lib/install-app.js';
 import { startDmNotifications } from './lib/dm-notify.js';
 import { startArrivalsWatch } from './lib/arrivals-watch.js';
 import { captureDeepLink } from './lib/app-doors.js';
+import { onBareDoor } from './lib/bare-door.js';
+import { onAcademyPath } from './modules/academy/routes.js';
 import { captureShareOpen } from './lib/lesson-share-record.js';
 import { wireRemoteNavigation } from './lib/remote-navigation.js';
 import { markTvDevice } from './lib/tv-device.js';
@@ -88,6 +91,7 @@ watchUse(document, { win: window });
 // Throughput board instead of dying as one console line. Watching only; the
 // handlers can never throw. Wired first so boot-time failures are captured too.
 installGlobalErrorCapture(window);
+onRecordedError(noteTrouble); // which screen it broke on, for whoever runs the app (DR-2536)
 
 // Large-print accessibility (WCAG 1.4.4): apply the per-device text-size choice
 // BEFORE React paints, so there is no flash of default text that then jumps.
@@ -182,15 +186,21 @@ const __onPropertiesPath = (() => {
 })();
 const __isPropertiesDoor = __params.get('properties') === '1' || __onPropertiesPath;
 
+const __isMooreDoor = __params.get('moore') === '1' || onBareDoor('moore'); // the path is the door (DR-0958, DR-2411)
+
+// Poe Properties Academy: its own address, its own lazy chunk, no tenant module.
+const __isAcademyDoor = onAcademyPath(window.location.pathname);
+
 const __standalone = __params.get('join') === '1' || __params.get('invites') === '1'
   || !!__linkCode
   || __params.get('register') === '1' || __params.get('audience') === '1'
-  || __params.get('output') === '1'
+  || __params.get('output') === '1' || __params.get('wall') === '1'
   || __params.get('teach') === '1' || __params.get('login') === '1'
   || __params.get('request-space') === '1'
   || __params.get('share') === '1' || __params.get('share') === 'church'
-  || __params.get('moore') === '1'
+  || __isMooreDoor
   || __isPropertiesDoor
+  || __isAcademyDoor
   || !!__params.get('biz')
   || !!__params.get('room')
   || __params.get('oauth_popup') === '1';
@@ -245,6 +255,11 @@ if (__params.get('oauth_popup') === '1') {
   import('./components/FollowAlong.jsx').then(({ default: FollowAlong }) => {
     __root.render(<React.StrictMode><ErrorBoundary><FollowAlong /></ErrorBoundary></React.StrictMode>);
   });
+} else if (__params.get('wall') === '1') {
+  // The church's LED wall (DR-2529): this computer shows what the app tells it. It holds its own key and needs no sign-in.
+  import('./components/wall/WallScreen.jsx').then(({ default: WallScreen }) => {
+    __root.render(<React.StrictMode><ErrorBoundary><WallScreen /></ErrorBoundary></React.StrictMode>);
+  }).catch((err) => { console.warn('wall boot failed:', err); showBootFallback(document.getElementById('root'), { error: err }); });
 } else if (__params.get('output') === '1') {
   // NDI-ready program output: OBS ingests this as a Browser Source; DistroAV
   // republishes it as an NDI source on the church LAN. Lazy-imported like every
@@ -310,6 +325,11 @@ if (__params.get('oauth_popup') === '1') {
   import('./components/SharePoster.jsx').then(({ default: SharePoster }) => {
     __root.render(<React.StrictMode><ErrorBoundary><SharePoster /></ErrorBoundary></React.StrictMode>);
   }).catch((err) => { console.warn('share boot failed:', err); showBootFallback(document.getElementById('root'), { error: err }); });
+} else if (__isAcademyDoor) {
+  // Poe Properties Academy (private preview): the gate decides who sees it.
+  import('./modules/academy/AcademyGate.jsx').then(({ default: AcademyGate }) => {
+    __root.render(<React.StrictMode><ErrorBoundary><AcademyGate /></ErrorBoundary></React.StrictMode>);
+  }).catch((err) => { console.warn('academy boot failed:', err); showBootFallback(document.getElementById('root'), { error: err }); });
 } else if (__isPropertiesDoor) {
   // The Poe Properties App (DR-0313). Its own installable face at
   // /properties/app/ (scope /properties/, disjoint from every other face), for
@@ -319,10 +339,11 @@ if (__params.get('oauth_popup') === '1') {
   // PoeTech shell mounts the SAME module at ?view=properties, so both apps stay
   // on the same rows with no second store to fall out of sync.
   __noteDoor();
-  import('./components/PropertiesDoor.jsx').then(({ default: PropertiesDoor }) => {
+  import('./components/PropertiesDoor.jsx').then(({ default: PropertiesDoor, enterPropertiesLook }) => {
+    enterPropertiesLook();
     __root.render(<React.StrictMode><ErrorBoundary><PropertiesDoor /></ErrorBoundary></React.StrictMode>);
   }).catch((err) => { console.warn('properties door boot failed:', err); showBootFallback(document.getElementById('root'), { error: err }); });
-} else if (__params.get('moore') === '1' || __params.get('biz')) {
+} else if (__isMooreDoor || __params.get('biz')) {
   // A registered business's public door (cf-registry, DR-0114): ?biz=<slug>
   // resolves a BUSINESS_REGISTRY row and renders the door engine with it —
   // a new client's door is a registry row, never a new component. ?moore=1
@@ -409,6 +430,8 @@ if (__params.get('oauth_popup') === '1') {
 // instead of to the browser. A root registration left by earlier builds is
 // retired with its push subscription carried across. See lib/sw-door-scope.js.
 if (!__standalone && !isNativeShell(window) && 'serviceWorker' in navigator) {
+  // Once the first screen has settled, the phone keeps the rest of the app (DR-2452).
+  setTimeout(() => { import('./lib/keep-app.js').then((m) => m.keepTheApp()).catch(() => {}); }, 20000);
   window.addEventListener('load', async () => {
     try {
       const { supabase } = await import('./lib/supabase.js');

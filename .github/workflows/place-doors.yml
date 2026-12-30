@@ -31,7 +31,7 @@ permissions:
 jobs:
   place:
     if: ${{ vars.PLACE_DOORS_ENABLED != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7

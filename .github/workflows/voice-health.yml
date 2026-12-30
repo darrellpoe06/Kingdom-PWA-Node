@@ -38,7 +38,7 @@ concurrency:
 
 jobs:
   witness:
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 12
     steps:
       - name: Check secrets (no-op with instructions when absent)
@@ -65,9 +65,6 @@ jobs:
 
       - name: Check out (the join-tailnet action lives in this repo)
         uses: actions/checkout@v7
-        with:
-          sparse-checkout: .github/actions
-          sparse-checkout-cone-mode: false
       - name: Join the tailnet (ephemeral)
         if: steps.gate.outputs.go == 'true'
         uses: ./.github/actions/join-tailnet
@@ -138,7 +135,11 @@ jobs:
           elif w.get("health_code") != 200:
               problems.append(f"/health answered {w.get('health_code')}: {(w.get('health') or {}).get('reason')}")
           elif w.get("asked"):
-              if w.get("ask_code") != 200:
+              # The house makes a voice FROM somebody's own recording (DR-1538), so with none sent it asks for one. That answer has
+              # come through the door, past the key, from the engine itself. It was counted as a failure every day until 2026-12-30.
+              if w.get("ask_code") == 400 and "reference-required" in str(w.get("error")):
+                  pass
+              elif w.get("ask_code") != 200:
                   problems.append(f"the door answered {w.get('ask_code')} to one sentence with the family key: {w.get('error')}")
               elif not str(w.get("audio_type") or "").startswith("audio/") or (w.get("audio_bytes") or 0) < 1000:
                   problems.append(f"the door passed the request but no real clip came back ({w.get('audio_type')}, {w.get('audio_bytes')} bytes)")
@@ -178,7 +179,7 @@ jobs:
           done
           echo "forwarder /health (loopback): $(curl -sS -m 8 http://127.0.0.1:8771/health 2>&1 | head -c 300)"
           echo "nas clone (DR-1538) running code: $(rd /volume1/PoeTech/voice-clone/.code.sha || echo none) / repo code: $(sha256sum < "$REPO/infra/nas-voice-clone/nas_clone_server.py" 2>/dev/null | cut -c1-16)"
-          echo "nas clone unit: $(systemctl is-active poetech-voice-clone 2>/dev/null || echo unknown); /health: $(curl -sS -m 8 http://127.0.0.1:8773/health 2>&1 | head -c 300)"
+          echo "nas clone unit: $(systemctl is-active poetech-voice-clone 2>/dev/null || echo unknown); /health: $(curl -sS -m 8 http://127.0.0.1:8774/health 2>&1 | head -c 300)"
           echo "nas clone install log: $(tail -3 /volume1/PoeTech/voice-clone/install.log 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
           TSB=/var/packages/Tailscale/target/bin/tailscale
           echo "funnel /voice: $(sudo -n $TSB funnel status 2>/dev/null | grep -cE '/voice([[:space:]]|$)' || echo 0) mount line(s)"

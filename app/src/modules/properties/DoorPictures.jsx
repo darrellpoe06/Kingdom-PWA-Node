@@ -121,7 +121,8 @@ export default function DoorPictures({ rentalId = null, loadThumb = null, loadIm
               ) : (
                 <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2" data-testid="door-pictures-grid">
                   {shown.map((p) => (
-                    <li key={p.id} className="relative">
+                    <React.Fragment key={p.id}>
+                    <li className="relative">
                       <button
                         type="button"
                         onClick={() => setOpen((cur) => (cur === p.id ? null : p.id))}
@@ -134,14 +135,17 @@ export default function DoorPictures({ rentalId = null, loadThumb = null, loadIm
                       </button>
                       {p.caption && <span className="block text-[0.6875rem] text-[#5A5751] mt-1 truncate" style={serif}>{p.caption}</span>}
                     </li>
+                    {openPhoto?.id === p.id && (
+                      <li className="col-span-full">
+                      <figure className="mt-3" data-testid="door-pictures-open">
+                        <SharpPicture photo={openPhoto} loadImage={loadImage} loadThumb={loadThumb} alt={openPhoto.caption || 'A picture of this place'} className="w-full object-contain max-h-[70vh]" />
+                        <figcaption className="text-[0.75rem] text-[#5A5751] mt-1" style={serif}>{openPhoto.caption || ''}</figcaption>
+                      </figure>
+                      </li>
+                    )}
+                    </React.Fragment>
                   ))}
                 </ul>
-              )}
-              {openPhoto && (
-                <figure className="mt-3" data-testid="door-pictures-open">
-                  <SharpPicture photo={openPhoto} loadImage={loadImage} loadThumb={loadThumb} alt={openPhoto.caption || 'A picture of this place'} className="w-full object-contain max-h-[70vh]" />
-                  <figcaption className="text-[0.75rem] text-[#5A5751] mt-1" style={serif}>{openPhoto.caption || ''}</figcaption>
-                </figure>
               )}
             </>
           )}

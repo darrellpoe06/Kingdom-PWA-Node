@@ -176,7 +176,7 @@ export default function Calendar({ data, reserves, addRecurring, addIncident, ad
             <div>
               <label className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751] block mb-1.5">1099 contractors involved (optional)</label>
               {(data.contractors1099 || []).length === 0 ? (
-                <div className="text-[0.625rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No contractors yet — add them in Books · 1099s.</div>
+                <div className="text-[0.625rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No contractors yet — add them in Money · Reports · 1099s.</div>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {(data.contractors1099 || []).map(k => {

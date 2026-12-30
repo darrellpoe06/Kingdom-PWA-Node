@@ -243,7 +243,7 @@ export const WYZE_FIELDS = Object.freeze([
 export const WYZE_API_KEY_HELP_URL = 'https://support.wyze.com/hc/en-us/articles/16129834216731';
 export const WYZE_API_KEY_STEPS = Object.freeze([
   'Open the Wyze API key page (the link below) and sign in with the same Wyze email and password.',
-  'Press Create an API Key and give it any name, like Family Operating Systems.',
+  'Press Create an API Key and give it any name, like PoeTech.',
   'Copy the API ID and the API Key it shows. The key is shown once.',
   'Come back here, fill in the four boxes, press Sign in and add my cameras.',
 ]);

@@ -147,7 +147,7 @@ export default function KitchenInventory({
     <div className="w-full">
       <SectionTitle eyebrow={config.eyebrow}>{config.title}</SectionTitle>
 
-      <p className="text-sm text-[#5A5751] mb-4 max-w-3xl">{config.intro}</p>
+      <p className="text-sm text-[#5A5751] mb-4">{config.intro}</p>
 
       {/* Dashboard — derived from the ledger + the latest count. */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 mb-4">
@@ -714,7 +714,7 @@ function PurchasingTab({ config, labelers, drafts, purchaseOrders, purchaseOrder
 
   return (
     <div>
-      <p className="text-sm text-[#5A5751] mb-3 max-w-3xl">
+      <p className="text-sm text-[#5A5751] mb-3">
         Drafts are generated automatically from what's <strong>below {config.parNoun || 'par'}</strong> right now —
         the quantity to bring each item back up to {config.parNoun || 'par'}, grouped by vendor. Review and
         <strong> approve</strong> an order; <strong>placing it and paying stays your call</strong> — the system

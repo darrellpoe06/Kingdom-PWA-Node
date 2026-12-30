@@ -6,10 +6,10 @@ import { SectionTitle, MetricCell, TabScroll } from './components/shared.jsx';
 // help registry every surface reads from. Small + always-present chrome, so it
 // rides the initial bundle rather than a lazy chunk.
 import LockedSurface from './components/LockedSurface.jsx'; import CreateSubNav from './components/CreateSubNav.jsx'; // Create's level-2 row (DR-0679)
-import HelpButton from './components/HelpButton.jsx'; import ArrivalsBell from './components/ArrivalsBell.jsx'; import OpenerButton from './components/OpenerButton.jsx'; import GarageHeaderButton from './components/GarageHeaderButton.jsx'; // every arrival counted (DR-0728); the openers in the header's own row (DR-1154)
+import HelpButton from './components/HelpButton.jsx'; import ArrivalsBell from './components/ArrivalsBell.jsx'; import RentalsWaiting from './components/RentalsWaiting.jsx'; import OpenerButton from './components/OpenerButton.jsx'; import GarageHeaderButton from './components/GarageHeaderButton.jsx'; // every arrival counted (DR-0728); the openers in the header's own row (DR-1154)
 import HelpWalkthrough from './components/HelpWalkthrough.jsx';
 import { UpdatePrompt, InstallPrompt } from './components/PwaPrompts.jsx';
-import AppDoorControls from './components/AppDoorControls.jsx';
+import AppDoorControls from './components/AppDoorControls.jsx'; import { doorNameHere } from './lib/app-doors.js'; import BrowserDarkNote from './components/BrowserDarkNote.jsx';
 import { TherapyReminder, AdvisementBanner } from './components/PromoBanners.jsx';
 import Calendar from './components/Calendar.jsx';
 import BooksAccounts from './components/BooksAccounts.jsx';
@@ -32,40 +32,15 @@ import ClaimInviteBanner from './components/ClaimInviteBanner.jsx';
 import PublicFrontDoor from './components/PublicFrontDoor.jsx';
 import { accessState, isPublicChurchRoute, wearsChurchBrand, isChurchLinkVisit, isPublicHost, isIsolatedPreview, isPublicSampleVisit, previewSamplePersona, previewStorageKey, purgePreviewSnapshots, PREVIEW_TEST_OWNER } from './lib/access-gate.js';
 import { pickInitialSeed } from './lib/demo-seed-choice.js';
-import { PROPOSED_COHORT_START, resolveCohort, CLASS_INTEREST_TAG, extractClassRoster } from './lib/church-classes.js';
 import { COLG_DEFAULT_CHURCH } from './lib/default-church.js';
-import { LOVE_CORNER_BRAND, isChurchDoorContext } from './lib/church-own-door.js';
+import { LOVE_CORNER_BRAND, enterChurchDoorContext, isChurchDoorContext } from './lib/church-own-door.js';
 import { enterTlcDoorContext } from './lib/tlc-door.js';
-import TlcPublicDoor from './components/TlcPublicDoor.jsx';
-import {
-  BROADCAST_META, BROADCAST_SESSION_FLOW, BROADCAST_PROPOSED_COHORT_START,
-  BROADCAST_INTEREST_TAG, BROADCAST_TUTOR_META,
-  buildBroadcastSchedule, broadcastProgressSummary, exportBroadcastCurriculumMarkdown,
-  resolveBroadcastCohort, SOP_SEQUENCES, SOP_CAPTURE_PIPELINE,
-} from './lib/broadcast-class.js';
-import {
-  INFRA_META, INFRA_SESSION_FLOW, INFRA_PROPOSED_COHORT_START,
-  INFRA_INTEREST_TAG, INFRA_TUTOR_META,
-  buildInfraSchedule, infraProgressSummary, exportInfraCurriculumMarkdown,
-  resolveInfraCohort, INFRA_SOP_SEQUENCES,
-} from './lib/infrastructure-class.js';
-import {
-  SOVEREIGN_AI_META, SOVEREIGN_AI_SESSION_FLOW, SOVEREIGN_AI_PROPOSED_COHORT_START,
-  SOVEREIGN_AI_INTEREST_TAG, SOVEREIGN_AI_TUTOR_META,
-  buildSovereignAiSchedule, sovereignAiProgressSummary, exportSovereignAiCurriculumMarkdown,
-  resolveSovereignAiCohort,
-} from './lib/sovereign-ai-class.js';
-import {
-  AI_LEGAL_BLUEPRINT_META, AI_LEGAL_BLUEPRINT_SESSION_FLOW, AI_LEGAL_BLUEPRINT_PROPOSED_COHORT_START,
-  AI_LEGAL_BLUEPRINT_INTEREST_TAG, AI_LEGAL_BLUEPRINT_TUTOR_META,
-  buildAiLegalBlueprintSchedule, aiLegalBlueprintProgressSummary, exportAiLegalBlueprintCurriculumMarkdown,
-  resolveAiLegalBlueprintCohort,
-} from './lib/ai-legal-blueprint-class.js';
+import TlcPublicDoor from './components/TlcPublicDoor.jsx'; import TlcSurface from './components/TlcSurface.jsx';
 // SELF-PACED Learn courses (Living Lessons, Running the Board, World Issues,
 // Data Systems, Handed Forward, Kingdom Economics, Prophetic Voices) all derive
 // from the ONE course registry — a finished course can never again be built but
 // left unsurfaced (Darrell 2026-07-08; lib/learn-catalog.js).
-import { buildSelfPacedDescriptors, helperTagForCourse, catalogMeta, isPoeTechLessonLink } from './lib/learn-catalog.js';
+import { isPoeTechLessonLink } from './lib/learn-shelf.js'; import LearnBooks from './components/LearnBooks.jsx'; // the lesson books open with the Learn tab (DR-2459)
 import { helperInterestText } from './lib/learn-framework.js';
 import { engagementFeedbackText, aggregateEngagementByAge } from './lib/learn-engagement.js';
 import { latestFinancialDocMs } from './lib/finance-activity.js';
@@ -75,10 +50,10 @@ import FloatingPlayer from './components/FloatingPlayer.jsx';
 import TextSizeControl, { TextSizeEscapeHatch } from './components/TextSizeControl.jsx';
 import TopNavRow from './components/TopNavRow.jsx';
 import ReadingVoiceControl from './components/ReadingVoiceControl.jsx';
-import HeaderAuthButton from './components/HeaderAuthButton.jsx'; import LoveCornerHeader from './components/shell/LoveCornerHeader.jsx';
+import HeaderAuthButton from './components/HeaderAuthButton.jsx'; import LoveCornerHeader from './components/shell/LoveCornerHeader.jsx'; import BrandMark from './components/shell/BrandMark.jsx';
 import PublicWelcome from './components/PublicWelcome.jsx';
 import Imported from './components/Imported.jsx';
-import { useBrowserHistoryNav, useHistoryToggle, initialBooksView, initialChurchView, VALID_VIEWS } from './lib/nav-history.js'; import { NEW_SUBS as NEW_MONEY_SUBS } from './lib/money-nav.js';
+import { useBrowserHistoryNav, useHistoryToggle, initialBooksView, initialChurchView, parseNav } from './lib/nav-history.js'; import { NEW_SUBS as NEW_MONEY_SUBS } from './lib/money-nav.js';
 import { isReviewerModeOn, isReviewerStranger, ReviewerModeBanner } from './lib/reviewer-mode.jsx';
 import { onAuthChange, signOut, supabase } from './lib/supabase.js';
 import { ensureTenantMembership, uploadFeedback, subscribeFeedback, newFeedbackId } from './lib/feedback-sync.js';
@@ -112,7 +87,7 @@ import { FreshnessDot } from './components/FreshnessDot.jsx';
 import SelfServeWelcome from './components/SelfServeWelcome.jsx';
 import PinGate from './components/PinGate.jsx';
 import { decideAccess, decidePersonaSelect, shouldIssueDeviceTrust, isPersonaGated, NEXT_STEP } from './lib/multi-point-auth.js';
-import { useChurchAccess, isChurchOfficeRole } from './lib/church-access-store.js';
+import { useChurchAccess, isChurchOfficeRole } from './lib/church-access-store.js'; import { areaOpensTab, planParts } from './lib/church-areas.js';
 import { isChurchStaffEmail } from './lib/church-staff.js';
 import { useIdleLock } from './lib/use-idle-lock.jsx';
 import { hasUserPin, setUserPin, verifyUserPin, listPersonaPins, verifyPersonaPin } from './lib/pin.js';
@@ -164,7 +139,7 @@ import { FeedbackModal, FeedbackPromotePanel } from './components/FeedbackCenter
 import {
   About, Contractors1099, Cart, Practice, CRM, Markets, Rentals, PropertiesApp, Opportunities,
   Engagement, Choir, ServiceProgram, ChurchLearn, ConferenceModule,
-  EventCenterModule, ConferenceVariance, ChurchObservation, EventManagement, BusMinistry, ChurchMinistriesTab,
+  EventCenterModule, ConferenceVariance, ChurchObservation, EventManagement, BusMinistry, ChurchClasses, ChurchMinistriesTab,
   Pulpit, ScriptureLibrary, CommandServeCenter, ChurchVideoWall, DeviceInventory, ChurchInfraPlan, ThinkingSpace,
   CreationWorkspace, VoiceStudio, WorkflowScribe, Study, BooksTransactions, HarvestLedger, Library, MoneySurfaces,
   Inventory, Forecast, AdminConsole, ChefCorner, RoadTo150, Games, TVTime, Messages, AdvocacyCases, DataLiberation, Cameras, Vault, ResearchSection, Storefront,
@@ -174,7 +149,7 @@ import { unionPreservingLocal, getInstanceId } from './lib/table-sync.js';
 import { useInstanceRole, governsHere } from './lib/instance-role.js';
 import { TIER_ORDER, TIER_LABEL, effectiveTier, tierMeets } from './lib/tiers.js';
 import TierSwitcher from './components/TierSwitcher.jsx'; import PoeTechPlusButton from './components/PoeTechPlusButton.jsx'; import { syncMemberTier } from './lib/poetech-plus.js';
-import { THEME_CSS, THEMES, useThemePref, DEFAULT_THEME, CHURCH_DEFAULT_THEME, TLC_DEFAULT_THEME } from './lib/theme-css.js';
+import { THEME_CSS, THEMES, useThemePref, DEFAULT_THEME, CHURCH_DEFAULT_THEME, TLC_DEFAULT_THEME, themeForSnapshot, mayApplySnapshotTheme } from './lib/theme-css.js';
 import { mergeTransactionsPreferCloud } from './lib/txn-dedupe.js';
 import { syncIdentityKey } from './lib/sync-identity.js';
 import { fetchSnapshot, pushSnapshot, buildSnapshotPayload, mergeKeepingLocalRoomPhotos, withoutDevicePrefs } from './lib/snapshot-sync.js';
@@ -686,7 +661,7 @@ function UpgradePrompt({ viewLabel, requiredTier, currentTier, setView, setUserT
   const label = TIER_LABEL[requiredTier] || requiredTier;
   const isLogged = effectiveTier(currentTier);
   return (
-    <div className="bg-white border-2 border-[#B85838] p-6 sm:p-8 max-w-2xl mx-auto">
+    <div className="bg-white border-2 border-[#B85838] p-6 sm:p-8 mx-auto">
       <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold mb-2">Unlock {viewLabel}</div>
       <h2 className="text-2xl sm:text-3xl mb-3" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>This view unlocks at <span className="text-[#B85838]">{label}</span>.</h2>
       <p className="text-sm leading-relaxed text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
@@ -930,7 +905,7 @@ function getInitialView() {
     // The former Access tab was merged into Admin (one users report, 2026-07-04);
     // an old ?view=access deep-link lands on Admin rather than dead-ending.
     if (v === 'access') return 'admin';
-    return VALID_VIEWS.includes(v) ? v : 'overview'; // one list, lib/nav-history.js (DR-1330 D1)
+    return parseNav(window.location.search).view; // one list and one default per door, lib/nav-history.js (DR-1330 D1, DR-2411)
   } catch (e) { return 'overview'; }
 }
 
@@ -1013,7 +988,7 @@ export default function PoeFinancialSystem() {
   // bare ?view=church, which nav-history also writes for the in-app Church
   // tab: that collision made a RELOAD of the Church tab boot as the Love
   // Corner app (Darrell 2026-07-30). Pure signal in lib/church-own-door.js.
-  const [churchDoorOnly] = useState(() => isChurchDoorContext());
+  const [churchDoorOnly] = useState(() => enterChurchDoorContext());
   const [churchBrandRoute, poetechLessonLink] = useState(() => [isPublicChurchRoute(), isPoeTechLessonLink()])[0]; // brand follows the DOOR (DR-0290) and a PoeTech-subject lesson wears PoeTech (DR-1428)
   const churchLinkVisit = isChurchLinkVisit({ route: churchBrandRoute, view }); // ALL three interruptions (DR-0292)
   // TLC client door (Darrell 2026-07-13: "when will I be able to send a TLC
@@ -1243,7 +1218,7 @@ export default function PoeFinancialSystem() {
   // ONE LIST, THREE PLACES (DR-1046): the tab strip, the sidebar and the phone's bottom bar all draw lib/nav-items.jsx.
   const navTabs = navItems({ isAssistantAcct, isFamilyMember, isGovernor: isGov, authSession, isStudyCircle, healthPrograms: data.healthPrograms, userTier: data.userTier, reviewerMode, churchDoorOnly }); const accountDoor = { navTabs, setView, setChurchView, theme, setTheme, isOwner: isFamilyMember, personName: personaName(personaOf(authSession?.user?.email)) };/* the picture's menu reads the reader's own tabs (DR-1600) */
   const { homeView } = useHomePrefs();
-  const navForDock = { groups: navGroups(navTabs), view, homeView, churchView, churchTabs: churchSubTabs({ signedIn: !!authSession, reviewerMode, officeRole: churchAccess.role, isChurchStaff }), churchHomeSection, onNavigate: (v, home, sub) => { if (home) setHomeView(home); if (sub) setChurchView(sub); setView(v); }, money: view === 'books' ? { booksView, setBooksView } : null };
+  const navForDock = { groups: navGroups(navTabs), view, homeView, churchView, churchTabs: churchSubTabs({ signedIn: !!authSession, reviewerMode, officeRole: churchAccess.role, isChurchStaff, capabilities: churchAccess.capabilities }), churchHomeSection, onNavigate: (v, home, sub) => { if (home) setHomeView(home); if (sub) setChurchView(sub); setView(v); }, money: view === 'books' ? { booksView, setBooksView } : null };
   const showSideNav = !churchDoorOnly;
   const surfaceViewer = { signedIn: !!authSession, isFamilyMember, isChurchStaff, isStudyCircle, capabilities: churchAccess.capabilities, instanceRole: instanceRoleState.role || '', reviewerMode };  // lib/surface-access.js
   useEffect(() => {
@@ -1376,8 +1351,8 @@ export default function PoeFinancialSystem() {
   const handleEnrollBiometric = async () => {
     const r = await enrollBiometric({
       userId: authSession?.user?.id,
-      userName: authSession?.user?.email || 'Family Operating Systems user',
-      displayName: authSession?.user?.email || 'Family Operating Systems user',
+      userName: authSession?.user?.email || 'PoeTech user',
+      displayName: authSession?.user?.email || 'PoeTech user',
     });
     if (r.ok) { setMpHasBiometric(true); markBiometricVerified(); }
     dismissBiometricOffer();
@@ -1625,7 +1600,7 @@ export default function PoeFinancialSystem() {
         if (p.snowballExtra != null) setSnowballExtra(p.snowballExtra);
         if (p.debtSnowballSort) setDebtSnowballSort(p.debtSnowballSort);
         if (p.debtSnowballExtra != null) setDebtSnowballExtra(p.debtSnowballExtra);
-        if (p.theme) setTheme(p.theme);
+        if (p.theme && mayApplySnapshotTheme()) setTheme(p.theme);
       } catch (e) {
         syncWarn('[snapshot-sync] pull failed', e);
       }
@@ -1735,7 +1710,7 @@ export default function PoeFinancialSystem() {
           if (parsed.snowballExtra != null) setSnowballExtra(parsed.snowballExtra);
           if (parsed.debtSnowballSort) setDebtSnowballSort(parsed.debtSnowballSort);
           if (parsed.debtSnowballExtra != null) setDebtSnowballExtra(parsed.debtSnowballExtra);
-          if (parsed.theme) {
+          if (parsed.theme && mayApplySnapshotTheme()) {
             // v19: migrate old theme keys to new
             const themeMigration = { 'grey': 'slate', 'blue': 'sapphire', 'pink': 'rose', 'dark': 'midnight', 'white': 'white' };
             setTheme(themeMigration[parsed.theme] || parsed.theme);
@@ -1912,7 +1887,7 @@ export default function PoeFinancialSystem() {
         // savedAt: lets the cloud-snapshot pull decide freshness (v2.15).
         // Keep the FULL snapshot (photos) when it fits; fall back to slim (photo bytes
         // stripped) ONLY on quota overflow — a photo never costs the family their books, yet photos stay when there's room (2026-07-18).
-        const envelope = { owner: authSession?.user?.id || (isIsolatedPreview() ? PREVIEW_TEST_OWNER : undefined), savedAt: new Date().toISOString(), pressure, snowballSort, snowballExtra, debtSnowballSort, debtSnowballExtra, theme };
+        const envelope = { owner: authSession?.user?.id || (isIsolatedPreview() ? PREVIEW_TEST_OWNER : undefined), savedAt: new Date().toISOString(), pressure, snowballSort, snowballExtra, debtSnowballSort, debtSnowballExtra, theme: themeForSnapshot(theme) };
         const cloudSafe = !!(authSession && data.numericSyncVerifiedAt && !isAnyDemoMode);
         const savedMode = await persistSnapshot((k, v) => window.storage.set(k, v), previewStorageKey(window.location.hostname), envelope, data);
         const bannerMsg = storageBannerMessage(savedMode, cloudSafe);
@@ -1928,7 +1903,7 @@ export default function PoeFinancialSystem() {
             && Date.now() - lastSnapshotPushRef.current > 15000) {
           lastSnapshotPushRef.current = Date.now();
           const pushedAt = new Date().toISOString();
-          pushSnapshot(buildSnapshotPayload({ data, pressure, snowballSort, snowballExtra, debtSnowballSort, debtSnowballExtra, theme }))
+          pushSnapshot(buildSnapshotPayload({ data, pressure, snowballSort, snowballExtra, debtSnowballSort, debtSnowballExtra, theme: themeForSnapshot(theme) }))
             .then((res) => {
               if (res && res.pushed) {
                 try { localStorage.setItem('poe-snapshot-marker', pushedAt); } catch (_) { /* non-fatal */ }
@@ -2150,6 +2125,33 @@ export default function PoeFinancialSystem() {
         { sync: prayerRequestsSync, key: 'prayerRequests', localList: (latest.prayerRequests || []).filter(notDemoRow).filter(notSeedRow) },
         { sync: churchVoiceSync,    key: 'churchVoice',    localList: (latest.churchVoice || []).filter(notDemoRow).filter(notSeedRow) },
       ];
+      // Rentals live nested under inflows.rentals and carry device-local
+      // detail the v2.2 rentals table doesn't model (mortgage rate/P&I/escrow,
+      // rooms, equipment, logs, rent/actual) — merge remote columns into the
+      // local shape, never replacing the list wholesale (see rentals-sync.js).
+      // FIRST, not last (DR-2263): a phone read "0 doors" until all had landed.
+      if (cancelled) return;
+      try {
+        const result = await rentalsSync.initialSync((latest.inflows?.rentals || []).filter(notDemoRow).filter(notSeedRow));
+        if (!cancelled && result && result.merged) {
+          setData(d => {
+            const incoming = result.merged.filter(notDemoRow);
+            const current = (d.inflows?.rentals || []).filter(notDemoRow);
+            return { ...d, inflows: { ...d.inflows, rentals: mergeRemoteRentals(incoming.length ? current.filter(notSeedRow) : current, incoming) } };
+          });
+        }
+      } catch (e) {
+        syncWarn('[rentals-sync] initial sync failed', e);
+      }
+      if (cancelled) return;
+      cleanups.push(rentalsSync.subscribe((items) => {
+        setData(d => {
+          const incoming = items.filter(notDemoRow);
+          const current = (d.inflows?.rentals || []).filter(notDemoRow);
+          return { ...d, inflows: { ...d.inflows, rentals: mergeRemoteRentals(incoming.length ? current.filter(notSeedRow) : current, incoming) } };
+        });
+      }));
+
       for (const t of tables) {
         if (cancelled) return;
         try {
@@ -2198,33 +2200,6 @@ export default function PoeFinancialSystem() {
         });
         cleanups.push(unsubscribe);
       }
-
-      // Rentals live nested under inflows.rentals and carry device-local
-      // detail the v2.2 rentals table doesn't model (mortgage rate/P&I/escrow,
-      // rooms, equipment, logs, rent/actual) — merge remote columns into the
-      // local shape instead of replacing the list wholesale like the flat
-      // tables above. See rentals-sync.js for the merge rules.
-      if (cancelled) return;
-      try {
-        const result = await rentalsSync.initialSync((latest.inflows?.rentals || []).filter(notDemoRow).filter(notSeedRow));
-        if (!cancelled && result && result.merged) {
-          setData(d => {
-            const incoming = result.merged.filter(notDemoRow);
-            const current = (d.inflows?.rentals || []).filter(notDemoRow);
-            return { ...d, inflows: { ...d.inflows, rentals: mergeRemoteRentals(incoming.length ? current.filter(notSeedRow) : current, incoming) } };
-          });
-        }
-      } catch (e) {
-        syncWarn('[rentals-sync] initial sync failed', e);
-      }
-      if (cancelled) return;
-      cleanups.push(rentalsSync.subscribe((items) => {
-        setData(d => {
-          const incoming = items.filter(notDemoRow);
-          const current = (d.inflows?.rentals || []).filter(notDemoRow);
-          return { ...d, inflows: { ...d.inflows, rentals: mergeRemoteRentals(incoming.length ? current.filter(notSeedRow) : current, incoming) } };
-        });
-      }));
 
       // Live-data rails (0077) — watchlist (string set) + module interest
       // (keyed votes) don't fit the tables loop; lib/live-rails.js wires them.
@@ -3557,7 +3532,7 @@ html{scroll-padding-bottom:280px}
 ${THEME_CSS}
       `}</style>
 
-      {!churchDoorOnly && <div className="ts-chrome-region bg-[#1A1815] text-[#FAF8F4] text-center text-[0.625rem] uppercase tracking-[0.2em] py-1.5 px-3 print:hidden">Projections, not promises · Verify with licensed professionals</div>}{/* money's own line; not on the church door (DR-1483) */}
+      {!churchDoorOnly && <div className="ts-chrome-region bg-[#1A1815] text-[#FAF8F4] text-center text-[0.625rem] sm:uppercase sm:tracking-[0.2em] py-1 px-3 print:hidden">Projections, not promises · Verify with licensed professionals</div>}{/* money's own line; not on the church door (DR-1483) */}
 
       <ClaimInviteBanner />
       {persistIssue && (
@@ -3590,7 +3565,7 @@ ${THEME_CSS}
       {!churchDoorOnly && !churchLinkVisit && (isPickerMode || isFirstTimeLanding) && (
         <div role="dialog" aria-modal="true" aria-labelledby="demo-picker-h" className="fixed inset-0 z-50 bg-[#1A1815] flex items-start justify-center p-4 overflow-y-auto">
           <div className="bg-[#FAF8F4] border border-[#1A1815] max-w-3xl w-full p-6 sm:p-8 my-8">
-            <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">Family Operating Systems {isFirstTimeLanding ? '· Welcome' : '· Pick a scenario'}</div>
+            <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">PoeTech · Family OS {isFirstTimeLanding ? '· Welcome' : '· Pick a scenario'}</div>
             <h2 id="demo-picker-h" className="text-2xl sm:text-3xl mb-2" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>{isFirstTimeLanding ? 'Know what to do today — for everyone in your house.' : 'Which life is closest to yours?'}</h2>
             {/* Per Option B Mars Hill progressive-disclosure
                 (project-progressive-disclosure-mars-hill-engagement):
@@ -3606,7 +3581,7 @@ ${THEME_CSS}
                 <span className="inline-block text-[0.5625rem] sm:text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] bg-transparent border border-[#5A6E3D] px-2 py-1 font-medium">Free forever · Spiritual Module for the Body</span>
               </div>
             )}
-            <p className="text-base text-[#1A1815] mb-3" style={{ fontFamily: '"Fraunces", serif' }}>{isFirstTimeLanding ? 'Family Operating Systems is the family financial system that lifts anxiety by answering — every day, on every screen — what to do, when, why, and how.' : DEMO_PICKER_INTRO}</p>
+            <p className="text-base text-[#1A1815] mb-3" style={{ fontFamily: '"Fraunces", serif' }}>{isFirstTimeLanding ? 'PoeTech is the family financial system that lifts anxiety by answering — every day, on every screen — what to do, when, why, and how.' : DEMO_PICKER_INTRO}</p>
             {isFirstTimeLanding && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 mb-4 text-[0.625rem] uppercase tracking-wider text-[#5A5751]">
                 <div className="p-2 border border-[#E8E4DC]"><span className="block text-[#1A1815] font-semibold mb-0.5">What</span> Today's next action</div>
@@ -3648,7 +3623,7 @@ ${THEME_CSS}
                 { key: 'empty-nesters',              free: true,  label: 'For empty nesters',                 headline: 'Last kid out, attention to retirement.',                  summary: "When grown kids ask for help, you have data, not just generosity. Here's what we gave over the years, here's the picture. Retirement runway, adult-children support logged, legacy planning — all data-driven." },
                 { key: 'widowed-or-divorced-restart',free: true,  label: 'For widowed or divorced restarting',headline: 'Rebuilding the financial picture after a life change.',    summary: "You don't rebuild from memory after a loss. The system already holds the history — every shared expense, every transfer, every receipt. Estate and benefits paperwork starts with data, not 'where did I put that.'" },
                 { key: 'community',   free: false, label: 'For community + school orgs',     headline: 'Kitchen-table discipline at the board table.',                 summary: 'Co-op, ministry, small-org books. Every shared cost agreed and recorded, so the board votes on numbers, not memory.' },
-                { key: 'church',      free: false, label: 'For church leadership',           headline: 'Tithe in, ministry out, every dollar provable.',                summary: "The Black Church is the Body of Christ's economic exemplar - pooling capital to lift its people for 200 years, from 1787 mutual aid to colleges built on washerwomen's pennies, against a wealth gap federal policy engineered. Family Operating Systems hands that stewardship genealogy provable books and the understanding to operate outside the mechanisms: tithes in, ministry and capex out, so the board votes on numbers, not memory. Soul first, then the family economy - the Spiritual Module for the Body is free; the congregation's stewardship books are the paid tier." },
+                { key: 'church',      free: false, label: 'For church leadership',           headline: 'Tithe in, ministry out, every dollar provable.',                summary: "The Black Church is the Body of Christ's economic exemplar - pooling capital to lift its people for 200 years, from 1787 mutual aid to colleges built on washerwomen's pennies, against a wealth gap federal policy engineered. PoeTech hands that stewardship genealogy provable books and the understanding to operate outside the mechanisms: tithes in, ministry and capex out, so the board votes on numbers, not memory. Soul first, then the family economy - the Spiritual Module for the Body is free; the congregation's stewardship books are the paid tier." },
                 { key: 'lawyer',      free: false, label: 'For solo lawyers',                headline: 'Practice + trust accounting kept clean.',                     summary: 'Today: alias of Solo professional; trust-account ledger in build. Every client transfer recorded, so the trust balance is provable.' },
                 { key: 'therapist',   free: false, label: 'For solo therapists',             headline: 'Practice + CEU + supervision tracked.',                       summary: 'Today: alias of Solo professional; clinical-side tier in build. CEUs and supervision hours logged as the record, not the memory.' },
               ].map(s => (
@@ -3692,7 +3667,7 @@ ${THEME_CSS}
               </div>
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[0.6875rem] text-[#1A1815]">
                 <span className="text-[#5A5751]">Paid for businesses, professionals, landlords + churches:</span>
-                <span><span className="font-semibold">from $39</span> Plus</span>
+                <span><span className="font-semibold">from $39</span> PoeTech+</span>
                 <span className="text-[#5A5751]">·</span>
                 <span><span className="font-semibold">$89</span> Household</span>
                 <span className="text-[#5A5751]">·</span>
@@ -3739,16 +3714,16 @@ ${THEME_CSS}
         return (
         <div role="dialog" aria-modal="true" aria-labelledby="demo-welcome-h" className="fixed inset-0 z-50 bg-[#1A1815] flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-[#FAF8F4] border border-[#1A1815] max-w-lg w-full p-6 sm:p-8 my-8">
-            <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">Family Operating Systems · Sample · {meta.label}</div>
+            <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">PoeTech · Family OS · Sample · {meta.label}</div>
             <h2 id="demo-welcome-h" className="text-2xl sm:text-3xl mb-3" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>{meta.headline || 'Here\'s what providing for the people in your care looks like with the books open.'}</h2>
-            <div className="text-sm leading-relaxed space-y-3 mb-5" style={{ fontFamily: '"Fraunces", serif', color: '#1A1815' }}>
+            <div className="text-sm leading-relaxed space-y-3 mb-5" style={{ fontFamily: '"Fraunces", serif', color: 'var(--form-ink, #1A1815)' }}>
               <p>{meta.pitch}</p>
               <p className="text-[#5A5751]"><strong className="text-[#1A1815]">This sample:</strong> {meta.summary} {meta.audience}</p>
               <p className="text-[#5A5751]"><strong className="text-[#1A1815]">Vision in build:</strong> {meta.vision}</p>
               <p className="text-[0.75rem] italic text-[#5A5751]">Anxiety comes from not knowing what to do. The whole point of this is to give clarity — what, when, why, and how. With assistance and guidance, almost too much. Faith-expressed-in-works. His Will be done.</p>
             </div>
             <div className="bg-white border border-[#E8E4DC] p-3 mb-5 text-xs text-[#5A5751] leading-relaxed" style={{ fontFamily: '"Fraunces", serif' }}>
-              <strong className="text-[#1A1815]">Quick tour:</strong> <span className="text-[#1A1815]">Big Picture</span> = at-a-glance health · <span className="text-[#1A1815]">Books → Accounts</span> = who has what · <span className="text-[#1A1815]">Books → Tx</span> = every transaction · <span className="text-[#1A1815]">Debts</span> = payoff snowball. Tap around — nothing saves.
+              <strong className="text-[#1A1815]">Quick tour:</strong> <span className="text-[#1A1815]">Big Picture</span> = at-a-glance health · <span className="text-[#1A1815]">Money → Accounts</span> = who has what · <span className="text-[#1A1815]">Money → Transactions</span> = every transaction · <span className="text-[#1A1815]">Debts</span> = payoff snowball. Tap around — nothing saves.
             </div>
             <div className="flex gap-2 flex-wrap">
               <button type="button" onClick={() => setDemoWelcomeOpen(false)} className="flex-1 bg-[#1A1815] text-white py-3 text-sm uppercase tracking-wider font-semibold hover:bg-[#B85838] focus:outline focus:outline-2 focus:outline-[#B85838]">
@@ -3770,7 +3745,7 @@ ${THEME_CSS}
       {waitlistOpen && (
         <div role="dialog" aria-modal="true" aria-labelledby="waitlist-h" className="fixed inset-0 z-50 bg-[#1A1815] flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-[#FAF8F4] border border-[#1A1815] max-w-md w-full p-6 sm:p-8 my-8">
-            <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">Family Operating Systems · Early access</div>
+            <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">PoeTech · Family OS · Early access</div>
             {!waitlistState.success ? (
               <>
                 <h2 id="waitlist-h" className="text-2xl sm:text-3xl mb-2" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Tell us how to reach you when this opens up.</h2>
@@ -3838,7 +3813,7 @@ ${THEME_CSS}
         // auth + email + a localStorage flag — touches no data/seed/hydration.
         const ssEmail = (authSession?.user?.email || '').toLowerCase();
         const show = !!authSession && !!ssEmail && (reviewerMode || !isFamilyEmail(ssEmail)) && !isAnyDemoMode && !selfServeWelcomeDismissed;
-        return show ? <SelfServeWelcome name={ssEmail.split('@')[0]} onDismiss={dismissSelfServeWelcome} /> : null;
+        return show ? <SelfServeWelcome name={authSession.user.user_metadata?.name || ssEmail.split('@')[0]} onDismiss={dismissSelfServeWelcome} /> : null;
       })()}
 
       {/* Data-dump release modal — 2026-05-29. Layer 1+2+3 sequenced as a
@@ -3848,7 +3823,7 @@ ${THEME_CSS}
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 bg-[#1A1815] flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto">
           <div className="bg-[#FAF8F4] border border-[#1A1815] max-w-2xl w-full p-5 sm:p-6 my-4">
             <div className="flex items-center justify-between mb-3">
-              <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">Family Operating Systems · Your money · Layer {uploadStage === 'idle' || uploadStage === 'parsing' || uploadStage === 'parsed' ? '1' : (uploadStage === 'analyzing' || uploadStage === 'profile' ? '2' : '3')} of 3</div>
+              <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">PoeTech · Your money · Layer {uploadStage === 'idle' || uploadStage === 'parsing' || uploadStage === 'parsed' ? '1' : (uploadStage === 'analyzing' || uploadStage === 'profile' ? '2' : '3')} of 3</div>
               <button type="button" onClick={() => setUploadOpen(false)} aria-label="Close" className="text-[#5A5751] hover:text-[#1A1815] text-lg">×</button>
             </div>
             {uploadStage === 'idle' && (
@@ -4037,7 +4012,7 @@ ${THEME_CSS}
         <div role="dialog" aria-modal="true" aria-labelledby="bio-offer-h"
           className="fixed inset-0 z-[60] bg-[#1A1815]/95 flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="bg-[#FAF8F4] border border-[#1A1815] max-w-sm w-full p-5 sm:p-6">
-            <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">Family Operating Systems · Faster sign-in</div>
+            <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">{doorNameHere()} · Faster sign-in</div>
             <h2 id="bio-offer-h" className="text-xl sm:text-2xl mb-2" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Unlock with your fingerprint or face?</h2>
             <p className="text-sm text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
               On this device you can skip the PIN next time and just use your fingerprint or face. It stays on this device — we never see or store it. Your PIN still works any time.
@@ -4090,7 +4065,7 @@ ${THEME_CSS}
       {!currentProfile && !isAnyDemoMode && !isFirstTimeLanding && view !== 'admin' && !churchDoorOnly && !churchLinkVisit && !(authSession && profileResolvedForRef.current !== (authSession.user?.id || null)) /* a signed-in account's own profile is still resolving: never the picker (DR-1620) */ && (
         <div role="dialog" aria-modal="true" aria-labelledby="profile-picker-h" className="fixed inset-0 z-50 bg-[#1A1815] flex items-center justify-center p-4">
           <div className="bg-[#FAF8F4] border border-[#1A1815] max-w-md w-full p-6 sm:p-8">
-            <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">Family Operating Systems</div>
+            <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">PoeTech · Family OS</div>
             <h2 id="profile-picker-h" className="text-2xl sm:text-3xl mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Who's using this device?</h2>
             <p className="text-sm text-[#5A5751] mb-6" style={{ fontFamily: '"Fraunces", serif' }}>Pick a profile to focus the screen on the parts meant for that person — handy on a shared device. This is a view convenience, not a login wall: everyone in the family space shares the same underlying data. Switch any time from the header.</p>
             <div className="space-y-2">
@@ -4116,7 +4091,7 @@ ${THEME_CSS}
 
       {/* THE RAIL AND THE PAGE (DR-1046 Phase 2): from `lg` the sidebar stands beside the header and the page; below `lg` this wrapper is a plain block and nothing moves. */}
       <div className="lg:flex lg:items-start">
-      {showSideNav && <SideNav items={navTabs} view={view} setView={setView} brandName={churchBrand ? 'The Love Corner' : 'Family Operating Systems'} brandTagline={churchBrand ? 'The Church of the Living God' : 'Life · Soul · Money · Family'} onSettings={toggleHeaderChrome} settingsOpen={!headerCollapsed} churchView={churchView} onQuickLink={(q) => { setChurchView(q.churchView); setView(q.view); }} />}
+      {showSideNav && <SideNav items={navTabs} view={view} setView={setView} brandName={churchBrand ? 'The Love Corner' : 'PoeTech'} brandTagline={churchBrand ? 'The Church of the Living God' : 'Life · Soul · Money · Family'} onSettings={toggleHeaderChrome} settingsOpen={!headerCollapsed} churchView={churchView} onQuickLink={(q) => { setChurchView(q.churchView); setView(q.view); }} />}
       <div className="min-w-0 flex-1">
       {/* THE LOVE CORNER DOOR WEARS ITS OWN HEADER (DR-1483; components/shell/LoveCornerHeader.jsx); the family app keeps the one below. */}
       {churchDoorOnly ? <LoveCornerHeader personName={accountDoor.personName} churchTabs={navForDock.churchTabs} churchView={churchView} setChurchView={setChurchView} view={view} booksView={booksView} setView={setView} setBooksView={setBooksView} church={data.church} isFamilyMember={isFamilyMember} isOffice={!reviewerMode && isChurchOfficeRole(churchAccess.role)} canAdmin={isGov} theme={theme} setTheme={setTheme} onFeedback={() => setFeedbackOpen(true)} /> : (
@@ -4126,7 +4101,7 @@ ${THEME_CSS}
         <div className="w-full px-3 sm:px-6 lg:px-8 py-[6px] sm:py-[8px]">
           {/* Round 14 fix — Title row stacks BELOW the controls on small/medium
               screens so the tier-preview dropdown and Subscribe/Feedback buttons
-              can't crowd "Family Operating Systems." Side-by-side only on large
+              can't crowd "Family Operating System." Side-by-side only on large
               screens where there's actually room. */}
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:items-baseline">{/* One row, the brand beside the controls at every width (DR-1769). */}
             <div className="min-w-0 shrink-0 order-0 lg:min-w-[13rem]">
@@ -4139,8 +4114,8 @@ ${THEME_CSS}
               <h1 className="ts-chrome-region text-xl sm:text-2xl lg:text-3xl leading-none whitespace-nowrap mb-0.5 lg:mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>
                 {/* In the church view the header wears the church, not PoeTech
                     (DR-0174 — "it looks like the PoeTech App... why?"). */}
-                <span className="hidden sm:inline lg:hidden">{churchBrand ? 'The Love Corner' : 'Family Operating Systems'}</span>
-                <span className="sm:hidden lg:inline">{churchBrand ? 'The Love Corner' : 'Family Operating Systems'}</span>
+                <span className="flex items-center gap-2"><BrandMark name={churchBrand ? 'The Love Corner' : 'PoeTech'} />{churchBrand ? 'The Love Corner' : 'PoeTech'}
+                {!churchBrand && <span className="brand-explains text-xs sm:text-base font-semibold tracking-normal">Family Operating System</span>}</span>
               </h1>
               <div className="ts-chrome-region text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">{churchBrand ? 'The Church of the Living God' : 'Life · Soul · Money · Family'}</div>
             </div>
@@ -4204,7 +4179,7 @@ ${THEME_CSS}
                 {THEMES.map(t => (
                   <button key={t.key} type="button" onClick={() => setTheme(t.key)} aria-label={`${t.label} theme${theme === t.key ? ' (currently selected)' : ''}`} title={t.label} className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full transition-all focus:outline focus:outline-2 focus:outline-[#B85838] ${theme === t.key ? 'ring-2 ring-[#B85838] ring-offset-1 scale-110' : 'opacity-70 hover:opacity-100 hover:scale-105'}`} style={{ backgroundColor: t.color, border: `1.5px solid ${t.border}` }}></button>
                 ))}
-              </div>
+              </div><BrowserDarkNote theme={theme} />
               <div className="text-[0.5625rem] uppercase tracking-[0.2em] text-[#5A5751] text-right hidden sm:flex sm:flex-wrap sm:items-baseline sm:justify-end sm:gap-x-3 lg:block">
                 <div className="font-medium">{churchDoorOnly ? 'The Love Corner' : (data.meta.releaseLabel || `v${data.meta.appVersion}`)}</div>
                 <div title="Today's date">{headerDateLabel}{headerTimeLabel ? <span className="text-[#B85838]"> · {headerTimeLabel}</span> : null}</div>
@@ -4231,9 +4206,9 @@ ${THEME_CSS}
             Darrell built it. DR-0276 rule 3 — always reversible. */}
         {/* The nav row, the header chevron, and on a one-tab door the brand row
             (components/TopNavRow.jsx, DR-0640: "Both places are good... why not"). */}
-        <TopNavRow account={!isIsolatedPreview() && !isPublicSampleVisit() && <HeaderAuthButton door={accountDoor} compact />} map={{ ...navForDock, theme, setTheme, isOwner: isFamilyMember }} navHistory={navHistory} tabsHidden={showSideNav} collapsed={headerCollapsed} onToggleHeader={toggleHeaderChrome} brandName={churchBrand ? 'The Love Corner' : 'Family Operating Systems'} brandTagline={churchBrand ? 'The Church of the Living God' : 'Life · Soul · Money · Family'}
-          home={churchDoorOnly && isFamilyMember ? { href: '/poetech-app/?view=overview', label: 'Family Operating Systems app', title: 'Open the whole Family Operating Systems app (every tab)' } : null}
-          hatch={<TextSizeEscapeHatch collapsed={headerCollapsed} onShowHeader={toggleHeaderChrome} siteName={churchBrand ? 'The Love Corner' : 'Family Operating Systems'} siteTagline={churchBrand ? 'The Church of the Living God' : 'Life · Soul · Money · Family'} />}>
+        <TopNavRow account={!isIsolatedPreview() && !isPublicSampleVisit() && <HeaderAuthButton door={accountDoor} compact />} map={{ ...navForDock, theme, setTheme, isOwner: isFamilyMember }} navHistory={navHistory} tabsHidden={showSideNav} collapsed={headerCollapsed} onToggleHeader={toggleHeaderChrome} brandName={churchBrand ? 'The Love Corner' : 'PoeTech'} brandTagline={churchBrand ? 'The Church of the Living God' : 'Life · Soul · Money · Family'}
+          home={churchDoorOnly && isFamilyMember ? { href: '/poetech-app/?view=overview', label: 'PoeTech app', title: 'Open the whole PoeTech app (every tab)' } : null}
+          hatch={<TextSizeEscapeHatch collapsed={headerCollapsed} onShowHeader={toggleHeaderChrome} siteName={churchBrand ? 'The Love Corner' : 'PoeTech'} siteTagline={churchBrand ? 'The Church of the Living God' : 'Life · Soul · Money · Family'} />}>
               {navTabs.map(([id, label]) => {
                 if (id === '__sep__') {
                   return <span key="sep" aria-hidden="true" className="self-center mx-1 sm:mx-3 h-5 border-l border-[#1A1815] opacity-40" />;
@@ -4256,7 +4231,7 @@ ${THEME_CSS}
         {view === 'church' && (
           <div className="border-t border-[#E8E4DC] bg-white">
             <TabScroll chrome className="px-1 sm:px-6 lg:px-8">
-                {churchSubTabs({ signedIn: !!authSession, reviewerMode, officeRole: churchAccess.role, isChurchStaff }).map(([id, label]) => (
+                {churchSubTabs({ signedIn: !!authSession, reviewerMode, officeRole: churchAccess.role, isChurchStaff, capabilities: churchAccess.capabilities }).map(([id, label]) => (
                   <button key={id} onClick={() => { requestSurfaceHome(); setChurchView(id); }} className={`px-2.5 sm:px-3 py-2 whitespace-nowrap border-b-2 transition-colors focus:outline focus:outline-2 focus:outline-[#B85838] ${churchView === id ? 'border-[#1A1815] text-[#1A1815] font-medium' : 'border-transparent text-[#5A5751] hover:text-[#1A1815]'}`}>{label}</button>
                 ))}
             </TabScroll>
@@ -4276,7 +4251,7 @@ ${THEME_CSS}
       </header>
       )}
 
-      <main className="w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24">
+      <main className="w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-8"><RentalsWaiting />
         <Suspense fallback={<div role="status" aria-live="polite" className="py-16 text-center text-sm opacity-60">Loading...</div>}>
         {view === 'overview' && <SectionBoundary name="Overview"><Home welcomeName={(PROFILES.find((p) => p.id === currentProfile) || {}).name || ''} viewer={surfaceViewer} surfaces={surfaceById} setData={setData} setChurchView={setChurchView} data={data} addNote={addNote} snowballExtra={snowballExtra} totals={totals} pressure={pressure} setPressure={setPressure} pressureCalc={pressureCalc} projection={projection} rentalSnowball={rentalSnowball} flaggedRentals={flaggedRentals} flaggedOpportunities={flaggedOpportunities} entityRollups={entityRollups} reserves={reserves} upcomingEvents={upcomingEvents} welcomeDismissed={data.welcomeDismissed} dismissWelcome={dismissWelcome} setView={setView} setFeedbackOpen={setFeedbackOpen} bufferTarget={data.meta?.bufferTarget || 0} bufferCurrent={bufferCurrentReal} capexItems={data.capexItems || []} watchlist={data.watchlist || []} rentals={data.inflows?.rentals || []} incidents={data.incidents || []} projects={data.projects || []} resolveIncident={resolveIncident} skillProfiles={data.skillProfiles || []} addIncident={addIncident} addProject={addProject} entities={data.entities || []} ingestData={ingestData} setBooksView={setBooksView} contractors={data.contractors1099 || []} workerOps={workerOps} updateIncident={updateIncident} sendToPoeTech={sendNoteToPoeTech} addChurchVoice={addChurchVoice} addPrayerRequest={addPrayerRequest} lifePhotos={data.lifePhotos || []} addLifePhotos={addLifePhotos} updateLifePhoto={updateLifePhoto} deleteLifePhoto={deleteLifePhoto} /></SectionBoundary>}
         {view === 'books' && (
@@ -4361,26 +4336,27 @@ ${THEME_CSS}
         {view === 'church' && churchView === 'scripture' && <ScriptureLibrary email={authSession?.user?.email} canStudy={isStudyCircle} setChurchView={setChurchView} />}
         {/* Harvest Ledger: no video lost — every ingested recording fully mined
             (one-source-many-harvests). Staff-gated; RLS read = choir (0050). */}
-        {view === 'church' && churchView === 'harvest' && (isChurchStaff
+        {view === 'church' && churchView === 'harvest' && (isChurchStaff || areaOpensTab('harvest', churchAccess.capabilities)
           ? <HarvestLedger />
           : <LockedSurface surface={surfaceById['harvest']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="Every recording the church has ingested, and everything that has been mined out of it — so no video is lost." />)}
-        {view === 'church' && churchView === 'videowall' && (isChurchStaff
+        {view === 'church' && churchView === 'videowall' && (isChurchStaff || areaOpensTab('videowall', churchAccess.capabilities)
           ? <ChurchVideoWall />
           : <LockedSurface surface={surfaceById['videowall']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The video wall capital project: what it costs, what is bought, and what is still needed. It carries church financial figures." />)}
         {/* Device Inventory: the asset register for church infrastructure +
             the idle-GPU compute pool (capability index). Staff-gated; RLS
             scopes church_devices (0056). The capability fields feed the
             deterministic, brake-gated gpu-scheduler (ships inert). */}
-        {view === 'church' && churchView === 'devices' && (isChurchStaff
+        {view === 'church' && churchView === 'devices' && (isChurchStaff || areaOpensTab('devices', churchAccess.capabilities)
           ? <DeviceInventory />
           : <LockedSurface surface={surfaceById['devices']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The register of what the church owns and runs — cameras, screens, machines — and what each one can do." />)}
-        {view === 'church' && churchView === 'infra-plan' && (isChurchStaff
-          ? <ChurchInfraPlan />
+        {view === 'church' && churchView === 'infra-plan' && (isChurchStaff || areaOpensTab('infra-plan', churchAccess.capabilities)
+          ? <ChurchInfraPlan parts={planParts(isChurchStaff, churchAccess.capabilities)} />
           : <LockedSurface surface={surfaceById['infra-plan']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The plan for the church's own systems: what is standing, what is next, and what each step depends on." />)}
         {view === 'church' && churchView === 'observe' && (isChurchStaff
           ? <ChurchObservation observation={data.churchObservation} updateChurchObservation={updateChurchObservation} />
           : <LockedSurface surface={surfaceById['observe']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} />)}
-        {view === 'church' && (churchView === 'learn' || churchView === 'eternal-algorithms') && (() => {
+        {view === 'church' && (churchView === 'learn' || churchView === 'eternal-algorithms') && <LearnBooks ageBand={data.learnAgeBand || 'adult'}>{(books) => {
+          const { PROPOSED_COHORT_START, resolveCohort, CLASS_INTEREST_TAG, extractClassRoster, BROADCAST_META, BROADCAST_SESSION_FLOW, BROADCAST_PROPOSED_COHORT_START, BROADCAST_INTEREST_TAG, BROADCAST_TUTOR_META, buildBroadcastSchedule, broadcastProgressSummary, exportBroadcastCurriculumMarkdown, resolveBroadcastCohort, SOP_SEQUENCES, SOP_CAPTURE_PIPELINE, INFRA_META, INFRA_SESSION_FLOW, INFRA_PROPOSED_COHORT_START, INFRA_INTEREST_TAG, INFRA_TUTOR_META, buildInfraSchedule, infraProgressSummary, exportInfraCurriculumMarkdown, resolveInfraCohort, INFRA_SOP_SEQUENCES, SOVEREIGN_AI_META, SOVEREIGN_AI_SESSION_FLOW, SOVEREIGN_AI_PROPOSED_COHORT_START, SOVEREIGN_AI_INTEREST_TAG, SOVEREIGN_AI_TUTOR_META, buildSovereignAiSchedule, sovereignAiProgressSummary, exportSovereignAiCurriculumMarkdown, resolveSovereignAiCohort, AI_LEGAL_BLUEPRINT_META, AI_LEGAL_BLUEPRINT_SESSION_FLOW, AI_LEGAL_BLUEPRINT_PROPOSED_COHORT_START, AI_LEGAL_BLUEPRINT_INTEREST_TAG, AI_LEGAL_BLUEPRINT_TUTOR_META, buildAiLegalBlueprintSchedule, aiLegalBlueprintProgressSummary, exportAiLegalBlueprintCurriculumMarkdown, resolveAiLegalBlueprintCohort, buildSelfPacedDescriptors, helperTagForCourse, catalogMeta } = books;
           // Resolve the cohort a learner SEES: the Governor's live in-instance
           // value when present, else the PUBLISHED confirmed date every build
           // carries (resolveCohort) — so a learner outside Darrell's instance no
@@ -4603,7 +4579,7 @@ ${THEME_CSS}
             submitHelper={submitHelper}
             initialDept={churchView === 'eternal-algorithms' ? 'the-eternal-algorithms' : null} /* the retired Church route opens Learn on its department (DR-0432) */ eternalStudyProps={{ email: authSession?.user?.email, view, churchView, setView, setChurchView }} signedIn={!!authSession} /* DR-0698: downloads ask a signed-out reader for an account */ userTier={data.userTier} /* DR-1652: downloads are PoeTech+ or the Download Pass */
           />;
-        })()}
+        }}</LearnBooks>}
         {view === 'church' && churchView === 'conference' && (
           <div className="space-y-4">
             {/* CONFERENCE / EVENT CENTER — promoted to its own Church sub-tab
@@ -4628,11 +4604,11 @@ ${THEME_CSS}
             church staff manage, members see it read-only (gated in-component). */}
         {view === 'church' && churchView === 'projects' && (
           <SectionBoundary name="Church Projects">
-            <ChurchProjects isChurchStaff={isChurchStaff} />
+            <ChurchProjects isChurchStaff={isChurchStaff || (!reviewerMode && churchAccess.capabilities.includes('write:projects'))} />
           </SectionBoundary>
         )}
         {view === 'church' && churchView === 'ministries' && <ChurchMinistriesTab onOpen={(s) => s && s.sub && setChurchView(s.sub)} onFeedback={(k) => setFeedbackOpen(k)} />}
-        {view === 'church' && churchView === 'bus' && <BusMinistry church={data.church} />}
+        {view === 'church' && churchView === 'bus' && <BusMinistry church={data.church} />}{view === 'church' && churchView === 'classes' && <ChurchClasses />}
         {view === 'church' && churchView === 'institute' && <ChurchInstitute church={data.church} setChurchView={setChurchView} instanceId={churchAccess.instanceId} myUserId={authSession?.user?.id || null} isOffice={!reviewerMode && ['owner','admin'].includes(churchAccess.role)} studioDefaultOn /* the new Institute for every member (DR-1664) */ studentName={personaName(personaOf(authSession?.user?.email)) || authSession?.user?.user_metadata?.full_name || null} learnerRecords={learnerRecords} quizState={data.classQuiz || {}} progress={data.classProgress || {}} />}
         {view === 'church' && churchView === 'youth' && <YouthZone church={data.church} signedIn={!!authSession} setChurchView={setChurchView} />}
         {view === 'church' && churchView === 'members' && <ChurchMembers />}
@@ -4766,7 +4742,7 @@ ${THEME_CSS}
         {view === 'study' && (isStudyCircle
           ? <Study email={authSession?.user?.email} />
           : (
-            <div className="max-w-2xl">
+            <div>
               <SectionTitle eyebrow="Private">Darrell's Study</SectionTitle>
               <div className="bg-white border border-[#E8E4DC] p-6 text-center">
                 <div className="text-2xl mb-1" aria-hidden="true">📓</div>
@@ -4787,7 +4763,7 @@ ${THEME_CSS}
           : <UpgradePrompt viewLabel="Projects" requiredTier={VIEW_TIER_REQUIREMENTS.projects} currentTier={data.userTier} setView={setView} setUserTier={(isFamilyMember || isAnyDemoMode) ? setUserTier : null} />
         )}
         {view === 'practice' && (tierMeets(data.userTier, VIEW_TIER_REQUIREMENTS.practice)
-          ? <Practice inquiries={data.inquiries} contractors={data.contractors1099} addInquiry={addInquiry} updateInquiry={updateInquiry} deleteInquiry={deleteInquiry} practiceLeads={data.practiceLeads} addLead={addLead} updateLead={updateLead} deleteLead={deleteLead} email={authSession?.user?.email || ''} isStaff={isFamilyMember} />
+          ? <TlcSurface><Practice inquiries={data.inquiries} contractors={data.contractors1099} addInquiry={addInquiry} updateInquiry={updateInquiry} deleteInquiry={deleteInquiry} practiceLeads={data.practiceLeads} addLead={addLead} updateLead={updateLead} deleteLead={deleteLead} email={authSession?.user?.email || ''} isStaff={isFamilyMember} /></TlcSurface>
           : <UpgradePrompt viewLabel="Practice Operations" requiredTier={VIEW_TIER_REQUIREMENTS.practice} currentTier={data.userTier} setView={setView} setUserTier={(isFamilyMember || isAnyDemoMode) ? setUserTier : null} />
         )}
         {view === 'opportunities' && (tierMeets(data.userTier, VIEW_TIER_REQUIREMENTS.opportunities)
@@ -4829,7 +4805,7 @@ ${THEME_CSS}
         {view === 'crm' && (isFamilyMember
           ? <CRM inquiries={data.inquiries || []} practiceLeads={data.practiceLeads || []} currentUserId={authSession?.user?.id || null} />
           : (
-            <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
+            <div className="mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
               <div className="text-2xl mb-1" aria-hidden="true">🔒</div>
               <p className="text-sm text-[#1A1815] font-semibold">CRM is a stewardship space.</p>
               <p className="text-xs text-[#5A5751] mt-1.5 leading-relaxed">The shared acquisition backbone is steward-only. Sign in with a family/governor account to manage the pipelines.</p>
@@ -4866,7 +4842,7 @@ ${THEME_CSS}
             </SectionBoundary>
           )
           : (
-            <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
+            <div className="mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
               <div className="mb-1 flex justify-center" aria-hidden="true"><UiIcon name="lock" /></div>
               <p className="text-sm text-[#1A1815] font-semibold">Inventory is a stewardship space.</p>
               <p className="text-xs text-[#5A5751] mt-1.5 leading-relaxed">The inventory system of record is steward-only. Sign in with a family/governor account to manage items and stock.</p>
@@ -4884,7 +4860,7 @@ ${THEME_CSS}
             </SectionBoundary>
           )
           : (
-            <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
+            <div className="mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
               <div className="mb-1 flex justify-center" aria-hidden="true"><UiIcon name="lock" /></div>
               <p className="text-sm text-[#1A1815] font-semibold">Moore Divahs is a stewardship space.</p>
               <p className="text-xs text-[#5A5751] mt-1.5 leading-relaxed">The order board is steward-only. Sign in with a family/governor account to run the business.</p>
@@ -4923,7 +4899,7 @@ ${THEME_CSS}
             </SectionBoundary>
           )
           : (
-            <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center">
+            <div className="mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center">
               <div className="mb-1 flex justify-center" aria-hidden="true"><UiIcon name="lock" /></div>
               <p className="text-sm text-[#1A1815] font-semibold">The Assistant workspace is an operations space.</p>
               <p className="text-xs text-[#5A5751] mt-1.5 leading-relaxed">The TLC referral database and outreach system is for a family/governor or business-tier account.</p>
@@ -4940,7 +4916,7 @@ ${THEME_CSS}
             not a fork — the individual routes stay valid for deep-links. */}
         {view === 'tlc' && ((isFamilyMember || tierMeets(data.userTier, 'business'))
           ? (
-            <SectionBoundary name="TLC">
+            <SectionBoundary name="TLC"><TlcSurface>
               {['practice', 'inquiries', 'revenue', 'growth', 'learn'].includes(tlcSub) && (
                 <Practice inquiries={data.inquiries} contractors={data.contractors1099} addInquiry={addInquiry} updateInquiry={updateInquiry} deleteInquiry={deleteInquiry} practiceLeads={data.practiceLeads} addLead={addLead} updateLead={updateLead} deleteLead={deleteLead} email={authSession?.user?.email || ''} isStaff={isFamilyMember} section={tlcSub === 'practice' ? 'services' : tlcSub} />
               )}
@@ -4951,10 +4927,10 @@ ${THEME_CSS}
                 <TlcAssistant isGovernor={!reviewerMode && (isGov || tierMeets(data.userTier, 'business'))} />
               )}
               {tlcSub === 'onboard' && <TlcOnboarding />}
-            </SectionBoundary>
+            </TlcSurface></SectionBoundary>
           )
           : (
-            <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center">
+            <div className="mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center">
               <div className="mb-1 flex justify-center" aria-hidden="true"><UiIcon name="lock" /></div>
               <p className="text-sm text-[#1A1815] font-semibold">The TLC workspace is an operations space.</p>
               <p className="text-xs text-[#5A5751] mt-1.5 leading-relaxed">The TLC Therapy Solutions office — intake, practice operations, and outreach — is for a family/governor or business-tier account.</p>
@@ -4982,7 +4958,7 @@ ${THEME_CSS}
         {!authSession && churchBrandRoute && !poetechLessonLink && <PublicWelcome placement="end" />}
         {!churchDoorOnly && (
         <footer className="mt-16 pt-6 border-t border-[#E8E4DC] text-center print:hidden" data-read-skip>
-          <div className="text-[0.625rem] uppercase tracking-[0.2em] text-[#5A5751] mb-2">Family Operating Systems · A family data platform · {data.meta.releaseLabel || `v${data.meta.appVersion}`} · {data.meta.releaseNote || ''}</div>
+          <div className="text-[0.625rem] uppercase tracking-[0.2em] text-[#5A5751] mb-2">PoeTech · A family data platform · {data.meta.releaseLabel || `v${data.meta.appVersion}`} · {data.meta.releaseNote || ''}</div>
           {isAnyDemoMode && (<button type="button" onClick={resetToSeed} className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] hover:text-[#B85838] underline underline-offset-4">Reset to seed data</button>)}
         </footer>
         )}

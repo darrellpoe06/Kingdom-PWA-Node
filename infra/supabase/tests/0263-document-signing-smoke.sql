@@ -131,6 +131,11 @@ BEGIN
     RAISE EXCEPTION 'DOCUMENT SIGNING SMOKE FAIL: the counsel attestation was not kept';
   END IF;
 
+  -- From 0360 on, a tenant opens the paper and reaches its end before signing it.
+  IF to_regprocedure('public.property_document_opened(uuid,text,timestamptz)') IS NOT NULL THEN
+    PERFORM pg_temp.runs(t, format('SELECT public.property_document_read_so_far(public.property_document_opened(%L, %L), true, 1)', lease, v), 'the tenant reads the lease to its end', true);
+  END IF;
+
   -- 4. Signing: the right person, the exact version, once.
   PERFORM pg_temp.runs(t2, format('SELECT public.property_document_sign(%L, ''tenant'', ''Tenant B'', %L, ''I have read it'', ''I agree to sign electronically'')', lease, v),
     'another door''s tenant signs', false);

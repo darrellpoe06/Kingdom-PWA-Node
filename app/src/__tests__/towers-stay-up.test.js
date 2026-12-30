@@ -381,3 +381,17 @@ describe('the record that built it', () => {
     expect(readFileSync(DR, 'utf8')).toContain('a review miss, not a delivery');
   });
 });
+
+describe('one click at the tower', () => {
+  const kit = (f) => readFileSync(join(process.cwd(), '..', 'infra', 'device-availability', f), 'utf8');
+  it('the RIGHT tower wakes the LEFT, never the other way, with a limit and a way to stop it', () => {
+    expect(kit('stay-up.ps1')).toMatch(/\$env:COMPUTERNAME -eq \$script:Waker/);
+    expect(kit('stay-up.ps1')).toMatch(/\$today -ge 3/);
+    expect(kit('stay-up.ps1')).toContain('leave-off.txt');
+  });
+  it('the house key is good only from the house, and no recurring task puts it back', () => {
+    expect(kit('tower-access.ps1')).toMatch(/from="100\.70\.190\.47",no-agent-forwarding/);
+    expect(kit('tower-access.ps1')).not.toMatch(/PRIVATE KEY/);
+    expect(kit('stay-up.ps1')).not.toMatch(/tower-access|authorized_keys/);
+  });
+});

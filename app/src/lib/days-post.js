@@ -44,7 +44,7 @@ export const meaning = (id) => MEANINGS.find((m) => m.id === id) || null;
 
 /** Which product it belongs to. The same three the database allows. */
 export const PRODUCTS = Object.freeze([
-  { id: 'poetech', label: 'Family Operating Systems (the household)' },
+  { id: 'poetech', label: 'PoeTech (the household)' },
   { id: 'properties', label: 'Poe Properties (a door)' },
   { id: 'tlc', label: 'TLC (the practice)' },
 ]);

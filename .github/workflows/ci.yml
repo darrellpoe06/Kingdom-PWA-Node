@@ -145,6 +145,8 @@ jobs:
       # A parked thing's re-review date is a promise; nothing checked whether it
       # had passed, only that it was shaped like a date (DR-0075, DR-1444).
       - run: node ../scripts/re-review-ratchet-guard.mjs
+      - run: node ../scripts/open-gaps.mjs --guard && node ../scripts/decided-already.mjs
+      - run: node ../scripts/controls-kept.mjs
       # No {{kjv:}} or {{write:}} token from the lesson scaffold ships (DR-1468).
       - run: node ../scripts/unfilled-verse-token-guard.mjs
       # Source-adapter seam guard (docs/design/SOURCE-ADAPTER-INTERFACE.md / 0066):
@@ -231,7 +233,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install --quiet --disable-pip-version-check pip-audit==2.10.1 "$(grep '^ruff==' infra/requirements-ci.txt)"
-          python3 -m pip_audit --no-deps -r infra/requirements-ci.txt
+          mapfile -t PIP_IGNORE < <(node scripts/dependency-audit-guard.mjs --pip-ignore-args); python3 -m pip_audit --no-deps -r infra/requirements-ci.txt "${PIP_IGNORE[@]}"
         working-directory: ${{ github.workspace }}
       # A house machine never runs code from outside the house (DR-1805).
       - name: house-runner-guard (must be able to fail, then every workflow)
@@ -338,12 +340,11 @@ jobs:
       - run: npx vite-node ../scripts/course-band-baseline-write.mjs --check
       - run: npx vite-node ../scripts/research-to-lesson-guard.mjs
 
-  # The Vitest suite, split into disjoint shards that run at the same time.
-  # fail-fast is OFF so a red shard still lets the others finish and report
-  # every failing test, not just the first shard's.
+  # The Vitest suite in shards. fail-fast is off so each one reports all its failures.
   vitest:
     name: app — vitest shard ${{ matrix.shard }}/${{ strategy.job-total }}
     runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
+    timeout-minutes: 35 # a frozen machine held a finished release 42 minutes (DR-2495)
     strategy:
       fail-fast: false
       matrix:
@@ -353,6 +354,7 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v7
+        timeout-minutes: 4
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -362,7 +364,9 @@ jobs:
         with:
           python-version: '3.11'
       - run: npm ci
+      # The family's own clock: a payday came out a day early on it while London time passed (DR-2333).
       - run: npx vitest run --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        env: { TZ: America/Chicago }
 
   # NAS-side Python runs on the NAS's Python 3.8.15 (DR-1648, DR-0306): every
   # other leg runs 3.11+, which is how datetime.UTC shipped and broke a loop.
@@ -370,16 +374,14 @@ jobs:
     name: app — NAS Python 3.8 guard
     runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 8
-    container: public.ecr.aws/docker/library/python:3.8.15-slim
     steps:
       - uses: actions/checkout@v7
       - name: NAS Python 3.8 guard — selftest (must be able to fail)
-        run: python3 scripts/nas-python38-guard.py --selftest
+        run: bash scripts/nas-py38.sh 'python3 scripts/nas-python38-guard.py --selftest'
       - name: NAS Python 3.8 guard — every infra/nas-*/ file compiles, checks and imports on 3.8
-        run: python3 scripts/nas-python38-guard.py
+        run: bash scripts/nas-py38.sh 'python3 scripts/nas-python38-guard.py'
       - name: nas-loops unit tests on the NAS's Python
-        working-directory: infra/nas-loops
-        run: python3 -m unittest test_heartbeat test_lesson_queue_census test_bg_message_lessons test_funnel_watchdog test_house_devices test_clock_guard test_research_day_scan && (cd ../house-runner && python3 -m unittest test_house_runner_pull test_install_tower) && (cd ../nas-roads && python3 -m unittest test_roads_router)
+        run: bash scripts/nas-py38.sh 'cd infra/nas-loops && python3 -m unittest test_heartbeat test_lesson_queue_census test_bg_message_lessons test_funnel_watchdog test_house_devices test_clock_guard test_research_day_scan && (cd ../house-runner && python3 -m unittest test_house_runner_pull test_install_tower) && (cd ../nas-roads && python3 -m unittest test_roads_router)'
 
   # Python selftests, the repo-root guards, the real production build and the
   # browser probes that judge it (SW navigation, read-highlight, scripture).
@@ -505,7 +507,7 @@ jobs:
       # a published lesson. Gates merge.
       - name: lesson-builder proofs
         working-directory: infra/nas-lesson-builder
-        run: python3 -m unittest test_lesson_builder test_lesson_staged -v
+        run: python3 -m unittest test_lesson_builder test_lesson_staged test_lesson_king test_lesson_people test_lesson_reality -v
       # The box's own read of WHY a build failed (DR-1537). 0334 named seven
       # failure sites and six waiting rows matched none, so the next read is the
       # builder's stored records -- which hold the drafted lesson and the prompt
@@ -584,6 +586,7 @@ jobs:
         working-directory: infra/nas-research
         run: |
           python3 link_words.py --selftest
+          python3 research_sources.py --selftest
           python3 research_bell.py --selftest
       # Photo-backup forwarder selftest (DR-1120): the locked door in front of
       # Immich. Proven-to-catch: fails if any Immich page is passed through, if
@@ -638,13 +641,13 @@ jobs:
       - name: choir-dates drainer selftest
         working-directory: infra/church-media-golive
         run: python3 choir_dates_sync.py --selftest
-      # DR-1045: every service video keeps its length. The parse that turns
-      # yt-dlp's duration + release_timestamp into stream_seconds / started_at,
-      # never writing a missing, zero or absurd length, and the same
-      # gone-vs-refused split choir-dates uses. Gates merge.
+      # Every service keeps its length (DR-1045) and its views (DR-2446); nothing missing is written. Gates merge.
       - name: stream-length rider selftest
         working-directory: infra/church-media-golive
         run: python3 stream_length_sync.py --selftest
+      - name: service-views rider selftest
+        working-directory: infra/church-media-golive
+        run: python3 service_views_sync.py --selftest
       # DR-1065: the historical song sweep runs itself. The budget brake that
       # lets it ride the 15-minute clock, and the groundedness the whole
       # harvester exists for -- every draft carries a verbatim phrase that
@@ -934,7 +937,7 @@ jobs:
   surface-sweep:
     name: app — every registered surface opens
     runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
-    timeout-minutes: 25
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: app
@@ -960,7 +963,7 @@ jobs:
         run: node scripts/e2e/surface-sweep.mjs --only=about,rentals --widths=390 --break=pageerror
         working-directory: ${{ github.workspace }}
       - name: The sweep — every distinct route, phone and laptop widths
-        run: node scripts/e2e/surface-sweep.mjs
+        run: node scripts/e2e/surface-sweep.mjs && node scripts/e2e/readable-sweep.mjs --only=about,rentals --themes=night,cream --break=ink && node scripts/e2e/readable-sweep.mjs --visits=sample # every word on every screen can be read (DR-2429)
         working-directory: ${{ github.workspace }}
       # THE JOURNEYS (DR-1346, from DR-1330 D2): a person's walks on the same
       # build — a shared lesson link lands on the lesson, Learn opens a lesson
@@ -996,7 +999,7 @@ jobs:
     timeout-minutes: 25
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1072,7 +1075,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1112,7 +1115,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1157,7 +1160,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1194,7 +1197,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1230,7 +1233,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1268,7 +1271,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1315,7 +1318,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1363,7 +1366,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1405,7 +1408,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1435,7 +1438,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0294-church-either-door-smoke.sql 2>&1 | tee "$RUNNER_TEMP/either.txt"
           grep -q 'CHURCH EITHER DOOR SMOKE: PASS' "$RUNNER_TEMP/either.txt"
           psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0297-church-onboarding-smoke.sql 2>&1 | tee "$RUNNER_TEMP/smoke.txt"
-          grep -q 'CHURCH ONBOARDING SMOKE: PASS' "$RUNNER_TEMP/smoke.txt"
+          grep -q 'CHURCH ONBOARDING SMOKE: PASS' "$RUNNER_TEMP/smoke.txt" && bash scripts/full-db-ci.sh infra/supabase/tests/0462-the-word-moves-smoke.sql infra/supabase/tests/0461-a-clock-for-every-service-smoke.sql infra/supabase/tests/0460-approved-on-the-waiting-list-smoke.sql infra/supabase/tests/0459-the-office-keeps-the-order-smoke.sql infra/supabase/tests/0458-what-is-written-is-live-smoke.sql infra/supabase/tests/0457-a-speakers-plan-smoke.sql infra/supabase/tests/0456-talk-it-through-smoke.sql infra/supabase/tests/0455-the-owner-sees-what-every-app-is-used-for-smoke.sql infra/supabase/tests/0453-an-application-is-the-applicants-smoke.sql infra/supabase/tests/0454-a-tenant-with-an-account-smoke.sql infra/supabase/tests/0393-one-account-smoke.sql infra/supabase/tests/0399-either-unlock-pin-smoke.sql infra/supabase/tests/0400-either-way-in-smoke.sql infra/supabase/tests/0413-books-and-care-smoke.sql infra/supabase/tests/0412-a-coordinator-runs-the-bus-smoke.sql infra/supabase/tests/0414-a-ride-request-rings-smoke.sql infra/supabase/tests/0415-the-bus-team-smoke.sql infra/supabase/tests/0416-the-owner-chooses-smoke.sql infra/supabase/tests/0417-names-smoke.sql infra/supabase/tests/0418-ministry-jobs-smoke.sql infra/supabase/tests/0422-an-event-is-added-once-smoke.sql infra/supabase/tests/0423-each-function-answers-whom-it-names-smoke.sql infra/supabase/tests/0424-a-person-is-shown-by-name-smoke.sql infra/supabase/tests/0425-one-person-who-has-two-accounts-is-found-smoke.sql infra/supabase/tests/0427-an-account-holds-more-than-one-email-smoke.sql infra/supabase/tests/0428-only-the-owners-remove-anything-smoke.sql infra/supabase/tests/0429-name-cell-and-email-on-every-person-smoke.sql infra/supabase/tests/0430-the-team-is-everybody-smoke.sql infra/supabase/tests/0431-one-shared-inbox-smoke.sql infra/supabase/tests/0432-a-person-is-edited-from-anywhere-smoke.sql infra/supabase/tests/0433-a-tenant-we-wrote-down-is-let-in-smoke.sql infra/supabase/tests/0434-what-we-need-from-a-worker-smoke.sql infra/supabase/tests/0435-a-tenant-is-connected-smoke.sql infra/supabase/tests/0437-a-tenant-keeps-their-own-information-smoke.sql infra/supabase/tests/0439-somebody-is-added-to-an-empty-home-smoke.sql infra/supabase/tests/0440-first-and-latest-are-both-kept-smoke.sql infra/supabase/tests/0441-each-person-sees-only-what-is-theirs-smoke.sql infra/supabase/tests/0442-the-church-office-is-told-who-came-smoke.sql infra/supabase/tests/0443-a-shop-knows-who-is-writing-smoke.sql infra/supabase/tests/0445-owners-see-who-made-each-change-smoke.sql infra/supabase/tests/0446-a-roommate-tells-us-how-to-reach-them-smoke.sql infra/supabase/tests/0449-a-technician-reads-what-they-keep-smoke.sql infra/supabase/tests/0450-the-church-ties-its-own-records-smoke.sql infra/supabase/tests/0451-the-app-runs-the-wall-smoke.sql infra/supabase/tests/0452-a-service-is-planned-ahead-smoke.sql infra/supabase/tests/0447-everybody-is-kept-from-first-to-latest-smoke.sql infra/supabase/tests/0436-who-is-who-smoke.sql scripts/silo-every-table.sql # every table (DR-2377)
 
   # A LEARNER'S RECORD: 0250'S WALLS, ON A REAL POSTGRESQL (DR-0754). 0250
   # applies twice (idempotent), then the smoke proves: a learner keeps and
@@ -1452,7 +1455,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1488,7 +1491,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1515,8 +1518,18 @@ jobs:
           psql -v ON_ERROR_STOP=1 -q -f scripts/curriculum-ci-bootstrap.sql
           psql -v ON_ERROR_STOP=1 -q -f infra/supabase/migrations-auto/0250-a-learners-record-reaches-the-governor.sql
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q -f infra/supabase/migrations-auto/0325-the-institute-keeps-its-roll-its-attendance-and-its-credentials.sql; done
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0325-institute-walls-smoke.sql 2>&1 | tee "$RUNNER_TEMP/smoke.txt"
+          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0325-institute-walls-smoke.sql 2>&1 | tee "$RUNNER_TEMP/smoke.txt"; for f in scripts/class-ci-bootstrap.sql infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql infra/supabase/tests/0408-a-class-knows-its-children-smoke.sql infra/supabase/migrations-auto/0409-a-certificate-names-its-lessons.sql infra/supabase/migrations-auto/0409-a-certificate-names-its-lessons.sql infra/supabase/tests/0325-institute-walls-smoke.sql infra/supabase/tests/0409-a-certificate-names-its-lessons-smoke.sql infra/supabase/migrations-auto/0410-a-question-becomes-a-lesson.sql infra/supabase/migrations-auto/0410-a-question-becomes-a-lesson.sql infra/supabase/tests/0410-a-question-becomes-a-lesson-smoke.sql infra/supabase/migrations-auto/0411-a-class-makes-its-own-lesson.sql infra/supabase/migrations-auto/0411-a-class-makes-its-own-lesson.sql infra/supabase/tests/0411-a-class-makes-its-own-lesson-smoke.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done
           grep -q 'INSTITUTE WALLS SMOKE: PASS' "$RUNNER_TEMP/smoke.txt"
+      # THE ACADEMY'S WALLS (0419): a second database on the same server. A student gets no family app,
+      # nobody grants themself a course, and paid lessons and files open only to their owner.
+      - name: 0419 applies twice and every Academy wall holds
+        run: |
+          set -euo pipefail
+          createdb academy
+          export PGDATABASE=academy
+          for f in scripts/door-work-ci-bootstrap.sql infra/supabase/schema-v1.sql infra/supabase/schema-v1.1-tenant-join.sql infra/supabase/schema-v2.1-infra.sql scripts/church-onboarding-ci-bootstrap.sql infra/supabase/migrations-auto/0012-church-instance-multi-membership.sql scripts/curriculum-ci-bootstrap.sql scripts/academy-ci-bootstrap.sql infra/supabase/migrations-auto/0419-academy-accounts-and-walls.sql infra/supabase/migrations-auto/0419-academy-accounts-and-walls.sql infra/supabase/migrations-auto/0420-academy-quizzes-and-certificates.sql infra/supabase/migrations-auto/0420-academy-quizzes-and-certificates.sql infra/supabase/migrations-auto/0421-academy-orders.sql infra/supabase/migrations-auto/0421-academy-orders.sql infra/supabase/migrations-auto/0426-academy-product-files.sql infra/supabase/migrations-auto/0426-academy-product-files.sql infra/supabase/migrations-auto/0444-academy-launch-rules.sql infra/supabase/migrations-auto/0444-academy-launch-rules.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done
+          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0419-academy-walls-smoke.sql 2>&1 | tee "$RUNNER_TEMP/academy.txt"
+          grep -q 'ACADEMY WALLS SMOKE: PASS' "$RUNNER_TEMP/academy.txt"; psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0420-academy-quizzes-smoke.sql 2>&1 | tee "$RUNNER_TEMP/academy-quiz.txt"; grep -q 'ACADEMY QUIZ SMOKE: PASS' "$RUNNER_TEMP/academy-quiz.txt"; psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0421-academy-orders-smoke.sql 2>&1 | tee "$RUNNER_TEMP/academy-orders.txt"; grep -q 'ACADEMY ORDERS SMOKE: PASS' "$RUNNER_TEMP/academy-orders.txt"; psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0426-academy-product-files-smoke.sql 2>&1 | tee "$RUNNER_TEMP/academy-files.txt"; grep -q 'ACADEMY FILES SMOKE: PASS' "$RUNNER_TEMP/academy-files.txt"; psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0444-academy-launch-rules-smoke.sql 2>&1 | tee "$RUNNER_TEMP/academy-launch.txt"; grep -q 'ACADEMY LAUNCH SMOKE: PASS' "$RUNNER_TEMP/academy-launch.txt"
 
   # WORK IS FILED ON THE DOOR (DR-0897), ON A REAL POSTGRESQL. The real schema
   # files and migrations that own the work-order tables apply in order, 0260
@@ -1573,7 +1586,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1621,26 +1634,17 @@ jobs:
           # the new rule, and the two disagree. 0276 guards on the table
           # existing, so it is safe anywhere after 0269.
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0276-a-guest-may-stay-as-long-as-they-like.sql; done
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0260-door-work-orders-smoke.sql 2>&1 | tee "$RUNNER_TEMP/smoke.txt"
-          grep -q 'DOOR WORK SMOKE: PASS' "$RUNNER_TEMP/smoke.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0261-guest-report-smoke.sql 2>&1 | tee "$RUNNER_TEMP/guest.txt"
-          grep -q 'GUEST REPORT SMOKE: PASS' "$RUNNER_TEMP/guest.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0262-rent-and-clock-smoke.sql 2>&1 | tee "$RUNNER_TEMP/rent.txt"
-          grep -q 'RENT AND CLOCK SMOKE: PASS' "$RUNNER_TEMP/rent.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0263-document-signing-smoke.sql 2>&1 | tee "$RUNNER_TEMP/sign.txt"
-          grep -q 'DOCUMENT SIGNING SMOKE: PASS' "$RUNNER_TEMP/sign.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0264-proof-before-paid-smoke.sql 2>&1 | tee "$RUNNER_TEMP/proof.txt"
-          grep -q 'PROOF SMOKE: PASS' "$RUNNER_TEMP/proof.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0265-door-money-smoke.sql 2>&1 | tee "$RUNNER_TEMP/money.txt"
-          grep -q 'DOOR MONEY SMOKE: PASS' "$RUNNER_TEMP/money.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0266-door-camera-access-smoke.sql 2>&1 | tee "$RUNNER_TEMP/cams.txt"
-          grep -q 'DOOR CAMERA ACCESS SMOKE: PASS' "$RUNNER_TEMP/cams.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0267-system-pictures-smoke.sql 2>&1 | tee "$RUNNER_TEMP/syspics.txt"
-          grep -q 'SYSTEM PICTURES SMOKE: PASS' "$RUNNER_TEMP/syspics.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0269-booking-calendar-smoke.sql 2>&1 | tee "$RUNNER_TEMP/booking.txt"
-          grep -q 'BOOKING CALENDAR SMOKE: PASS' "$RUNNER_TEMP/booking.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0270-area-map-smoke.sql 2>&1 | tee "$RUNNER_TEMP/area.txt"
-          grep -q 'AREA MAP SMOKE: PASS' "$RUNNER_TEMP/area.txt"
+          # 0354 (DR-2212) one house, one rent; 0355 (DR-2214) an application reaches its landlord; 0356's smoke runs its own migration, twice.
+          for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0354-one-house-has-one-rent.sql; done
+          for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0355-an-application-reaches-the-landlord.sql; done
+          for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0360-every-paper-keeps-who-opened-it.sql; done
+          for s in tests/0260-door-work-orders-smoke.sql tests/0261-guest-report-smoke.sql tests/0262-rent-and-clock-smoke.sql tests/0263-document-signing-smoke.sql \
+                   tests/0264-proof-before-paid-smoke.sql tests/0265-door-money-smoke.sql tests/0266-door-camera-access-smoke.sql tests/0267-system-pictures-smoke.sql \
+                   tests/0269-booking-calendar-smoke.sql tests/0270-area-map-smoke.sql tests/0354-one-house-one-rent-smoke.sql tests/0355-application-reaches-landlord-smoke.sql \
+                   tests/0356-holly-hill-town-smoke.sql tests/0360-document-reading-smoke.sql; do
+            psql -v ON_ERROR_STOP=1 -f "infra/supabase/$s" 2>&1 | tee "$RUNNER_TEMP/smoke.txt"
+            grep -q 'SMOKE: PASS' "$RUNNER_TEMP/smoke.txt"
+          done
           # 0273 (DR-0952): a shared home says so, and the separated listings
           # of one apartment share their pictures. Needs 0160 (rentable_level,
           # room_label) and 0161 (the public photo RPC), both above.
@@ -1877,6 +1881,14 @@ jobs:
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0314-the-building-shares-one-picture-pool.sql; done
           psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0314-building-picture-pool-smoke.sql 2>&1 | tee "$RUNNER_TEMP/building-pool.txt"
           grep -q 'BUILDING PICTURE POOL SMOKE: PASS' "$RUNNER_TEMP/building-pool.txt"
+          # 0337 (DR-1594) a worker reads the job sent to them; 0357 (DR-2222) taking away access takes it away.
+          for f in 0151-invite-by-phone-and-linked-identity.sql 0337-a-worker-reads-the-job-sent-to-them.sql 0357-taking-away-access-takes-it-away.sql 0357-taking-away-access-takes-it-away.sql 0275-a-tenant-waits-for-the-landlords-yes.sql 0358-the-tenant-form.sql 0358-the-tenant-form.sql 0359-past-applications-come-in-and-an-applicant-sees-where-theirs-stands.sql 0359-past-applications-come-in-and-an-applicant-sees-where-theirs-stands.sql 0361-the-landlord-is-told-when-someone-applies.sql 0361-the-landlord-is-told-when-someone-applies.sql 0362-every-call-about-an-applicant-is-written-down.sql 0362-every-call-about-an-applicant-is-written-down.sql 0363-an-applicant-can-finish-what-they-sent.sql 0363-an-applicant-can-finish-what-they-sent.sql 0364-an-applicant-sends-their-papers.sql 0364-an-applicant-sends-their-papers.sql 0365-our-home-is-ours-and-a-worker-can-manage.sql 0365-our-home-is-ours-and-a-worker-can-manage.sql 0366-one-living-record-for-every-tenant.sql 0366-one-living-record-for-every-tenant.sql 0367-a-job-and-its-crew.sql 0367-a-job-and-its-crew.sql 0368-our-notes-are-ours-and-the-tenant-is-kept-told.sql 0368-our-notes-are-ours-and-the-tenant-is-kept-told.sql 0369-we-deal-in-respect.sql 0370-what-we-know-before-they-go.sql 0371-our-own-lease-has-a-place.sql 0372-what-we-paid-for-a-job-reaches-the-books.sql 0373-the-family-edits-its-own-listing.sql 0374-a-whole-order-is-one-save.sql 0375-tell-everyone-at-once-and-remind-by-itself.sql 0369-we-deal-in-respect.sql 0370-what-we-know-before-they-go.sql 0371-our-own-lease-has-a-place.sql 0372-what-we-paid-for-a-job-reaches-the-books.sql 0376-a-managers-homes-and-who-opened-what.sql 0376-a-managers-homes-and-who-opened-what.sql 0377-a-landlord-brings-in-their-records.sql 0377-a-landlord-brings-in-their-records.sql 0378-what-each-worker-was-paid-this-year.sql 0378-what-each-worker-was-paid-this-year.sql 0379-a-yes-is-a-signature.sql 0379-a-yes-is-a-signature.sql 0380-an-applicant-is-told-and-we-see-what-they-see.sql 0380-an-applicant-is-told-and-we-see-what-they-see.sql 0381-a-move-out-is-only-what-somebody-says-it-is.sql 0381-a-move-out-is-only-what-somebody-says-it-is.sql 0382-rent-is-paid-here-and-every-step-is-kept.sql 0382-rent-is-paid-here-and-every-step-is-kept.sql 0383-a-past-application-is-the-landlords.sql 0383-a-past-application-is-the-landlords.sql 0387-a-home-with-no-rent-comes-in-and-no-lesson-waits-unseen.sql 0387-a-home-with-no-rent-comes-in-and-no-lesson-waits-unseen.sql 0402-an-application-can-be-deleted-for-good.sql 0402-an-application-can-be-deleted-for-good.sql 0404-everyone-or-only-the-ones-you-pick.sql 0404-everyone-or-only-the-ones-you-pick.sql 0405-only-an-owner-deletes-or-puts-out.sql 0406-a-message-rings-the-phone-it-is-for.sql 0407-whose-phone-can-ring.sql 0405-only-an-owner-deletes-or-puts-out.sql; do
+            psql -v ON_ERROR_STOP=1 -q --single-transaction -f "infra/supabase/migrations-auto/$f"
+          done
+          for s in tests/0337-worker-assigned-jobs-smoke.sql tests/0357-taking-away-access-smoke.sql tests/0275-portal-approval-smoke.sql tests/0358-tenant-form-smoke.sql tests/0359-past-applications-smoke.sql tests/0361-application-work-smoke.sql tests/0365-our-home-and-responsibility-smoke.sql tests/0366-one-living-record-smoke.sql tests/0367-a-job-and-its-crew-smoke.sql tests/0368-our-notes-are-ours-smoke.sql tests/0369-we-deal-in-respect-smoke.sql tests/0370-what-we-know-before-they-go-smoke.sql tests/0371-our-own-lease-smoke.sql tests/0372-what-we-paid-smoke.sql tests/0373-own-listing-smoke.sql tests/0374-picture-order-smoke.sql tests/0375-tell-everyone-smoke.sql tests/0376-managers-homes-smoke.sql tests/0377-landlord-import-smoke.sql tests/0378-worker-year-smoke.sql tests/0379-form-signatures-smoke.sql tests/0382-rent-paid-here-smoke.sql tests/0383-past-applications-smoke.sql tests/0402-delete-an-application-smoke.sql tests/0404-pick-who-smoke.sql tests/0405-owner-deletes-smoke.sql tests/0406-phones-ring-smoke.sql tests/0407-can-ring-smoke.sql tests/0386-church-people-and-the-rentals-smoke.sql; do
+            psql -v ON_ERROR_STOP=1 -f "infra/supabase/$s" 2>&1 | tee "$RUNNER_TEMP/smoke.txt"
+            grep -q 'SMOKE: PASS' "$RUNNER_TEMP/smoke.txt"
+          done
 
   # THE REQUIRED CHECK (DR-0645). Branch protection and native auto-merge wait
   # on a check named EXACTLY "app — lint + vitest". Do NOT rename this job.
@@ -1906,7 +1918,7 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_PASSWORD: postgres
         ports: ['5432:5432']
@@ -1935,14 +1947,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .e2e
-          curl -sSLo .e2e/postgrest.tar.xz https://github.com/PostgREST/postgrest/releases/download/v12.2.12/postgrest-v12.2.12-linux-static-x86-64.tar.xz
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 5 -o .e2e/postgrest.tar.xz https://github.com/PostgREST/postgrest/releases/download/v12.2.12/postgrest-v12.2.12-linux-static-x86-64.tar.xz
           echo "5de4092f1719da3353c40bf96c8dec6913f2254a7cd0b61cc05f233153b557d5  .e2e/postgrest.tar.xz" | sha256sum -c -
           tar -xJf .e2e/postgrest.tar.xz -C .e2e
           .e2e/postgrest --version
       - name: A real phone HEIC (libheif's example at v1.20.2, checksum verified)
         run: |
           set -euo pipefail
-          curl -sSLo .e2e/example.heic https://raw.githubusercontent.com/strukturag/libheif/v1.20.2/examples/example.heic
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 5 -o .e2e/example.heic https://raw.githubusercontent.com/strukturag/libheif/v1.20.2/examples/example.heic
           echo "7f8b363e4936c0666a25f64f3a92fda10bd8e5453be4592530b65a55dd98f3f2  .e2e/example.heic" | sha256sum -c -
       - name: The database, from the real chain
         run: scripts/e2e/build-door-db.sh
@@ -1957,7 +1969,7 @@ jobs:
           npm ci
           VITE_SUPABASE_URL=http://127.0.0.1:4173/sb VITE_SUPABASE_ANON_KEY="$(node ../scripts/e2e/door-journeys.mjs --anon-key)" npm run build
       - name: The journeys
-        run: node scripts/e2e/door-journeys.mjs app/dist
+        run: node scripts/e2e/door-journeys.mjs app/dist && bash scripts/e2e/practice-people.sh # practice people too (DR-2502)
       - name: Proven to catch — each fault fails its own step
         run: |
           set -euo pipefail

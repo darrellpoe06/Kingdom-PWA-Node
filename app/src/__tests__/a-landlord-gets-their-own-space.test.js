@@ -36,7 +36,7 @@ describe('the two paths', () => {
     expect(landingFor('properties')).toBe('/properties/app/?properties=1');
     expect(landingFor('poetech')).toBe('/?view=properties');
     expect(landingFor('everything')).toBeNull();
-    expect(landlordPath('poetech').title).toBe('The full app');
+    expect(landlordPath('poetech').title).toBe('The full PoeTech app');
     for (const p of LANDLORD_PATHS) expect(p.blurb.length).toBeGreaterThan(20);
   });
 });

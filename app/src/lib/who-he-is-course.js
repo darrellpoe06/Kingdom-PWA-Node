@@ -66,7 +66,7 @@ export const WHO_HE_IS_META = {
     countNoun: 'lesson',
   },
   blurb: `The whole Word tells Who He Is. This course holds every passage that does, by one written rule: ${N(T.entries)} passages and ${N(T.verses)} verses, ${N(T.byTestament.OT || 0)} of them from the Old Testament, each one shown with where it happened, when it sits on the line and what it points to, what it says of Him, how it was given, and whether He was there. The passages the rule does not reach are named, not hidden.`,
-  footer: '_Taught by Darrell Poe · The Church of the Living God + the Poe family · built on Family Operating Systems. Word-first: the Word explains the Word. Every verse KJV, fetched verbatim; every count computed from the passages themselves._',
+  footer: '_Taught by Darrell Poe · The Church of the Living God + the Poe family · built on PoeTech. Word-first: the Word explains the Word. Every verse KJV, fetched verbatim; every count computed from the passages themselves._',
 };
 
 export const WHO_HE_IS_SESSION_FLOW = [

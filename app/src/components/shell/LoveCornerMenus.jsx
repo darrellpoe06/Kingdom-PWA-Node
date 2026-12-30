@@ -20,14 +20,14 @@ import UiIcon from '../UiIcon.jsx';
 import { signOut } from '../../lib/supabase.js';
 import { churchTabGroups, CHURCH_TAB_ICONS } from '../../lib/church-tabs.jsx';
 import { requestChurchHomeSection } from '../../lib/church-home-section.js';
-import { LEARN_CATALOG } from '../../lib/learn-catalog.js';
-import { lessonUrl } from '../../lib/lesson-links.js';
+import { LEARN_SHELF } from '../../lib/learn-shelf.js';
+import { lessonHere } from '../../lib/lesson-here.js';
 import { motionBehavior } from '../../lib/gentle-motion.js';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#CFA63C]';
 
 /** Pure. Courses whose title or department contains the query; never throws on a bad entry. */
-export function searchCourses(query, catalog = LEARN_CATALOG) {
+export function searchCourses(query, catalog = LEARN_SHELF) {
   const q = String(query || '')
     .trim()
     .toLowerCase();
@@ -82,7 +82,7 @@ export function ProfileMenu({
     { key: 'profile', label: 'My Profile', onSelect: () => setProfileOpen(true) },
     { key: 'church', label: 'My Church', chip: isOffice ? 'office' : null, onSelect: () => onGo('my-record') },
     { key: 'notifications', label: 'Notifications', onSelect: onNotifications },
-    { key: 'subscription', label: 'Subscription', chipMuted: 'Plus', onSelect: onSubscription },
+    { key: 'subscription', label: 'Subscription', chipMuted: 'PoeTech+', onSelect: onSubscription },
     // TWO ROWS, EACH GOING WHERE IT SAYS (DR-1579). One row named
     // "Messages / Contact" opened the church's About section and no
     // messages at all (Darrell 2026-11-18: "Messages and contacts
@@ -215,7 +215,7 @@ export function AllFeaturesSheet({
             {courseHits.map((c) => (
               <a
                 key={`c-${c.key}`}
-                href={lessonUrl({ courseKey: c.key, course: c.course })}
+                href={lessonHere({ courseKey: c.key, course: c.course })}
                 className={`lch-result ${FOCUS}`}
                 data-testid={`lch-hit-course-${c.key}`}
               >

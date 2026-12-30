@@ -23,7 +23,6 @@ import { buildRoom } from './rooms.js';
 
 const ACCENT = '#2F5D50';
 const LINE = '#E8E4DC';
-const INK = '#1A1815';
 
 const Btn = ({ children, onClick, tone = 'ghost', disabled, ...rest }) => (
   <button
@@ -228,14 +227,14 @@ export function ReadinessTab({ boardSlug, boardTitle, rooms = [], door = null, o
 
         <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
           {[
-            ['Completed', String(tally.done), INK],
-            ['Remaining', String(tally.left), INK],
-            ['In progress', String(tally.started), INK],
-            ['Est. remaining cost', money(tally.cost), ACCENT],
+            ['Completed', String(tally.done), 'text-[#1A1815]'],
+            ['Remaining', String(tally.left), 'text-[#1A1815]'],
+            ['In progress', String(tally.started), 'text-[#1A1815]'],
+            ['Est. remaining cost', money(tally.cost), 'text-[#2F5D50]'],
           ].map(([k, v, color]) => (
             <div key={k}>
               <dt className="text-[0.625rem] uppercase tracking-wider text-[#6B665E]">{k}</dt>
-              <dd className="text-[1.0625rem] font-semibold tabular-nums" style={{ color }}>{v}</dd>
+              <dd className={`text-[1.0625rem] font-semibold tabular-nums ${color}`}>{v}</dd>
             </div>
           ))}
         </dl>
@@ -270,8 +269,7 @@ export function ReadinessTab({ boardSlug, boardTitle, rooms = [], door = null, o
               key={sec.id} type="button"
               onClick={() => { setArea(sec.id); setCollapsed((c) => ({ ...c, [sec.id]: false })); }}
               aria-pressed={areaId === sec.id}
-              className="text-left border p-2 focus:outline focus:outline-2 focus:outline-[#2F5D50]"
-              style={{ borderColor: sec.tally.pct === 100 ? ACCENT : LINE, background: sec.tally.pct === 100 ? '#F1F6F3' : '#FFFFFF' }}
+              className={`text-left border bg-white p-2 focus:outline focus:outline-2 focus:outline-[#2F5D50] ${sec.tally.pct === 100 ? 'border-[#2F5D50]' : 'border-[#E8E4DC]'}`}
             >
               <div className="text-[0.6875rem] font-semibold leading-tight min-h-[2.2em] text-[#1A1815]">{sec.short}</div>
               <div className="flex items-baseline justify-between gap-1 my-1">
@@ -396,10 +394,10 @@ export function ReadinessTab({ boardSlug, boardTitle, rooms = [], door = null, o
                               </span>
                               <span className="flex flex-wrap items-center gap-2 mt-1">
                                 {task.status === 'in-progress' && (
-                                  <span className="text-[0.5625rem] uppercase tracking-wider px-1.5 py-0.5 text-[#8A6510]" style={{ background: '#FBF3E0' }}>In progress</span>
+                                  <span className="text-[0.5625rem] uppercase tracking-wider px-1.5 py-0.5 border border-[#8A6510] text-[#8A6510]">In progress</span>
                                 )}
                                 {task.cost != null && (
-                                  <span className="text-[0.6875rem] font-semibold tabular-nums px-1.5 py-0.5 text-[#2F5D50]" style={{ background: '#F1F6F3' }}>{money(task.cost)}</span>
+                                  <span className="text-[0.6875rem] font-semibold tabular-nums px-1.5 py-0.5 border border-[#2F5D50] text-[#2F5D50]">{money(task.cost)}</span>
                                 )}
                                 {task.custom && (
                                   <span className="text-[0.5625rem] uppercase tracking-wider text-[#6B665E]">added here</span>

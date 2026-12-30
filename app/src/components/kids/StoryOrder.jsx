@@ -172,6 +172,8 @@ export default function StoryOrder({
           <p className="lc-small" role="status" data-testid="order-saved">
             {saved.skipped === 'signed-out'
               ? 'Sign in and this lights the second stop on your trail.'
+              : saved.held
+                ? 'Kept on this device. It joins your record by itself as soon as the app can reach it.'
               : saved.error
                 ? 'Your stop could not be saved right now; it will count next time.'
                 : 'The second stop on your trail is lit.'}

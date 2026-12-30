@@ -102,7 +102,6 @@ fi
 REMOTE_SCRIPT="$(mktemp)"
 cat > "$REMOTE_SCRIPT" <<'REMOTE'
 set -u
-read -r AP || AP=""
 MODE="${EMAIL_DOOR_MODE:-verify}"
 SENDER="${EMAIL_DOOR_SENDER:?sender not passed through}"
 ENV_FILE=/volume1/docker/supabase/.env
@@ -168,7 +167,16 @@ $SUDO chmod 600 "$TMP"
 $SUDO mv "$TMP" "$ENV_FILE"
 echo "ENV-WRITTEN=1"
 
-$SUDO $DOCKER restart supabase-auth >/dev/null 2>&1
+# `docker restart` keeps the settings the container was created with, so it would never read the new .env.
+# Create the auth container again from the same composition it came from. Only auth; nothing else moves.
+label() { $SUDO $DOCKER inspect -f "{{index .Config.Labels \"$1\"}}" supabase-auth 2>/dev/null; }
+WORKDIR=$(label com.docker.compose.project.working_dir)
+PROJECT=$(label com.docker.compose.project)
+[ -n "$PROJECT" ] && [ -d "$WORKDIR" ] || { echo "AUTH-NOT-RECREATED=no compose labels on supabase-auth" >&2; exit 8; }
+COMPOSE="$DOCKER compose"
+$SUDO $DOCKER compose version >/dev/null 2>&1 || COMPOSE="$DOCKER-compose"
+(cd "$WORKDIR" && $SUDO $COMPOSE -p "$PROJECT" --env-file "$ENV_FILE" up -d --no-deps auth) >/dev/null 2>&1 ||
+  { echo "AUTH-NOT-RECREATED=compose up failed" >&2; exit 8; }
 i=0
 HEALTH=000
 while [ $i -lt 12 ]; do
@@ -183,7 +191,10 @@ REMOTE
 
 ERRFILE="$(mktemp)"
 # The password is line 1 of stdin; the script body follows it.
-OUT=$( { printf '%s\n' "$AP_CLEAN"; cat "$REMOTE_SCRIPT"; } | \
+# The script and the password go down one pipe, so the password is sent as an assignment at the head of
+# the script. A bare line there was run as a command, and a `read` inside swallowed the script's own next
+# line (run 52496970320: MODE: unbound variable).
+OUT=$( { printf 'AP=%q\n' "$AP_CLEAN"; cat "$REMOTE_SCRIPT"; } | \
   $SSH "EMAIL_DOOR_MODE='$MODE' EMAIL_DOOR_SENDER='$SENDER' bash -s" 2>"$ERRFILE")
 rc=$?
 errtxt=$(cat "$ERRFILE" 2>/dev/null)

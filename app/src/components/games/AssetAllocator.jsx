@@ -166,7 +166,7 @@ function GradeView({ g, onAgain, onExit, onFinish }) {
       <div className={`${BG_CREAM} border ${BORDER} rounded-lg p-5 text-center`}>
         <div className={`text-[0.625rem] uppercase tracking-[0.25em] font-semibold ${T_ACCENT}`}>The Steward&rsquo;s Challenge</div>
         <h2 className={`text-2xl font-semibold ${T_INK} mt-1`} style={{ fontFamily: 'Fraunces, serif' }}>{g.tier}</h2>
-        <p className={`text-sm leading-relaxed ${T_INK} mt-2 max-w-prose mx-auto`}>{g.headline}</p>
+        <p className={`text-sm leading-relaxed ${T_INK} mt-2`}>{g.headline}</p>
       </div>
 
       <div className="grid grid-cols-3 gap-2 mt-4">

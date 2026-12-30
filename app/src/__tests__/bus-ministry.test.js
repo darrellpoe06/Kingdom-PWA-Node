@@ -17,16 +17,16 @@ import {
 
 describe('deriveAccess (visibility/edit gate)', () => {
   it('owner/admin can see AND edit', () => {
-    expect(deriveAccess('owner', false)).toEqual({ canEdit: true, canSee: true });
-    expect(deriveAccess('admin', false)).toEqual({ canEdit: true, canSee: true });
+    expect(deriveAccess('owner', false)).toEqual({ office: true, canEdit: true, canSee: true });
+    expect(deriveAccess('admin', false)).toEqual({ office: true, canEdit: true, canSee: true });
   });
   it('a roster driver can see but not edit', () => {
-    expect(deriveAccess('member', true)).toEqual({ canEdit: false, canSee: true });
-    expect(deriveAccess(null, true)).toEqual({ canEdit: false, canSee: true });
+    expect(deriveAccess('member', true)).toEqual({ office: false, canEdit: false, canSee: true });
+    expect(deriveAccess(null, true)).toEqual({ office: false, canEdit: false, canSee: true });
   });
   it('a non-member can neither see nor edit', () => {
-    expect(deriveAccess('member', false)).toEqual({ canEdit: false, canSee: false });
-    expect(deriveAccess(null, false)).toEqual({ canEdit: false, canSee: false });
+    expect(deriveAccess('member', false)).toEqual({ office: false, canEdit: false, canSee: false });
+    expect(deriveAccess(null, false)).toEqual({ office: false, canEdit: false, canSee: false });
   });
 });
 

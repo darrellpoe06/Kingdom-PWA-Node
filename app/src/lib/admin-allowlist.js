@@ -17,6 +17,10 @@
 // RLS policies; the database remains the real gate.
 export const ADMIN_EMAILS = ['darrellpoe06@gmail.com', 'mrspoe06@gmail.com', '15636502416@phone.poetech.us'];
 
+// Who began it, and the day the first of it was written down (the first commit of this repository). A sign-in made again
+// later does not make its owner new here (DR-2489).
+export const ORIGINATOR = Object.freeze({ email: 'darrellpoe06@gmail.com', began: '2026-04-27T12:00:00-05:00' });
+
 export function isAdminEmail(email) {
   return !!email && ADMIN_EMAILS.includes(String(email).toLowerCase().trim());
 }

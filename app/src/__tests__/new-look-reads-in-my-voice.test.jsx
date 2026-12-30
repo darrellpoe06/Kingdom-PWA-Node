@@ -18,7 +18,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createCloneNarrator, chosenVoiceNarrator, clonePace } from '../lib/chosen-voice-narrator.js';
 import { segmentText } from '../lib/tts.js';
@@ -205,12 +205,16 @@ describe('chosenVoiceNarrator', () => {
   });
 
   it('no person voice picked and no key on this device: the device voice reads (DR-1705 adds the audio road when a key is here)', () => {
-    const base = vi.fn(() => ({ marker: true }));
+    const dev = { load: vi.fn(), play: vi.fn(), stop: vi.fn(), status: 'idle' };
+    const heard = dev.play;
+    const base = vi.fn(() => dev);
     const clipFor = vi.fn();
     const opts = { onState: () => {}, onNote: () => {} };
-    const n = chosenVoiceNarrator({ readVoiceId: () => 'system', clipFor, base })(opts);
-    expect(n).toEqual({ marker: true });
-    expect(base).toHaveBeenCalledWith(opts);
+    const n = chosenVoiceNarrator({ readVoiceId: () => 'system', clipFor, base, kept: () => false, keep: vi.fn(async () => ({})) })(opts);
+    n.load('One sentence.');
+    n.play();
+    expect(base).toHaveBeenCalledTimes(1);
+    expect(heard).toHaveBeenCalledTimes(1);
     expect(clipFor).not.toHaveBeenCalled();
   });
 });
@@ -272,9 +276,18 @@ describe('the new look shows whose voice reads', () => {
 });
 
 describe('the door wires it', () => {
-  it('LessonExperienceDoor hands the chosen-voice narrator to the new look', () => {
-    const src = readFileSync(resolve(__dirname, '../components/learn-studio/LessonExperienceDoor.jsx'), 'utf8');
-    expect(src).toMatch(/chosenVoiceNarrator\(\)/);
-    expect(src).toMatch(/createNarrator=\{narrator\}/);
+  it('every road into a lesson reads in the voice that was picked (DR-2533)', () => {
+    // Lessons opened from Learn named no voice and read in the phone's own for a month, while every fix went to the
+    // other door. The voice is given where the roads meet, and no road mounts a lesson any other way.
+    const at = (f) => resolve(__dirname, '../components', f);
+    expect(readFileSync(at('learn-studio/LessonInParts.jsx'), 'utf8')).toMatch(/createNarrator=\{chosen\}/);
+    const mounts = [];
+    const walk = (dir) => {
+      for (const e of readdirSync(dir, { withFileTypes: true }))
+        if (e.isDirectory()) walk(resolve(dir, e.name));
+        else if (/\.jsx$/.test(e.name) && /<LessonExperience[\s>]/.test(readFileSync(resolve(dir, e.name), 'utf8'))) mounts.push(e.name);
+    };
+    walk(resolve(__dirname, '..', 'components'));
+    expect(mounts).toEqual(['LessonInParts.jsx']);
   });
 });

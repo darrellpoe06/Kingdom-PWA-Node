@@ -16,6 +16,10 @@ import {
   scanLegibility, buildHealth, loadBaseline, listPages,
 } from '../../../scripts/legibility-guard.mjs';
 import committedHealth from '../lib/legibility-health.json';
+import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { ensureLegibilityHealth } from '../../../scripts/ensure-legibility-health.mjs';
 
 const MIDNIGHT = [{ theme: 'midnight/card', surface: '#141414' }, { theme: 'midnight/base', surface: '#000000' }];
 
@@ -140,9 +144,9 @@ describe('legibility-guard — live tree has no NEW legibility regressions (the 
 });
 
 // The QCHP health artifact must be the SAME truth as the gate — never a stale
-// painted number (DR-0076). If a page's color usage changes, regen with
-// `node scripts/legibility-guard.mjs --health` and commit.
-describe('legibility-guard — committed QCHP health is byte-in-sync with a fresh scan', () => {
+// painted number (DR-0076). It is made before every run, build and dev server and never
+// committed (DR-2495, scripts/ensure-legibility-health.mjs).
+describe('legibility-guard — QCHP health is byte-in-sync with a fresh scan', () => {
   it('app/src/lib/legibility-health.json equals buildHealth(scanLegibility())', () => {
     const fresh = buildHealth(scanLegibility());
     expect(committedHealth).toEqual(fresh);
@@ -151,5 +155,22 @@ describe('legibility-guard — committed QCHP health is byte-in-sync with a fres
   it('the health summary is internally consistent (passing + debt + regression = total)', () => {
     const s = committedHealth.summary;
     expect(s.passing + s.trackedDebtPages + s.regressionPages).toBe(s.pages);
+  });
+});
+
+describe('no one commits it, so no two changes meet in it (DR-2495)', () => {
+  const at = (f) => readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
+  it('is ignored, and made in every place it is used', () => {
+    expect(at('.gitignore').split('\n')).toContain('app/src/lib/legibility-health.json');
+    const pkg = JSON.parse(at('app/package.json')).scripts;
+    for (const k of ['predev', 'prebuild']) expect(pkg[k], k).toContain('ensure-legibility-health.mjs');
+    expect(at('app/vitest.config.js')).toContain('ensure-legibility-health.mjs');
+  });
+  it('writes only when it is missing or different', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'health-'));
+    mkdirSync(join(dir, 'app/src/lib'), { recursive: true });
+    expect(ensureLegibilityHealth(dir, () => ({ a: 1 }))).toBe(true);
+    expect(ensureLegibilityHealth(dir, () => ({ a: 1 }))).toBe(false);
+    expect(ensureLegibilityHealth(dir, () => ({ a: 2 }))).toBe(true);
   });
 });

@@ -16,7 +16,7 @@ self.onmessage = async (e) => {
       self.postMessage({ id: msg.id, ok: true, ms: engine.initMs });
     } else if (msg.type === 'speak') {
       if (!engine) throw new Error('not-initialized');
-      const r = await speakWithEngine(engine, msg.text);
+      const r = await speakWithEngine(engine, msg.text, msg.speed);
       self.postMessage({ id: msg.id, ok: true, ...r }, [r.wav]);
     }
   } catch (err) {

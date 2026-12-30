@@ -1,0 +1,30 @@
+{
+  "lesson": "dev1-except-the-lord-build-the-house-and-counting-the-cost",
+  "sources": [
+    {
+      "title": "Told in Lesson 628",
+      "maker": "Josh Kaufman"
+    }
+  ],
+  "people": [
+    {
+      "name": "Josh Kaufman",
+      "who": "he wrote a book that explains business from the very beginning",
+      "from": "ll628-which-of-you-intending-to-build-a-tower-value-first-proof",
+      "said": [
+        {
+          "point": "Notice what people struggle with, and let them ask for it before you build it",
+          "detail": "He says a short run and orders paid ahead prove the problem is real, and he warns against playing business, picking a logo and buying cards",
+          "word": "The same is true of software. Watch the person, build the smallest true piece, and see if they use it. Seeing is the first tool. \"The hearing ear, and the seeing eye, the LORD hath made even both of them.\" (Proverbs 20:12)",
+          "young": "Before you make something, watch people. What is hard for them? Make a small one first. See if it helps.",
+          "weight": 3
+        }
+      ]
+    }
+  ],
+  "written": {
+    "at": "2026-12-27",
+    "by": "claude",
+    "asked": "Darrell, 2026-12-27: people who tell how they use it belong in those courses"
+  }
+}

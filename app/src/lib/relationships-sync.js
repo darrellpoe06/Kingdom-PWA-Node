@@ -10,6 +10,7 @@
 // tenancy's rows; a guardian (owner/admin) is the only writer of child_capabilities.
 // This layer adds NO trust of its own — it just shuttles rows.
 // =============================================================================
+import { ringForMessages } from '../modules/properties/tell-the-landlord.js';
 import supabase from './supabase.js';
 import { getInstanceId } from './table-sync.js';
 import { CHILD_CAPABILITY_POLICY } from './relationships.js';
@@ -195,9 +196,11 @@ export async function sendTenantMessage({ tenancyId, body, fromRole }) {
   try {
     const userId = (await supabase.auth.getUser()).data?.user?.id || null;
     const role = ['tenant', 'landlord', 'manager'].includes(fromRole) ? fromRole : 'landlord';
-    return await insertRow('tenant_messages', {
+    const res = await insertRow('tenant_messages', {
       tenancy_id: tenancyId, body, from_role: role, sender_user_id: userId,
     });
+    if (res.ok) ringForMessages(tenancyId); // the phone it is for rings (DR-2400)
+    return res;
   } catch (e) { return fail(e); }
 }
 

@@ -24,7 +24,8 @@
 // frozen shell mounts it in one line. Every read is guarded: a profile that
 // cannot be read is initials, never a thrown header.
 import React, { useEffect, useRef, useState } from 'react';
-import { onAuthChange } from '../../lib/supabase.js';
+import { supabase, onAuthChange } from '../../lib/supabase.js';
+import { settleAccountOnce } from '../../lib/one-account.js';
 import { loadMyProfile } from '../../lib/profiles-sync.js';
 import { LOVE_CORNER_BRAND } from '../../lib/church-own-door.js';
 import { LOVE_CORNER_ASSETS } from '../lovecorner/LoveCornerHome.jsx';
@@ -122,6 +123,7 @@ export default function LoveCornerHeader({
     }
     let alive = true;
     Promise.resolve()
+      .then(() => settleAccountOnce(supabase)) // two accounts made one: this device moves to the one kept (DR-2377)
       .then(() => loadMyProfile())
       .then((p) => {
         if (alive) setProfile(p || null);

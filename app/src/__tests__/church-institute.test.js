@@ -18,10 +18,10 @@ import {
   enrollmentCopy,
   ENROLLMENT_STEPS,
 } from '../lib/church-institute.js';
-import { LEARN_CATALOG } from '../lib/learn-catalog.js';
+import { wholeCatalog } from '../lib/whole-catalog.js';
 
 describe('programs name only registered courses', () => {
-  it('every courseKey every program names is in LEARN_CATALOG', () => {
+  it('every courseKey every program names is in wholeCatalog()', () => {
     expect(unresolvedCourseKeys()).toEqual([]);
   });
   it('PROVEN-TO-CATCH: a program naming a course that does not exist is reported by program and key', () => {
@@ -44,7 +44,7 @@ describe('programs name only registered courses', () => {
     expect(new Set(keys).size).toBe(keys.length);
     for (const k of keys)
       expect(
-        LEARN_CATALOG.some((c) => c.key === k),
+        wholeCatalog().some((c) => c.key === k),
         k
       ).toBe(true);
   });

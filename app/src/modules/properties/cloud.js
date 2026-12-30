@@ -13,11 +13,11 @@
 // widen it and never tries. A person with no access gets [] , not an error.
 // Injectable client (`client = supabase`), testable with a fake; never throws: every function returns { ok, ... } with an honest reason.
 // =============================================================================
-import supabase, { phoneLoginEmail, normalizePhone } from '../../lib/supabase.js';
-import { inviteGrantsNothing } from './model.js';
-
+import { givenName } from './people.js'; import { putInvite } from './people-cloud.js'; import { ringForMessages } from './tell-the-landlord.js'; import { kept, saves, userId } from './waits.js';
+import supabase, { phoneLoginEmail, normalizePhone } from '../../lib/supabase.js'; import { tellTheLandlord } from './tell-the-landlord.js'; import { withListingLines } from './listing-cloud.js';
+import { inviteGrantsNothing } from './model.js'; import { newId } from './new-id.js'; import { stampForRealEstate } from '../../lib/rental-write.js';
 const ok = (extra = {}) => ({ ok: true, ...extra });
-const no = (reason, error) => ({ ok: false, reason, error: (error && error.message) || undefined });
+const no = (reason, error) => ({ ok: false, reason: /^Only an owner/.test(error?.message || '') ? error.message : reason, error: (error && error.message) || undefined }); // 0428 says who may
 
 /**
  * What anyone can see with NO account: the units the landlord has LISTED.
@@ -33,7 +33,7 @@ export async function loadPublicVacancies(client = supabase) {
       const reason = /function .*public_vacancies.* does not exist/i.test(msg) ? 'not-enabled-yet' : 'rpc-error';
       return no(reason, error);
     }
-    return ok({ vacancies: data || [] });
+    return ok({ vacancies: await withListingLines(data || [], client) });
   } catch (e) { return no('unexpected', e); }
 }
 
@@ -43,27 +43,25 @@ export async function loadPublicVacancies(client = supabase) {
  * (rental_applications_no_ssn); belt and suspenders on the one field that
  * would change what this database is.
  */
-export async function submitApplication({ instanceId, rentalId, name, email, phone, answers }, client = supabase) {
-  const payload = { ...(answers || {}) };
+export async function submitApplication({ rentalId, name, email, phone, answers, signed = '' }, client = supabase) {
+  const payload = { ...(answers || {}), ...(signed ? { 'signed.words': signed, 'signed.device': new Date().toISOString() } : {}) };
   delete payload['applicant.ssn'];
   delete payload['applicant.driversLicense'];
   try {
-    const uid = await userId(client);
-    // The id comes BACK (0158). The applicant has no account, so there is no
-    // identity to check later — but the row they just created is proof they are
-    // the person who asked, and it is what unlocks the street address they were
-    // not shown while browsing. Returned to them by their own insert and to
-    // nobody else: 0152 grants no SELECT on this table.
-    const { data, error } = await client.from('rental_applications').insert({
-      instance_id: instanceId || null,
+    // THE ID IS MADE HERE, NOT ASKED FOR BACK (DR-2214). Asking the insert to return the row needs
+    // permission to READ it, which an applicant must never have, so the database refused every
+    // application whole. The id still unlocks the street address (0158); whose it is, 0355 decides.
+    const id = newId();
+    const { error } = await client.from('rental_applications').insert({
+      id,
       rental_id: rentalId || null,
       applicant_name: String(name || '').trim(),
       applicant_email: String(email || '').trim() || null,
       applicant_phone: String(phone || '').trim() || null,
       answers: payload,
-      submitted_by: uid,
-    }).select('id').single();
-    return error ? no('write-failed', error) : ok({ applicationId: data?.id || null });
+    });
+    if (error) return no('write-failed', error);
+    tellTheLandlord('application', id); return ok({ applicationId: id });
   } catch (e) { return no('unexpected', e); }
 }
 
@@ -135,7 +133,7 @@ export async function addRental({ instanceId, address, unit = '', city = '', sta
       city: String(city || '').trim() || null, state: String(state || '').trim() || null,
       display_name: String(displayName || '').trim() || `${String(address).trim()}${unit ? ` ${String(unit).trim()}` : ''}`,
       property_type: propertyType, status: 'vacant',
-      monthly_rent: Number(monthlyRent) > 0 ? Number(monthlyRent) : null,
+      monthly_rent: Number(monthlyRent) > 0 ? Number(monthlyRent) : 0, // the column takes no blank; 0 reads as not written down
     };
     for (let n = 0; n < 5; n += 1) {
       const slug = n === 0 ? base : `${base}-${n + 1}`;
@@ -152,7 +150,7 @@ export async function loadMyDoors(client = supabase) {
   try {
     const { data, error } = await client
       .from('rental_tenancies')
-      .select('id, instance_id, rental_ref, property_label, unit_label, tenant_name, tenant_email, tenant_phone, lease_start, lease_end, monthly_rent, deposit, status, camera_grant, camera_grant_note')
+      .select('id, instance_id, rental_ref, property_label, unit_label, tenant_name, tenant_email, tenant_phone, tenant_user_id, tenant_from, created_at, lease_start, lease_end, monthly_rent, deposit, status, camera_grant, camera_grant_note')
       .order('property_label', { ascending: true });
     if (error) return no('read-failed', error);
     return ok({ doors: data || [] });
@@ -178,9 +176,9 @@ export async function loadMyGrants(client = supabase) {
 /** Am I a household member somewhere? (their own rows only, per 0150 RLS) */
 export async function loadMyHousehold(client = supabase) {
   try {
-    const { data, error } = await client
-      .from('tenancy_household')
-      .select('tenancy_id, display_name, relationship, active');
+    // MINE only, as with grants (DR-1594): an owner may read every roommate on his homes, and is none of them (DR-2502).
+    const me = await userId(client); if (!me) return ok({ memberships: [] });
+    const { data, error } = await client.from('tenancy_household').select('tenancy_id, display_name, relationship, active').eq('member_user_id', me);
     if (error) return no('read-failed', error);
     return ok({ memberships: (data || []).filter((r) => r.active !== false) });
   } catch (e) { return no('unexpected', e); }
@@ -271,27 +269,23 @@ export async function loadDoorRecord(tenancyId, { rentalId = null, earlierTenanc
   } catch (e) { return no('unexpected', e); }
 }
 
-const userId = async (client) => {
-  try { return (await client.auth.getUser()).data?.user?.id || null; } catch { return null; }
-};
-
 /** File a work order. Tenant, household member, manager, or landlord. */
 export async function fileWorkOrder(row, client = supabase) {
   try {
     const uid = await userId(client);
-    const { data, error } = await client.from('tenant_maintenance_requests')
+    const res = await saves(client).from('tenant_maintenance_requests')
       .insert({ ...row, created_by: uid }).select().single();
-    if (error) return no('write-failed', error);
-    return ok({ row: data });
+    if (res.error) return no('write-failed', res.error);
+    return ok({ row: res.data, ...kept(res) });
   } catch (e) { return no('unexpected', e); }
 }
 
 /** Move a work order along its lifecycle (the state machine is in tenant-portal.js). */
 export async function setWorkOrderStatus(id, status, client = supabase) {
   try {
-    const { error } = await client.from('tenant_maintenance_requests')
+    const res = await saves(client).from('tenant_maintenance_requests')
       .update({ status, updated_at: new Date().toISOString() }).eq('id', id);
-    return error ? no('write-failed', error) : ok();
+    return res.error ? no('write-failed', res.error) : ok(kept(res));
   } catch (e) { return no('unexpected', e); }
 }
 
@@ -308,13 +302,14 @@ export async function assignWorkOrder(id, { assignedTo = null, assignedToLabel =
 export async function postMessage({ instanceId, tenancyId, body, fromRole }, client = supabase) {
   try {
     const uid = await userId(client);
-    // The thread names who actually spoke (0150 widened the CHECK): a worker's
-            // message must not appear as the manager's.
+    // The thread names who spoke (0150): a worker's message never appears as the manager's.
     const role = ['tenant', 'household', 'worker', 'manager', 'landlord'].includes(fromRole) ? fromRole : 'tenant';
-    const { error } = await client.from('tenant_messages').insert({
+    const res = await saves(client).from('tenant_messages').insert({
       instance_id: instanceId, tenancy_id: tenancyId, body, from_role: role, sender_user_id: uid,
     });
-    return error ? no('write-failed', error) : ok();
+    if (res.error) return no('write-failed', res.error);
+    if (!res.held) ringForMessages(tenancyId);
+    return ok(kept(res));
   } catch (e) { return no('unexpected', e); }
 }
 
@@ -322,8 +317,8 @@ export async function postMessage({ instanceId, tenancyId, body, fromRole }, cli
 export async function postNote(row, client = supabase) {
   try {
     const uid = await userId(client);
-    const { error } = await client.from('tenancy_notes').insert({ ...row, author_user_id: uid });
-    return error ? no('write-failed', error) : ok();
+    const res = await saves(client).from('tenancy_notes').insert({ ...row, author_user_id: uid });
+    return res.error ? no('write-failed', res.error) : ok(kept(res));
   } catch (e) { return no('unexpected', e); }
 }
 
@@ -331,8 +326,8 @@ export async function postNote(row, client = supabase) {
 export async function postJobDoc(row, client = supabase) {
   try {
     const uid = await userId(client);
-    const { error } = await client.from('request_documentation').insert({ ...row, author_user_id: uid });
-    return error ? no('write-failed', error) : ok();
+    const res = await saves(client).from('request_documentation').insert({ ...row, author_user_id: uid });
+    return res.error ? no('write-failed', res.error) : ok(kept(res));
   } catch (e) { return no('unexpected', e); }
 }
 
@@ -539,13 +534,15 @@ export function inviteIdentity({ email, phone }) {
   return { ok: true, email: addr, phone: null };
 }
 
-export async function inviteToProperties({ instanceId, email, phone, roleLabel, tenancyId, scopeRef, capabilities, displayName, relationship }, client = supabase) {
+export async function inviteToProperties({ instanceId, email, phone, roleLabel, tenancyId, scopeRef, capabilities, displayName, relationship, onCall = false }, client = supabase) {
   const id = inviteIdentity({ email, phone });
   if (!id.ok) return no(id.reason);
-  if (inviteGrantsNothing(roleLabel, capabilities || [])) return no('no-capabilities'); // signs in to nothing (DR-1594)
+  if (!(onCall && roleLabel === 'field_worker') && inviteGrantsNothing(roleLabel, capabilities || [])) return no('no-capabilities'); // signs in to nothing (DR-1594)
   try {
     const uid = await userId(client);
-    const { data, error } = await client.from('property_access_invites').insert({
+    // Both the number and the email, when both are known: whichever they sign in with opens it (0425).
+    const both = id.phone && String(email || '').includes('@') ? String(email).trim().toLowerCase() : null;
+    const row = {
       instance_id: instanceId,
       email: id.email,
       invited_phone: id.phone,
@@ -553,10 +550,11 @@ export async function inviteToProperties({ instanceId, email, phone, roleLabel, 
       tenancy_id: tenancyId || null,
       scope_ref: scopeRef || null,
       capabilities: capabilities || [],
-      display_name: displayName || null,
+      display_name: givenName(displayName, id.email) || null,
       relationship: relationship || null,
       invited_by: uid,
-    }).select().single();
+    };
+    const { data, error } = await putInvite(client, row, both);
     if (error) return no('write-failed', error);
     return ok({ invite: data });
   } catch (e) { return no('unexpected', e); }
@@ -568,15 +566,17 @@ export async function loadInvites(client = supabase) {
     const { data, error } = await client.from('property_access_invites')
       .select('*').order('created_at', { ascending: false });
     if (error) return no('read-failed', error);
-    return ok({ invites: data || [] });
+    return ok({ invites: (data || []).map((i) => (i.display_name ? { ...i, display_name: givenName(i.display_name, i.email) || null } : i)) });
   } catch (e) { return no('unexpected', e); }
 }
 
 /** Revoke an invitation that has not been claimed (or after). Owner/admin only. */
 export async function revokeInvite(id, client = supabase) {
   try {
-    const { error } = await client.from('property_access_invites').update({ revoked: true }).eq('id', id);
-    return error ? no('write-failed', error) : ok();
+    // Every invitation that puts them on this door (DR-2222); no row changed means the database refused.
+    const { data, error } = await client.from('property_access_invites').update({ revoked: true }).in('id', Array.isArray(id) ? id : [id]).select('id');
+    if (error) return no('write-failed', error);
+    return data && data.length ? ok() : no('only the owner can change this');
   } catch (e) { return no('unexpected', e); }
 }
 
@@ -1177,7 +1177,7 @@ export async function updateRental(id, patch, { summary = '' } = {}, client = su
   if (!id) return no('no-rental');
   if (!patch || Object.keys(patch).length === 0) return ok({ row: null, unchanged: true });
   try {
-    const body = { ...patch };
+    const body = stampForRealEstate(patch);
     if (summary) {
       const { data: cur } = await client.from('rentals').select('notes').eq('id', id).single();
       const stamp = new Date().toISOString().slice(0, 10);

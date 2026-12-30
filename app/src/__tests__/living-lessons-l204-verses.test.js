@@ -94,7 +94,7 @@ describe('Darrell’s framing is kept, in his order (DR-0331: render for meaning
   });
 
   it('says L202 was recorded inside the PoeTech app, never on a phone and sent in (Darrell, 2026-09-30)', () => {
-    expect(ALL()).toContain('inside the app');
+    expect(ALL()).toContain('inside the PoeTech app');
     expect(ALL()).not.toMatch(/on (his|a) phone|into his phone|sent it into the app|Wednesday Bible study/i);
   });
 

@@ -26,7 +26,7 @@ export function SalesFooterBanner({ currentView, setView }) {
 
   const pitches = [
     { headline: '6 weeks, not 6 months.', detail: 'Want this velocity for your project? Faster + better than the big team because we\'re intimate.', cta: 'See three ways to work together' },
-    { headline: 'Pay us to get done now.', detail: 'Hourly · Retainer · Equity-shadow. Operators who ship, not consultants who slide-deck.', cta: 'View Family Operating Systems Services →' },
+    { headline: 'Pay us to get done now.', detail: 'Hourly · Retainer · Equity-shadow. Operators who ship, not consultants who slide-deck.', cta: 'View PoeTech Services →' },
     { headline: 'Dev/ops AND business.', detail: 'Rare combination. We understand your stack and your P&L. Same call, same person, same week.', cta: 'See what we can build →' },
     { headline: 'Built to run lean.', detail: 'Lower price reflects lower overhead, not lower quality. No partner-track hours, no junior handoffs.', cta: 'Get a quote →' },
     { headline: 'Intimate by design.', detail: 'You talk to the people doing the work. No account managers. No telephone game. The person you call codes.', cta: 'Start a conversation →' },
@@ -53,7 +53,7 @@ export function SalesFooterBanner({ currentView, setView }) {
     <section className="mt-10 mb-2">
       <div className="bg-white border border-[#B85838] hover:border-[#1A1815] transition-colors">
         <div className="px-3 py-1 border-b border-[#E8E4DC] flex items-baseline justify-between gap-2">
-          <div className="text-[0.5625rem] uppercase tracking-[0.25em] text-[#5A5751]">⌾ Family Operating Systems Services · Built lean, priced fair</div>
+          <div className="text-[0.5625rem] uppercase tracking-[0.25em] text-[#5A5751]">⌾ PoeTech Services · Built lean, priced fair</div>
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1">
               {pitches.map((_, i) => (
@@ -100,7 +100,7 @@ export function TherapyReminder() {
           Money stress. Family stress. Marriage stress. Grief. Parenting hard seasons. You don't have to carry it alone — and you don't have to wait until it's a crisis to reach out.
         </p>
         <p className="text-xs text-[#5A5751] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>
-          Faith-integrated therapy · {tlcClinicianLine()} · {tlcInsurersLine().replace('Accepts', 'accepts')} · {FAMILY_MINISTRIES.tlc.modes}.
+          Christ-centered if desired · {tlcClinicianLine()} · {tlcInsurersLine().replace('Accepts', 'accepts')} · {FAMILY_MINISTRIES.tlc.modes}.
         </p>
         <div className="text-[0.625rem] uppercase tracking-wider font-semibold text-[#5A6E3D]">Book a session →</div>
       </a>
@@ -118,16 +118,16 @@ export function AdvisementBanner() {
       cta: 'Visit thechurchofthelivinggod.com',
       url: FAMILY_MINISTRIES.colg.siteUrl,
       tag: 'Faith Community',
-      accent: '#B85838',
+      ink: 'text-[#B85838]',
     },
     {
       brand: FAMILY_MINISTRIES.tlc.name,
       tagline: FAMILY_MINISTRIES.tlc.tagline,
-      detail: `Online & in-person · ${tlcInsurersLine()} · ${tlcClinicianLine()}`,
+      detail: `Telehealth · ${tlcInsurersLine()} · ${tlcClinicianLine()}`,
       cta: 'Book a Session →',
       url: FAMILY_MINISTRIES.tlc.bookingUrl,
       tag: 'Mental Health',
-      accent: '#5A6E3D',
+      ink: 'text-[#5A6E3D]',
     },
     {
       brand: 'COLG · YouTube Live',
@@ -136,7 +136,7 @@ export function AdvisementBanner() {
       cta: 'Watch on YouTube →',
       url: FAMILY_MINISTRIES.colg.youtubeUrl,
       tag: 'Live Worship',
-      accent: '#B85838',
+      ink: 'text-[#B85838]',
     },
     {
       brand: FAMILY_MINISTRIES.poeProperties.name,
@@ -145,7 +145,7 @@ export function AdvisementBanner() {
       cta: 'Inquire about availability',
       url: FAMILY_MINISTRIES.poeProperties.contact,
       tag: 'Housing',
-      accent: '#5A6E3D',
+      ink: 'text-[#5A6E3D]',
     },
     {
       brand: `COLG · ${FAMILY_MINISTRIES.assembly.name}`,
@@ -154,7 +154,7 @@ export function AdvisementBanner() {
       cta: 'Learn more →',
       url: FAMILY_MINISTRIES.assembly.infoUrl,
       tag: 'Event',
-      accent: '#B85838',
+      ink: 'text-[#B85838]',
     },
     {
       brand: 'COLG · Bible Reading Challenge 2026',
@@ -163,7 +163,7 @@ export function AdvisementBanner() {
       cta: 'See the reading plan →',
       url: 'https://www.thechurchofthelivinggod.com/bible-reading-challenge-2026.html',
       tag: 'Discipleship',
-      accent: '#B85838',
+      ink: 'text-[#B85838]',
     },
   ];
 
@@ -186,13 +186,13 @@ export function AdvisementBanner() {
       </div>
       <a href={a.url} target="_blank" rel="noopener noreferrer" className="block p-4 hover:bg-[#FAF8F4] transition-colors">
         <div className="flex items-baseline justify-between gap-3 mb-1 flex-wrap">
-          <div className="text-[0.625rem] uppercase tracking-[0.25em] font-semibold" style={{ color: a.accent }}>{a.tag}</div>
+          <div className={`text-[0.625rem] uppercase tracking-[0.25em] font-semibold ${a.ink}`}>{a.tag}</div>
           <div className="text-[0.625rem] uppercase tracking-wider text-[#5A5751]">{index + 1} of {advisements.length}</div>
         </div>
         <h3 className="text-base sm:text-lg mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.01em' }}>{a.brand}</h3>
         <p className="text-sm mb-1" style={{ fontFamily: '"Fraunces", serif', fontStyle: 'italic' }}>{a.tagline}</p>
         <p className="text-xs text-[#5A5751] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>{a.detail}</p>
-        <div className="text-[0.625rem] uppercase tracking-wider font-semibold" style={{ color: a.accent }}>{a.cta} →</div>
+        <div className={`text-[0.625rem] uppercase tracking-wider font-semibold ${a.ink}`}>{a.cta} →</div>
       </a>
       <div className="px-3 py-1.5 border-t border-[#E8E4DC] text-[0.5625rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>
         Foundation tier · Family ministries & businesses are highlighted to all free users. Paid tiers don't see this.

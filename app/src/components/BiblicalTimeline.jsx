@@ -25,6 +25,7 @@ import {
 import { OLDER_TIMELINE, olderFilesForEpoch, jubileesBesideTheWord } from '../lib/older-writings-timeline.js';
 import { olderBookHref, requestOlderBook } from '../lib/older-book-link.js';
 import { OLDER_SHELVES } from '../lib/older-books.js';
+import HowTheBibleCame from './HowTheBibleCame.jsx';
 
 const PHASE_LABEL = {
   before: 'Before Time',
@@ -85,7 +86,7 @@ export default function BiblicalTimeline() {
   const phases = epochsByPhase();
 
   return (
-    <div className="max-w-3xl mx-auto px-1">
+    <div className="mx-auto px-1">
       <p className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold">Church · The Word</p>
       <h1 className="text-3xl sm:text-4xl font-bold text-[#1A1815] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>
         The Whole Story
@@ -103,6 +104,8 @@ export default function BiblicalTimeline() {
         <div className="text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold">Over the whole line</div>
         {TIMELINE_FRAME_ANCHORS.map((a) => <Anchor key={a.ref} a={a} />)}
       </div>
+
+      <HowTheBibleCame />
 
       {phases.map((group) => (
         <section key={group.phase} className="mt-5" aria-label={PHASE_LABEL[group.phase]}>

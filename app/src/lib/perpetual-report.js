@@ -63,7 +63,7 @@ export function buildReportRows({
   for (const c of (courses || [])) {
     if (!c || !c.key) continue;
     let lessonCount;
-    try { lessonCount = c.buildScheduleRows().length; } catch { lessonCount = 0; }
+    try { lessonCount = Number.isFinite(c.lessons) ? c.lessons : c.buildScheduleRows().length; } catch { lessonCount = 0; }
     rows.push({
       id: `course-${c.key}`,
       date: '',

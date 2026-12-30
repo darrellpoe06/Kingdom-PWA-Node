@@ -100,7 +100,7 @@ export default function MoneyImportApply({ money, pkg, recon, decisions, coverag
         return;
       }
     }
-    setResult({ ...tx, plan: fut.added ? { accounts: fut.added.accounts.length, bills: fut.added.obligations.length, schedules: fut.added.schedules.length } : null });
+    setResult({ ...tx, plan: fut.added ? { accounts: fut.added.accounts.length, bills: fut.added.obligations.length, schedules: fut.added.schedules.length, rentals: (fut.added.rentals || []).length } : null });
     setApproved(false);
     setBusy(false);
   };
@@ -162,7 +162,7 @@ export default function MoneyImportApply({ money, pkg, recon, decisions, coverag
             <div data-testid="import-future" className="space-y-1">
               <p>
                 <strong>Future money from the workbook:</strong> {future.schedules.length} pay schedule(s), {future.bills.length} recurring bill(s),{' '}
-                {future.debts.length} debt(s) to add. Bills and debts are marked provisional or unverified until you confirm them; nothing existing is changed.
+                {future.debts.length} debt(s), {(future.rentals || []).length} rental(s) to add. Bills, debts and rentals are marked provisional or unverified until you confirm them; nothing existing is changed.
               </p>
               <ul className="list-disc pl-4">
                 {future.schedules.map((x) => (
@@ -224,7 +224,7 @@ export default function MoneyImportApply({ money, pkg, recon, decisions, coverag
             ? result.undone != null
               ? `Undone: ${result.undone} row(s) removed.`
               : result.added || result.plan
-                ? `Imported ${result.added} bank rows${result.plan ? `, ${result.plan.schedules} pay schedule(s), ${result.plan.bills} bill(s) and ${result.plan.accounts} debt(s)` : ''} and confirmed them in the saved copy${result.offline ? ' (this device only: not signed in to sync)' : ''}. Balances, bills, Safe to Spend and the day-by-day plan now read them.`
+                ? `Imported ${result.added} bank rows${result.plan ? `, ${result.plan.schedules} pay schedule(s), ${result.plan.bills} bill(s), ${result.plan.accounts} debt(s) and ${result.plan.rentals || 0} rental(s)` : ''} and confirmed them in the saved copy${result.offline ? ' (this device only: not signed in to sync)' : ''}. Balances, bills, Safe to Spend and the day-by-day plan now read them.`
                 : result.note
             : result.error}
         </p>

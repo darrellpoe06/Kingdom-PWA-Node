@@ -33,7 +33,7 @@ export const APK_LOCAL_SUFFIX = '-local';
 
 export const APP_STORE = [
   {
-    key: 'poetech', name: 'Family Operating Systems', short: 'Family Operating Systems',
+    key: 'poetech', name: 'PoeTech Family OS', short: 'PoeTech',
     blurb: 'Life, Soul & Money — the family operating system. Books, Debts, Real Estate, Church, Learn, and every module in one app.',
     icon: '/icon-192.png',
     webUrl: 'https://poetech.us',

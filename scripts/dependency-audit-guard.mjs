@@ -23,6 +23,11 @@
 //      pin from it); a bare `pip install name` is unpinned and FAILS.
 //   5. An allowlist entry without a why, without a date, or past its date
 //      FAILS — the list can only carry live decisions.
+//   6. A Python advisory pip-audit finds in infra/requirements-ci.txt may be
+//      deferred ONLY in the allowlist's `python` list (name, advisory id, why,
+//      reReview), the same rule as npm (DR-2139). `--pip-ignore-args` prints
+//      pip-audit's `--ignore-vuln` flags for the live entries only, so an entry
+//      past its date fails here AND stops being ignored by pip-audit.
 //
 // Pure functions exported for vitest (proven to catch: a prod high with no
 // entry, a dated entry past its date, a bare pip install). The live run reads
@@ -75,6 +80,31 @@ export function judge({ prod, all, allowlist, today }) {
   return { failures, counted };
 }
 
+/**
+ * Judge the Python deferrals: a bad or expired entry is a failure; a live one
+ * is an advisory id pip-audit may ignore (DR-2139).
+ * @returns {{failures:string[], ignore:string[]}}
+ */
+export function judgePython(entries, today) {
+  const failures = [];
+  const ignore = [];
+  for (const e of entries || []) {
+    if (!e.name || !e.id || !e.why || !e.reReview) {
+      failures.push(`python allowlist entry '${e.name || '?'}' needs a name, an advisory id, a why and a reReview date`);
+    } else if (e.reReview <= today) {
+      failures.push(`python allowlist entry '${e.name}' (${e.id}) passed its re-review date ${e.reReview}: bump the pin, or re-date it with a new why`);
+    } else {
+      ignore.push(e.id);
+    }
+  }
+  return { failures, ignore };
+}
+
+/** pip-audit flags for the live Python deferrals, one argument per line. */
+export function pipIgnoreArgs(ignore) {
+  return ignore.flatMap((id) => ['--ignore-vuln', id]);
+}
+
 /** Workflow lines that pip-install something not pinned through the requirements file. */
 export function unpinnedPipInstalls(workflows) {
   const out = [];
@@ -92,7 +122,11 @@ export function unpinnedPipInstalls(workflows) {
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
-if (isMain) {
+if (isMain && process.argv.includes('--pip-ignore-args')) {
+  const python = JSON.parse(readFileSync(join(ROOT, 'scripts/dependency-audit-allowlist.json'), 'utf8')).python;
+  const { ignore } = judgePython(python, new Date().toISOString().slice(0, 10));
+  for (const a of pipIgnoreArgs(ignore)) console.log(a);
+} else if (isMain) {
   const audit = (args) => {
     try {
       return JSON.parse(
@@ -111,9 +145,13 @@ if (isMain) {
   };
   const prod = audit(['--omit=dev']);
   const all = audit([]);
-  const allowlist = JSON.parse(readFileSync(join(ROOT, 'scripts/dependency-audit-allowlist.json'), 'utf8')).entries;
+  const list = JSON.parse(readFileSync(join(ROOT, 'scripts/dependency-audit-allowlist.json'), 'utf8'));
+  const allowlist = list.entries;
   const today = new Date().toISOString().slice(0, 10);
   const { failures, counted } = judge({ prod, all, allowlist, today });
+  const py = judgePython(list.python, today);
+  failures.push(...py.failures);
+  for (const e of list.python || []) if (py.ignore.includes(e.id)) counted.push(`python ${e.name} ${e.id} — deferred: ${e.why} (re-review ${e.reReview})`);
   const wfDir = join(ROOT, '.github/workflows');
   const workflows = Object.fromEntries(
     readdirSync(wfDir)

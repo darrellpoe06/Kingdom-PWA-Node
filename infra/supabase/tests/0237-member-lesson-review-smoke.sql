@@ -111,6 +111,9 @@ BEGIN
   SELECT tags INTO t FROM agent_inbox WHERE id = ra;
   IF t @> '["lesson-approved"]'::jsonb THEN RAISE EXCEPTION 'LEAK: a member approved their own row by UPDATE'; END IF;
 
+  -- A long line already waiting never hides a new one (0387).
+  INSERT INTO agent_inbox (instance_id, body, tags, created_by, created_at)
+    SELECT instF, 'waiting', '["lesson"]', ma, now() - interval '1 year' FROM generate_series(1, 250);
   -- The Governor sees both typed rows, not the raw recording.
   n := pg_temp.count_as(gov, format('SELECT count(*) FROM public.member_lesson_queue() q WHERE q.id IN (%L, %L)', ra, rb));
   IF n <> 2 THEN RAISE EXCEPTION 'FAIL: the Governor''s queue should hold both member rows (got %)', n; END IF;

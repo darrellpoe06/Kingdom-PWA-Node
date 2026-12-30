@@ -138,7 +138,7 @@ export const LEDGER = [
     reason: 'Church financial + infrastructure data. Hidden for non-staff and carries a locked fallback for any deep-link. RLS-grade no-leak.',
   },
   {
-    id: 'books-imported', label: 'Books → Imported (real bank transactions)',
+    id: 'books-imported', label: 'Money → Transactions → Imported (real bank transactions)',
     ref: 'app/src/poe-financial-mvp-v28.jsx (isImportedAllowed ~1044)', bucket: BUCKET.SAFETY, active: false,
     gate: '!isAnyDemoMode && currentProfile && (!isPublicHost || family email)',
     reason: 'Most-sensitive PII. Only the signed-in family on their own device (not demo / picker / profileless public host) sees imported transactions or calls the wf18 PII webhook.',

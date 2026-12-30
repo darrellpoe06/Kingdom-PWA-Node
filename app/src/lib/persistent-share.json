@@ -14,8 +14,8 @@
   "baselinePct": 12.6,
   "targetPct": 20.0,
   "moduleLedger": {
-    "monolithLines": 5173,
-    "frozenBudget": 5173,
+    "monolithLines": 5149,
+    "frozenBudget": 5149,
     "surfaces": 74
   },
   "previousPct": 14.47,

@@ -23,6 +23,7 @@
 
 import React from 'react';
 import { lessonProgress } from '../lib/lesson-progress.js';
+import { farAndLeft } from '../lib/time-left.js';
 
 /**
  * A grid's place lookup, (courseKey, lessonId) -> place | null, from
@@ -30,6 +31,9 @@ import { lessonProgress } from '../lib/lesson-progress.js';
  * card, list row and mini-list in the new look reads the same device places.
  */
 export const PlaceLookupContext = React.createContext(null);
+
+/** (lesson, courseKey) -> "✓ READ · Adult" or '', so every picture card says what the list says (DR-2406). */
+export const ReadMarkContext = React.createContext(null);
 
 const LOOK = {
   studio: { track: 'ls-progress', fill: 'ls-progress-fill' },
@@ -69,4 +73,41 @@ export function LessonProgressFor({ courseKey, lessonId, look = 'studio', classN
   const find = React.useContext(PlaceLookupContext);
   if (!find || !lessonId) return null;
   return <LessonProgressBar place={find(courseKey, lessonId)} look={look} className={className} />;
+}
+
+/**
+ * WHERE THIS LESSON STANDS (DR-2406). Darrell 2026-12-26, on the course cards: "which ones were read...
+ * yellow line shows how far". The same line on every lesson: full when it is on the reader's record, as
+ * far as was read or heard when it is begun, and no line when nothing is measured (DR-1684): `always`, on a course page,
+ * says "Not read yet" in words. The words say it as well, so the line is never color alone.
+ */
+export function LessonStanding({ lesson, courseKey, here = '', always = false, duration = '' }) {
+  const find = React.useContext(PlaceLookupContext);
+  const markFor = React.useContext(ReadMarkContext);
+  if (!lesson) return null;
+  const mark = markFor ? markFor(lesson, courseKey) : '';
+  const pr = mark ? { fraction: 1, percent: 100, finished: true, label: 'Read' } : lessonProgress(find ? find(courseKey, lesson.id) : null);
+  if (!mark && !pr && !here && !always) return null;
+  return (
+    <span className="ls-standing" data-testid="lesson-standing">
+      {pr && (
+        <LessonProgressBar
+          progress={pr}
+          look="studio"
+          className="ls-progress--inline"
+          silent
+        />
+      )}
+      {mark ? (
+        <span className="ls-read-mark">{mark}</span>
+      ) : (
+        (pr || always) && <span className="ls-standing-words">{pr ? farAndLeft(pr.fraction, duration) : 'Not read yet'}</span>
+      )}
+      {here && (
+        <span className="ls-here" data-testid="left-off-here">
+          {here}
+        </span>
+      )}
+    </span>
+  );
 }

@@ -71,7 +71,7 @@ describe('At the doors — the surface', () => {
     const list = host.querySelector('[data-testid="visitor-door-list"]');
     expect(list, 'the door list did not render').toBeTruthy();
     const text = list.textContent;
-    for (const label of ['The Love Corner', 'Poe Properties', 'TLC Therapy Solutions', 'Family Operating Systems']) {
+    for (const label of ['The Love Corner', 'Poe Properties', 'TLC Therapy Solutions', 'PoeTech']) {
       expect(text, `${label} is not on the surface`).toContain(label);
     }
     // 1200 requests of plumbing must never appear as a door, and they are said

@@ -219,7 +219,8 @@ describe('5. all four doors mount it, each from the list it already shows', () =
   });
 
   it('TLC: from the same sections the dock and the tabs read, signed in or not', () => {
-    expect(src('components', 'TlcPublicDoor.jsx')).toMatch(/groups=\{doorMapGroup\(TLC_DOOR_BRAND\.name, dockItems, signedIn \? activeTab : visitorTab\)\}/);
+    expect(src('components', 'TlcPublicDoor.jsx')).toMatch(/doorMapGroup\(TLC_DOOR_BRAND\.name, dockItems\.filter\(\(x\) => !x\.admin\), signedIn \? activeTab : visitorTab\)/);
+    expect(src('components', 'TlcPublicDoor.jsx')).toMatch(/doorMapGroup\('Practice administration', dockItems\.filter\(\(x\) => x\.admin\)/);
   });
 
   it('the Love Corner keeps its own sheet, the one this was modelled on', () => {

@@ -34,6 +34,7 @@
 // The imperative bits that are worth testing (feature detection + transcript
 // parsing + the pause-vs-stop decision) are pure functions; the React hook is
 // thin glue over them.
+import { spellOurNames } from './our-names.js';
 import { useRef, useState } from 'react';
 import { holdIntake } from './intake-guard.js';
 
@@ -193,7 +194,7 @@ export function createFinalCommitter({ now = () => Date.now(), windowMs = GROWTH
         last = { text: keep, at: t };
         if (add) out.push(add);
       });
-      return tidy(out.join(' '));
+      return spellOurNames(tidy(out.join(' ')));
     },
   };
 }
@@ -229,12 +230,12 @@ export function decideOnEngineEnd({ active, startedAt, now, capMs = VOICE_SESSIO
 export function extractInterimTranscript(event) {
   const all = (event && event.results) ? Array.from(event.results) : [];
   const from = (event && typeof event.resultIndex === 'number') ? event.resultIndex : 0;
-  return all.slice(from)
+  return spellOurNames(all.slice(from)
     .filter(res => res && res.isFinal === false)
     .map(res => (res && res[0] && res[0].transcript) ? res[0].transcript : '')
     .join(' ')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim());
 }
 
 // THE PHONE THAT HEARS NOTHING (Darrell, 2026-09-24: "it shows like it's
@@ -248,7 +249,7 @@ export function explainVoiceError(code) {
       return "The phone isn't letting the app hear the microphone. A phone call or another app may be using it. Record after the call, or record from a second device with the call on speaker.";
     case 'not-allowed':
     case 'service-not-allowed':
-      return 'Microphone permission is off for Family Operating Systems. Allow the microphone for this site in the browser settings, then try again.';
+      return 'Microphone permission is off for PoeTech. Allow the microphone for this site in the browser settings, then try again.';
     case 'network':
       return 'Speaking to type needs an internet connection on this phone. Record instead: the recording is kept and written out later.';
     case 'language-not-supported':

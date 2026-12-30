@@ -152,7 +152,7 @@ ONE STANDARD. The hosts called out selective morality, judging one person by one
 
 JUDAS AND THE SOP. "And after the sop satan entered into him. Then said Jesus unto him, That thou doest, do quickly" (John 13:27) A host asked whether Jesus was speaking past Judas to satan. That’s his guess. The next verse says nobody at the table knew why Jesus said it. Good Bible reading stops where the text stops.
 
-THE LEASH. Here the host is on solid ground. In Job, satan could go "only upon himself put not forth thine hand" (Job 1:12) and no further. Jesus told Peter the enemy wanted to sift him, but He had prayed for him. Demons had to ask permission to enter the pigs. The enemy plotted the cross, and it became the way of salvation; then the tomb was empty.
+THE LEASH. Here the host is on solid ground. In Job, satan could go "only upon himself put not forth thine hand" (Job 1:12) and no further. Jesus told Peter the enemy wanted to sift him, but He had prayed for him. The demons had to ask permission to enter the pigs. The enemy plotted the cross, and it became the way of salvation; then the tomb was empty.
 
 THE SIGN. Revelation 12 shows a woman with the sun, the moon and twelve stars, in labor. The Bible explains its own symbols: sun, moon and stars were Joseph’s dream about Israel. "she brought forth a man child, who was to rule all nations with a rod of iron" (Revelation 12:5) That rod comes straight from Psalm 2, a promise about the Messiah. The baby is Jesus.
 

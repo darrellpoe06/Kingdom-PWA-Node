@@ -55,7 +55,7 @@ describe('the screens are self-contained plain DOM', () => {
     const html = bootFallbackHtml();
     expect(html).toContain('data-boot-reload');
     expect(html).toContain('data-boot-clear');
-    expect(html).toContain('Family Operating Systems');
+    expect(html).toContain('PoeTech');
     expect(html).toContain('Get the fresh copy'); // the primary tap is the STRONGEST heal
     expect(html).toMatch(/plain reload/);
     expect(html).not.toContain('class=');   // no Tailwind — a failed CSS chunk can't blank it

@@ -11,7 +11,7 @@
 # workspace and the runner temp mounted so -f paths resolve exactly as they
 # do on the runner, PG* carried through, stdin passed, exit codes kept.
 #
-# 2026-12-16 (DR-1991): the image is pulled from public.ecr.aws/docker/library,
+# 2026-12-16 (DR-1991, moved 2026-12-24): the image is pulled from mirror.gcr.io/library,
 # AWS's copy of the same official image, because Docker Hub answered anonymous
 # pulls with 429 across every PostgreSQL leg. It must stay the same reference as
 # the job's service image, or this shim pulls a second image and is rate-limited too.
@@ -35,7 +35,7 @@ DOCKER=$(command -v docker 2>/dev/null || true)
 if [ -z "$DOCKER" ]; then for c in /usr/local/bin/docker /usr/bin/docker; do [ -x "$c" ] && DOCKER="$c" && break; done; fi
 [ -n "$DOCKER" ] || { echo "docker binary not found (PATH, /usr/local/bin, /usr/bin)" >&2; exit 4; }
 o=$(mktemp); e=$(mktemp)
-"$DOCKER" run --rm -i --network host -e PGHOST -e PGUSER -e PGPASSWORD -e PGDATABASE -e PGPORT -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -v "$RUNNER_TEMP:$RUNNER_TEMP" -w "$PWD" public.ecr.aws/docker/library/postgres:16 psql "$@" > "$o" 2> "$e"
+"$DOCKER" run --rm -i --network host -e PGHOST -e PGUSER -e PGPASSWORD -e PGDATABASE -e PGPORT -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -v "$RUNNER_TEMP:$RUNNER_TEMP" -w "$PWD" mirror.gcr.io/library/postgres:16 psql "$@" > "$o" 2> "$e"
 status=$?
 cat "$e" >&2 || true
 cat "$o" || true

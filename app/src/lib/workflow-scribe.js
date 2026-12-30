@@ -225,7 +225,7 @@ export function formatBytes(n) {
 /** getUserMedia refusals, in words a person can act on. Pure. */
 export function explainMicError(e) {
   const name = (e && e.name) || '';
-  if (name === 'NotAllowedError' || name === 'SecurityError') return 'Microphone permission is off for Family Operating Systems. Allow the microphone for this site in the browser settings, then try again.';
+  if (name === 'NotAllowedError' || name === 'SecurityError') return 'Microphone permission is off for PoeTech. Allow the microphone for this site in the browser settings, then try again.';
   if (name === 'NotReadableError' || name === 'AbortError') return "The phone won't give the app the microphone. A phone call or another app is using it. Record after the call, or from a second device with the call on speaker.";
   if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'No microphone was found on this device.';
   return 'Could not start recording. Check the microphone and try again.';

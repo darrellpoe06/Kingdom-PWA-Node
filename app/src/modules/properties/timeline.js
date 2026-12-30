@@ -44,13 +44,18 @@ const iso = (value) => {
   return t === null ? null : new Date(t).toISOString();
 };
 
-/** A tenancy that has ended, by either signal — an end date or a status. */
-export function hasEnded(tenancy = {}) {
+/**
+ * They left: somebody said so, or somebody else has lived there since. A lease that
+ * ran out is a lease that ran out: they live there month to month (DR-2320).
+ */
+export function hasEnded(tenancy = {}, all = []) {
   const endedStatus = ['ended', 'moved-out', 'terminated', 'evicted'].includes(
     String(tenancy.status ?? '').toLowerCase(),
   );
+  if (endedStatus) return true;
   const endMs = ms(tenancy.lease_end);
-  return endedStatus || (endMs !== null && endMs <= Date.now());
+  if (endMs === null || endMs > Date.now() || !tenancy.rental_ref) return false;
+  return (all || []).some((o) => o && o.id !== tenancy.id && o.rental_ref === tenancy.rental_ref && o.instance_id === tenancy.instance_id && ms(o.lease_start) !== null && ms(o.lease_start) >= endMs - TURN_GRACE_MS);
 }
 
 /** The human label for a tenancy chapter — never blank, never invented. */
@@ -67,7 +72,7 @@ export function tenancyLabel(tenancy = {}) {
  * The move-in and move-out events for one tenancy. A tenancy with no lease_start
  * still yields a chapter — it is undated, which the reader must be able to say.
  */
-export function transitionEvents(tenancy = {}) {
+export function transitionEvents(tenancy = {}, all = []) {
   const out = [];
   const who = tenancyLabel(tenancy);
   if (tenancy.lease_start) {
@@ -82,7 +87,7 @@ export function transitionEvents(tenancy = {}) {
       raw: tenancy,
     });
   }
-  if (hasEnded(tenancy) && tenancy.lease_end) {
+  if (hasEnded(tenancy, all) && tenancy.lease_end) {
     out.push({
       kind: 'move-out',
       id: `move-out-${tenancy.id}`,
@@ -149,7 +154,7 @@ const newestFirstCmp = (a, b) => {
  */
 export function doorEvents({ tenancies = [], events = [], photos = [], docs = [] } = {}) {
   const all = [
-    ...tenancies.flatMap(transitionEvents),
+    ...tenancies.flatMap((t) => transitionEvents(t, tenancies)),
     ...events.map((e) => ({ ...e, ms: Number.isFinite(e.ms) ? e.ms : ms(e.at) })),
     ...photoEvents(photos),
     ...documentEvents(docs),
@@ -211,8 +216,8 @@ export function buildPropertyTimeline({ tenancies = [], events = [], photos = []
       tenancyId: t.id,
       label: tenancyLabel(t),
       movedIn: iso(t.lease_start),
-      movedOut: hasEnded(t) ? iso(t.lease_end) : null,
-      current: !hasEnded(t),
+      movedOut: hasEnded(t, tenancies) ? iso(t.lease_end) : null,
+      current: !hasEnded(t, tenancies),
       undated: startMs === null,
       events: byTenancy.get(t.id) ?? [],
     });

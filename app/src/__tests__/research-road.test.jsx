@@ -199,3 +199,20 @@ describe('the road is wired end to end', () => {
     expect(read('.github/workflows/ci.yml')).toMatch(/working-directory: infra\/nas-research\n\s+run: python3 research_forwarder\.py --selftest/);
   });
 });
+
+describe('two witnesses settle it (DR-2344)', () => {
+  const said = (settled) => async (url) =>
+    String(url).endsWith('/health')
+      ? { status: 200, ok: true, json: async () => ({ ok: true, chat: 'qwen2.5:14b' }) }
+      : { status: 200, ok: true, json: async () => ({ answer: 'Kept [1].', sources: [{ title: 'The rule', url: 'https://www.federalregister.gov/d/1', quote: 'the right to review the record', by: 'Federal Register' }], ...(settled === undefined ? {} : { settled }) }) };
+
+  it('carries whether it is settled and the words each source said', async () => {
+    const r = await askResearch('May a carrier see the record?', { token: 'k', fetchImpl: said(false) });
+    expect(r.settled).toBe(false);
+    expect(r.sources[0]).toMatchObject({ quote: 'the right to review the record', by: 'Federal Register' });
+  });
+
+  it('claims nothing about it when the road did not say', async () => {
+    expect(await askResearch('May a carrier see the record?', { token: 'k', fetchImpl: said() })).not.toHaveProperty('settled');
+  });
+});

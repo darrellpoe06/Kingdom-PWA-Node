@@ -27,17 +27,22 @@ export { default as RoomsTab } from './RoomsTab.jsx';
 import { paymentLedger, gaps, discrepancies, accuracy, totals } from './payments.js';
 import { buildEdit } from './staging.js';
 import { applyUrl, applyUrlDisplay, cardCaption } from './apply-link.js';
-import { isOwnHome } from './homes.js';
+import { isOwnHome } from './homes.js'; import { localToday } from '../../lib/giving-records.js';
 import { shelfOrder, doorLabel } from './showcase.js';
-import { sameApartment } from './apartment.js';
+import { sameApartment, buildingKey } from './apartment.js';
 import { moneyLine, dollarsLong } from './door-money.js';
 import { AreaEditor } from './AreaMap.jsx';
 import RoomCount from './RoomCount.jsx';
 import { buildingOptions, pickedBuilding, formatAddress } from './address.js';
-import { fetchChannels, hasBridgeToken, nasRoad, fetchChannelPhotos, fetchLibrary, fetchListingPhoto, fetchLibraryPhoto, nasSource, nasLibrarySource, thisMonth } from '../../lib/nas-photos.js';
+import { fetchChannels, hasBridgeToken, nasRoad } from '../../lib/nas-photos.js';
 import { stampImage, stampFileName } from '../../lib/brand-stamp.js';
+import NasShelf, { PicturePager, PAGE } from './NasShelf.jsx';
+import BuildingPool from './BuildingPool.jsx';
+import PictureChoices from './PictureChoices.jsx';
+import ListingEditor from './ListingEditor.jsx';
+import PictureOrder, { useFastOrder, moveTo, startOf } from './PictureOrder.jsx';
 import SharpPicture, { sharpestKnown } from './SharpPicture.jsx';
-import { photoOrder, movePhoto, makeCover, pickCovers } from './photo-order.js';
+import { photoOrder, movePhoto, makeCover, pickCovers, canBeCover } from './photo-order.js';
 import { compressImageFile, isLikelyImageFile } from '../../lib/image.js';
 import { mergePictureNames, isNewPictureName } from '../../lib/work-order-pictures.js';
 import { NAMES_OPS } from './picture-names.js';
@@ -46,7 +51,7 @@ import Lightbox from '../../components/Lightbox.jsx';
 import { useDocumentViewer } from '../../components/DocumentViewer.jsx';
 import { propertyDocRecord, shelfReport } from '../../lib/document-record.js';
 import ReportActions from '../../components/ReportActions.jsx';
-import ShelfLedger from '../../components/ShelfLedger.jsx';
+import ShelfLedger from '../../components/ShelfLedger.jsx'; import { isRentedDoor } from '../../lib/door-occupancy.js';
 
 const ACCENT = '#2F5D50';
 
@@ -102,7 +107,7 @@ function EventRow({ e }) {
  * Chapters, not a flat feed — the turn between households is its own section
  * because that is where the condition photos live.
  */
-export function TimelineTab({ tenancies = [], events = [], photos = [], docs = [], rent = [], expectedRent = null }) {
+export function TimelineTab({ tenancies = [], events = [], photos = [], docs = [], rent = [], expectedRent = null, afterChapter = null }) {
   // The ledger is bounded by the TENANCY, not by the records that happen to
   // exist — otherwise a month nobody filled in simply is not there, and the
   // gap the ledger was built to expose stays invisible on the one surface a
@@ -231,6 +236,7 @@ export function TimelineTab({ tenancies = [], events = [], photos = [], docs = [
             {c.events.length === 0
               ? <Empty>Nothing was recorded during this tenancy.</Empty>
               : <ul className="space-y-1.5">{c.events.map((e) => <EventRow key={e.id} e={e} />)}</ul>}
+            {afterChapter && !c.current && c.tenancyId ? afterChapter(c.tenancyId) : null}
           </Card>
         );
       })}
@@ -308,7 +314,7 @@ export function AddDoor({ onAdd, busy = false, open = false }) {
     });
     setSaving(false);
     if (r && r.ok) { setSaid('Saved. The door is on your board.'); setF({ address: '', unit: '', city: '', state: '', property_type: 'single-family', monthly_rent: '' }); }
-    else setSaid(`Not saved: ${(r && r.reason) || 'unknown'}`);
+    else setSaid('That did not save. What you typed is still here. Check your signal and press it again.');
   };
   return (
     <form onSubmit={submit} className="mt-3 pl-2 border-l-2" style={{ borderColor: ACCENT }} data-testid="add-door">
@@ -351,13 +357,15 @@ export function AddDoor({ onAdd, busy = false, open = false }) {
 
 export function DoorsBoard({
   rentals = [], tenancies = [], photos = [], canManage = false,
+  // Only the owner takes a room away (#3532); the steppers follow it (DR-2114).
+  canRemove = false,
   // Each door's own order of the apartment pictures it borrows (DR-0984):
   // {rental_id: {photo_id: position}}. Bed B's card leads with its choice.
   photoOrders = {},
   // The family's known buildings (for the address dropdown) and each door's
   // picture archive on the NAS, {rental_id: channel} (DR-0999).
   knownBuildings = [], archives = {},
-  onPick, onStart, onListing, onEditTenancy, onEditRental, onArrange, busy = false,
+  onPick, onStart, onListing, onListingSaved, onEditTenancy, onEditRental, onArrange, busy = false,
   // A new door on the account (DR-1007): the owner's hand, null for anyone else.
   onAddRental = null,
   // What each door has brought in (DR-0903, door_money_months): moneyByDoor's
@@ -370,6 +378,7 @@ export function DoorsBoard({
   const [editing, setEditing] = useState(null);
   const [editingDoor, setEditingDoor] = useState(null);
   const [qrFor, setQrFor] = useState(null);
+  const [listingFor, setListingFor] = useState(null); // EDIT THE LISTING HERE (DR-2307)
   const [adding, setAdding] = useState(false);
   // Two views, because they answer different questions: the GRID is for
   // looking at the properties (an applicant, or the landlord picking which one
@@ -450,9 +459,9 @@ export function DoorsBoard({
     return {
       rental: r,
       tenancy,
-      // An empty unit's own pending record (nobody named, DR-0870) is not a
-      // rental: the door stays Available / Advertised.
-      rented: Boolean(tenancy) && !(tenancy.status === 'pending' && !tenancy.tenant_name && !tenancy.tenant_user_id),
+      // One rule with Real Estate (lib/door-occupancy.js, DR-2273): advertised is empty, paying is rented.
+      // An empty unit's own pending record (nobody named, DR-0870) is not a rental.
+      rented: isRentedDoor(r, tenancy),
       comingSoon,
       daysOut,
       availableFrom: comingSoon ? tenancy.lease_end : null,
@@ -483,8 +492,11 @@ export function DoorsBoard({
         // THIS DOOR'S OWN COVER of the apartment, when it chose one (DR-0984):
         // Bed B's card leads with the bedroom while Bed A's leads with its own.
         const mine = photoOrders[r.id] || {};
-        const chosenCover = borrowed
-          .filter((p) => mine[p.id] !== undefined && mine[p.id] !== null)
+        // Or of the building: a picture placed here from another apartment (DR-1290).
+        const here = buildingKey(r.address, r.unit);
+        const inBuilding = new Set(arranged.filter((o) => here && o.instance_id === r.instance_id && buildingKey(o.address, o.unit) === here).map((o) => o.id));
+        const chosenCover = photos
+          .filter((p) => p.rental_ref !== r.id && (ids.has(p.rental_ref) || inBuilding.has(p.rental_ref)) && canBeCover(p) && mine[p.id] !== undefined && mine[p.id] !== null)
           .sort((a, b) => mine[a.id] - mine[b.id])[0] || null;
         const cover = chosenCover || (withCover ? coverByRental.get(withCover.id) : null);
         return cover
@@ -578,7 +590,7 @@ export function DoorsBoard({
                   {x.cover ? (
                     <SharpPicture photo={x.cover} loadImage={loadImage} loadThumb={loadThumb} alt={x.cover.caption || x.label} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-[0.5625rem] uppercase tracking-wider text-[#8A867E]">No photo</span>
+                    <span className="text-[0.5625rem] uppercase tracking-wider text-[#6B665E]">No photo</span>
                   )}
                 </div>
                 <div className="p-2">
@@ -608,11 +620,17 @@ export function DoorsBoard({
                   <Btn onClick={() => setEditingDoor(editingDoor === x.rental.id ? null : x.rental.id)} disabled={busy}>
                     {editingDoor === x.rental.id ? 'Close' : 'Edit'}
                   </Btn>
+                  {!x.ownHome && (
+                    <Btn onClick={() => setListingFor(listingFor === x.rental.id ? null : x.rental.id)} data-testid={`edit-listing-${x.rental.id}`}>
+                      {listingFor === x.rental.id ? 'Close the listing' : 'Edit the listing'}
+                    </Btn>
+                  )}
                 </div>
               )}
+              {listingFor === x.rental.id && <ListingEditor rental={x.rental} onClose={() => setListingFor(null)} onSaved={(patch) => onListingSaved?.(x.rental, patch)} />}
               {editingDoor === x.rental.id && (
                 <div className="px-2 pb-2">
-                  <EditRental knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
+                  <EditRental canRemove={canRemove} knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
                     rental={x.rental} busy={busy}
                     onSave={(patch, summary) => { onEditRental?.(x.rental.id, patch, summary); setEditingDoor(null); }}
                   />
@@ -644,7 +662,7 @@ export function DoorsBoard({
                 {x.cover ? (
                   <SharpPicture photo={x.cover} loadImage={loadImage} loadThumb={loadThumb} alt={x.cover.caption || x.label} className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-[0.5625rem] uppercase tracking-wider text-[#8A867E] text-center px-1">No photo</span>
+                  <span className="text-[0.5625rem] uppercase tracking-wider text-[#6B665E] text-center px-1">No photo</span>
                 )}
               </div>
               <button
@@ -672,7 +690,7 @@ export function DoorsBoard({
                 )}
                 <div className="text-[0.75rem] text-[#6B665E]">
                   {x.rented
-                    ? (x.tenancy.tenant_name || 'Household not named in the record')
+                    ? (x.tenancy?.tenant_name || x.rental.tenant_name || (x.tenancy ? 'Household not named in the record' : 'Tenant not written down yet'))
                     : x.tenancy ? 'Empty \u2014 its record keeps the work and messages' : 'No tenancy on this door'}
                 </div>
               </button>
@@ -685,12 +703,12 @@ export function DoorsBoard({
                   {editingDoor === x.rental.id ? 'Close' : 'Edit door'}
                 </Btn>
               )}
-              {canManage && x.rented && (
+              {canManage && x.rented && x.tenancy && (
                 <Btn onClick={() => setEditing(editing === x.tenancy.id ? null : x.tenancy.id)} disabled={busy}>
                   {editing === x.tenancy.id ? 'Close' : 'Edit tenant'}
                 </Btn>
               )}
-              {canManage && !x.rented && (
+              {canManage && !(x.rented && x.tenancy) && (
                 <div className="flex flex-wrap gap-1">
                   <Btn onClick={() => setQrFor(qrFor === x.rental.id ? null : x.rental.id)} disabled={busy}>
                     {qrFor === x.rental.id ? 'Hide code' : 'QR to apply'}
@@ -698,8 +716,13 @@ export function DoorsBoard({
                   <Btn onClick={() => onListing?.(x.rental, !x.listed)} disabled={busy}>
                     {x.listed ? 'Stop advertising' : 'Advertise'}
                   </Btn>
+                  {!x.ownHome && (
+                    <Btn onClick={() => setListingFor(listingFor === x.rental.id ? null : x.rental.id)} data-testid={`edit-listing-${x.rental.id}`}>
+                      {listingFor === x.rental.id ? 'Close the listing' : 'Edit the listing'}
+                    </Btn>
+                  )}
                   <Btn onClick={() => setOpenFor(openFor === x.rental.id ? null : x.rental.id)} disabled={busy}>
-                    {openFor === x.rental.id ? 'Close' : 'Start a tenancy'}
+                    {openFor === x.rental.id ? 'Close' : x.rented ? 'Add the tenant' : 'Start a tenancy'}
                   </Btn>
                 </div>
               )}
@@ -709,9 +732,10 @@ export function DoorsBoard({
                 Advertised with no listing pictures: visitors see this door&rsquo;s card with no picture on it. In Pictures, file or re-mark the shots you want shown as &ldquo;Listing&rdquo;.
               </p>
             )}
+            {listingFor === x.rental.id && <ListingEditor rental={x.rental} onClose={() => setListingFor(null)} onSaved={(patch) => onListingSaved?.(x.rental, patch)} />}
             {qrFor === x.rental.id && <DoorQR rental={x.rental} label={x.label} />}
             {editingDoor === x.rental.id && (
-              <EditRental knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
+              <EditRental canRemove={canRemove} knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
                 rental={x.rental} busy={busy}
                 onSave={(patch, summary) => { onEditRental?.(x.rental.id, patch, summary); setEditingDoor(null); }}
               />
@@ -735,7 +759,7 @@ export function DoorsBoard({
     </Card>
     )}
     {homeRows.length > 0 && (
-      <OurHomes rows={homeRows} canManage={canManage} busy={busy} onPick={onPick} onEditRental={onEditRental} loadImage={loadImage} loadThumb={loadThumb} knownBuildings={knownBuildings} archives={archives} />
+      <OurHomes rows={homeRows} canManage={canManage} canRemove={canRemove} busy={busy} onPick={onPick} onEditRental={onEditRental} loadImage={loadImage} loadThumb={loadThumb} knownBuildings={knownBuildings} archives={archives} />
     )}
     </>
   );
@@ -757,7 +781,7 @@ export function DoorsBoard({
  * a house on a properties screen and seeing no rent, no mortgage and no value
  * would reasonably conclude the app had lost them.
  */
-function OurHomes({ rows = [], canManage = false, busy = false, onPick, onEditRental, loadImage = null, loadThumb = null, knownBuildings = [], archives = {} }) {
+function OurHomes({ rows = [], canManage = false, canRemove = false, busy = false, onPick, onEditRental, loadImage = null, loadThumb = null, knownBuildings = [], archives = {} }) {
   const [editingDoor, setEditingDoor] = useState(null);
   return (
     <Card
@@ -777,7 +801,7 @@ function OurHomes({ rows = [], canManage = false, busy = false, onPick, onEditRe
                 {x.cover ? (
                   <SharpPicture photo={x.cover} loadImage={loadImage} loadThumb={loadThumb} alt={x.cover.caption || x.label} className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-[0.5625rem] uppercase tracking-wider text-[#8A867E] text-center px-1">No photo</span>
+                  <span className="text-[0.5625rem] uppercase tracking-wider text-[#6B665E] text-center px-1">No photo</span>
                 )}
               </div>
               <button
@@ -803,7 +827,7 @@ function OurHomes({ rows = [], canManage = false, busy = false, onPick, onEditRe
               )}
             </div>
             {editingDoor === x.rental.id && (
-              <EditRental knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
+              <EditRental canRemove={canRemove} knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
                 rental={x.rental} busy={busy}
                 onSave={(patch, summary) => { onEditRental?.(x.rental.id, patch, summary); setEditingDoor(null); }}
               />
@@ -824,7 +848,7 @@ function OurHomes({ rows = [], canManage = false, busy = false, onPick, onEditRe
 function StartTenancy({ rental, onStart, busy }) {
   const [f, setF] = useState({
     tenantName: '', tenantPhone: '', tenantEmail: '',
-    leaseStart: '', monthlyRent: Number(rental?.monthly_rent) > 0 ? String(rental.monthly_rent) : '',
+    leaseStart: localToday(), monthlyRent: Number(rental?.monthly_rent) > 0 ? String(rental.monthly_rent) : '',
     subsidised: false,
   });
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
@@ -890,7 +914,7 @@ function EditTenancy({ tenancy, onSave, busy }) {
     tenant_name: tenancy.tenant_name || '',
     tenant_phone: tenancy.tenant_phone || '',
     tenant_email: tenancy.tenant_email || '',
-    monthly_rent: tenancy.monthly_rent ?? '',
+    monthly_rent: tenancy.monthly_rent ?? '', deposit: Number(tenancy.deposit) > 0 ? tenancy.deposit : '',
     lease_start: tenancy.lease_start || '',
     lease_end: tenancy.lease_end || '',
   });
@@ -899,7 +923,7 @@ function EditTenancy({ tenancy, onSave, busy }) {
     { key: 'tenant_name', label: 'Tenant' },
     { key: 'tenant_phone', label: 'Phone' },
     { key: 'tenant_email', label: 'Email' },
-    { key: 'monthly_rent', label: 'Rent', numeric: true },
+    { key: 'monthly_rent', label: 'Rent', numeric: true }, { key: 'deposit', label: 'Deposit', numeric: true },
     { key: 'lease_start', label: 'Lease start' },
     { key: 'lease_end', label: 'Lease end' },
   ]), [tenancy, f]);
@@ -915,7 +939,7 @@ function EditTenancy({ tenancy, onSave, busy }) {
         </label>
         <label><span className={lbl}>Rent</span>
           <input type="text" inputMode="decimal" className={field} value={f.monthly_rent} onChange={set('monthly_rent')} />
-        </label>
+        </label><label><span className={lbl}>Deposit held</span><input type="text" inputMode="decimal" className={field} value={f.deposit} onChange={set('deposit')} /></label>
         <label><span className={lbl}>Cell phone</span>
           <input type="tel" className={field} value={f.tenant_phone} onChange={set('tenant_phone')} />
         </label>
@@ -990,7 +1014,7 @@ export function rentalPatchOut(patch = {}) {
   return out;
 }
 
-function EditRental({ rental, onSave, busy, knownBuildings = [], archive = '' }) {
+function EditRental({ rental, onSave, busy, canRemove = false, knownBuildings = [], archive = '' }) {
   const [f, setF] = useState({
     utilities: utilitiesWord(rental.utilities_included),
     pictures: picturesWord(rental.pictures_shared_with_door),
@@ -1177,7 +1201,7 @@ function EditRental({ rental, onSave, busy, knownBuildings = [], archive = '' })
         </label>
         {/* THE SIZE, ON THE FORM THE DOOR IS EDITED IN (DR-2114). It was only
             on the Rooms tab, so from here it read as a feature that had gone. */}
-        <RoomCount rental={rental} />
+        <RoomCount rental={rental} canRemove={canRemove} />
         {/* WHAT THIS DOOR IS OFFERED AS, BY SEASON (DR-1009). Darrell: "a check
             box for if/when we offer something more than short stays... for the
             seasons we decided"; "all of the above can also be an option... the
@@ -1488,334 +1512,7 @@ function CaptionField({ value, onChange, placeholder, label, className = '', opt
   );
 }
 
-// =============================================================================
-// FROM THE NAS -- the family's pictures onto a door, picked, never twice (DR-1002)
-// =============================================================================
-// Darrell, 2026-10-13: "Most of the properties have pictures already on the
-// nas... why don't they show up", "The nas has all pictures period!!!... why
-// not just pull from there?" Two shelves on the family NAS: this door's chat
-// archive (0284 names it) and the whole library by month (the dated photo
-// roots and the phone backup, read as folders -- no Synology Photos sign-in).
-// Each picture offers the two purposes DR-0906 keeps apart: USE ON THE
-// LISTING (advertising, chosen each time) or KEEP AS A RECORD (the record
-// kind the form holds). The bytes come down at listing size from the server
-// (/property-photo, /library-photo) and are filed the way a phone picture is;
-// the row carries its SOURCE so the database refuses a second copy (0285).
-// A picture already on this door says so. An unreachable NAS says so --
-// never "none". The read is timed and the road named (DR-0955's slow-pictures
-// thread: measured, not felt).
-// The shelf and month a person last chose on a door, kept across the gallery's
-// own refreshes (filing one picture reloads the door's data and can remount
-// this card) so the next picture is still in front of them.
-const NAS_SHELF_MEMORY = new Map();
-export function NasShelf({ door, archive = '', nasFiled = null, recordKind = 'move-in-condition', onAdd, onDone }) {
-  const remembered = NAS_SHELF_MEMORY.get(door?.id) || {};
-  const [shelf, setShelfState] = useState(remembered.shelf || (archive ? 'archive' : 'library'));
-  const [month, setMonthState] = useState(() => remembered.month || thisMonth());
-  const setShelf = (v) => { setShelfState(v); NAS_SHELF_MEMORY.set(door?.id, { ...(NAS_SHELF_MEMORY.get(door?.id) || {}), shelf: v }); };
-  const setMonth = (v) => { setMonthState(v); NAS_SHELF_MEMORY.set(door?.id, { ...(NAS_SHELF_MEMORY.get(door?.id) || {}), month: v }); };
-  const [state, setState] = useState({ status: 'idle', photos: [], total: 0, ms: 0, road: '' });
-  const [busy, setBusy] = useState(null);
-  const [note, setNote] = useState('');
-  // SOME OR ALL (DR-1162). Darrell, 2026-10-21, the worker's Pictures tab on
-  // 709 Commercial St reading "No pictures on this property yet" while this
-  // shelf held 121: "1099 worker won't see pictures of the property?... Yes
-  // it does on the other edit side... my point." The archive is behind the
-  // family key, which never leaves a family device, so a worker, a manager or
-  // a tenant sees only what is FILED to the door's record (0185 lets a
-  // delegated worker read it). The landlord chooses, some or all: tick the
-  // ones, or file the whole archive, page by page, filed once, with a bar
-  // that counts real writes (DR-0961) and one refresh at the end (DR-0947).
-  const [ticked, setTicked] = useState(() => new Set());
-  const [batch, setBatch] = useState(null); // {done, total, saved, failed, stop}
-  const load = useCallback(async () => {
-    setState((s) => ({ ...s, status: 'loading' }));
-    const t0 = Date.now();
-    const r = shelf === 'archive' ? await fetchChannelPhotos(archive, { limit: 24 }) : await fetchLibrary({ month, limit: 24 });
-    const ms = Date.now() - t0;
-    if (!r) { setState({ status: 'unreachable', photos: [], total: 0, ms, road: nasRoad() }); return; }
-    setState({ status: 'ready', photos: r.photos || [], total: r.total || 0, ms, road: nasRoad() });
-  }, [shelf, archive, month]);
-  useEffect(() => { load(); }, [load]);
-  const keyOf = (p) => (shelf === 'archive' ? nasSource(archive, p.id) : nasLibrarySource(p.name || p.id));
-  const reasonText = (reason) => {
-    if (reason === 'unreachable') return 'the NAS could not be reached by either road';
-    if (reason === 'no-key') return 'no NAS key on this phone';
-    if (/source/i.test(String(reason || ''))) return 'the database is still being updated for this; try again in a minute';
-    return String(reason || 'unknown');
-  };
-  // One picture, filed: the bytes from the NAS, the row with its source. The
-  // single buttons and the batch both come through here, so there is one way
-  // a NAS picture becomes a record. `quiet` keeps the per-picture refresh and
-  // note out of a batch (DR-0947: twelve bootstraps for twelve pictures).
-  const fileOne = async (p, kind, { quiet = false } = {}) => {
-    const key = keyOf(p);
-    if (!key) return { ok: false, reason: 'this picture has no usable name' };
-    const got = shelf === 'archive' ? await fetchListingPhoto(archive, p.id) : await fetchLibraryPhoto(p.name || p.id);
-    if (!got.ok) return { ok: false, reason: reasonText(got.reason) };
-    let thumb = p.thumb || '';
-    if (!thumb && shelf === 'library') { const small = await fetchLibraryPhoto(p.name || p.id, { max: 480 }); if (small.ok) thumb = small.image; }
-    const res = await onAdd?.({
-      instance_id: door?.instance_id, rental_ref: door?.id, room_id: null, kind,
-      caption: String(p.text || '').trim(),
-      storage_path: got.image, thumb_path: thumb || got.image,
-      taken_at: p.date ? `${p.date}T12:00:00Z` : null,
-      source: key,
-    });
-    if (res?.ok) { if (!quiet) onDone?.(); return { ok: true }; }
-    return { ok: false, reason: reasonText(`${res?.reason || ''} ${res?.error || ''}`.trim()) };
-  };
-  const file = async (p, kind) => {
-    setBusy(p.id); setNote('');
-    const r = await fileOne(p, kind);
-    setBusy(null);
-    if (r.ok) setNote(kind === 'listing' ? 'On the listing.' : `Kept as ${kind.replace(/-/g, ' ')}.`);
-    else setNote(`Not filed: ${r.reason}.`);
-  };
-  // THE BATCH: the ticked pictures, or every unfiled picture on this door's
-  // archive (paged through the NAS, 24 at a time, at most 50 pages). Each is
-  // one real write; the bar counts them; a failure is counted and named, never
-  // hidden behind the ones that landed; the gallery refreshes once at the end.
-  const fileMany = async (list, kind) => {
-    const todo = list.filter((p) => !filed(p));
-    if (todo.length === 0) { setNote('Nothing to file: every picture here is on this door already.'); return; }
-    const b = { done: 0, total: todo.length, saved: 0, failed: 0, stop: false };
-    setBatch({ ...b }); setNote('');
-    for (const p of todo) {
-      if (b.stop) break;
-      const r = await fileOne(p, kind, { quiet: true });
-      b.done += 1; if (r.ok) b.saved += 1; else b.failed += 1;
-      setBatch({ ...b });
-    }
-    setBatch(null); setTicked(new Set());
-    setNote(`${b.saved} of ${b.total} filed as ${kind === 'listing' ? 'listing pictures' : kind.replace(/-/g, ' ')}${b.failed ? `; ${b.failed} did not land` : ''}.`);
-    onDone?.();
-  };
-  const fileAll = async (kind) => {
-    if (shelf !== 'archive' || !archive) return;
-    const all = []; const seen = new Set();
-    for (let page = 0; page < 50; page += 1) {
-      const r = await fetchChannelPhotos(archive, { limit: 24, offset: page * 24 });
-      if (!r) { setNote('Not filed: the NAS could not be reached by either road.'); return; }
-      let fresh = 0;
-      for (const p of r.photos || []) if (!seen.has(p.id)) { seen.add(p.id); all.push(p); fresh += 1; }
-      if (fresh === 0 || (r.photos || []).length < 24 || all.length >= (r.total || 0)) break;
-    }
-    await fileMany(all, kind);
-  };
-  const tick = (id) => setTicked((t) => { const n = new Set(t); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const tickedPhotos = state.photos.filter((p) => ticked.has(p.id));
-  const filed = (p) => (nasFiled && keyOf(p) && nasFiled[keyOf(p)]) ? nasFiled[keyOf(p)] : null;
-  const seconds = (state.ms / 1000).toFixed(1);
-  return (
-    <Card title="From the NAS" right={<span className="text-[0.6875rem] text-[#6B665E]">picked, never twice</span>}>
-      <div className="flex flex-wrap items-end gap-2 mb-2" data-testid="nas-shelf">
-        <label className="text-[0.75rem] text-[#5A5751]">Shelf
-          <select className="block border border-[#E8E4DC] bg-white px-2 py-2 text-sm min-h-[36px]" value={shelf} data-testid="nas-shelf-pick" onChange={(e) => setShelf(e.target.value)}>
-            {archive && <option value="archive">This door&rsquo;s archive ({archive})</option>}
-            <option value="library">The whole library, by month</option>
-          </select>
-        </label>
-        {shelf === 'library' && (
-          <label className="text-[0.75rem] text-[#5A5751]">Month
-            <input type="month" className="block border border-[#E8E4DC] bg-white px-2 py-2 text-sm min-h-[36px]" value={month} data-testid="nas-month" onChange={(e) => setMonth(e.target.value)} />
-          </label>
-        )}
-        <button type="button" className="min-h-[36px] px-3 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#2F5D50] border border-[#E8E4DC] text-sm" onClick={load} disabled={state.status === 'loading'}>Look again</button>
-      </div>
-      {state.status === 'loading' && <p className="text-sm text-[#5A5751]">Reading the NAS&hellip;</p>}
-      {state.status === 'unreachable' && (
-        <p className="text-sm text-[#8C2F2F]" data-testid="nas-shelf-unreachable">
-          The NAS could not be reached by either road just now &mdash; this is not the same as there being no pictures. Try again in a moment.
-        </p>
-      )}
-      {state.status === 'ready' && (
-        <>
-          <p className="text-[0.75rem] text-[#6B665E] mb-2" data-testid="nas-shelf-timing">
-            {state.total} picture{state.total === 1 ? '' : 's'}{state.total > state.photos.length ? ` (showing ${state.photos.length})` : ''} &middot; read in {seconds} s over the {state.road} road
-          </p>
-          {state.photos.length === 0 && <p className="text-sm text-[#5A5751]">Nothing on this shelf{shelf === 'library' ? ` for ${month}` : ''}.</p>}
-          {state.photos.some((p) => !filed(p)) && (
-            /* SOME OR ALL (DR-1162): the ticked ones, or the whole archive.
-               Filing is what lets a 1099 worker, a manager or the household
-               see a picture at all; the archive itself stays behind the
-               family key. The bar counts real writes (DR-0961). */
-            <div className="flex flex-wrap items-center gap-2 mb-2" data-testid="nas-batch">
-              <button type="button" className="min-h-[36px] px-3 text-[0.75rem] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#2F5D50] border border-[#2F5D50] text-[#2F5D50] disabled:opacity-40" disabled={!!batch || tickedPhotos.length === 0} data-testid="nas-file-ticked" onClick={() => fileMany(tickedPhotos, recordKind)}>
-                {`File ${tickedPhotos.length} ticked as records`}
-              </button>
-              <button type="button" className="min-h-[36px] px-3 text-[0.75rem] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#2F5D50] border border-[#E8E4DC] text-[#5A5751] disabled:opacity-40" disabled={!!batch || tickedPhotos.length === 0} data-testid="nas-use-ticked" onClick={() => fileMany(tickedPhotos, 'listing')}>
-                {`Use ${tickedPhotos.length} ticked on the listing`}
-              </button>
-              {shelf === 'archive' && archive && (
-                <button type="button" className="min-h-[36px] px-3 text-[0.75rem] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#2F5D50] border border-[#2F5D50] bg-[#2F5D50] text-white disabled:opacity-40" disabled={!!batch} data-testid="nas-file-all" onClick={() => fileAll(recordKind)}>
-                  {`File all ${state.total} on this door’s archive as records`}
-                </button>
-              )}
-              {tickedPhotos.length === 0 && !batch && (
-                <span className="text-[0.75rem] text-[#6B665E]">Tick pictures to file some; or file the whole archive. Each lands once; the record keeps them for everyone on this door.</span>
-              )}
-              {batch && (
-                <div className="w-full" data-testid="nas-batch-progress">
-                  <div className="h-2 w-full bg-[#E8E4DC]" role="progressbar" aria-valuenow={batch.done} aria-valuemin={0} aria-valuemax={batch.total} aria-label="Filing the pictures to this door">
-                    <div className="h-2 bg-[#2F5D50]" style={{ width: `${Math.round((batch.done / Math.max(batch.total, 1)) * 100)}%` }} />
-                  </div>
-                  <span className="text-[0.75rem] text-[#5A5751]">{`Filing ${batch.done} of ${batch.total}… don’t leave this screen.${batch.failed ? ` ${batch.failed} did not land.` : ''}`}</span>
-                </div>
-              )}
-            </div>
-          )}
-          <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {state.photos.map((p) => {
-              const already = filed(p);
-              return (
-                <li key={p.id} className="border border-[#E8E4DC] bg-white p-2" data-testid={`nas-tile-${p.id}`}>
-                  {!already && (
-                    <label className="flex items-center gap-1 text-[0.75rem] text-[#5A5751] mb-1 cursor-pointer">
-                      <input type="checkbox" checked={ticked.has(p.id)} onChange={() => tick(p.id)} disabled={!!batch} aria-label={`Tick ${p.text || p.name || p.id} to file it`} data-testid={`nas-tick-${p.id}`} />
-                      <span>Tick to file</span>
-                    </label>
-                  )}
-                  {p.thumb
-                    ? <img src={p.thumb} alt={p.text || p.name || 'a picture on the NAS'} className="w-full h-28 object-cover" loading="lazy" />
-                    : <div className="w-full h-28 bg-[#E8E4DC] text-[0.6875rem] text-[#6B665E] flex items-center justify-center px-2 text-center">{p.name || p.id}</div>}
-                  <p className="text-[0.6875rem] text-[#6B665E] mt-1">{p.date || ''}{p.text ? ` · ${p.text}` : ''}</p>
-                  {already ? (
-                    <p className="text-[0.75rem] text-[#2F5D50] mt-1" data-testid={`nas-tile-${p.id}-filed`}>On this door already.</p>
-                  ) : (
-                    <div className="flex flex-col gap-1 mt-1">
-                      <button type="button" className="min-h-[36px] px-2 text-[0.75rem] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#2F5D50] border border-[#2F5D50] text-[#2F5D50]" disabled={busy === p.id} data-testid={`nas-use-${p.id}`} onClick={() => file(p, 'listing')}>
-                        {busy === p.id ? 'Filing…' : 'Use on the listing'}
-                      </button>
-                      <button type="button" className="min-h-[36px] px-2 text-[0.75rem] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#2F5D50] border border-[#E8E4DC] text-[#5A5751]" disabled={busy === p.id} data-testid={`nas-keep-${p.id}`} onClick={() => file(p, recordKind)}>
-                        Keep as a record ({recordKind.replace(/-/g, ' ')})
-                      </button>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      )}
-      {note && <p className="text-sm mt-2" data-testid="nas-shelf-note" aria-live="polite">{note}</p>}
-    </Card>
-  );
-}
-
-// THE BUILDING'S PICTURES (DR-1290). Darrell, 2026-10-29, on a door at 805:
-// "Need to be able to show images of the entry on all doors in 805!!!!! All
-// pictures for any apartment should be available from the same images
-// pool... we can add which apt... however we should be able to use anything
-// it's the same building!!!!!"
-//
-// One pool for the building, every picture saying which apartment holds it.
-// "Use on this door" places it here (one door_photo_order row, nothing
-// copied); "Stop using" takes it off. A listing picture placed here shows on
-// this door's open listing while this door is advertised and empty, even when
-// the apartment that holds it is let -- which is why the card asks for the
-// shared spaces. A record (move-in, inspection, work) placed here shows in
-// this gallery only, never to a stranger (0314).
-const POOL_PAGE = 24;
-function doorName(d) {
-  return (d && (d.display_name || d.unit || d.address)) || 'another door';
-}
-function BuildingPool({ photos = [], doors = [], placed = {}, unread = false, loadImage, loadThumb, onPlace, onUnplace, nextPosition = 10 }) {
-  const [which, setWhich] = useState('all');
-  const [limit, setLimit] = useState(POOL_PAGE);
-  const [busy, setBusy] = useState(null);
-  const [said, setSaid] = useState('');
-  const byDoor = useMemo(() => Object.fromEntries((doors || []).map((d) => [d.id, d])), [doors]);
-  const counts = useMemo(() => {
-    const c = {};
-    for (const p of photos || []) c[p.rental_ref] = (c[p.rental_ref] || 0) + 1;
-    return c;
-  }, [photos]);
-  const list = useMemo(() => (which === 'all' ? photos : photos.filter((p) => p.rental_ref === which)), [photos, which]);
-  const inUse = Object.keys(placed || {}).length;
-  const move = async (p, use) => {
-    if (busy) return;
-    setBusy(p.id); setSaid('');
-    const r = use ? await onPlace?.(p.id, nextPosition) : await onUnplace?.(p.id);
-    setBusy(null);
-    const name = p.caption || p.kind.replace(/-/g, ' ');
-    if (r && r.ok === false) setSaid(`Not saved: ${r.reason || 'the database refused it'}.`);
-    else setSaid(use ? `${name} is on this door now.` : `${name} is off this door; it stays on ${doorName(byDoor[p.rental_ref])}.`);
-  };
-  return (
-    <Card title={`The rest of the building (${photos.length})`}>
-      {unread ? (
-        <p className="text-sm text-[#8C2F2F]" data-testid="building-pool-unreadable">
-          The rest of this building could not be read just now &mdash; this is not the same as there being none. Pull down to try again.
-        </p>
-      ) : (
-        <div data-testid="building-pool" data-in-use={inUse}>
-          <p className="text-[0.8125rem] text-[#5A5751] mb-2" data-testid="building-pool-note">
-            Every picture on the other apartments of this building, each saying which apartment holds it.
-            {' '}<strong>Use one on this door</strong> and it shows here and on this door&rsquo;s listing, in this door&rsquo;s own order, with nothing copied.
-            {' '}<strong>Choose the shared spaces</strong> &mdash; the entry, the halls, the laundry, the outside &mdash; because a listing picture
-            used here is shown while this door is advertised, even if the apartment it came from is lived in.
-            A record (move-in, inspection, work) used here stays in this gallery and is never shown on the listing.
-          </p>
-          <div className="flex flex-wrap items-end gap-2 mb-2">
-            {/* Full width on a phone: a select sizes itself to its longest
-                option ("805 North Prospect Avenue Room 1 - Bed A"), which
-                ran 15px off a 360px screen (measured). */}
-            <label className="text-[0.75rem] text-[#5A5751] min-w-0 w-full sm:w-auto">Which apartment
-              <select
-                className="block w-full sm:w-auto border border-[#E8E4DC] bg-white px-2 py-2 text-sm min-h-[36px] max-w-full"
-                value={which} data-testid="building-pool-door"
-                onChange={(e) => { setWhich(e.target.value); setLimit(POOL_PAGE); }}
-              >
-                <option value="all">{`Every apartment (${photos.length})`}</option>
-                {(doors || []).filter((d) => counts[d.id]).map((d) => (
-                  <option key={d.id} value={d.id}>{`${doorName(d)} (${counts[d.id]})`}</option>
-                ))}
-              </select>
-            </label>
-            <span className="text-[0.75rem] text-[#6B665E] pb-2" data-testid="building-pool-in-use">{`${inUse} in use on this door`}</span>
-          </div>
-          <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {list.slice(0, limit).map((p) => {
-              const used = Object.prototype.hasOwnProperty.call(placed || {}, p.id);
-              const record = p.kind !== 'listing';
-              return (
-                <li key={p.id} className="border border-[#E8E4DC] bg-white p-2 min-w-0" data-testid={`building-pool-${p.id}`} data-used={used ? 'true' : 'false'}>
-                  <div className="relative">
-                    <SharpPicture photo={p} loadImage={loadImage} loadThumb={loadThumb} alt={p.caption || p.kind} className="aspect-square w-full object-cover" />
-                    {used && <span className="absolute bottom-1 left-1 bg-[#2F5D50] text-white text-[0.625rem] uppercase tracking-wider px-1.5 py-0.5">In use here</span>}
-                  </div>
-                  <div className="text-[0.8125rem] text-[#1A1815] mt-1 leading-snug break-words">
-                    {p.caption || <em className="text-[#6B665E]">No caption</em>}
-                  </div>
-                  <div className="text-[0.6875rem] text-[#6B665E] break-words" data-testid={`building-pool-from-${p.id}`}>
-                    {`${p.kind.replace(/-/g, ' ')} · from ${doorName(byDoor[p.rental_ref])}`}
-                  </div>
-                  {record && <div className="text-[0.6875rem] text-[#6B665E]">a record: this gallery only, never the listing</div>}
-                  {used ? (
-                    <Btn onClick={() => move(p, false)} disabled={busy === p.id} aria-label={`Stop using ${p.caption || p.kind} on this door`}>
-                      {busy === p.id ? 'Saving…' : 'Stop using here'}
-                    </Btn>
-                  ) : (
-                    <Btn onClick={() => move(p, true)} disabled={busy === p.id || !onPlace} aria-label={`Use ${p.caption || p.kind} on this door`}>
-                      {busy === p.id ? 'Saving…' : 'Use on this door'}
-                    </Btn>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          {list.length > limit && (
-            <div className="mt-2">
-              <Btn onClick={() => setLimit((n) => n + POOL_PAGE)}>{`Show ${Math.min(POOL_PAGE, list.length - limit)} more of ${list.length - limit}`}</Btn>
-            </div>
-          )}
-          {said && <p className="text-sm mt-2" aria-live="polite" data-testid="building-pool-said">{said}</p>}
-        </div>
-      )}
-    </Card>
-  );
-}
+export { NasShelf };
 
 export function GalleryTab({
   door, rooms = [], photos = [], canManage = false, canAdd = canManage, busy = false, unread = false,
@@ -1837,6 +1534,12 @@ export function GalleryTab({
   // pool card lists the rest by which apartment holds them.
   buildingPhotos = [], buildingDoors = [], buildingPlaced = {}, buildingUnread = false,
   onPlaceBuilding = null, onUnplaceBuilding = null,
+  // ONE SAVE FOR A WHOLE ORDER (DR-2308): (ids, start) => {ok}, resolved once the
+  // page holds the new rows. Without it each move is written on its own.
+  onArrangePhotos = null,
+  // Which of the Pictures tabs to open on: 'add', 'archive', 'building', 'shared',
+  // or null for this home's own (Listing first).
+  openOn = null,
   // FROM THE NAS (DR-1002): the door's archive name on its record (0284) and
   // which NAS pictures it has already filed ({source: photo id}); null when
   // that read failed -- unknown, never "none".
@@ -1845,6 +1548,9 @@ export function GalleryTab({
   // tab opens, offered under every caption box, and a new one remembered when
   // a picture carrying it is saved. Injected in tests.
   namesOps = NAMES_OPS,
+  // Who a job started from a picture is from, and the reads and writes behind the
+  // picture's choices (DR-2311). Injected in tests.
+  actAs = 'landlord', pictureOps = undefined,
 }) {
   // Every picture opened or saved here carries the Poe Properties band and a
   // QR to this unit's listing (DR-0941): "all downloaded materials have our
@@ -1927,16 +1633,43 @@ export function GalleryTab({
   // back" meant reading captions down a single list. The kinds already exist
   // and are already on every row; they were simply never offered as a way to
   // LOOK. `null` means every kind, which stays the default on arrival.
-  const [only, setOnly] = useState(null);
+  //
+  // PICTURES OPENS ON THE LISTING (DR-2304). Darrell, 2026-12-24: "default the
+  // listing, so when we go in, we can see what the listing pictures look like
+  // initially... if we click something else, we can see what others". Every home,
+  // the same (his next screen: a home with 74 pictures and no Listing tab,
+  // "Where is listings? Where is us being able to pick what we want?"): with
+  // none chosen yet, Listing holds this home's pictures to tick and move.
+  const [picked, setPicked] = useState(undefined);
+  const [page, setPage] = useState(0);
+  const setOnly = (k) => { setPicked(k); setPage(0); setOrdering(false); };
+  const only = picked !== undefined ? picked : ((canManage && allShots.length) || allShots.some((p) => p.kind === 'listing') ? 'listing' : null);
   const counts = useMemo(() => {
     const m = new Map();
     for (const p of allShots) m.set(p.kind, (m.get(p.kind) || 0) + 1);
     return m;
   }, [allShots]);
-  const shown = useMemo(
-    () => (only ? allShots.filter((p) => p.kind === only) : allShots),
-    [allShots, only],
+  const choosing = canManage && only === 'listing' && !counts.get('listing');
+  // A photographed paper (a payment, a letter) is never a picture of the home.
+  const inKind = useMemo(
+    () => (choosing ? allShots.filter((p) => p.kind !== 'document-scan') : only ? allShots.filter((p) => p.kind === only) : allShots),
+    [allShots, only, choosing],
   );
+  const fast = useFastOrder(inKind, (ids) => onArrangePhotos(ids, startOf(ids, allShots, !only || isAdvertising(only))));
+  const shown = fast.list;
+  const [ordering, setOrdering] = useState(false);
+  // ONE ROW OF TABS, ONE THING UNDER IT (DR-2309). Darrell, 2026-12-24: "Why not
+  // have archive just be another tab in one of these tabs?... why is anything in
+  // a scroll down space?" The kinds, what is shared, the NAS archive, the
+  // building and adding a picture are all tabs; only the one chosen is drawn,
+  // and the archive is not read from the NAS until it is opened.
+  const [place, setPlace] = useState(openOn);
+  const hasShared = canManage && (sharedUnread || sharedPhotos.length > 0);
+  const view = place || (!allShots.length && hasShared ? 'shared' : 'own');
+  const goKind = (k) => { setOnly(k); setPlace('own'); };
+  const goPlace = (p) => { setPlace(p); setOrdering(false); };
+  const pageNow = Math.min(page, Math.max(0, Math.ceil(shown.length / PAGE) - 1));
+  const onPage = shown.slice(pageNow * PAGE, (pageNow + 1) * PAGE);
   // The apartment's pictures in THIS listing's order (DR-0984): what this door
   // placed first, then the rest in the owning door's order.
   const sharedArranged = useMemo(
@@ -1964,14 +1697,15 @@ export function GalleryTab({
     // card below it (DR-0963). Still NOT every photo on the door -- a tick
     // left behind in another kind tab must not be dragged along, which is the
     // rule `shown` was carrying before the shared card existed.
-    const visible = [...shown, ...sharedPhotos];
+    const visible = view === 'shared' ? sharedPhotos : shown;
     const ids = visible.filter((p) => chosen.has(p.id)).map((p) => p.id);
     if (!ids.length) return;
     setBulkSaid('');
     setMoving({ done: 0, total: ids.length });
     let saved = 0;
     for (const id of ids) {
-      const r = await onPatch?.(id, patch);
+      // The home is read again once, after the last one, not after each.
+      const r = await (id === ids[ids.length - 1] ? onPatch?.(id, patch) : onPatch?.(id, patch, { more: true }));
       if (!r || r.ok !== false) saved += 1;
       setMoving({ done: saved, total: ids.length });
     }
@@ -1984,6 +1718,12 @@ export function GalleryTab({
   // exactly those (one for "cover", two for a nudge) through the same onPatch
   // that edits a caption. sort_order is not frozen by the 0154 trigger.
   const arrange = (intent) => {
+    if (onArrangePhotos) {
+      const ids = shown.map((p) => p.id);
+      const id = intent.cover || intent.move;
+      fast.put(moveTo(ids, id, intent.cover ? 0 : intent.to ?? ids.indexOf(id) + intent.dir));
+      return;
+    }
     const { patches } = intent.cover
       ? makeCover(shown, intent.cover)
       : movePhoto(shown, intent.move, intent.dir);
@@ -2172,6 +1912,23 @@ export function GalleryTab({
   // Open a picture: draw what we have at once, then swap in the full image the
   // moment it arrives. A picture whose bytes cannot be fetched stays at its
   // thumbnail rather than going blank.
+  // EVERYTHING A PICTURE CAN DO, the same set wherever it is opened (DR-2311).
+  const [more, setMore] = useState(null);
+  const choicesFor = (p, getImage = null) => (
+    <PictureChoices
+      key={p.id || p.key} photo={p} caption={p.caption || ''} rentalId={doorId} role={actAs}
+      getImage={getImage || (async () => p.storage_path || (await loadImage?.(p.id)) || '')}
+      fileName={stampFileName([doorLabel, p.caption].filter(Boolean).join(' '))}
+      stamp={stamp} onChanged={onDone} {...(pictureOps ? { ops: pictureOps } : {})}
+      editor={onPatch ? (row) => <PhotoEditor photo={row} rooms={row.rental_ref === doorId ? live : []} busy={busy} onAddRoom={row.rental_ref === doorId ? onAddRoom : null} onSave={(patch) => onPatch(row.id, patch)} /> : null}
+      onRemove={onPatch && actAs === 'landlord' ? (row) => {
+        if (typeof window !== 'undefined' && !window.confirm('Take this out of the gallery of every home that uses it? Nothing is deleted.')) return;
+        onPatch(row.id, { archived_at: new Date().toISOString() });
+      } : null}
+    />
+  );
+  const moreRow = (p) => more === p.id && <li key={`${p.id}-more`} className="col-span-full border-2 border-[#2F5D50] bg-white p-2">{choicesFor(p)}</li>;
+  const moreBtn = (p) => <Btn onClick={() => setMore(more === p.id ? null : p.id)} data-testid={`more-${p.id}`} aria-expanded={more === p.id}>{more === p.id ? 'Less' : 'More'}</Btn>;
   const openAt = async (idx) => {
     setOpen(idx);
     const p = viewable[idx];
@@ -2187,9 +1944,177 @@ export function GalleryTab({
   const pickBtn = 'inline-flex items-center justify-center text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-[#2F5D50]';
   const roomName = (id) => rooms.find((r) => r.id === id)?.name || null;
 
+  const tab = (id, on, words, go) => (
+    <button
+      key={id} type="button" role="tab" aria-selected={on} onClick={go} data-testid={`gallery-${id}`}
+      className={`text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] ${on ? 'bg-[#2F5D50] text-white border-[#2F5D50]' : 'bg-white text-[#1A1815] border-[#E8E4DC]'}`}
+    >{words}</button>
+  );
+  const own = view === 'own';
+  // Listing first, then the kinds this home has, and the one being added.
+  const kindTabs = [...new Set([...(canManage || counts.has('listing') ? ['listing'] : []), ...counts.keys(), ...(only ? [only] : []), ...(canAdd ? [f.kind] : [])])];
+  const tabs = (
+    <div className="flex flex-wrap gap-1 mb-3" role="tablist" aria-label="Which pictures" data-testid="gallery-kinds">
+      {kindTabs.map((k) => tab(`kind-${k}`, own && only === k, `${k.replace(/-/g, ' ')} (${counts.get(k) || 0})`, () => goKind(k)))}
+      {tab('kind-all', own && only === null, `Every kind (${allShots.length})`, () => goKind(null))}
+      {hasShared && tab('place-shared', view === 'shared', sharedUnread ? 'Shared' : `Shared (${sharedPhotos.length})`, () => goPlace('shared'))}
+      {canManage && (buildingUnread || buildingPhotos.length > 0) && tab('place-building', view === 'building', buildingUnread ? 'Building' : `Building (${buildingPhotos.length})`, () => goPlace('building'))}
+      {canAdd && tab('place-add', view === 'add', pending.length ? `Add a picture (${pending.length} waiting)` : 'Add a picture', () => goPlace('add'))}
+      {/* LAST, ALWAYS (DR-2309): the raw store, after everything already chosen. */}
+      {canAdd && hasBridgeToken() && tab('place-archive', view === 'archive', 'Archive', () => goPlace('archive'))}
+    </div>
+  );
+  const tickBar = (
+    <>
+        {/* TICK THEM AND MOVE THEM (DR-0949, DR-0951, DR-0961). No arming
+            step: the checkmarks are on the pictures themselves, in whichever
+            kind tab he is looking at, and the first button names the move he
+            actually keeps making. */}
+        {/* BED B HAS NO PICTURES OF ITS OWN and must still get the buttons
+            (DR-0963): gating this on `allShots.length > 1` alone would have
+            shipped a shared card with nothing able to act on it, which is the
+            half-feature he has now caught me at twice. */}
+        {canManage && allShots.length + sharedPhotos.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <Btn
+              onClick={() => setChosen(new Set((view === 'shared' ? sharedPhotos : onPage).map((p) => p.id)))}
+              data-testid="gallery-choose-all"
+            >{`Tick all ${(view === 'shared' ? sharedPhotos : onPage).length} shown`}</Btn>
+            {chosen.size > 0 && (
+              <Btn
+                onClick={() => { setChosen(new Set()); setBulkSaid(''); }}
+                data-testid="gallery-choose-none"
+              >Untick all</Btn>
+            )}
+            <span className="text-[0.75rem] text-[#5A5751]" data-testid="gallery-chosen-count">
+              {chosen.size === 0 ? 'Tick the pictures you want to move' : `${chosen.size} ticked`}
+            </span>
+            {/* THE ONE-TAP PATH, NAMED FOR WHAT IT DOES. Everything else on
+                this bar is still here; this is simply the move he asked for by
+                name, without going through a field picker and a kind picker
+                first. It carries the same red sentence underneath, because it
+                is the same change: a record becoming advertising (DR-0906). */}
+            {chosen.size > 0 && (
+              <Btn
+                tone="primary" disabled={busy || !!moving}
+                data-testid="gallery-move-to-listing"
+                onClick={() => applyToChosen({ kind: 'listing' }, (saved, total) => `${saved} of ${total} are now listing.`)}
+              >{moving ? `Moving ${moving.done} of ${moving.total}…` : `Move ${chosen.size} to listing`}</Btn>
+            )}
+            {/* THE RED SENTENCE RIDES THE BUTTON IT BELONGS TO (DR-0906,
+                DR-0961). The one-tap path is one tap from public, so the
+                warning is on screen whenever that button is. The field-picker
+                path keeps its own warning for the OTHER advertising kinds,
+                and excludes 'listing' so the two never stack. */}
+            {chosen.size > 0 && (
+              <p className="w-full text-[0.75rem] text-[#B85838] leading-snug" data-testid="gallery-move-to-listing-warning">
+                <strong>Moving to listing makes them advertising.</strong> A listing picture
+                is the only kind a stranger can see — and only while this door is advertised
+                and nobody lives in it. The pictures are not copied; these same ones move.
+              </p>
+            )}
+            {chosen.size > 0 && (
+              <>
+                <select
+                  className="text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]"
+                  value={bulkField} aria-label="What to set for the chosen pictures"
+                  data-testid="gallery-bulk-field"
+                  onChange={(e) => setBulkField(e.target.value)}
+                >
+                  <option value="room">Set the room</option>
+                  <option value="kind">Set what it is</option>
+                </select>
+                {bulkField === 'room' ? (
+                  <select
+                    className="text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]"
+                    value={bulkRoom} aria-label="Room for the chosen pictures"
+                    data-testid="gallery-bulk-room"
+                    onChange={(e) => setBulkRoom(e.target.value)}
+                  >
+                    <option value="">Not a specific room</option>
+                    {live.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                  </select>
+                ) : (
+                  /* THE SAME TWO NAMED GROUPS AS THE ADD PANEL (DR-0906): they
+                     are not two flavours of one thing. */
+                  <select
+                    className="text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]"
+                    value={bulkKind} aria-label="What the chosen pictures are"
+                    data-testid="gallery-bulk-kind"
+                    onChange={(e) => setBulkKind(e.target.value)}
+                  >
+                    <optgroup label="A record — stays inside the app">
+                      {RECORD_KINDS.map((k) => <option key={k} value={k}>{k.replace(/-/g, ' ')}</option>)}
+                    </optgroup>
+                    <optgroup label="Advertising — a stranger can see this">
+                      {ADVERTISING_KINDS.map((k) => <option key={k} value={k}>{k.replace(/-/g, ' ')}</option>)}
+                    </optgroup>
+                  </select>
+                )}
+                <Btn
+                  tone="primary" disabled={busy || !!moving}
+                  data-testid="gallery-bulk-apply"
+                  onClick={() => {
+                    const patch = bulkField === 'kind'
+                      ? { kind: bulkKind }
+                      : { room_id: bulkRoom || null };
+                    const where = bulkField === 'kind'
+                      ? bulkKind.replace(/-/g, ' ')
+                      : (bulkRoom
+                        ? (live.find((r) => r.id === bulkRoom)?.name || 'that room')
+                        : 'no specific room');
+                    return applyToChosen(patch, (saved, total) => (
+                      bulkField === 'kind'
+                        ? `${saved} of ${total} are now ${where}.`
+                        : `${saved} of ${total} filed to ${where}.`
+                    ));
+                  }}
+                >{moving
+                  ? `Moving ${moving.done} of ${moving.total}…`
+                  : (bulkField === 'kind' ? `Change ${chosen.size}` : `File ${chosen.size} here`)}</Btn>
+              </>
+            )}
+            {/* HOW FAR IT HAS GOT (DR-0961). A real bar driven by the loop's
+                own counter, not a spinner: eighteen pictures is eighteen
+                separate writes and a long enough wait to abandon. */}
+            {moving && (
+              <div className="w-full" data-testid="gallery-move-progress">
+                <div className="h-2 w-full bg-[#E8E4DC]" role="progressbar"
+                  aria-valuenow={moving.done} aria-valuemin={0} aria-valuemax={moving.total}
+                  aria-label="Moving the ticked pictures">
+                  <div className="h-2 bg-[#2F5D50]" style={{ width: `${Math.round((moving.done / Math.max(moving.total, 1)) * 100)}%` }} />
+                </div>
+                <span className="text-[0.75rem] text-[#5A5751]">
+                  {`Moving ${moving.done} of ${moving.total}… don’t leave this screen.`}
+                </span>
+              </div>
+            )}
+            {chosen.size > 0 && bulkField === 'kind' && isAdvertising(bulkKind) && bulkKind !== 'listing' && (
+              /* THE SAME EXCEPTION IN THE SAME RED REGISTER as the add panel
+                 (DR-0906). Turning records into advertising is exactly what he
+                 asked for — "move pictures to the advertisement sections ...
+                 I don't want to have to re-upload when we already have them" —
+                 and it is also the one change that makes a picture of the
+                 inside of a place publicly visible. Offered, and said plainly,
+                 on the same screen as the button. */
+              <p className="w-full text-[0.75rem] text-[#B85838] leading-snug" data-testid="gallery-bulk-advertising">
+                <strong>This makes them advertising.</strong> A listing picture is the only
+                kind a stranger can see — and only while this door is advertised and nobody
+                lives in it. The pictures are not copied; these same ones move.
+              </p>
+            )}
+            {bulkSaid && (
+              <span className="text-[0.75rem] text-[#2F5D50]" data-testid="gallery-bulk-said">{bulkSaid}</span>
+            )}
+          </div>
+        )}
+    </>
+  );
+
   return (
     <>
-      {canAdd && (
+      {tabs}
+      {canAdd && view === 'add' && (
         <Card title="Add a picture">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="sm:col-span-2">
@@ -2217,6 +2142,8 @@ export function GalleryTab({
               </div>
               <span className="block text-[0.75rem] text-[#6B665E] mt-1">Take as many as you like — they queue up below, each with its own caption.</span>
             </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="sm:col-span-2">
               <span className={lbl}>Caption for the set</span>
               <CaptionField
@@ -2442,186 +2369,16 @@ export function GalleryTab({
         </Card>
       )}
 
-      {canAdd && hasBridgeToken() && (
-        <NasShelf door={door} archive={archive} nasFiled={nasFiled} recordKind={isAdvertising(f.kind) ? rememberedKind() : f.kind} onAdd={onAdd} onDone={onDone} />
-      )}
-
-      {/* WHAT IS THIS DOOR'S AND WHAT IS SHARED (DR-1022). Darrell read
-          "PICTURES (3)" over a door whose buttons said "Tick all 40 shown"
-          and concluded 37 were gone; they were in the shared card below.
-          The heading now says both counts when the apartment lends any. */}
-      <Card title={only
-        ? `${only.replace(/-/g, ' ')} (${shown.length} of ${allShots.length})`
-        : (sharedPhotos.length ? `Pictures (${allShots.length} of this door · ${sharedPhotos.length} shared with the apartment, below)` : `Pictures (${allShots.length})`)}>
-        {/* LOOK BY KIND (DR-0908). Only the kinds this door actually has, so
-            the strip never offers an empty answer. "Every kind" stays first
-            and is the default. */}
-        {allShots.length > 0 && (
-          <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Which pictures" data-testid="gallery-kinds">
-            <button
-              type="button" role="tab" aria-selected={only === null}
-              onClick={() => setOnly(null)}
-              data-testid="gallery-kind-all"
-              className={`text-[0.625rem] uppercase tracking-wider px-2 py-1 min-h-[32px] border ${
-                only === null ? 'bg-[#2F5D50] text-white border-[#2F5D50]' : 'bg-white text-[#1A1815] border-[#E8E4DC]'}`}
-            >Every kind ({allShots.length})</button>
-            {/* EVERY OPTION SHOWS ITS IMAGES (DR-0908). Darrell: "All options
-                show their images". So the kinds this door HAS are listed with
-                their counts, and the one currently being looked at or added is
-                always listed too — picking a kind must never lead to a strip
-                that has forgotten it. */}
-            {[...new Set([...counts.keys(), ...(only ? [only] : []), f.kind])].map((k) => (
-              <button
-                key={k} type="button" role="tab" aria-selected={only === k}
-                onClick={() => setOnly(k)}
-                className={`text-[0.625rem] uppercase tracking-wider px-2 py-1 min-h-[32px] border ${
-                  only === k ? 'bg-[#2F5D50] text-white border-[#2F5D50]' : 'bg-white text-[#1A1815] border-[#E8E4DC]'}`}
-              >{k.replace(/-/g, ' ')} ({counts.get(k) || 0})</button>
-            ))}
-          </div>
+      {/* WHAT IS THIS DOOR'S AND WHAT IS SHARED (DR-1022): the heading counts this
+          home's own; what the apartment lends has its own tab, with its count. */}
+      {own && (
+      <Card title={only ? `${only.replace(/-/g, ' ')} (${choosing ? 0 : shown.length} of ${allShots.length})` : hasShared && sharedPhotos.length ? `Pictures (${allShots.length} of this door · ${sharedPhotos.length} more under Shared)` : `Pictures (${allShots.length})`}>
+        {choosing && shown.length > 0 && (
+          <p className="text-sm text-[#1A1815] mb-2" data-testid="gallery-choose-listing">
+            None on the listing yet. Tick the ones you want, then <strong>Move to listing</strong>.
+          </p>
         )}
-        {/* TICK THEM AND MOVE THEM (DR-0949, DR-0951, DR-0961). No arming
-            step: the checkmarks are on the pictures themselves, in whichever
-            kind tab he is looking at, and the first button names the move he
-            actually keeps making. */}
-        {/* BED B HAS NO PICTURES OF ITS OWN and must still get the buttons
-            (DR-0963): gating this on `allShots.length > 1` alone would have
-            shipped a shared card with nothing able to act on it, which is the
-            half-feature he has now caught me at twice. */}
-        {canManage && allShots.length + sharedPhotos.length > 1 && (
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <Btn
-              onClick={() => setChosen(new Set([...shown, ...sharedPhotos].map((p) => p.id)))}
-              data-testid="gallery-choose-all"
-            >{`Tick all ${shown.length + sharedPhotos.length} shown`}</Btn>
-            {chosen.size > 0 && (
-              <Btn
-                onClick={() => { setChosen(new Set()); setBulkSaid(''); }}
-                data-testid="gallery-choose-none"
-              >Untick all</Btn>
-            )}
-            <span className="text-[0.75rem] text-[#5A5751]" data-testid="gallery-chosen-count">
-              {chosen.size === 0 ? 'Tick the pictures you want to move' : `${chosen.size} ticked`}
-            </span>
-            {/* THE ONE-TAP PATH, NAMED FOR WHAT IT DOES. Everything else on
-                this bar is still here; this is simply the move he asked for by
-                name, without going through a field picker and a kind picker
-                first. It carries the same red sentence underneath, because it
-                is the same change: a record becoming advertising (DR-0906). */}
-            {chosen.size > 0 && (
-              <Btn
-                tone="primary" disabled={busy || !!moving}
-                data-testid="gallery-move-to-listing"
-                onClick={() => applyToChosen({ kind: 'listing' }, (saved, total) => `${saved} of ${total} are now listing.`)}
-              >{moving ? `Moving ${moving.done} of ${moving.total}…` : `Move ${chosen.size} to listing`}</Btn>
-            )}
-            {/* THE RED SENTENCE RIDES THE BUTTON IT BELONGS TO (DR-0906,
-                DR-0961). The one-tap path is one tap from public, so the
-                warning is on screen whenever that button is. The field-picker
-                path keeps its own warning for the OTHER advertising kinds,
-                and excludes 'listing' so the two never stack. */}
-            {chosen.size > 0 && (
-              <p className="w-full text-[0.75rem] text-[#B85838] leading-snug" data-testid="gallery-move-to-listing-warning">
-                <strong>Moving to listing makes them advertising.</strong> A listing picture
-                is the only kind a stranger can see — and only while this door is advertised
-                and nobody lives in it. The pictures are not copied; these same ones move.
-              </p>
-            )}
-            {chosen.size > 0 && (
-              <>
-                <select
-                  className="text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]"
-                  value={bulkField} aria-label="What to set for the chosen pictures"
-                  data-testid="gallery-bulk-field"
-                  onChange={(e) => setBulkField(e.target.value)}
-                >
-                  <option value="room">Set the room</option>
-                  <option value="kind">Set what it is</option>
-                </select>
-                {bulkField === 'room' ? (
-                  <select
-                    className="text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]"
-                    value={bulkRoom} aria-label="Room for the chosen pictures"
-                    data-testid="gallery-bulk-room"
-                    onChange={(e) => setBulkRoom(e.target.value)}
-                  >
-                    <option value="">Not a specific room</option>
-                    {live.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-                  </select>
-                ) : (
-                  /* THE SAME TWO NAMED GROUPS AS THE ADD PANEL (DR-0906): they
-                     are not two flavours of one thing. */
-                  <select
-                    className="text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]"
-                    value={bulkKind} aria-label="What the chosen pictures are"
-                    data-testid="gallery-bulk-kind"
-                    onChange={(e) => setBulkKind(e.target.value)}
-                  >
-                    <optgroup label="A record — stays inside the app">
-                      {RECORD_KINDS.map((k) => <option key={k} value={k}>{k.replace(/-/g, ' ')}</option>)}
-                    </optgroup>
-                    <optgroup label="Advertising — a stranger can see this">
-                      {ADVERTISING_KINDS.map((k) => <option key={k} value={k}>{k.replace(/-/g, ' ')}</option>)}
-                    </optgroup>
-                  </select>
-                )}
-                <Btn
-                  tone="primary" disabled={busy || !!moving}
-                  data-testid="gallery-bulk-apply"
-                  onClick={() => {
-                    const patch = bulkField === 'kind'
-                      ? { kind: bulkKind }
-                      : { room_id: bulkRoom || null };
-                    const where = bulkField === 'kind'
-                      ? bulkKind.replace(/-/g, ' ')
-                      : (bulkRoom
-                        ? (live.find((r) => r.id === bulkRoom)?.name || 'that room')
-                        : 'no specific room');
-                    return applyToChosen(patch, (saved, total) => (
-                      bulkField === 'kind'
-                        ? `${saved} of ${total} are now ${where}.`
-                        : `${saved} of ${total} filed to ${where}.`
-                    ));
-                  }}
-                >{moving
-                  ? `Moving ${moving.done} of ${moving.total}…`
-                  : (bulkField === 'kind' ? `Change ${chosen.size}` : `File ${chosen.size} here`)}</Btn>
-              </>
-            )}
-            {/* HOW FAR IT HAS GOT (DR-0961). A real bar driven by the loop's
-                own counter, not a spinner: eighteen pictures is eighteen
-                separate writes and a long enough wait to abandon. */}
-            {moving && (
-              <div className="w-full" data-testid="gallery-move-progress">
-                <div className="h-2 w-full bg-[#E8E4DC]" role="progressbar"
-                  aria-valuenow={moving.done} aria-valuemin={0} aria-valuemax={moving.total}
-                  aria-label="Moving the ticked pictures">
-                  <div className="h-2 bg-[#2F5D50]" style={{ width: `${Math.round((moving.done / Math.max(moving.total, 1)) * 100)}%` }} />
-                </div>
-                <span className="text-[0.75rem] text-[#5A5751]">
-                  {`Moving ${moving.done} of ${moving.total}… don’t leave this screen.`}
-                </span>
-              </div>
-            )}
-            {chosen.size > 0 && bulkField === 'kind' && isAdvertising(bulkKind) && bulkKind !== 'listing' && (
-              /* THE SAME EXCEPTION IN THE SAME RED REGISTER as the add panel
-                 (DR-0906). Turning records into advertising is exactly what he
-                 asked for — "move pictures to the advertisement sections ...
-                 I don't want to have to re-upload when we already have them" —
-                 and it is also the one change that makes a picture of the
-                 inside of a place publicly visible. Offered, and said plainly,
-                 on the same screen as the button. */
-              <p className="w-full text-[0.75rem] text-[#B85838] leading-snug" data-testid="gallery-bulk-advertising">
-                <strong>This makes them advertising.</strong> A listing picture is the only
-                kind a stranger can see — and only while this door is advertised and nobody
-                lives in it. The pictures are not copied; these same ones move.
-              </p>
-            )}
-            {bulkSaid && (
-              <span className="text-[0.75rem] text-[#2F5D50]" data-testid="gallery-bulk-said">{bulkSaid}</span>
-            )}
-          </div>
-        )}
+        {tickBar}
         {only && shown.length === 0 && (
           <p className="text-sm text-[#6B665E] mb-2">
             No {only.replace(/-/g, ' ')} pictures at this door yet.
@@ -2659,12 +2416,21 @@ export function GalleryTab({
           <Empty>
             No pictures filed to this door&rsquo;s record yet.
             {canAdd && hasBridgeToken() && archive
-              ? ' This door’s NAS archive is below: file some or all, and everyone on this door sees them.'
+              ? ' Open Archive above: pick some or all, and everyone on this door sees them.'
               : archive ? ' The family keeps this door’s archive on the NAS; what they file shows here.' : ''}
           </Empty>
         ) : shown.length === 0 ? null : (
+          <>
+          {canManage && onArrangePhotos && shown.length > 1 && shown.length <= 120 && !ordering && !choosing && (
+            <div className="mb-2"><Btn onClick={() => setOrdering(true)} data-testid="set-the-order">Set the order: drag, or tap 1, 2, 3</Btn></div>
+          )}
+          {fast.said && <p className="text-[0.8125rem] text-[#1A1815] mb-2" role="status" data-testid="order-said">{fast.said}</p>}
+          {ordering ? (
+            <PictureOrder photos={shown} loadImage={loadImage} loadThumb={loadThumb} onCancel={() => setOrdering(false)} onDone={(ids) => { setOrdering(false); fast.put(ids, true); }} />
+          ) : (<>
+          <PicturePager id="own-top" page={pageNow} total={shown.length} onPage={setPage} />
           <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {shown.map((p, idx) => (
+            {onPage.map((p, i) => [p, pageNow * PAGE + i]).flatMap(([p, idx]) => [
               <li key={p.id} className="border border-[#E8E4DC] bg-white p-2">
                 <div className="relative">
                   {/* ON EVERY PICTURE, IN EVERY SECTION (DR-0961), not behind
@@ -2687,7 +2453,7 @@ export function GalleryTab({
                   <button type="button" onClick={() => openAt(idx)} className="block w-full cursor-zoom-in" aria-label={`Open ${p.caption || p.kind}`}>
                     <SharpPicture photo={p} loadImage={loadImage} loadThumb={loadThumb} alt={p.caption || p.kind} className="aspect-square w-full object-cover" />
                   </button>
-                  {idx === 0 && (
+                  {idx === 0 && !choosing && (
                     <span className="absolute top-1 left-1 bg-[#2F5D50] text-white text-[0.625rem] uppercase tracking-wider px-1.5 py-0.5">Cover</span>
                   )}
                 </div>
@@ -2704,33 +2470,48 @@ export function GalleryTab({
                     </div>
                     {canManage && (
                       <>
-                        {shown.length > 1 && (
+                        {shown.length > 1 && !choosing && (
                           <div className="flex flex-wrap items-center gap-1 mt-1">
                             <Btn onClick={() => arrange({ cover: p.id })} disabled={busy || idx === 0}>Cover</Btn>
                             <Btn onClick={() => arrange({ move: p.id, dir: -1 })} disabled={busy || idx === 0} aria-label="Move earlier">←</Btn>
                             <Btn onClick={() => arrange({ move: p.id, dir: 1 })} disabled={busy || idx === shown.length - 1} aria-label="Move later">→</Btn>
+                            {onArrangePhotos && shown.length <= 120 && (
+                              <select
+                                className="border border-[#E8E4DC] bg-white text-[#1A1815] text-[0.8125rem] px-1 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
+                                value={idx} aria-label={`Place of ${p.caption || p.kind}`} data-testid={`place-${p.id}`}
+                                onChange={(e) => arrange({ move: p.id, to: Number(e.target.value) })}
+                              >
+                                {shown.map((x, n) => <option key={x.id} value={n}>{`Place ${n + 1}`}</option>)}
+                              </select>
+                            )}
                           </div>
                         )}
                         <div className="flex flex-wrap gap-1 mt-1">
                           <Btn onClick={() => setEditing(p.id)} disabled={busy}>Edit</Btn>
-                          <Btn
+                          {moreBtn(p)}
+                          {actAs === 'landlord' && <Btn
                             disabled={busy}
                             onClick={() => {
                               if (typeof window !== 'undefined'
                                 && !window.confirm('Remove this from the gallery? It stays on the property’s record — nothing is deleted.')) return;
                               onPatch?.(p.id, { archived_at: new Date().toISOString() });
                             }}
-                          >Remove</Btn>
+                          >Remove</Btn>}
                         </div>
                       </>
                     )}
                   </>
                 )}
-              </li>
-            ))}
+              </li>,
+              moreRow(p),
+            ])}
           </ul>
+          <PicturePager id="own-bottom" page={pageNow} total={shown.length} onPage={setPage} />
+          </>)}
+          </>
         )}
       </Card>
+      )}
 
       {/* =====================================================================
           THE REST OF THE APARTMENT (DR-0963)
@@ -2747,8 +2528,9 @@ export function GalleryTab({
           has now refused twice). Working on one here works on the real row,
           which serves both doors at once, and that is the point of a shared
           home rather than a limitation of it. */}
-      {canManage && (sharedUnread || sharedPhotos.length > 0) && (
+      {hasShared && view === 'shared' && (
         <Card title={placedBuilding.length ? `Shared with this door (${sharedPhotos.length})` : `Shared with this apartment (${sharedPhotos.length})`}>
+          {tickBar}
           {sharedUnread ? (
             /* A READ THAT FAILED IS NOT AN APARTMENT WITH NO PICTURES
                (DR-0946). Saying "none" here would be the same invented
@@ -2779,7 +2561,7 @@ export function GalleryTab({
               </p>
               )}
               <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {sharedArranged.map((p, i) => (
+                {sharedArranged.flatMap((p, i) => [
                   <li key={p.id} className="border border-[#E8E4DC] bg-white p-2" data-testid={`gallery-shared-${p.id}`}>
                     <div className="relative">
                       {canManage && (
@@ -2822,20 +2604,31 @@ export function GalleryTab({
                         <Btn onClick={() => arrangeShared(makeCover(sharedArranged, p.id))} disabled={i === 0}>Make this listing&rsquo;s cover</Btn>
                       </div>
                     )}
-                  </li>
-                ))}
+                    {canManage && <div className="mt-1">{moreBtn(p)}</div>}
+                  </li>,
+                  moreRow(p),
+                ])}
               </ul>
             </>
           )}
         </Card>
       )}
 
-      {canManage && (buildingUnread || buildingPhotos.length > 0) && (
+      {canAdd && hasBridgeToken() && view === 'archive' && (
+        <NasShelf door={door} archive={archive} nasFiled={nasFiled} recordKind={isAdvertising(f.kind) ? rememberedKind() : f.kind} onAdd={onAdd} onDone={onDone} kinds={RECORD_KINDS} choices={choicesFor}
+          frontOrder={Math.min(20, ...[...allShots.map((p) => p.sort_order), ...Object.values(sharedOrder || {})].filter((n) => Number.isFinite(n))) - 10}
+          onFront={onPatch ? (id, sort_order) => onPatch(id, { sort_order, kind: 'listing' }) : null} />
+      )}
+
+      {canManage && view === 'building' && (buildingUnread || buildingPhotos.length > 0) && (
         <BuildingPool
           photos={buildingPhotos} doors={buildingDoors} placed={buildingPlaced}
-          unread={buildingUnread} loadImage={loadImage} loadThumb={loadThumb}
+          unread={buildingUnread} loadImage={loadImage} loadThumb={loadThumb} choices={choicesFor}
           onPlace={onPlaceBuilding} onUnplace={onUnplaceBuilding}
           nextPosition={Math.max(0, ...Object.values(sharedOrder || {}).map(Number).filter(Number.isFinite)) + 10}
+          // A door's own listing pictures lead its listing (0314), so a borrowed
+          // one can be the front only while it has none of its own.
+          frontPosition={allShots.some((p) => p.kind === 'listing') ? null : Math.min(10, ...Object.values(sharedOrder || {}).map(Number).filter(Number.isFinite)) - 10}
         />
       )}
 
@@ -3006,7 +2799,7 @@ function PhotoEditor({ photo, rooms, onSave, onAddRoom, busy }) {
 export const MAX_DOCUMENT_BYTES = 3 * 1024 * 1024;
 
 export function FilesTab({
-  door, tenancies = [], documents = [], canManage = false, busy = false, onAdd, onPatch,
+  door, tenancies = [], documents = [], canManage = false, canRemove = false, busy = false, onAdd, onPatch,
 }) {
   const [f, setF] = useState({ title: '', kind: 'lease', note: '', tenancyId: '', effectiveOn: '' });
   const [pending, setPending] = useState(null);
@@ -3142,14 +2935,14 @@ export function FilesTab({
                     {canManage && (
                       <div className="flex flex-wrap gap-1">
                         <Btn onClick={() => setEditing(d.id)} disabled={busy}>Edit</Btn>
-                        <Btn
+                        {canRemove && <Btn
                           disabled={busy}
                           onClick={() => {
                             if (typeof window !== 'undefined'
                               && !window.confirm(`Remove "${d.title}"? It stays on the property’s record — nothing is deleted.`)) return;
                             onPatch?.(d.id, { archived_at: new Date().toISOString() });
                           }}
-                        >Remove</Btn>
+                        >Remove</Btn>}
                       </div>
                     )}
                   </div>

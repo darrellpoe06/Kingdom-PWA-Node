@@ -23,6 +23,7 @@
 // PURE (no React, no network); TlcPublicDoor.jsx renders it.
 // =============================================================================
 import { TLC_BRAND } from './tlc-practice.js';
+import { onBareDoor } from './bare-door.js';
 import { setThemeScope, TLC_DEFAULT_THEME } from './theme-css.js';
 
 // The door's shareable front-door on poetech.us: the static entry page
@@ -54,6 +55,7 @@ export function isTlcDoorContext(search) {
     : (typeof window !== 'undefined' && window.location ? window.location.search : '');
   try {
     const v = new URLSearchParams(s).get('tlc');
+    if (v === null && typeof search !== 'string') return onBareDoor('tlc');
     return v !== null && v !== '' && v !== '0' && v !== 'false';
   } catch {
     return false;

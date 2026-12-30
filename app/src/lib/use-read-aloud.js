@@ -18,22 +18,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTextToSpeech, waitForVoices, PHONE_DEFAULT_VOICE } from './tts.js';
 import { takeFloor } from './voice-floor.js';
 import {
-  useReadingVoice, isPersonVoiceId, personKeyOf, isSystemVoiceId, SYSTEM_VOICE_ID, personVoiceId,
+  useReadingVoice, isPersonVoiceId, personKeyOf, isSystemVoiceId, SYSTEM_VOICE_ID, HOUSE_MAN_ID, HOUSE_WOMAN_ID, houseVoiceId, personVoiceId,
 } from './reading-voice.js';
 import { mergeVoiceCatalog, canCloneVoice, isVoiceEntitled, resolveVoiceProvider, KIND, SYSTEM_VOICE } from './voice-registry.js';
 import { buildStandInAssignments, resolveVoiceURIForId, standInPitch } from './voice-assignment.js';
 // A VOICE KEEPS ITS OWN PITCH (DR-0801): picking a voice brings back the
 // sound shaped for it, so one engine voice can be several readers.
-import { loadVoiceShapes, saveVoiceShape, shapeFor, clampPitch, nextPitch, DEFAULT_PITCH as SHAPE_DEFAULT_PITCH } from './voice-shape.js';
+import { loadVoiceShapes, saveVoiceShape, shapeFor, clampPitch, nextPitch } from './voice-shape.js';
+import { needsShape, shapeBlob, shapeGot, swapOnElement } from './voice-pitch-clip.js'; // the same pitch on a recorded voice (DR-2568)
 import { loadPersonaVoiceMap } from './persona-voice-prefs.js';
-import { isVoiceServiceReady, synthesizeSpeech, activeVoiceEndpoint, builtInVoiceSupport, voiceServiceHealth, voiceServiceEngine, probeVoiceService, speakTimeoutFor, mayAttemptStudio, isStudioRoadProblem, synthesizeLite, mayTryLiteVoice, markLiteVoiceMiss, isPlayRefusal, liteVoiceReasonText, LITE_FIRST_TIMEOUT_MS, SPEAK_TIMEOUT_MS, voiceSpeedFor, residualRate } from './voice-service.js';
+import { NO_SUCH_VOICE, isVoiceServiceReady, synthesizeSpeech, activeVoiceEndpoint, builtInVoiceSupport, voiceServiceHealth, voiceServiceEngine, probeVoiceService, speakTimeoutFor, mayAttemptStudio, isStudioRoadProblem, synthesizeLite, mayTryLiteVoice, markLiteVoiceMiss, isPlayRefusal, liteVoiceReasonText, firstTimeoutFor, SPEAK_TIMEOUT_MS, voiceSpeedFor, residualRate } from './voice-service.js';
 import { chunkForClips, createClipQueue, speakPieceOnPhone } from './clip-queue.js';
 import { clipKey, createClipSource, deviceClipCache, AHEAD_CONCURRENCY } from './clip-cache.js';
 import { joinClipBlobs } from './joined-clip.js';
-import { synthesizeOnDevice, checkDeviceVoice } from './device-voice.js';
+import { checkDeviceVoice } from './device-voice.js';
+import { deviceVoicePiece, deviceVoiceReady } from './device-voice-piece.js';
 import { heldForVoiceNotice } from './reading-voice-hold.js';
 import { keepVoiceOnWifi } from './keep-voice-on-wifi.js';
-import { mayUseDeviceVoice, keepsAhead, realtimeFactor } from './device-voice-fallback.js';
 import { loadReference, blobToDataUri } from './voice-reference.js';
 import { loadVoiceProfiles } from './voice-sync.js';
 import { createBackgroundAudio, silentWavDataUri } from './background-audio.js';
@@ -52,6 +53,9 @@ import { MY_VOICE, myVoiceLabel, myVoiceStatus, myVoiceLine } from './my-voice.j
 import { hasBridgeToken } from './nas-photos.js';
 import { provisionBridgeToken } from './bridge-provision.js';
 import { setDownloadVoice } from './lesson-downloads.js';
+import { genderOfPick, voiceKeyOfPick, houseVoiceURI, readingPitch } from './whose-voice.js';
+import { DEVICE_VOICES, FAMILY_VOICES } from './our-voices.js';
+import { familyVoicesHere } from './family-voices-here.js';
 import { newReadingPin, deviceVoiceForPin, genderOfDeviceVoice } from './reading-voice-pin.js';
 import { createTripLog } from './reader-trip.js';
 import { useReadingHold } from './update-while-reading.js';
@@ -73,44 +77,8 @@ const pageHidden = () => typeof document !== 'undefined' && document.visibilityS
 export const DARK_RETRY_MS = [5000, 10000, 20000, 40000, 60000, 120000];
 const sentenceCase = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 
-// THE VOICE ALREADY ON THIS DEVICE (DR-0881). `ready` holds the voices found
-// KEPT (state 'ready'; `cached` is an always-truthy object, DR-1494); a voice
-// not kept is asked again, so one kept mid-session (on wifi, by the button) is
-// used at once. `stoodDown` latches when a piece proves this device synthesises
-// slower than it speaks, so a slow box tries once rather than stuttering.
-const deviceVoice = { ready: {}, stoodDown: false, lastFactor: null };
-
-/** Tests only — the session latch would otherwise leak between cases. */
-export function _resetDeviceVoiceFallback() {
-  deviceVoice.ready = {}; deviceVoice.stoodDown = false; deviceVoice.lastFactor = null;
-}
-
-/** Is this voice's model kept in this device's cache? Never throws. */
-async function deviceVoiceReady(voice = 'male') {
-  if (deviceVoice.ready[voice]) return true;
-  try { const v = await checkDeviceVoice({ voice }); deviceVoice.ready[voice] = !!(v && v.state === 'ready'); } catch (_) { return false; }
-  return deviceVoice.ready[voice];
-}
-
-/**
- * One piece in the Piper that lives here. Returns the synthesizeLite shape, or
- * null when this device may not or should not serve it. Measures the first
- * answer and stands the voice down for the session if it cannot keep ahead of
- * its own playback — stuttering is not an improvement on the device engine.
- */
-async function deviceVoicePiece(text, speed, voice = 'male') {
-  if (!mayUseDeviceVoice({ speed, ready: await deviceVoiceReady(voice), stoodDown: deviceVoice.stoodDown })) return null;
-  let got;
-  try { got = await synthesizeOnDevice({ text, voice }); } catch (_) { return null; }
-  if (!got || got.error) return null;
-  const ahead = keepsAhead(got);
-  if (ahead === false) {
-    deviceVoice.stoodDown = true;
-    deviceVoice.lastFactor = realtimeFactor(got);
-    // The piece itself is good — play it, and simply do not ask again.
-  }
-  return got;
-}
+// The voice kept on this device is one module's to make, for every reader (DR-2428).
+export { _resetDeviceVoice as _resetDeviceVoiceFallback } from './device-voice-piece.js';
 
 export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverride } = {}) {
   const tts = useTextToSpeech();
@@ -269,17 +237,27 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
   // carries it per piece (lib/clip-queue.js). A reading saved on the device is
   // 1x pieces and is stretched exactly as before.
   const audioSpeedRef = useRef(1);
+  const studioClipRef = useRef(null); // the one long studio clip, made again at a new pitch
 
   // THE SHAPE KEPT FOR EACH VOICE (DR-0801). Pitch belongs to the VOICE, not
   // to the device: pick a voice and the pitch shaped onto it comes back, so a
   // device that offers one engine voice still offers several readers.
   const [voiceShapes, setVoiceShapes] = useState(() => loadVoiceShapes());
   const pitch = shapeFor(voiceId, voiceShapes).pitch;
+  const pitchRef = useRef(pitch);
+  pitchRef.current = pitch;
+  const rejoinRef = useRef(null); // the reading playing now, joined into one file again after its pitch moved
   /** Shape the voice being used now; kept on this device, applied at once. */
   const setPitch = useCallback((p) => {
     const next = clampPitch(p);
     setVoiceShapes(saveVoiceShape(voiceId, { pitch: next }));
     if (typeof tts.setPitch === 'function') tts.setPitch(next);
+    pitchRef.current = next;
+    // A recorded voice is changed too, from the word it is on (DR-2568).
+    const q = queueRef.current;
+    if (q && typeof q.reshape === 'function') {
+      Promise.resolve(q.reshape()).then((ok) => { if (ok && queueRef.current === q && rejoinRef.current) rejoinRef.current(); }).catch(() => { /* the piece playing goes on */ });
+    } else if (studioClipRef.current) studioClipRef.current();
     return next;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voiceId]);
@@ -347,7 +325,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
   const resolveSpeakURI = useCallback((id) => {
     const overrides = loadPersonaVoiceMap();
     const available = tts.voices;
-    if (isSystemVoiceId(id)) return resolveVoiceURIForId(SYSTEM_VOICE.id, { assignments, overrides, available });
+    if (isSystemVoiceId(id)) return houseVoiceURI(id, { assignments, overrides, available });
     if (isPersonVoiceId(id)) {
       const c = fullCatalog.find((x) => x.personKey === personKeyOf(id));
       return c ? resolveVoiceURIForId(c.id, { assignments, overrides, available }) : undefined;
@@ -357,9 +335,14 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
 
   // The merged catalog every picker renders: System (free) + personal (cloned) +
   // browser voices/accents. Each item is { id, label, group, ai, entitled, usable }.
+  const [familyHere, setFamilyHere] = useState([]);
+  useEffect(() => { let on = true; familyVoicesHere().then((l) => { if (on && l.length) setFamilyHere(l); }); return () => { on = false; }; }, []);
   const catalog = useMemo(() => {
     const sysDev = assignments[SYSTEM_VOICE.id];
     const out = [{ id: SYSTEM_VOICE_ID, label: 'System voice', group: 'Default', ai: false, entitled: true, usable: true, deviceVoice: sysDev ? sysDev.name : null }];
+    for (const [id, label] of [[HOUSE_MAN_ID, 'Man’s voice'], [HOUSE_WOMAN_ID, 'Woman’s voice']]) out.push({ id, label, group: 'Default', ai: false, entitled: true, usable: true });
+    for (const key of familyHere) out.push({ id: houseVoiceId(key), label: `${FAMILY_VOICES[key].person} (${FAMILY_VOICES[key].kind === 'female' ? 'woman' : 'man'})`, group: 'Our family', ai: false, entitled: true, usable: true });
+    for (const [key, v] of Object.entries(DEVICE_VOICES)) if (key !== 'male' && key !== 'female') out.push({ id: houseVoiceId(key), label: `${v.person} (${v.kind === 'female' ? 'woman' : 'man'})`, group: 'Default', ai: false, entitled: true, usable: true });
     for (const v of personalVoices) {
       const mine = samplesHere.has(v.personKey);
       // Only consented personal voices are offerable -- and the listener's
@@ -381,7 +364,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     }
     return out;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [personalVoices, tts.voices, isOwner, sovereignVoiceReady, assignments, samplesHere]);
+  }, [personalVoices, tts.voices, isOwner, sovereignVoiceReady, assignments, samplesHere, familyHere]);
 
   const currentItem = useMemo(() => catalog.find((c) => c.id === voiceId) || catalog[0], [catalog, voiceId]);
 
@@ -620,7 +603,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
       const v = personalVoices.find((x) => x.personKey === personKeyOf(voiceId));
       return v && v.gender === 'female' ? 'female' : 'male';
     }
-    return SYSTEM_VOICE.gender === 'male' ? 'male' : 'female';
+    return voiceKeyOfPick(voiceId); // the lesson player asks the same place (DR-2426), by name when one was picked (DR-2533)
   }, [voiceId, personalVoices]);
   // A download saves the pieces in the voice this reader reads in (DR-0722).
   useEffect(() => { setDownloadVoice(liteVoiceFor()); }, [liteVoiceFor]);
@@ -628,7 +611,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
   /** Play `clean` in the NAS audio voice. Resolves true once the first piece plays. */
   const playLiteVoice = useCallback(async (clean, gen = readGenRef.current) => {
     // The reading's pinned gender (DR-0654), never a fresh choice mid-reading.
-    const voice = (readingPinRef.current && readingPinRef.current.gender) || liteVoiceFor();
+    const voice = (readingPinRef.current && readingPinRef.current.key) || liteVoiceFor();
     // Pieces are cut from the text AS WRITTEN, so piece i is highlight segment
     // i; each piece is turned into its spoken form on its own way out
     // (DR-0653). Cutting the SPOKEN form moves the cuts wherever the spoken
@@ -675,6 +658,8 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
       if (got.error) {
         const d = await deviceVoicePiece(forVoice(t), sp, voice);
         if (d) { trip().note('device-voice', { ms: d.ms, audioSeconds: d.audioSeconds }); got = d; }
+        // The house has not got this named voice yet: its man or woman reads, and is not kept under this name (DR-2533).
+        else if (got.error === NO_SUCH_VOICE || FAMILY_VOICES[voice]) got = { ...(await synthesizeLite({ text: forVoice(t), voice: genderOfPick(voiceId), speed: sp, timeoutMs })), keep: false };
       }
       // The source keeps the blob and makes its own URL for the player.
       if (got.url) { try { URL.revokeObjectURL(got.url); } catch (_) { /* ignore */ } }
@@ -726,7 +711,11 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
       const blobs = [head, ...await Promise.all(ks.slice(1).map((k) => cache.get(k).catch(() => null)))];
       const missing = blobs.findIndex((b) => !b);
       if (missing >= 0) { trip().note('join-missed', { reason: 'missing-piece', i: missing, of: ks.length, speed: sp }); return null; }
-      const j = await joinClipBlobs(blobs);
+      // Joined at the pitch that was picked (DR-2568), a piece at a time so the page stays quick.
+      const at = pitchRef.current;
+      let voiced = blobs;
+      if (needsShape({ url: '1' }, at)) { voiced = []; for (const b of blobs) voiced.push(await shapeBlob(b, at)); }
+      const j = pitchRef.current === at ? await joinClipBlobs(voiced) : null;
       if (!j) { trip().note('join-missed', { reason: 'not-joinable', of: ks.length, bytes: blobs.reduce((n, b) => n + (b.size || 0), 0), speed: sp }); return null; }
       trip().note('join', { pieces: ks.length, bytes: j.blob.size, seconds: Math.round(j.duration || 0), speed: sp, stretched, buildMs: Date.now() - t0 });
       return { url: URL.createObjectURL(j.blob), offsets: j.offsets, duration: j.duration, speed: sp };
@@ -738,7 +727,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     // The first piece decides: if the NAS voice cannot answer it in time, the
     // device voice speaks instead and the road is not asked again for a while.
     // From the device if it is kept there, else from the NAS (and then kept).
-    let first = whole ? null : await sourceFor(pinned).clip(0, LITE_FIRST_TIMEOUT_MS);
+    let first = whole ? null : await sourceFor(pinned).clip(0, firstTimeoutFor(voice));
     if (!currentGen(gen)) {
       for (const u of [whole && whole.url, first && first.url]) { if (u) { try { URL.revokeObjectURL(u); } catch (_) { /* ignore */ } } }
       return false;
@@ -781,6 +770,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
       standIn: (t, i, why) => { trip().note('stand-in', { i, reason: why }); return speakPieceOnPhone({ text: t, pin: readingPinRef.current, rate: rateRef.current, hidden: pageHidden(), say: setNotice }); }, // one piece, then the NAS voice again (DR-1498)
       // The pace of every piece, measured (DR-0794): the trip says it in one line.
       onPace: (d) => { if (queueRef.current === q) trip().note('pace', d); },
+      shape: (got) => (needsShape(got, pitchRef.current) ? shapeGot(got, pitchRef.current) : got),
       revoke: (u) => { try { URL.revokeObjectURL(u); } catch (_) { /* ignore */ } },
       onProgress: (f) => setCloudProgress(f),
       onWithin: (i, f) => setCloudWithin({ piece: i, f }),
@@ -836,6 +826,15 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     setCloudPlaying(true); setCloudPaused(false); setCloudProgress(0);
     markVoice('audio');
     if (whole) q.join(whole);
+    // The whole reading as one file at the pitch and pace of now; let go of if either moved while it was made.
+    const joinNow = async () => {
+      const at = pitchRef.current;
+      if (q.pace !== pinned) return;
+      const j = await joinFromDevice(pinned);
+      if (!j) return;
+      if (queueRef.current !== q || pitchRef.current !== at || q.pace !== pinned || !q.join(j)) { try { URL.revokeObjectURL(j.url); } catch (_) { /* ignore */ } }
+    };
+    rejoinRef.current = joinNow;
     const ok = await q.start();
     // CACHE-AHEAD: with the first piece playing, the rest of the reading comes
     // down two at a time — the NAS voice's own cap, so no request of ours is
@@ -855,14 +854,12 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
           // joined file at the old pace would be stretched. The reading stays
           // piece by piece at the pace it is asking for now.
           if (q.pace !== pinned) return;
-          const j = await joinFromDevice(pinned);
-          if (!j) return;
-          if (queueRef.current !== q || !q.join(j)) { try { URL.revokeObjectURL(j.url); } catch (_) { /* ignore */ } }
+          await joinNow();
         })
         .catch(() => { /* a piece not kept is fetched when it is reached */ });
     }
     return ok || queueRef.current === null;
-  }, [liteVoiceFor, setNotice, markVoice]);
+  }, [voiceId, liteVoiceFor, setNotice, markVoice]);
 
   // THE ONE HAND-OFF TO THE DEVICE VOICE (DR-0654). Every path that moves a
   // reading from an audio voice to the phone's own voice comes through here:
@@ -874,7 +871,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
   deviceRestRef.current = async (rest, reason, { anyVoice = false } = {}) => {
     silenceAudio();
     trip().note('handoff', { reason: reason || '' });
-    const pin = readingPinRef.current || (readingPinRef.current = newReadingPin(liteVoiceFor()));
+    const pin = readingPinRef.current || (readingPinRef.current = newReadingPin(genderOfPick(voiceId, personalVoices), liteVoiceFor()));
     // The voice list can still be empty on a cold phone; wait for it rather
     // than let the phone's default (any gender) take the reading.
     let voices = tts.voices || [];
@@ -1040,7 +1037,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
   /** True when every piece of this reading, in the voice it will read in, is on the device. */
   const savedOnDevice = useCallback(async (text) => {
     try {
-      const voice = (readingPinRef.current && readingPinRef.current.gender) || liteVoiceFor();
+      const voice = (readingPinRef.current && readingPinRef.current.key) || liteVoiceFor();
       const chunks = chunkForClips(String(text || '').trim());
       if (!chunks.length) return false;
       const s = await deviceClipCache().status(chunks.map((c) => clipKey({ voice, text: forVoice(c.text) })));
@@ -1082,6 +1079,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
         if (i === 0 && !served && at === pinned) { served = true; return Promise.resolve(first); }
         return speakPiece(t, SPEAK_TIMEOUT_MS, at);
       },
+      shape: (got) => (needsShape(got, pitchRef.current) ? shapeGot(got, pitchRef.current) : got),
       revoke: (u) => { try { URL.revokeObjectURL(u); } catch (_) { /* ignore */ } },
       onProgress: (f) => setCloudProgress(f),
       onWithin: (i, f) => setCloudWithin({ piece: i, f }),
@@ -1106,6 +1104,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     audioRef.current = a;
     setCloudPlaying(true); setCloudPaused(false); setCloudProgress(0);
     markVoice('audio');
+    rejoinRef.current = null;
     const ok = await q.start();
     return ok || queueRef.current === null ? { ok: true } : { error: 'play-refused' };
   }, [studioHealth, setNotice, playLiteVoice, markVoice]);
@@ -1125,10 +1124,10 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     // (a paragraph jump, the hand-over into the dark, a pick-up) CONTINUES
     // that reading and keeps its pin; a read from rest starts a new one.
     const continuing = readingNowRef.current && !!readingPinRef.current;
-    if (!continuing) readingPinRef.current = newReadingPin(liteVoiceFor());
+    if (!continuing) readingPinRef.current = newReadingPin(genderOfPick(voiceId, personalVoices), liteVoiceFor());
     if (!continuing) { if (trip().open()) trip().end('left'); trip().start({ title: title || '' }); }
     // The man's voice kept on the phone by itself, on wifi only (DR-1494).
-    if (!continuing) keepVoiceOnWifi({ voice: readingPinRef.current.gender, note: (k, d) => trip().note(k, d) });
+    if (!continuing) keepVoiceOnWifi({ voice: readingPinRef.current.key, note: (k, d) => trip().note(k, d) });
     setNotice('');
     setStandInWhy('');
     stopCloud();
@@ -1236,9 +1235,12 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     // a refusal is remembered so the round trip is paid once.
     if (isSystemVoiceId(voiceId) && sovereignVoiceReady && builtInVoiceSupport() !== 'no') {
       const clipSpeed = voiceSpeedFor(rateRef.current);
-      const { url, error } = await synthesizeSpeech({
+      const { url: made, error } = await synthesizeSpeech({
         text: toSpokenForm(clean), voiceId: SYSTEM_VOICE.id, allowBuiltIn: true, speed: clipSpeed,
       });
+      let clip = { url: made };
+      if (!error && needsShape(clip, pitchRef.current)) clip = await shapeGot(clip, pitchRef.current);
+      const url = clip.url;
       if (!currentGen(gen)) { if (url) { try { URL.revokeObjectURL(url); } catch (_) { /* ignore */ } } return; }
       if (!error && url) {
         const ep = activeVoiceEndpoint();
@@ -1246,7 +1248,9 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
           setNotice('Read via the vendor bridge — a recorded gap; arming the church’s own voice studio closes it.');
         }
         try {
-          const a = new Audio(url); audioRef.current = a; audioSpeedRef.current = clipSpeed; setCloudPlaying(true); setCloudProgress(0); markVoice('audio');
+          const a = new Audio(url); audioRef.current = a;
+          studioClipRef.current = async () => { if (audioRef.current === a) clip = await swapOnElement(a, clip, pitchRef.current); };
+          audioSpeedRef.current = clipSpeed; setCloudPlaying(true); setCloudProgress(0); markVoice('audio');
           // The chosen speed applies to the clip from its first second — the
           // voice spoke at clipSpeed, the element takes the remainder — and a
           // device that refuses the rate says so instead of quietly reading slow.
@@ -1271,7 +1275,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
             });
             if (f != null) setCloudProgress(f);
           };
-          a.onended = () => { setCloudPlaying(false); setCloudProgress(0); try { URL.revokeObjectURL(url); } catch (_) {} trip().end('ended'); };
+          a.onended = () => { setCloudPlaying(false); setCloudProgress(0); try { URL.revokeObjectURL(clip.url); } catch (_) {} studioClipRef.current = null; trip().end('ended'); };
           // A mid-clip failure is NOT silence: hand the same text to the device
           // engine so the reader keeps hearing the lesson.
           a.onerror = () => {
@@ -1333,7 +1337,8 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
         liveAssignments = buildStandInAssignments(fullCatalog, fresh);
         const overrides = loadPersonaVoiceMap();
         const cidFresh = catalogIdOf(voiceId);
-        if (cidFresh) uri = resolveVoiceURIForId(cidFresh, { assignments: liveAssignments, overrides, available: fresh });
+        if (isSystemVoiceId(voiceId)) uri = houseVoiceURI(voiceId, { assignments: liveAssignments, overrides, available: fresh });
+        else if (cidFresh) uri = resolveVoiceURIForId(cidFresh, { assignments: liveAssignments, overrides, available: fresh });
       } else {
         // NO VOICES AT ALL, after waiting. This is NOT the cold-start case the
         // wait exists for (DR-0138) — the list is genuinely empty because the
@@ -1404,9 +1409,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     // else reads at the pitch shaped onto the chosen voice (DR-0801).
     const castPitch = cid ? standInPitch(fullCatalog, liveAssignments, cid) : undefined;
     const shaped = shapeFor(voiceId, loadVoiceShapes()).pitch;
-    const pitch = Number.isFinite(Number(castPitch))
-      ? castPitch
-      : (Math.abs(shaped - SHAPE_DEFAULT_PITCH) < 0.001 ? undefined : shaped);
+    const pitch = readingPitch({ id: voiceId, voices: deviceVoices, uri, castPitch, shaped });
     // THE READING KEEPS ITS VOICE (DR-0654). A reading that already chose a
     // device voice keeps it through every jump and hand-off; a new reading
     // pins the voice it starts in, and its gender, so a later hand-over to the

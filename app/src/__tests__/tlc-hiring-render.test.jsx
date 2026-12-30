@@ -108,7 +108,7 @@ describe('the door: Join the team', () => {
     // the door leads with the clinical team; Join the team is its own tab on the visitor's slider
     expect(container.textContent).toContain('Match a Preferred Provider');
     const tabs = Array.from(container.querySelectorAll('[role="tablist"][aria-label="TLC door sections"] [role="tab"]'));
-    expect(tabs.map((t) => t.textContent.trim())).toEqual(['Find your therapist', 'Mental skills', 'Join the team']);
+    expect(tabs.map((t) => t.textContent.trim())).toEqual(['Find your therapist', 'Mental skills', 'Careers']);
     await click(tabs[2]);
     await settle();
     const text = container.textContent;
@@ -146,7 +146,7 @@ describe('the door: Join the team', () => {
     const { default: TlcPublicDoor } = await import('../components/TlcPublicDoor.jsx');
     await mount(createElement(TlcPublicDoor));
     await settle();
-    const jobsTab = Array.from(container.querySelectorAll('[role="tablist"][aria-label="TLC door sections"] [role="tab"]')).find((t) => /Join the team/.test(t.textContent));
+    const jobsTab = Array.from(container.querySelectorAll('[role="tablist"][aria-label="TLC door sections"] [role="tab"]')).find((t) => /Careers/.test(t.textContent));
     expect(jobsTab.getAttribute('aria-selected')).toBe('true');
     expect(container.textContent).toContain('Open positions');
     // the asked-for posting opens its Apply form straight away, and counts its view
@@ -270,10 +270,10 @@ describe('Onboarding: Jobs and Applicants (owner/admin)', () => {
     expect(steps.some((s) => /✓ Hired · invite sent/.test(s))).toBe(true);
     expect(steps.some((s) => /✓ Packet approved/.test(s))).toBe(true);
     expect(steps.some((s) => /○ Invited to the platform/.test(s))).toBe(true);
-    expect(sam.textContent).toContain('Hand-off to SimplePractice');
+    expect(sam.textContent).toContain('Hand-off to TherapyNotes');
     expect(sam.textContent).toContain('never holds one');
     expect(sam.textContent).toContain('Sam, welcome to TLC Therapy Solutions.');
-    await click([...sam.querySelectorAll('button')].find((b) => /Mark active on SimplePractice/.test(b.textContent)));
+    await click([...sam.querySelectorAll('button')].find((b) => /Mark active on TherapyNotes/.test(b.textContent)));
     await settle();
     expect(sent.marks).toEqual([{ id: 'a2', status: 'active' }]);
     // Jane: hire

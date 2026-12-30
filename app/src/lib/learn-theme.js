@@ -69,8 +69,32 @@ export function learnTokens({ color, border }) {
   return { dark, bg, panel, line, text, dim, accent, onAccent: inkOn(accent) };
 }
 
+// A COURSE WEARS ITS DEPARTMENT'S COLOR, ON THE VIEW'S OWN BACKGROUND (DR-2406). Darrell 2026-12-26:
+// "Color coordinated... Based on the background of the chosen view od color.... obviously..." The hues are
+// the ones the departments' covers already wear; each is moved toward white on a dark view, or toward black
+// on a light one, until it reads.
+export const DEPARTMENT_HUES = Object.freeze({
+  faith: '#c9a227',
+  wealth: '#1f8a5b',
+  'real-estate': '#1c7c8c',
+  business: '#2b5daa',
+  tech: '#6b4fbf',
+  discover: '#d9822b',
+  none: '#5a5751',
+});
+/** One department's color as words on this view: 7:1 on a dark view, 4.5:1 on a light one, like the accent. */
+export function departmentInk(hue, { dark, bg, panel }) {
+  let c = hue;
+  for (let i = 0; i < 24 && Math.min(contrast(c, bg), contrast(c, panel)) < (dark ? 7 : 4.5); i += 1) c = mix(c, dark ? '#ffffff' : '#000000', 0.1);
+  return c;
+}
+const departmentVars = (t) =>
+  Object.entries(DEPARTMENT_HUES)
+    .map(([k, hue]) => `--ls-dept-${k}:${departmentInk(hue, t)}`)
+    .join(';');
+
 const block = (sel, t) =>
-  `${sel}{--ls-bg:${t.bg};--ls-panel:${t.panel};--ls-line:${t.line};--ls-text:${t.text};--ls-dim:${t.dim};--ls-gold:${t.accent};--ls-on-gold:${t.onAccent};--le-bg:${t.bg};--le-panel:${t.panel};--le-line:${t.line};--le-text:${t.text};--le-dim:${t.dim};--le-gold:${t.accent};--le-on-gold:${t.onAccent};--rs-bg:${t.panel};--rs-line:${t.line};--rs-ink:${t.text};--rs-dim:${t.dim};--rs-gold:${t.accent};--rs-on-gold:${t.onAccent}}`;
+  `${sel}{${departmentVars(t)};--ls-bg:${t.bg};--ls-panel:${t.panel};--ls-line:${t.line};--ls-text:${t.text};--ls-dim:${t.dim};--ls-gold:${t.accent};--ls-on-gold:${t.onAccent};--le-bg:${t.bg};--le-panel:${t.panel};--le-line:${t.line};--le-text:${t.text};--le-dim:${t.dim};--le-gold:${t.accent};--le-on-gold:${t.onAccent};--rs-bg:${t.panel};--rs-line:${t.line};--rs-ink:${t.text};--rs-dim:${t.dim};--rs-gold:${t.accent};--rs-on-gold:${t.onAccent}}`;
 
 // A phone set to ask for more contrast gets its second tone at full strength.
 const MORE_CONTRAST = '@media (prefers-contrast: more){.ls-root,.le-root,.rs{--ls-dim:var(--ls-text);--le-dim:var(--le-text);--rs-dim:var(--rs-ink)}}';

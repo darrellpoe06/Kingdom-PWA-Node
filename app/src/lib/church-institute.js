@@ -19,24 +19,13 @@
 // NAME: "TLC Theological Institute" is the brief's name (Darrell, 2026-11-12).
 // In this codebase `tlc` is TLC Therapy Solutions, so the CODE identifier is
 // `institute` everywhere (surface id, churchView, feedback key).
-import { LEARN_CATALOG } from './learn-catalog.js';
+import { INSTITUTE_META } from './church-institute-meta.js';
+import { wholeCatalog } from './whole-catalog.js';
 import { AGE_BANDS } from './learn-framework.js';
 import { LIVING_LESSONS_MODULES } from './living-lessons-class.js';
 import { LITTLE_LEARNERS_MODULES } from './little-learners-class.js';
 
-export const INSTITUTE_META = Object.freeze({
-  key: 'institute',
-  name: 'TLC Theological Institute',
-  tagline: 'Equipping Believers. Developing Leaders. Deepening Faith.',
-  of: 'The Church of the Living God',
-  about:
-    'An educational ministry of The Church of the Living God. The Institute teaches the Word, trains those who serve, and prepares leaders for the house. Credentials are religious certificates of completion. The Institute does not claim accreditation, state authorization, or degrees.',
-  credentialKinds: ['certificate'],
-  // What the public surface may say about credentials, verbatim. A test pins
-  // that these words — and never "accredited", "degree", "authorized" as a
-  // claim — are what renders.
-  credentialNote: 'Religious certificates of completion. No accreditation or degrees are claimed.',
-});
+export { INSTITUTE_META };
 
 /**
  * The three programs the brief names. Two lists per program, both LEARN_CATALOG keys:
@@ -56,7 +45,12 @@ export const PROGRAMS = Object.freeze([
     title: 'Biblical Studies',
     blurb: 'Old and New Testament survey, how to interpret the Word, Christian doctrine.',
     courseKeys: ['who-he-is', 'made-in-time'],
-    alsoKeys: ['living-lessons', 'prophetic-voices', 'world-issues'],
+    // The six walks through the Word, then the lessons, then history proven from
+    // the record (Darrell 2026-12-23: "based on life and historical accuracy").
+    alsoKeys: [
+      'eternal-torah', 'eternal-wisdom', 'eternal-prophets', 'eternal-gospels', 'eternal-epistles', 'eternal-revelation',
+      'living-lessons', 'prophetic-voices', 'world-issues', 'history-truth', 'historical-research-1619',
+    ],
     planned: ['Old Testament Survey', 'New Testament Survey', 'Biblical Interpretation', 'Christian Doctrine'],
   },
   {
@@ -78,7 +72,7 @@ export const PROGRAMS = Object.freeze([
   },
 ]);
 
-const catalogByKey = () => new Map((LEARN_CATALOG || []).map((c) => [c.key, c]));
+const catalogByKey = () => new Map(wholeCatalog().map((c) => [c.key, c]));
 
 /** The registered Learn courses a program names — only ones that exist. */
 export function programCourses(program, catalog = catalogByKey()) {

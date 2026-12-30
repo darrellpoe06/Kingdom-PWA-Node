@@ -96,7 +96,7 @@ describe('on the real Learn tree: the kept pick and a short course', () => {
     pick(/Made in Time/);
     const sel = container.querySelector('#learn-lesson-order');
     expect(sel).toBeTruthy();
-    expect([...sel.querySelectorAll('option')].map((o) => o.value)).toEqual(['number', 'newest', 'title', 'title-desc']);
+    expect([...sel.querySelectorAll('option')].map((o) => o.value)).toEqual(['number', 'newest', 'title', 'title-desc', 'liked']);
     expect(container.querySelector('#learn-lesson-shelf')).toBe(null);
     expect(rowNums()[0]).toBe(1);
   });

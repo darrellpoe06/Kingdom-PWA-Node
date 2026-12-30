@@ -179,6 +179,7 @@ describe('Learn resume-your-place', () => {
     const openCourse = container.querySelector('#learn-h').textContent;
     expect(openCourse).toBe('Living Lessons from the Word');
     // Living Lessons counts in LESSONS, not weeks (its unit descriptor).
+    click(container.querySelector('[data-testid="course-lessons-first"] li[data-lesson-id] button')); // its row in the one list (DR-2375)
     const start = buttonByText('Start this lesson →');
     expect(start).toBeTruthy();
     click(start);

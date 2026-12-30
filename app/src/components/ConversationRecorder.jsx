@@ -99,7 +99,7 @@ export default function ConversationRecorder({
   if (!rec.micSupported) {
     return (
       <p className="text-[0.75rem] text-[#5A5751] italic mt-2" style={SERIF} data-testid="record-unsupported">
-        This browser cannot record audio. Open Family Operating Systems in Chrome or Safari to record a conversation.
+        This browser cannot record audio. Open PoeTech in Chrome or Safari to record a conversation.
       </p>
     );
   }

@@ -36,6 +36,14 @@
 //                    pm13, car1-6) never had one, so they never rang.
 //   job-new          a work order was sent to you, a 1099 worker (DR-1594):
 //                    one per open job my_assigned_work_orders() returns
+//   tenant-form-new  a current tenant sent the form for their home (DR-2246).
+//   application-new  someone applied for a home (DR-2214): one per application still
+//                    marked New that the database lets this person read
+//   claim-new        somebody opened an invite and waits for the yes of the person who runs that space
+//   shop-new         a customer asked the shop for something, or wrote and has no answer
+//   church-new       somebody signed in at the church app and is not in the church (0442)
+//   grace-help       somebody asked the church office for help with a conversation, or
+//                    the office answered (DR-2328). No name: a lock screen is public.
 //   service-new      a recording landed on the church channel (the channel's own
 //                    public feed through /api/church-recent, the feed the Past
 //                    sermons tab plays from). Darrell 2026-11-18: "when BG has a
@@ -45,17 +53,21 @@
 // THE SEEN MARK is a set of arrival ids per account, kept in localStorage on
 // THIS DEVICE (said plainly: per device for this first cut; the Messages kind
 // is the exception, because the database holds its read state). Opening the
-// screen an arrival lives on marks that whole kind seen; the bell itself
-// marks nothing, so a glance at the list never silences what it lists.
+// screen an arrival lives on marks that whole kind seen. DR-2378 (Darrell,
+// 2026-12-25: "Notifications dont leave after reviewing them"): tapping a row
+// marks it, closing the list marks what it listed, and the marks follow the
+// person to every device (arrivals_look, 0394). A message still leaves when its
+// thread is read.
 // =============================================================================
+import { ARRIVALS_EVENT } from './arrivals-event.js';
 import { arrivalText } from './notify-readiness.js';
-import { buildStageTimes } from './lesson-pipeline.js';
+import { buildStageTimes } from './lesson-stage-times.js';
 import { currentDoor, messageLandingHere } from './app-doors.js';
 import { lessonQuery } from './lesson-links.js';
 import { jobLanding } from './assigned-work.js';
-import { LIVING_LESSONS_KEY } from './lessons-for-situation.js';
+import { LIVING_LESSONS_KEY } from './lesson-links.js';
 
-export const ARRIVAL_KINDS = Object.freeze(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new']);
+export const ARRIVAL_KINDS = Object.freeze(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new', 'application-new', 'tenant-form-new', 'grace-help', 'church-new', 'shop-new', 'claim-new']);
 
 /** The kinds a screen marks seen when it opens. One source for every screen. */
 export const SCREEN_KINDS = Object.freeze({
@@ -68,8 +80,18 @@ export const SCREEN_KINDS = Object.freeze({
   lesson: ['lesson-published'],
   // The Church surface, where the recording plays (DR-1506).
   church: ['service-new'],
+  // Help asked for or answered, opened on the Messages screen (DR-2328).
+  messages: ['grace-help'],
+  // Somebody new at the church app, answered on the Members page (DR-2508).
+  'church-members': ['church-new'],
+  // What a customer asked for or wrote, on the shop's own board (DR-2514).
+  'shop-board': ['shop-new'],
+  // Somebody opened an invite and waits for the yes, answered under Admin (DR-2515).
+  invites: ['claim-new'],
   // A 1099 worker's own work orders, opened in Poe Properties (DR-1594).
   'properties-jobs': ['job-new'],
+  // Applications to rent, opened by the landlord in Poe Properties (DR-2214).
+  'properties-applications': ['application-new', 'tenant-form-new'],
 });
 
 // ── new in the catalog ───────────────────────────────────────────────────────
@@ -156,13 +178,13 @@ export function serviceArrivals(videos, { since = '' } = {}) {
 }
 
 /** The in-page event the watcher raises on every change: { count, items, all }. */
-export const ARRIVALS_EVENT = 'poetech:arrivals';
+export { ARRIVALS_EVENT };
 /** The in-page event a screen raises when it opens: { kinds }. */
 export const ARRIVALS_SEEN_EVENT = 'poetech:arrivals-seen';
 
 export const SEEN_KEY_PREFIX = 'poetech:arrivals-seen:';
 /** Seen ids kept per account; the oldest fall off, so the store stays small. */
-export const SEEN_CAP = 400;
+export const SEEN_CAP = 2000;
 
 const has = (tags, t) => Array.isArray(tags) && tags.includes(t);
 const iso = (s) => (s && Number.isFinite(Date.parse(s)) ? String(s) : '');
@@ -250,7 +272,7 @@ export function feedbackArrivals(items) {
     if (!f || !f.id) continue;
     const status = String(f.triageStatus || f.triage_status || 'new');
     if (status === 'new') continue;
-    const note = String(f.triageNotes || f.triage_notes || '').trim();
+    const note = String(f.triageNotes || f.triage_notes || '').replace(/\s*\(?\bDR-\d+\)?/g, '').replace(/^An owner asked for it; the asking is the yes\.?$/, 'Yes. It is on the list to be done.').trim();
     out.push({
       kind: 'feedback',
       id: `feedback:${f.id}`,
@@ -259,10 +281,89 @@ export function feedbackArrivals(items) {
       at: iso(f.submittedAt || f.submitted_at || f.createdAt),
       title: 'Your feedback was answered',
       detail: note || `Now: ${status.replace(/-/g, ' ')}.`,
+      asked: String(f.text || f.feedback_text || '').trim(),
       screen: 'feedback',
     });
   }
   return out;
+}
+
+/** A current tenant's form, waiting for a yes or already in by invitation (0358). */
+/** The home a form was for, by the names the caller holds. */
+const placeOf = (r, homes) => String(homes?.[r.rental_id] || '').trim();
+
+export function tenantFormArrivals(rows, homes = {}) {
+  return (Array.isArray(rows) ? rows : [])
+    .filter((r) => r && r.id && (r.status === 'pending' || (r.status === 'approved' && !r.decided_by)))
+    .map((r) => ({
+      kind: 'tenant-form-new',
+      id: `tenant-form-new:${r.id}`,
+      at: iso(r.created_at),
+      title: r.status === 'pending' ? 'A tenant is waiting for your yes' : 'A tenant filled in their form',
+      detail: `${`${r.first_name || ''} ${r.last_name || ''}`.trim() || 'No name given'}. Opens in Applications.`,
+      // Counted until it is answered, whatever has been opened (DR-2278).
+      waiting: r.status === 'pending',
+      who: `${r.first_name || ''} ${r.last_name || ''}`.trim() || 'No name given',
+      place: placeOf(r, homes),
+      screen: 'properties-applications',
+    }));
+}
+
+/** Approved and on the waiting list, and the day they said they would have the money is here (DR-2566). */
+const moneyDayIsHere = (r, rows) =>
+  r.status === 'waitlisted' &&
+  r.money_on &&
+  r.money_on <= new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date()) &&
+  !rows.some((o) => o && o.id !== r.id && o.rental_id && o.rental_id === r.rental_id && o.status === 'approved' && !o.imported_from);
+
+/** Applications to rent still marked New, for the landlord who may read them (loadApplications rows). */
+export function applicationArrivals(rows, homes = {}) {
+  const all = Array.isArray(rows) ? rows : [];
+  const due = all
+    .filter((r) => r && r.id && moneyDayIsHere(r, all))
+    .map((r) => ({
+      kind: 'application-new',
+      id: `application-money:${r.id}:${r.money_on}`,
+      at: iso(`${r.money_on}T14:00:00Z`),
+      title: 'The day they said they would have the money is here',
+      detail: `${String(r.applicant_name || '').trim() || 'No name given'}${placeOf(r, homes) ? `, ${placeOf(r, homes)}` : ''}. Opens in Applications.`,
+      waiting: true, // until they have paid, or the day is changed
+      who: String(r.applicant_name || '').trim() || 'No name given',
+      place: placeOf(r, homes),
+      screen: 'properties-applications',
+    }));
+  const came = all
+    .filter((r) => r && r.id && r.status === 'submitted' && !r.imported_from) // history does not ring (0359)
+    .map((r) => ({
+      kind: 'application-new',
+      id: `application-new:${r.id}`,
+      at: iso(r.created_at),
+      title: 'Someone applied to rent',
+      detail: `${String(r.applicant_name || '').trim() || 'No name given'}${placeOf(r, homes) ? `, ${placeOf(r, homes)}` : ''}. Opens in Applications.`,
+      waiting: true, // until it is marked reviewed or decided (DR-2278)
+      who: String(r.applicant_name || '').trim() || 'No name given',
+      place: placeOf(r, homes),
+      screen: 'properties-applications',
+    }));
+  return [...due, ...came];
+}
+
+/** Help with a conversation (dm_help rows this person may read), for the office and for who asked. */
+export function graceArrivals(rows, me) {
+  return (Array.isArray(rows) ? rows : [])
+    .filter((r) => r && r.id && (r.asked_by === me ? r.status === 'with-someone' || (r.status === 'settled' && r.note) : r.status === 'asked'))
+    .map((r) => {
+      const own = r.asked_by === me;
+      return {
+        kind: 'grace-help',
+        id: `grace-help:${r.id}:${r.status}`,
+        at: iso(own ? r.updated_at : r.created_at),
+        title: own ? 'The church answered you' : 'Somebody asked for help',
+        detail: 'With Grace. Opens in Messages.',
+        waiting: !own, // the office's is counted until somebody takes it (DR-2278)
+        screen: 'messages',
+      };
+    });
 }
 
 /** The one row for unread direct messages, from the DM watcher's event detail. */
@@ -282,9 +383,68 @@ export function messageArrival({ count = 0, newest = null } = {}) {
   };
 }
 
+/** Who came to the church app and is not in the church, for the office: ONE line however many came (DR-2508). */
+export function newcomerArrivals(rows) {
+  const waiting = (Array.isArray(rows) ? rows : []).filter((r) => r && r.user_id && !r.visitor);
+  if (!waiting.length) return [];
+  const newest = waiting.reduce((a, b) => (String(b.first_at) > String(a.first_at) ? b : a));
+  const n = waiting.length;
+  return [{
+    kind: 'church-new',
+    id: `church-new:${newest.user_id}`, // rings again only when somebody newer comes
+    at: iso(newest.first_at),
+    title: n === 1 ? 'Somebody new came to the church app' : `${n} people came to the church app`,
+    detail: `${newest.name || 'No name given'}${n > 1 ? ' is the newest' : ''}. Opens in Members.`,
+    waiting: true, // until the office says member or visitor (DR-2278)
+    who: newest.name || 'No name given',
+    screen: 'church-members',
+  }];
+}
+
+/** What waits on the shop: the requests nobody has answered and the customers nobody has written back to, one line each kind (DR-2514). */
+export function shopArrivals({ requests = [], threads = [] } = {}) {
+  const line = (rows, id, at, title, who) => {
+    if (!rows.length) return [];
+    const newest = rows.reduce((a, b) => (String(at(b)) > String(at(a)) ? b : a));
+    const name = who(newest) || 'No name given';
+    return [{
+      kind: 'shop-new',
+      id: `shop-new:${id}:${at(newest)}`, // rings again only when something newer comes
+      at: iso(at(newest)),
+      title: title(rows.length),
+      detail: `${name}${rows.length > 1 ? ' is the newest' : ''}. Opens on your board.`,
+      waiting: true,
+      who: name,
+      screen: 'shop-board',
+    }];
+  };
+  return [
+    ...line((requests || []).filter((r) => r && r.stage === 'new'), 'asked', (r) => r.created_at, (n) => (n === 1 ? 'A customer asked for something to be made' : `${n} customers asked for something to be made`), (r) => r.name),
+    ...line((threads || []).filter((t) => t && t.unansweredFromCustomer), 'wrote', (t) => t.lastAt, (n) => (n === 1 ? 'A customer wrote to the shop' : `${n} customers wrote to the shop`), (t) => t.name),
+  ];
+}
+
+/** Who opened an invite and waits for the yes of the person who runs that space: one line (DR-0187, DR-2515). */
+export function claimArrivals(rows) {
+  const waiting = (Array.isArray(rows) ? rows : []).filter((r) => r && r.invite_id && r.claimed_at);
+  if (!waiting.length) return [];
+  const newest = waiting.reduce((a, b) => (String(b.claimed_at) > String(a.claimed_at) ? b : a));
+  const n = waiting.length;
+  return [{
+    kind: 'claim-new',
+    id: `claim-new:${newest.invite_id}`,
+    at: iso(newest.claimed_at),
+    title: n === 1 ? 'Somebody opened your invite and waits for your yes' : `${n} people opened your invites and wait for your yes`,
+    detail: `Invited as ${newest.email}${n > 1 ? ', the newest' : ''}. Nobody is in until you approve.`,
+    waiting: true,
+    who: newest.email,
+    screen: 'invites',
+  }];
+}
+
 /** Every arrival, newest first. An item with no time sorts last, never first. */
-export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [] } = {}) {
-  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs];
+export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [], tenantForms = [], graceHelp = [], newcomers = [], shop = [], claims = [] } = {}) {
+  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications, ...tenantForms, ...graceHelp, ...newcomers, ...shop, ...claims];
   return all.sort((a, b) => {
     if (a.at && b.at) return a.at < b.at ? 1 : a.at > b.at ? -1 : 0;
     if (a.at) return -1;
@@ -401,9 +561,41 @@ export function isUnseen(item, seen) {
   return !((seen && seen.ids) || []).includes(item.id);
 }
 
+/** Mark these ids seen, newest kept past the cap. Pure: returns the new set. */
+export function markIdsSeen(seen, ids) {
+  const list = [...new Set([...((seen && seen.ids) || []), ...(Array.isArray(ids) ? ids : []).filter(Boolean).map(String)])];
+  return { v: 1, ids: list.slice(-SEEN_CAP) };
+}
+
+/** Somebody is waiting on this person: said first, and listed until they are answered (DR-2278). */
+export const PEOPLE_KINDS = Object.freeze(['application-new', 'tenant-form-new', 'job-new', 'message', 'grace-help', 'church-new', 'shop-new', 'claim-new', 'review-queue']);
+export const isPeople = (item) => !!item && PEOPLE_KINDS.includes(item.kind);
+
+/** Seen already, and still waiting for an answer: listed, no longer counted. */
+export function stillWaiting(items, seen) {
+  return (Array.isArray(items) ? items : []).filter((it) => it && it.waiting && !isUnseen(it, seen));
+}
+
 /** The items not yet seen, in the order given. */
 export function unseenArrivals(items, seen) {
   return (Array.isArray(items) ? items : []).filter((it) => isUnseen(it, seen));
+}
+
+// Rental business is Poe Properties' (DR-2329). The database already gives it only to the
+// people who run it; this keeps it off a church screen somebody else may be looking at.
+export const RENTAL_KINDS = Object.freeze(['application-new', 'tenant-form-new', 'job-new']);
+const RENTAL_DOORS = ['poetech', 'properties'];
+
+/** What this door lists and counts, and how many rental items wait at Poe Properties instead. */
+export function arrivalsAtDoor(items, { pathname = '', search = '' } = {}) {
+  const door = currentDoor(pathname, search).key;
+  // Who came to the church is told in the church's app and PoeTech, never in another app (DR-2508).
+  const own = { 'church-new': 'lovecorner', 'shop-new': 'moore', 'claim-new': 'poetech' }; // the shop's customers, and a family's invites, likewise (DR-2514, DR-2515)
+  const list = (Array.isArray(items) ? items : []).filter((it) => !own[it?.kind] || door === own[it.kind] || door === 'poetech');
+  const rental = (it) => !!it && RENTAL_KINDS.includes(it.kind);
+  if (door === 'properties') return { here: list.filter((it) => rental(it) || it?.kind === 'message'), rentals: 0 };
+  if (RENTAL_DOORS.includes(door)) return { here: list, rentals: 0 };
+  return { here: list.filter((it) => !rental(it)), rentals: list.filter(rental).length };
 }
 
 /** The number on the icon and the bell: unread messages plus every other unseen item. */
@@ -438,6 +630,11 @@ export function newSince(items, knownIds) {
 export function arrivalLanding({ pathname = '', search = '', item } = {}) {
   if (!item) return null;
   if (item.kind === 'message') return messageLandingHere({ pathname, search, peerUserId: item.peerUserId });
+  if (item.kind === 'grace-help') return messageLandingHere({ pathname, search });
+  if (item.kind === 'application-new' || item.kind === 'tenant-form-new') return '/properties/app/?p=applications'; // the landlord's list (DR-2214)
+  if (item.kind === 'claim-new') return '/poetech-app/?view=admin&open=invites'; // where the yes is given (DR-2515)
+  if (item.kind === 'shop-new') return '/moore/app/'; // the shop's own board (DR-2514)
+  if (item.kind === 'church-new') return '/lovecorner/app/?view=church&sub=members'; // the church's own app (DR-2508)
   if (item.kind === 'job-new') return jobLanding(item); // the Poe Properties door, whichever door he is in (DR-1594)
   const door = currentDoor(pathname, search).path;
   if (item.screen === 'your-lessons') return `${door}?view=create&panel=your-lessons`;
@@ -450,6 +647,13 @@ export function arrivalLanding({ pathname = '', search = '', item } = {}) {
 /** The words a local notification carries for a non-message arrival. */
 export function arrivalNotification(item) {
   if (!item) return null;
+  // A lock screen is public: an applicant's or a tenant's name never goes on one (DR-2329).
+  if (item.kind === 'application-new' || item.kind === 'tenant-form-new') {
+    return { title: 'Poe Properties', body: 'Something is waiting for you in Applications.', tag: `poetech-arrival:${item.id}` };
+  }
+  if (item.kind === 'claim-new') return { title: 'PoeTech', body: `${item.title}.`, tag: `poetech-arrival:${item.id}` };
+  if (item.kind === 'shop-new') return { title: 'Moore Divahs', body: `${item.title}.`, tag: `poetech-arrival:${item.id}` };
+  if (item.kind === 'church-new') return { title: 'The Love Corner', body: 'Somebody is waiting for you in Members.', tag: `poetech-arrival:${item.id}` };
   return {
     title: String(item.title || 'Something new arrived'),
     body: String(item.detail || 'Open the app to see it.').slice(0, 160),
@@ -461,6 +665,18 @@ export function arrivalNotification(item) {
 export function badgeText(count) {
   const n = Number(count) || 0;
   return n > 0 ? `(${n}) ` : '';
+}
+
+/** Tell the watcher these very items were looked at (a tapped row, a list that was closed). */
+export function markItemsSeen(items, win = typeof window !== 'undefined' ? window : undefined) {
+  const ids = (Array.isArray(items) ? items : [items]).filter((it) => it && it.id && it.kind !== 'message').map((it) => it.id);
+  if (!ids.length || !win || typeof win.dispatchEvent !== 'function' || typeof win.CustomEvent !== 'function') return false;
+  try {
+    win.dispatchEvent(new win.CustomEvent(ARRIVALS_SEEN_EVENT, { detail: { kinds: [], ids } }));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

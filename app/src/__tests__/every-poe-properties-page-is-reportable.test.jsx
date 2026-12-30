@@ -69,7 +69,7 @@ describe('the module knows what pages it has', () => {
     // 26 with 'development' (building from the ground up, DR-1166).
     // 27 with 'pictures' (the tenant's pictures of the place they live in, DR-1199).
     // 28 with 'overview' (every door at once, DR-1530).
-    expect(ids).toHaveLength(28);
+    expect(ids).toHaveLength(29);
   });
 
   it('carries the faces that show a surface, because a report wants to say who was looking', () => {
@@ -116,7 +116,7 @@ describe('every page is selectable in the feedback form', () => {
     const g = FEEDBACK_AREAS.find((x) => x.group === 'Poe Properties');
     expect(g).toBeTruthy();
     // 27 pages (21, plus stays and papers from #2096, wall from DR-1010, energy from DR-1098, development from DR-1166, pictures from DR-1199, overview from DR-1530) + the general entry.
-    expect(g.items).toHaveLength(29);
+    expect(g.items).toHaveLength(30);
   });
 
   it('a page key is not confusable with the Real Estate tab it replaced', () => {

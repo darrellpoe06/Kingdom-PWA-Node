@@ -142,7 +142,7 @@ describe('Learn — the open lesson registers itself as the one full reading', (
   };
   const button = (text) => [...container.querySelectorAll('button')].find((b) => (b.textContent || '').includes(text));
 
-  it('opening a lesson guide registers THAT one lesson, full text; closing clears it', () => {
+  it('opening a lesson guide registers THAT one lesson, full text; closing clears the text', () => {
     mountLearn();
     expect(getReadTarget()).toBeNull();
     // LEARN'S ALL-COURSES VIEW OPENS ON THE ONE LIST NOW (DR-1183): no course
@@ -153,6 +153,8 @@ describe('Learn — the open lesson registers itself as the one full reading', (
     if (!row) throw new Error('the one list offered no course to open');
     act(() => { row.click(); });
     expect(getReadTarget(), 'choosing a course opens no lesson by itself').toBeNull();
+    // The course's own list, then the lesson, then its guide (one list, DR-2375).
+    act(() => { container.querySelector('[data-testid="course-lessons-first"] li[data-lesson-id="wk1-what-is-ai"] button').click(); });
     act(() => { button('Start this week →').click(); });
     const t = getReadTarget();
     expect(t).toBeTruthy();
@@ -162,7 +164,9 @@ describe('Learn — the open lesson registers itself as the one full reading', (
     expect(t.text).toContain('What is A.I., really?');
     expect(t.text.length).toBeGreaterThan(400);
     act(() => { button('Close the guide').click(); });
-    expect(getReadTarget()).toBeNull();
+    // The lesson is still open on its own page, so its door is back and the full reading is gone.
+    expect(getReadTarget().text).toBeFalsy();
+    expect(getReadTarget().open).toBeTypeOf('function');
   });
 });
 

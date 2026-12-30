@@ -132,7 +132,7 @@ function GoalForm({ debts, scope, currentDate, onAdd, onCancel }) {
                 ))}
               </select>
             ) : (
-              <div className="text-xs text-[#5A5751] py-2">No debts on record for this view. Add one in Books, or use a “Save toward” goal.</div>
+              <div className="text-xs text-[#5A5751] py-2">No debts on record for this view. Add one in Money, or use a “Save toward” goal.</div>
             )}
           </label>
         ) : (
@@ -471,7 +471,7 @@ export default function BudgetPlanner({ data, currentDate, scope = 'consolidated
             ))}
           </ul>
         ) : (
-          <p className="text-xs text-[#5A5751] py-1">No non-monthly bills in the next {months} months on record. Add recurring obligations in Books to see them here.</p>
+          <p className="text-xs text-[#5A5751] py-1">No non-monthly bills in the next {months} months on record. Add recurring obligations in Money to see them here.</p>
         )}
       </div>
     </div>

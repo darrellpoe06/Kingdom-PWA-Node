@@ -29,10 +29,11 @@
 //                            believing the first one.
 import { ask } from './church-access.js';
 import supabase from './supabase.js';
+import { askKept } from './kept.js';
 
 /** The caller's church, as a three-valued answer. Never throws. */
 export async function churchInstanceResolve(displayName, opts) {
-  return ask(() => supabase.rpc('join_church_instance', { display_name_in: displayName ?? null }), opts);
+  return askKept('church', () => ask(() => supabase.rpc('join_church_instance', { display_name_in: displayName ?? null }), opts));
 }
 
 export async function churchInstanceId(displayName) {

@@ -28,13 +28,17 @@
 // FAILS says it failed; it never draws an empty list that reads like "you have
 // sent nothing" (DR-0076 — unknown is not a no).
 // =============================================================================
+import { takeShared } from '../lib/shared-here.js';
+import SharedPictures from './SharedPictures.jsx';
 import React, { useCallback, useEffect, useState } from 'react';
 import { fetchMyResearch, UNVERIFIED_NOTE, LANDS } from '../lib/research-items.js';
 // WHAT IT IS FOR, CHOSEN WHEN IT IS SENT (DR-1202).
+import AriGaps from './AriGaps.jsx';
+import Newsletters from './Newsletters.jsx';
 import { INTENTS, CREATE_TAG_PREFIX, intentsToSend } from '../lib/research-create.js';
 import { researchHealth } from '../lib/research.js';
 // WHAT BECAME OF THE LESSONS FILED FROM HIS LINKS (DR-1814).
-import { fetchMyResearchLessons, researchLessonSummary, FALLBACK_HOURS } from '../lib/research-lessons.js';
+import { fetchMyResearchLessons, researchLessonSummary, paceWords } from '../lib/research-lessons.js';
 import { relayThought } from '../lib/agent-inbox-sync.js';
 import { supabase } from '../lib/supabase.js';
 import { isReviewerStranger, reviewerLensLine } from '../lib/reviewer-lens.js';
@@ -272,6 +276,16 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(null);
   const [forWhat, setForWhat] = useState({ lesson: false, build: false });
+  // What the phone's Share sheet handed over (DR-2543) is in the box, ready for one tap.
+  const [shared, setShared] = useState(null);
+  useEffect(() => {
+    takeShared().then((s) => {
+      if (!s) return;
+      setShared(s);
+      if (s.words) setDraft(s.words);
+      if (/https?:\/\//.test(s.words)) setForWhat((f) => ({ ...f, lesson: true }));
+    });
+  }, []);
 
   const load = useCallback(async () => {
     if (lens) { setRead({ state: 'ok', items: [], reason: '' }); return; }
@@ -314,6 +328,7 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
 
   return (
     <div className="space-y-4">
+      <AriGaps />
       <section className={card} aria-labelledby="research-section-title">
         <h2 id="research-section-title" className="text-lg sm:text-xl text-[#1A1815]" style={serif}>Research</h2>
         <p className="mt-1 text-sm text-[#5A5751]">
@@ -331,7 +346,7 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
           <div className="mt-2 border-t border-[#E8E4DC] pt-2 text-[0.75rem] text-[#1A1815]" data-testid="research-lessons">
             <div className={labelCls}>Lessons from your links</div>
             <p className="mt-1">
-              {`${lessons.sum.filed} filed: ${lessons.sum.built} built, ${lessons.sum.building} being written, ${lessons.sum.waiting} waiting.`}
+              {`${lessons.sum.filed} sent for a lesson: ${lessons.sum.built} built, ${lessons.sum.building} being written, ${lessons.sum.waiting} waiting.`}
               {lessons.sum.waiting > 0 && lessons.sum.oldestWaitingDays > 0 ? ` The oldest has waited ${lessons.sum.oldestWaitingDays} day${lessons.sum.oldestWaitingDays === 1 ? '' : 's'}.` : ''}
             </p>
             {lessons.sum.reasons.length > 0 && (
@@ -340,7 +355,7 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
               </ul>
             )}
             {lessons.sum.waiting > 0 && (
-              <p className={`mt-1 ${noteCls}`}>{`A lesson the house machine has not written within ${FALLBACK_HOURS} hours is written by the second writer instead, two each hour, oldest first.`}</p>
+              <p className={`mt-1 ${noteCls}`}>{paceWords(lessons.sum.pace, lessons.sum.waiting)}</p>
             )}
           </div>
         )}
@@ -375,6 +390,7 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
           question is searched and answered on the research road. Either way it lands here as an
           item you can come back to. Every link is researched and then filed to become a lesson, Word first; the count above says how many have.
         </p>
+        {shared && <SharedPictures shared={shared} />}
         <form onSubmit={onSend} className="mt-2">
           <label htmlFor="research-send" className={labelCls}>A link, or a question</label>
           <textarea
@@ -404,7 +420,7 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
               ))}
             </div>
             <p className="mt-1 text-[0.6875rem] text-[#5A5751]">
-              A link is all it takes: it is always researched first (its words, then a reading), and the lesson is built from that research, Word first. Tick features to also file a build request. A question with no link is answered and kept as research.
+              A link is all it takes: it is always researched first (its words, then a reading), and the lesson is built from that research, Word first. Tick features to also file a build request: it goes on the feedback list people build from, dated the day you asked, and its answer comes back under Your feedback. A question with no link is answered and kept as research.
             </p>
           </fieldset>
           <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -447,6 +463,8 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
           <ul className="mt-2 space-y-2">{items.map((i) => <Item key={i.id} item={i} />)}</ul>
         )}
       </section>
+
+      <Newsletters client={client} />
 
       <section className={card} aria-labelledby="research-ask-title">
         <h3 id="research-ask-title" className="text-base text-[#1A1815]" style={serif}>Ask the road one question now</h3>

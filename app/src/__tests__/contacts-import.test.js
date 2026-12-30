@@ -46,7 +46,7 @@ describe('planImport — matches by email or phone digits, names the reason, nev
     expect(rows[2].match).toMatchObject({ by: 'email', value: 'ann@example.test', who: 'Sister Ann', userId: 'u-ann' });
     expect(rows[3].match).toMatchObject({ by: 'phone', value: '5636502416', who: 'Door Person' });
     expect(summary).toEqual({ total: 4, new: 1, alreadySaved: 1, onPoetech: 2, duplicatesInFile: 0 });
-    expect(summaryLine(summary)).toBe('1 new · 1 already saved · 2 already on Family Operating Systems');
+    expect(summaryLine(summary)).toBe('1 new · 1 already saved · 2 already on PoeTech');
   });
 
   it('counts the same person twice in one file once, and skips a contact with nothing identifying', () => {

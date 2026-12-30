@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 import {
   APPLICATION_SECTIONS, FCRA_RIGHTS, LEGAL_REVIEW_REQUIRED, OUT_OF_BAND,
-  applicationFieldIds, validateApplication, screenDecisionReason, PROTECTED_CLASS_TERMS,
+  applicationFieldIds, validateApplication, missingInWords, screenDecisionReason, PROTECTED_CLASS_TERMS,
 } from '../modules/properties/intake.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -37,24 +37,35 @@ describe('the questions are the ones on his form', () => {
     }
   });
 
-  it('PROVEN TO CATCH: who they rented from, how to reach them, what they paid, and where they lived before are mandatory (DR-1199)', () => {
-    // Darrell, 2026-10-21: "we do need their last landlord's name and phone
-    // number directly from them... and previous address. And their monthly
-    // rent that they paid should be mandatory as well."
-    const required = (section, id) => APPLICATION_SECTIONS.find((s) => s.id === section).fields.find((f) => f.id === id).required;
-    for (const id of ['landlordName', 'landlordPhone', 'monthlyRent']) {
-      expect(required('currentAddress', id), `currentAddress.${id}`).toBe(true);
-      expect(required('previousAddress', id), `previousAddress.${id}`).toBe(true);
+  it('PROVEN TO CATCH: what we need to evaluate somebody is mandatory: one landlord, two family references, what pays the rent (DR-1199, DR-2280)', () => {
+    const v = validateApplication({});
+    expect(v.missing).toEqual([
+      'unit.payCadence', 'unit.startDate', 'unit.moneyOn', 'applicant.firstName', 'applicant.lastName', 'applicant.birthDate', 'applicant.cellPhone',
+      'currentAddress.street', 'currentAddress.city', 'currentAddress.state', 'currentAddress.zip', 'currentAddress.dateIn',
+      'currentAddress.landlordName', 'currentAddress.landlordPhone', 'currentAddress.monthlyRent', 'currentAddress.paidOnTime', 'currentAddress.reasonForLeaving',
+      'occupants.howMany', 'pets.hasPets',
+      'income.employer', 'income.monthlySalary', 'income.supervisorPhone', 'income.startDate',
+      'references.name', 'references.phone', 'references.relationship',
+      'secondReference.name', 'secondReference.phone', 'secondReference.relationship',
+      'rentalHistory.late', 'rentalHistory.damage', 'rentalHistory.noise',
+      'background.bankruptcy', 'background.refusedRent', 'background.evicted', 'background.convicted',
+    ]);
+    // Every one of them can be said by the words on the page.
+    for (const m of missingInWords(v.missing)) { expect(m.label).toMatch(/[A-Z]/); expect(m.section).toBeTruthy(); }
+  });
+
+  it('a birth date that has not happened yet is caught', () => {
+    expect(validateApplication({ 'applicant.birthDate': '2080-12-02' }).missing).toContain('applicant.birthDate');
+    expect(validateApplication({ 'applicant.birthDate': '1980-12-02' }).missing).not.toContain('applicant.birthDate');
+    expect(missingInWords(['applicant.birthDate'])[0].hint).toMatch(/not happened/);
+  });
+
+  it('someone with no landlord is not held up for a phone and a rent that do not exist', () => {
+    for (const none of ['None', 'n/a', 'I own', 'with family', 'I live with my parents', "I don't rent"]) {
+      const m = validateApplication({ 'currentAddress.landlordName': none }).missing;
+      expect(m.includes('currentAddress.landlordPhone'), none).toBe(false);
     }
-    for (const id of ['street', 'city', 'state', 'zip']) expect(required('previousAddress', id), `previousAddress.${id}`).toBe(true);
-    // And the validator refuses an application that leaves any of them out.
-    const values = {};
-    for (const s of APPLICATION_SECTIONS) for (const f of s.fields) if (f.required && f.collect === 'app') values[`${s.id}.${f.id}`] = 'x';
-    expect(validateApplication(values).ok).toBe(true);
-    delete values['previousAddress.landlordPhone'];
-    const v = validateApplication(values);
-    expect(v.ok).toBe(false);
-    expect(v.missing).toEqual(['previousAddress.landlordPhone']);
+    expect(validateApplication({ 'currentAddress.landlordName': 'Nora Owens' }).missing).toContain('currentAddress.landlordPhone');
   });
 
   it('asks for a cell phone, because that is how an approved tenant signs in', () => {
@@ -64,7 +75,7 @@ describe('the questions are the ones on his form', () => {
     expect(applicant.fields.find((f) => f.id === 'email').required).toBe(false);
   });
 
-  it('every background question that can decline someone is required, with room to explain', () => {
+  it('every background question that can decline someone is asked and answered, with room to explain (needed again, DR-2280)', () => {
     const bg = APPLICATION_SECTIONS.find((s) => s.id === 'background');
     for (const id of ['bankruptcy', 'refusedRent', 'evicted', 'convicted']) {
       expect(bg.fields.find((f) => f.id === id).required).toBe(true);
@@ -90,7 +101,7 @@ describe('the app never holds a Social Security number', () => {
   it('an application with the required fields and no SSN validates clean', () => {
     const values = {};
     for (const s of APPLICATION_SECTIONS) {
-      for (const f of s.fields) if (f.required && f.collect === 'app') values[`${s.id}.${f.id}`] = 'x';
+      for (const f of s.fields) if (f.required && f.collect === 'app') values[`${s.id}.${f.id}`] = f.type === 'date' ? '2000-01-01' : 'x';
     }
     expect(validateApplication(values)).toEqual({ ok: true, missing: [], refused: [] });
   });
@@ -142,7 +153,7 @@ describe('fair housing is a gate, not a paragraph (DR-0101 §7)', () => {
       const r = screenDecisionReason(reason);
       expect(r.ok, `"${reason}" must be refused`).toBe(false);
       expect(r.refused).toBe(true);
-      expect(r.message).toMatch(/Fair Housing Act forbids it/);
+      expect(r.message).toMatch(/fair housing law forbids it/);
     }
   });
 

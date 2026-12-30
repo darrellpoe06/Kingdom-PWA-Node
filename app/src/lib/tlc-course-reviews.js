@@ -68,7 +68,7 @@ export const COURSE_REVIEWS = Object.freeze({
   ),
   'tl-couples-and-family-systems-thinking-seeing-the-whole-family': r(
     ['Family systems theory (Bowen, Minuchin) frames the identified patient’s symptom within the family’s pattern.', 'Confidentiality between family members needs explicit agreement; a minor’s consent and record rights are held alongside the parents’ in Illinois.'],
-    ['Bowen (1978); Minuchin (1974); Nichols & Davis, Family Therapy: Concepts and Methods', '405 ILCS 5/3-501; 740 ILCS 110'],
+    ['Bowen (1978); Minuchin (1974); Nichols & Davis, Family Therapy: Concepts and Methods', '405 ILCS 5/3-550; 740 ILCS 110'],
     ['TLC’s consent and confidentiality agreement for family work.', 'When TLC sees a minor alone within family work and how that is documented.'],
     ['Genogram and pattern at the first family session.', 'Confidentiality agreement between members recorded.', 'Pattern reflected without a villain; work organised around it.'],
   ),

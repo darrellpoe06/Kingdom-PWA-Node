@@ -11,7 +11,7 @@
 
 `the-pointer-line-stops-doubling.test.js` exists because the `**Next ID:**` pointer line in `docs/decisions/INDEX.md` once grew to **25.7 MB**. The cause, recorded in that file's own header, was a parser that split annotations on paren balance: the accumulated prose carried 70,959 `(` against 69,237 `)`, so depth never returned to zero and the whole remainder was kept as one opaque group. Two opaque blobs from opposite sides of a merge are never string-equal, so the de-duplication could not see them and every fold appended blob to blob.
 
-That was fixed. `nextIdAnnotations` now splits an unbalanced tail on its `(DR-NNNN = ` markers instead of keeping it whole, and `unionAnnotations` de-duplicates the first list against itself as well as the later ones. The suite pins both halves and a 200 KB budget.
+That was fixed. `nextIdAnnotations` now splits an unbalanced tail on its `(DR-2446 = ` markers instead of keeping it whole, and `unionAnnotations` de-duplicates the first list against itself as well as the later ones. The suite pins both halves and a 200 KB budget.
 
 Tonight the test went red again, on PR #2487, in CI shard 1/4.
 
@@ -38,7 +38,7 @@ and the conflicted `INDEX.md` measured with the script's own parser:
 
 **So `unionAnnotations` was never the bug.** Its answer is right, and the *rendering* destroys it. `nextIdAnnotations(ann.join(' ')) !== ann`.
 
-**Which segments, and why.** Seven of the 48 could not be recovered from the joined line, and **every one of the seven is individually balanced** — so "unbalanced prose" is not a sufficient account of it. The mechanism is narrower: once the line *as a whole* becomes unbalanced at some earlier point, everything after that point is an unbalanced tail, and the tail is re-split **only** on `(DR-NNNN = ` markers. A segment beginning `(DR-1272, ` — a comma, not ` = ` — has no marker to be found by, so it is absorbed into the segment before it.
+**Which segments, and why.** Seven of the 48 could not be recovered from the joined line, and **every one of the seven is individually balanced** — so "unbalanced prose" is not a sufficient account of it. The mechanism is narrower: once the line *as a whole* becomes unbalanced at some earlier point, everything after that point is an unbalanced tail, and the tail is re-split **only** on `(DR-2446 = ` markers. A segment beginning `(DR-1272, ` — a comma, not ` = ` — has no marker to be found by, so it is absorbed into the segment before it.
 
 The duplicate is that absorption landing on an existing string:
 

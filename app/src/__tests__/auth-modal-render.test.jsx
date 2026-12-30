@@ -69,7 +69,9 @@ describe('AuthModal — the quiet in-app sign-in dialog', () => {
     // no SMTP, so the email link cannot be the first door). The email path
     // stays one tap away — no lockout.
     expect(text).toMatch(/PIN/i);
-    expect(text).toMatch(/Use email instead/i);
+    // Since DR-2473 one screen asks for the name, cell phone and email together.
+    expect(document.body.querySelector('#pa-email')).toBeTruthy();
+    expect(text).toMatch(/Already have a profile\? Sign in/i);
   });
 
   it('focus lands on the primary action inside the dialog (not loose on the page)', async () => {
@@ -181,5 +183,25 @@ describe('AuthModal — the quiet in-app sign-in dialog', () => {
       await act(async () => { q(/Continue with Google/i).click(); });
       expect(signInWithGooglePopup, 'unknown must behave exactly as before the guard existed').toHaveBeenCalled();
     });
+  });
+});
+
+// A new leader's phone (DR-2451): the code meant for a television is not the first thing in his hand.
+describe('in the hand', () => {
+  it('the name, number and PIN come before the code for another device, and the code is still there', async () => {
+    const was = window.matchMedia;
+    window.matchMedia = (q) => ({ matches: /pointer: coarse/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => root.render(createElement(AuthModal, { open: true, tv: false, onClose: () => {} })));
+    const code = document.querySelector('[data-testid="sign-in-by-code"]');
+    const pin = [...document.querySelectorAll('label')].find((l) => /PIN/.test(l.textContent));
+    expect(code && pin).toBeTruthy();
+    expect(pin.compareDocumentPosition(code) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelectorAll('[data-testid="phone-signin"]')).toHaveLength(1);
+    await act(async () => root.unmount());
+    host.remove();
+    window.matchMedia = was;
   });
 });

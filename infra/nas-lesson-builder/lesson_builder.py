@@ -78,6 +78,8 @@ sys.path.insert(0, HERE)
 # pg8000 is committed under infra/nas-agent/.vendor (DSM root cannot pip).
 sys.path.insert(1, os.path.join(HERE, "..", "nas-agent", ".vendor"))
 import lesson_gates as gates  # noqa: E402
+import lesson_people as people  # noqa: E402
+import lesson_redo as redo  # noqa: E402
 import lesson_writer as writer  # noqa: E402
 
 DATA = os.environ.get("LESSON_BUILDER_DATA", "/volume1/PoeTech/lesson-builder")
@@ -240,7 +242,7 @@ def failed_attempts(tags):
 # decide whether to restart the service -- so the tag a row carries names the
 # very code the box was running, and `code: <sha>` in the queue census is the
 # same string. Verified 2026-12-07: both roads print 6f0d00bd2fec1499 for main.
-_CODE_FILES = ("lesson_builder.py", "lesson_writer.py", "lesson_gates.py", "lesson_staged.py", "lesson_staged_mend.py")
+_CODE_FILES = ("lesson_builder.py", "lesson_writer.py", "lesson_gates.py", "lesson_staged.py", "lesson_staged_mend.py", "lesson_king.py", "lesson_people.py", "lesson_redo.py", "lesson_reality.py", os.path.join("..", "nas-research", "research_sources.py"))
 _CODE_TAG = re.compile(r"^build-code:([0-9a-f]{16})$")
 
 
@@ -1795,6 +1797,10 @@ class Build:
         self.held = []  # the numbers this build reserved on origin, given back if it does not ship
         self.report = {"build_id": self.build_id, "rows": self.ids, "stages": {}, "outcome": ""}
         self.worktree = None
+        self.heard = ""  # what earlier people taught about this (DR-2341)
+        self.asked = ""  # what a redo was asked to change (DR-2341); '' on a new lesson
+        self.began = time.monotonic()
+        self.people_writer = redo.write_people
 
     # -- tags --------------------------------------------------------------
     def stage(self, name, extra=()):
@@ -1931,8 +1937,9 @@ class Build:
         prior = best_previous_draft(self.group, self.data_dir, self.build_id)
         if prior is not None:
             self.report["repairing"] = True
+        self.heard = redo.already_heard(redo.fullest(self.group), redo.kept_on_main(self.git))
         prompt = writer.build_prompt(teaching, self.group, self.owners, verses,
-                                     feedback=feedback, previous_draft=prior)
+                                     feedback=feedback, previous_draft=prior, known=self.heard)
         sha = writer.sha256_text(prompt)
         # THE EDITOR FIRST (DR-1824): the closest stored draft, through today's
         # editor and every gate. A draft that now passes ships with no writer
@@ -1997,6 +2004,9 @@ class Build:
         self.stage("selected", ["build-writer:" + chosen["writer"]])
         return self.ship(chosen, versions)
 
+    def _asked_rule(self):
+        return "\n- WHAT DARRELL ASKED OF THIS TELLING (follow it): " + " ".join(self.asked.split())[:1500] if self.asked else ""
+
     def _write_versions(self, prompt, sha, teaching, verses):
         """The writers write and every reply meets every gate. One version per reply."""
         first = [w for w in self.writers if not getattr(w, "fallback", False)]
@@ -2023,7 +2033,7 @@ class Build:
         # the video's public card; a link that cannot be read is still cited.
         self.credits = writer.source_credit(self.group)
         named_source = writer.source_rule(self.credits)
-        staged = {"teaching": teaching, "rules": writer.row_rules(self.group, self.owners) + ("\n" + named_source if named_source else ""), "corpus": self.corpus,
+        staged = {"teaching": teaching, "rules": writer.row_rules(self.group, self.owners) + ("\n" + named_source if named_source else "") + self.heard + self._asked_rule(), "corpus": self.corpus,
                   "emailed": any(writer.is_emailed(r.get("tags")) for r in self.group),
                   "bg_message": any("bg-message" in (r.get("tags") or []) for r in self.group)}
         if house_first:
@@ -2186,6 +2196,12 @@ class Build:
         decision stage (a chosen or merged composite). The verse gate is re-run
         on the exact committed object first; a failure raises and nothing ships."""
         self.git.fetch()  # a build is half an hour: main and the reservations are read now
+        now_built = getattr(self.db, "row_tags", lambda rid: None)(self.ids[0]) or []
+        if "lesson-captured" in now_built:  # DR-2343: another writer finished it while this one wrote
+            self._store(versions if store is None else store, None)
+            self.report["outcome"] = "duplicate"
+            self._drop_worktree()
+            return self.report
         held = {k: self.git.reserved(k) for k in ("ll", "dr")}
 
         def claim(kind, n):
@@ -2224,6 +2240,7 @@ class Build:
                 "Every quoted span re-verified against app/public/bible/kjv: {} of {} verbatim.").format(
             ", ".join(self.ids), chosen["writer"], chosen.get("family"), chosen.get("prompt_sha256", ""),
             final["verse"]["verbatim"], final["verse"]["spans"])
+        self._keep_the_people(module)
         self.git.commit(self.worktree, subject, body)
         self.stage("committed")
         self.git.push(self.worktree, branch)  # raises on failure: nothing below runs
@@ -2253,6 +2270,42 @@ class Build:
         release_numbers(self.numbers, self.build_id)
         self._drop_worktree()
         return self.report
+
+    def _keep_the_people(self, module, again=True):
+        """What the people said, beside the lesson (DR-2341), in the same change when
+        the build has the time for it. When it has not, the lesson still ships and
+        goes into the standing order that writes this part: it is never dropped."""
+        if not any(t in (r.get("tags") or []) for r in self.group for t in ("from-research", "bg-message")) \
+                and not any(r.get("created_by") in self.owners for r in self.group):
+            self.report["people"] = "a member's own lesson: their note stays theirs"
+            return False
+        rows = [dict(r) for r in self.group]
+        source = redo.fullest(rows)
+        left = BUILD_MAX_SECONDS - (time.monotonic() - self.began) - 420
+        record, why = None, "the build had no time left for it"
+        if len(source.split()) < 25:
+            self.report["people"] = "too few words were sent to tell what they said"
+            return False
+        if left >= 300 and PEOPLE_IN_BUILD:
+            house = [w for w in self.writers if writer.is_tower(w)]
+            try:
+                record, why = self.people_writer(
+                    house or self.writers, module["id"], module["title"], source, rows, self.corpus, people.load_kept(self.worktree),
+                    instruction=self.asked, credits=getattr(self, "credits", None) or (), owners=self.owners, at=self.today, budget=left)
+            except Exception as e:  # noqa: BLE001 -- the lesson is never lost to its companion
+                record, why = None, "{}: {}".format(type(e).__name__, str(e)[:120])
+        if record is not None:
+            self.git.write(self.worktree, people.DIR + module["id"] + ".json", people.as_file(record))
+            self.report["people"] = "kept: " + ", ".join(p["name"] for p in record["people"])
+            return True
+        self.report["people"] = "queued: " + str(why)[:200]
+        queue = getattr(self.db, "queue_people", None)
+        if queue and again:
+            try:
+                queue(module["id"], module["title"], self.ids, "Keep what the people said, in every new lesson")
+            except Exception as e:  # noqa: BLE001
+                self.report["people"] = "not kept and not queued: {}".format(str(e)[:160])
+        return False
 
     def _preview(self, module, branch):
         """A+ (DR-0677): the pushed lesson, gated by gateLessonForPublish, is
@@ -2618,6 +2671,29 @@ class Git:
         dr = max(dr, max_dr([self.show("refs/remotes/origin/main", INDEX)]))
         return ll, dr
 
+    def shipped_rows(self, ids):
+        """{row id: (lesson id, the day it joined)} for each waiting note a lesson on main
+        says it came from: in the lesson's own file, or the script that wrote it."""
+        ids = [i for i in ids if _UUID.match(i)]
+        if not ids:
+            return {}
+        try:
+            hits = self.g("grep", "-l", "-F", *[x for i in ids for x in ("-e", i)], "refs/remotes/origin/main", "--",
+                          PER_FILE, "app/src/lib/sovereign-ai-lessons/", "scripts/*-fill.mjs", timeout=120).splitlines()
+        except RuntimeError:
+            return {}
+        out = {}
+        for hit in hits:
+            path = hit.split(":", 1)[-1]
+            text = self.show("refs/remotes/origin/main", path)
+            name = re.search(r"const ID = '([a-z0-9-]+)'", text) if path.endswith("-fill.mjs") else None
+            lesson = name.group(1) if name else os.path.basename(path)[:-3]
+            day = re.search(r"ADDED = '(\d{4}-\d{2}-\d{2})'", text)
+            for i in ids:
+                if i in text and re.match(r"^[a-z]+\d+-", lesson):
+                    out.setdefault(i, (lesson, day.group(1) if day else datetime.date.today().isoformat()))
+        return out
+
     def catalog_texts(self):
         files = self.g("ls-tree", "-r", "--name-only", "refs/remotes/origin/main", "app/src/lib", "docs/decisions", timeout=120)
         out = []
@@ -2781,7 +2857,7 @@ def file_further(db, group, body, lesson_id):
     return out
 
 
-class Db:
+class Db(redo.RedoDb):
     """pg8000 on the database the app reads (agent_consumer.resolve_db: the
     sovereign stack when REPOINT-ARMED, the same door the box agent uses)."""
 
@@ -2796,9 +2872,13 @@ class Db:
         rows = self.con.run(
             "SELECT id::text, instance_id::text, created_by::text, body, tags, created_at::text FROM public.agent_inbox "
             "WHERE tags @> '[\"lesson\"]'::jsonb AND NOT tags @> '[\"lesson-captured\"]'::jsonb "
-            "AND NOT tags @> '[\"withdrawn\"]'::jsonb ORDER BY created_at ASC")
+            "AND NOT tags @> '[\"withdrawn\"]'::jsonb ORDER BY (tags ? 'build-first') DESC, created_at ASC")
         return [{"id": r[0], "instance_id": r[1], "created_by": r[2], "body": r[3],
                  "tags": r[4] if isinstance(r[4], list) else json.loads(r[4] or "[]"), "created_at": r[5]} for r in rows]
+
+    def lesson_is_built(self, rid, lesson_id, day):
+        """Migration 0390 (DR-2343): this note is already that lesson. True when it was still waiting."""
+        return bool(self.con.run("SELECT public.lesson_is_built(CAST(:i AS uuid), :l, CAST(:d AS date))", i=rid, l=lesson_id, d=day)[0][0])
 
     def notify_stage(self, rid):
         """A build milestone on the lesson channel: 'stage:<id>', never a word."""
@@ -3085,6 +3165,68 @@ import copy  # noqa: E402
 PART_KEYS = ("title", "slug", "placement", "bigIdea", "inApp", "anchor", "benefits", "levels.child",
              "levels.youth", "levels.teen", "levels.senior", "quiz", "facilitator", "lesson_intro",
              "movements", "lesson_close", "dr_summary")
+
+
+class Rewrite(Build):
+    """A published lesson written again from the words it came from (DR-2341). It
+    meets every gate a new lesson meets, keeps its id, its number, its record and
+    the day it joined, and leaves the inbox rows exactly as they are."""
+
+    def __init__(self, item, asked, group, *args, **kw):
+        super().__init__(group, *args, **kw)
+        self.item, self.asked, self.mode = item, asked, writer.HOUSE_FIRST if any(writer.is_tower(w) for w in self.writers) else self.mode
+
+    def stage(self, name, extra=()):
+        self.report["stages"][name] = self.now()
+
+    def finish(self, add, remove=(), companions_add=(), hosted_add=()):
+        pass
+
+    def _run(self):
+        self.git.fetch()
+        path = PER_FILE + self.item["lesson_id"] + ".js"
+        old = self.git.show(redo.MAIN, path)
+        teaching = teaching_of(self.group)
+        verses = gates.cited_references(teaching, self.corpus)
+        prompt = writer.build_prompt(teaching, self.group, self.owners, verses, title_hint=(
+            "{} -- THIS LESSON IS BEING WRITTEN AGAIN; keep its subject and its title.{}".format(self.item["title"], self._asked_rule())))
+        versions = self._write_versions(prompt, writer.sha256_text(prompt), teaching, verses)
+        chosen, why = gates.select_version(versions, writer.primary_name(self.writers))
+        if chosen is None or not (chosen["gates"].get("passed") and chosen["gates"].get("verse_passed")):
+            self._store(versions, None)
+            raise BuildFailed(why + ": " + "; ".join("{} {}".format(v["writer"], v.get("error") or self._gate_summary(v["gates"])) for v in versions))
+        ll = int(re.match(r"ll(\d+)-", self.item["lesson_id"]).group(1))
+        day = re.search(r"export const ADDED = '(\d{4}-\d{2}-\d{2})'", old)
+        dr = re.search(r"DR-(\d{4})", old)
+        module = dict(lesson_module(chosen["body"], ll), id=self.item["lesson_id"], title=self.item["title"])
+        sha = self.git.g("rev-parse", redo.MAIN).strip()
+        branch = "claude/redo-whole-l{}-{}".format(ll, self.build_id[:8])
+        self.worktree = self.git.worktree_add(branch, self.build_id)
+        text = lesson_file_js(module, ll, int(dr.group(1)) if dr else 2341, day.group(1) if day else self.today, self.group, chosen)
+        self.git.write(self.worktree, path, "// Written again {} at Darrell's word, order item {} (DR-2341).\n".format(self.today, self.item["id"]) + text)
+        files, test = [path], "app/src/__tests__/living-lessons-l{}-verses.test.js".format(ll)
+        # The old text's own pins cannot hold the new text. Every verse of the new
+        # one is pinned in their place; the old files stay in the history.
+        for f in self.git.g("ls-files", "app/src/__tests__/living-lessons-l{}-*".format(ll), "app/src/__tests__/living-lessons-ll{}-*".format(ll), cwd=self.worktree).split():
+            if f != test:
+                os.remove(os.path.join(self.worktree, f))
+            files.append(f)
+        self.git.write(self.worktree, test, verse_test_js(module, ll, int(dr.group(1)) if dr else 2341, day.group(1) if day else self.today, self.group, chosen))
+        files.append(test)
+        if self._keep_the_people(module):
+            files.append(people.DIR + module["id"] + ".json")
+        if self.local_tests:
+            ok, detail = self.local_tests(self.worktree, ll)
+            if ok is False:
+                raise BuildFailed("local tests failed: " + detail)
+        self.git.commit(self.worktree, "Lesson L{} written again: {}".format(ll, module["title"]),
+                        "At Darrell's word (DR-2341), from the words it came from.\nRows: {}. Writer: {}.\n\n"
+                        "Co-authored-by: Claude <noreply@anthropic.com>".format(", ".join(self.ids), chosen["writer"]))
+        self.git.push(self.worktree, branch)
+        self._store(versions, chosen, module["id"])
+        self.report.update(outcome="published", branch=branch, before={"commit": sha, "files": sorted(set(files))})
+        self._drop_worktree()
+        return self.report
 
 
 class DecisionError(Exception):
@@ -3476,6 +3618,8 @@ def job_of(payload):
         return "decision", payload[len("decision:"):]
     if payload == "backfill":
         return "backfill", None
+    if payload == "redo":
+        return "redo", None
     if payload.startswith(BELL_STAGE_PREFIX):
         return "stage", payload[len(BELL_STAGE_PREFIX):]
     return "row", payload
@@ -3515,6 +3659,11 @@ BELL_REPO = os.environ.get("LESSON_BELL_REPO", "darrellpoe06/Kingdom-PWA-Node")
 BELL_SPACING = int(os.environ.get("LESSON_BELL_SPACING_SECONDS", "20"))
 BELL_MAX_PER_DAY = int(os.environ.get("LESSON_BELL_MAX_PER_DAY", "60"))
 BELL_STAGE_PREFIX = "stage:"
+# DR-2341: the redo loop's budget. One job at a time; a job is one branch of up to
+# lesson_redo.BATCH lessons, so a day is at most this many small changes.
+REDO_SPACING = int(os.environ.get("LESSON_REDO_SPACING_SECONDS", "900"))
+PEOPLE_IN_BUILD = os.environ.get("LESSON_PEOPLE_IN_BUILD", "1") != "0"  # else each new lesson is queued for it
+REDO_PER_DAY = int(os.environ.get("LESSON_REDO_PER_DAY", "24"))
 BELL_KEEP = 2000
 _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 _STAGE = re.compile(r"^build:[a-z-]+@")
@@ -3689,6 +3838,7 @@ class Service:
         self.clock = clock
         self.stale_first_hours, self.stale_repeat_hours = stale_first_hours, stale_repeat_hours
         self.stale_sweep_seconds = stale_sweep_seconds
+        self.shipped_at = float("-inf")  # when finished lessons were last marked (DR-2343)
         self.stale_at = 0.0       # when the stale sweep last ran (clock seconds)
         self.stale_said = False   # the "no sweep function yet" line is said once
         self.dead_claim_minutes, self.dead_claim_max = dead_claim_minutes, dead_claim_max
@@ -3706,6 +3856,8 @@ class Service:
         # the machine's pause ending, or a published lesson clearing it, is another.
         self.woke_at = self.clock()
         self.paused = read_model_pause(data_dir) is not None
+        self.redo_starts = []       # when each redo job of the last day began (clock seconds)
+        self.redo_said = False      # the "no redo tables yet" line is said once
 
     def wake_if_the_wait_ended(self):
         """True once when the house's pause has ended (passed, or cleared by a
@@ -3775,6 +3927,8 @@ class Service:
             ready, st = self._ready_cached()
             self.write_status(st)
             kind, ident = job_of(payload)
+            if kind == "redo" and self.redo(asked=True):
+                started.append("redo")
             if kind in ("sweep", "decision") and os.path.isfile(TOKEN_FILE):
                 ids = [ident] if kind == "decision" else list(getattr(self.db, "pending_decisions", lambda: [])())
                 for did in ids:
@@ -3870,6 +4024,61 @@ class Service:
             self.log("lesson-builder: consider failed: {}".format(e))
         return started
 
+    def redo(self, asked=False):
+        """Lessons redone from one word (DR-2341): one job at a time, spaced and
+        capped a day. Asked on every wake; a word just said does not wait for the
+        spacing. Never raises."""
+        now = self.clock()
+        self.redo_starts = [t for t in self.redo_starts if now - t < 86400]
+        if REDO_PER_DAY <= 0 or len(self.redo_starts) >= REDO_PER_DAY or not os.path.isfile(TOKEN_FILE):
+            return False
+        if self.redo_starts and not asked and now - self.redo_starts[-1] < REDO_SPACING:
+            return False
+        try:
+            if self.kill()[0]:
+                return False
+            with self.lock:
+                if "redo" in self.active or not acquire_row_lock(self.data_dir, "redo"):
+                    return False
+                self.active.add("redo")
+        except Exception as e:  # noqa: BLE001
+            self.log("lesson-redo: not started: {}".format(e))
+            return False
+        self.redo_starts.append(now)
+        self._start(self._run_redo)
+        return True
+
+    def _run_redo(self, git=None, db=None):
+        started = False
+        try:
+            own = None
+            if db is None:
+                # A connection of its own: the listener's is busy listening.
+                own = db = Db(resolve_db_params()[1])
+            git = git or Git(self.data_dir)
+            git.fetch()
+            redo.settle(db, git)
+            for order in db.redo_new():
+                redo.open_order(db, git, order, log=self.log)
+            redo.catch_up(db, git, log=self.log)
+            redo.look_again(db, git, self.now()[:10], log=self.log)
+            ready, _ = self._ready_cached()
+            order, items = db.redo_take(redo.BATCH) if ready else (None, [])
+            if own is not None:
+                own.con.close()
+            if items:
+                started = True
+                self._run_job(["redo"], {"mode": "redo", "order": order, "items": items})
+        except Exception as e:  # noqa: BLE001
+            if not (self.redo_said and "lesson_redo" in str(e)):
+                self.log("lesson-redo: {}".format(str(e)[:300]))
+            self.redo_said = True
+        finally:
+            if not started:
+                release_row_lock(self.data_dir, "redo")
+                with self.lock:
+                    self.active.discard("redo")
+
     def _start_repairs(self, pending, per_sweep=None):
         """THE REPAIR PASS (DR-1824): up to REPAIR_PER_SWEEP rows a sweep, each
         once per builder code, with no writer and no attempt spent. Needs no
@@ -3894,6 +4103,30 @@ class Service:
             self._start(self._run_job, [seed["id"]], {"mode": "repair", "group": [seed]})
             started.append([seed["id"]])
         return started
+
+    def mark_shipped(self, git=None, force=False):
+        """A LESSON ALREADY BUILT LEAVES THE LINE (DR-2343). Sessions write lessons too, and
+        none of them marked the note: on 2026-12-24, 92 of 115 waiting notes were lessons on
+        main, and the tower was writing them again. Asked on every wake, spaced like the
+        alarm. Returns the notes marked. Never raises."""
+        now = self.clock()
+        if not force and now - self.shipped_at < self.stale_sweep_seconds:
+            return []
+        self.shipped_at = now
+        mark = getattr(self.db, "lesson_is_built", None)
+        if mark is None:
+            return []
+        try:
+            git = git or Git(self.data_dir)
+            git.fetch()
+            found = git.shipped_rows([r["id"] for r in self.db.pending()])
+            done = [rid for rid, (lesson, day) in sorted(found.items()) if mark(rid, lesson, day)]
+        except Exception as e:  # noqa: BLE001
+            self.log("lesson-builder: finished lessons could not be marked: {}".format(str(e)[:200]))
+            return []
+        if done:
+            self.log("lesson-builder: {} note(s) were already lessons and left the line (DR-2343)".format(len(done)))
+        return done
 
     def sweep_stale(self, force=False):
         """The stale-row alarm (DR-0771): ask 0252's sweep to alarm every root lesson
@@ -4095,6 +4328,7 @@ class Service:
                 self.log("lesson-builder: listening on {}".format(CHANNEL))
                 backoff = 5
                 sweep["now"] = True
+                self.mark_shipped()
                 sock = db.socket()
                 while True:
                     if sweep["now"] or self.seat_freed:
@@ -4115,6 +4349,8 @@ class Service:
                         self.consider(payload)
                     if self.wake_if_the_wait_ended():
                         sweep["now"] = True  # DR-1829: the wait ended, so the road clears now
+                    self.mark_shipped()  # DR-2343: before the next look, so nothing finished is written again
+                    self.redo()  # DR-2341: the lessons he asked to have redone, one job at a time
                     self.sweep_stale()  # DR-0771: a row waiting too long is alarmed, on this wake
                     if self.bell is not None:
                         self.bell.flush()  # the trailing ring of a burst
@@ -4157,6 +4393,12 @@ def child(spec, env=None):
     if spec["mode"] == "backfill":
         return Backfill(spec["lesson_id"], spec["title"], spec["source"], spec["source_ref"], db, ws, corpus,
                         mode=mode, selected=selected, band_gates=band, build_id=spec.get("build_id"), fixes=fixes).run()
+    if spec["mode"] == "redo":
+        def rewrite(item, rows):
+            return Rewrite(item, spec["order"]["asked"], rows, db, git, ws, corpus, data_dir=data, band_gates=band, local_tests=local_tests,
+                           build_id=spec.get("build_id"), mode=mode, selected=selected, fixes=fixes).run()
+        return redo.Redo(spec["order"], spec["items"], db, git, ws, corpus, spec["build_id"], datetime.date.today().isoformat(),
+                         rewrite=rewrite).run()
     b = Build(spec["group"], db, git, ws, corpus, data_dir=data, hosted=hosted, band_gates=band,
               local_tests=local_tests, build_id=spec.get("build_id"), mode=mode, selected=selected, fixes=fixes,
               previewer=node_preview, repair_only=spec["mode"] == "repair")
@@ -4175,7 +4417,7 @@ def main(argv=None):
         report = child(json.loads(sys.stdin.read()))
         print(json.dumps(report))
         return 0 if report.get("outcome") in ("published", "duplicate", "skipped-test", "deferred", "awaiting-review",
-                                              "shipped", "gate-failed", None) else 1
+                                              "shipped", "gate-failed", "redo", None) else 1
     if a.status:
         stopped, why = kill_state()
         ready, st = readiness()

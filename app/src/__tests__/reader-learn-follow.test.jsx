@@ -93,6 +93,7 @@ const chooseFirstCourse = () => {
 const openGuide = () => {
   mountLearn();
   chooseFirstCourse();
+  act(() => { document.querySelector('[data-testid="course-lessons-first"] li[data-lesson-id="wk1-what-is-ai"] button').click(); }); // the lesson's own row (DR-2375)
   act(() => { learnButton('Start this week →').click(); });
   return getReadTarget();
 };

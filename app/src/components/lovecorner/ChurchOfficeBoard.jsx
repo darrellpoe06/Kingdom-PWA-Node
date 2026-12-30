@@ -6,8 +6,11 @@
 // it was read. No news read → the board renders nothing (never a guess).
 // =============================================================================
 import React, { useEffect, useRef, useState } from 'react';
+import { CardRow } from '../OpenRow.jsx';
 import { loadChurchSite, digestHasNews, siteIsTheChurchs } from '../../lib/church-site.js';
-import { usePictureZoom, ZoomControls } from '../PictureZoom.jsx';
+import { currentFlyers } from '../../lib/church-flyers.js';
+import { upcomingEvents, longDate } from '../../lib/church-calendar.js';
+import { PictureViewer } from '../WallPicture.jsx';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
 
@@ -58,37 +61,26 @@ function Picture({ item, alt, caption, onOpen, testid }) {
 }
 
 /**
- * The picture, full screen. It opens at the reader's own text-size step (a
- * picture's lettering cannot be re-set, so the picture itself is made bigger,
- * DR-1575), Larger and Smaller are on screen, and the box scrolls both ways.
+ * The picture, large. It opens in the window at the reader's own text-size step (a picture's lettering cannot be re-set, so the
+ * picture itself is made bigger, DR-1575), scrolls both ways, and carries every other way to fit it, full screen or not (DR-2527).
  */
 export function FullPicture({ open, onClose, closeRef }) {
-  const z = usePictureZoom();
   return (
-    <div
-      className="lc-office-full"
-      role="dialog"
-      aria-modal="true"
-      aria-label={open.alt}
-      data-testid="church-office-full"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') onClose();
-      }}
-    >
-      <div className="lc-office-bar">
-        <ZoomControls z={z} tone="dark" />
-        <button ref={closeRef} type="button" className={`lc-office-close ${FOCUS}`} onClick={onClose} data-testid="church-office-close">
-          Close ×
-        </button>
-      </div>
-      <div className="lc-office-scroll" data-testid="church-office-scroll" tabIndex={0} role="group" aria-label={`${open.alt}, at ${z.label}. Scroll to see all of it.`}>
-        <img src={open.src} alt={open.alt} style={{ width: `${Math.round(z.zoom * 100)}%` }} data-testid="church-office-full-img" />
-      </div>
-    </div>
+    <PictureViewer
+      src={open.src}
+      alt={open.alt}
+      onClose={onClose}
+      closeRef={closeRef}
+      testid="church-office-full"
+      close-testid="church-office-close"
+      scroll-testid="church-office-scroll"
+      img-testid="church-office-full-img"
+      full-aria-label={`${open.alt}, full screen`}
+    />
   );
 }
 
-export default function ChurchOfficeBoard({ digest, heading = 'From the church office' }) {
+export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', heading = 'From the church office' }) {
   const [open, setOpen] = useState(null);
   const closeRef = useRef(null);
   useEffect(() => {
@@ -96,6 +88,17 @@ export default function ChurchOfficeBoard({ digest, heading = 'From the church o
   }, [open]);
   if (!digestHasNews(digest)) return null;
   const when = readAt(digest.fetchedAt);
+  // A flyer whose day has passed is not a current event (DR-2267).
+  const flyers = currentFlyers(digest.events ? digest.events.flyers : [], events, todayKey);
+  const next = todayKey ? upcomingEvents(events, todayKey).slice(0, 4) : [];
+  const strip = (list) =>
+    list.length > 0 && (
+      <CardRow what="flyers" slides="lc-office-strip" wraps="lc-office-all">
+        {list.map((f) => (
+          <Picture key={f.path} item={f} alt={`${f.name} flyer`} caption={f.name} onOpen={setOpen} testid="church-office-flyer" />
+        ))}
+      </CardRow>
+    );
   return (
     <section className="lc-sec lc-office" aria-labelledby="lc-office-h" data-testid="church-office-board">
       <div className="lc-sec-h">
@@ -128,16 +131,32 @@ export default function ChurchOfficeBoard({ digest, heading = 'From the church o
           />
         )}
       </div>
-      {digest.events && (digest.events.flyers.length > 0 || digest.events.intro) && (
+      {(next.length > 0 || (digest.events && (digest.events.flyers.length > 0 || digest.events.intro))) && (
         <div className="lc-office-events" data-testid="church-office-events">
-          <b className="lc-h3">Current events</b>
-          {digest.events.intro && <p className="lc-p">{digest.events.intro}</p>}
-          {digest.events.flyers.length > 0 && (
-            <div className="lc-office-strip">
-              {digest.events.flyers.map((f) => (
-                <Picture key={f.path} item={f} alt={`${f.name} flyer`} caption={f.name} onOpen={setOpen} testid={`church-office-flyer`} />
+          <b className="lc-h3">{next.length > 0 || flyers.current.length > 0 ? 'Coming up' : 'Flyers from the office'}</b>
+          {next.length > 0 && (
+            <ul className="lc-p" data-testid="church-office-next">
+              {next.map((e) => (
+                <li key={e.id}>
+                  <strong>{e.name}</strong>: {longDate(e.date)}
+                  {e.time ? `, ${e.time}` : ''}
+                </li>
               ))}
-            </div>
+            </ul>
+          )}
+          {flyers.current.length > 0 && digest.events.intro && <p className="lc-p">{digest.events.intro}</p>}
+          {strip(flyers.current)}
+          {flyers.latest && (
+            <>
+              <p className="lc-p">The latest flyer the office posted:</p>
+              {strip([flyers.latest])}
+            </>
+          )}
+          {flyers.earlier.length > 0 && (
+            <details data-testid="church-office-earlier">
+              <summary className={`lc-p cursor-pointer min-h-[44px] ${FOCUS}`}>Earlier flyers ({flyers.earlier.length})</summary>
+              {strip(flyers.earlier)}
+            </details>
           )}
         </div>
       )}

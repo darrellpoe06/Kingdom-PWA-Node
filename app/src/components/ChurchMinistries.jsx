@@ -23,10 +23,12 @@
 //   2. This roster is what the church has told us so far, not the whole house.
 //      The surface says it in plain words rather than implying completeness.
 // =============================================================================
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SectionTitle } from './shared.jsx';
 import { CHURCH_MINISTRIES, MINISTRY_ROSTER_NOTE, matchesMinistry } from '../lib/church-ministries.js';
 import { MinistryRoster } from './MinistryRoster.jsx';
+import { MinistryLeaders } from './MinistryLeads.jsx';
+import { loadMinistryLeaders } from '../lib/ministry-roster.js';
 import { groupedMinistries } from '../lib/ministry-groups.js';
 
 const CARD = 'border border-[#E8E4DC] bg-white p-3';
@@ -36,6 +38,13 @@ const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outli
 export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
   const [query, setQuery] = useState('');
   const [openRoster, setOpenRoster] = useState(null);
+  // Who leads each ministry, in one read for every tile, and again when a team is closed after a change (0418).
+  const [leaders, setLeaders] = useState({});
+  useEffect(() => {
+    let alive = true;
+    if (!openRoster) loadMinistryLeaders().then((l) => alive && setLeaders(l)).catch(() => {});
+    return () => { alive = false; };
+  }, [openRoster]);
   const shown = useMemo(() => CHURCH_MINISTRIES.filter((m) => matchesMinistry(m, query)), [query]);
   const withPage = shown.filter((m) => m.surface);
   const namedOnly = shown.filter((m) => !m.surface);
@@ -52,6 +61,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
       </div>
       <p className="text-xs text-[#5A5751]">{m.blurb}</p>
       <p className="text-xs text-[#1A1815]">{m.join}</p>
+      <MinistryLeaders leaders={leaders[m.id]} />
       <div className="flex flex-wrap gap-2 pt-1">
         {m.surface ? (
           <button type="button" onClick={() => onOpen && onOpen(m.surface)} className={`${BTN} bg-[#1A1815] text-white hover:bg-[#B85838]`}>

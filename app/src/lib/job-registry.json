@@ -1,7 +1,7 @@
 {
   "derivedFrom": ".github/workflows",
   "derivedBy": "scripts/derive-job-registry.mjs",
-  "scheduled": 40,
+  "scheduled": 42,
   "jobs": [
     {
       "file": "announce-health.yml",
@@ -95,6 +95,13 @@
       ]
     },
     {
+      "file": "law-watch.yml",
+      "name": "law-watch",
+      "crons": [
+        "43 21 * * 2"
+      ]
+    },
+    {
       "file": "lesson-builder-health.yml",
       "name": "lesson-builder-health",
       "crons": [
@@ -105,7 +112,7 @@
       "file": "lesson-mail-watch.yml",
       "name": "Lesson mail watch (event-driven intake)",
       "crons": [
-        "*/5 * * * *"
+        "17 */6 * * *"
       ]
     },
     {
@@ -281,6 +288,13 @@
       "name": "voice-lite-health",
       "crons": [
         "41 13 * * *"
+      ]
+    },
+    {
+      "file": "workflow-gaps.yml",
+      "name": "workflow-gaps",
+      "crons": [
+        "41 11 * * *"
       ]
     }
   ]

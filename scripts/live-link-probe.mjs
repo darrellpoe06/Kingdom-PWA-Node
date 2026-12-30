@@ -159,9 +159,11 @@ for (const c of RUN) {
       }
     }
 
-    activeTabs = await page.evaluate(() => [...document.querySelectorAll('button')]
-      .filter((b) => /border-\[#1A1815\]/.test(b.className) && /font-medium/.test(b.className))
-      .map((b) => (b.textContent || '').trim()).filter(Boolean));
+    // What the page SAYS is selected, as a screen reader hears it. This read the paint (a border
+    // color and a weight) until 2026-12-24, so the day the tabs were redrawn it began failing every
+    // night on a page that was working (DR-2349).
+    activeTabs = await page.evaluate(() => [...new Set([...document.querySelectorAll('[aria-current="page"], [role="tab"][aria-selected="true"]')]
+      .map((b) => (b.textContent || b.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim()).filter(Boolean))]);
 
     heading = await page.evaluate(() => {
       const h = document.querySelector('#learn-h');

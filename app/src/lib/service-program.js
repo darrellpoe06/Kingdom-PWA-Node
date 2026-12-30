@@ -24,6 +24,9 @@
 // (DR-0076: measure, don't claim).
 // =============================================================================
 import supabase from './supabase.js';
+import { held, shown, watchHeld } from './held.js';
+import { keep, kept } from './kept.js';
+import { KEEPS } from './live-lists.js';
 import { churchInstanceId } from './church-instance.js';
 
 // --- Sector taxonomy ---------------------------------------------------------
@@ -200,22 +203,34 @@ export function postedStartTimes(serviceType, services = []) {
 // its lines, people and minutes carried; the earlier orders are archived, never
 // deleted; and a date that already has an order opens that order instead.
 
-// The order a page opens on: the one chosen, else the newest that is not
-// archived, else the newest of all. `programs` arrive newest first.
-export function currentProgram(programs, selectedId = null) {
+// The order a page opens on: the one chosen, else the next service to come
+// (DR-2558: with New Year's Eve and Sunday both made, Sunday's opened first),
+// else the newest that is not archived, else the newest of all. `programs`
+// arrive newest first.
+export function currentProgram(programs, selectedId = null, today = localIsoDate()) {
   const list = programs || [];
-  return list.find((p) => p.id === selectedId) || list.find((p) => p.status !== 'archived') || list[0] || null;
+  const live = list.filter((p) => p.status !== 'archived');
+  const toCome = live.filter((p) => String(p.serviceDate || '') >= today).sort((a, b) => `${a.serviceDate}${a.startTime || ''}`.localeCompare(`${b.serviceDate}${b.startTime || ''}`));
+  return list.find((p) => p.id === selectedId) || toCome[0] || live[0] || list[0] || null;
 }
 
-// The order already holding this date and service, if one exists.
-export function existingOrderFor(programs, serviceDate, serviceType) {
-  return (programs || []).find((p) => p.serviceDate === serviceDate && p.serviceType === serviceType) || null;
+// The order already holding this date and service, if one exists. A second
+// service that day has its own start time or slot, and is its own order
+// (DR-2558); with neither given, the date and service decide.
+export function existingOrderFor(programs, serviceDate, serviceType, { startTime = null, serviceSlot = null } = {}) {
+  const hhmm = (t) => String(t || '').slice(0, 5);
+  return (programs || []).find((p) => p.serviceDate === serviceDate && p.serviceType === serviceType
+    && (!startTime || !p.startTime || hhmm(p.startTime) === hhmm(startTime))
+    && (!serviceSlot || !p.serviceSlot || same(p.serviceSlot, serviceSlot))) || null;
 }
+const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 
 // The last order of this service before the given date, any status.
 export function lastOrderOf(programs, serviceType, beforeDate) {
-  return (programs || [])
-    .filter((p) => p.serviceType === serviceType && (!beforeDate || String(p.serviceDate || '') < String(beforeDate)))
+  const all = (programs || []).filter((p) => p.serviceType === serviceType && (!beforeDate || String(p.serviceDate || '') < String(beforeDate)));
+  // A Sunday follows a Sunday: New Year's Eve filed as "Sunday" is used only when there is no other (DR-2558).
+  const onItsDay = all.filter((p) => !dayMismatch(p.serviceDate, serviceType));
+  return (onItsDay.length ? onItsDay : all)
     .sort((a, b) => String(b.serviceDate || '').localeCompare(String(a.serviceDate || '')))[0] || null;
 }
 
@@ -240,10 +255,11 @@ export function carryForwardSegments(segments) {
 }
 
 // The orders a new one dated `newDate` retires: every earlier one not already
-// archived, never the new one itself.
-export function ordersToArchive(programs, newDate, keepId = null) {
+// archived, never the new one itself, and never a service that has not been
+// held yet (DR-2558: Sunday's order put New Year's Eve's away).
+export function ordersToArchive(programs, newDate, keepId = null, today = localIsoDate()) {
   return (programs || [])
-    .filter((p) => p.id !== keepId && p.status !== 'archived' && String(p.serviceDate || '') < String(newDate || ''))
+    .filter((p) => p.id !== keepId && p.status !== 'archived' && String(p.serviceDate || '') < String(newDate || '') && String(p.serviceDate || '') < today)
     .map((p) => p.id);
 }
 
@@ -253,6 +269,40 @@ export function startsFromSay(programs, segments, serviceType, serviceDate) {
   const lines = last ? (segments || []).filter((s) => s.programId === last.id).length : 0;
   if (last && lines > 0) return { from: 'last', programId: last.id, lines, say: `Starts from the ${last.serviceDate} order, ${lines} lines carried forward.` };
   return { from: 'standard', programId: null, lines: seedDefaultOrder().length, say: `Starts from Bishop Gwin’s order, ${seedDefaultOrder().length} lines.` };
+}
+
+// --- Every Sunday has its order (DR-2558) -----------------------------------
+// Darrell 2026-12-30: "we know every Sunday we'll have one. That should not be
+// something I gotta go, okay, next Sunday we're going to put that in." A Sunday
+// nobody has opened yet is read from the Sunday before it, so a change made this
+// week is already in next week's. It is written down when somebody edits it.
+export const SUNDAYS_AHEAD = 52;
+const READY = 'sunday:';
+export const isReadySunday = (p) => String(p?.id || '').startsWith(READY);
+
+export function sundaysAhead(programs, { now = new Date(), count = SUNDAYS_AHEAD, startTime = '11:00' } = {}) {
+  const first = nextServiceDate('sunday', now);
+  const [y, m, d] = first.split('-').map(Number);
+  return Array.from({ length: count }, (_, i) => localIsoDate(new Date(y, m - 1, d + i * 7)))
+    .filter((date) => !existingOrderFor(programs, date, 'sunday'))
+    .map((date) => ({
+      id: `${READY}${date}`, serviceDate: date, serviceType: 'sunday', serviceSlot: '', title: 'Order of Worship', theme: '', scriptureRef: '',
+      startTime, targetMinutes: null, status: 'draft', notes: '',
+    }));
+}
+
+/** The lines a Sunday not opened yet will have: the last Sunday's, else Bishop Gwin's order. */
+export function readyLines(program, programs, segments) {
+  const last = lastOrderOf(programs, 'sunday', program.serviceDate);
+  const lines = last ? (segments || []).filter((s) => s.programId === last.id) : [];
+  return (lines.length ? carryForwardSegments(lines) : seedDefaultOrder()).map((s, i) => ({ ...s, id: `${program.id}:${i}`, programId: program.id }));
+}
+
+/** The picker: what is to come, soonest first; then what was, latest first. */
+export function servicesByTime(programs, today = localIsoDate()) {
+  const at = (p) => `${p.serviceDate || ''} ${p.startTime || ''}`;
+  const list = [...(programs || [])].sort((a, b) => at(a).localeCompare(at(b)));
+  return { toCome: list.filter((p) => String(p.serviceDate || '') >= today), before: list.filter((p) => String(p.serviceDate || '') < today).reverse() };
 }
 
 const bySortOrder = (a, b) => ((a.sortOrder ?? 0) - (b.sortOrder ?? 0)) || String(a.id ?? '').localeCompare(String(b.id ?? ''));
@@ -580,11 +630,14 @@ export async function getServiceProgramAccess(displayName) {
   const email = session.user?.email ?? null;
   const tenantId = await churchInstanceId(displayName);
   if (!tenantId) return { signedIn: true, canSee: false, canEdit: false, isFinalizer: false, tenantId: null, role: null, choirRole: null, sector: 'worship', actorName: resolveActorName(session), email, errors: ['no church space answered for this account'] };
-  const [roleRes, choirRes, finRes, member] = await Promise.all([
+  const [roleRes, choirRes, finRes, member, tech, media, keeps] = await Promise.all([
     supabase.rpc('user_role_in_instance', { tenant_uuid: tenantId }),
     supabase.rpc('user_in_choir', { instance_uuid: tenantId }),
     supabase.rpc('user_is_worship_finalizer', { instance_uuid: tenantId }),
     supabase.from('choir_members').select('choir_role').eq('instance_id', tenantId).eq('user_id', session.user.id).maybeSingle(),
+    supabase.rpc('church_area', { p_instance: tenantId, p_area: 'it' }), // the IT department reads the media team's part (DR-2523)
+    supabase.rpc('church_area', { p_instance: tenantId, p_area: 'media' }), // and so does the media department (DR-2529)
+    supabase.rpc('church_area', { p_instance: tenantId, p_area: 'service' }), // the church office keeps the order (DR-2563)
   ]);
   // Every read that failed is NAMED, never swallowed into "not on the team":
   // a refused screen must say what was read, so the next screenshot is a
@@ -595,9 +648,9 @@ export async function getServiceProgramAccess(displayName) {
   if (finRes?.error) errors.push(`finalizer read failed: ${finRes.error.message || finRes.error}`);
   if (member?.error) errors.push(`roster read failed: ${member.error.message || member.error}`);
   const role = roleRes?.data; const inChoir = choirRes?.data; const isFinalizer = finRes?.data;
-  const { canEdit, canSee } = deriveAccess(role, inChoir, isFinalizer);
+  const { canEdit, canSee } = deriveAccess(role, inChoir, isFinalizer === true || keeps?.data === true);
   const choirRole = member?.data?.choir_role ?? null;
-  return { signedIn: true, canSee, canEdit, isFinalizer: !!isFinalizer, tenantId, role: role ?? null, choirRole, sector: sectorForRole(role, choirRole), actorName: resolveActorName(session), email, errors };
+  return { signedIn: true, canSee, canEdit, isFinalizer: !!isFinalizer, tenantId, role: role ?? null, choirRole, sector: sectorForRole(role, choirRole || (tech?.data === true || media?.data === true ? 'tech' : null)), actorName: resolveActorName(session), email, errors };
 }
 
 /**
@@ -623,30 +676,52 @@ export function accessDiagnosis(a) {
 }
 
 // --- Realtime subscribe (mirrors choir-sync.makeSubscriber) ------------------
+// The page asks for the church's copy again after it saves; it does not wait to
+// be told (DR-2558: a new Sunday was saved and the page went on showing the old).
+const rereads = new Map();
+export async function rereadOrders() {
+  const [programs, segments] = await Promise.all(['church_service_programs', 'church_service_segments'].map((t) => rereads.get(t)?.() ?? null));
+  return { programs, segments };
+}
+
 function makeSubscriber(table, mapRow, orderBy) {
   return function subscribe(onChange) {
     let channel = null;
     let cancelled = false;
+    let unwatch = () => {};
+    let back = null;
     (async () => {
       const session = await currentSession();
       if (!session || cancelled) return;
+      // What the phone last had, and what waits on it, show at once (DR-2466).
+      const had = KEEPS.has(table) ? kept(`rows:${table}`)?.value : null;
+      let rowsNow = Array.isArray(had) ? had : null;
+      const paint = () => { if (rowsNow && !cancelled) onChange(shown(table, rowsNow, (r) => mapRow(r))); };
+      paint();
       const fetchAll = async () => {
         const q = supabase.from(table).select('*');
         const { data, error } = orderBy ? await q.order(orderBy.col, { ascending: orderBy.asc }) : await q;
         if (error) { console.warn(`[service-program] ${table} fetch failed:`, error); return null; }
-        return (data || []).map((r) => mapRow(r));
+        rowsNow = data || [];
+        if (KEEPS.has(table)) keep(`rows:${table}`, rowsNow);
+        return rowsNow;
       };
-      const initial = await fetchAll();
-      if (initial && !cancelled) onChange(initial);
+      const show = () => fetchAll().then((rows) => { if (rows) paint(); return rows; }).catch(() => null);
+      if (cancelled) return;
+      rereads.set(table, async () => ((await show()) ? shown(table, rowsNow, (r) => mapRow(r)) : null));
+      unwatch = watchHeld(table, () => { paint(); show(); });
+      if (KEEPS.has(table) && typeof window !== 'undefined') { back = show; window.addEventListener('online', back); }
+      await show();
+      if (cancelled) return;
       channel = supabase
         .channel(`${table}-stream`)
-        .on('postgres_changes', { event: '*', schema: 'public', table }, () => {
-          fetchAll().then((rows) => { if (rows && !cancelled) onChange(rows); });
-        })
+        .on('postgres_changes', { event: '*', schema: 'public', table }, show)
         .subscribe();
     })();
     return function unsubscribe() {
       cancelled = true;
+      unwatch();
+      if (back) window.removeEventListener('online', back);
       if (channel) supabase.removeChannel(channel);
     };
   };
@@ -703,6 +778,7 @@ export function summarizeChange(action, title) {
     case 'seed-order':     return 'Started from the standard order';
     case 'import-email':   return `Imported the order from the church email${t}`;
     case 'carry-forward':  return `Carried the order forward from${t}`;
+    case 'delete-program': return `Deleted the order of service${t}`;
     case 'archive-program': return `Archived the earlier order${t}`;
     default:               return action;
   }
@@ -712,7 +788,7 @@ export function summarizeChange(action, title) {
 // blocks (or rolls back) the edit it records.
 async function logChange(ctx, programId, segmentId, action, title) {
   try {
-    await supabase.from('church_service_program_changes').insert({
+    await held.from('church_service_program_changes').insert({
       instance_id: ctx.tenantId,
       program_id: programId ?? null,
       segment_id: segmentId ?? null,
@@ -740,21 +816,24 @@ export async function saveProgram(program, displayName) {
     notes: program.notes || null,
   };
   if (program.id) {
-    const { error } = await supabase.from('church_service_programs').update({ ...row, updated_by: ctx.userId }).eq('id', program.id);
+    const { error } = await held.from('church_service_programs').update({ ...row, updated_by: ctx.userId }).eq('id', program.id);
     if (error) return { skipped: 'update-error', error };
     await logChange(ctx, program.id, null, 'edit-program', program.title);
     return { saved: true };
   }
-  const { data, error } = await supabase.from('church_service_programs')
+  const { data, error } = await held.from('church_service_programs')
     .insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId }).select('id').single();
   if (error) return { skipped: 'insert-error', error };
   await logChange(ctx, data?.id, null, 'create-program', program.title);
   return { saved: true, id: data?.id };
 }
 
-export async function deleteProgram(id) {
-  const { error } = await supabase.from('church_service_programs').delete().eq('id', id);
-  return error ? { skipped: 'delete-error', error } : { deleted: true };
+export async function deleteProgram(id, meta = {}) {
+  const ctx = await writeContext(meta.displayName);
+  const { error } = await held.from('church_service_programs').delete().eq('id', id);
+  if (error) return { skipped: 'delete-error', error };
+  if (!ctx.error) await logChange(ctx, null, null, 'delete-program', meta.title);
+  return { deleted: true };
 }
 
 export function segmentRow(seg) {
@@ -783,12 +862,12 @@ export async function saveSegment(programId, seg, displayName) {
   if (ctx.error) return { skipped: ctx.error };
   const row = segmentRow(seg);
   if (seg.id) {
-    const { error } = await supabase.from('church_service_segments').update({ ...row, updated_by: ctx.userId }).eq('id', seg.id);
+    const { error } = await held.from('church_service_segments').update({ ...row, updated_by: ctx.userId }).eq('id', seg.id);
     if (error) return { skipped: 'update-error', error };
     await logChange(ctx, programId, seg.id, 'edit-segment', seg.title);
     return { saved: true };
   }
-  const { error } = await supabase.from('church_service_segments')
+  const { error } = await held.from('church_service_segments')
     .insert({ ...row, program_id: programId, instance_id: ctx.tenantId, created_by: ctx.userId });
   if (error) return { skipped: 'insert-error', error };
   await logChange(ctx, programId, null, 'add-segment', seg.title);
@@ -799,7 +878,7 @@ export async function saveSegment(programId, seg, displayName) {
 // readable summary (the row is gone, but the institutional memory keeps it).
 export async function deleteSegment(id, meta = {}) {
   const ctx = await writeContext(meta.displayName);
-  const { error } = await supabase.from('church_service_segments').delete().eq('id', id);
+  const { error } = await held.from('church_service_segments').delete().eq('id', id);
   if (error) return { skipped: 'delete-error', error };
   if (!ctx.error) await logChange(ctx, meta.programId ?? null, id, 'delete-segment', meta.title);
   return { deleted: true };
@@ -814,7 +893,7 @@ async function insertTemplateSegments(programId, templateSegments, action, title
     ...segmentRow(seg), program_id: programId, instance_id: ctx.tenantId, created_by: ctx.userId,
   }));
   if (rows.length === 0) return { skipped: 'no-segments' };
-  const { error } = await supabase.from('church_service_segments').insert(rows);
+  const { error } = await held.from('church_service_segments').insert(rows);
   if (error) return { skipped: 'insert-error', error };
   await logChange(ctx, programId, null, action, title);
   return { saved: true, count: rows.length };
@@ -822,6 +901,16 @@ async function insertTemplateSegments(programId, templateSegments, action, title
 
 export async function seedProgramSegments(programId, displayName) {
   return insertTemplateSegments(programId, seedDefaultOrder(), 'seed-order', null, displayName);
+}
+
+// Two lines trade places. Only the ones whose place changed are written.
+export function movedLines(segments, id, dir) {
+  const list = [...(segments || [])].sort(bySortOrder);
+  const from = list.findIndex((s) => s.id === id);
+  const to = from + dir;
+  if (from < 0 || to < 0 || to >= list.length) return [];
+  [list[from], list[to]] = [list[to], list[from]];
+  return list.map((s, i) => ({ ...s, sortOrder: (i + 1) * 10 })).filter((s) => (segments.find((x) => x.id === s.id) || {}).sortOrder !== s.sortOrder);
 }
 
 // A new order takes the last order's lines (carryForwardSegments), recorded in
@@ -837,7 +926,7 @@ export async function archivePrograms(ids, displayName) {
   if (!list.length) return { saved: true, count: 0 };
   const ctx = await writeContext(displayName);
   if (ctx.error) return { skipped: ctx.error };
-  const { error } = await supabase.from('church_service_programs')
+  const { error } = await held.from('church_service_programs')
     .update({ status: 'archived', updated_by: ctx.userId }).in('id', list);
   if (error) return { skipped: 'update-error', error };
   for (const id of list) await logChange(ctx, id, null, 'archive-program', null);
@@ -849,7 +938,7 @@ export async function archivePrograms(ids, displayName) {
 // from the last order of the same service (or Bishop Gwin's order when there is
 // none), and the earlier orders are archived.
 export async function startOrder(form, { programs = [], segments = [] } = {}, displayName) {
-  const dup = existingOrderFor(programs, form.serviceDate, form.serviceType);
+  const dup = existingOrderFor(programs, form.serviceDate, form.serviceType, form);
   if (dup) return { opened: true, id: dup.id };
   const made = await saveProgram({ ...form, id: null }, displayName);
   if (!made?.id) return made;

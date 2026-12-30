@@ -447,7 +447,77 @@
       "to": 24500,
       "dr": "DR-1931",
       "reason": "towers-stay-up.yml prints the PUBLIC half of NAS_SSH_KEY (14 lines, ssh-keygen -y, never the private half) so the one remaining hand-step can be completed. MEASURED on run 49738717767 from a house runner: both towers answer 22 and 11434 on the tailnet, this key OPENS THE NAS (dpoe@100.70.190.47 answered in the same step), and both towers refuse it with exit 255 -- valid key, simply not in their authorized_keys. Nothing in the house can write that file, because writing it needs the sign-in being refused: nas-keys=0 and all four tower password secrets unset. One elevated run per tower is the last road (DR-1159 road three), and a paste that does not carry the key cannot finish the job. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-23",
+      "from": 24500,
+      "to": 24548,
+      "dr": "DR-2277",
+      "reason": "One new workflow, law-watch.yml (58 lines). Darrell asked for the laws for tenants and landlords to be reviewed perpetually, built in. It opens each law page the rental papers rest on, weekly, and keeps one rolling issue the Documents page reads. No existing workflow opens a legislature's page. Raised to the measured total."
+    },
+    {
+      "date": "2026-12-24",
+      "from": 24548,
+      "to": 24569,
+      "dr": "workflow-gaps.yml: the daily look for work that has waited too long (DR-2326). Its logic is in scripts/workflow-gaps.sh; the lane is 21 lines.",
+      "reason": "workflow-gaps.yml: the daily look for work that has waited too long (DR-2326). Its logic is in scripts/workflow-gaps.sh; the lane is 21 lines."
+    },
+    {
+      "date": "2026-12-25",
+      "from": 24569,
+      "to": 24572,
+      "dr": "DR-2379",
+      "reason": "Three lines: the likes check on the live database, that a signed-out person reads counts and cannot like, and that no name is in the answer (0395)."
+    },
+    {
+      "date": "2026-12-25",
+      "from": 24572,
+      "to": 24615,
+      "dr": "DR-2377",
+      "reason": "One new workflow, one-account-e2e.yml: real sign-ins before, during and after two accounts become one, on the house's own version of the sign-in service. Its logic is in scripts/one-account-e2e.sh. Raised to the measured total."
+    },
+    {
+      "date": "2026-12-25",
+      "from": 24615,
+      "to": 24616,
+      "dr": "DR-2377",
+      "reason": "One line: the real sign-in test also runs when 0400 changes (a phone or an email, with the PIN or the password)."
+    },
+    {
+      "date": "2026-12-27",
+      "from": 24616,
+      "to": 24630,
+      "dr": "DR-2456",
+      "reason": "The Academy's walls are attacked on a real database: one step on the pull request and one isolation leg."
+    },
+    {
+      "date": "2026-12-28",
+      "from": 24630,
+      "to": 24696,
+      "dr": "DR-2472",
+      "reason": "One NEW workflow, academy-square-connect.yml: the owner saves one Square sandbox token and this finds the location, makes the webhook, installs the settings, redeploys and proves test mode on the live site. The arithmetic is in a tested script; the workflow is only the steps a runner must take."
+    },
+    {
+      "date": "2026-12-28",
+      "from": 24696,
+      "to": 24698,
+      "dr": "DR-2479",
+      "reason": "Two env lines in academy-square-connect.yml hand the Academy's own mail secrets to the script that installs the site settings."
+    },
+    {
+      "date": "2026-12-28",
+      "from": 24698,
+      "to": 24764,
+      "dr": "DR-2485",
+      "reason": "One NEW workflow, tlc-square-sandbox.yml: runs TLC's sandbox payment checks, turns test mode on for the office and proves strangers are refused on the live site. The checks themselves are in a tested script."
+    },
+    {
+      "date": "2026-12-28",
+      "from": 24764,
+      "to": 24814,
+      "dr": "DR-2480",
+      "reason": "One NEW workflow, academy-journey.yml: the Academy's purchase-to-certificate proof in Square's sandbox and a read of the live tables. The checks are in tested scripts."
     }
   ],
-  "totalLines": 24500
+  "totalLines": 24814
 }

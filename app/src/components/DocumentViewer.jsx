@@ -13,6 +13,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Modal from './Modal.jsx';
 import { usePictureZoom, ZoomControls, ZoomPane } from './PictureZoom.jsx';
+import FullScreenPicture from './WallPicture.jsx';
 import { MAX_CANVAS_PX } from '../lib/picture-zoom.js';
 import {
   documentKind, urlSource, fetchDocument, readDocx, loadPdfjs, viewerFailureText,
@@ -35,7 +36,7 @@ export function normalizeResolved(r) {
   return { ok: false, reason: 'unknown' };
 }
 
-function PdfPages({ blob, title, zoom = 1 }) {
+export function PdfPages({ blob, title, zoom = 1 }) {
   const [pdf, setPdf] = useState(null);
   const [err, setErr] = useState('');
   const [shown, setShown] = useState(PDF_FIRST_PAGES);
@@ -248,6 +249,7 @@ export default function DocumentViewer({ title = 'Document', name = '', resolve,
         {record && <RecordPanel record={record} title={title} state={state} fingerprint={fingerprint} />}
         {/* A picture or a PDF page is pixels: text size cannot reach its lettering, so the page itself is made larger (DR-1575). */}
         {zoomable && <ZoomControls z={z} what={state.kind === 'pdf' ? 'pages' : 'picture'} />}
+        {zoomable && state.kind === 'image' && <FullScreenPicture src={state.objectUrl} alt={title} className={QUIET} />}
         {body}
         {ways}
       </div>

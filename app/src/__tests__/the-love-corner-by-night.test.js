@@ -24,7 +24,7 @@ describe('registration', () => {
     expect(themeColorFor('night')).toBe(N.page);
   });
   it('says dark, and paints its own form controls', () => {
-    expect(THEME_CSS).toMatch(/\[data-theme="night"\]\{--form-surface:#1E1213;--form-ink:#F6ECE9;--form-line:#4F2C2C;--form-hint:#D8B9B2;color-scheme:dark\}/);
+    expect(THEME_CSS).toMatch(/\[data-theme="night"\]\{--form-surface:#1E1213;--form-ink:#F6ECE9;--form-line:#4F2C2C;--form-hint:#D8B9B2;color-scheme:dark;color-scheme:dark only\}/);
   });
 });
 

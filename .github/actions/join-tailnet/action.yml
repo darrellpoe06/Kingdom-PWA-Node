@@ -81,6 +81,33 @@ runs:
           chmod +x "$RUNNER_TEMP/house-bin/tailscale"; echo "$RUNNER_TEMP/house-bin" >> "$GITHUB_PATH"
         fi
         echo "Inside the house: the NAS answered at $NAS_IP:22 before any join. No key used."
+        # A house runner keeps its folder between jobs. A lane that took part of the code left the rest
+        # missing for the next one (runs 51677219572, 51677443125). Put every file back.
+        if [ -d "$GITHUB_WORKSPACE/.git" ]; then
+          cd "$GITHUB_WORKSPACE"
+          git config core.sparseCheckout false
+          git ls-files -v | sed -n 's/^S //p' | git update-index --no-skip-worktree --stdin
+          git ls-files -z --deleted | xargs -0 -r git checkout -q -f HEAD --
+          echo "Files still missing from the code: $(git ls-files --deleted | wc -l)"
+        fi
+        # The house runners have no `gh` (run 49647194311), and 30 lanes speak through it (DR-2333).
+        # Fetched once per runner, checked against its published sum, kept in the tool cache.
+        if ! command -v gh >/dev/null 2>&1; then
+          V=2.63.2; D="${RUNNER_TOOL_CACHE:-$RUNNER_TEMP}/gh-$V"
+          if [ ! -x "$D/gh" ]; then
+            curl -fsSL --retry 3 -m 120 -o "$RUNNER_TEMP/gh.tgz" "https://github.com/cli/cli/releases/download/v$V/gh_${V}_linux_amd64.tar.gz" &&
+              echo "912fdb1ca29cb005fb746fc5d2b787a289078923a29d0f9ec19a0b00272ded00  $RUNNER_TEMP/gh.tgz" | sha256sum -c - &&
+              mkdir -p "$D" && tar -xzf "$RUNNER_TEMP/gh.tgz" -C "$D" --strip-components=2 "gh_${V}_linux_amd64/bin/gh" ||
+              { echo "::error::could not bring gh into the house; this lane would lose its voice"; exit 1; }
+          fi
+          echo "$D" >> "$GITHUB_PATH"
+        fi
+
+    # Hosted runners come with Node; the house keeps it in its tool cache.
+    - if: steps.inside.outputs.inside == 'true'
+      uses: actions/setup-node@v7
+      with:
+        node-version: 22
 
     - id: pick
       if: steps.inside.outputs.inside != 'true'

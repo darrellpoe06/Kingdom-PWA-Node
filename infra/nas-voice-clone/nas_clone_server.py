@@ -38,7 +38,7 @@
 #   * CACHE_MAX_BYTES of clips on disk, oldest pruned first; one embedding per
 #     recording, kept only on this box.
 #
-# Run:  python nas_clone_server.py --port 8773 --home /volume1/PoeTech/voice-clone
+# Run:  python nas_clone_server.py --port 8774 --home /volume1/PoeTech/voice-clone
 #       python3 nas_clone_server.py --selftest   (stdlib only, no torch needed)
 # Installed and kept running by infra/nas-voice-clone/install.sh via services-sync.
 # =============================================================================
@@ -686,7 +686,7 @@ def main():
     ap = argparse.ArgumentParser(
         description="My voice on the NAS's own CPU (Piper + OpenVoice V2 converter)"
     )
-    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8773")))
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8774")))
     ap.add_argument("--home", default=os.environ.get("VOICE_CLONE_HOME", HOME_DEFAULT))
     ap.add_argument(
         "--lite-home", default=os.environ.get("VOICE_LITE_HOME", LITE_HOME_DEFAULT)

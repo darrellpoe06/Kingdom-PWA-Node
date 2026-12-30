@@ -19,17 +19,26 @@
 // ADMIN ACTIONS (prohibited-actions rule): this surface BUILDS the view of access
 // and surfaces pending invites; CHANGING access (revoke / adjust / grant) is a
 // deliberate human steward action, never auto-performed from here.
+import OurApps from './OurApps.jsx';
+import WhoTheyAre, { NotConnected } from './WhoTheyAre.jsx';
+import { knownAs, loadWhoIsWho } from '../lib/who-is-who.js';
+import EditPerson from './EditPerson.jsx';
+import SamePerson, { TwoAccountsList, accountFacts, findTwoAccounts, withFacts } from './SamePerson.jsx';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { KpiDot } from './KpiDot.jsx';
 import UiIcon from './UiIcon.jsx';
 import SectionTabs from './SectionTabs.jsx';
+import { usedLabel } from '../lib/used-words.js';
+import PersonVisits from './PersonVisits.jsx';
 import PeopleYouKnow from './PeopleYouKnow.jsx';
 import UsageCalendar from './UsageCalendar.jsx';
 import LessonsWalked from './LessonsWalked.jsx';
-import { placementsFor, isPropertiesSpace, placePerson } from '../lib/people-placement.js';
+import WhichHome, { asHome, homeFor, useHomes } from './WhichHome.jsx';
+import { CONNECT } from '../modules/properties/connect-cloud.js';
+import { NEEDS_A_HOME, placementsFor, isPropertiesSpace, placePerson } from '../lib/people-placement.js';
 import { inviteToProperties } from '../modules/properties/cloud.js';
 import { phoneLoginEmail } from '../lib/supabase.js';
-import { isPhoneDoorEmail, phoneDoorDigits, nationalDigits } from '../lib/member-contact.js';
+import { isPhoneDoorEmail, nationalDigits } from '../lib/member-contact.js';
 import { fetchUserUsage } from '../lib/usage-events.js';
 import { SIGNUP_SORTS, sortSignupsBy, usageProfile, usageLine } from '../lib/user-usage-profile.js';
 import AppShareQR from './AppShareQR.jsx';
@@ -45,21 +54,12 @@ import {
   fetchSignupMetrics, summaryTiles, signupRowView, sortSignups,
 } from '../lib/signup-metrics.js';
 import { emptyIndex, loadContactIndex, labelFor, countNamed } from '../lib/contact-names.js';
-import { fetchPersonDoors, indexDoors, doorsView } from '../lib/person-onboarding.js';
+import { fetchPersonDoors, indexDoors, dayLabel, doorLabel, doorsView } from '../lib/person-onboarding.js';
 import { listMyAdminInstances, addUserToSpace, roleLabel as memberRoleLabel } from '../lib/member-roles.js';
 import { fetchUsageFlow, topViews, viewShare } from '../lib/usage-events.js';
 
-// Friendly names for the raw view ids the usage stream records.
-export const VIEW_LABELS = {
-  overview: 'Big Picture', books: 'Books', tvtime: 'TV Time', church: 'Church',
-  practice: 'Practice', library: 'Library', games: 'Games', voice: 'Voice',
-  create: 'Create', recipes: 'Recipes', markets: 'Markets', notes: 'Notes',
-  crm: 'CRM', relationships: 'Relationships', inventory: 'Inventory',
-  forecast: 'Forecast', rentals: 'Rentals', projects: 'Projects',
-  opportunities: 'Opportunities', about: 'Pricing', center: 'Command Center',
-  inbound: 'Inbound', admin: 'Admin',
-};
-const viewLabel = (id) => VIEW_LABELS[id] || (id ? id.charAt(0).toUpperCase() + id.slice(1) : 'Unknown');
+export { VIEW_LABELS } from '../lib/used-words.js';
+const viewLabel = usedLabel;
 
 const card = 'bg-white border border-[#1A1815] p-4 sm:p-5';
 const sectionH = 'text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751] font-semibold';
@@ -108,13 +108,21 @@ function AddToSpace({ row, spaces, who, onDone }) {
   const [role, setRole] = useState('member');
   const [state, setState] = useState({ phase: 'idle', text: '' });
   useEffect(() => { if (!spaceId && spaces[0]) setSpaceId(spaces[0].instanceId); }, [spaces, spaceId]);
-  if (!row.userId || spaces.length === 0) return null;
-  const space = spaces.find((s) => s.instanceId === spaceId) || spaces[0];
+  const [picked, setPicked] = useState('');
+  const space = spaces.find((s) => s.instanceId === spaceId) || spaces[0] || null;
   // WHAT THEY ARE THERE (DR-0839; Darrell: "Want to add 1099 and other
   // options and apps to add people to"): on the Poe Properties space the
   // placements are tenant, household, 1099 worker and manager, written as the
   // invite the door claims from; everywhere else member, viewer, admin.
-  const placements = placementsFor(space);
+  const placements = space ? placementsFor(space) : [];
+  // WHICH HOME (DR-2497). "Tenant" with no home let nobody in anywhere.
+  const as = placements.some((p) => p.key === role) ? role : placements[0]?.key;
+  const askHome = Boolean(open && space && isPropertiesSpace(space) && NEEDS_A_HOME.includes(as));
+  const homes = useHomes(space?.instanceId, askHome);
+  if (!row.userId || !space) return null;
+  // The home that already has this person's cell or email on it is chosen for them.
+  const homeId = picked || homeFor({ emails: [row.rawEmail], phones: [row.phone] }, homes || [])?.tenancy_id || '';
+  const home = (homes || []).find((h) => h.tenancy_id === homeId);
   const add = async () => {
     setState({ phase: 'busy', text: 'Adding…' });
     if (isPropertiesSpace(space)) {
@@ -122,10 +130,10 @@ function AddToSpace({ row, spaces, who, onDone }) {
       const person = {
         name: who || row.rawEmail || 'This account',
         emails: email && !isPhoneDoorEmail(email) ? [email] : [],
-        phones: email && isPhoneDoorEmail(email) ? [nationalDigits(phoneDoorDigits(email))] : [],
+        phones: row.phone ? [nationalDigits(row.phone)] : [],
         account: { userId: row.userId },
       };
-      const p = await placePerson({ person, space, placement: role, toPhoneEmail: phoneLoginEmail, addUserToSpace, inviteToSpace: async () => ({ ok: false, reason: 'not-this-road' }), inviteToProperties });
+      const p = await placePerson({ home: asHome(home), connect: CONNECT.connect, startIn: CONNECT.startIn, person, space, placement: as, toPhoneEmail: phoneLoginEmail, addUserToSpace, inviteToSpace: async () => ({ ok: false, reason: 'not-this-road' }), inviteToProperties });
       if (p.outcome === 'error') { setState({ phase: 'error', text: `Could not place: ${p.detail}.` }); return; }
       setState({ phase: 'done', text: `${p.name}: ${p.detail}.` });
       onDone && onDone(p);
@@ -155,7 +163,8 @@ function AddToSpace({ row, spaces, who, onDone }) {
           <select aria-label="Role" value={placements.some((p) => p.key === role) ? role : placements[0].key} onChange={(e) => setRole(e.target.value)} className="text-[0.6875rem] p-1 border border-[#E8E4DC] bg-white">
             {placements.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
           </select>
-          <button type="button" onClick={add} disabled={state.phase === 'busy'} data-testid="signup-add-to-space-go"
+          {askHome && <WhichHome homes={homes} value={homeId} onChange={setPicked} />}
+          <button type="button" onClick={add} disabled={state.phase === 'busy' || (askHome && !homeId)} data-testid="signup-add-to-space-go"
             className="text-[0.5625rem] uppercase tracking-wider px-2 py-1 border border-[#1A1815] text-[#1A1815] disabled:opacity-40 focus:outline focus:outline-2 focus:outline-[#B85838]">
             Add
           </button>
@@ -172,6 +181,7 @@ function AddToSpace({ row, spaces, who, onDone }) {
 // authority, and its refusal is said as what it is.
 function UsageFold({ userId }) {
   const [st, setSt] = useState({ phase: 'loading', rows: undefined });
+  const [picked, setPicked] = useState(undefined); // undefined: none; null: everything; else one name
   useEffect(() => {
     let alive = true;
     fetchUserUsage(userId).then((rows) => { if (alive) setSt({ phase: 'ready', rows }); }).catch(() => { if (alive) setSt({ phase: 'ready', rows: null }); });
@@ -181,19 +191,27 @@ function UsageFold({ userId }) {
   const profile = usageProfile(st.rows);
   return (
     <div className="mt-1 border-l-2 border-[#E8E4DC] pl-2" data-testid="signup-usage">
-      <p className="text-[0.625rem] text-[#1A1815]">{usageLine(profile)}</p>
+      <p className="text-[0.75rem] text-[#1A1815]">{usageLine(profile && { ...profile, kept: worded(profile.kept), once: worded(profile.once) })}</p>
       {profile && profile.rows.length > 0 ? (
-        <ul className="mt-0.5 flex flex-wrap gap-1">
-          {profile.rows.slice(0, 8).map((r) => (
-            <li key={r.name} className={`text-[0.5625rem] px-1.5 py-0.5 border ${r.views >= 3 ? 'border-[#5A6E3D] text-[#5A6E3D]' : 'border-[#E3DDD2] text-[#5A5751]'}`}>{r.name} · {r.views}</li>
-          ))}
-        </ul>
+        <>
+          {/* TAP A COUNT, SEE THOSE VISITS (DR-2536), newest first, each one opening what it names. */}
+          <div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-label="Tap one to see just those visits">
+            {[{ name: null }, ...profile.rows].map((r) => (
+              <button key={r.name || 'all'} type="button" aria-pressed={picked === r.name} data-testid="usage-chip" onClick={() => setPicked((p) => (p === r.name ? undefined : r.name))}
+                className={`text-[0.75rem] px-2.5 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#B85838] ${picked === r.name ? 'bg-[#1A1815] text-white border-[#1A1815]' : r.views >= 3 ? 'border-[#5A6E3D] text-[#5A6E3D]' : 'border-[#E3DDD2] text-[#5A5751]'}`}>
+                {r.name ? `${usedLabel(r.name)} · ${r.views}` : 'Everything they opened'}
+              </button>
+            ))}
+          </div>
+          {picked !== undefined ? <PersonVisits userId={userId} name={picked} /> : null}
+        </>
       ) : null}
       {/* THE LESSONS THEY CHOSE (DR-0844): how far along the way, at what level. */}
       <LessonsWalked userId={userId} />
     </div>
   );
 }
+const worded = (rows) => rows.map((r) => ({ ...r, name: usedLabel(r.name) }));
 
 function PlatformSignups() {
   const [res, setRes] = useState({ status: 'loading', data: null });
@@ -216,11 +234,13 @@ function PlatformSignups() {
   // shown on each row. Its own status: if it cannot be read, the list still
   // shows and the reason is said once, never as "never opened".
   const [doorsRes, setDoorsRes] = useState({ status: 'loading', data: null });
+  const [whoIs, setWhoIs] = useState(null); // every record of each person, and whether it is connected (0436)
   const load = useCallback(async () => {
     setRes((r) => ({ status: 'loading', data: r.data }));
     const [signups, doorsRead] = await Promise.all([fetchSignupMetrics(), fetchPersonDoors()]);
     setRes(signups);
     setDoorsRes(doorsRead);
+    loadWhoIsWho().then(setWhoIs);
   }, []);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -231,6 +251,10 @@ function PlatformSignups() {
 
   // Signed-out is handled by the parent (it returns early); a non-governor sees
   // an honest one-liner, never the data. Both are real states, not painted.
+  const [twos, setTwos] = useState([]); // one person, two accounts, across everyone (DR-2473)
+  const [facts, setFacts] = useState({});
+  const look = useCallback(() => { findTwoAccounts().then(setTwos); accountFacts().then(setFacts); }, []);
+  useEffect(() => { look(); }, [look]);
   if (res.status === 'unauthorized') {
     return (
       <div className="mb-4">
@@ -247,10 +271,12 @@ function PlatformSignups() {
   // SORTED THE WAY THE GOVERNOR ASKED (DR-0840): newest, last active, name,
   // space, returned first, never returned first; the sort reads the same
   // view the row shows, so a contact's name sorts as that name.
-  const rows = sortSignupsBy(sortSignups((data && data.signups) || []), sortKey, (r) => signupRowView(r, nowMs, mask));
+  const rows = sortSignupsBy(sortSignups(((data && data.signups) || []).map((r) => withFacts(r, facts))), sortKey, (r) => signupRowView(r, nowMs, mask));
   const tiles = summaryTiles(summary);
   const namedByContacts = countNamed(contacts, rows, (row) => ({ email: row.email }));
   const doorsReady = doorsRes.status === 'ready';
+  const accountLabel = (x) => { const v = signupRowView(x, nowMs, mask); const w = labelFor(contacts, { ownName: v.name, email: v.rawEmail }); return w.shown ? `${w.shown}, ${v.email}` : v.email; };
+  const again = () => { load(); look(); };
   const doorIndex = doorsReady ? indexDoors(doorsRes.data) : null;
   const doorsSince = doorsReady ? (doorsRes.data.door_tracking_since || null) : null;
 
@@ -303,12 +329,14 @@ function PlatformSignups() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
             {tiles.map((t) => <Tile key={t.label} label={t.label} value={t.value} sub={t.sub} />)}
           </div>
+          <NotConnected got={whoIs} />
           {rows.length === 0 ? (
             <p className={note + ' italic'}>No accounts yet — when someone signs up on poetech.us they'll appear here.</p>
           ) : (
             <div className="border border-[#E8E4DC]">
+              <TwoAccountsList rows={rows} label={accountLabel} found={twos} onDone={again} />
               {rows.map((row) => {
-                const r = signupRowView(row, nowMs, mask);
+                const r = signupRowView({ ...row, known_as: whoIs?.ok ? knownAs(whoIs.data[row.user_id]) : '' }, nowMs, mask, doorIndex && doorIndex.get(row.user_id));
                 // The account's own name first; the viewer's contacts fill the
                 // gap or stand beside it, labelled as theirs. Never merged.
                 const who = labelFor(contacts, { ownName: r.name, email: r.rawEmail });
@@ -322,6 +350,8 @@ function PlatformSignups() {
                           <span className="text-[0.625rem] text-[#5A6E3D] ml-1" data-testid="signup-contact-note">{who.note}</span>
                         ) : null}
                       </div>
+                      {/* The name, the email and the cell, always; one we do not have says so (DR-2536). */}
+                      {!r.isOurs && <div className="text-[0.8125rem] text-[#5A5751]" data-testid="signup-row-phone">{[...r.cells, ...r.emails].join(' · ') || (r.phoneDoor ? 'No email yet' : 'No cell number yet')}</div>}
                       {/* Two different clocks, named plainly (DR-0100): "account
                           created" is when the account was provisioned — family
                           accounts are allowlisted ahead of first use, so this is
@@ -331,16 +361,20 @@ function PlatformSignups() {
                           session that is signed in right now reads "active now" —
                           not a stale weeks-old sign-in stamp. */}
                       <div className="text-[0.625rem] text-[#5A5751]">
-                        account created {r.joined} · {r.activeNow ? 'active now' : (r.returned ? `active, last active ${r.lastSeen}` : (r.lastSeen === 'never' ? 'never signed back in' : `last active ${r.lastSeen}`))}
+                        {r.beganIt ? `began PoeTech ${dayLabel(row.created_at)}` : `with us since ${dayLabel(row.created_at)}`}{row.signed_up_in ? `, signed up in ${doorLabel(row.signed_up_in)}` : r.isOurs || r.beganIt ? '' : ', which app was not recorded'} · {r.activeNow ? 'active now' : (r.returned ? `active, last active ${r.lastSeen}` : (r.lastSeen === 'never' ? 'never signed back in' : `last active ${r.lastSeen}`))}
                       </div>
+                      {r.places.length > 0 && <div className="text-[0.625rem] text-[#5A5751]" data-testid="signup-places">Places: {r.places.join(' · ')}</div>}
+                      {whoIs?.ok && r.userId && !mask ? <WhoTheyAre recs={whoIs.data[r.userId]} /> : null}
                       {/* WHICH APPS THEY HAVE OPENED, AND WHEN (DR-1591). */}
                       {doorIndex && r.userId && !r.isOurs ? (() => {
                         const dv = doorsView(doorIndex.get(r.userId), doorsSince, nowMs);
                         return (
                           <div className="text-[0.625rem] text-[#5A5751]" data-testid="signup-doors" title={dv.note}>
-                            {dv.doors.map((d, i) => (
-                              <span key={d.key} className={d.opened ? 'text-[#5A6E3D]' : ''}>{i ? ' · ' : 'Apps: '}{d.text}</span>
+                            {/* Only what they opened, then the rest on one line (DR-2536). */}
+                            {dv.doors.filter((d) => d.opened).map((d, i) => (
+                              <span key={d.key} className="text-[#5A6E3D]">{i ? ' · ' : 'Opened: '}{d.text}</span>
                             ))}
+                            <span>{dv.doors.some((d) => d.opened) ? ' · ' : ''}{dv.doors.some((d) => !d.opened) ? `Not opened${dv.beforeText ? ` since ${dayLabel(doorsSince)}` : ''}: ${dv.doors.filter((d) => !d.opened).map((d) => d.label).join(', ')}` : ''}</span>
                             {dv.beforeText ? <span> · {dv.beforeText}</span> : null}
                           </div>
                         );
@@ -354,7 +388,9 @@ function PlatformSignups() {
                         <div className="text-[0.625rem] text-[#8A857C] leading-relaxed" data-testid="signup-what-it-is">{r.whatItIs}</div>
                       ) : null}
                       <div className="flex flex-wrap items-center gap-2">
+                        <EditPerson row={row} onDone={again} />
                         <AddToSpace row={r} spaces={spaces} who={who.shown} onDone={load} />
+                        <SamePerson row={row} rows={rows} onDone={again} label={accountLabel} found={twos} />
                         {r.userId ? (
                           <button type="button" onClick={() => setUsageFor((cur) => (cur === r.userId ? null : r.userId))} data-testid="signup-usage-toggle" aria-expanded={usageFor === r.userId}
                             className="mt-1 text-[0.5625rem] uppercase tracking-wider px-1.5 py-0.5 border border-[#5A5751] text-[#5A5751] focus:outline focus:outline-2 focus:outline-[#B85838]">
@@ -511,7 +547,7 @@ export default function AccessUsageMetrics() {
         <p className={note}>Loading access &amp; usage…</p>
         {slow && (
           <div className="mt-2">
-            <p className={note}>This is taking longer than usual — another open Family Operating Systems tab may be holding the connection. It’ll resolve on its own, or you can try again.</p>
+            <p className={note}>This is taking longer than usual — another open PoeTech tab may be holding the connection. It’ll resolve on its own, or you can try again.</p>
             <button
               type="button"
               onClick={load}
@@ -574,12 +610,17 @@ export default function AccessUsageMetrics() {
         variant="sub"
         ariaLabel="Users and usage sections"
         idBase="usage"
-        defaultId="signups"
+        defaultId={new URLSearchParams(window.location.search).get('open') === 'invites' ? 'invites' : 'signups'}
         sections={[
           {
             id: 'signups',
             label: 'Signups',
             render: () => <PlatformSignups />,
+          },
+          {
+            id: 'apps',
+            label: 'Our apps',
+            render: () => <OurApps label={viewLabel} />,
           },
           {
             // THE VISITOR STAGE (DR-1070 derived it, DR-1071 disclosed the

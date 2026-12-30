@@ -40,22 +40,29 @@ import {
   ENROLLMENT_STEPS,
 } from '../lib/church-institute.js';
 import * as defaultSync from '../lib/church-institute-sync.js';
-import { lessonUrl } from '../lib/lesson-links.js';
+import { lessonHere } from '../lib/lesson-here.js';
 import { resolveChurch } from '../lib/resolve-church.js';
 import InstituteStudio from './institute/InstituteStudio.jsx';
 import InstituteCourseCards from './institute/InstituteCourseCards.jsx';
+import InstitutePath from './institute/InstitutePath.jsx';
+import { passedLessonIds } from '../lib/institute-core.js';
 import { listPlaces } from '../lib/learn-resume.js';
 import { motionBehavior } from '../lib/gentle-motion.js';
 import { isInstituteStudioOn, courseCovers } from '../lib/institute-studio.js';
 import { myAccomplishments, lessonIndex } from '../lib/institute-record.js';
 import { setLearnAreaHint } from '../lib/learn-landing.js';
-import { LEARN_CATALOG } from '../lib/learn-catalog.js';
+import { wholeCatalogWithLessons } from '../lib/whole-catalog.js';
+import { catalogIndex, recordRows, placesOfReader } from '../lib/one-record.js';
+import { rowToRecord } from '../lib/learner-records.js';
+import { useCurriculumOverlay } from '../lib/lesson-store.js';
+import { InstituteArt } from './InstituteArt.jsx';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
 const STATUS_WORD = Object.freeze({ applied: 'Applied', accepted: 'Accepted', withdrawn: 'Withdrawn', completed: 'Completed' });
 const dateWord = (iso) => {
   if (!iso) return '';
-  const d = new Date(iso);
+  // A bare date is that day here, not midnight in London: Jan 10 read as Jan 9 in Champaign.
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T12:00:00` : iso);
   return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 };
 
@@ -66,6 +73,16 @@ function Status({ kind }) {
       {kind === 'available' ? 'Courses available today' : 'Planned · curriculum in preparation'}
     </span>
   );
+}
+
+/** What is left on a standing: by the lessons the certificate names (0409), or by course for an older application. */
+function leftToPass(c, lead) {
+  const need = Number(c.lessonsRequired) || 0;
+  if (need > 0) {
+    const left = Array.isArray(c.lessonsMissing) ? c.lessonsMissing.length : 0;
+    return left ? ` · ${need - left} of ${need} required lessons passed` : ' · every required lesson passed';
+  }
+  return Array.isArray(c.coursesMissing) && c.coursesMissing.length > 0 ? ` · ${lead}: ${c.coursesMissing.join(', ')}` : ' · every course passed';
 }
 
 function Said({ answer, testid }) {
@@ -81,7 +98,7 @@ function Said({ answer, testid }) {
 /** One course row: its title links into Learn (DR-1428), with its category, whether the certificate requires it, and WHO it is for (the course's own meta.audience). */
 function CourseRow({ course, required, testid, n = null, note = null }) {
   const title = (course.meta && course.meta.title) || course.key;
-  const href = lessonUrl({ courseKey: course.key, course });
+  const href = lessonHere({ courseKey: course.key, course });
   return (
     <li className="lc-course" data-testid={testid}>
       {n != null && (
@@ -119,7 +136,7 @@ function PopulationPaths({ paths, testid = 'institute-by-age' }) {
       <ul className="lc-ages mt-1" aria-label="Lessons by age">
         {paths.map((r) => (
           <li key={r.key}>
-            <a href={lessonUrl({ courseKey: r.courseKey })} className={`lc-age ${FOCUS}`} data-testid={`institute-age-${r.key}`} data-count={r.count}>
+            <a href={lessonHere({ courseKey: r.courseKey })} className={`lc-age ${FOCUS}`} data-testid={`institute-age-${r.key}`} data-count={r.count}>
               <b>{r.label}</b>
               <small>ages {r.range}</small>
               <small>
@@ -202,9 +219,7 @@ function MyStanding({ mine, standing }) {
             {c ? (
               <p className="lc-small" data-testid={`institute-standing-detail-${e.program_key}`}>
                 Sessions present: {c.present} of {c.floor} required
-                {Array.isArray(c.coursesMissing) && c.coursesMissing.length > 0
-                  ? ` · courses still to pass: ${c.coursesMissing.join(', ')}`
-                  : ' · every course passed'}
+                {leftToPass(c, 'courses still to pass')}
                 {c.complete ? ' · the standard is met' : ''}
               </p>
             ) : (
@@ -398,9 +413,7 @@ function OfficePanel({ instanceId, settings, roll, sync, reload }) {
                   {c && (
                     <p className="lc-small" data-testid={`institute-roll-standing-${e.id}`}>
                       Present {c.present} of {c.floor}
-                      {Array.isArray(c.coursesMissing) && c.coursesMissing.length > 0
-                        ? ` · still to pass: ${c.coursesMissing.join(', ')}`
-                        : ' · every course passed'}
+                      {leftToPass(c, 'still to pass')}
                       {c.complete ? ' · standard met' : ' · standard not yet met'}
                     </p>
                   )}
@@ -501,6 +514,7 @@ export default function ChurchInstitute({
   const [standing, setStanding] = useState({});
   const [creds, setCreds] = useState([]);
   const [roll, setRoll] = useState([]);
+  const [cores, setCores] = useState([]);
   const [said, setSaid] = useState(null);
   const [busy, setBusy] = useState(false);
   const [tick, setTick] = useState(0);
@@ -512,12 +526,35 @@ export default function ChurchInstitute({
   const goLearn = () => {
     if (setChurchView) setChurchView('learn');
   };
-  const lessonTitles = useMemo(() => (studio && myUserId ? lessonIndex(LEARN_CATALOG) : null), [studio, myUserId]);
+  const library = useCurriculumOverlay(wholeCatalogWithLessons());
+  const lessonTitles = useMemo(() => lessonIndex(library), [library]);
+  // THE SAME ROWS LEARN COUNTS (DR-2269), so the Institute and Learn show one record.
+  const myRows = useMemo(
+    () =>
+      myUserId
+        ? recordRows({
+            records: (learnerRecords || []).map(rowToRecord).filter((r) => r.userId === myUserId),
+            userId: myUserId,
+            places: placesOfReader(listPlaces(), myUserId),
+            progress: progress || {},
+            quizState: quizState || {},
+            index: catalogIndex(library),
+          })
+        : [],
+    [myUserId, learnerRecords, progress, quizState, library]
+  );
+  // courseKey → { read, total }: what each course card says about this reader.
+  const courseProgress = useMemo(() => {
+    const out = new Map(library.map((c) => [c.key || c.meta.key, { read: 0, total: c.schedule.length }]));
+    for (const r of myRows) if (r.completedAt && !r.activity && out.has(r.courseKey)) out.get(r.courseKey).read += 1;
+    return out;
+  }, [library, myRows]);
   const myRecord = useMemo(
-    () => (lessonTitles ? myAccomplishments({ records: learnerRecords || [], quizState: quizState || {}, progress: progress || {}, index: lessonTitles, userId: myUserId }) : null),
-    [lessonTitles, myUserId, learnerRecords, quizState, progress]
+    () => (studio && myUserId ? myAccomplishments({ records: myRows, index: lessonTitles, userId: myUserId }) : null),
+    [studio, lessonTitles, myUserId, myRows]
   );
   const catalog = useMemo(() => new Map(programs.flatMap((p) => p.list.map(({ course }) => [course.key, course]))), [programs]);
+  const passedLessons = useMemo(() => passedLessonIds(myRows, quizState || {}), [myRows, quizState]);
   // A studio button OPENS a section AND TAKES THE READER TO IT (Darrell 2026-11-25, from the
   // live preview: "Buttons don't go anywhere for anything on this screen"). The sections sit
   // below a tall home, so switching the tab alone changed nothing the reader could see.
@@ -544,6 +581,10 @@ export default function ChurchInstitute({
       if (!on) return;
       if (s.ok) setLive(s.settings);
       else setSaid(s);
+      // Before the table reaches this database the path simply reads as proposed.
+      const q = sync.readCores ? await sync.readCores(instanceId) : { ok: false };
+      if (!on) return;
+      if (q.ok) setCores(q.cores);
       if (myUserId) {
         const m = await sync.readMyEnrollments(instanceId, myUserId);
         if (!on) return;
@@ -572,6 +613,13 @@ export default function ChurchInstitute({
   const apply = async (p) => {
     setBusy(true);
     const a = await sync.applyToProgram(instanceId, { programKey: p.key, programTitle: p.title, courseKeys: p.courseKeys || [] });
+    setSaid(a.ok ? null : a);
+    setBusy(false);
+    if (a.ok) reload();
+  };
+  const approve = async (core) => {
+    setBusy(true);
+    const a = await sync.approveCore(instanceId, { ...core, userId: myUserId });
     setSaid(a.ok ? null : a);
     setBusy(false);
     if (a.ok) reload();
@@ -632,6 +680,7 @@ export default function ChurchInstitute({
                           items={p.list}
                           covers={covers}
                           started={started}
+                          progress={courseProgress}
                           programKey={p.key}
                           label={`${p.title} courses`}
                           testid={`institute-program-cards-${p.key}`}
@@ -652,6 +701,24 @@ export default function ChurchInstitute({
             </div>
           </section>
         </div>
+      ),
+    },
+    {
+      id: 'path',
+      label: 'The Path',
+      icon: 'sparkle',
+      render: () => (
+        <InstitutePath
+          programs={PROGRAMS}
+          titles={lessonTitles}
+          passed={passedLessons}
+          signedIn={!!myUserId}
+          cores={cores}
+          isOffice={isOffice && !!instanceId && !!myUserId}
+          bishop={c.pastor || 'the Bishop'}
+          busy={busy}
+          onApprove={approve}
+        />
       ),
     },
     {
@@ -697,6 +764,7 @@ export default function ChurchInstitute({
                     items={mine.map(({ course, required }) => ({ course, required, note: alsoIn(course.key, p.key) }))}
                     covers={covers}
                     started={started}
+                    progress={courseProgress}
                     programKey={p.key}
                     label={`${p.title} courses`}
                     testid={`institute-course-cards-${p.key}`}
@@ -918,33 +986,5 @@ export default function ChurchInstitute({
         <SectionTabs sections={sections} ariaLabel="Institute sections" idBase="institute" variant="sub" activeId={active} onActiveChange={setActive} />
       </div>
     </div>
-  );
-}
-
-/** The Institute's drawn mark: an open Bible under a cap, in laurel. Drawn, not generated. */
-export function InstituteArt({ className = '' }) {
-  return (
-    <svg viewBox="0 0 160 120" className={`lc-inst-svg ${className}`} aria-hidden="true" focusable="false">
-      <g className="lc-laurel" fill="none" strokeWidth="2.2" strokeLinecap="round">
-        <path d="M22 96c-10-10-12-28-4-42" />
-        <path d="M18 90c-6-2-10-7-11-13" />
-        <path d="M19 78c-6-1-10-6-11-12" />
-        <path d="M22 66c-5-2-8-7-8-13" />
-        <path d="M138 96c10-10 12-28 4-42" />
-        <path d="M142 90c6-2 10-7 11-13" />
-        <path d="M141 78c6-1 10-6 11-12" />
-        <path d="M138 66c5-2 8-7 8-13" />
-      </g>
-      <path className="lc-page" d="M34 92c14-8 30-8 46-2 16-6 32-6 46 2V46c-14-8-30-8-46-2-16-6-32-6-46 2z" />
-      <path className="lc-spine" d="M80 44v46" />
-      <g className="lc-lines" strokeLinecap="round" strokeWidth="2">
-        <path d="M42 56h28M42 64h28M42 72h22M90 56h28M90 64h28M90 72h22" />
-      </g>
-      <path className="lc-ribbon" d="M80 44l6 10-6 8-6-8z" />
-      <path className="lc-cap" d="M80 8L44 24l36 16 36-16z" />
-      <path className="lc-capband" d="M58 30v12c0 6 44 6 44 0V30" />
-      <path className="lc-tassel" d="M116 24v18" strokeWidth="2" strokeLinecap="round" />
-      <circle className="lc-tassel-end" cx="116" cy="44" r="3" />
-    </svg>
   );
 }

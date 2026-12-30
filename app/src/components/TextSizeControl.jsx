@@ -20,6 +20,7 @@
 import React from 'react';
 import { useTextSize, stepTextSizeKey, DEFAULT_TEXT_SIZE } from '../lib/text-size.js';
 import UiIcon from './UiIcon.jsx';
+import BrandMark from './shell/BrandMark.jsx';
 
 export default function TextSizeControl({ variant = 'header', className = '' }) {
   const [active, setSize, steps] = useTextSize();
@@ -235,12 +236,24 @@ export function TextSizeQuick({ dim = false, className = '' }) {
 // good... why not". One component, so the two places can never drift apart in
 // face, size or wrap rule. Fixed px (divided by --ts-chrome-scale), so it
 // never compounds with the text-size setting.
+/** A name that needs a word of explanation. PoeTech is the name; this says what it is. */
+export const BRAND_EXPLAINS = Object.freeze({ PoeTech: 'Family Operating System' });
+
 export function BrandLockup({ name = '', tagline = '', nameTestId = 'collapsed-site-name', taglineTestId = 'collapsed-site-tagline', className = '' }) {
   const n = String(name || '').trim();
   const t = String(tagline || '').trim();
   if (!n) return null;
+  // WHAT THE NAME IS, BESIDE IT (Darrell 2026-12-22: "Family Operating System
+  // is still capable of fitting without looking crazy... we could condense
+  // more"). On a phone it takes the tagline's line; from 640 px it follows the
+  // name and the tagline stays beneath.
+  const explains = BRAND_EXPLAINS[n] || '';
+  const small = { fontSize: 'calc(11px / var(--ts-chrome-scale, 1))' };
   return (
-    <span className={`brand-lockup min-w-0 flex flex-col leading-tight ${className}`}>
+    <span className={`brand-lockup min-w-0 flex items-center gap-2 ${className}`}>
+      <BrandMark name={n} size={28} />
+      <span className="min-w-0 flex flex-col leading-tight">
+      <span className="flex items-baseline gap-1.5">
       <span
         data-testid={nameTestId}
         className="text-[#1A1815] font-semibold break-words"
@@ -248,15 +261,19 @@ export function BrandLockup({ name = '', tagline = '', nameTestId = 'collapsed-s
       >
         {n}
       </span>
+      {explains && <span data-testid="brand-explains" className="brand-explains hidden sm:inline font-semibold whitespace-nowrap" style={small}>{explains}</span>}
+      </span>
+      {explains && <span aria-hidden="true" className="brand-explains sm:hidden font-semibold whitespace-nowrap" style={{ fontSize: 'calc(10px / var(--ts-chrome-scale, 1))', letterSpacing: '-0.01em' }}>{explains}</span>}
       {t && (
         <span
           data-testid={taglineTestId}
-          className="uppercase text-[#B85838] font-semibold break-words"
+          className={`uppercase text-[#B85838] font-semibold break-words ${explains ? 'hidden sm:inline' : ''}`}
           style={{ fontSize: 'calc(9px / var(--ts-chrome-scale, 1))', letterSpacing: '0.2em' }}
         >
           {t}
         </span>
       )}
+      </span>
     </span>
   );
 }
@@ -310,14 +327,14 @@ export function BrandLockup({ name = '', tagline = '', nameTestId = 'collapsed-s
 // the row's free width. At Largest and Big Print the index.css rule still
 // lifts it out to the fixed bottom bar, exactly as before. On a phone the
 // in-row order is set in index.css (.ts-hatch-inline), measured at 320 px.
-export function TextSizeEscapeHatch({ collapsed, onShowHeader = null, siteName = '', siteTagline = '', inline = false }) {
+export function TextSizeEscapeHatch({ collapsed, onShowHeader = null, siteName = '', siteTagline = '', inline = false, tight = false }) {
   // Read so the row re-renders on every step, and so the ts-hatch-h publisher
   // inside TextSizeControl re-measures when the position flips.
   useTextSize();
   // Only when the header is tucked away — at ANY size (see above).
   if (!collapsed) return null;
   return (
-    <div data-testid="collapsed-row" className={`ts-chrome-region ts-escape-hatch bg-[#FAF8F4] ${inline ? 'ts-hatch-inline flex-1 min-w-0' : 'border-t border-[#E8E4DC]'} px-3 py-1.5 flex items-center justify-end gap-2 flex-wrap`}>
+    <div data-testid="collapsed-row" className={`ts-chrome-region ts-escape-hatch bg-[#FAF8F4] ${inline ? 'ts-hatch-inline flex-1 min-w-0' : 'border-t border-[#E8E4DC]'} ${tight ? 'pp-tight px-0' : 'px-3'} py-1 flex items-center justify-end gap-2 flex-wrap`}>
       {/* THE WAY BACK FROM THE HIDEAWAY, IN WORDS, ON THE LEFT (Darrell
           2026-09-23, Fold: "Lost the whole header?!!!!!!!!!!!" / "What
           happened to the features?!"). The only control that brought the
@@ -333,17 +350,17 @@ export function TextSizeEscapeHatch({ collapsed, onShowHeader = null, siteName =
           the button wrapped alone to the RIGHT. One left-anchored group keeps
           the way back on the left at every width, the lockup beside it (or
           just under it on the narrowest phones). */}
-      <div data-testid="collapsed-left-group" className="mr-auto flex-1 flex items-center gap-x-2 gap-y-1 flex-wrap min-w-0">
+      <div data-testid="collapsed-left-group" className="mr-auto flex-1 flex items-center gap-x-1.5 sm:gap-x-2 gap-y-1 flex-wrap min-w-0">
       {onShowHeader && (
         <button
           type="button"
           onClick={onShowHeader}
           data-testid="show-full-header"
           aria-label="Show the full header (name, account, voice, font, theme controls)"
-          className={`flex items-center gap-1 px-2 py-1 border border-[#1A1815] text-[#1A1815] hover:bg-[#1A1815] hover:text-white font-semibold whitespace-nowrap focus:outline focus:outline-2 focus:outline-[#B85838]`}
+          className={`flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 border border-[#1A1815] text-[#1A1815] hover:bg-[#1A1815] hover:text-white font-semibold whitespace-nowrap focus:outline focus:outline-2 focus:outline-[#B85838]`}
           style={{ fontSize: 'calc(11px / var(--ts-chrome-scale, 1))' }}
         >
-          <UiIcon name="chevronDown" /> Show header
+          <UiIcon name="chevronDown" /> <span className={`hidden ${tight ? 'min-[840px]:inline' : 'sm:inline'}`}>Show header</span><span className={tight ? 'min-[840px]:hidden' : 'sm:hidden'}>Header</span>
         </button>
       )}
       {/* THE DOOR'S NAME STAYS ON THE ROW (Darrell 2026-09-23, same sitting,
@@ -372,10 +389,12 @@ export function TextSizeEscapeHatch({ collapsed, onShowHeader = null, siteName =
           possible?"). Below 640 px the five buttons took a line of their own;
           the dropdown holds all five in one control beside the way back. From
           640 px up the full row fits and stays. */}
-      <div className="sm:hidden">
+      {/* `tight` (2026-12-28, Darrell: "a lot of space at the top"): Poe Properties' name, the way back, the sizes and the way
+          out share one bar, so below 1100 px the sizes are the same dropdown a phone has. */}
+      <div className={`${tight ? 'min-[1100px]:hidden' : 'sm:hidden'} [&_label>span]:hidden`}>{/* the two small letters beside the menu give their room to the name */}
         <TextSizeControl variant="compact" />
       </div>
-      <div className="hidden sm:flex items-center gap-2">
+      <div className={`hidden ${tight ? 'min-[1100px]:flex' : 'sm:flex'} items-center gap-2`}>
         <span className="text-[#5A5751] font-semibold whitespace-nowrap" style={{ fontSize: 'calc(11px / var(--ts-chrome-scale, 1))' }}>
           Text size
         </span>

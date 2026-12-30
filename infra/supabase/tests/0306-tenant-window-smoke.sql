@@ -195,7 +195,8 @@ BEGIN
   SELECT tenant_from INTO f FROM rental_tenancies WHERE id = v::uuid;
   IF f IS DISTINCT FROM now() - interval '20 days' THEN RAISE EXCEPTION 'FAIL: the landlord''s window was not kept (%)', f; END IF;
   got := pg_temp.count_as(t, 't0306@test.local', format('SELECT count(*)::int FROM tenancy_notes WHERE tenancy_id = %L', v));
-  IF got <> 1 THEN RAISE EXCEPTION 'FAIL: after the landlord opened the window, the tenant read % notes (expected 1)', got; END IF;
+  -- From 0368 our notes are ours, whatever the window (DR-2294).
+  IF got <> (CASE WHEN EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'tenancy_notes' AND column_name = 'for_tenant') THEN 0 ELSE 1 END) THEN RAISE EXCEPTION 'FAIL: after the landlord opened the window, the tenant read % notes', got; END IF;
 
   RAISE NOTICE 'TENANT WINDOW SMOKE: PASS';
 END $$;

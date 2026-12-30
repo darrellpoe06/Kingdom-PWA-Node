@@ -25,6 +25,7 @@
 // A11y: labelled inputs, visible #B85838 focus outlines, aria-live threads.
 // =============================================================================
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import supabase, { onAuthChange } from '../lib/supabase.js';
 import DirectMessages, { autoGrow } from './DirectMessages.jsx';
 import Inbound from './Inbound.jsx';
@@ -43,6 +44,7 @@ import { readContacts, upsertContact } from '../lib/saved-contacts.js';
 import { pullMyContacts, keepContactOnServer, forgetContactEverywhere } from '../lib/contacts-store.js';
 import { consumeDmPeer, spaceLabel } from '../lib/app-doors.js';
 import ContactsImport from './ContactsImport.jsx';
+import { newestFirst } from '../lib/newest-first.js'; import { givenName } from '../lib/given-name.js';
 
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
 const FIELD = 'w-full p-2 border border-[#E8E4DC] text-sm bg-white focus:outline focus:outline-2 focus:outline-[#B85838]';
@@ -96,7 +98,7 @@ function GroupsPanel({ session, stranger = false }) {
     const r = await sendGroupMessage(supabase, {
       instanceId, roster, body: draft,
       senderUserId: session?.user?.id,
-      senderName: session?.user?.email?.split('@')[0] || 'Someone',
+      senderName: givenName(session) || session?.user?.email?.split('@')[0] || 'Someone',
     });
     setBusy(false);
     if (r.ok) { setDraft(''); setErr(''); refresh(); }
@@ -121,18 +123,6 @@ function GroupsPanel({ session, stranger = false }) {
         Group threads are private to the roster (server-enforced), not yet end-to-end encrypted — that follow-up is tracked.
       </p>
       {err && <p className="text-xs text-[#991B1B]" role="alert">{err}</p>}
-      <div className="border border-[#E8E4DC] bg-[#FAF8F4] rounded-2xl p-3 max-h-72 overflow-y-auto space-y-2" aria-live="polite">
-        {convo.length === 0 && <p className="text-xs text-[#5A5751]">No messages in this thread yet.</p>}
-        {convo.map((m) => (
-          <div key={m.id} className={`text-sm ${m.mine ? 'text-right' : 'text-left'}`}>
-            {!m.mine && <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{m.senderName}</div>}
-            <div className={`inline-block px-3 py-1.5 max-w-[85%] rounded-2xl ${m.mine ? 'bg-[#1A1815] text-white rounded-br-md' : 'bg-white border border-[#E8E4DC] text-[#1A1815] rounded-bl-md'}`}>
-              {m.body}
-            </div>
-            <div className="text-[0.5625rem] text-[#5A5751] mt-0.5">{fmtTime(m.atIso)}</div>
-          </div>
-        ))}
-      </div>
       <label className="block">
         <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751] block mb-1">Message the group</span>
         <textarea ref={taRef} value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} className={`${FIELD} overflow-y-auto`} placeholder="Words that edify (Ephesians 4:29)…" />
@@ -153,6 +143,18 @@ function GroupsPanel({ session, stranger = false }) {
         <button type="button" disabled={busy || !draft.trim()} onClick={send} className={`${BTN} bg-[#B85838] text-white disabled:opacity-50`}>
           {busy ? 'Sending…' : 'Send'}
         </button>
+      </div>
+      <div className="border border-[#E8E4DC] bg-[#FAF8F4] rounded-2xl p-3 max-h-72 overflow-y-auto space-y-2" aria-live="polite">
+        {convo.length === 0 && <p className="text-xs text-[#5A5751]">No messages in this thread yet.</p>}
+        {newestFirst(convo).map((m) => (
+          <div key={m.id} className={`text-sm ${m.mine ? 'text-right' : 'text-left'}`}>
+            {!m.mine && <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{m.senderName}</div>}
+            <div className={`inline-block px-3 py-1.5 max-w-[85%] rounded-2xl ${m.mine ? 'bg-[#1A1815] text-white rounded-br-md' : 'bg-white border border-[#E8E4DC] text-[#1A1815] rounded-bl-md'}`}>
+              <MessageWords text={m.body} />
+            </div>
+            <div className="text-[0.5625rem] text-[#5A5751] mt-0.5">{fmtTime(m.atIso)}</div>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -447,7 +449,7 @@ export default function Messages({
 
   if (!session) {
     return (
-      <div className="max-w-2xl mx-auto p-4">
+      <div className="mx-auto p-4">
         <h2 className="text-xl font-medium text-[#1A1815] mb-2">Messages</h2>
         <p className="text-sm text-[#5A5751]">Sign in to send and receive messages.</p>
       </div>
@@ -455,7 +457,7 @@ export default function Messages({
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-4 space-y-4">
+    <div className="mx-auto p-4 space-y-4">
       <div>
         <h2 className="text-xl font-medium text-[#1A1815]">Messages</h2>
         <p className="text-xs text-[#5A5751] mt-1">

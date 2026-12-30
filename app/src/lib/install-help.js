@@ -52,19 +52,20 @@ export function isStandalone() {
 // The right install instructions for a platform. `canPrompt` (Android/desktop
 // Chrome caught a beforeinstallprompt) gets the one-tap path; everyone else gets
 // the manual steps. Always returns { title, steps:[...] } — never empty.
-export function installSteps(platform, canPrompt = false) {
+export function installSteps(platform, canPrompt = false, app = 'PoeTech') {
   if (canPrompt) {
-    return { title: 'Install in one tap', steps: ['Tap “Install on this device,” then confirm. Family Operating Systems opens like a normal app.'] };
+    return { title: 'Install in one tap', steps: ['Tap “Install on this device,” then confirm. ' + app + ' opens like a normal app.'] };
   }
   switch (platform) {
     case 'ios':
       return {
         title: 'On iPhone or iPad',
         steps: [
-          'Open this page in Safari (not Chrome — Add to Home Screen only works in Safari on iPhone).',
-          'Tap the Share button (the square with an arrow) at the bottom of the screen.',
-          'Scroll down and tap “Add to Home Screen.”',
-          'Tap “Add.” Family Operating Systems now opens like a regular app.',
+          'Open this page in Safari.',
+          'Tap Share, the square with an arrow. On a newer iPhone, tap the three dots (•••) at the bottom first, then Share.',
+          'Scroll down and tap “Add to Home Screen.” If it is not there, tap “View More” or “Edit Actions.”',
+          `Tap “Add.” ${app} now opens like a regular app.`,
+          'You do not have to do this. Everything also works right here on this page.',
         ],
       };
     case 'android':
@@ -83,7 +84,7 @@ export function installSteps(platform, canPrompt = false) {
         title: 'On a computer',
         steps: [
           'In Chrome or Edge, look for the install icon (a small screen with a down-arrow) at the right of the address bar.',
-          'Click it and choose “Install.” If you don’t see it, use the ⋮ menu → “Install Family Operating Systems.”',
+          'Click it and choose “Install.” If you don’t see it, use the ⋮ menu → “Install.”',
         ],
       };
     default:

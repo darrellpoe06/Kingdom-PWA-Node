@@ -12,19 +12,25 @@
 // Darrell, 2026-11-18: "Can we also have a scroll version as an option?" The
 // lesson reads two ways, remembered on the device: STEP BY STEP (the paced
 // plan, one segment at a time) or SCROLL (the whole lesson on one page, the
-// same segments stacked; Read to me reads it from the top).
+// same parts stacked). Since DR-2398 both are KidsReader: Read to me at the top, one
+// big number a page, its picture, and the whole screen with text size on it.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { verseText } from '../../lib/bible-kjv.js';
 import { useTextToSpeech } from '../../lib/tts.js';
 import { lessonPlanForAge, bandOpening } from '../../lib/learn-framework.js';
-import { askTutor, tutorTroubleWords } from '../../lib/class-tutor.js';
+import { tutorTroubleWords } from '../../lib/class-tutor.js';
+import { askAri } from '../../lib/ask-ari.js';
 import { LIVING_LESSONS_TUTOR_META } from '../../lib/living-lessons-class.js';
 import { LITTLE_LEARNERS_TUTOR_META } from '../../lib/little-learners-class.js';
 import { saveLearnerRecord } from '../../lib/learner-records-sync.js';
-import { lessonUrl } from '../../lib/lesson-links.js';
-import { AgePacedLesson, QuizBlock } from '../ChurchLearn.jsx';
+import { lessonHere } from '../../lib/lesson-here.js';
+import { aboutMinutes, lessonCards } from '../../lib/kids/lesson-cards.js';
+import { QuizBlock } from '../ChurchLearn.jsx';
+import KidsReader from './KidsReader.jsx';
 import ColoringSheet from '../ColoringSheet.jsx';
-import { GuideBubble, ShotSlot, Shot, KidsIcon, AriStar, KZ_FOCUS } from './GuideArt.jsx';
+import { GuideBubble, ShotSlot, Shot, AriStar, KZ_FOCUS } from './GuideArt.jsx';
+import { latestTurnFirst } from '../../lib/newest-first.js';
+import { withLevelQuiz } from '../../lib/quiz-at-level.js';
 
 /** Ari's meta for a child in the Kids Zone: child mode on, whichever course the lesson is from. */
 export function kidsTutorMeta(courseKey, band = 'child') {
@@ -87,7 +93,7 @@ export function firstRef(anchor) {
 }
 
 /** Ask Ari, in the zone: a small chat that says plainly when Ari is resting. */
-export function AriChat({ module, meta, ask = askTutor, firstQuestion = '' }) {
+export function AriChat({ module, meta, band = 'child', ask = askAri, firstQuestion = '' }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
@@ -106,7 +112,7 @@ export function AriChat({ module, meta, ask = askTutor, firstQuestion = '' }) {
       res = await ask(
         module,
         next.filter((m) => !m.offline),
-        { courseMeta: meta }
+        { courseMeta: meta, band }
       );
     } catch (err) {
       res = { ok: false, error: String(err) };
@@ -118,6 +124,8 @@ export function AriChat({ module, meta, ask = askTutor, firstQuestion = '' }) {
           role: 'assistant',
           content: res && res.ok ? res.reply : 'Ari is resting right now. Ask a grown-up, or try again in a minute.',
           offline: !(res && res.ok),
+          lesson: (res && res.ok && res.lesson && res.lesson.lessonId !== (module && module.id) && res.lesson) || null,
+          from: (res && res.source) || null,
           why: res && res.ok ? null : tutorTroubleWords(res && res.error),
         },
       ])
@@ -138,17 +146,6 @@ export function AriChat({ module, meta, ask = askTutor, firstQuestion = '' }) {
         <AriStar className="kz-star" /> Ask Ari about this lesson
       </h3>
       <div className="kz-chat" aria-live="polite">
-        {messages.length === 0 && <p className="lc-small">Ari only talks about this lesson and its verses. A grown-up can read everything here.</p>}
-        {messages.map((m, i) => (
-          <div key={i} className={`kz-msg ${m.role === 'user' ? 'me' : 'ari'}`} data-offline={m.offline ? 'true' : undefined}>
-            {m.content}
-            {m.why && (
-              <small className="kz-why" data-testid="ari-why">
-                For a grown-up: {m.why}
-              </small>
-            )}
-          </div>
-        ))}
         <form onSubmit={send}>
           <input
             value={draft}
@@ -162,6 +159,23 @@ export function AriChat({ module, meta, ask = askTutor, firstQuestion = '' }) {
             {busy ? '…' : 'Ask'}
           </button>
         </form>
+        {messages.length === 0 && <p className="lc-small">Ari answers from the Word and our lessons. If no lesson has the answer yet, your question goes to the teachers, without your name. A grown-up can read everything here.</p>}
+        {latestTurnFirst(messages).map((m, i) => (
+          <div key={i} className={`kz-msg ${m.role === 'user' ? 'me' : 'ari'}`} data-offline={m.offline ? 'true' : undefined}>
+            {m.from === 'lesson' && <small className="kz-why">Here is what a lesson says:</small>}
+            {m.content}
+            {m.lesson && (
+              <a className="kz-why" style={{ display: 'block', padding: '.625rem 0', textDecoration: 'underline' }} href={lessonHere(m.lesson)} data-testid="ari-lesson">
+                Open the lesson: {m.lesson.title}
+              </a>
+            )}
+            {m.why && (
+              <small className="kz-why" data-testid="ari-why">
+                For a grown-up: {m.why}
+              </small>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -174,7 +188,7 @@ export default function KidsAdventure({
   signedIn = false,
   loadVerse = verseText,
   saveRecord = saveLearnerRecord,
-  ask = askTutor,
+  ask = askAri,
   onBack = null,
   backLabel = '◀ Back',
   shotList = undefined,
@@ -188,7 +202,6 @@ export default function KidsAdventure({
   }, [module, band]);
   const ref = firstRef(module && module.anchor);
   const [verse, setVerse] = useState(null);
-  const [step, setStep] = useState(0);
   const [saved, setSaved] = useState('');
   const [mode, setMode] = useState(() => readLessonMode());
   const scroll = mode === 'scroll';
@@ -216,6 +229,8 @@ export default function KidsAdventure({
       alive = false;
     };
   }, [ref, loadVerse]);
+  const lesson = useMemo(() => lessonCards(plan ? plan.segments.map(segmentWords).filter(Boolean).join(' ') : '', band), [plan, band]);
+  const check = useRef(null);
   if (!module || !plan)
     return (
       <p className="lc-notice" data-testid="adventure-missing">
@@ -230,17 +245,20 @@ export default function KidsAdventure({
     }
     try {
       const r = await saveRecord({ lessonId: module.id, courseKey: pick ? pick.courseKey : undefined, ageBand: band, ...fields });
-      setSaved('saved');
+      // A save that failed is never called saved (DR-2399).
+      setSaved(!r || (!r.error && !r.skipped) ? 'saved' : r.held ? 'held' : r.skipped ? 'signed-out' : 'error');
       return r;
     } catch (e) {
       setSaved('error');
       return { error: e };
     }
   };
-  const segmentText = plan.segments[Math.min(step, plan.segments.length - 1)];
   const bubble = bubbleFor(opening, (pick && pick.title) || module.title, module.bigIdea, segmentWords(plan.segments[0]));
-  const wholeLesson = plan.segments.map(segmentWords).filter(Boolean).join('\n\n');
-  const speakable = scroll ? wholeLesson || opening : segmentWords(segmentText) || opening;
+  const verseWords =
+    verse === null
+      ? 'Loading the verse from the Word…'
+      : verse || `The words of ${ref} are not on this device yet. Open the Scripture tab once while online and they will be.`;
+  const pages = [...(ref ? [{ kind: 'verse', heading: '', text: verse ? `"${verse}"` : verseWords, ref, refs: [] }] : []), ...lesson.pages];
   return (
     <div className="kz-adventure" data-testid="kids-adventure" data-lesson={module.id} data-band={band}>
       {/* The bubble greets with the lesson's name when the reading below already
@@ -250,24 +268,28 @@ export default function KidsAdventure({
           {bubble}
         </div>
       )}
-      {ref && (
-        <div className="kz-verse" data-testid="adventure-verse">
-          {verse === null
-            ? 'Loading the verse from the Word…'
-            : verse
-              ? `"${verse}"`
-              : `The words of ${ref} are not on this device yet. Open the Scripture tab once while online and they will be.`}
-          <span className="kz-ref">{ref} · KJV</span>
-        </div>
-      )}
-      <div className="kz-scene" style={{ marginTop: '.75rem' }}>
-        <Shot
-          id="home-hero"
-          alt=""
-          list={shotList}
-          fallback={<ShotSlot id="home-hero" what="your guides in this week's story (a render from the collection)" />}
-        />
-      </div>
+      <KidsReader
+        key={module.id}
+        pages={pages}
+        title={(pick && pick.title) || module.title}
+        lessonId={module.id}
+        scroll={scroll}
+        minutes={aboutMinutes(pages.reduce((n, p) => n + p.text.split(/\s+/).length, 0))}
+        tts={tts}
+        fallback={
+          <Shot
+            id="home-hero"
+            alt=""
+            list={shotList}
+            fallback={<ShotSlot id="home-hero" what="your guides in this week's story (a render from the collection)" />}
+          />
+        }
+        onHeard={() => record({ completedAt: new Date().toISOString() })}
+        onFinish={() => {
+          record({ completedAt: new Date().toISOString() });
+          if (check.current && check.current.scrollIntoView) check.current.scrollIntoView({ block: 'start' });
+        }}
+      />
       <div className="kz-chips" role="radiogroup" aria-label="How to read this lesson" data-testid="adventure-mode">
         <button
           type="button"
@@ -277,7 +299,7 @@ export default function KidsAdventure({
           onClick={() => pickMode('steps')}
           data-testid="adventure-mode-steps"
         >
-          Step by step
+          One page at a time
         </button>
         <button
           type="button"
@@ -287,33 +309,19 @@ export default function KidsAdventure({
           onClick={() => pickMode('scroll')}
           data-testid="adventure-mode-scroll"
         >
-          Scroll the whole lesson
+          The whole lesson, scrolling
         </button>
       </div>
-      <div className="kz-panel" style={{ borderColor: 'var(--kz-butter)' }} data-testid="adventure-plan" data-segments={plan.totalSegments} data-mode={mode}>
-        <AgePacedLesson
-          key={mode}
-          plan={plan}
-          showAll={scroll}
-          onStepChange={(i) => setStep(i)}
-          onSegmentComplete={(i) => {
-            if (i >= plan.totalSegments - 1) record({ completedAt: new Date().toISOString() });
-          }}
-        />
-      </div>
+      {lesson.talk && (
+        <details className="kz-panel" data-testid="adventure-talk">
+          <summary className={`kz-talk ${KZ_FOCUS}`}>Talk about it together</summary>
+          <p>{lesson.talk.replace(/^\s*TALK ABOUT IT TOGETHER\b[.:]?\s*/, '')}</p>
+        </details>
+      )}
       <div className="kz-actions">
-        <button
-          type="button"
-          className={`kz-act blue ${KZ_FOCUS}`}
-          onClick={() => tts && tts.supported && tts.speak(speakable)}
-          disabled={!(tts && tts.supported)}
-          data-testid="adventure-read"
-        >
-          <KidsIcon name="read" /> Read to me
-        </button>
         <a
           className={`kz-act plain ${KZ_FOCUS}`}
-          href={lessonUrl({ courseKey: pick ? pick.courseKey : undefined, lessonId: module.id })}
+          href={lessonHere({ courseKey: pick ? pick.courseKey : undefined, lessonId: module.id })}
           data-testid="adventure-learn"
         >
           Open in Learn
@@ -324,12 +332,14 @@ export default function KidsAdventure({
           </button>
         )}
       </div>
+      <div ref={check} />
       <GuideBubble who="girl" shot="girl-encourage" right list={shotList}>
         You read it! Now a quick check. The answer is in what you just heard.
       </GuideBubble>
       <div className="kz-panel quiz" data-testid="adventure-quiz">
         <QuizBlock
-          module={{ ...module, readOptionsAloud: band === 'child' }}
+          key={band}
+          module={{ ...withLevelQuiz(module, band), readOptionsAloud: band === 'child' }}
           onRecord={(id, q) => record({ quiz: { passed: q.passed, pct: q.pct, at: q.at, attempts: 1 } })}
         />
         {saved === 'signed-out' && (
@@ -342,13 +352,18 @@ export default function KidsAdventure({
             Saved. That stop is lit on your map.
           </p>
         )}
+        {saved === 'held' && (
+          <p className="lc-small" role="status" data-testid="adventure-saved">
+            Kept on this device. It joins your record by itself as soon as the app can reach it.
+          </p>
+        )}
         {saved === 'error' && (
           <p className="lc-small" role="status" data-testid="adventure-saved">
-            Your stop could not be saved right now; it will count next time.
+            Your stop could not be saved. Tap “I finished!” once more when you are online.
           </p>
         )}
       </div>
-      <AriChat module={module} meta={meta} ask={ask} firstQuestion={firstQuestion} />
+      <AriChat module={module} meta={meta} band={band} ask={ask} firstQuestion={firstQuestion} />
       <ColoringSheet module={module} signedIn={signedIn} />
     </div>
   );

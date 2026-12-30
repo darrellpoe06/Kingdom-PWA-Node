@@ -21,10 +21,11 @@
   background: radial-gradient(120% 60% at 50% 0%, #2a1013 0%, var(--le-bg) 60%);
   color: var(--le-text);
   min-height: 100vh;
-  padding: 12px 16px 96px;
+  padding: 12px 16px 8px;
   font-family: 'DM Sans', system-ui, sans-serif;
-  max-width: 900px;
-  margin: 0 auto;
+  /* A reader takes the whole width of any screen (DR-0406, DR-2519). */
+  max-width: none;
+  margin: 0;
   box-sizing: border-box;
 }
 .le-root *,
@@ -515,6 +516,20 @@
   text-align: center;
   margin: 0;
 }
+.le-book-title--long {
+  font-size: 1.3125rem;
+  line-height: 1.18;
+}
+.le-book-title--split {
+  font-size: 1.5rem;
+}
+.le-book-title-rest {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
 .le-original--book {
   color: var(--le-ink-dim);
   text-align: center;
@@ -557,6 +572,13 @@
   text-align: center;
   margin: 0 0 12px;
 }
+.le-wordfirst-more summary {
+  min-height: 44px;
+  line-height: 44px;
+  cursor: pointer;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+}
 .le-wordfirst-k {
   display: block;
   font-size: 0.8125rem;
@@ -571,11 +593,12 @@
 }
 .le-book-text {
   font-family: 'Fraunces', Georgia, serif;
-  font-size: calc(1.125rem * var(--le-read-scale));
+  /* A little larger as the screen grows, so a wide line is still easy to follow from a seat (DR-2519). */
+  font-size: calc(max(1.125rem, 1.1vw) * var(--le-read-scale));
   line-height: 1.78;
   color: #2a1c12;
-  max-width: 36em;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   hyphens: auto;
   -webkit-hyphens: auto;
 }
@@ -660,7 +683,8 @@
 }
 .le-readdock {
   position: sticky;
-  bottom: 0;
+  /* Above the app's own bottom bar (ChromeDock publishes its height), which covered these controls. */
+  bottom: var(--chrome-dock-h, 0px);
   z-index: 2;
   margin: 12px -16px 0;
 }
@@ -668,6 +692,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  /* One row that slides sideways on a phone; its labels ran over each other. */
+  overflow-x: auto;
+  white-space: nowrap;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
   background: var(--le-paper);
   color: var(--le-ink);
@@ -688,6 +715,9 @@
 .le-bb.on {
   color: #8e1219;
 }
+.le-bookbar > * {
+  flex-shrink: 0;
+}
 .le-bb--text {
   font-size: 0.8125rem;
   text-decoration: underline;
@@ -704,7 +734,7 @@
   gap: 10px;
   width: 100%;
   min-height: 52px;
-  margin: 0 0 18px;
+  margin: 14px 0 12px;
   border-radius: 999px;
   border: 2px solid #c9a86a;
   background: linear-gradient(180deg, var(--le-crimson-hi), var(--le-crimson));
@@ -721,7 +751,13 @@
   border-color: var(--le-gold);
 }
 .le-root .le-bb--aloud {
-  color: #8e1219;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  font-size: 0.9375rem;
+  background: var(--le-crimson);
+  color: #fff;
 }
 /* The paragraph being read: a gold rule in the margin. The sentence itself is
    painted by lib/read-follow.js with the house ::highlight(poe-read-seg)
@@ -1342,8 +1378,7 @@
 }
 .le-root--darkpage .le-book-lead,
 .le-root--darkpage .le-wordfirst-k,
-.le-root--darkpage .le-bb.on,
-.le-root--darkpage .le-bb--aloud {
+.le-root--darkpage .le-bb.on {
   color: #f0a79c;
 }
 .le-root--darkpage .le-quiz-opt,
@@ -1423,6 +1458,52 @@
   text-align: right;
   border-color: rgba(231, 178, 60, 0.7);
 }
+.le-nav-btn--list {
+  border-width: 2px;
+}
+.le-social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 0 0 12px;
+  position: relative;
+  --rx-edge: #120c0c;
+}
+/* Heart, + and Share on one line; what others gave sits under all three. */
+.le-social .rx {
+  display: contents;
+}
+.le-social .rx-words {
+  order: 9;
+  flex-basis: 100%;
+  text-align: center;
+}
+.le-root .le-social .le-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.le-like {
+  display: flex;
+  justify-content: center;
+  --rx-edge: #120c0c;
+  margin: 0 0 12px;
+}
+.le-like--end {
+  margin: 20px 0 4px;
+}
 .le-nav-k {
   font-size: 0.8125rem;
   font-weight: 800;
@@ -1434,6 +1515,21 @@
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.3;
+}
+.le-nav-here {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 28px 0 12px;
+  text-align: center;
+}
+.le-nav-here .le-nav-t {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.le-foot {
+  margin: 8px 0 0;
 }
 .le-nav-none {
   display: flex;
@@ -1451,6 +1547,8 @@
 }
 .le-player .le-stage:not(.le-stage--full):not(:fullscreen) {
   max-height: max(160px, calc(100svh - var(--le-chrome-top, 0px) - 300px));
+  /* On a wide screen the height is held, and the picture still runs from side to side (DR-2519). */
+  width: 100%;
 }
 .le-start-over {
   margin-left: 0.25rem;
@@ -1676,4 +1774,85 @@
   background: var(--le-bg, #140b0b);
   border: 1px solid var(--le-line);
   border-radius: 12px;
+}
+/* Present, under the four ways on every screen of a lesson (DR-2374). */
+.le-present {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin: -4px 0 14px;
+}
+/* What the old lesson page could do, at the end of the lesson (DR-2375). */
+.le-functions {
+  margin: 18px 0;
+}
+.le-fn,
+.le-more-sum {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #8a6d2f;
+  border-radius: 12px;
+  color: var(--le-ink);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+.le-fn.on {
+  background: #5a6e3d;
+  border-color: #5a6e3d;
+  color: #fff;
+}
+.le-more {
+  margin-top: 10px;
+}
+.le-more-sum {
+  cursor: pointer;
+}
+.le-more-body {
+  padding: 12px 2px;
+}
+
+/* FULL SCREEN READING GOES EDGE TO EDGE, ON ANY SCREEN (DR-2519). The menus and the header step away
+   (index.css, DR-0785); the page of words takes the room they leave. */
+html[data-reader-fullscreen='true'] main:has(.le-root--read) {
+  padding-left: 0;
+  padding-right: 0;
+}
+html[data-reader-fullscreen='true'] .le-root--read {
+  padding: 0;
+}
+html[data-reader-fullscreen='true'] .le-root--read .le-book {
+  border-radius: 0;
+  min-height: 100vh;
+}
+html[data-reader-fullscreen='true'] .le-readdock {
+  bottom: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+@media (min-width: 1100px) {
+  .le-player .le-stage-img {
+    object-position: 50% 30%;
+  }
+}
+/* On a phone the row slides sideways; this button never slides out of reach. */
+.le-bookbar .le-bb--full {
+  position: sticky;
+  right: 0;
+  background: var(--le-paper);
+}
+/* The lesson carries its own way out, so the corner mark does not sit on the words. */
+html[data-reader-fullscreen='true']:has(.le-root--read) [data-testid='reader-fullscreen-exit'] {
+  display: none;
+}
+@media (max-width: 539px) {
+  .le-bb--full .le-bb-word {
+    display: none;
+  }
+  .le-bookbar .le-bb--full {
+    border-left: 1px solid #d9c7a4;
+    font-size: 1.25rem;
+    text-decoration: none;
+  }
 }

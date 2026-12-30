@@ -25,8 +25,14 @@ vi.mock('../lib/supabase.js', () => ({
   onAuthChange: vi.fn(() => () => {}),
 }));
 
+// This Sunday's order: the page opens on the service to come (DR-2558).
+function nextSunday() {
+  const d = new Date();
+  d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 const PROGRAM = {
-  id: 'p1', serviceDate: '2026-07-12', serviceType: 'sunday', serviceSlot: '',
+  id: 'p1', serviceDate: nextSunday(), serviceType: 'sunday', serviceSlot: '',
   title: 'Order of Worship', theme: '', scriptureRef: '', startTime: '11:00',
   targetMinutes: 90, status: 'published', notes: '',
 };
@@ -165,21 +171,21 @@ describe('never a blank start (DR-1044; Darrell 2026-10-15: "We should not have 
   afterEach(() => { programsFixture = null; });
   beforeEach(() => { access = { signedIn: true, canSee: true, canEdit: true, isFinalizer: true, role: 'owner', sector: 'worship' }; });
 
-  it('with no order yet, the owner gets one tap that starts Sunday\u2019s order from Bishop Gwin\u2019s order', async () => {
+  it('with no order yet, this Sunday is already there from Bishop Gwin\u2019s order, one tap from editing (DR-2558)', async () => {
     programsFixture = [];
     await mount();
-    const start = container.querySelector('[data-testid="sp-start-first"]');
-    expect(start).not.toBeNull();
-    expect(start.textContent).toContain('Bishop Gwin');
-    expect(container.textContent).toContain('carries the last one forward');
+    expect(container.textContent).toContain('Nobody has changed this one yet');
+    expect(container.textContent).toContain('Call to Worship and Prayer');
+    expect([...container.querySelectorAll('button')].some((b) => b.textContent === 'Edit this Sunday')).toBe(true);
+    expect(container.querySelectorAll('#sp-pick option').length).toBe(52);
   });
 
-  it('the new-order button says Next service, and its form says what it starts from', async () => {
+  it('another service is added beside the Sundays, and its form says what it starts from', async () => {
     await mount();
-    const next = [...container.querySelectorAll('button')].find((b) => (b.textContent || '').includes('Next service'));
+    const next = [...container.querySelectorAll('button')].find((b) => (b.textContent || '').includes('Add a service'));
     expect(next).toBeDefined();
-    expect([...container.querySelectorAll('button')].some((b) => /New service/.test(b.textContent || ''))).toBe(false);
     await act(async () => { next.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
+    expect(container.querySelector('#sp-type').value).toBe('special');
     const says = container.querySelector('[data-testid="sp-starts-from"]');
     expect(says).not.toBeNull();
     expect(says.textContent).toMatch(/archived, never deleted/);

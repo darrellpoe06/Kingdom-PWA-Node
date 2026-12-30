@@ -44,8 +44,8 @@ export function fetchPersonDoors() {
 
 // ── doors ────────────────────────────────────────────────────────────────────
 
-/** The apps every row names, opened or not: the three a person is placed in. */
-export const NAMED_DOORS = ['poetech', 'lovecorner', 'properties'];
+/** The apps every row names, opened or not: all of ours (DR-2489). */
+export const NAMED_DOORS = DOORS.map((d) => d.key);
 
 const doorByKey = new Map(DOORS.map((d) => [d.key, d]));
 export function doorLabel(key) {
@@ -90,7 +90,7 @@ export function doorsView(record, since, nowMs, extraKeys = []) {
   const rows = keys.map((key) => {
     const d = doors.get(key);
     const label = doorLabel(key);
-    if (!d) return { key, label, opened: false, firstAt: null, lastAt: null, text: `${label}: never` };
+    if (!d) return { key, label, opened: false, firstAt: null, lastAt: null, text: `${label}: ${record && record.before && since ? `not since ${dayLabel(since)}` : 'never'}` };
     const first = relativeTime(d.firstAt, nowMs);
     const last = relativeTime(d.lastAt, nowMs);
     return {

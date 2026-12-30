@@ -91,6 +91,15 @@ export function cloudPatchToLocal(patch = {}) {
 export const isEmptyPatch = (p) => !p || Object.keys(p).length === 0;
 
 /**
+ * STAMPED, SO THE OTHER TAB BELIEVES IT (DR-2212). Real Estate keeps whichever copy of a door is newer,
+ * by updated_at. A Properties save carried no time, so Real Estate's own older rent always looked newer
+ * and stayed. Only an edit to something Real Estate also shows is stamped: shelf order is not news to it.
+ */
+export function stampForRealEstate(patch = {}) {
+  return isEmptyPatch(cloudPatchToLocal(patch)) ? { ...patch } : { ...patch, updated_at: new Date().toISOString() };
+}
+
+/**
  * Tell every surface on this device that one door changed.
  *
  * Carries the SLUG and the UUID both, because the two tabs key on different

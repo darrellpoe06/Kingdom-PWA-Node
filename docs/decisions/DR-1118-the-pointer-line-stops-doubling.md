@@ -53,7 +53,7 @@ the measurement said so.
 
 ## Decision
 
-**Split an unbalanced tail on its `(DR-NNNN = ` segment markers instead of keeping it
+**Split an unbalanced tail on its `(DR-2446 = ` segment markers instead of keeping it
 whole, and de-duplicate the first list against itself.**
 
 The balanced path is byte-identical to before, so well-formed input behaves exactly as

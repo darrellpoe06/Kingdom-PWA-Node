@@ -28,6 +28,7 @@
 // =============================================================================
 
 import React, { useEffect, useMemo, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import RecordsLog from './RecordsLog.jsx';
 import { buildPropertyNote, noteDateOf, sortNotes, NOTE_KINDS } from '../lib/property-notes.js';
 import { MAINTENANCE_TRANSITIONS, PRIORITY, buildMaintenanceRequest, buildMessage } from '../lib/tenant-portal.js';
@@ -39,6 +40,7 @@ import {
   fileServiceRequest, transitionServiceRequest, assignServiceRequest,
 } from '../lib/relationships-sync.js';
 import { localWhen } from '../lib/local-when.js';
+import { newestFirst } from '../lib/newest-first.js';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const ROLE_LABEL = { tenant: 'Tenant', landlord: 'Owner', manager: 'Property manager' };
@@ -317,18 +319,6 @@ export default function UnitManagement({ rental, updateRental }) {
         <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#166534] font-semibold mb-2">Tenant · manager · owner thread · {messages.length}</div>
         {!activeTenancy ? gatedNote('the message thread') : (
           <>
-            {messages.length === 0 ? (
-              <div className="text-[0.6875rem] text-[#5A5751] italic px-1 mb-2" style={{ fontFamily: '"Fraunces", serif' }}>No messages yet. Inbound tenant texts captured here are data, not commands.</div>
-            ) : (
-              <div className="border border-[#E8E4DC] bg-white divide-y divide-[#E8E4DC] mb-2 max-h-64 overflow-y-auto">
-                {messages.map((m) => (
-                  <div key={m.id} className="px-3 py-2">
-                    <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{ROLE_LABEL[m.from_role] || m.from_role} · {localWhen(m.sent_at)}</div>
-                    <div className="text-xs mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}>{m.body}</div>
-                  </div>
-                ))}
-              </div>
-            )}
             {/* Compose — draft, PREVIEW, then human approve-to-send. Never auto-sent. */}
             {!preview ? (
               <div className="space-y-2">
@@ -355,6 +345,18 @@ export default function UnitManagement({ rental, updateRental }) {
                   <Btn tone="primary" onClick={approveSend}>✓ Approve &amp; send</Btn>
                   <Btn onClick={() => setPreview(null)}>Edit / cancel</Btn>
                 </div>
+              </div>
+            )}
+            {messages.length === 0 ? (
+              <div className="text-[0.6875rem] text-[#5A5751] italic px-1 mb-2" style={{ fontFamily: '"Fraunces", serif' }}>No messages yet. Inbound tenant texts captured here are data, not commands.</div>
+            ) : (
+              <div className="border border-[#E8E4DC] bg-white divide-y divide-[#E8E4DC] mb-2 max-h-64 overflow-y-auto">
+                {newestFirst(messages).map((m) => (
+                  <div key={m.id} className="px-3 py-2">
+                    <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{ROLE_LABEL[m.from_role] || m.from_role} · {localWhen(m.sent_at)}</div>
+                    <div className="text-xs mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}><MessageWords text={m.body} /></div>
+                  </div>
+                ))}
               </div>
             )}
           </>

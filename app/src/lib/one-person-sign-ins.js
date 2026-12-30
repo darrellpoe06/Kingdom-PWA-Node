@@ -16,6 +16,8 @@
 // error is swallowed: sign-in must never wait on, or fail for, this.
 // =============================================================================
 
+import { settleAccountOnce } from './one-account.js';
+
 const asked = new Map();
 
 /**
@@ -25,6 +27,7 @@ const asked = new Map();
  */
 export async function shareHouseholdsOnce(client) {
   let uid;
+  await settleAccountOnce(client); // two accounts made one: this device moves to the one kept (DR-2377)
   try {
     const { data } = await client.auth.getSession();
     uid = data && data.session && data.session.user ? data.session.user.id : null;

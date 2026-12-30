@@ -70,6 +70,12 @@ describe('0301 compares before it rebuilds', () => {
     const wf = readFileSync(join(ROOT, '.github/workflows/rls-isolation.yml'), 'utf8');
     const lines = wf.split('\n').filter((l) => /^\s*migrations: "/.test(l) && /\b(0125|0126|0130|0181|0190|0227)-/.test(l));
     expect(lines.length).toBeGreaterThan(0);
-    for (const l of lines) expect(l.trim().endsWith(`${FILE}"`)).toBe(true);
+    // 0301 is the last word on the overlays. A later file may follow it only if it defines none (0403).
+    const defines = (f) => /FUNCTION public\.apply_(viewer_readonly|assistant_scope)_overlay/.test(readFileSync(join(ROOT, 'infra/supabase/migrations-auto', f), 'utf8'));
+    for (const l of lines) {
+      const files = l.match(/\d{4}-[a-z0-9-]+\.sql/g);
+      expect(files).toContain(FILE);
+      expect(files.slice(files.lastIndexOf(FILE) + 1).filter(defines)).toEqual([]);
+    }
   });
 });

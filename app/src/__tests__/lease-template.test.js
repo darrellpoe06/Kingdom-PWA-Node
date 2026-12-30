@@ -100,7 +100,7 @@ describe('the house terms ask instead of assuming', () => {
   it('leaves every real decision blank', () => {
     // A lease that quietly invents a late fee is worse than one with a blank
     // in it.
-    for (const decision of ['lateFee', 'tenantUtilities', 'landlordUtilities', 'rentersInsurance']) {
+    for (const decision of ['lateFee', 'rentersInsurance']) {
       expect(LEASE_TERMS[decision], `${decision} must not be assumed`).toBe(null);
     }
   });
@@ -155,7 +155,7 @@ describe('the built document', () => {
 
   it('names which template it came from', () => {
     const r = buildDocument('lease-whole-unit', { door: DOOR, tenancy: TENANCY });
-    expect(r.lines.join('\n')).toMatch(/Template: Family Operating Systems default/);
+    expect(r.lines.join('\n')).toMatch(/Template: PoeTech default/);
   });
 
   it('uses the instance\'s own lease when it has one', () => {

@@ -12,6 +12,7 @@ import { describe, it, expect } from 'vitest';
 import lesson, { ORDER, ADDED, UNCHECKED } from '../lib/living-lessons/ll308-only-yahweh-can-judge-me.js';
 import {
   livingLessonGate,
+  kingFaults,
   lessonGateFaults,
   spineFaults,
   verbatimFaults,
@@ -19,6 +20,8 @@ import {
   yahwehInQuoteFaults,
   voiceFaults,
   adversaryFaults,
+  spiritFaults,
+  halfVerdictFaults,
   directionFaults,
   bandShareFaults,
   overlapFaults,
@@ -163,5 +166,38 @@ describe('a published work the lesson DECLARES is not read as a verse, and nothi
     expect(verbatimFaults([`${said} and "The joy of the LORD is your strength" (Nehemiah 8:10)`], W)).toEqual([
       '(Nehemiah 8:10) is not the verse: The joy of the LORD is your strength',
     ]);
+  });
+});
+
+describe('PROVEN TO CATCH: a spirit that is not Him, with a capital (DR-2286)', () => {
+  it('names the word L626 opened an answer with, and leaves Him and the Word alone', () => {
+    expect(spiritFaults({ lesson: 'What does it call them? Spirits.' })).toEqual(['Spirits']);
+    expect(spiritFaults({ lesson: 'an Evil Spirit, and the Holy Spirit of Yahweh' })).toEqual(['Evil Spirit']);
+    expect(spiritFaults({ lesson: '"the seven Spirits of God" (Revelation 5:6), and His Spirit' })).toEqual([]);
+  });
+});
+
+describe('the opening Darrell asked for: the issue, then what King Jesus says (DR-2382)', () => {
+  const T = 'A TITLE.';
+  const good = `${T}\n\nTHE ISSUE. A scale was tipped.\n\nWHAT DOES KING JESUS SAY? "Judge not according to the appearance, but judge righteous judgment." (John 7:24) Hear it first.\n\nWHAT THE REPORTS SAY. This.`;
+  const all = (t) => ({ lesson: t, levels: { child: t, youth: t, teen: t, senior: t } });
+  it('passes the good opening, and the honest one where He left no saying', () => {
+    expect(kingFaults(all(good))).toEqual([]);
+    expect(kingFaults(all(`${T}\n\nTHE ISSUE. A thing.\n\nWHAT DOES KING JESUS SAY? No saying of His on this is written. "Just balances, just weights" (Leviticus 19:36)`))).toEqual([]);
+  });
+  it('PROVEN TO CATCH: the report first, no words of His, a long issue, and our errand in a heading', () => {
+    expect(kingFaults(all(`${T}\n\nWHAT WAS SENT. A video.`))).toHaveLength(15);
+    expect(kingFaults(all(good.replace('(John 7:24)', '(Leviticus 19:36)')))).toHaveLength(5);
+    expect(kingFaults(all(good.replace('A scale was tipped.', 'word '.repeat(60))))).toHaveLength(5);
+  });
+});
+
+describe('PROVEN TO CATCH: John 3:17 without John 3:18 (DR-2359)', () => {
+  it('names the line Darrell stopped on, and leaves the whole truth alone', () => {
+    expect(halfVerdictFaults({ lesson: 'We judge by fruit, and no one here is condemned: the Son came to save (John 3:17).' })).toHaveLength(1);
+    expect(halfVerdictFaults({ lesson: 'The man isn’t condemned: He came to save.' })).toHaveLength(1);
+    expect(halfVerdictFaults({ lesson: 'The verdict belongs to the Son, and whoever believes on Him is not condemned (John 3:18).' })).toEqual([]);
+    expect(halfVerdictFaults({ lesson: 'We judge each by its fruit and condemn no one.' })).toEqual([]);
+    expect(halfVerdictFaults({ lesson: 'No one is condemned for his ancestors.' })).toEqual([]);
   });
 });

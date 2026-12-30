@@ -17,6 +17,7 @@
 // status the UI renders as-is. Pure helpers are isolated + unit-tested so the
 // shaping logic is verified independent of the network.
 // =============================================================================
+import { DOORS } from './app-doors.js';
 import { relativeTime } from './access-metrics.js';
 import { restRpc, readSnapshotToken } from './access-metrics-sync.js';
 import { isPhoneDoorEmail, phoneDoorDigits, formatPhone } from './member-contact.js';
@@ -100,9 +101,12 @@ const CATEGORY_META = {
  * What a row IS, in one sentence, for the rows a person cannot identify by
  * looking. Empty for an ordinary account — a real person needs no explaining.
  */
-export function whatItIs(category) {
+export function whatItIs(category, { lastAt = null, nowMs = 0 } = {}) {
   if (category !== 'our-probe') return '';
-  return 'Not a person — the site-health check. It signs up and signs in every 6 hours to prove a real person still can (.github/workflows/nas-health.yml). Counted in none of the totals above.';
+  const said = 'Not a person. It is our own check, with no AI in it: it signs in a few times a day to prove a real person still can. Not counted in the totals above.';
+  // The row said it signed in every 6 hours under a sign-in two months old (DR-2536). It says what the date says.
+  const quiet = lastAt && nowMs - Date.parse(lastAt) > 36 * 3600 * 1000;
+  return quiet ? `${said} It has stopped signing in, so this is not being proved. That needs fixing.` : said;
 }
 
 export function categoryLabel(cat) {
@@ -198,22 +202,47 @@ export function ownNameOf(displayName, email) {
 
 // Shape one RPC signup row into the fields the list renders. `mask` toggles
 // email masking; `nowMs` stamps relative times once per render.
-export function signupRowView(row, nowMs, mask = false) {
-  const r = row || {};
+const RENTAL_ROLE = { manager: 'Poe Properties manager', field_worker: 'Poe Properties worker', tenant: 'Poe Properties tenant', household: 'Poe Properties household' };
+export const rentalRoles = (row) => (Array.isArray(row && row.rental_roles) ? row.rental_roles : []).map((k) => RENTAL_ROLE[k]).filter(Boolean);
+/** Every space a person holds a place in, by its name: "Moore Divahs, owner" (DR-2489). */
+export const placesOf = (row) => (Array.isArray(row && row.places) ? row.places : []).filter((p) => p && p.name).map((p) => `${p.name}, ${p.role}`);
+/** `known_as`: which app a person with no seat came to, and as what (knownAs, who-is-who.js): "Poe Properties tenant". */
+/** What the badge says. "Other" told nobody anything: a person with a place wears its name, and a rental role is a place too. */
+export const badgeOf = (r) => {
+  const rentals = rentalRoles(r);
+  if (rentals.length && ['unprovisioned', 'self-serve'].includes(r.category)) return rentals.join(', ');
+  if (r.category === 'self-serve' && r.signed_up_in) return `${DOORS.find((d) => d.key === r.signed_up_in)?.label || r.signed_up_in} signup`; // which app, not only that it was public (DR-2536)
+  return (r.category === 'other' && placesOf(r)[0]) || (r.category === 'unprovisioned' && r.known_as) || categoryLabel(r.category);
+};
+
+/** `doors`: when each app was opened (person-onboarding.js). An app opened today is a person active today. */
+export function signupRowView(row, nowMs, mask = false, doors = null) {
+  const opened = doors && doors.doors ? [...doors.doors.values()].map((d) => d.lastAt).filter(Boolean).sort().pop() : null;
+  const r = { ...(row || {}) };
+  if (opened && (!lastActiveAt(r) || Date.parse(opened) > Date.parse(lastActiveAt(r)))) r.last_active_at = opened;
   const activeIso = lastActiveAt(r);
   const reach = reachOf(r.email, mask);
+  // An email account's own cells, beside the email (DR-2377, 0403). A phone account already says its number.
+  const cells = reach.phoneDoor ? [] : (Array.isArray(r.phones) ? r.phones : []).map((p) => (mask ? `phone ending ${String(p).slice(-4)}` : formatPhone(p)));
+  // Every email that is theirs: a phone account's own, and any other they joined (DR-2536).
+  const emails = [...new Set([reach.phoneDoor ? r.told_email : null, ...(Array.isArray(r.other_emails) ? r.other_emails : [])].filter((e) => e && !isPhoneDoorEmail(e)).map((e) => reachOf(e, mask).text))];
   return {
+    emails,
     userId: r.user_id || null,
     name: ownNameOf(r.display_name, r.email),
     email: reach.text,
     rawEmail: r.email || null,
     phoneDoor: reach.phoneDoor,
-    phone: reach.phone,
+    phone: reach.phone || (Array.isArray(r.phones) && r.phones[0]) || '',
+    cells,
     category: r.category || 'unknown',
-    categoryLabel: categoryLabel(r.category),
+    // Someone with a rental role has a place here, seat or not (DR-2473).
+    categoryLabel: badgeOf(r),
+    beganIt: !!r.began_it,
+    places: placesOf(r),
     categoryTone: categoryTone(r.category),
     // Says on the row what it is, when a person could not otherwise tell.
-    whatItIs: whatItIs(r.category),
+    whatItIs: whatItIs(r.category, { lastAt: activeIso, nowMs }),
     isOurs: r.category === 'our-probe',
     instanceType: r.instance_type || null,
     role: r.role || null,

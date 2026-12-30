@@ -11,7 +11,7 @@ function MarketCard({ title, need, have }) {
       <h4 className="text-sm mb-1.5" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }}>{title}</h4>
       <div className="text-[0.625rem] uppercase tracking-[0.2em] text-[#B85838] font-medium mt-2">Need</div>
       <p className="text-xs leading-relaxed mb-2" style={{ fontFamily: '"Fraunces", serif' }}>{need}</p>
-      <div className="text-[0.625rem] uppercase tracking-[0.2em] text-[#5A6E3D] font-medium">What Family Operating Systems has today</div>
+      <div className="text-[0.625rem] uppercase tracking-[0.2em] text-[#5A6E3D] font-medium">What PoeTech has today</div>
       <p className="text-xs leading-relaxed" style={{ fontFamily: '"Fraunces", serif' }}>{have}</p>
     </div>
   );
@@ -110,11 +110,11 @@ function CommunityPriorities({ moduleInterest, familyModuleInterest = null }) {
   const labels = {
     'home-command': 'Home Command Center',
     'health-wellness': 'Health & Wellness',
-    'marketplace': 'Family Operating Systems Marketplace',
+    'marketplace': 'PoeTech Marketplace',
     'practice-ops': 'Practice Operations',
     'marketing-growth': 'Marketing & Growth',
     'education': 'Education · Literacy Justice',
-    'tutors': 'Family Operating Systems Tutors · Educator Marketplace',
+    'tutors': 'PoeTech Tutors · Educator Marketplace',
     'elder-care-coord': 'Elder Care Coordination',
     'elder-marketplace': 'Elder Care · 1099 Marketplace',
     'home-legacy': 'Home Legacy Program',

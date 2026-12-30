@@ -10,12 +10,15 @@
 // capture carries source='moore-divahs-app' so the union's inbound is visible
 // on the CRM from day one.
 // =============================================================================
+import { useWhatWeHave } from '../lib/what-we-have.js';
 import React, { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
+import MessageWords from './MessageWords.jsx';
 import supabase, { readPersistedSession, signOut, identityLabel } from '../lib/supabase.js';
 import { publicRpc } from '../lib/public-rpc.js';
 import { THEME_CSS, THEMES, useThemePref } from '../lib/theme-css.js';
 import { useTextSize } from '../lib/text-size.js';
 import PasswordAuth from './PasswordAuth.jsx';
+import { recordView } from '../lib/usage-events.js';
 
 // The steward board renders IN-DOOR for an owner/admin (Darrell 2026-07-07:
 // "she as an admin login on her front screen of her app, others say user
@@ -33,6 +36,7 @@ import { getBusiness } from '../lib/business-registry.js';
 let BIZ = getBusiness('moore-divahs');
 import AppInterestCapture from './AppInterestCapture.jsx';
 import UiIcon from './UiIcon.jsx';
+import BrowserDarkNote from './BrowserDarkNote.jsx';
 import { TLC_INSURANCE } from '../lib/tlc-practice.js';
 import { useTlcRoster } from '../lib/tlc-roster.js';
 import { COLG_DEFAULT_CHURCH } from '../lib/default-church.js';
@@ -46,6 +50,8 @@ import DoorFeedback from './DoorFeedback.jsx';
 import DoorMapButton from './shell/DoorMapButton.jsx';
 import { doorMapGroup } from '../lib/app-map.js';
 import { reportDoorFault, faultSentence, reportIfFailed } from '../lib/door-feedback-sync.js';
+import { newestFirst } from '../lib/newest-first.js';
+import { givenName } from '../lib/given-name.js';
 
 const SERIF = { fontFamily: '"Fraunces", serif' };
 const fmt$ = (cents) => `$${(cents / 100).toFixed(2)}`;
@@ -53,6 +59,7 @@ const fmt$ = (cents) => `$${(cents / 100).toFixed(2)}`;
 // ---- shared: a public capture form that lands a forced-safe CRM lead --------
 function ContactCaptureForm({ pipeline, instanceSlug, promptLabel, notePlaceholder, okMessage, prefillNotes = '', fallback = null }) {
   const [f, setF] = useState({ name: '', contactValue: '', notes: '' });
+  useWhatWeHave(setF, { name: 'name', email: 'contactValue' });
   const [state, setState] = useState('idle'); // idle | sending | ok | error
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   // One-click reorder drops the prior piece into the note — editable, and a
@@ -170,6 +177,7 @@ function PublicClasses() {
 // ---- My Orders — the signed-in client's OWN history (0087 read-own lane) ----
 function MyOrders({ onReorder = null }) {
   const [state, setState] = useState({ phase: 'checking', rows: [] });
+  const [open, setOpen] = useState(false); // signing in happens here, in her own app (DR-2509)
   useEffect(() => {
     let on = true;
     supabase.auth.getSession().then(({ data }) => {
@@ -186,8 +194,9 @@ function MyOrders({ onReorder = null }) {
     return (
       <div className="text-xs text-[#5A5751]">
         <p>
-          Have an account? <a className="inline-block px-1 py-2 font-semibold underline" href="/?login=1">Sign in</a> and come back — your orders and class seats show up here.
+          Have an account? <button type="button" className="inline-block px-1 min-h-[44px] font-semibold underline focus:outline focus:outline-2 focus:outline-[#B85838]" onClick={() => setOpen(true)}>Sign in</button> — your orders and class seats show up here.
         </p>
+        {open && <PasswordAuth mode="signin" embedded onSignedIn={() => window.location.reload()} />}
         {isInAppBrowser() && <p className="mt-1 text-[#B85838]">{IN_APP_BROWSER_HINT}</p>}
       </div>
     );
@@ -227,6 +236,42 @@ function MyOrders({ onReorder = null }) {
   );
 }
 
+// ---- My class seats — the signed-in person's own (0087), with the day and place of the class (DR-2516) ----
+function MyClassSeats() {
+  const [state, setState] = useState({ phase: 'checking', rows: [] });
+  useEffect(() => {
+    let on = true;
+    const read = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!data?.session) return { phase: 'signed-out', rows: [] };
+      const [mine, open] = await Promise.all([supabase.rpc('my_moore_class_seats'), publicRpc('moore_public_classes', { p_instance_slug: BIZ.doorDataInstanceSlug })]);
+      if (mine.error) return { phase: 'error', rows: [] };
+      const classes = Object.fromEntries((open.data || []).map((c) => [c.slug, c]));
+      return { phase: 'ready', rows: (mine.data || []).map((r) => ({ ...r, session: classes[r.session_slug] || null })) };
+    };
+    read().then((s) => { if (on) setState(s); }, () => { if (on) setState({ phase: 'error', rows: [] }); });
+    return () => { on = false; };
+  }, []);
+  if (state.phase === 'checking' || state.phase === 'signed-out') return null;
+  if (state.phase === 'error') return <p className="text-xs text-[#5A5751]">Your class seats could not be read just now. Nothing is lost.</p>;
+  if (state.rows.length === 0) return <p className="text-xs text-[#5A5751]">No class seats yet.</p>;
+  return (
+    <ul className="space-y-2">
+      {state.rows.map(({ session: c, ...r }) => (
+        <li key={r.slug} className="rounded-xl border border-[#E8E2D8] bg-white p-3">
+          <div className="text-sm font-semibold text-[#1A1815]" style={SERIF}>
+            {c ? `${(CLASS_FORMATS[c.format] || {}).label || c.format}${c.project ? ` — ${c.project}` : ''}` : 'A class that has passed'}
+          </div>
+          <div className="text-xs text-[#5A5751]">
+            {c && c.date_iso ? `${new Date(c.date_iso).toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' })}${c.location ? ` · ${c.location}` : ''} · ` : ''}
+            for {r.student_name} · {r.paid_at ? 'your seat is held' : 'your seat is held once it is paid'}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // ---- Messages — the customer's own thread with Shay (0091 lane) -------------
 function MyMessages() {
   const [state, setState] = useState({ phase: 'checking', rows: [] });
@@ -257,22 +302,22 @@ function MyMessages() {
   };
   return (
     <div>
+      <form onSubmit={send} className="mb-2 flex gap-2">
+        <input aria-label="Message Shay" placeholder="Message Shay…" className="flex-1 rounded border border-[#E8E2D8] bg-white px-3 py-2.5 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <button type="submit" className="rounded-lg bg-[#B85838] px-4 py-2.5 text-sm font-semibold text-white">Send</button>
+      </form>
       {state.rows.length === 0
         ? <p className="text-xs text-[#5A5751]">No messages yet — say hello and Shay gets it on her board.</p>
         : (
           <div className="max-h-64 space-y-1.5 overflow-y-auto rounded-xl border border-[#E8E2D8] bg-white p-2">
-            {state.rows.map((m, i) => (
+            {newestFirst(state.rows).map((m, i) => (
               <div key={i} className={`max-w-[85%] rounded-lg px-2 py-1 text-sm ${m.sender === 'customer' ? 'ml-auto border border-[#B85838] text-[#1A1815]' : 'border border-[#E8E2D8] text-[#1A1815]'}`}>
                 <span className="block text-xs text-[#5A5751]">{m.sender === 'customer' ? 'You' : 'Moore Divahs'} · {new Date(m.created_at).toLocaleString()}</span>
-                {m.body}
+                <MessageWords text={m.body} />
               </div>
             ))}
           </div>
         )}
-      <form onSubmit={send} className="mt-2 flex gap-2">
-        <input aria-label="Message Shay" placeholder="Message Shay…" className="flex-1 rounded border border-[#E8E2D8] bg-white px-3 py-2.5 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} />
-        <button type="submit" className="rounded-lg bg-[#B85838] px-4 py-2.5 text-sm font-semibold text-white">Send</button>
-      </form>
     </div>
   );
 }
@@ -427,6 +472,10 @@ function MooreTab() {
         <h3 className="font-semibold text-[#1A1815]" style={SERIF}>My orders</h3>
         <div className="mt-2"><MyOrders onReorder={(o) => { setReorderNote(buildReorderNote(o)); scrollToOrder(); }} /></div>
       </div>
+      <div>
+        <h3 className="font-semibold text-[#1A1815]" style={SERIF}>My class seats</h3>
+        <div className="mt-2"><MyClassSeats /></div>
+      </div>
     </div>
   );
 }
@@ -441,7 +490,7 @@ function PracticeTab() {
     <div className="space-y-3">
       <h2 className="text-lg font-bold text-[#1A1815]" style={SERIF}>TLC Therapy Solutions</h2>
       <p className="text-sm text-[#5A5751]">
-        Faith-aware counseling and wellness. Ask for a call about fit — contact info only here; everything
+        Counseling and wellness from a team of licensed mental health professionals, by telehealth. Christ-centered care if desired, never required. Ask for a call about fit — contact info only here; everything
         clinical stays in the counseling room where it belongs.
       </p>
       <div>
@@ -528,7 +577,7 @@ function PoeTechTab() {
       <div>
         <h2 className="text-lg font-bold text-[#1A1815]" style={SERIF}>The platform behind this app</h2>
         <p className="mt-1 text-sm text-[#5A5751]">
-          This Moore Divahs app runs on Family Operating Systems — one platform for a family&rsquo;s money, projects, church life,
+          This Moore Divahs app runs on PoeTech — one platform for a family&rsquo;s money, projects, church life,
           and businesses. Built to serve, never to extract: your data is yours, exportable, never sold.
         </p>
       </div>
@@ -604,7 +653,7 @@ function DoorAuth({ role, onRole }) {
       ]);
       if (!on) return;
       if (r?.timedOut) { setChecking(false); onRole('signed-out'); return; }
-      setWho(identityLabel(live));
+      setWho(givenName(live) || identityLabel(live));
       // An RPC ERROR is not "not a member". Collapsing the two hid a real
       // backend fault behind a customer's view (2026-09-07: the sovereign
       // box answering wrong looked exactly like "you're just a customer").
@@ -661,6 +710,7 @@ export default function MooreDoor({ business = null }) {
   // Bind the registry row FIRST so every section below reads this business.
   BIZ = business || getBusiness('moore-divahs');
   const [tab, setTab] = useState('moore'); // Moore Divahs first, always
+  useEffect(() => { recordView(`moore/${tab}`); }, [tab]); // counted as in every other app (DR-2534)
   // The chooser now lives at the BOTTOM, so a tap must carry the reader up to
   // the business they just picked — otherwise they land mid-page on a section
   // they never scrolled to.
@@ -705,7 +755,7 @@ export default function MooreDoor({ business = null }) {
   return (
     <div data-theme={theme === 'cream' ? undefined : theme} className="min-h-screen overflow-x-clip bg-[#FAF8F4] text-[#1A1815]">
       <style>{THEME_CSS}</style>
-      <div className="mx-auto max-w-2xl px-4 pb-16">
+      <div className="px-4 pb-16 lg:px-10">
         {view.customerView && (
           <div className="sticky top-0 z-40 -mx-4 flex items-center justify-between gap-2 border-b border-[#B85838] bg-[#FAF8F4] px-4 py-2 text-xs text-[#1A1815]">
             <span className="flex items-center gap-1.5"><UiIcon name="eye" className="h-4 w-4 shrink-0" /><span><strong>Viewing as a customer</strong> — this is exactly what your customers see. Anything you submit here is real.</span></span>
@@ -740,6 +790,7 @@ export default function MooreDoor({ business = null }) {
                 className={`min-h-[2.25rem] min-w-[2rem] rounded border px-1.5 text-xs ${sizeKey === s.key ? 'border-[#B85838] text-[#B85838] font-semibold' : 'border-[#E8E2D8] text-[#5A5751]'}`}
                 onClick={() => setSizeKey(s.key)}>A</button>
             ))}
+            <BrowserDarkNote theme={theme} />
           </div>
           <div className="mt-3"><DoorAuth role={view.authRole} onRole={setRole} /></div>
         </header>
@@ -810,7 +861,7 @@ export default function MooreDoor({ business = null }) {
           </div>
         </nav>
         <footer className="mt-10 text-center text-xs text-[#5A5751]">
-          A family of businesses · Powered by Family Operating Systems
+          A family of businesses · Powered by PoeTech
         </footer>
       </div>
     </div>

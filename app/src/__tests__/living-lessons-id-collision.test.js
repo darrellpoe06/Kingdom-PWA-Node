@@ -144,7 +144,49 @@ const numbered = (mods) => mods.map((m) => {
 // removed (DR-2097; FOLDED_AWAY in living-lessons-numbers-are-unique.test.js,
 // the RETIRED_LESSONS redirect in lib/lesson-links.js). No `ll423` will exist
 // again.
-const KNOWN_MISSING = [211, 212, 235, 423, 431];
+// 409 IS A PERMANENT GAP as of 2026-12-20, made on purpose the same way as
+// 235, 423 and 431: L409 was folded into L389 (DR-2109; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll409` will exist again.
+// 426 IS A PERMANENT GAP as of 2026-12-20, made on purpose the same way as
+// 235, 409, 423 and 431: L426 was folded into L397 (DR-2110; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll426` will exist again.
+// 425 IS A PERMANENT GAP as of 2026-12-21, made on purpose the same way as
+// 235, 423 and 431: L425 was folded into L383 (DR-2129; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll425` will exist again.
+// 427 IS A PERMANENT GAP as of 2026-12-21, made on purpose the same way as
+// 235, 423 and 431: L427 was folded into L388 (DR-2130; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll427` will exist again.
+// 428 IS A PERMANENT GAP as of 2026-12-21, made on purpose the same way as
+// 235, 423 and 431: L428 was folded into L379 (DR-2131; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll428` will exist again.
+// 430 IS A PERMANENT GAP as of 2026-12-21, made on purpose the same way as
+// 235, 423 and 431: L430 was folded into L391 (DR-2132; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll430` will exist again.
+// 433 IS A PERMANENT GAP as of 2026-12-21, made on purpose the same way as
+// 235, 423 and 431: L433 was folded into L392 (DR-2133; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll433` will exist again.
+// 434 IS A PERMANENT GAP as of 2026-12-22, made on purpose the same way as
+// 235, 423 and 431: L434 was folded into L396 (DR-2141; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll434` will exist again.
+// 436 IS A PERMANENT GAP as of 2026-12-22, made on purpose the same way as
+// 235, 423 and 431: L436 was folded into L398 (DR-2142; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll436` will exist again.
+// 444 IS A PERMANENT GAP as of 2026-12-22, made on purpose the same way as
+// 235, 423 and 431: L444 was folded into L400 (DR-2143; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll444` will exist again.
+// 445 IS A PERMANENT GAP as of 2026-12-22, made on purpose the same way as
+// 235, 423 and 431: L445 was folded into L378 (DR-2144; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll445` will exist again.
+// 446 IS A PERMANENT GAP as of 2026-12-22, made on purpose the same way as
+// 235, 423 and 431: L446 was folded into L381 (DR-2145; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll446` will exist again.
+// 449 IS A PERMANENT GAP as of 2026-12-22, made on purpose the same way as
+// 235, 423 and 431: L449 was folded into L393 (DR-2153; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll449` will exist again.
+// 429 IS A PERMANENT GAP as of 2026-12-22, made on purpose the same way as
+// 235, 423 and 431: L429 was folded into L382 (DR-2164; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll429` will exist again.
+const KNOWN_MISSING = [211, 212, 235, 409, 423, 425, 426, 427, 428, 429, 430, 431, 433, 434, 436, 444, 445, 446, 449];
 
 describe('every lesson id is shaped ll<number>-<slug>', () => {
   it('no lesson carries an unparseable id', () => {

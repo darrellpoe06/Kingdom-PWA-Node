@@ -116,15 +116,31 @@ export function inviteIdentityFor(person, toPhoneEmail) {
  *   inviteToProperties({ instanceId, email, phone, roleLabel, scopeRef, capabilities, displayName })
  * Answers { name, outcome: 'added'|'already'|'invited'|'link'|'error', detail }.
  */
-export async function placePerson({ person, space, placement, toPhoneEmail, addUserToSpace, inviteToSpace, inviteToProperties } = {}) {
+export const NEEDS_A_HOME = ['tenant', 'household'];
+export async function placePerson({ home: chosen = null, homeOf = null, connect = null, startIn = null, person, space, placement, toPhoneEmail, addUserToSpace, inviteToSpace, inviteToProperties } = {}) {
   const name = str(person && person.name) || 'this person';
   if (!space || !placement) return { name, outcome: 'error', detail: 'no space or placement chosen' };
   const id = inviteIdentityFor(person, toPhoneEmail);
   if (isPropertiesSpace(space)) {
     const p = PROPERTY_PLACEMENTS.find((x) => x.key === placement);
     if (!p) return { name, outcome: 'error', detail: `${placement} is not a Poe Properties placement` };
+    // A tenant with no home chosen gets into nothing (DR-2497): the word was written and the home was not.
+    const atHome = NEEDS_A_HOME.includes(p.key);
+    let home = chosen || (atHome && homeOf ? homeOf(person) : null);
+    if (atHome && !(home && home.id)) return { name, outcome: 'error', detail: 'choose which home is theirs first' };
+    if (atHome && home.empty) {
+      // Nobody is written on this home yet: a tenant's tenancy starts here, in their name (0439). A household joins somebody.
+      if (p.key !== 'tenant') return { name, outcome: 'error', detail: 'nobody lives at that home yet, so add the tenant first' };
+      const s = startIn ? await startIn(home.empty, name) : null;
+      if (!s || !s.ok) return { name, outcome: 'error', detail: (s && s.reason) || 'it did not save' };
+      home = { ...home, id: s.data };
+    }
+    if (atHome && connect && person && person.account && person.account.userId) {
+      const c = await connect({ home: home.id, as: p.key, user: person.account.userId });
+      return c && c.ok ? { name, outcome: 'added', detail: `${p.label} at ${home.label}, and in now` } : { name, outcome: 'error', detail: (c && c.reason) || 'it did not save' };
+    }
     if (!id.email && !id.phone) return { name, outcome: 'error', detail: 'no email or phone to invite' };
-    const r = await inviteToProperties({ instanceId: space.instanceId, email: id.phone ? '' : id.email, phone: id.phone, roleLabel: p.roleLabel, tenancyId: null, scopeRef: '*', capabilities: p.capabilities, displayName: name });
+    const r = await inviteToProperties({ instanceId: space.instanceId, email: id.phone ? '' : id.email, phone: id.phone, roleLabel: p.roleLabel, tenancyId: atHome ? home.id : null, scopeRef: atHome ? home.ref : '*', capabilities: p.capabilities, displayName: name });
     if (!r || !r.ok) return { name, outcome: 'error', detail: (r && (r.error || r.reason)) || 'the invite did not save' };
     return { name, outcome: 'invited', detail: `${p.label} on Poe Properties, claimed when they sign in ${id.phone ? `with ${formatPhone(id.phone)}` : `as ${id.email}`}` };
   }

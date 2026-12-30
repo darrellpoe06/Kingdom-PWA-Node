@@ -73,6 +73,19 @@ const POETECH = (extra = {}) => ({
   ...extra,
 });
 
+describe('text size in the left corner (DR-2567)', () => {
+  it('one push, on any screen, with nothing to open; it comes before the sections', () => {
+    mount(CHURCH_DOOR());
+    const first = [...q('[data-testid="chrome-dock"]').querySelectorAll('button')].slice(0, 2).map((b) => b.getAttribute('data-testid'));
+    expect(first).toEqual(['dock-text-smaller', 'dock-text-bigger']);
+    const was = document.documentElement.dataset.textSize || 'normal';
+    act(() => q('[data-testid="dock-text-bigger"]').click());
+    expect(document.documentElement.dataset.textSize).not.toBe(was);
+    act(() => q('[data-testid="dock-text-smaller"]').click());
+    expect(document.documentElement.dataset.textSize || 'normal').toBe(was);
+  });
+});
+
 describe('on the church door', () => {
   it('the bar carries the seven tabs of the picture and none of the platform tabs; no More, no second bell (DR-1484)', () => {
     mount(CHURCH_DOOR());

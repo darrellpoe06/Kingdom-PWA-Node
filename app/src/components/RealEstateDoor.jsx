@@ -45,6 +45,7 @@ import { useThemePref } from '../lib/theme-css.js';
 import MortgageCalculator from './MortgageCalculator.jsx';
 import { loanGroups } from '../lib/mortgage-sources.js';
 import { useProspects } from '../lib/use-prospects.js';
+import { useDoorsLoaded } from '../lib/doors-loaded.js';
 
 const fmt = (n) => (n == null || !isFinite(n) ? '—' : `${n < 0 ? '-' : ''}$${Math.abs(Math.round(n)).toLocaleString()}`);
 
@@ -77,10 +78,26 @@ export default function RealEstateDoor({ state, focus = null, onFocus = () => {}
     () => (calcRentals ? loanGroups({ rentals: calcRentals, entities: calcEntities, prospects }) : null),
     [calcRentals, calcEntities, prospects]
   );
+  const loaded = useDoorsLoaded(state ? state.doors + state.personal : 0);
   if (!state) return null;
   const { doors, properties, label, collected, holds, attention, allClear, clear, personal, service } = state;
 
-  const band = (
+  // Zero is said only when the books said zero (DR-2263).
+  const band = loaded.state !== 'known' ? (
+    <section data-testid="real-estate-door" aria-label="This portfolio, at a glance" className="pp-re">
+      <div className="pp-panel pp-re-head" role="status" data-testid="re-door-not-loaded">
+        <span className="pp-kicker">Real Estate</span>
+        <h2 className="pp-panel-title">{loaded.state === 'failed' ? 'Your homes did not load' : 'Bringing in your homes…'}</h2>
+        <div className="pp-rule" />
+        <p className="pp-panel-note">
+          {loaded.state === 'failed'
+            ? 'This device could not reach your records just now. Nothing has been deleted, and it is trying again.'
+            : 'This device has not heard from your records yet. Nothing has been deleted.'}
+        </p>
+        <button type="button" onClick={loaded.again} className="pp-btn mt-3 focus:outline focus:outline-2 focus:outline-offset-2">Load them now</button>
+      </div>
+    </section>
+  ) : (
     <section data-testid="real-estate-door" aria-label="This portfolio, at a glance" className="pp-re">
       {/* The name of the thing, and how big it is — read from the rows. */}
       <div className="pp-panel pp-re-head">

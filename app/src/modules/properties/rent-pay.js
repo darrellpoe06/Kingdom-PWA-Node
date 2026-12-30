@@ -35,7 +35,15 @@ export const PAY_METHODS = Object.freeze([
   { id: 'deposit', label: 'Bank deposit', needs: 'deposit_note' },
   { id: 'cash', label: 'Cash', needs: 'cash_note' },
   { id: 'check', label: 'Check', needs: 'check_payable_to' },
+  // Offered always: they need nothing set up, and however rent came is what gets written (DR-2321).
+  { id: 'money-order', label: 'Money order' },
+  { id: 'paypal', label: 'PayPal' },
+  { id: 'applecash', label: 'Apple Cash' },
+  { id: 'housing', label: 'Housing assistance' },
+  { id: 'other', label: 'Another way (say it in the note)' },
 ]);
+/** What a payment made in the app came by, for a line that reads it back. */
+const PAID_HERE = { card: 'card', applepay: 'Apple Pay', googlepay: 'Google Pay', bank: 'bank account', link: 'Link' };
 
 const money = (n) => Math.round(Number(n || 0) * 100) / 100;
 export const dollars = (n) => `$${money(n).toFixed(2)}`;
@@ -43,7 +51,7 @@ export const dollars = (n) => `$${money(n).toFixed(2)}`;
 /** The methods this landlord has actually set up. An unset one is not offered. */
 export function methodsOffered(payee) {
   if (!payee) return [];
-  return PAY_METHODS.filter((m) => String(payee[m.needs] ?? '').trim());
+  return PAY_METHODS.filter((m) => m.needs && String(payee[m.needs] ?? '').trim());
 }
 
 /**
@@ -135,7 +143,7 @@ export function buildRentReport({ amount, period, method, remainingBefore, promi
 
 /** One line a history row reads as: what, how, part or whole, and the promise. */
 export function rentLine(r) {
-  const head = `${dollars(r.amount)}${r.for_period ? ` for ${r.for_period}` : ''} by ${(PAY_METHODS.find((m) => m.id === r.method) || {}).label || r.method}`;
+  const head = `${dollars(r.amount)}${r.for_period ? ` for ${r.for_period}` : ''} by ${(PAY_METHODS.find((m) => m.id === r.method) || {}).label || PAID_HERE[r.method] || r.method}`;
   if (r.remaining_after > 0) {
     return `${head}. Part payment: ${dollars(r.remaining_after)} still owed${r.rest_promised_on ? `, promised by ${r.rest_promised_on}` : ''}.`;
   }

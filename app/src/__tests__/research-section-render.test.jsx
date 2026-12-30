@@ -71,7 +71,7 @@ describe('the Research section is a surface of its own', () => {
     expect(shell).toContain("view === 'research'");
     // and the ONE route allow-list (lib/nav-history.js, DR-1330 D1) lets a deep link reach it
     expect(VALID_VIEWS).toContain('research');
-    expect(shell).toContain('VALID_VIEWS.includes(v) ? v');
+    expect(shell).toContain('return parseNav(window.location.search).view;');
   });
 
   it('is registered as a top-level view, signed-in, locked when not', () => {
@@ -186,10 +186,11 @@ describe('the Research section on screen', () => {
     await render();
     const strip = container.querySelector('[data-testid="research-lessons"]');
     expect(strip).toBeTruthy();
-    expect(strip.textContent).toContain('2 filed: 1 built, 0 being written, 1 waiting.');
+    expect(strip.textContent).toContain('2 sent for a lesson: 1 built, 0 being written, 1 waiting.');
     expect(strip.textContent).toContain('The oldest has waited 10 days.');
     expect(strip.textContent).toContain('1: The house writer was over its limit.');
-    expect(strip.textContent).toContain('second writer');
+    expect(strip.textContent).toContain('The line is not moving.');
+    expect(strip.textContent, 'no promise nobody keeps').not.toContain('second writer');
     expect(container.textContent).not.toContain('and then becomes a lesson');
   });
 

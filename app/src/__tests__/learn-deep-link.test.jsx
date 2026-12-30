@@ -171,6 +171,7 @@ describe('every lesson can be taken with you', () => {
   it('the card offers Copy lesson and Copy link', () => {
     setSearch(lessonQuery({ courseKey: HEALTHY_LIVING_META.key }));
     mount();
+    act(() => container.querySelector('[data-testid="course-lessons-first"] li[data-lesson-id] button').click()); // the lesson's own card (DR-2375)
     const labels = [...container.querySelectorAll('button')].map((b) => b.textContent || '');
     expect(labels.some((t) => /Copy lesson/i.test(t))).toBe(true);
     expect(labels.some((t) => /Copy link/i.test(t))).toBe(true);

@@ -8,12 +8,12 @@
 // Ari's child-mode rules stated plainly, the coloring book and the lesson in
 // Learn. No profile, no chat with anyone, no scoreboard.
 import React, { useEffect, useMemo, useState } from 'react';
-import { fetchLearnerRecords } from '../../lib/learner-records-sync.js';
+import { fetchMyRecords } from '../../lib/learner-records-sync.js';
 import { LIVING_LESSONS_MODULES } from '../../lib/living-lessons-class.js';
 import { LITTLE_LEARNERS_MODULES } from '../../lib/little-learners-class.js';
 import { YOUTH_DOORS, TEEN_BANDS, weeklyLesson, normalizeRecord, leadLines } from '../../lib/youth-zone.js';
 import { CHILD_MODE_RULES } from '../../lib/class-tutor.js';
-import { lessonUrl } from '../../lib/lesson-links.js';
+import { lessonHere } from '../../lib/lesson-here.js';
 import { ColoringBookButton } from '../ColoringSheet.jsx';
 import { KZ_FOCUS } from './GuideArt.jsx';
 
@@ -44,7 +44,7 @@ export default function GrownUps({
   setTeenBand = null,
   now = null,
   signedIn = false,
-  fetchRecords = fetchLearnerRecords,
+  fetchRecords = fetchMyRecords,
   setChurchView = null,
 }) {
   const at = useMemo(() => now || new Date(), [now]);
@@ -186,7 +186,7 @@ export default function GrownUps({
       <div className="kz-actions">
         {mod && <ColoringBookButton modules={[mod]} title={`${pick.title} — Coloring Page`} className="kz-act orange" />}
         {pick && (
-          <a className={`kz-act blue ${KZ_FOCUS}`} href={lessonUrl({ courseKey: pick.courseKey, lessonId: pick.lessonId })} data-testid="grownups-learn">
+          <a className={`kz-act blue ${KZ_FOCUS}`} href={lessonHere({ courseKey: pick.courseKey, lessonId: pick.lessonId })} data-testid="grownups-learn">
             Full lesson in Learn
           </a>
         )}

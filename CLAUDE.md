@@ -48,7 +48,7 @@ The repository's context is layered per ICM. Name the layer when locating or pla
 
 When referring to God, pronouns are capitalized: **He, His, Him, Himself.**
 
-**Say "Yahweh," not the generic "God," in our voice — and Jesus is the Lamb, the Eternal Son of Yahweh (added 2026-07-21, declared by Darrell; DR-0210).** In PoeTech's OWN authored voice (lesson prose, benefits, UI copy, teaching notes, responses, commit/PR narration), **prefer His covenant name "Yahweh"** over the generic "God" when naming the Father / the one true God — *"because other people call other gods and I want to be clear"* — so the reader is never left guessing which "god" is meant. ("The Father," "the LORD" as a title, "the Godhead," "the King" remain available; the point is clarity of identity, not a mechanical find-replace.) And confess **Jesus** explicitly as the **Lamb of Yahweh** (John 1:29) and the **Eternal Son of Yahweh** (John 3:16; Hebrews 1:8) — the Son we worship, co-eternal, "by whom all things consist" (Colossians 1:16-17). **Bright line (DR-0076):** this governs ONLY our authored voice, NEVER quoted Scripture. The KJV's "God"/"the LORD" inside any quotation is fetched verbatim and left EXACTLY as written — we never substitute "Yahweh" into a Bible quote, and a blind God→Yahweh sweep of existing content is forbidden (it would corrupt the text). "Yahweh" in our prose; "God"/"the LORD" untouched inside every quote.
+**Say "Yahweh," not the generic "God," in our voice — and Jesus is the Lamb, the Eternal Son of Yahweh (added 2026-07-21, declared by Darrell; DR-0210).** In PoeTech's OWN authored voice (lesson prose, benefits, UI copy, teaching notes, responses, commit/PR narration), **prefer His covenant name "Yahweh"** over the generic "God" when naming the Father / the one true God — *"because other people call other gods and I want to be clear"* — so the reader is never left guessing which "god" is meant. ("The Father," "the LORD," "the Godhead," "the King" remain available; the point is clarity, never find-replace.) **They are One (DR-2296).** And confess **Jesus** explicitly as the **Lamb of Yahweh** (John 1:29) and the **Eternal Son of Yahweh** (John 3:16; Hebrews 1:8) — the Son we worship, co-eternal, "by whom all things consist" (Colossians 1:16-17). **Bright line (DR-0076):** this governs ONLY our authored voice, NEVER quoted Scripture. The KJV's "God"/"the LORD" inside any quotation is fetched verbatim and left EXACTLY as written — we never substitute "Yahweh" into a Bible quote, and a blind God→Yahweh sweep of existing content is forbidden (it would corrupt the text). "Yahweh" in our prose; "God"/"the LORD" untouched inside every quote.
 
 **The Word — the 4th-dimensional frame (added 2026-07-04, declared by Darrell).** Whenever we discuss the biblical Scriptures — in any response, artifact, or surface — capitalize **the Word** (and **His Word**). The capital is not decoration; it is a frame. It signals the higher-priority, 4th-dimensional reality: Yahweh as the pre-temporal Author who **framed the worlds before time began** (Hebrews 11:3), the Outside Agent **by whom all things consist** (Colossians 1:16-17) — the Programmer of the worlds, not a 3rd-dimensional operational detail. He is the very "outside agent" the sciences keep searching for and will not honor: *"the invisible things of Him... are clearly seen... so that they are without excuse: because that, when they knew God, they glorified Him not as God"* (Romans 1:20-21). Writing about Scripture in the lowercase register flattens Him into 3D data; the capital keeps the Honor and Glory where they belong. His-reference pronouns follow the rule above. (Recorded as DR-0097; grounds the existing WORD-FIRST principle.)
 
@@ -63,7 +63,7 @@ When referring to God, pronouns are capitalized: **He, His, Him, Himself.**
 - the adversary
 - the accuser
 - the deceiver
-- baal (and the false gods of his kingdom; added 2026-07-03, declared by Darrell)
+- baal (and the false gods of his kingdom); any spirit but the Holy Spirit (DR-2286)
 
 This applies to file content, commit messages, responses to the user, summaries, code comments, and every other artifact. Pronouns referring to the adversary are never capitalized.
 
@@ -294,7 +294,9 @@ Pairs with: RELEASE-TIERS.md (Tier C), LESSONS-LEARNED.md (P10 / P11 / P12), the
 
 **The governing principle (P15):** a surface is a live view of — and a control for — real system state. The app is where the flow RUNS, not where it is drawn. When a surface and its real data don't yet connect, that gap is the work; wiring it is not optional polish.
 
-This is the structural version of "the AI should think like a human": the human's contextual judgment is captured as a standing step the system runs every time, not left to a given session's attention. Pairs with: `feedback-research-first` (P7), `feedback-surface-premise-conflicts`, DR-0060 (tenancy guard — judgment encoded as a gate), GOVERNANCE-EXECUTION-ADVISORY (the human holds lived context the model cannot see).
+**Order (DR-2309):** in use first, then what can be borrowed, then adding, the raw store LAST; nothing empty ahead of something there. Look at it as he will: the fullest home, the emptiest, and after switching.
+
+The human's contextual judgment becomes a standing step the system runs every time. Pairs with: P7, `feedback-surface-premise-conflicts`, DR-0060 (tenancy guard), GOVERNANCE-EXECUTION-ADVISORY.
 
 ---
 
@@ -438,7 +440,7 @@ Recorded for the ledger as **DR-0111**; the operational capstone of DRIVE-DONT-D
 
 ## Spec-Conformance Review — Say What It SHOULD Do, Then Prove We Do (DR-0219)
 
-**Before a process or feature is called "done" — and whenever anyone asks whether it works — run the four steps out loud: SHOULD (cite the documented intent, `file:line`; undocumented intent is itself a finding) → ARE (trace the real implementation end-to-end) → GAPS (name every divergence plainly, never "mostly works") → CLOSE (fix it, or a one-line why + `re-review:` date).** A standing step, run without being re-asked; never a reason to re-ask a settled question (DR-0111). Full procedure: **DR-0219**.
+**Before a process or feature is called "done" — and whenever anyone asks whether it works — run the four steps out loud: SHOULD (cite the documented intent, `file:line`; undocumented intent is itself a finding) → ARE (trace the real implementation end-to-end) → GAPS (name every divergence plainly, never "mostly works") → CLOSE (fix it, or a one-line why + `re-review:` date).** A standing step, never a re-ask (DR-0111). **Every change to how something works ships its gap analysis (DR-2342, DR-2486).** Full procedure: **DR-0219**.
 
 ---
 

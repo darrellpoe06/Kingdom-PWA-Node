@@ -24,6 +24,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { ALL_SUBS as MONEY_SUBS, DEFAULT_SUB as MONEY_DEFAULT } from './money-nav.js';
+import { isChurchDoorContext } from './church-own-door.js';
 
 // ── pure location <-> URL helpers (no DOM; unit-testable) ───────────────────
 
@@ -105,6 +106,9 @@ export function parseNav(search) {
     if (out.view === 'church' && sub) out.churchView = sub;
     if (out.view === 'books' && sub) out.booksView = sub;
   } catch (e) { /* malformed query -> defaults */ }
+  // THE CHURCH APP OPENS AT CHURCH (DR-2411). Its bare address, with nothing after it, fell to PoeTech's own first
+  // page: a visitor to the Love Corner met "Welcome to Your PoeTech Family OS". That page is never the church's.
+  if (out.view === DEFAULT_VIEW && isChurchDoorContext(search)) out.view = 'church';
   return out;
 }
 
@@ -133,7 +137,7 @@ export function initialBooksView(search) {
 // and the gate — not to a blank screen).
 export const VALID_CHURCH_SUBS = [
   'home', 'ministries', 'pulpit', 'scripture', 'engagement', 'choir', 'bus', 'program',
-  'learn', 'institute', 'youth', 'eternal-algorithms', 'conference', 'events', 'projects',
+  'learn', 'institute', 'youth', 'classes', 'eternal-algorithms', 'conference', 'events', 'projects',
   'harvest', 'videowall', 'devices', 'infra-plan', 'observe', 'members', 'my-record', 'access', 'giving-book',
 ];
 
@@ -153,8 +157,14 @@ export const VALID_CHURCH_SUBS = [
 //
 // Only honored when the view is church; an unknown or absent sub returns the
 // default so no deep-link can route to a dead branch.
+//
+// A VISIT NEVER STARTS ON THE RETIRED ETERNAL ALGORITHMS PAGE (Darrell 2026-12-25: "it starts
+// at eternal algorithms, which would be kind of confusing"). It went inside Learn (DR-0432),
+// but a browser tab left on it kept `sub=eternal-algorithms` and reopened there, past the
+// Learning Zone. A visit that starts there starts on Learn; a button that names it still opens it.
 export function initialChurchView(search) {
   const { view, churchView } = parseNav(search);
+  if (view === 'church' && churchView === 'eternal-algorithms') return 'learn';
   return view === 'church' && VALID_CHURCH_SUBS.includes(churchView) ? churchView : DEFAULT_CHURCH;
 }
 

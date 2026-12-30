@@ -76,6 +76,11 @@ export default function RecordsLog({
   // and a scroll" (Darrell 2026-11-19): the full span in one line, and one
   // chip per year that opens that year's months and scrolls to them.
   yearIndex = false,
+  // One tidy head (The Word, Darrell 2026-12-27: "we don't want to have unnecessary things, but we also
+  // don't want to lose functionality"): search, the years, then the records. Every other control is one
+  // tap away in a fold that says what is on. Off for every other surface, which renders as it did.
+  tidy = false,
+  moreHead = null, // shown first inside the fold
   className = '',
 }) {
   const [period, setPeriod] = useState(defaultPeriod); // null = auto (newest group)
@@ -84,6 +89,7 @@ export default function RecordsLog({
   const [search, setSearch] = useState('');
   const [facetSel, setFacetSel] = useState({}); // key -> value ('' = all)
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   // A month the reader has opened or closed remembers it; every other month
   // takes the default (all open, or only the newest when openNewestOnly).
   const [openByKey, setOpenByKey] = useState(() => new Map());
@@ -188,8 +194,8 @@ export default function RecordsLog({
     if (dateStr && dateStr.length === 10) { setPeriod(dateStr.slice(0, 7)); setRange({ from: '', to: '' }); }
   };
 
-  return (
-    <div className={`space-y-2 ${className}`}>
+  const aboutBlock = (
+    <>
       {/* Self-explaining layer — LIGHT inline (what / where / how) with a
           "Learn more" that routes to the Help space for the deep version. */}
       {about && (
@@ -219,7 +225,10 @@ export default function RecordsLog({
           )}
         </div>
       )}
-
+    </>
+  );
+  const dateBlock = (
+    <>
       {/* Period control + ‹ month › stepper + jump-to-date + sort. */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="inline-flex flex-wrap rounded-md border border-[#E8E4DC] overflow-hidden" role="group" aria-label="Time period">
@@ -254,7 +263,6 @@ export default function RecordsLog({
           {sortDir === 'desc' ? '↓ Newest' : '↑ Oldest'}
         </button>
       </div>
-
       {activePeriod === 'custom' && (
         <div className="flex flex-wrap items-center gap-1 text-[0.625rem] text-[#5A5751]">
           <label className="uppercase tracking-wider">From</label>
@@ -264,27 +272,36 @@ export default function RecordsLog({
           {(range.from || range.to) && <button type="button" onClick={() => setRange({ from: '', to: '' })} className="px-2 py-1 uppercase tracking-wider border border-[#E8E4DC] hover:border-[#1A1815]">Clear</button>}
         </div>
       )}
-
+    </>
+  );
+  const searchBlock = (
+    <>
       {getText && (
         <input
           type="search"
           placeholder="Search…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="border border-[#1A1815] px-2 py-1 text-xs bg-white w-full"
+          className={`border border-[#1A1815] bg-white w-full ${tidy ? 'px-3 min-h-[44px] text-base' : 'px-2 py-1 text-xs'}`}
           aria-label="Search records"
         />
       )}
-
+    </>
+  );
+  const facetBlock = (
+    <>
       {facetOptions.map((f) => f.values.length > 1 && (
         <div key={f.key} className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label={`Filter by ${f.label}`}>
           <button type="button" onClick={() => setFacetSel((s) => ({ ...s, [f.key]: '' }))} className={chipCls(!facetSel[f.key])}>All {f.label}</button>
           {f.values.map((v) => (
-            <button key={v} type="button" onClick={() => setFacetSel((s) => ({ ...s, [f.key]: v }))} className={chipCls(facetSel[f.key] === v)}>{v}</button>
+            <button key={v} type="button" onClick={() => setFacetSel((s) => ({ ...s, [f.key]: v }))} className={chipCls(facetSel[f.key] === v)}>{f.say ? f.say(v) : v}</button>
           ))}
         </div>
       ))}
-
+    </>
+  );
+  const yearsBlock = (
+    <>
       {yearIndex && span && (
         <div className="space-y-1">
           <p className="text-[0.75rem] text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>
@@ -300,6 +317,49 @@ export default function RecordsLog({
             </div>
           )}
         </div>
+      )}
+    </>
+  );
+  const chosen = [
+    activePeriod === (defaultPeriod ?? autoPeriod) ? '' : periodLabel === 'range' ? 'your dates' : periodLabel,
+    ...facets.map((f) => facetSel[f.key] || ''),
+    sortDir === defaultSort ? '' : (sortDir === 'desc' ? 'newest first' : 'oldest first'),
+  ].filter(Boolean);
+  const startOver = () => { setPeriod(defaultPeriod); setRange({ from: '', to: '' }); setFacetSel({}); setSortDir(defaultSort); };
+
+  return (
+    <div className={`space-y-2 ${className}`}>
+      {tidy ? (
+        <>
+          {searchBlock}
+          {yearsBlock}
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen} data-testid="records-more"
+              className="inline-flex items-center gap-2 px-3 min-h-[44px] text-sm border border-[#1A1815] bg-white text-[#1A1815] hover:bg-[#FAF8F4] focus:outline focus:outline-2 focus:outline-[#B85838]">
+              <span aria-hidden="true">{moreOpen ? '▾' : '▸'}</span>
+              {chosen.length ? `Showing: ${chosen.join(' · ')}` : `Filter by date${facetOptions.filter((f) => f.values.length > 1).map((f) => `, ${f.one || f.key}`).join('')}`}
+            </button>
+            {chosen.length > 0 && (
+              <button type="button" onClick={startOver} className="px-3 min-h-[44px] text-sm underline text-[#5A5751] hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">Show all</button>
+            )}
+          </div>
+          {moreOpen && (
+            <div className="space-y-3 border border-[#E8E4DC] bg-white p-3" data-testid="records-more-panel">
+              {moreHead}
+              {dateBlock}
+              {facetBlock}
+              {aboutBlock}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          {aboutBlock}
+          {dateBlock}
+          {searchBlock}
+          {facetBlock}
+          {yearsBlock}
+        </>
       )}
 
       <div className="flex flex-wrap items-center gap-2 text-[0.625rem] text-[#5A5751]">

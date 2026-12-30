@@ -4,7 +4,7 @@
 // Darrell 2026-10-09: "How many times have users used the apps?... my son has
 // done 90% of the work of evaluation... How many times a day and days
 // specifically... on a calendar for most used days Saturday or Mondays."
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi, beforeEach } from 'vitest';
 import { createElement } from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -63,6 +63,10 @@ describe('the calendar, counted (pure)', () => {
 
 describe('the section, rendered', () => {
   let container; let root;
+  // The rows are from October 2026 and the calendar shows the last 12 weeks, so the day is held still.
+  // On 2026-12-27 they slid out of the window and this file stopped every change from shipping.
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-09T17:00:00Z') }); });
+  afterEach(() => { vi.useRealTimers(); });
   afterEach(() => { if (root) act(() => root.unmount()); if (container) container.remove(); root = container = null; H.rows = null; H.signups = []; });
   async function mount() {
     container = document.createElement('div'); document.body.appendChild(container);

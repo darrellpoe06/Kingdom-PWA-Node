@@ -22,7 +22,7 @@ import { sha256Hex, signingState, canSign, dataUrlText, textDataUrl, kindForGene
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-const H = vi.hoisted(() => ({ docs: [], sigs: [], signed: [], requested: [], added: [], patched: [] }));
+const H = vi.hoisted(() => ({ docs: [], sigs: [], signed: [], requested: [], added: [], patched: [], opened: [], progress: [], reads: [], offline: false, readsDown: false }));
 vi.mock('../modules/properties/cloud.js', () => ({
   loadDoorPapers: async () => ({ ok: true, documents: H.docs }),
   loadSignatures: async () => ({ ok: true, signatures: H.sigs }),
@@ -31,6 +31,12 @@ vi.mock('../modules/properties/cloud.js', () => ({
   addDocument: async (row) => { H.added.push(row); return { ok: true, document: { id: 'new', ...row } }; },
   patchDocument: async (id, patch) => { H.patched.push([id, patch]); return { ok: true, document: { id, ...patch } }; },
 }));
+vi.mock('../modules/properties/doc-reading.js', async (real) => ({
+  ...(await real()),
+  openedDocument: async (id, version) => (H.offline ? { ok: false, reason: 'offline' } : (H.opened.push({ id, version }), { ok: true, id: `read-${H.opened.length}` })),
+  readSoFar: async (id, x) => { H.progress.push({ id, ...x }); return { ok: true }; },
+  loadReads: async () => ({ ok: !H.readsDown, reads: H.reads }),
+}));
 import { PapersPanel } from '../modules/properties/DocSigning.jsx';
 
 let container, root;
@@ -38,7 +44,7 @@ afterEach(() => {
   if (root) act(() => root.unmount());
   if (container) container.remove();
   root = container = null;
-  Object.assign(H, { docs: [], sigs: [], signed: [], requested: [], added: [], patched: [] });
+  Object.assign(H, { docs: [], sigs: [], signed: [], requested: [], added: [], patched: [], opened: [], progress: [], reads: [], offline: false, readsDown: false });
 });
 async function mount(el) {
   container = document.createElement('div');
@@ -87,12 +93,24 @@ describe('the fingerprint and the words (pure)', () => {
   });
 });
 
+// Wait with the screen free to draw. A wait INSIDE one act() holds every redraw until it ends, so a
+// paper that loaded a moment late could never show, however long the wait (blocked three merges, 2026-12-25).
+const until = async (check) => {
+  const end = Date.now() + 15000;
+  for (;;) {
+    try { check(); return; } catch (e) { if (Date.now() > end) throw e; }
+    await act(async () => { await new Promise((r) => { setTimeout(r, 10); }); });
+  }
+};
+
 describe('the tenant\'s papers', () => {
   it('signs what waits for them with the fingerprint of what the screen showed, after both agreements and a name', async () => {
     H.docs = [LEASE];
     await mount(createElement(PapersPanel, { seat: 'tenant', tenancyId: 't1', instanceId: 'i1' }));
     expect(text()).toContain('1 waiting for you to sign');
     await click(/^Sign it$/);
+    await until(() => expect(H.progress.some((x) => x.end)).toBe(true));
+    expect(H.opened[0]).toEqual({ id: 'd1', version: '63134db4f89ebe9ea2d1b0806e895588f1eb4562b8508884d4a13ac3a7ff27bf' });
     expect(container.querySelector('[data-testid="doc-text"]').textContent).toBe('RESIDENTIAL LEASE Door A');
     expect(btn(/^Sign as tenant$/).disabled).toBe(true);
     await check('I have read it');
@@ -101,7 +119,7 @@ describe('the tenant\'s papers', () => {
     await click(/^Sign as tenant$/);
     // Signing first fingerprints the text (crypto.subtle, async): wait for the
     // signature itself, never a fixed number of ticks (CI shard 2, dd4bf8ae5).
-    await act(async () => { await vi.waitFor(() => expect(H.signed).toHaveLength(1), { timeout: 5000 }); });
+    await until(() => expect(H.signed).toHaveLength(1));
     expect(H.signed[0]).toMatchObject({
       documentId: 'd1', role: 'tenant', signature: 'Ana Maria Tenant',
       version: '63134db4f89ebe9ea2d1b0806e895588f1eb4562b8508884d4a13ac3a7ff27bf',
@@ -109,7 +127,7 @@ describe('the tenant\'s papers', () => {
     });
     expect(H.signed[0].consent).toMatch(/sign this document electronically/);
     expect(H.signed[0].deviceAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-  });
+  }, 40_000);
   it('files a receipt of their own to their tenancy, marked as theirs', async () => {
     await mount(createElement(PapersPanel, { seat: 'tenant', tenancyId: 't1', instanceId: 'i1' }));
     expect(text()).toContain('Share a receipt, a picture for the record');
@@ -120,7 +138,7 @@ describe('the tenant\'s papers', () => {
     await click(/^File it with my papers$/);
     expect(H.added[0]).toMatchObject({ instance_id: 'i1', tenancy_id: 't1', kind: 'receipt', title: 'hardware-store', mime_type: 'image/png', source: 'upload', author_label: 'tenant' });
     expect(H.added[0].storage_path).toMatch(/^data:image\/png;base64,/);
-  });
+  }, 20000);
 });
 
 describe('the family\'s papers', () => {
@@ -132,6 +150,27 @@ describe('the family\'s papers', () => {
     await act(async () => { send.click(); });
     for (let i = 0; i < 6; i += 1) await act(async () => { await Promise.resolve(); });
     expect(H.requested).toEqual([{ id: 'd1', signers: ['tenant', 'landlord'], counsel: false }]);
+  });
+  it('what a tenant signs is the final copy: no draft notes, nothing blank (DR-2276)', async () => {
+    const draft = (lines) => ({ ...LEASE, source: 'generated', sign_status: 'none', signers_required: [], storage_path: textDataUrl(lines) });
+    const press = async () => {
+      await click(/^Send for signature$/);
+      await check('Counsel has reviewed this document');
+      return [...container.querySelectorAll('[data-testid="request-form"] button')].find((b) => /Send for signature/.test(b.textContent));
+    };
+    H.docs = [draft(['DRAFT \u2014 a starting point', '', 'NOTICE', 'For: [which month]'])];
+    await mount(createElement(PapersPanel, { seat: 'landlord', rentalId: 'r1', tenancyIds: ['t1'], instanceId: 'i1' }));
+    expect((await press()).disabled).toBe(true);
+    expect(text()).toMatch(/still has blanks: which month/);
+    act(() => root.unmount()); container.remove();
+    H.docs = [draft(['DRAFT \u2014 a starting point', '', 'NOTICE', 'For: December'])];
+    await mount(createElement(PapersPanel, { seat: 'landlord', rentalId: 'r1', tenancyIds: ['t1'], instanceId: 'i1' }));
+    const send = await press();
+    await act(async () => { send.click(); });
+    for (let i = 0; i < 8; i += 1) await act(async () => { await Promise.resolve(); });
+    expect(dataUrlText(H.added[0].storage_path)).toBe('NOTICE\nFor: December');
+    expect(H.requested[0].id).toBe('new');
+    expect(H.patched[0][0]).toBe('d1');
   });
   it('PROVEN-TO-CATCH: a generated draft cannot be sent until counsel\'s review is recorded', async () => {
     H.docs = [{ ...LEASE, source: 'generated', sign_status: 'none', signers_required: [] }];

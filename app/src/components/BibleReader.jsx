@@ -24,6 +24,7 @@ import { crossRefsFor, XREF_SOURCE } from '../lib/bible-xref.js';
 import { THEMES, themeMarkerStyle } from '../lib/scripture-themes.js';
 import { scanThemeSpans, themesPresent } from '../lib/scripture-theme-scan.js';
 import { VOICES, cssForVoice, voiceSpansFor, voicesPresent, loadVoiceBook, voiceBookLoaded } from '../lib/scripture-voices.js';
+import ProjectWord from './ProjectWord.jsx';
 import { castScript } from '../lib/scripture-voice-cast.js';
 import { useCastRead } from '../lib/use-cast-read.js';
 import { momentsForChapter, personOf } from '../lib/scripture-godhead-moments.js';
@@ -34,6 +35,7 @@ import { motionBehavior } from '../lib/gentle-motion.js';
 import { RATE_STEPS } from '../lib/tts.js';
 import { SpanChart, FigureFrame } from './LessonFigures.jsx';
 import { bookTimelineFigure } from '../lib/lesson-figures.js';
+import HowTheBibleCame from './HowTheBibleCame.jsx';
 import { chartDateOf, chartAuthorOf } from '../lib/progress-of-revelation.js';
 import { takeBibleTimelineRequest } from '../lib/bible-timeline-link.js';
 import { readBiblePlace, saveBiblePlace, clearBiblePlace, openingPlace, verseAtLine } from '../lib/bible-place.js';
@@ -122,6 +124,20 @@ function segCss(style) {
   return Object.keys(hi).length ? hi : cssForVoice(style);
 }
 
+// The parchment chips stay light in every look, so their inks are the daylight ones.
+const ON_PARCHMENT = { '--voice-red': '#B01E1E', '--hl-on': '#1A1815', '--hl-sky': '#1F5AA6', '--hl-coral': '#C2410C', '--hl-royal': '#6D28A8', '--hl-emerald': '#2F6B33', '--hl-slate': '#4A4640', '--hl-line': '#B85838', '--hl-box': '#C9BFA8' };
+// A whole-verse pen starts at the verse number and runs into the words, one stroke (DR-2427).
+function numberCss(mark) {
+  const css = cssForHighlight(mark);
+  if (!css.backgroundColor) return null;
+  return {
+    backgroundColor: css.backgroundColor, backgroundImage: css.backgroundImage, color: css.color,
+    borderRadius: '0.45rem 0 0 0.5rem / 0.75rem 0 0 0.65rem',
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end',
+    width: '2.6rem', height: '1.19rem', marginTop: '0.1rem', marginRight: '-1.1rem', paddingRight: '1.1rem',
+  };
+}
+
 // Theme-chip marker css: the abbr marker always sits on a PARCHMENT PLATE when
 // its palette style carries no background of its own, so it reads "as it looks
 // on the page" on ANY surface. Root cause (Darrell's 2026-07-23 screenshot,
@@ -132,7 +148,7 @@ function segCss(style) {
 // (Grace/Love/Spirit/…) keep it.
 function markerChipCss(styleKey) {
   const css = cssForHighlight(styleKey);
-  if (css.color && !css.backgroundColor) return { ...css, backgroundColor: '#FAF8F4' };
+  if (css.color && !css.backgroundColor) return { ...css, ...ON_PARCHMENT, backgroundColor: '#FAF8F4' };
   return css;
 }
 
@@ -299,6 +315,13 @@ function BookWritten({ book, onShow }) {
   );
 }
 
+const VIEW_KEY = 'poetech:bible-view';
+/** The view the Word opens in: the reader's own pick on this device, else the voices in red. */
+export function openingView() {
+  try { const v = window.localStorage.getItem(VIEW_KEY); return ['off', 'themes', 'voices'].includes(v) ? v : 'voices'; } catch { return 'voices'; }
+}
+const keepView = (v) => { try { window.localStorage.setItem(VIEW_KEY, v); } catch { /* this visit still has it */ } };
+
 export default function BibleReader({ email = null }) {
   // Opened from a lesson's "See all 66 books on the timeline": the wish is read
   // once, here, and cleared (lib/bible-timeline-link.js). A named book opens at
@@ -345,7 +368,9 @@ export default function BibleReader({ email = null }) {
   //   'voices' — the red-letter code: who is SPEAKING. Yahweh's voices — the
   //     Father, the Son, the Holy Spirit — in red; the tempter cold (DR-1103).
   // 'off' reads plain. The mode stays on as you read chapter to chapter.
-  const [autoMode, setAutoMode] = useState('off'); // 'off' | 'themes' | 'voices'
+  // RED-LETTER IS HOW IT OPENS (Darrell 2026-12-23, "Default the red voices";
+  // DR-2282). A reader who picks another view keeps it on this device.
+  const [autoMode, setAutoMode] = useState(openingView); // 'off' | 'themes' | 'voices'
   // Dramatized reading: play the chapter with each speaker in their own voice
   // (Darrell 2026-07-04). Cast from the same verified attribution that colors it.
   const cast = useCastRead();
@@ -361,17 +386,17 @@ export default function BibleReader({ email = null }) {
   );
   // The book's voices load on demand the first time the voices view meets it; the
   // view redraws when they land (voicesReady), and reads the hand-verified set until then.
-  const [voicesReady, setVoicesReady] = useState(() => voiceBookLoaded(book));
+  const [voicesReady, setVoicesReady] = useState(() => voiceBookLoaded(book, edition));
   useEffect(() => {
     if (autoMode !== 'voices') return undefined;
     let on = true;
-    setVoicesReady(voiceBookLoaded(book));
-    loadVoiceBook(book).then((ok) => { if (on) setVoicesReady(ok); });
+    setVoicesReady(voiceBookLoaded(book, edition));
+    loadVoiceBook(book, edition).then((ok) => { if (on) setVoicesReady(ok); });
     return () => { on = false; };
-  }, [autoMode, book]);
+  }, [autoMode, book, edition]);
   const chapterVoices = useMemo(
-    // the quotes are KJV text, so another edition shows none rather than a legend with nothing colored
-    () => (autoMode === 'voices' && edition === 'kjv' ? voicesPresent(verses.map((x) => `${book} ${chapter}:${x.v}`)) : []),
+    // each edition carries its own marks, on its own words (DR-2266)
+    () => (autoMode === 'voices' ? voicesPresent(verses.map((x) => `${book} ${chapter}:${x.v}`), edition) : []),
     // voicesReady re-reads the attributions once the book's voices have loaded
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [autoMode, verses, book, chapter, voicesReady, edition],
@@ -562,7 +587,7 @@ export default function BibleReader({ email = null }) {
   }, [cast.at, cast.paused, cast.rate]);
   const playVoices = () => {
     castOn.current = true;
-    cast.play(castScript(verses, (vv) => `${book} ${chapter}:${vv}`), {
+    cast.play(castScript(verses, (vv) => `${book} ${chapter}:${vv}`, edition), {
       onDone: () => { if (castOn.current && !readOn.current()) castOn.current = false; },
     });
   };
@@ -660,7 +685,7 @@ export default function BibleReader({ email = null }) {
             return (
               <button key={e} type="button" role="radio" aria-checked={on} onClick={() => chooseEdition(e)}
                 title={meta ? meta.label : e.toUpperCase()}
-                className={`min-h-[44px] px-3 text-[0.6875rem] uppercase tracking-wider font-semibold border focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B89838] ${on ? 'bg-[#B89838] text-[#1A1815] border-[#B89838]' : 'bg-transparent text-[#FAF8F4] border-[#4A453D] hover:border-[#B89838]'}`}
+                className={`min-h-[44px] px-3 text-[0.6875rem] uppercase tracking-wider font-semibold border focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B89838] ${on ? 'bg-[#B89838] on-gold text-[#1A1815] border-[#B89838]' : 'bg-transparent text-[#FAF8F4] border-[#4A453D] hover:border-[#B89838]'}`}
                 style={mono}>
                 {meta ? `${meta.short} · ${meta.modernEnglish ? 'modern English' : '1611'}` : e.toUpperCase()}
               </button>
@@ -669,7 +694,7 @@ export default function BibleReader({ email = null }) {
         </div>
         <p className="text-[0.625rem] text-[#CFC9BD] mb-1" data-testid="edition-provenance" style={mono}>{provenanceLine(edition.toUpperCase())}</p>
         <p className="text-sm leading-relaxed" style={serif}>
-          The whole Bible, hosted inside Family Operating Systems — verbatim public-domain {editionShort}, served from here, no link-out. Read it, and mark it in your own colors; your highlights are private to this device — kept in your browser, never sent anywhere.
+          The whole Bible, hosted inside PoeTech — verbatim public-domain {editionShort}, served from here, no link-out. Read it, and mark it in your own colors; your highlights are private to this device — kept in your browser, never sent anywhere.
         </p>
       </div>
 
@@ -744,6 +769,7 @@ export default function BibleReader({ email = null }) {
         current={book}
         onPick={(bk) => { setTimelineOpen(false); setOpenVerse(null); openAt(bk, 1); }}
       />
+      <HowTheBibleCame />
 
       {/* Current book + chapter nav. */}
       <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
@@ -765,6 +791,7 @@ export default function BibleReader({ email = null }) {
             className="text-[0.625rem] uppercase tracking-wider px-2 py-1 border border-[#E8E4DC] text-[#5A5751] disabled:opacity-40 hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">Next ›</button>
         </div>
       </div>
+      <ProjectWord passage={`${book} ${chapter}${openVerse ? `:${openVerse}` : ''}`} />
       <BookWritten book={book} onShow={() => setTimelineOpen(true)} />
 
       {/* Chapter number grid. */}
@@ -820,7 +847,7 @@ export default function BibleReader({ email = null }) {
             { id: 'themes', label: 'Yahweh’s patterns' },
             { id: 'voices', label: 'The voices (red-letter)' },
           ].map((m) => (
-            <button key={m.id} type="button" onClick={() => setAutoMode(m.id)} aria-pressed={autoMode === m.id}
+            <button key={m.id} type="button" onClick={() => { setAutoMode(m.id); keepView(m.id); }} aria-pressed={autoMode === m.id}
               className={`text-[0.625rem] uppercase tracking-wider px-3 py-1.5 focus:outline focus:outline-2 focus:outline-[#B85838] ${autoMode === m.id ? 'bg-[#5A6E3D] text-white' : 'bg-white text-[#5A6E3D] hover:bg-[#FAF8F4]'}`}>
               {m.label}
             </button>
@@ -847,7 +874,7 @@ export default function BibleReader({ email = null }) {
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Voices here:</span>
               {chapterVoices.length === 0 ? (
-                <span className="text-[0.6875rem] text-[#5A5751]" style={serif}>{edition !== 'kjv' ? 'the voices are marked on the KJV text — switch the edition to KJV to see them.' : 'no one speaks here in the Godhead’s own words — only the narration.'}</span>
+                <span className="text-[0.6875rem] text-[#5A5751]" style={serif}>no one speaks here in the Godhead’s own words — only the narration.</span>
               ) : chapterVoices.map((k) => {
                 const vc = VOICES.find((x) => x.key === k);
                 return (
@@ -911,7 +938,7 @@ export default function BibleReader({ email = null }) {
             // The auto color code for this view: theme words, or the verified
             // speaker (voices), UNDER the reader's own spans (which win on overlap).
             const autoSpans = autoMode === 'themes' ? scanThemeSpans(text)
-              : autoMode === 'voices' ? voiceSpansFor(ref, text) : [];
+              : autoMode === 'voices' ? voiceSpansFor(ref, text, edition) : [];
             const spans = autoSpans.length ? [...autoSpans, ...getSpans(marks, spanRef(ref))] : getSpans(marks, spanRef(ref));
             return (
               <React.Fragment key={v}>
@@ -920,7 +947,7 @@ export default function BibleReader({ email = null }) {
                   {/* Tap the verse number for its study panel: Copy + the unions. */}
                   <button type="button" onClick={() => setOpenVerse(open ? null : v)} aria-expanded={open}
                     title={`${ref} — cross-references & copy`}
-                    className="text-[0.625rem] text-[#5A6E3D] font-semibold mt-1 w-6 shrink-0 text-right hover:text-[#B85838] focus:outline focus:outline-2 focus:outline-[#B85838]" style={mono}>{v}</button>
+                    className="text-[0.625rem] text-[#5A6E3D] font-semibold mt-1 w-6 shrink-0 text-right hover:text-[#B85838] focus:outline focus:outline-2 focus:outline-[#B85838]" style={{ ...mono, ...numberCss(mark) }}>{v}</button>
                   <p className="text-sm text-[#1A1815] leading-relaxed flex-1" style={serif}
                     onMouseUp={(e) => onSelect(ref, e.currentTarget)} onTouchEnd={(e) => onSelect(ref, e.currentTarget)}>
                     {/* Auto spans (theme or voice) render UNDER the reader's own

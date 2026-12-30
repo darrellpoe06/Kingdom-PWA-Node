@@ -193,7 +193,7 @@ export const CAMERA_REACH = Object.freeze({
   member: { by: 'family key', words: 'A member on this instance reads the cameras with the family key, not with a grant.' },
   tenant: { by: 'door grant', words: 'The tenant sees what is shared with this door, once they have signed in.' },
   household: { by: 'door grant', words: 'A household member sees what is shared with this door, once they have signed in.' },
-  worker: { by: 'own grant', words: 'A 1099 worker is given cameras one person at a time, never by the door. Pick them below if they are signed into this door: what you tick shows on the Cameras tab of their Poe Properties app, no Family Operating Systems app needed. Without an account they get a link to text.' },
+  worker: { by: 'own grant', words: 'A 1099 worker is given cameras one person at a time, never by the door. Pick them below if they are signed into this door: what you tick shows on the Cameras tab of their Poe Properties app, no PoeTech app needed. Without an account they get a link to text.' },
   guest: { by: 'own grant', words: 'A short-stay guest never signs into the door. Give them access by name and send the link; that is the only way a camera reaches them.' },
 });
 export function cameraReach(role) {

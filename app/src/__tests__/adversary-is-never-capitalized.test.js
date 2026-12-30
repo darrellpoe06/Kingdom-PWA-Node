@@ -39,6 +39,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { NEVER_CAPITALIZED } from '../lib/typographic-theology.js';
+import { SPIRITS, NOT_HIM } from './helpers/living-lesson-gate.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = join(HERE, '..');
@@ -148,6 +149,36 @@ describe('the adversary is never capitalized in anything we author', () => {
       }
     }
     expect(offenders, `the adversary is capitalized in our voice here:\n  ${offenders.join('\n  ')}`).toEqual([]);
+  });
+});
+
+// =============================================================================
+// NO SPIRIT BUT THE HOLY SPIRIT (Darrell 2026-12-23, DR-2286)
+// =============================================================================
+// "Spirits are real, and He is stronger." opened a quiz answer in L596: our own
+// sentence, and an ordinary sentence capital on an evil thing. The names above
+// were guarded and the word "spirits" was not. Quotations stay as the text has
+// them ("the seven Spirits of God", Revelation 5:6). A capital "Spirit" beside
+// a word that can only mean a man's spirit or an evil one is caught as well.
+// A JSON file escapes its quotes; a double-quoted span there is still a quotation.
+const spoken = (src) => ourVoice(src.replace(/\\"[\s\S]*?\\"/g, ' '));
+
+describe('no spirit but the Holy Spirit carries a capital', () => {
+  // Titles of things other people made keep their maker's spelling.
+  const EXEMPT = /living-lessons-sources\.json|scripture-web\.js|who-he-is-data\.json/;
+  it('not in a sentence, not to open one, and not in a title', () => {
+    const offenders = [];
+    for (const file of FILES.filter((f) => !EXEMPT.test(f))) {
+      const ours = spoken(readFileSync(file, 'utf8'));
+      for (const re of [SPIRITS, NOT_HIM])
+        for (const m of ours.matchAll(re)) offenders.push(`${file.slice(file.indexOf('/src/'))}: ...${ours.slice(Math.max(0, m.index - 50), m.index + 50).replace(/\s+/g, ' ')}...`);
+    }
+    expect(offenders).toEqual([]);
+  });
+  it('PROVEN-TO-CATCH: the line he read, and never Him', () => {
+    expect('Spirits are real, and He is stronger.'.match(SPIRITS)).toHaveLength(1);
+    expect('an evil Spirit'.match(NOT_HIM)).toHaveLength(1);
+    expect('His own Spirit, the Holy Spirit, the Spirit of Yahweh'.match(NOT_HIM)).toBeNull();
   });
 });
 

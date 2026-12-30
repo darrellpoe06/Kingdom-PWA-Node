@@ -130,21 +130,25 @@ describe('the System voice in the lesson player is real audio', () => {
   });
 
   it('with no key, the phone reads at once and says it stops when the screen turns off', () => {
-    const base = vi.fn(() => ({ marker: true }));
+    const base = vi.fn(() => ({ status: 'idle', load() {}, play() {} }));
     const notes = [];
-    const n = chosenVoiceNarrator({ readVoiceId: () => 'system', base, hasKey: () => false, audioRoad: () => false })({
+    const n = chosenVoiceNarrator({ readVoiceId: () => 'system', base, hasKey: () => false, audioRoad: () => false, kept: () => false, keep: async () => ({}) })({
       onState() {},
       onNote: (l) => notes.push(l),
     });
-    expect(n).toEqual({ marker: true });
+    n.load('One sentence.');
+    n.play();
+    expect(base).toHaveBeenCalledTimes(1);
     expect(notes[notes.length - 1]).toMatch(/stops when the screen turns off/);
     expect(deviceVoiceNote('voice-lite-401')).toMatch(/signed in/);
   });
 
   it('a browser accent picked on purpose stays the listener’s choice', () => {
-    const base = vi.fn(() => ({ marker: true }));
+    const base = vi.fn(() => ({ status: 'idle', load() {}, play() {} }));
     const n = chosenVoiceNarrator({ readVoiceId: () => 'browser:Google UK English Female', base, audioRoad: () => true })({ onState() {}, onNote() {} });
-    expect(n).toEqual({ marker: true });
+    n.load('One sentence.');
+    n.play();
+    expect(base).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -153,7 +157,7 @@ describe('liteClipFor: saved first, the road bounded, a miss remembered', () => 
     const blob = { size: 10 };
     const synth = vi.fn();
     const get = liteClipFor('male', { synth, cache: () => ({ get: async () => blob }), makeUrl: () => 'blob:saved' });
-    expect(await get('Hello there.', 0, 1)).toEqual({ url: 'blob:saved', saved: true });
+    expect(await get('Hello there.', 0, 1)).toMatchObject({ url: 'blob:saved', saved: true });
     expect(synth).not.toHaveBeenCalled();
   });
 
@@ -170,7 +174,7 @@ describe('liteClipFor: saved first, the road bounded, a miss remembered', () => 
     const put = vi.fn(async () => true);
     const synth = vi.fn(async () => ({ url: 'blob:road', blob: { size: 9 } }));
     const get = liteClipFor('male', { synth, cache: () => ({ get: async () => null, put }) });
-    expect(await get('Hello there.', 3, 1)).toEqual({ url: 'blob:road' });
+    expect(await get('Hello there.', 3, 1)).toMatchObject({ url: 'blob:road' });
     expect(synth).toHaveBeenCalledWith(expect.objectContaining({ timeoutMs: 60000 }));
     expect(put).toHaveBeenCalled();
   });

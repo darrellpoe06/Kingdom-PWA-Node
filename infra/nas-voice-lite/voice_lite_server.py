@@ -57,6 +57,7 @@
 # Installed + kept running by infra/nas-voice-lite/install.sh via services-sync.
 # =============================================================================
 import argparse
+import array
 import hashlib
 import hmac
 import json
@@ -89,6 +90,11 @@ CACHE_MAX_BYTES = int(os.environ.get("VOICE_LITE_CACHE_BYTES", str(400 * 1024 * 
 VOICES = {
     "male": "en_US-ryan-medium",
     "female": "en_US-amy-medium",
+    # DR-2533: voices a person may keep on the phone, spoken by the house too.
+    "john": "en_US-john-medium",
+    "norman": "en_US-norman-medium",
+    "bryce": "en_US-bryce-medium",
+    "kristin": "en_US-kristin-medium",
 }
 DEFAULT_VOICE = "male"
 
@@ -143,6 +149,98 @@ def bearer_ok(header_value, expected):
     if not expected or not header_value or not header_value.lower().startswith("bearer "):
         return False
     return hmac.compare_digest(header_value[7:].strip(), expected)
+
+
+# THE FAMILY'S VOICES (DR-2539). Darrell 2026-12-29: "This is an African-American church... we need to make sure we hear ourselves."
+# Twelve voices blended from his own by ZONOS3-Mini (Zyphra; weights Apache-2.0, program MIT), named by him for his family. They are made
+# here, on this box, by a program kept with us; nothing is sent anywhere. Measured here 2026-12-30: about 12 s to make 10 s of reading,
+# so one is made at a time, the next reader waits a moment instead of being refused, and every clip is kept (its own cache, never pruned
+# by the everyday voices). What each voice IS stays on this box, never in the public repository.
+FAMILY = ("michael", "james", "joseph", "bo", "isaac", "nancy", "elaine", "sharon", "cheryl", "jeanette", "lynette", "anice")
+FAMILY_HOME = os.environ.get("VOICE_FAMILY_HOME", "/volume1/PoeTech/voice-maker")
+FAMILY_WAIT = float(os.environ.get("VOICE_FAMILY_WAIT", "50"))
+FAMILY_CACHE_MAX_BYTES = int(os.environ.get("VOICE_FAMILY_CACHE_BYTES", str(60 * 1024 * 1024 * 1024)))
+FAMILY_FILES = ("zonos3-cli", "backbone-ptq.gguf", "zac-keep2.gguf", "spk-encoder.gguf", "steer.gguf")
+
+
+# EVERY WORD IS HEARD (DR-2569). Darrell 2026-12-30: "some of these voices don't enunciate the words appropriately to comprehend what
+# exactly is being discussed." Measured the same day with a listening program, six hard sentences in each of the twelve: at the pace
+# they are made, 99 to 100 of every 100 words came back; at 2x only 77 to 95 did, and it was the small words that were gone ("for us",
+# "a curse"). The voice maker runs some sentences at 240 words a minute and others at 135, and a sentence already hurried has nothing
+# left to give when a listener speeds it up. The slowest voice was the clearest. So each sentence is brought to one steady pace, only
+# ever slowed, and the sounds that tell words apart (s, t, f, th, k) are lifted out of the low hum. After: 97 of 100 at 2x.
+FAMILY_SOUND = "2"  # part of a clip's name: a clip made before this is never handed out as this sound
+STEADY_WPM = 165.0
+SLOWEST = 0.72
+CLEAR = ("highpass=f=85,equalizer=f=280:t=q:w=1:g=-2.5,equalizer=f=3000:t=q:w=0.9:g=4.5,equalizer=f=6000:t=q:w=1.2:g=3,"
+         "acompressor=threshold=-24dB:ratio=3:attack=4:release=90:makeup=4")
+
+
+def spoken_seconds(path):
+    """How long somebody is really speaking in a 16-bit WAV: from the first sound to the last. None when it cannot be read."""
+    try:
+        with wave.open(path, "rb") as w:
+            if w.getsampwidth() != 2 or not w.getframerate():
+                return None
+            a = array.array("h", w.readframes(w.getnframes()))
+            step = max(1, w.getnchannels())
+            loud = [i for i in range(0, len(a), 32 * step) if abs(a[i]) > 330]
+            return (loud[-1] - loud[0]) / float(step * w.getframerate()) if loud else None
+    except (wave.Error, EOFError, OSError, ValueError):
+        return None
+
+
+def steady_pace(seconds, text):
+    """What to slow a sentence to, so every sentence comes at the same pace: 1.0 leaves it alone. Never hurries one. Pure."""
+    words = len(str(text or "").split())
+    if not seconds or words < 4:
+        return 1.0
+    return round(min(1.0, max(SLOWEST, STEADY_WPM / (words / seconds * 60.0))), 3)
+
+
+class Family:
+    """One sentence in one of the family's voices, through the voice maker on this box."""
+
+    def __init__(self, home=FAMILY_HOME, ffmpeg=None):
+        self.home = home
+        self.ffmpeg = ffmpeg
+        self.one = threading.Lock()
+
+    def available_voices(self):
+        if not all(os.path.isfile(os.path.join(self.home, f)) for f in FAMILY_FILES):
+            return []
+        return [v for v in FAMILY if os.path.isfile(os.path.join(self.home, "voices", v + ".npy"))]
+
+    def program(self):
+        # DSM's own C library is older than the program was built for, so it runs on the one kept beside it.
+        loader = os.path.join(self.home, "rt", "ld-linux-x86-64.so.2")
+        cli = os.path.join(self.home, "zonos3-cli")
+        return [loader, "--library-path", os.path.join(self.home, "rt"), cli] if os.path.isfile(loader) else [cli]
+
+    def synthesize(self, text, voice, out_path, speed=1.0, seed=7):
+        made = out_path + ".made.wav"
+        try:
+            subprocess.run(
+                ["nice", "-n", "5"] + self.program() + [
+                    os.path.join(self.home, "backbone-ptq.gguf"), "--tts", text, made,
+                    "--speaker-embedding", os.path.join(self.home, "voices", voice + ".npy"), "--seed", str(seed)],
+                check=True, timeout=SYNTH_TIMEOUT, cwd=self.home, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            raw = wav_seconds(made)
+            if self.ffmpeg:
+                # Clear, steady, one loudness for all twelve, and the pace that was asked for, with the words left whole.
+                pace = round(max(0.5, clamp_speed(speed) * steady_pace(spoken_seconds(made), text)), 3)
+                tune = CLEAR + ",loudnorm=I=-16:TP=-1.5:LRA=11" + ("" if pace == 1.0 else ",atempo=%s" % pace)
+                subprocess.run([self.ffmpeg, "-y", "-loglevel", "error", "-i", made, "-af", tune, "-ar", "44100", "-ac", "1", out_path],
+                               check=True, timeout=SYNTH_TIMEOUT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            else:
+                shutil.copyfile(made, out_path)
+            return raw  # how long it was as it was made: what tells babble from words, before anything is slowed
+        finally:
+            try:
+                os.remove(made)
+            except OSError:
+                pass
 
 
 class Piper:
@@ -298,9 +396,11 @@ def prune_cache(cache_dir, max_bytes):
     return removed
 
 
-def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=None):
+def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=None, family=None):
     gate = threading.BoundedSemaphore(max_inflight)
-    os.makedirs(cache_dir, exist_ok=True)
+    everyday_cache = cache_dir
+    family_cache = os.path.join(cache_dir, "family")
+    os.makedirs(family_cache if family else cache_dir, exist_ok=True)
     formats = ["wav", "opus"] if encoder else ["wav"]
 
     class Handler(BaseHTTPRequestHandler):
@@ -339,7 +439,7 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
                 self.send_header("Access-Control-Allow-Origin", o)
                 self.send_header("Vary", "Origin")
                 self.send_header("Access-Control-Expose-Headers",
-                                 "Content-Length, Content-Type, Accept-Ranges")
+                                 "Content-Length, Content-Type, Accept-Ranges, X-Voice-Lite-Voice")
             BaseHTTPRequestHandler.end_headers(self)
 
         def do_OPTIONS(self):
@@ -364,6 +464,8 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
             self.end_headers()
             self.wfile.write(data)
 
+        speaking = ""  # whose voice this answer is in, said in its header
+
         def _audio(self, path, fmt="wav", keep=True):
             with open(path, "rb") as fh:
                 data = fh.read()
@@ -374,13 +476,60 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
             # browser either: the next play asks again and may get a good one.
             self.send_header("Cache-Control", "private, max-age=86400" if keep else "no-store")
             self.send_header("X-Voice-Lite-Clip", "kept" if keep else "suspect")
+            self.send_header("X-Voice-Lite-Voice", self.speaking)
             self.end_headers()
             self.wfile.write(data)
 
         def _wav(self, path, keep=True):
             return self._audio(path, "wav", keep)
 
-        def _opus_or_wav(self, wav_path, key):
+        def _family(self, text, voice, speed, want, fresh):
+            """One of the family's voices: kept for good once made, and one made at a time."""
+            if voice not in family.available_voices():
+                return self._json(409, {"error": "no-such-voice"})
+            self.speaking = voice
+            key = cache_key("%s~%s" % (voice, FAMILY_SOUND), text, speed)
+            out = os.path.join(family_cache, key + ".wav")
+            opus = os.path.join(family_cache, key + ".opus")
+            if not fresh:
+                if want == "opus" and os.path.isfile(opus) and os.path.getsize(opus) > 0:
+                    os.utime(opus, None)
+                    return self._audio(opus, "opus")
+                if os.path.isfile(out) and os.path.getsize(out) > 44:
+                    return self._opus_or_wav(out, key, family_cache) if want == "opus" else self._wav(out)
+            if not family.one.acquire(timeout=FAMILY_WAIT):
+                return self._json(503, {"error": "busy", "max_inflight": 1})
+            try:
+                if not fresh and os.path.isfile(out) and os.path.getsize(out) > 44:
+                    pass  # another reader asked for the same words while this one waited
+                else:
+                    fd, tmp = tempfile.mkstemp(suffix=".wav", dir=family_cache)
+                    os.close(fd)
+                    try:
+                        for seed in (7, 1, 3):  # words lost or added show in the length: made again, differently
+                            raw = family.synthesize(text, voice, tmp, speed, seed)
+                            short = too_short_for_words(wav_seconds(tmp), text, speed) if raw is None else too_short_for_words(raw, text)
+                            if os.path.getsize(tmp) > 44 and not short:
+                                break
+                        if os.path.getsize(tmp) <= 44:
+                            raise RuntimeError("empty clip")
+                        os.replace(tmp, out)
+                        try:
+                            os.remove(opus)
+                        except OSError:
+                            pass
+                    except Exception:  # noqa: BLE001 -- any failure is one honest 502
+                        try:
+                            os.remove(tmp)
+                        except OSError:
+                            pass
+                        return self._json(502, {"error": "synthesis-failed"})
+            finally:
+                family.one.release()
+            prune_cache(family_cache, FAMILY_CACHE_MAX_BYTES)
+            return self._opus_or_wav(out, key, family_cache) if want == "opus" else self._wav(out)
+
+        def _opus_or_wav(self, wav_path, key, cache_dir=everyday_cache):
             """Serve the Opus shape of a cached WAV, encoding it once; WAV when it cannot be made."""
             out = os.path.join(cache_dir, key + ".opus")
             if os.path.isfile(out) and os.path.getsize(out) > 0:
@@ -411,7 +560,7 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
             voices = engine.available_voices()
             if not voices:
                 return self._json(503, {"ok": False, "error": "piper-not-installed", "reason": "piper or its voices are not on this box yet; the installer downloads them one file per cycle"})
-            return self._json(200, {"ok": True, "voices": voices, "formats": formats, "code": CODE_SHA})
+            return self._json(200, {"ok": True, "voices": voices, "family": family.available_voices() if family else [], "formats": formats, "code": CODE_SHA})
 
         def do_POST(self):
             path = self.path.split("?", 1)[0]
@@ -433,6 +582,8 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
                 return self._json(400, {"error": "bad-json"})
             text = " ".join(str(body.get("text") or "").split())
             voice = body.get("voice") if body.get("voice") in VOICES else DEFAULT_VOICE
+            if body.get("voice") in FAMILY and not family:
+                return self._json(409, {"error": "no-such-voice"})
             # The shape asked for: "opus" is honoured only when this box can
             # make it; anything else, or no encoder, is WAV as before.
             want = body.get("format") if body.get("format") in FORMATS else "wav"
@@ -443,8 +594,14 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
                 return self._json(400, {"error": "text-required"})
             if len(text) > MAX_CHARS:
                 return self._json(413, {"error": "text-too-long", "max": MAX_CHARS})
+            if family and body.get("voice") in FAMILY:
+                return self._family(text, body.get("voice"), speed, want, bool(body.get("fresh")))
             if not engine.available_voices():
                 return self._json(503, {"ok": False, "error": "piper-not-installed", "reason": "piper or its voices are not on this box yet; the installer downloads them one file per cycle"})
+            # A voice this box has not downloaded yet is refused, never read in another's (DR-2533).
+            if voice not in ("male", "female") and voice not in engine.available_voices():
+                return self._json(409, {"error": "no-such-voice"})
+            self.speaking = voice
             key = cache_key(voice, text, speed)
             out = os.path.join(cache_dir, key + ".wav")
             # fresh: true (DR-1131, measured 2026-10-20): re-synthesize and
@@ -617,6 +774,16 @@ def _selftest():
     calls = eng.calls
     s, _, b = req("POST", "/voice-lite/speak", {"text": "In the beginning  was the Word.", "voice": "female"})
     check(s == 200 and eng.calls == calls, "the same paragraph is served from the cache, not re-synthesized")
+    c = HTTPConnection("127.0.0.1", port, timeout=10)
+    c.request("POST", "/speak", body=json.dumps({"text": "John here.", "voice": "john"}), headers={"Authorization": "Bearer sekret"})
+    r = c.getresponse(); r.read()
+    check(r.status == 200 and r.getheader("X-Voice-Lite-Voice") == "john" and eng.voices_seen[-1] == "john", "a voice picked by name reads, and the answer says whose it is")
+    c.close()
+    have = eng.available_voices
+    eng.available_voices = lambda: ["male", "female"]
+    s, _, b = req("POST", "/speak", {"text": "Not here yet.", "voice": "john"})
+    check(s == 409 and b"no-such-voice" in b, "a voice not downloaded here is refused, never read in another man's")
+    eng.available_voices = have
     req("POST", "/speak", {"text": "Unknown voice.", "voice": "robot"})
     check(eng.voices_seen[-1] == DEFAULT_VOICE, "an unknown voice falls back to the default")
     # A CAPITAL AFTER EVERY SENTENCE END, BEFORE PIPER (2026-10-20): the exact
@@ -807,6 +974,53 @@ def _selftest():
     check(tuple(CORS_ALLOWED_ORIGINS) == _H.ALLOWED_ORIGINS,
           "the LIVE allowlist is exactly what these checks pin")
 
+    # The family's voices (DR-2539): their own cache, one at a time, and never another voice under their name.
+    class _Fam(Family):
+        def __init__(self):
+            Family.__init__(self, home="/nowhere")
+            self.calls = []
+            self.short = 0
+
+        def available_voices(self):
+            return ["anice"]
+
+        def synthesize(self, text, voice, out_path, speed=1.0, seed=7):
+            self.calls.append((voice, speed, seed))
+            with wave.open(out_path, "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(8000)
+                secs = 0.2 if len(self.calls) <= self.short else 0.3 * len(text.split())
+                w.writeframes(b"\x01\x00" * int(8000 * secs))
+
+    fam = _Fam()
+    tmpdir3 = tempfile.mkdtemp()
+    srv3 = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(eng, "sekret", tmpdir3, max_inflight=1, family=fam))
+    threading.Thread(target=srv3.serve_forever, daemon=True).start()
+
+    def ask(voice, text="Grace and peace to you and to all of your house"):
+        import urllib.error
+        import urllib.request
+        req = urllib.request.Request("http://127.0.0.1:%d/speak" % srv3.server_address[1], method="POST",
+                                     data=json.dumps({"text": text, "voice": voice}).encode(),
+                                     headers={"Authorization": "Bearer sekret", "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            return e.code
+
+    check(ask("anice") == 200 and fam.calls == [("anice", 1.0, 7)], "a family voice is made by the voice maker")
+    check(ask("anice") == 200 and len(fam.calls) == 1, "and kept: the second reader waits for nothing")
+    check(steady_pace(3.0, "one two three four five six seven eight nine ten eleven twelve") == 0.72, "a sentence that races is slowed, no further than plain speech")
+    check(steady_pace(6.0, "one two three four five six seven eight nine ten eleven twelve") == 1.0, "a sentence already steady is left alone, and none is ever hurried")
+    check(steady_pace(None, "a b c d e") == 1.0 and steady_pace(1.0, "Amen.") == 1.0, "a clip that cannot be read, or a word or two, is left alone")
+    check(ask("bo") == 409, "a family voice not on this box is refused, never read in another's")
+    check(len(os.listdir(os.path.join(tmpdir3, "family"))) == 1, "in a cache of its own")
+    fam.short = 2
+    check(ask("anice", "These are other words that nobody asked for before") == 200 and fam.calls[-1][2] == 1, "words that were lost are made again")
+    srv3.shutdown()
+
     srv.shutdown()
     print("voice-lite selftest: " + ("OK" if not failures else f"{len(failures)} FAILURE(S)"))
     return 1 if failures else 0
@@ -827,8 +1041,9 @@ def main():
     engine = Piper(a.home)
     ffmpeg = find_ffmpeg(a.home)
     encoder = OpusEncoder(ffmpeg) if ffmpeg else None
-    srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(engine, token, os.path.join(a.home, "cache"), encoder=encoder))
-    print(f"voice-lite on 127.0.0.1:{a.port}, voices: {engine.available_voices()}, opus: {ffmpeg or 'no ffmpeg with libopus (WAV only)'}")
+    family = Family(ffmpeg=ffmpeg)
+    srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(engine, token, os.path.join(a.home, "cache"), encoder=encoder, family=family))
+    print(f"voice-lite on 127.0.0.1:{a.port}, voices: {engine.available_voices()}, family: {family.available_voices()}, opus: {ffmpeg or 'no ffmpeg with libopus (WAV only)'}")
     srv.serve_forever()
 
 

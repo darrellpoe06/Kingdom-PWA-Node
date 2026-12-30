@@ -1294,6 +1294,14 @@ def main():
         write_ledger(home, "error", error=f"{e.__class__.__name__}: {e}"[:300])
         print(f"lesson-queue-census: error {e.__class__.__name__}: {e}")
         return 1
+    # ARI LOOKS FOR GAPS on the same clock (DR-2326): the database finds each line
+    # where work has waited too long, puts right what it can, and keeps the rest.
+    # One call; a refusal never costs the census.
+    try:
+        gaps = rest(url, key, "POST", "rpc/find_workflow_gaps", {})
+        print(f"workflow-gaps: {gaps} open")
+    except (OSError, ValueError, KeyError) as e:
+        print(f"workflow-gaps: could not look ({e.__class__.__name__})")
     write_ledger(home, what, body)
     print(f"lesson-queue-census: {what} {body}")
     return 0

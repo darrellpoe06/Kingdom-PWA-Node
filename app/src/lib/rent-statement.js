@@ -70,6 +70,6 @@ export function buildTenantStatement({ doorName = '', tenantName = '', rows = []
     lines.push(balance > 0 ? `Balance outstanding: ${money(balance)}` : 'Paid in full for the months shown.');
   }
   lines.push('');
-  lines.push('Recorded in Family Operating Systems — no money moves in the app; this is a record of payments entered.');
+  lines.push('Recorded in PoeTech — no money moves in the app; this is a record of payments entered.');
   return lines.join('\n');
 }

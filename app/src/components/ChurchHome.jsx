@@ -16,6 +16,7 @@
 // ChurchOneVoice) came along untouched; COLG_DEFAULT_CHURCH moved to
 // lib/default-church.js so the shell's seed and this module share one record.
 // =============================================================================
+import { useWhatWeHave } from '../lib/what-we-have.js';
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { openFloating, closeFloating, isFloating, subscribeFloating } from '../lib/floating-player.js';
 import VideoSkip from './VideoSkip.jsx';
@@ -49,6 +50,8 @@ import { parishLifeEvents, parishLifePast } from '../lib/parish-life.js';
 import { useChurchCalendarRows, useCalendarAccess, addCalendarEvents, postCalendarEvent, removeCalendarEvent } from '../lib/church-calendar-sync.js';
 import { churchDateKey } from '../lib/home-week.js';
 import { siteIsTheChurchs } from '../lib/church-site.js';
+import { askForTheList, fromOurRecords } from '../lib/past-sermons.js';
+import { fetchPublicSermons } from '../lib/choir-sync.js';
 
 // serviceDate — a feed's ISO `published` as a short calendar date; '' when it
 // cannot be read, so a recording with no date still lists by its title.
@@ -178,6 +181,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
   const [prError, setPrError] = useState('');
   const [showPrForm, setShowPrForm] = useState(false);
   const [ministryInterest, setMinistryInterest] = useState({ name: '', email: '', interest: '', skills: '' });
+  useWhatWeHave(setMinistryInterest, { name: 'name', email: 'email' });
   const [showMinistryForm, setShowMinistryForm] = useState(false);
   const [ministryNote, setMinistryNote] = useState('');
 
@@ -318,15 +322,19 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
   // newest item is what the player above is showing, so the strip lists the ones
   // BELOW it. Degrades to nothing on any failure — never blocks the page.
   const [recentVids, setRecentVids] = useState([]);
+  const churchSite = c.site;
   useEffect(() => {
     if (!/^UC[A-Za-z0-9_-]{22}$/.test(liveChannelId)) { setRecentVids([]); return undefined; }
     let cancelled = false;
     fetch(`/api/church-recent?channel=${encodeURIComponent(liveChannelId)}`)
       .then((r) => (r.ok ? r.text() : ''))
-      .then((xml) => { if (!cancelled) setRecentVids(parseYoutubeFeed(xml, 15)); })
-      .catch(() => { if (!cancelled) setRecentVids([]); });
+      .then((xml) => parseYoutubeFeed(xml, 15))
+      .catch(() => [])
+      // YouTube's feed goes quiet at times (2026-12-27). Our own records hold the same services.
+      .then((vids) => (vids.length || !siteIsTheChurchs(churchSite) ? vids : fetchPublicSermons().then((rows) => fromOurRecords(rows)).catch(() => [])))
+      .then((vids) => { if (!cancelled) setRecentVids(vids); });
     return () => { cancelled = true; };
-  }, [liveChannelId]);
+  }, [liveChannelId, churchSite]);
   // The 5 BELOW the one now playing (the player shows the newest item).
   const priorStreams = recentVids.slice(1, 6);
   // PAST SERVICES PLAY (DR-1506; Darrell 2026-11-13, from the live door's Past
@@ -335,6 +343,11 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
   // chosen one becomes the player's source (and opens in the shell's
   // mini-player, so the reader stays where they are). Null = the newest.
   const [chosenVideoId, setChosenVideoId] = useState(null);
+  const playHere = (v) => {
+    setChosenVideoId(v.videoId);
+    markArrivalsSeen(SCREEN_KINDS.church); // playing a recording is looking at it
+    openFloating({ src: worshipPlayerSrc(liveChannelId, v.videoId), title: v.title || 'Past service' });
+  };
   const playerSrc = worshipPlayerSrc(liveChannelId, chosenVideoId || recentVids[0]?.videoId);
   // `enablejsapi=1` is what lets our own skip buttons drive the embed at all
   // (lib/youtube-embed-control.js). The KEY stays the bare playerSrc so adding
@@ -466,7 +479,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
       });
     }
     const subject = `Ministry interest — ${ministryInterest.interest || 'general'}`;
-    const body = `Name: ${ministryInterest.name}\nEmail: ${ministryInterest.email}\nMinistry of interest: ${ministryInterest.interest}\nSkills / availability:\n${ministryInterest.skills}\n\nSent from Family Operating Systems · Church tab.`;
+    const body = `Name: ${ministryInterest.name}\nEmail: ${ministryInterest.email}\nMinistry of interest: ${ministryInterest.interest}\nSkills / availability:\n${ministryInterest.skills}\n\nSent from PoeTech Family OS · Church tab.`;
     // Open the church's Stay Connected page so the parishioner can paste/forward;
     // when contactEmail is set, open a proper mailto instead.
     if (c.contactEmail) {
@@ -651,12 +664,12 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
                   <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 list-none p-0 m-0">
                     {priorStreams.map((v) => (
                       <li key={v.videoId}>
-                        <a
-                          href={v.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="block group focus:outline focus:outline-2 focus:outline-[#B85838]"
-                          title={v.title}
+                        <button
+                          type="button"
+                          onClick={() => playHere(v)}
+                          className="block w-full text-left group focus:outline focus:outline-2 focus:outline-[#B85838]"
+                          aria-label={`Play: ${v.title || 'Livestream'}`}
+                          data-testid={`recent-${v.videoId}`}
                         >
                           <div className="relative aspect-video bg-[#1A1815] overflow-hidden border border-[#E8E4DC]">
                             {v.thumbnail && (
@@ -667,7 +680,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
                           <div className="mt-1 text-[0.6875rem] leading-tight text-[#1A1815] line-clamp-2 group-hover:text-[#B85838]" style={{ fontFamily: '"Fraunces", serif' }}>
                             {v.title || 'Livestream'}
                           </div>
-                        </a>
+                        </button>
                       </li>
                     ))}
                   </ul>
@@ -706,6 +719,9 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
                     id: 'sermons',
                     label: 'Past sermons',
                     icon: 'book',
+                    // Our own tab holds every message by date and plays it here (Darrell 2026-12-27). Another
+                    // church's home keeps the list below, because that tab is this church's library.
+                    go: setChurchView && siteIsTheChurchs(c.site) ? () => { askForTheList(); setChurchView('pulpit'); } : null,
                     render: () => (
                       <>
           <section aria-labelledby="sermons-h" className="bg-white border border-[#1A1815] p-4" data-testid="past-services">
@@ -720,11 +736,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
                   <li key={v.videoId} className="py-2 flex items-center gap-3">
                     <button
                       type="button"
-                      onClick={() => {
-                        setChosenVideoId(v.videoId);
-                        markArrivalsSeen(SCREEN_KINDS.church); // playing a recording is looking at it
-                        openFloating({ src: worshipPlayerSrc(liveChannelId, v.videoId), title: v.title || 'Past service' });
-                      }}
+                      onClick={() => playHere(v)}
                       className="flex items-center gap-3 flex-1 min-w-0 text-left group focus:outline focus:outline-2 focus:outline-[#B85838]"
                       aria-label={`Play: ${v.title || 'Past service'}`}
                       data-testid={`past-service-${v.videoId}`}
@@ -740,30 +752,14 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
                         </span>
                       </span>
                     </button>
-                    <a
-                      href={v.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="shrink-0 text-[0.625rem] uppercase tracking-wider font-semibold text-[#B85838] hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                    >
-                      YouTube
-                    </a>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="text-sm text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }} data-testid="past-services-empty">
                 {liveChannelId
-                  ? 'The channel\u2019s recordings did not come back just now. Every past service is on the church\u2019s YouTube channel.'
-                  : 'No YouTube channel is set for this church yet, so there are no recordings to list.'}
-                {channelUrl && (
-                  <>
-                    {' '}
-                    <a href={channelUrl} target="_blank" rel="noopener noreferrer" className="underline text-[#B85838]">
-                      Open the channel
-                    </a>
-                  </>
-                )}
+                  ? 'The newest recordings did not come back just now. Try again in a moment.'
+                  : 'No channel is set for this church yet, so there are no recordings to list.'}
               </p>
             )}
             {setChurchView && (
@@ -1116,7 +1112,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
           <ChurchArchive status={signedIn ? archiveRows.status : 'signed-out'} rows={archiveRows.rows} archivedEvents={archivedOfficeEvents} />
         )}
       </ChurchCalendar>
-      <ChurchOfficeBoard digest={office} />
+      <ChurchOfficeBoard digest={office} events={calendarEvents} todayKey={churchDateKey(new Date())} />
       {/* SERVICE TIMES + SAVE TO CALENDAR */}
       {(c.services || []).length > 0 && (
         <section aria-labelledby="svc-h">
@@ -1188,13 +1184,13 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
             <span className="text-[0.625rem] uppercase tracking-wider px-2 py-1 border border-[#5A6E3D] text-[#5A6E3D] shrink-0">Default</span>
           </div>
         </div>
-        <p className="text-xs text-[#5A5751] mt-3" style={{ fontFamily: '"Fraunces", serif' }}>More churches coming as they join Family Operating Systems.</p>
+        <p className="text-xs text-[#5A5751] mt-3" style={{ fontFamily: '"Fraunces", serif' }}>More churches coming as they join PoeTech.</p>
         <div className="mt-2">
           <button type="button" onClick={() => { setShowInviteForm(!showInviteForm); setInviteSent(false); setInviteError(''); }} className="text-xs uppercase tracking-wider px-3 py-2 border border-[#B85838] text-[#B85838] hover:bg-[#B85838] hover:text-white focus:outline focus:outline-2 focus:outline-[#B85838]">{showInviteForm ? '× Close' : 'Your church not here? Invite them'}</button>
         </div>
         {showInviteForm && !inviteSent && (
           <div className="mt-3 bg-[#FAF8F4] border border-[#B85838] p-3 space-y-2">
-            <p className="text-xs text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>Tell us about your church home and we'll reach out about joining the Family Operating Systems partner directory.</p>
+            <p className="text-xs text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>Tell us about your church home and we'll reach out about joining the PoeTech partner directory.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div><label htmlFor="inv-church" className={labelCls}>Church name</label><input id="inv-church" className={fieldCls} value={inviteForm.churchName} onChange={e => setInviteForm({ ...inviteForm, churchName: e.target.value })} /></div>
               <div><label htmlFor="inv-city" className={labelCls}>City / state</label><input id="inv-city" className={fieldCls} value={inviteForm.city} onChange={e => setInviteForm({ ...inviteForm, city: e.target.value })} /></div>
@@ -1223,7 +1219,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
         )}
         {inviteSent && (
           <p className="mt-3 text-sm bg-[#FAF8F4] border border-[#5A6E3D] p-3" style={{ fontFamily: '"Fraunces", serif' }}>
-            Thank you — we'll reach out about joining the Family Operating Systems partner directory. Partner churches are Word-first, non-denominational in posture, and Christ-confessing.
+            Thank you — we'll reach out about joining the PoeTech partner directory. Partner churches are Word-first, non-denominational in posture, and Christ-confessing.
           </p>
         )}
       </section>

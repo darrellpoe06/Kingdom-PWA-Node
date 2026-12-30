@@ -28,7 +28,7 @@ import { Btn, Card, Empty } from './tab-kit.jsx';
  * Rooms. Adding one is a row, not a deploy — and the bed/bath figure in the
  * header is COUNTED from the list below it, so the two cannot disagree.
  */
-export default function RoomsTab({ door, rooms = [], photos = [], canManage = false, onAdd, onPatch, busy = false }) {
+export default function RoomsTab({ door, rooms = [], photos = [], canManage = false, canRemove = false, onAdd, onPatch, busy = false }) {
   const [name, setName] = useState('');
   const [kind, setKind] = useState('');
   const [error, setError] = useState('');
@@ -267,9 +267,11 @@ export default function RoomsTab({ door, rooms = [], photos = [], canManage = fa
                       <Btn onClick={() => startEdit(room)} disabled={busy} data-testid={`room-edit-open-${room.id}`}>
                         Edit
                       </Btn>
-                      <Btn onClick={() => remove(room)} disabled={busy}>
-                        Remove
-                      </Btn>
+                      {canRemove && (
+                        <Btn onClick={() => remove(room)} disabled={busy}>
+                          Remove
+                        </Btn>
+                      )}
                     </span>
                   )}
                 </li>

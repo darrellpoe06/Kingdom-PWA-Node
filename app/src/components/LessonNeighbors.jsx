@@ -51,13 +51,19 @@ function Door({ testid, label, title, onClick, align = 'start', loud = false }) 
  * prev / next: { id, label, title } or null. onGo(id) opens that lesson at its
  * top; onAll() returns to the top of every lesson. unit is the course's noun.
  */
-export default function LessonNeighbors({ prev, next, onGo, onAll, unit = 'lesson' }) {
+export default function LessonNeighbors({ prev, next, onGo, onAll, unit = 'lesson', here = '' }) {
   if (!onGo || !onAll) return null;
   return (
     <nav aria-label={`Previous and next ${unit}`} data-testid="lesson-neighbors" className="mt-4 pt-3 border-t border-[#E8E4DC] flex flex-col gap-2">
       {next && <Door testid="lesson-neighbor-next" loud label={`Next ${unit} · ${next.label} →`} title={next.title} onClick={() => onGo(next.id)} />}
       {prev && <Door testid="lesson-neighbor-prev" label={`← Previous ${unit} · ${prev.label}`} title={prev.title} onClick={() => onGo(prev.id)} />}
       <Door testid="lesson-neighbor-all" align="center" label={`↑ All ${unit}s`} onClick={onAll} loud={!next} />
+      {here && (
+        <p className="text-center mt-2 mb-0" data-read-skip="" data-testid="lesson-just-read">
+          <span className="block text-[0.6875rem] uppercase tracking-wider font-semibold text-[#5A5751]">You just read</span>
+          <span className="block text-base font-semibold text-[#1A1815] [overflow-wrap:anywhere]" style={SERIF}>{here}</span>
+        </p>
+      )}
     </nav>
   );
 }

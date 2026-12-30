@@ -74,8 +74,8 @@ if (typeof arg('--parity') === 'string') {
     console.error('parity: the NAS read-back is EMPTY; drift is unknown, not zero (DR-0076)');
     process.exit(2);
   }
-  const result = parity(courses, JSON.parse(raw));
-  console.log(`curriculum parity: ${result.inStep ? 'IN STEP' : 'DRIFT'} — ${lessonCount} lessons in the code, ${result.drift.length} finding(s)`);
+  const result = parity(courses, JSON.parse(raw), { settled: JSON.parse(readFileSync(new URL('./settled-previews.json', import.meta.url), 'utf8')) });
+  console.log(`curriculum parity: ${result.inStep ? 'IN STEP' : 'DRIFT'} — ${lessonCount} lessons in the code, ${result.drift.length} finding(s); ${result.kept.length} settled draft(s) kept as history`);
   for (const d of result.drift.slice(0, 200)) console.log(`  ${describeDrift(d)}`);
   console.log(`PARITY-JSON=${JSON.stringify({ lessons: lessonCount, inStep: result.inStep, drift: result.drift.slice(0, 500) })}`);
   if (!result.inStep) process.exitCode = 1;

@@ -46,7 +46,7 @@ describe('the capability vocabulary MIRRORS the database (no second source of tr
   });
 
   it('the role ceilings match the ones the claim function enforces', () => {
-    const claim = readRepo(MIGRATION);
+    const claim = readRepo('infra/supabase/migrations-auto/0365-our-home-is-ours-and-a-worker-can-manage.sql');
     // The function's CASE arms are the server-side ceiling. Every capability the
     // app would offer for a role must appear in that role's arm.
     const arm = (role) => {
@@ -289,11 +289,11 @@ describe('the faces people actually meet', () => {
     expect(face.readOnly).toContain('rent');
   });
 
-  it('a 1099 worker with no grants sees WHY a tab is locked instead of a mystery', () => {
+  it('a 1099 worker with no grants is on call: his jobs open, the doors say WHY they are locked', () => {
     const face = resolveFace('field_worker', []);
-    const jobs = face.tabs.find((t) => t.id === 'jobs');
-    expect(jobs.locked).toBe(true);
-    expect(jobs.lockReason).toMatch(/has not turned on/);
+    const tab = (id) => face.tabs.find((t) => t.id === id);
+    expect([tab('jobs').locked, tab('document').locked, tab('doors').locked]).toEqual([false, false, true]);
+    expect(tab('doors').lockReason).toMatch(/has not turned on/);
     const granted = resolveFace('field_worker', ['property.history', 'docs.add']);
     expect(granted.tabs.filter((t) => t.locked)).toHaveLength(0);
   });

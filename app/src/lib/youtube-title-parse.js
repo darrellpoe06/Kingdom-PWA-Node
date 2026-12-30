@@ -70,7 +70,7 @@ export function extractYoutubeId(url) {
   let m;
   if ((m = url.match(/[?&]v=([\w-]{11})/))) return m[1];
   if ((m = url.match(/youtu\.be\/([\w-]{11})/))) return m[1];
-  if ((m = url.match(/\/embed\/([\w-]{11})/))) return m[1];
+  if ((m = url.match(/\/(?:embed|shorts|live)\/([\w-]{11})/))) return m[1];
   if ((m = url.match(/^([\w-]{11})$/))) return m[1];
   return null;
 }

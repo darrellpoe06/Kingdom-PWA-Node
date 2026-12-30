@@ -169,7 +169,7 @@ describe('DR-1600 the picture: signed in, a round button at the top right opens 
       'My Profile',
       'My Church',
       'Messages',
-      'SubscriptionPlus',
+      'SubscriptionPoeTech+',
       'Appearance & Accessibility',
       'Admin',
       'Log Out',

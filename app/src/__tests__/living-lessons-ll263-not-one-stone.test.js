@@ -304,7 +304,7 @@ describe('L263 exists exactly once, at its own number, dated the day it was buil
 // (b) THE PROVENANCE IS SAID PLAINLY, AND NO PERSON IS LABELLED
 describe('L263 — what the source is, said plainly before the teaching', () => {
   it('names the road exactly: a link sent INSIDE the app, into the research road', () => {
-    expect(L.lesson.startsWith('Not One Stone — the Word Jesus Spoke Over Jerusalem, and the Year It Came True. This lesson was built from a link Darrell sent into the app')).toBe(true);
+    expect(L.lesson.startsWith('Not One Stone — the Word Jesus Spoke Over Jerusalem, and the Year It Came True. This lesson was built from a link Darrell sent into the PoeTech app')).toBe(true);
     expect(L.lesson).toContain("own research road with one word on it");
     // the reading step never completed, so the captions are the whole of it
     expect(L.lesson).toContain('the reading step never ran, so those captions are the whole of the research');

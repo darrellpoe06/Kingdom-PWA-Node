@@ -191,7 +191,7 @@ describe('the route list is the Pages Functions directory, in both directions', 
         if (['poetech-app', 'lovecorner', 'poetech'].includes(name)) {
           for (const sub of readdirSync(p)) {
             if (sub === 'assets') continue;
-            out.add(`/${name}/${sub}/`);
+            out.add(sub.endsWith('.js') ? `/${name}/${sub.slice(0, -3)}` : `/${name}/${sub}/`);
           }
         } else {
           out.add(`/${name}/`);

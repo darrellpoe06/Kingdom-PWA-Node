@@ -11,6 +11,7 @@
 // Accessibility (WCAG 2.1 AA on white, mirrors AppInterestCapture): #1A1815 body,
 // #5A5751 secondary, #7A1F1F error, #B85838 focus ring, >=44px targets, labelled
 // inputs, aria-live on the result + errors. Honeypot swallows bot submissions.
+import { useWhatWeHave } from '../lib/what-we-have.js';
 import React, { useRef, useState } from 'react';
 import { MEAL_TYPES, validateRegistration, submitRegistration } from '../lib/conference-register.js';
 import { FIELD_CAPS, looksLikeBot } from '../lib/sanitize-input.js';
@@ -21,6 +22,7 @@ const inputCls = 'w-full border border-[#1A1815] px-3 py-2.5 min-h-[44px] text-s
 
 export default function ConferenceRegisterForm({ conferenceName = '', source = 'public-link', onDone = null }) {
   const [form, setForm] = useState({ name: '', email: '', phone: '', mealType: 'Regular', dietary: '', days: '', partySize: '' });
+  useWhatWeHave(setForm, { name: 'name', email: 'email', cell: 'phone' });
   const [errors, setErrors] = useState({});
   const [state, setState] = useState('idle'); // idle | sending | sent | error
   const [regId, setRegId] = useState(null); // the just-created row id, for the optional account link
@@ -48,7 +50,7 @@ export default function ConferenceRegisterForm({ conferenceName = '', source = '
 
   if (state === 'sent') {
     return (
-      <div className="max-w-md" aria-live="polite">
+      <div aria-live="polite">
         <h3 className="text-lg font-semibold text-[#1A1815] mb-1" style={{ fontFamily: '"Fraunces", serif' }}>You’re registered 🎉</h3>
         <p className="text-sm text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
           Thank you{form.name ? `, ${form.name.trim().split(/\s+/)[0]}` : ''} — we’ve got your registration{conferenceName ? ` for ${conferenceName}` : ''}. We look forward to seeing you. If anything changes, just register again or let a leader know.
@@ -64,13 +66,13 @@ export default function ConferenceRegisterForm({ conferenceName = '', source = '
         {/* OPTIONAL second step of the funnel: create an account so this very
             registration carries into app membership. Skipping it changes nothing —
             the registration above is already saved. */}
-        <ConferenceAccountOnRamp regId={regId} name={form.name} email={form.email} />
+        <ConferenceAccountOnRamp regId={regId} name={form.name} email={form.email} phone={form.phone || ''} />
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} noValidate className="max-w-md">
+    <form onSubmit={submit} noValidate>
       <div className="mb-3">
         <label htmlFor="cr-name" className={labelCls}>Your name</label>
         <input id="cr-name" type="text" maxLength={FIELD_CAPS.name} value={form.name} onChange={set('name')} className={inputCls} autoComplete="name" aria-invalid={!!errors.name} aria-describedby={errors.name ? 'cr-name-err' : undefined} />

@@ -29,7 +29,32 @@ import { measureRepetition, measureLessonRepetition, isOverCeiling, QUOTE_CEILIN
 // 2026-12-20: 74: L423 folded into L390 (DR-2097); 73: L460 rebuilt (DR-2098);
 // 72: L458 rebuilt (DR-2099); 71: L439 rebuilt (DR-2100);
 // 70: L437 rebuilt (DR-2101).
-const PINNED_BASELINE_SIZE = 70;
+// 2026-12-20: 69: L409 folded into L389 (DR-2109); 68: L426 folded into L397 (DR-2110);
+// 67: L440 rebuilt (DR-2111); 66: L468 rebuilt (DR-2112); 65: L451 rebuilt (DR-2113).
+// 2026-12-21: 64: L425 folded into L383 (DR-2129); 63: L427 folded into L388 (DR-2130).
+// 62: L428 folded into L379 (DR-2131); 61: L430 folded into L391 (DR-2132).
+// 60: L433 folded into L392 (DR-2133).
+// 2026-12-22: 59: L434 folded into L396 (DR-2141); 58: L436 folded into L398 (DR-2142).
+// 57: L444 folded into L400 (DR-2143); 56: L445 folded into L378 (DR-2144).
+// 55: L446 folded into L381 (DR-2145).
+// 2026-12-22 (train 14): 54: L449 folded into L393 (DR-2153); 53: L473 rebuilt in place (DR-2154).
+// 52: L452 rebuilt in place (DR-2155); 51: L450 rebuilt in place (DR-2156).
+// 50: L441 rebuilt in place (DR-2157), the train's target.
+// 2026-12-22 (train 15): 49: L429 folded into L382 (DR-2164).
+// 48: L442 rebuilt in place (DR-2166).
+// 47: L443 rebuilt in place (DR-2167).
+// 46: L447 rebuilt in place (DR-2168).
+// 45: L454 rebuilt in place (DR-2169), the train's target.
+// 2026-12-22 (train 16): 44: L456 rebuilt in place (DR-2179).
+// 43: L464 rebuilt in place (DR-2180).
+// 42: L471 rebuilt in place (DR-2181).
+// 41: L467 rebuilt in place (DR-2182).
+// 39: L348 and L322 trimmed, each sentence said once (DR-2185), the train's target.
+// 35: L73, L140, L254 and L304 trimmed, each verse quoted at most twice (DR-2195), the train's target.
+// 28: L126, L128, L139, L151, L206, L247 and L258 trimmed, each sentence said once (DR-2207), the train's target.
+// 2026-12-23 (train 19): 15: L131, L138, L142, L172, L173, L174, L175, L177, L192, L193, L209, L245 and L248 trimmed,
+// each sentence said once (DR-2223), the train's target; the fifteen left are the church's lessons.
+const PINNED_BASELINE_SIZE = 15;
 
 describe('a lesson does not repeat itself', () => {
   const byId = new Map(LIVING_LESSONS_MODULES.map((L) => [L.id, L]));

@@ -175,7 +175,7 @@ describe('an open lesson ends with Previous and Next, and never a dead end', () 
       // used to fire after the landing and carry the reader to the row at the bottom.
       await act(() => new Promise((r) => setTimeout(r, 120)));
       paint();
-      expect(cards().length).toBeGreaterThan(4);
+      expect(container.querySelectorAll('[data-testid="course-lessons-first"] li[data-lesson-id]').length).toBeGreaterThan(4);
       expect(landed, 'All lessons lands at the top of the list').toContain('learn-all-lessons-top');
       expect(
         landed.filter((x) => String(x).startsWith('learn-lesson-')),

@@ -73,7 +73,7 @@ function WorkerCard({ a, message, readOnly, onWorkerDone, onReopen, onUnassign, 
               <a href={telHref(a.phone)} className={`${btn} border-[#E8E4DC] text-[#5A5751] hover:border-[#1A1815] hover:text-[#1A1815] no-underline`}>📞 Call</a>
             </>
           ) : (
-            <span className="text-[0.625rem] text-[#B85838] italic" style={{ fontFamily: '"Fraunces", serif' }}>No phone on file — add it in Books · 1099s.</span>
+            <span className="text-[0.625rem] text-[#B85838] italic" style={{ fontFamily: '"Fraunces", serif' }}>No phone on file — add it in Money · Reports · 1099s.</span>
           )}
           {!done && onWorkerDone && (
             <button type="button" onClick={() => onWorkerDone(a.id)} className={`${btn} border-[#5A6E3D] text-[#5A6E3D] hover:bg-[#5A6E3D] hover:text-white`}>✓ Mark done</button>
@@ -228,11 +228,11 @@ export function DispatchPanel({
               </div>
               {contractors.filter(c => c.direction === 'outbound' && !DONE_STATUSES.has(c.status)).length === 0 ? (
                 <div className="text-[0.6875rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>
-                  No 1099 workers on file yet. Add them under <strong>Books · 1099s</strong> (include a phone number so the job can go out in one tap).
+                  No 1099 workers on file yet. Add them under <strong>Money · Reports · 1099s</strong> (include a phone number so the job can go out in one tap).
                 </div>
               ) : workers.length === 0 ? (
                 <div className="text-[0.6875rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>
-                  Everyone on file is already on this work order. Add more under <strong>Books · 1099s</strong>.
+                  Everyone on file is already on this work order. Add more under <strong>Money · Reports · 1099s</strong>.
                 </div>
               ) : (
                 <div className="flex gap-1.5 flex-wrap items-center">

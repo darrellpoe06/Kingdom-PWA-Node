@@ -30,6 +30,8 @@ const defaultStorage = () => {
 const VOICE_NAMES = {
   audio: 'the NAS voice',
   saved: 'the saved recording',
+  house: 'our own voice',
+  clone: 'the voice you picked',
   device: 'this phone’s own voice',
   '': 'no voice yet',
 };
@@ -86,14 +88,32 @@ export function createTripLog({ storage = defaultStorage(), now = () => Date.now
   };
 
   return {
-    start({ title = '', pieces = 0 } = {}) {
+    start({ title = '', pieces = 0, who = '' } = {}) {
       const at = now();
-      current = { id: `${at}-${Math.floor(Math.random() * 1e6)}`, startedAt: at, title: String(title || '').slice(0, 120), pieces: Number(pieces) || 0, voice: '', piece: -1, events: [], end: null, endedAt: null, endDetail: null };
+      current = { id: `${at}-${Math.floor(Math.random() * 1e6)}`, startedAt: at, title: String(title || '').slice(0, 120), pieces: Number(pieces) || 0, voice: '', piece: -1, events: [], end: null, endedAt: null, endDetail: null, ...(who ? { who } : {}) };
       persist();
       return current;
     },
     /** True while a trip is open. */
     open() { return !!current; },
+    /** The sentence being read, kept the moment it starts, so a phone that shuts the app down leaves it behind (DR-2443). */
+    keep(i) {
+      if (!current) return;
+      current.piece = Number(i);
+      current.lastAt = now();
+      persist();
+    },
+    phonePaused(on) { if (current) current.phonePaused = !!on; },
+    /** Close a reading of this player's that was never closed: the app went away while it was open. */
+    closeCutOff(who) {
+      if (current) return null;
+      const all = readAll();
+      const t = [...all].reverse().find((x) => x && x.who === who && !x.end);
+      if (!t) return null;
+      for (const x of all) if (x && x.who === who && !x.end) { x.end = 'closed'; x.endedAt = x.lastAt || x.startedAt; }
+      writeAll(all);
+      return t;
+    },
     setPieces(n) { if (current) { current.pieces = Number(n) || 0; } },
     note(kind, detail = {}) {
       if (!current) return;
@@ -134,6 +154,10 @@ export function createTripLog({ storage = defaultStorage(), now = () => Date.now
         }
         current.pace = p;
         return;
+      }
+      if (kind === 'retry' && detail.i != null) { // one sentence asked for again and again is one row with a count (DR-2443)
+        const e = current.events[current.events.length - 1];
+        if (e && e.kind === 'retry' && e.i === detail.i) { e.n = (e.n || 1) + 1; persist(); return; }
       }
       if (kind === 'voice') current.voice = String(detail.kind || '');
       current.events.push({ ...detail, at: now() - current.startedAt, kind: String(kind) });
@@ -223,7 +247,7 @@ export function tripSummary(trip) {
   const where = trip.pieces > 0 && trip.piece >= 0 ? `sentence ${trip.piece + 1} of ${trip.pieces}` : (trip.piece >= 0 ? `sentence ${trip.piece + 1}` : 'the start');
   const events = Array.isArray(trip.events) ? trip.events : [];
   const dark = events.find((e) => e.kind === 'hidden');
-  const retries = events.filter((e) => e.kind === 'retry').length;
+  const retries = events.reduce((n, e) => n + (e.kind === 'retry' ? e.n || 1 : 0), 0);
   const cameBack = events.find((e) => e.kind === 'resumed-in-the-dark');
   const handoff = events.find((e) => e.kind === 'handoff');
   // Whether a saved reading played as ONE file (DR-0746): the fact that tells
@@ -236,12 +260,17 @@ export function tripSummary(trip) {
   else if (trip.end === 'ended') what = 'played to the end';
   else if (trip.end === 'stopped') what = `stopped by you at ${where}`;
   else if (trip.end === 'held') what = `stopped at ${where} while the screen was off: ${reasonText(trip.endDetail && trip.endDetail.reason)}${retries ? ` (tried again ${retries} time${retries === 1 ? '' : 's'} in the dark)` : ''} — it resumes when the app is seen again`;
+  else if (trip.end === 'closed') what = `the app was closed while it was reading, at ${where}${trip.lastAt ? ` (${fmtTime(trip.lastAt)})` : ''}`;
   else if (trip.end === 'left') what = `the page was left at ${where}`;
   else what = `${trip.end} at ${where}`;
   const parts = [head, what];
   if (joined) parts.push(`played as one file (${joined.pieces} pieces${joined.seconds ? `, ${fmtSpan(joined.seconds * 1000)}` : ''}${joined.stretched ? '; the saved 1× pieces, stretched by the player because the NAS voice could not be reached' : ''})`);
   else if (joinMissed) parts.push(`played piece by piece: ${joinMissReason(joinMissed)}`);
   if (dark) parts.push(`screen went dark ${fmtSpan(dark.at)} in`);
+  const paused = events.filter((e) => e.kind === 'phone-paused').length;
+  if (paused) parts.push(`the phone paused it ${paused === 1 ? 'once' : `${paused} times`}`);
+  const frozen = events.find((e) => e.kind === 'frozen');
+  if (frozen) parts.push(`the phone froze the app for ${fmtSpan(frozen.ms)}`);
   if (cameBack) parts.push('picked up again in the dark');
   if (handoff) parts.push(`the phone’s voice took over: ${reasonText(handoff.reason)}`);
   const waits = waitsLine(trip.waits);

@@ -1,0 +1,43 @@
+# Two accounts become one, with real sign-ins (DR-2377). Throwaway database and made-up
+# accounts on the runner; it never reaches the house. Runs when a piece of it changes.
+name: one-account-e2e
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app/functions/api/my-account.js'
+      - 'infra/supabase/migrations-auto/0393-*'
+      - 'infra/supabase/migrations-auto/0399-*'
+      - 'infra/supabase/migrations-auto/0400-*'
+      - 'scripts/one-account-e2e*'
+      - 'scripts/full-db-ci*'
+      - '.github/workflows/one-account-e2e.yml'
+permissions:
+  contents: read
+concurrency:
+  group: one-account-e2e-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sign-in:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: mirror.gcr.io/library/postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: full_db_ci
+      E2E_AUTH_URL: http://127.0.0.1:9999
+      E2E_REST_URL: http://127.0.0.1:3000
+      E2E_JWT_SECRET: a-throwaway-secret-for-this-runner-only-0001
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/ci-psql.sh
+      - run: bash scripts/one-account-e2e.sh

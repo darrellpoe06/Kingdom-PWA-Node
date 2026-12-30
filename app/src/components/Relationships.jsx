@@ -22,6 +22,7 @@
 // in the midnight theme — the legibility-guard property (DR-0076).
 // =============================================================================
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import MessageWords from './MessageWords.jsx';
 import UiIcon from './UiIcon.jsx';
 import { MetricCell } from './shared.jsx';
 import SectionTabs from './SectionTabs.jsx';
@@ -44,6 +45,7 @@ import {
 // surface still reads it for the matrix + landlord status badges.
 import { SETTING_CLASS } from './GuardianChildPanel.jsx';
 import StandingNote from './StandingNote.jsx';
+import { newestFirst } from '../lib/newest-first.js';
 
 function Badge({ children, cls }) {
   // shrink-0: a badge never squeezes below its label; the ROW wraps instead
@@ -332,20 +334,20 @@ function LandlordPanel({ tenancies, selected, onSelect, workflows, onAction, bus
             {/* Messages */}
             <div className="border border-[#1A1815] p-3">
               <div className="text-sm font-bold mb-2 flex items-center gap-1 text-[#1A1815]"><UiIcon name="users" className="w-4 h-4" /> Messages</div>
-              <ul className="mb-2 max-h-28 overflow-y-auto">
-                {(tv?.messages || []).map((m) => (
-                  <li key={m.id} className="text-xs py-0.5 text-[#1A1815]">
-                    <span className="font-semibold capitalize">{m.from_role}:</span> {m.body}
-                  </li>
-                ))}
-                {(tv?.messages || []).length === 0 ? <li className="text-xs text-[#5A5751]">No messages.</li> : null}
-              </ul>
-              <div className="flex gap-1">
+              <div className="flex gap-1 mb-2">
                 <input value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="Message the tenant"
                   className="flex-1 border border-[#1A1815] px-2 py-1 text-sm text-[#1A1815] bg-white" />
                 <button disabled={busy} onClick={() => { onAction('message', { body: msg, fromRole: 'landlord' }); setMsg(''); }}
                   className="px-3 py-1 border border-[#1A1815] text-[#1A1815] text-xs font-semibold">Send</button>
               </div>
+              <ul className="mb-2 max-h-28 overflow-y-auto">
+                {newestFirst(tv?.messages).map((m) => (
+                  <li key={m.id} className="text-xs py-0.5 text-[#1A1815]">
+                    <span className="font-semibold capitalize">{m.from_role}:</span> <MessageWords text={m.body} />
+                  </li>
+                ))}
+                {(tv?.messages || []).length === 0 ? <li className="text-xs text-[#5A5751]">No messages.</li> : null}
+              </ul>
             </div>
           </div>
         </Panel>
@@ -444,7 +446,7 @@ export function Relationships({ isGovernor = false, currentUserId = null }) {
 
   if (!isGovernor) {
     return (
-      <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
+      <div className="mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
         <div className="mb-2 text-[#1A1815]"><UiIcon name="lock" /></div>
         <p className="text-sm font-semibold text-[#1A1815]">Relationships is a stewardship space.</p>
         <p className="text-xs mt-1.5 leading-relaxed text-[#5A5751]">

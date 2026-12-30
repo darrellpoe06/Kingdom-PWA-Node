@@ -12,7 +12,7 @@
 // =============================================================================
 
 import { useCallback, useEffect, useState } from 'react';
-export const THEME_CSS = `
+const PALETTE_CSS = `
 
 /* ===================================================================
    FORM CONTROLS — every theme paints them, or the browser will
@@ -56,18 +56,28 @@ export const THEME_CSS = `
    native appearance (BooksAccounts.jsx:223 is a styled range). */
 :root{
   --form-surface:#FAF8F4; --form-ink:#1A1815; --form-line:#E8E4DC; --form-hint:#6B665E;
-  color-scheme:light;
+  color-scheme:light;color-scheme:light only;
 }
-[data-theme="white"]{--form-surface:#FFFFFF;--form-ink:#1D1D1F;--form-line:#C6C6C8;--form-hint:#636366;color-scheme:light}
-[data-theme="slate"]{--form-surface:#FFFFFF;--form-ink:#1B1D1F;--form-line:#DDE3EC;--form-hint:#4A5260;color-scheme:light}
-[data-theme="sapphire"]{--form-surface:#FFFFFF;--form-ink:#1E3A8A;--form-line:#BFDBFE;--form-hint:#1D4ED8;color-scheme:light}
-[data-theme="rose"]{--form-surface:#FFFFFF;--form-ink:#831843;--form-line:#FBCFE8;--form-hint:#9D174D;color-scheme:light}
-[data-theme="heritage"]{--form-surface:#FFFDF9;--form-ink:#1A1D1B;--form-line:#DED5C3;--form-hint:#5E5A52;color-scheme:light}
-[data-theme="lovecorner"]{--form-surface:#FFFFFF;--form-ink:#1A1012;--form-line:#F2D9D5;--form-hint:#6B4440;color-scheme:light}
-[data-theme="anchor"]{--form-surface:#FFFFFF;--form-ink:#1B1F24;--form-line:#D3D7DD;--form-hint:#555D66;color-scheme:light}
-[data-theme="bedrock"]{--form-surface:#FDFBF7;--form-ink:#211C16;--form-line:#DBD2C2;--form-hint:#5D5346;color-scheme:light}
-[data-theme="midnight"]{--form-surface:#0A0A0A;--form-ink:#E5E5E5;--form-line:#2A2A2A;--form-hint:#7C7C7C;color-scheme:dark}
-[data-theme="night"]{--form-surface:#1E1213;--form-ink:#F6ECE9;--form-line:#4F2C2C;--form-hint:#D8B9B2;color-scheme:dark}
+[data-theme="white"]{--form-surface:#FFFFFF;--form-ink:#1D1D1F;--form-line:#C6C6C8;--form-hint:#636366;color-scheme:light;color-scheme:light only}
+[data-theme="slate"]{--form-surface:#FFFFFF;--form-ink:#1B1D1F;--form-line:#DDE3EC;--form-hint:#4A5260;color-scheme:light;color-scheme:light only}
+[data-theme="sapphire"]{--form-surface:#FFFFFF;--form-ink:#1E3A8A;--form-line:#BFDBFE;--form-hint:#1D4ED8;color-scheme:light;color-scheme:light only}
+[data-theme="rose"]{--form-surface:#FFFFFF;--form-ink:#831843;--form-line:#FBCFE8;--form-hint:#9D174D;color-scheme:light;color-scheme:light only}
+[data-theme="heritage"]{--form-surface:#FFFDF9;--form-ink:#1A1D1B;--form-line:#DED5C3;--form-hint:#5E5A52;color-scheme:light;color-scheme:light only}
+[data-theme="lovecorner"]{--form-surface:#FFFFFF;--form-ink:#1A1012;--form-line:#F2D9D5;--form-hint:#6B4440;color-scheme:light;color-scheme:light only}
+[data-theme="anchor"]{--form-surface:#FFFFFF;--form-ink:#1B1F24;--form-line:#D3D7DD;--form-hint:#555D66;color-scheme:light;color-scheme:light only}
+[data-theme="bedrock"]{--form-surface:#FDFBF7;--form-ink:#211C16;--form-line:#DBD2C2;--form-hint:#5D5346;color-scheme:light;color-scheme:light only}
+[data-theme="midnight"]{--form-surface:#0A0A0A;--form-ink:#E5E5E5;--form-line:#2A2A2A;--form-hint:#7C7C7C;color-scheme:dark;color-scheme:dark only}
+[data-theme="night"]{--form-surface:#1E1213;--form-ink:#F6ECE9;--form-line:#4F2C2C;--form-hint:#D8B9B2;color-scheme:dark;color-scheme:dark only}
+/* GOLD WORDS ON THE BRAND SLAB (DR-2429). The slab wears each look's own brand color, red, blue, green or
+   wine; the gold stayed the one made for black and fell to 2 to 1. And ink on a gold button stays dark. */
+[data-theme] .text-\\[\\#B89838\\]{color:#FBE9B4!important}
+/* A mouse over an outlined button turns its words white, as written; a look's own ink rule used to win and
+   leave red words on red. */
+[data-theme] .hover\\:text-white:hover{color:#FFFFFF!important}
+[data-theme] button.on-gold.on-gold{color:#1A1815!important}
+[data-theme="midnight"],[data-theme="night"]{--hl-on:#F7F0EC;--hl-voice:#FF9A94;--hl-gold:#4A3A00;--hl-rose:#661B42;--hl-mint:#0E4A20;--hl-aqua:#11406E;--hl-lilac:#46257A;--hl-blood:#650A0A;--hl-sky:#7FB2F5;--hl-coral:#FF9A66;--hl-royal:#CBA0F2;--hl-emerald:#7CC583;--hl-slate:#C9C1B8;--hl-line:#FF9A66;--hl-box:#9A8E7C}
+[data-theme="midnight"]{--voice-red:#FF6161;--voice-prophet:#7FB2F5;--voice-wisdom:#7CC583;--voice-mary:#C99BF0;--voice-woman:#F08CB4;--voice-cold:#A9A3C4}
+[data-theme="night"]{--voice-red:#FF6161;--voice-prophet:#7FB2F5;--voice-wisdom:#7CC583;--voice-mary:#C99BF0;--voice-woman:#F08CB4;--voice-cold:#A9A3C4}
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]),
 select,
@@ -186,6 +196,12 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="lovecorner"] .border-\\[\\#E8E4DC\\]{border-color:#F2D9D5!important}
 [data-theme="lovecorner"] .text-\\[\\#1A1815\\]{color:#1A1012!important}
 [data-theme="lovecorner"] .text-\\[\\#5A5751\\]{color:#6B4440!important}
+/* FAMILY OPERATING SYSTEM, IN RED (Darrell 2026-12-22: "In Red... or another color against the color of the users choices"; DR-2221).
+   A deep red on every light theme, a light red on the black ones, and TLC's own green. Each is at least 4.5 to 1 (WCAG 2 AA). */
+.brand-explains{color:#B3261E}
+[data-theme="midnight"] .brand-explains,[data-theme="night"] .brand-explains{color:#FF6B6B}
+[data-theme="tlc"] .brand-explains{color:#2F5D4A}
+[data-theme="tlcblue"] .brand-explains{color:#1F5373}
 [data-theme="lovecorner"] .text-\\[\\#B85838\\]{color:#C03222!important}
 [data-theme="lovecorner"] .text-\\[\\#5A6E3D\\]{color:#5A6E3D!important}
 /* The black of the ring: strong rules stay black, the FILLS go red, which
@@ -211,6 +227,7 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="anchor"] .text-\\[\\#1A1815\\]{color:#1B1F24!important}
 [data-theme="anchor"] .text-\\[\\#5A5751\\]{color:#555D66!important}
 [data-theme="anchor"] .text-\\[\\#B85838\\]{color:#9C4426!important}
+[data-theme="anchor"] .text-\\[\\#8A6510\\]{color:#75550C!important}
 [data-theme="anchor"] .text-\\[\\#5A6E3D\\]{color:#4F6B3A!important}
 [data-theme="anchor"] .border-\\[\\#1A1815\\]{border-color:#2B3440!important;border-radius:10px}
 [data-theme="anchor"] .bg-\\[\\#1A1815\\]{background-color:#2B3440!important;border-radius:8px}
@@ -232,6 +249,7 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="bedrock"] .text-\\[\\#1A1815\\]{color:#211C16!important}
 [data-theme="bedrock"] .text-\\[\\#5A5751\\]{color:#5D5346!important}
 [data-theme="bedrock"] .text-\\[\\#B85838\\]{color:#9A4A24!important}
+[data-theme="bedrock"] .text-\\[\\#8A6510\\]{color:#75550C!important}
 [data-theme="bedrock"] .text-\\[\\#5A6E3D\\]{color:#55683B!important}
 [data-theme="bedrock"] .border-\\[\\#1A1815\\]{border-color:#3A3228!important}
 [data-theme="bedrock"] .bg-\\[\\#1A1815\\]{background-color:#3A3228!important}
@@ -333,7 +351,7 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
    and nothing it keys on changes. The TLC door opens in it by its own
    fallback (TLC_DEFAULT_THEME), exactly as the church door does.
    =================================================================== */
-[data-theme="tlc"]{--form-surface:#FFFFFF;--form-ink:#2A2B27;--form-line:#CFCBC0;--form-hint:#6B6F67;color-scheme:light}
+[data-theme="tlc"]{--form-surface:#FFFFFF;--form-ink:#2A2B27;--form-line:#CFCBC0;--form-hint:#6B6F67;color-scheme:light;color-scheme:light only}
 [data-theme="tlc"]{background-color:#F4F2ED;color:#2A2B27;letter-spacing:0}
 [data-theme="tlc"] .bg-\\[\\#FAF8F4\\]{background-color:#F4F2ED!important}
 [data-theme="tlc"] .bg-white{background-color:#FFFFFF!important;box-shadow:0 1px 2px rgba(42,43,39,0.04),0 8px 24px rgba(42,43,39,0.06)}
@@ -410,6 +428,98 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="tlc"] p,[data-theme="tlc"] li{line-height:1.55}
 
 /* ===================================================================
+   THEME: TLC — powder blue & navy (2026-12-28, DR-2471)
+   TLC Therapy Solutions' approved direction: an airy blue-white field,
+   white cards with one soft shadow, deep navy for every primary fill
+   and the selected state, powder blue where the house tray was, navy
+   ink, and champagne gold only as a rule or a fill, never as text on
+   paper. Measured with the contrast guard's own math before it was
+   written: ink 14.76 on the field / 15.75 on a card, muted 5.86 / 6.25,
+   white on navy 12.38, accent text 7.40 / 7.89, gold text 5.44 / 5.81,
+   ink on champagne 7.56. True red marks nothing (DR-0099). The same
+   mechanism as the ivory & forest finish above, which stays in the
+   picker: the base literals are remapped, so every TLC screen inherits
+   it and nothing a screen keys on changes.
+   =================================================================== */
+[data-theme="tlcblue"]{--form-surface:#FFFFFF;--form-ink:#183B56;--form-line:#C3D0DE;--form-hint:#5F6B84;color-scheme:light;color-scheme:light only}
+[data-theme="tlcblue"]{background-color:#FAFCFE;color:#183B56;letter-spacing:0}
+[data-theme="tlcblue"] .bg-\\[\\#FAF8F4\\]{background-color:#FAFCFE!important}
+[data-theme="tlcblue"] .bg-white{background-color:#FFFFFF!important;box-shadow:0 1px 2px rgba(24,59,86,0.04),0 8px 24px rgba(24,59,86,0.07)}
+[data-theme="tlcblue"] .bg-white:not([class*="rounded"]){border-radius:16px}
+[data-theme="tlcblue"] .bg-\\[\\#E8E4DC\\]{background-color:#DCECF5!important}
+[data-theme="tlcblue"] .bg-\\[\\#F0EDE6\\]{background-color:#F7F4EF!important}
+[data-theme="tlcblue"] .bg-\\[\\#F2EFE9\\]{background-color:#F7F4EF!important}
+[data-theme="tlcblue"] .bg-\\[\\#F0ECE4\\]{background-color:#F7F4EF!important}
+[data-theme="tlcblue"] .bg-\\[\\#F0F4EA\\]{background-color:#DCECF5!important}
+[data-theme="tlcblue"] .bg-\\[\\#E4EED6\\]{background-color:#DCECF5!important}
+[data-theme="tlcblue"] .border-\\[\\#E8E4DC\\]{border-color:#DDE6EF!important}
+[data-theme="tlcblue"] .border-\\[\\#C9C2B4\\]{border-color:#C9D6E3!important}
+[data-theme="tlcblue"] .border-\\[\\#C9BFA8\\]{border-color:#C9D6E3!important}
+[data-theme="tlcblue"] .border-\\[\\#E6E0D6\\]{border-color:#DDE6EF!important}
+[data-theme="tlcblue"] .border-\\[\\#1A1815\\]{border-color:#8DA2BA!important}
+[data-theme="tlcblue"] .border-\\[\\#1A1815\\]:not([class*="rounded"]){border-radius:14px}
+[data-theme="tlcblue"] .border-2{border-radius:16px}
+[data-theme="tlcblue"] .text-\\[\\#1A1815\\]{color:#183B56!important}
+[data-theme="tlcblue"] .text-\\[\\#FAF8F4\\]{color:#FAFCFE!important}
+[data-theme="tlcblue"] .text-\\[\\#5A5751\\]{color:#53617A!important}
+[data-theme="tlcblue"] .text-\\[\\#6B665E\\]{color:#53617A!important}
+[data-theme="tlcblue"] .text-\\[\\#8A857C\\]{color:#5F6B84!important}
+[data-theme="tlcblue"] .text-\\[\\#3F5226\\]{color:#1F5373!important}
+[data-theme="tlcblue"] .text-\\[\\#2F5D50\\]{color:#1F5373!important}
+[data-theme="tlcblue"] .bg-\\[\\#1A1815\\]{background-color:#183B56!important}
+[data-theme="tlcblue"] .bg-\\[\\#1A1815\\]:not([class*="rounded"]){border-radius:12px}
+[data-theme="tlcblue"] .bg-\\[\\#5A5751\\]{background-color:#53617A!important}
+[data-theme="tlcblue"] .border-\\[\\#5A5751\\]{border-color:#53617A!important}
+[data-theme="tlcblue"] .hover\\:bg-\\[\\#1A1815\\]:hover{background-color:#102A40!important;color:#FFFFFF!important}
+[data-theme="tlcblue"] .hover\\:bg-\\[\\#FAF8F4\\]:hover{background-color:#F7F4EF!important}
+[data-theme="tlcblue"] .hover\\:bg-\\[\\#E8E4DC\\]:hover{background-color:#CFE1F1!important}
+[data-theme="tlcblue"] .text-\\[\\#B85838\\]{color:#1F5373!important}
+[data-theme="tlcblue"] .border-\\[\\#B85838\\]{border-color:#183B56!important}
+[data-theme="tlcblue"] .bg-\\[\\#B85838\\]{background-color:#183B56!important}
+[data-theme="tlcblue"] .bg-\\[\\#B85838\\]:not([class*="rounded"]){border-radius:12px}
+[data-theme="tlcblue"] .hover\\:bg-\\[\\#B85838\\]:hover{background-color:#102A40!important}
+[data-theme="tlcblue"] .hover\\:text-\\[\\#B85838\\]:hover{color:#183B56!important}
+[data-theme="tlcblue"] .hover\\:border-\\[\\#B85838\\]:hover{border-color:#183B56!important}
+[data-theme="tlcblue"] .text-\\[\\#5A6E3D\\]{color:#2F6C8F!important}
+[data-theme="tlcblue"] .border-\\[\\#5A6E3D\\]{border-color:#2F6C8F!important}
+[data-theme="tlcblue"] .bg-\\[\\#5A6E3D\\]{background-color:#2F6C8F!important}
+[data-theme="tlcblue"] .poe-selected{background-color:#183B56!important;color:#FFFFFF!important;border-color:#183B56!important}
+[data-theme="tlcblue"] .section-title-wrapper{border-color:#C5A574!important}
+[data-theme="tlcblue"] [data-testid="top-nav-tabs"] .border-\\[\\#B85838\\]{border-color:#183B56!important}
+[data-theme="tlcblue"] .text-\\[\\#D97706\\]{color:#7A6230!important}
+[data-theme="tlcblue"] .text-\\[\\#8A6E1F\\]{color:#7A6230!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"]{background-color:#183B56!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *){background-color:transparent!important;border-color:transparent!important;color:#FAFCFE!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *):hover{border-color:#C5A574!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn-on:not(.poe-dock-menu *){background-color:#C5A574!important;border-color:#C5A574!important;color:#183B56!important}
+[data-theme="tlcblue"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *) .poe-dock-accent{color:#E9DDB8!important}
+[data-theme="tlcblue"] .focus\\:outline-\\[\\#B85838\\]:focus{outline-color:#183B56!important}
+[data-theme="tlcblue"] .ring-\\[\\#B85838\\]{--tw-ring-color:#183B56!important}
+[data-theme="tlcblue"] button{border-radius:12px}
+[data-theme="tlcblue"] input,[data-theme="tlcblue"] select,[data-theme="tlcblue"] textarea{border-radius:10px}
+[data-theme="tlcblue"] p,[data-theme="tlcblue"] li{line-height:1.55}
+/* CHAMPAGNE AS ORNAMENT (DR-2471): the sprig, the leaf, the welcome's rule.
+   Decoration only (aria-hidden; a stroke, a fill or a rule, never a text
+   color, which the guard refuses), on TLC's two finishes; every
+   other palette leaves the ornament in its own quiet tone. */
+[data-theme="tlcblue"] svg.tlc-champagne[stroke],[data-theme="tlc"] svg.tlc-champagne[stroke]{stroke:#C5A574!important}
+[data-theme="tlcblue"] svg.tlc-champagne[fill="currentColor"],[data-theme="tlcblue"] svg.tlc-champagne [fill="currentColor"],[data-theme="tlc"] svg.tlc-champagne[fill="currentColor"],[data-theme="tlc"] svg.tlc-champagne [fill="currentColor"]{fill:#C5A574!important}
+[data-theme="tlcblue"] span.tlc-champagne,[data-theme="tlc"] span.tlc-champagne{border-color:#C5A574!important}
+/* the navy bottom bar wears the reference's gold edge */
+[data-theme="tlcblue"] nav.tlc-gold-edge,[data-theme="tlc"] nav.tlc-gold-edge{border-top:3px solid #C5A574!important}
+[data-theme="tlcblue"] .tlc-gold-ring,[data-theme="tlc"] .tlc-gold-ring{box-shadow:0 0 0 1.5px #FFFFFF,0 0 0 2.5px #C5A574}
+[data-theme="tlcblue"] .tlc-gold-edge,[data-theme="tlc"] .tlc-gold-edge{border-top:2px solid #C5A574!important}
+
+/* NO BROWN, BURGUNDY OR BURNT RED ON THE POWDER-BLUE DOOR (DR-2475): the few literals and inline colors the base remap missed. */
+[data-theme="tlcblue"] .text-\\[\\#7A1F1F\\]{color:#7A5A24!important}
+[data-theme="tlcblue"] .hover\\:bg-\\[\\#3a352f\\]:hover{background-color:#102A40!important}
+[data-theme="tlcblue"] .border-\\[\\#E8E2D8\\]{border-color:#DDE6EF!important}
+[data-theme="tlcblue"] [style^="color: rgb(184, 88, 56)"],[data-theme="tlcblue"] [style*="; color: rgb(184, 88, 56)"]{color:#1F5373!important}
+[data-theme="tlcblue"] [style^="color: rgb(90, 110, 61)"],[data-theme="tlcblue"] [style*="; color: rgb(90, 110, 61)"]{color:#2F6C8F!important}
+[data-theme="tlcblue"] [style^="color: rgb(90, 87, 81)"],[data-theme="tlcblue"] [style*="; color: rgb(90, 87, 81)"]{color:#53617A!important}
+[data-theme="tlcblue"] [style^="color: rgb(26, 24, 21)"],[data-theme="tlcblue"] [style*="; color: rgb(26, 24, 21)"]{color:#183B56!important}
+
+/* ===================================================================
    THEME: MIDNIGHT — OLED-friendly true black + smooth grey gradient
    Battery-saving on OLED screens · soft greys merge into the deep
    =================================================================== */
@@ -420,7 +530,7 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="midnight"] .bg-\\[\\#E8E4DC\\]{background-color:#1A1A1A!important}
 [data-theme="midnight"] .text-\\[\\#1A1815\\]{color:#E5E5E5!important}
 [data-theme="midnight"] .text-\\[\\#FAF8F4\\]{color:#E5E5E5!important}
-[data-theme="midnight"] .text-\\[\\#5A5751\\]{color:#888888!important}
+[data-theme="midnight"] .text-\\[\\#5A5751\\]{color:#A3A3A3!important}
 [data-theme="midnight"] .text-\\[\\#B85838\\]{color:#FB923C!important}
 [data-theme="midnight"] .text-\\[\\#5A6E3D\\]{color:#86EFAC!important}
 /* THE PROPERTIES MODULE'S OWN PALETTE, THEMED (2026-10-10). Darrell, on the
@@ -742,6 +852,15 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="night"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *) .poe-dock-accent{color:#E4B93E!important}
 [data-theme="night"] .poe-selected{background-color:#C03222!important;color:#FFFFFF!important;border-color:#E4B93E!important}
 `;
+// A TLC SCREEN INSIDE ANOTHER PALETTE STAYS TLC (DR-2475). PoeTech's own TLC tabs sit under the family's theme
+// wrapper, where a dark palette's rules tie with TLC's and win by coming later. Each tlcblue rule is repeated
+// one attribute more specific, so it wins when nested; nothing outside a tlcblue box is matched.
+const TLC_SCOPE = '[data-theme="tlcblue"]';
+const NESTED_TLC_CSS = PALETTE_CSS.split('\n')
+  .filter((line) => line.startsWith(TLC_SCOPE))
+  .map((line) => line.split(TLC_SCOPE).join(`[data-theme] ${TLC_SCOPE}`))
+  .join('\n');
+export const THEME_CSS = `${PALETTE_CSS}${NESTED_TLC_CSS}\n`;
 
 // The theme swatch registry (was inline in the monolith header). Key order is
 // display order; 'cream' is the no-attribute default (the base palette).
@@ -764,6 +883,9 @@ export const THEMES = [
   // opens in it by its own fallback (TLC_DEFAULT_THEME), the same shape as the
   // church's; the family app's first-run theme is untouched.
   { key: 'tlc',      color: '#F4F2ED', border: '#2E4A3C', label: 'TLC · ivory & forest' },
+  // The practice's approved direction (DR-2471) rides beside it and is the
+  // door's first look; ivory & forest stays one tap away in the picker.
+  { key: 'tlcblue',  color: '#FAFCFE', border: '#183B56', label: 'TLC · powder blue & navy' },
   { key: 'anchor',   color: '#EDEEF0', border: '#2B3440', label: 'Anchor · meek strength' },
   { key: 'bedrock',  color: '#F2EDE4', border: '#3A3228', label: 'Bedrock · sound & solid' },
   { key: 'cream',    color: '#FAF8F4', border: '#1A1815', label: 'Cream · warm light' },
@@ -812,7 +934,12 @@ export const CHURCH_DEFAULT_THEME = 'night';
 // on mount AFTER the door's (a parent's effect runs last), so with the door
 // alone the TLC status bar wore Heritage's ivory — seen on the live door, not
 // in the code. The comment lives here and not in the shell by DR-0291's trim.
-export const TLC_DEFAULT_THEME = 'tlc';
+export const TLC_DEFAULT_THEME = 'tlcblue';
+
+// POE PROPERTIES OPENS BLACK, AND KEEPS ITS OWN CHOICE (DR-2297). Darrell, 2026-12-24, with both looks on
+// screen: "Default to this dark look... not the last one that it keeps Defaulting To". The other one was the
+// church app's night palette, read from the one key every app on the phone shared.
+export const PROPERTIES_DEFAULT_THEME = 'midnight';
 
 // THE PHONE'S OWN BARS WEAR THE THEME (DR-0744; Darrell 2026-10-01, Midnight
 // on his phone in the installed app, a white strip above the page and a white
@@ -885,14 +1012,73 @@ export function setThemeScope(scope, defaultTheme = '') {
   return themeScope;
 }
 export function getThemeScope() { return themeScope; }
+/** A door that used to read the shared key takes that look with it, once, so nobody's choice is lost (DR-2297). */
+export function carryThemeIntoScope() {
+  try {
+    if (!themeScope || localStorage.getItem(themePrefKey())) return;
+    const v = localStorage.getItem(THEME_PREF_KEY);
+    if (THEME_KEYS.has(v)) localStorage.setItem(themePrefKey(), v);
+  } catch { /* private mode */ }
+}
+// TLC WEARS ONLY TLC (DR-2475; the practice, 2026-12-28: its own identity, no dark brown, black, burgundy or
+// red; light whatever was saved). Inside the TLC door only this look is obeyed: a palette saved there or in the
+// family app is ignored.
+export const TLC_LOOKS = ['tlcblue'];
+const inScope = (key) => themeScope !== 'tlc' || TLC_LOOKS.includes(key);
+/** The palettes a picker offers where it stands. */
+export function themesForScope() { return THEMES.filter((t) => inScope(t.key)); }
 const themePrefKey = () => (themeScope ? `${THEME_PREF_KEY}:${themeScope}` : THEME_PREF_KEY);
 
 export function readThemePref(fallback = DEFAULT_THEME) {
   const miss = themeScopeDefault || fallback;
   try {
     const v = typeof localStorage !== 'undefined' ? localStorage.getItem(themePrefKey()) : null;
-    return v && THEME_KEYS.has(v) ? v : miss;
+    return v && THEME_KEYS.has(v) && inScope(v) ? v : miss;
   } catch { return miss; }
+}
+/** The look another door was last left in on this device, or its own first look (DR-2322). Reads only. */
+export function themeOfScope(scope, first) {
+  try {
+    const v = localStorage.getItem(`${THEME_PREF_KEY}:${scope}`);
+    return THEME_KEYS.has(v) ? v : first;
+  } catch { return first; }
+}
+/** Choose that door's look from here; it opens in it next time, there and here. */
+export function saveThemeOfScope(scope, theme) {
+  try {
+    if (THEME_KEYS.has(theme)) localStorage.setItem(`${THEME_PREF_KEY}:${scope}`, theme);
+  } catch { /* private mode: it holds until the page closes */ }
+}
+/**
+ * The look the cloud profile and the device snapshot carry. A door with its own look (TLC, the church,
+ * Properties) must never write its look into the shared profile, or the main app and FOS Money pick it up
+ * on the next sync. Inside a door the shared choice is carried unchanged (undefined when none was made).
+ */
+export function themeForSnapshot(theme) {
+  if (!themeScope) return theme;
+  try {
+    const v = typeof localStorage !== 'undefined' ? localStorage.getItem(THEME_PREF_KEY) : null;
+    return v && THEME_KEYS.has(v) ? v : undefined;
+  } catch { return undefined; }
+}
+/**
+ * Only the main app takes the profile's look, and only on a device where no look was ever chosen (DR-2557). Darrell, 2026-12-30, his
+ * red, black and gold replaced by the TLC office's blue from an old copy in his profile: "it's supposed to be default to the last state."
+ */
+export const mayApplySnapshotTheme = () => {
+  if (themeScope) return false;
+  try {
+    return !THEME_KEYS.has(localStorage.getItem(THEME_PREF_KEY));
+  } catch { return false; }
+};
+/** Once: a device the TLC look was put on by that old copy goes back to the look the church app carried from here (DR-2297). */
+export function giveBackTheirLook() {
+  try {
+    if (themeScope || localStorage.getItem('poe-theme-given-back')) return;
+    localStorage.setItem('poe-theme-given-back', '1');
+    const was = localStorage.getItem(`${THEME_PREF_KEY}:church`);
+    if (TLC_LOOKS.includes(localStorage.getItem(THEME_PREF_KEY)) && THEME_KEYS.has(was) && !TLC_LOOKS.includes(was)) localStorage.setItem(THEME_PREF_KEY, was);
+  } catch { /* private mode */ }
 }
 export function saveThemePref(theme) {
   try {
@@ -924,7 +1110,7 @@ export function subscribeThemePref(fn) {
 }
 /** Set + persist + publish in one call. Returns the key actually used. */
 export function setThemePref(theme) {
-  if (!THEME_KEYS.has(theme)) return readThemePref();
+  if (!THEME_KEYS.has(theme) || !inScope(theme)) return readThemePref();
   saveThemePref(theme);
   syncThemeChrome(theme);
   for (const fn of [...themeListeners]) { try { fn(theme); } catch (e) { /* a dead subscriber never blocks the rest */ } }
@@ -935,7 +1121,10 @@ export function setThemePref(theme) {
  * carried, so every existing setTheme(...) call site is unchanged.
  */
 export function useThemePref(fallback = DEFAULT_THEME) {
-  const [theme, setTheme] = useState(() => readThemePref(fallback));
+  const [theme, setTheme] = useState(() => {
+    giveBackTheirLook();
+    return readThemePref(fallback);
+  });
   useEffect(() => subscribeThemePref(setTheme), []);
   // VALUE ONLY, deliberately. A functional updater would have to run
   // setThemePref inside React's updater, which is a side effect React may

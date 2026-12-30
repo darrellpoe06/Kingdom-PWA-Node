@@ -18,7 +18,7 @@
 | `claude/every-intake-carried-to-an-outcome` (#1782) | `docs/decisions/INDEX.md` only |
 | `claude/a-notice-that-names-a-route-opens-it` (#1731) | INDEX.md **plus** `TTSControl.jsx`, `use-read-aloud.js` |
 
-The INDEX.md conflict is structural: every PR appends a row and edits the single `**Next ID:** DR-NNNN.` line, so any two PRs conflict. `app/src/lib/legibility-health.json` is the second file of the same class: generated, and `legibility-guard.test.js` requires it byte-identical to a fresh scan. So each merge to main knocked every other PR out of date, a human or an agent resolved the same two files by hand, CI re-ran (~20 minutes), and another merge landed meanwhile. Hand resolution also went wrong once: a commit shipped with conflict markers inside INDEX.md.
+The INDEX.md conflict is structural: every PR appends a row and edits the single `**Next ID:** DR-2446.` line, so any two PRs conflict. `app/src/lib/legibility-health.json` is the second file of the same class: generated, and `legibility-guard.test.js` requires it byte-identical to a fresh scan. So each merge to main knocked every other PR out of date, a human or an agent resolved the same two files by hand, CI re-ran (~20 minutes), and another merge landed meanwhile. Hand resolution also went wrong once: a commit shipped with conflict markers inside INDEX.md.
 
 ## Impact
 
@@ -29,7 +29,7 @@ Unresolved, every merge to main costs every other open agent PR a hand resolutio
 **1. The two ledger files resolve themselves.** `scripts/resolve-ledger-conflicts.mjs`, run in a tree mid-merge:
 
 - **Refuses** (exit 2, naming them) if any file other than the two is in conflict. Real conflicts belong to the branch's owner.
-- **INDEX.md:** the conflict stages are merged with `git merge-file`, each hunk replaced by the order-keeping union of its two sides (shortest common supersequence, so a row stays above the pointer; the naive "ours, then theirs" put it below, which the simulation below caught). DR rows are de-duplicated by id, first kept. Every `**Next ID:**` line is folded into one, the pointer **re-derived from disk** (newest `DR-NNNN-*.md` + 1), and every parenthetical annotation from both sides is kept (balanced-paren parse, nested parens intact, new ones first).
+- **INDEX.md:** the conflict stages are merged with `git merge-file`, each hunk replaced by the order-keeping union of its two sides (shortest common supersequence, so a row stays above the pointer; the naive "ours, then theirs" put it below, which the simulation below caught). DR rows are de-duplicated by id, first kept. Every `**Next ID:**` line is folded into one, the pointer **re-derived from disk** (newest `DR-2446-*.md` + 1), and every parenthetical annotation from both sides is kept (balanced-paren parse, nested parens intact, new ones first).
 - **legibility-health.json:** regenerated with `node scripts/legibility-guard.mjs --health` from the merged sources, never picked from a side.
 - **Verifies loudly** (exit 1): nothing still unmerged, zero conflict markers in any file the merge touched, and `node scripts/business-systems-guard.mjs` green.
 

@@ -59,9 +59,12 @@ export async function insertUsageRow(row, client = supabase, doorKey) {
 /** Tests only: forget that the column was missing. */
 export function resetDoorColumnForTests() { doorColumnMissing = false; }
 
+// The screen a person is on, kept here so an error can say where it happened (DR-2536).
+let screenNow = 'app';
 export async function recordView(name) {
   const v = String(name || '').trim();
   if (!v) return false;
+  screenNow = v;
   try {
     const { data } = await supabase.auth.getSession();
     if (!data || !data.session) return false;
@@ -128,6 +131,38 @@ export async function recordUse(feature) {
     if (!data || !data.session) return false;
     return await insertUsageRow({ kind: 'use', name: v });
   } catch { return false; }
+}
+
+async function recordKind(kind, name) {
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (!data || !data.session) return false;
+    return await insertUsageRow({ kind, name: String(name).slice(0, 200) });
+  } catch { return false; }
+}
+
+/** Which lesson was opened, so the record can say it and open it again (DR-2536). */
+export const recordLesson = (courseKey, lessonId) => (courseKey && lessonId ? recordKind('lesson', `lesson/${courseKey}/${lessonId}`) : Promise.resolve(false));
+
+// WHERE IT BROKE (DR-2536). The screen only: never the error's words, which can hold what a person typed. Those stay on the
+// device (DR-0092). Once per screen each time the app is opened, so one bad page is one count and not a hundred.
+const toldOf = new Set();
+export function noteTrouble({ message = '', kind } = {}) {
+  if (kind === 'heal' || /ResizeObserver|AbortError|aborted/i.test(message) || toldOf.has(screenNow)) return false;
+  toldOf.add(screenNow);
+  recordKind('trouble', screenNow);
+  return true;
+}
+export function forgetTroubleForTests() { toldOf.clear(); }
+
+/** The visits behind one count, newest first; null when it could not be read. No name reads everything (0455). */
+export async function fetchVisits(userId, name = null, limit = 30, days = 30) {
+  const token = readSnapshotToken();
+  if (!userId || !token) return null;
+  try {
+    const { data, error } = await restRpc('user_visits', { p_user: userId, p_name: name, p_days: days, p_limit: limit }, token);
+    return error || !data ? null : data;
+  } catch { return null; }
 }
 
 /** Call it without awaiting, from inside a click handler. Never throws. */

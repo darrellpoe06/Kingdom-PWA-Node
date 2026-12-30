@@ -28,10 +28,11 @@ describe('isSyntheticPhoneEmail', () => {
 });
 
 describe('isPhoneLoginSession', () => {
-  it('detects a phone account by login_method OR by synthetic email', () => {
+  it('detects a phone account by its synthetic email, and not once a real email is on it (DR-2377)', () => {
     expect(isPhoneLoginSession(phoneSession())).toBe(true);
     expect(isPhoneLoginSession(phoneSession({ user_metadata: {} }))).toBe(true); // still synthetic email
-    expect(isPhoneLoginSession(phoneSession({ email: 'real@x.com', user_metadata: { login_method: 'phone-pin' } }))).toBe(true);
+    expect(isPhoneLoginSession(phoneSession({ email: 'real@x.com', user_metadata: { login_method: 'phone-pin' } }))).toBe(false);
+    expect(isPhoneLoginSession(phoneSession({ email: '', user_metadata: { login_method: 'phone-pin' } }))).toBe(true);
   });
   it('is false for an email account and for no session', () => {
     expect(isPhoneLoginSession({ user: { email: 'a@b.com', user_metadata: {} } })).toBe(false);

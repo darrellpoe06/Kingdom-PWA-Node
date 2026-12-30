@@ -5,21 +5,17 @@
 import React, { useState, useMemo } from 'react';
 import { useHistoryValue } from '../lib/nav-history.js';
 import { MetricCell, SectionTitle } from './shared.jsx';
-import { BuildBoard } from './BuildBoard.jsx';
+import { BuildBoard, PerpetualReport, AriReview, GovernanceQueue, OperationsIntelligence, Discussions } from './BoardsLazy.jsx';
 import { ConcernsBoard } from './ConcernsBoard.jsx';
-import PerpetualReport from './PerpetualReport.jsx';
 import ProjectBoards from './ProjectBoards.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import WorkOrderTriage from './WorkOrderTriageLazy.jsx';
 import AppFirmUp from './AppFirmUp.jsx';
-import AriReview from './AriReview.jsx';
 import MinistryOps from './MinistryOps.jsx';
-import GovernanceQueue from './GovernanceQueue.jsx';
-import MemberLessonQueue from './MemberLessonQueue.jsx';
-import LessonReviewQueue from './LessonReviewQueue.jsx';
+import { MemberLessonQueue, LessonReviewQueue } from './LessonQueuesLazy.jsx';
+import LessonRedo from './LessonRedo.jsx';
 import TowerParity from './TowerParity.jsx';
 import DecisionIntelligence from './DecisionIntelligence.jsx';
-import OperationsIntelligence from './OperationsIntelligence.jsx';
 import { deriveAppDecisions } from '../lib/decisions.js';
 import { useBoardTasks } from '../lib/use-board-tasks.js';
 import { boardDueByMonth, boardTimelineLanes, phaseCompletions } from '../lib/board.js';
@@ -28,7 +24,6 @@ import ClientDiscovery from './ClientDiscovery.jsx';
 import ReviewFeed from './ReviewFeed.jsx';
 import LoopHealth from './LoopHealth.jsx';
 import DbHealth from './DbHealth.jsx';
-import Discussions from './Discussions.jsx';
 import {
   ETERNAL_STAGES, stageOfProject, stageMeta, statusForStage, nextStage,
   stageProgress, lifecycleTrail, archivePatch, isArchived,
@@ -308,7 +303,7 @@ function ProjectsWrapper({ projects, scopes, entities, contractors = [], addProj
   // Feedback rides its OWN visible sub-tab with a live count (Darrell
   // 2026-07-07: he submitted feedback and couldn't find it — it rendered buried
   // below the fold of the list view). Count = real rows, shown even at zero.
-  const tabs = [['list','Projects · Timeline'],['boards','▦ Boards'],['ministry-ops','Ministry Ops'],['ari-review','✓ Ari Review'],['feedback', `◍ Feedback (${feedback.length})`],['discussions','💬 Discussions'],['concerns','⚠ Concerns & Solutions'],['report','∞ Perpetual Report'],['scopes','Scopes · Agreements'],['inventory','Inventory · Capital Forecast'],['build','🛠 App Build']];
+  const tabs = [['list','Projects · Timeline'],['boards','▦ Boards'],['ministry-ops','Ministry Ops'],['ari-review','✓ Ari Review'],['feedback', `◍ Feedback (${feedback.length})`],['discussions','💬 Discussions'],['concerns','⚠ Concerns & Solutions'],['report','∞ Perpetual Report'],['scopes','Scopes · Agreements'],['inventory','Inventory · Capital Forecast'],['build','🛠 PoeTech Build']];
   if (isGovernor) tabs.push(['governance','⚖ Decisions']);
   // Loop Health (DR-0061/0075) — the app reviews its own loops; stagnant ones
   // ask the Governor to keep or retire them. Governor-gated like the rest.
@@ -356,7 +351,7 @@ function ProjectsWrapper({ projects, scopes, entities, contractors = [], addProj
       ['delays', 'Delays', 'Asked-for against finished.'],
       ['clients', 'Clients', 'Client discovery, to the build board.'],
     ].filter(([id]) => granted.has(id)) },
-    { id: 'build', label: 'App Build', icon: 'monitor', explain: 'The app build board.', items: [
+    { id: 'build', label: 'PoeTech Build', icon: 'monitor', explain: 'The PoeTech build board.', items: [
       ['build', 'Build board', 'What is being built, and its gates.'],
     ] },
   ];
@@ -426,7 +421,7 @@ function ProjectsWrapper({ projects, scopes, entities, contractors = [], addProj
             </button>
           </p>
           {/* DR-0672: lessons more than one writer wrote, waiting for his decision. */}
-          <LessonReviewQueue />
+          <LessonReviewQueue /><LessonRedo />
           {/* DR-0635: members' lessons wait here for the Governor's word. */}
           <MemberLessonQueue signedIn={!!currentUserId} />
           {/* DR-0671: how close our own towers are to the reference lessons. */}
@@ -659,7 +654,7 @@ function ProjectManage({ project, updateProject, discussions = [], addDiscussion
                 return (
                   <button key={s.key} type="button" aria-pressed={here} onClick={() => moveToStage(s.key)}
                     className="text-[0.625rem] px-2.5 py-1.5 border uppercase tracking-wider min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                    style={here ? { backgroundColor: '#2A5A8E', color: 'white', borderColor: '#2A5A8E' } : { color: '#5A5751', borderColor: '#E8E4DC' }}>
+                    style={here ? { backgroundColor: '#2A5A8E', color: 'white', borderColor: '#2A5A8E' } : { color: 'var(--form-ink, #5A5751)', borderColor: '#E8E4DC' }}>
                     {s.glyph} {s.label}
                   </button>
                 );
@@ -969,7 +964,7 @@ function Projects({ part = 'list', projects, entities, contractors = [], addProj
                   aria-pressed={scope === k}
                   onClick={() => setScope(k)}
                   className="text-xs uppercase tracking-wider px-3 py-1.5 border min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                  style={scope === k ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: '#5A5751', borderColor: '#E8E4DC' }}
+                  style={scope === k ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: 'var(--form-ink, #5A5751)', borderColor: '#E8E4DC' }}
                 >{label}</button>
               ))}
             </div>
@@ -1046,7 +1041,7 @@ function Projects({ part = 'list', projects, entities, contractors = [], addProj
               {[['timeline', 'Timeline'], ['priority', 'Priority']].map(([k, label]) => (
                 <button key={k} type="button" aria-pressed={orderMode === k} onClick={() => setOrderMode(k)}
                   className="text-[0.625rem] uppercase tracking-wider px-2.5 py-1.5 border min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                  style={orderMode === k ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: '#5A5751', borderColor: '#E8E4DC' }}
+                  style={orderMode === k ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: 'var(--form-ink, #5A5751)', borderColor: '#E8E4DC' }}
                 >{label}</button>
               ))}
             </div>
@@ -1067,7 +1062,7 @@ function Projects({ part = 'list', projects, entities, contractors = [], addProj
             {filterStatus === 'all' && (
               <button type="button" aria-pressed={showCompleted} onClick={() => setShowCompleted(v => !v)}
                 className="text-[0.625rem] uppercase tracking-wider px-2.5 py-1.5 border min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                style={showCompleted ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: '#5A5751', borderColor: '#E8E4DC' }}>
+                style={showCompleted ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: 'var(--form-ink, #5A5751)', borderColor: '#E8E4DC' }}>
                 {showCompleted ? '✓ Showing completed' : `Show completed${hiddenClosedCount > 0 ? ` (${hiddenClosedCount})` : ''}`}
               </button>
             )}
@@ -1096,7 +1091,7 @@ function Projects({ part = 'list', projects, entities, contractors = [], addProj
         {showForm && !editingId && (
           <div className="bg-white border border-[#B85838] p-4 mb-3 space-y-3">
             <div className="text-[0.625rem] uppercase tracking-[0.2em] text-[#B85838] font-medium">New project</div>
-            <input className="w-full p-2 border border-[#E8E4DC] text-sm bg-[#FAF8F4]" placeholder="Project title (e.g., Family Operating Systems v1 launch, kitchen renovation, mom's care plan)" value={newProject.title} onChange={e => setNewProject({...newProject, title: e.target.value})} />
+            <input className="w-full p-2 border border-[#E8E4DC] text-sm bg-[#FAF8F4]" placeholder="Project title (e.g., PoeTech v1 launch, kitchen renovation, mom's care plan)" value={newProject.title} onChange={e => setNewProject({...newProject, title: e.target.value})} />
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Start date</label>
@@ -1136,7 +1131,7 @@ function Projects({ part = 'list', projects, entities, contractors = [], addProj
             <div>
               <label className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751] block mb-1.5">1099 contractors assigned (optional)</label>
               {contractors.length === 0 ? (
-                <div className="text-[0.625rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No contractors yet — add them in Books · 1099s. They'll appear here as toggleable chips.</div>
+                <div className="text-[0.625rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No contractors yet — add them in Money · Reports · 1099s. They'll appear here as toggleable chips.</div>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {contractors.map(k => {
@@ -1352,7 +1347,7 @@ function Projects({ part = 'list', projects, entities, contractors = [], addProj
                       <div>
                         <label className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751] block mb-1.5">1099 contractors assigned</label>
                         {contractors.length === 0 ? (
-                          <div className="text-[0.625rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No contractors yet — add them in Books · 1099s.</div>
+                          <div className="text-[0.625rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No contractors yet — add them in Money · Reports · 1099s.</div>
                         ) : (
                           <div className="flex flex-wrap gap-1.5">
                             {contractors.map(k => {
@@ -1785,7 +1780,7 @@ function Scope({ scopes, projects = [], entities, addScope, deleteScope }) {
     <div className="space-y-6">
       <section>
         <SectionTitle eyebrow="Scope of Work">Contractor &amp; Client Agreements</SectionTitle>
-        <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>Before work begins, write the scope. Both sides agree. Reviews anchor to the scope, not evolving wishes. Each scope can stand alone OR link to an internal project so the work is tracked in the right timeline. The App Build Client agreement derives its numbers from the recorded terms — the same source the door prices from.</p>
+        <p className="text-sm text-[#5A5751] leading-relaxed" style={{ fontFamily: '"Fraunces", serif' }}>Before work begins, write the scope. Both sides agree. Reviews anchor to the scope, not evolving wishes. Each scope can stand alone OR link to an internal project so the work is tracked in the right timeline. The PoeTech Build Client agreement derives its numbers from the recorded terms — the same source the door prices from.</p>
       </section>
       <section>
         <h3 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751] mb-3 pb-2 border-b border-[#1A1815]">Start from a template</h3>

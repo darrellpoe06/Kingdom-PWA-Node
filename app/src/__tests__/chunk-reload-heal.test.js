@@ -105,6 +105,17 @@ describe('wireChunkHeal — vite:preloadError recovery', () => {
     expect(journal[0]).toMatchObject({ source: 'chunk-heal', kind: 'heal' });
   });
 
+  it('does not reload when there is no signal, and does the moment there is one (DR-2459)', () => {
+    const win = { ...makeWin(makeSession()), navigator: { onLine: false } };
+    const reload = vi.fn();
+    wireChunkHeal(win, { now: () => 1000, reload });
+    win.dispatch('vite:preloadError', { preventDefault: () => {} });
+    expect(reload).not.toHaveBeenCalled();
+    win.navigator.onLine = true;
+    win.dispatch('vite:preloadError', { preventDefault: () => {} });
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
   it('unsubscribe stops further handling', () => {
     const win = makeWin(makeSession());
     let reloads = 0;

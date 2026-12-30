@@ -13,7 +13,7 @@
 // being invited into. Only the WRITE asks who you are.
 import supabase from './supabase.js';
 import { churchInstanceId } from './church-instance.js';
-import { askRole, knownOrUnavailable } from './church-access.js';
+import { askRoleIn, knownOrUnavailable } from './church-access.js';
 import { mergeMinistries, ministryToRow, CHURCH_MINISTRIES } from './church-ministries.js';
 
 /** Who may edit. Reading is everyone's; only the office writes. */
@@ -24,7 +24,7 @@ export async function getMinistryAccess(displayName) {
     const tenantId = await churchInstanceId(displayName);
     if (!tenantId) return { signedIn: true, canEdit: false, tenantId: null, role: null };
     // A read that could not be made is NOT a no (DR-1053).
-    const roleAnswer = await askRole(tenantId);
+    const roleAnswer = await askRoleIn(tenantId, 'ministries');
     const verdict = knownOrUnavailable([roleAnswer], (role) => ({ canEdit: role === 'owner' || role === 'admin' }));
     return {
       signedIn: true,

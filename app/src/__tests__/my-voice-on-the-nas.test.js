@@ -70,9 +70,9 @@ describe('the NAS road is wired end to end in the repository', () => {
   });
   it('the forwarder falls back to the clone, and its installer can mount /voice for it', () => {
     const fwd = readFileSync(join(ROOT, 'infra/voice-studio/voice_forwarder.py'), 'utf8');
-    expect(fwd).toMatch(/NAS_CLONE_DEFAULT = os\.environ\.get\("VOICE_NAS_CLONE_UPSTREAM", "http:\/\/127\.0\.0\.1:8773"\)/);
+    expect(fwd).toMatch(/NAS_CLONE_DEFAULT = os\.environ\.get\("VOICE_NAS_CLONE_UPSTREAM", "http:\/\/127\.0\.0\.1:8774"\)/);
     const inst = readFileSync(join(ROOT, 'infra/voice-studio/install.sh'), 'utf8');
-    expect(inst).toMatch(/127\.0\.0\.1:8773\/health/);
+    expect(inst).toMatch(/127\.0\.0\.1:8774\/health/);
   });
   it('the clone binds loopback only and pins the OpenVoice commit it was read at', () => {
     const srv = readFileSync(join(ROOT, 'infra/nas-voice-clone/nas_clone_server.py'), 'utf8');

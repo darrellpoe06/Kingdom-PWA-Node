@@ -14,11 +14,13 @@
 // =============================================================================
 import React, { useMemo, useState } from 'react';
 import { presentLesson } from '../../lib/learn-presentation/presentation.js';
-import { LessonProgressFor } from '../LessonProgressBar.jsx';
+import { LessonStanding, ReadMarkContext } from '../LessonProgressBar.jsx';
 import { READING_VERSIONS } from '../../lib/learn-organize.js';
 import { divisionOf } from '../../lib/lesson-sections.js';
-import { courseOrders, sortLessons, offeredOrder, rememberedLessonOrder, rememberLessonOrder, DEFAULT_LESSON_ORDER } from '../../lib/lesson-order.js';
+import { courseOrders, sortLessons, offeredOrder, rememberedLessonOrder, rememberLessonOrder, defaultLessonOrder } from '../../lib/lesson-order.js';
 import { listPlaces } from '../../lib/learn-resume.js';
+import LikeButton from '../LikeButton.jsx';
+import { useLikes, lessonLikeId } from '../../lib/likes.js';
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 export const FIRST_ROWS = 5;
@@ -34,7 +36,7 @@ export function openedTimes() {
 /** The orders a course can honestly offer, the one way every list computes them. Pure apart from the device's places. */
 export function ordersForCourse(course, opened = openedTimes()) {
   const schedule = (course && course.schedule) || [];
-  return courseOrders(schedule, { opened: schedule.some((l) => l && opened.has(l.id)) });
+  return courseOrders(schedule, { opened: schedule.some((l) => l && opened.has(l.id)), courseKey: keyOf(course) });
 }
 /** The kept pick if this course offers it, else the course's first order. */
 export function keptOrder(course, picked) {
@@ -55,6 +57,7 @@ export function orderedLessons(course, index, { order = 'number', preview = fals
     lessonOf: (x) => x.lesson,
     titleOf: (x) => x.lesson.title || x.p.displayTitle,
     openedAt: (id) => (times ? times.get(id) || 0 : 0),
+    courseKey: keyOf(course),
   });
 }
 
@@ -94,7 +97,7 @@ export const VIEWS = Object.freeze([
 
 export const READ_AS = Object.freeze([{ key: 'ask', label: 'Ask me' }, ...READING_VERSIONS.map((b) => ({ key: b.id, label: b.label }))]);
 const versionLabel = (v) => (READING_VERSIONS.find((b) => b.id === v) || { label: v }).label;
-const hasVersion = (x, v) => !!(x && x.p && Array.isArray(x.p.versions) && x.p.versions.includes(v));
+export const hasVersion = (x, v) => !!(x && x.p && Array.isArray(x.p.versions) && x.p.versions.includes(v));
 
 /** A row of pressed/unpressed buttons: one tap, the choice is visible. */
 export function Toggle({ label, options, value, onChange, testid }) {
@@ -144,6 +147,7 @@ export default function LessonsInOrder({
   foldable = false, // the Learn home: the list folds under its heading, closed, so the pictures lead
   renderPictures = null, // (rows, { grid }) => the full-image cards; without it the list is the only look
   onlyIds = null, // a Set: show only these lessons (a part of the course chosen above)
+  here = null, // { id, words }: the lesson the reader goes on with (DR-2406)
   onListen = null, // (x) => play the lesson aloud (the classic ▶ Play)
 }) {
   // One row per course key: a catalog that mounts a course twice must not list it twice (or repeat a React key).
@@ -172,7 +176,7 @@ export default function LessonsInOrder({
   const courseKey = fixedCourse || (list.some((c) => keyOf(c) === picked) ? picked : '') || first;
   const course = list.find((c) => keyOf(c) === courseKey) || null;
   // A parent that owns the order (the course page's own picker) hides this one: one control, never two.
-  const order = orderProp || keptOrder(course, orderPicks[courseKey] || rememberedLessonOrder(courseKey) || DEFAULT_LESSON_ORDER);
+  const order = orderProp || keptOrder(course, orderPicks[courseKey] || rememberedLessonOrder(courseKey) || defaultLessonOrder(courseKey));
   const setOrder = (v) => {
     setOrderPicks((m) => ({ ...m, [courseKey]: v }));
     rememberLessonOrder(courseKey, v);
@@ -218,7 +222,9 @@ export default function LessonsInOrder({
     setViewState(v);
     remember('lesson-view-2', v);
   };
-  const ordered = useMemo(() => orderedLessons(course, index, { order, preview }), [course, index, order, preview]);
+  const liked = useLikes('lesson'); // Most liked re-sorts as likes come in (DR-2379)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const ordered = useMemo(() => orderedLessons(course, index, { order, preview }), [course, index, order, preview, liked]);
   const rows = useMemo(() => {
     const inPart = onlyIds ? ordered.filter((x) => onlyIds.has(x.lesson.id)) : ordered;
     return show === 'read' ? inPart.filter((x) => done.has(x.lesson.id)) : show === 'unread' ? inPart.filter((x) => !done.has(x.lesson.id)) : inPart;
@@ -350,17 +356,13 @@ export default function LessonsInOrder({
                 </li>
               )}
               {!folded.has(groupOf(x)) && (
-                <li className={onListen ? 'ls-inorder-li--play' : undefined}>
+                <li className={onListen ? 'ls-inorder-li--play' : 'ls-inorder-li--rx'}>
                   <button type="button" className={`ls-inorder-row ${RING}`} onClick={() => openRow(x)} data-testid={`inorder-${x.lesson.id}`}>
-                    <MiniThumb image={x.p.image} label={x.n} />
+                    <MiniThumb image={x.p.image || x.p.standIn} label={x.n} />
                     <span className="ls-inorder-n">{x.n}</span>
                     <span className="ls-inorder-t">
                       {x.lesson.title || x.p.displayTitle}
-                      {(() => {
-                        const mark = markFor ? markFor(x.lesson, courseKey) : done.has(x.lesson.id) ? '✓ READ' : '';
-                        return mark ? <span className="ls-read-mark">{mark}</span> : null;
-                      })()}
-                      <LessonProgressFor courseKey={x.p.courseKey || courseKey} lessonId={x.lesson.id} look="studio" className="ls-progress--inline" />
+                      <LessonStanding lesson={x.lesson} courseKey={x.p.courseKey || courseKey} here={here && here.id === x.lesson.id ? here.words : ''} always={!!fixedCourse} duration={x.p.duration} />
                     </span>
                     {readAs !== 'ask' && !hasVersion(x, readAs) && <span className="ls-inorder-noversion">no {versionLabel(readAs)} version yet</span>}
                     <span className="ls-inorder-go" aria-hidden="true">
@@ -378,6 +380,7 @@ export default function LessonsInOrder({
                       ▶ Play
                     </button>
                   )}
+                  <LikeButton id={lessonLikeId(x.p.courseKey || courseKey, x.lesson.id)} what={x.lesson.title || x.p.displayTitle} look="row" />
                 </li>
               )}
             </React.Fragment>
@@ -396,7 +399,9 @@ export default function LessonsInOrder({
       )}
     </>
   );
+  const mark = markFor || ((l) => (done.has(l.id) ? '✓ READ' : ''));
   return (
+    <ReadMarkContext.Provider value={mark}>
     <section className="ls-inorder" aria-labelledby="ls-inorder-h" data-testid="lessons-in-order">
       {foldable ? (
         // THE PICTURES COME FIRST (Darrell 2026-11-26, on the Learn home: "start with the images... should
@@ -415,5 +420,6 @@ export default function LessonsInOrder({
         </>
       )}
     </section>
+    </ReadMarkContext.Provider>
   );
 }

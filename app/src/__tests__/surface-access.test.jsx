@@ -71,7 +71,8 @@ describe('the two behaviours Darrell named', () => {
   });
 
   it('LOCKS the surfaces a person could legitimately want and ask for', () => {
-    for (const id of ['devices', 'infra-plan', 'videowall', 'harvest', 'church-projects']) {
+    // church-projects left this list in DR-2327: the whole church reads its board.
+    for (const id of ['devices', 'infra-plan', 'videowall', 'harvest']) {
       const a = surfaceAccess(byId(id), MEMBER);
       expect(a.allowed, id).toBe(false);
       expect(a.listed, `${id} should stay visible so a member knows the door exists`).toBe(true);

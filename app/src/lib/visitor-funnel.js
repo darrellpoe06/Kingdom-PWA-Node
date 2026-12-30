@@ -59,7 +59,7 @@ export const DOORS = Object.freeze([
   { id: 'lovecorner', label: 'The Love Corner', prefixes: ['/lovecorner', '/colg', '/church'] },
   { id: 'tlc', label: 'TLC Therapy Solutions', prefixes: ['/tlc', '/therapy'] },
   { id: 'properties', label: 'Poe Properties', prefixes: ['/properties', '/moore'] },
-  { id: 'poetech', label: 'Family Operating Systems (the family app)', prefixes: ['/'] },
+  { id: 'poetech', label: 'PoeTech (the family app)', prefixes: ['/'] },
 ]);
 
 /** Paths that are the app loading itself, not a person arriving somewhere. */

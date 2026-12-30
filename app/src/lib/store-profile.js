@@ -12,12 +12,12 @@ import { PERSONAL_DOOR } from './app-doors.js';
 export const STORE_PATH = `${PERSONAL_DOOR}?view=store`;
 
 export const STORE_PROFILE = Object.freeze({
-  name: 'Family Operating Systems Store',
+  name: 'PoeTech Store',
   seller: 'Darrell Poe',
   tagline: 'Books, courses and workshops from the house, on its own door.',
   bio:
     'Teaching from the Word first: books built from the courses, self-paced courses with a walk-through of each section, ' +
-    'and in-person workshops priced for the place they are held. The Word is never sold; the deeper levels of the Family Operating Systems subjects open with Plus.',
+    'and in-person workshops priced for the place they are held. The Word is never sold; the deeper levels of the PoeTech subjects open with PoeTech+.',
   links: Object.freeze([
     { label: 'The app', href: PERSONAL_DOOR },
     { label: 'Learn', href: `${PERSONAL_DOOR}?view=church&church=learn` },

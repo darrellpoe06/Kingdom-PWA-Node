@@ -12,6 +12,23 @@ import baseline from '../lib/decision-chain-baseline.json';
 
 const DIR = join(__dirname, '..', '..', '..', 'docs', 'decisions');
 const FIRST_RECORD_UNDER_THE_RULE = 588;
+const GAPS_FROM = 2341;
+// From here on the table answers each question by name (DR-2486): the third was missed on 2026-12-28, and he found it.
+const ASKED_FROM = 2486;
+const ASKED = ['Every surface', 'Every person', 'Not in the app yet', 'What was already there', 'What could be lost', 'Every road in', 'When it fails', 'Who watches it'];
+// And from here on it says who was signed in as, to try it (DR-2499): a table can answer all eight and still never have been walked.
+const WALKED_FROM = 2499;
+const WALKED = 'Signed in as them';
+/** A change to how something works says what it touched, what was missing, and what is still open. A lesson's record is not a change of that kind. */
+function gapFaults(name, md, asked = false, walked = false) {
+  if (/^- \*\*Type:\*\*\s*lesson/m.test(md) || /^# DR-\d+[^\n]*\bL\d+: /m.test(md)) return [];
+  const part = (/^## Gaps\s*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(md) || [])[1];
+  const rows = (part || '').split('\n').filter((l) => /^\|/.test(l) && !/^\|\s*-/.test(l)).slice(1);
+  if (!rows.length) return [`${name}: no gap analysis. Add "## Gaps" with a table: where it is used, before, after (closed, or open with a re-review day)`];
+  const missing = asked ? [...ASKED, ...(walked ? [WALKED] : [])].filter((q) => !rows.some((l) => l.replace(/^\|\s*\**/, '').toLowerCase().startsWith(q.toLowerCase()))) : [];
+  if (missing.length) return [`${name}: the gap table does not answer: ${missing.join(', ')}. One row each, starting with those words`];
+  return rows.filter((l) => /\bopen\b/i.test(l.split('|').slice(-2)[0]) && !/re-review: \d{4}-\d\d-\d\d/.test(l)).map((l) => `${name}: an open gap with no day: ${l.slice(0, 80)}`);
+}
 
 const FULL = `# DR-9001 — a record that answers all five
 - **Status:** accepted
@@ -149,6 +166,35 @@ describe('the real ledger — measured debt, shrink-only, and the rule for new r
     expect(ruled.length).toBeGreaterThanOrEqual(1);
     const bad = ruled.filter((i) => !i.chain.complete).map((i) => `${i.id} missing ${i.chain.missing.join(', ')}`);
     expect(bad, 'a new decision record does not answer all five: add the missing heading(s) — Context / What was measured / Impact / Decision / Verification').toEqual([]);
+  });
+
+  // Darrell, 2026-12-24: "Gap analysis is very important when we're making transitions like this...
+  // that should be a standard operating procedure." (DR-2342)
+  it(`every record from DR-${GAPS_FROM} on shows its gap analysis, and every open gap has a day`, () => {
+    const dir = join(__dirname, '..', '..', '..', 'docs', 'decisions');
+    const records = readdirSync(dir).filter((f) => Number((/^DR-(\d{4})-/.exec(f) || [])[1] || 0) >= GAPS_FROM);
+    expect(records.length).toBeGreaterThanOrEqual(1);
+    expect(records.flatMap((f) => gapFaults(f, readFileSync(join(dir, f), 'utf8'), Number(f.slice(3, 7)) >= ASKED_FROM, Number(f.slice(3, 7)) >= WALKED_FROM))).toEqual([]);
+  });
+
+  it('PROVEN TO CATCH: no gap section, an empty one, and an open gap with no day are each named', () => {
+    expect(gapFaults('a', '## Decision\n\nx')).toHaveLength(1);
+    expect(gapFaults('a', '## Gaps\n\nnone\n\n## Decision')).toHaveLength(1);
+    const row = (end) => `## Gaps\n\n| Where | Before | After |\n| --- | --- | --- |\n| The page | yes | ${end} |\n`;
+    expect(gapFaults('a', row('open'))).toHaveLength(1);
+    expect(gapFaults('a', row('open, `re-review: 2027-01-07`'))).toEqual([]);
+    expect(gapFaults('a', row('closed'))).toEqual([]);
+    expect(gapFaults('a', '- **Type:** lesson')).toEqual([]);
+    expect(gapFaults('a', '# DR-9000 — L700: A Title')).toEqual([]);
+  });
+
+  it('PROVEN TO CATCH: a table that skips a question is refused, by its name', () => {
+    const table = (qs) => `## Gaps\n\n| Where | Before | After |\n| --- | --- | --- |\n${qs.map((q) => `| ${q}: x | y | closed |`).join('\n')}\n`;
+    expect(gapFaults('a', table(ASKED), true)).toEqual([]);
+    expect(gapFaults('a', table(ASKED.filter((q) => q !== 'Not in the app yet')), true)[0]).toContain('Not in the app yet');
+    expect(gapFaults('a', table(['The page']), false)).toEqual([]);
+    expect(gapFaults('a', table(ASKED), true, true)[0]).toContain(WALKED);
+    expect(gapFaults('a', table([...ASKED, WALKED]), true, true)).toEqual([]);
   });
 
   it('the coverage read the app shows is the same measurement', () => {

@@ -21,11 +21,27 @@
 // only lessons that HAVE an exam to answer.
 // =============================================================================
 import { placeFinishes, versionsRead, READ_VERSION_IDS } from './learn-resume.js';
-import { competencyBand } from './learner-records.js';
+import { competencyBand, averagePct } from './learner-records.js';
 import { lessonVersions, countReadings } from './learn-organize.js';
 import { VERSION_LABEL, bandVersion } from './lesson-read-mark.js';
 
 const hasQuiz = (m) => Array.isArray(m?.quiz?.questions) && m.quiz.questions.length > 0;
+/**
+ * The versions of one lesson its reader has read: the row's and the device's
+ * lists, else the band's version for a read that predates the record (DR-1257).
+ */
+export function lessonReadVersions(module, { row = null, place = null, ageBand = 'adult' } = {}) {
+  const ids = new Set();
+  for (const v of row?.versionsRead || []) if (VERSION_LABEL[v]) ids.add(v);
+  for (const v of versionsRead(place)) ids.add(v);
+  if (!ids.size && module) {
+    const have = lessonVersions(module);
+    const v = have.length === 1 ? have[0] : bandVersion(module, row?.ageBand || ageBand);
+    if (v && have.includes(v)) ids.add(v);
+  }
+  return READ_VERSION_IDS.filter((v) => ids.has(v));
+}
+
 const later = (a, b) => (String(b || '') > String(a || '') ? b : a);
 
 /**
@@ -68,20 +84,7 @@ export function recordHeadline({ records = [], places = [], courses = [], progre
     }
   }
 
-  // VERSIONS READ, per lesson: the rows' and the places' lists, else the
-  // band's version for a read that predates the record (DR-1257).
-  const versionsOf = (id) => {
-    const ids = new Set();
-    for (const v of recById.get(id)?.versionsRead || []) if (VERSION_LABEL[v]) ids.add(v);
-    for (const v of versionsRead(placeById.get(id))) ids.add(v);
-    if (!ids.size) {
-      const m = byId.get(id);
-      const have = lessonVersions(m);
-      const v = have.length === 1 ? have[0] : bandVersion(m, (recById.get(id)?.ageBand) || ageBand);
-      if (v && have.includes(v)) ids.add(v);
-    }
-    return READ_VERSION_IDS.filter((v) => ids.has(v));
-  };
+  const versionsOf = (id) => lessonReadVersions(byId.get(id), { row: recById.get(id), place: placeById.get(id), ageBand });
   let readingsRead = 0;
   const versionsEver = new Set();
   for (const id of read.keys()) {
@@ -99,7 +102,7 @@ export function recordHeadline({ records = [], places = [], courses = [], progre
     exams.set(id, { pct: Number(q.pct) || 0, passed: q.passed === true, at: q.at || '' });
   }
   const scores = [...exams.values()].map((e) => e.pct);
-  const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+  const avg = averagePct(scores);
   const best = scores.length ? Math.max(...scores) : null;
   const passed = [...exams.values()].filter((e) => e.passed).length;
 

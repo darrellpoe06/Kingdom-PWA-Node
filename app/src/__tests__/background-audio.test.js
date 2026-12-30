@@ -101,7 +101,7 @@ describe('the phone’s own controls drive the reader', () => {
     expect(win._ms.metadata.title).toBe('Study 1 · Conditional Truth');
     // The car display and lock screen say who made it (DR-0632): a window
     // inside no door is PoeTech, with PoeTech's icon as the artwork.
-    expect(win._ms.metadata.artist).toBe('Family Operating Systems');
+    expect(win._ms.metadata.artist).toBe('PoeTech');
     expect(win._ms.metadata.artwork.map((a) => a.sizes)).toEqual(['192x192', '512x512']);
     expect(win._ms.metadata.artwork[0].src).toBe('/icon-192.png');
   });
@@ -118,7 +118,7 @@ describe('the phone’s own controls drive the reader', () => {
     const fam = fakeWin();
     fam.location = { pathname: '/poetech-app/', search: '?view=church' };
     createBackgroundAudio({ win: fam, makeAudio: fakeAudio }).describe({ title: 'x' });
-    expect(fam._ms.metadata.artist).toBe('Family Operating Systems');
+    expect(fam._ms.metadata.artist).toBe('PoeTech');
     expect(fam._ms.metadata.artwork[0].src).toBe('/icon-192.png');
   });
 

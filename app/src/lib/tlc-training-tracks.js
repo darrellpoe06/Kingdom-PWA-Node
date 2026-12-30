@@ -30,7 +30,7 @@
 // Citable sources for the figures below (so any number is traceable).
 export const TRACK_SOURCES = {
   cswe: { label: 'CSWE EPAS — field education (signature pedagogy)', url: 'https://www.cswe.org/accreditation/standards/2022-epas/' },
-  ilAct: { label: 'IL Clinical Social Work & Social Work Practice Act (225 ILCS 20)', url: 'https://www.ilga.gov/legislation/ilcs/ilcs3.asp?ActID=1431' },
+  ilAct: { label: 'IL Clinical Social Work & Social Work Practice Act (225 ILCS 20)', url: 'https://law.justia.com/codes/illinois/chapter-225/act-225-ilcs-20/' },
   idfpr: { label: 'IDFPR — Social Work licensure (LSW/LCSW)', url: 'https://idfpr.illinois.gov/profs/socialwork.html' },
   idfprCe: { label: 'IDFPR Social Work CE (68 Ill. Adm. Code 1470.95)', url: 'https://www.ilga.gov/commission/jcar/admincode/068/068014700000950R.html' },
 };

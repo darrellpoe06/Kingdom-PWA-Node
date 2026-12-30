@@ -19,7 +19,7 @@ import { LEARN_CATALOG } from '../lib/learn-catalog.js';
 import { courseDepartment } from '../lib/learn-organize.js';
 import { LOVE_CORNER_DEPARTMENTS, LESSON_DOORS, lessonDoorFor, lessonUrl, lessonSharePayload } from '../lib/lesson-links.js';
 import { isPublicChurchRoute, wearsChurchBrand } from '../lib/access-gate.js';
-import { isPoeTechLessonLink } from '../lib/learn-catalog.js';
+import { isPoeTechLessonLink } from '../lib/learn-shelf.js';
 import { createElement, act } from 'react';
 import { createRoot } from 'react-dom/client';
 import PoeTechShowcase, { showcaseHref } from '../components/PoeTechShowcase.jsx';
@@ -114,7 +114,8 @@ describe('the message names the app the link opens', () => {
 
 describe('the surfaces that build lesson links pass the lesson’s door', () => {
   it('ChurchLearn hands every lesson and course link its course, and names the door in the share', () => {
-    const src = readFileSync(join(SRC, 'components', 'ChurchLearn.jsx'), 'utf8');
+    // The rest of a lesson lives in LessonMore.jsx, shared with the new look (DR-2375).
+    const src = ['ChurchLearn', 'LessonMore'].map((f) => readFileSync(join(SRC, 'components', `${f}.jsx`), 'utf8')).join('\n');
     const calls = src.match(/lessonUrl\(\{[^}]*\}\)/g) || [];
     expect(calls.length).toBeGreaterThanOrEqual(6);
     expect(calls.filter((c) => !/\bcourse\b/.test(c.replace(/courseKey/g, '')))).toEqual([]);
@@ -126,7 +127,8 @@ describe('the surfaces that build lesson links pass the lesson’s door', () => 
     const src = readFileSync(join(SRC, 'components', 'EternalAlgorithmsStudy.jsx'), 'utf8');
     // the calls carry a template literal (`hl-${src.id}`), so count lines, not brace pairs
     const calls = src.split('\n').filter((l) => l.includes('lessonUrl({ courseKey: HEALTHY_LIVING_META.key'));
-    expect(calls.length).toBe(3);
+    // the two that are SENT; the tap stays in the app it is made in (lessonHere, DR-2405)
+    expect(calls.length).toBe(2);
     for (const c of calls) expect(c).toMatch(/path: LESSON_DOORS\.lovecorner\.path/);
   });
 });
@@ -175,11 +177,11 @@ describe('inside the Love Corner, a PoeTech subject points home (DR-1428)', () =
     act(() => root.render(createElement(PoeTechShowcase, { course: biz() })));
     const card = host.querySelector('[data-testid="poetech-showcase"]');
     expect(card).toBeTruthy();
-    expect(card.textContent).toMatch(/here in both apps, the Love Corner and Family Operating Systems/);
+    expect(card.textContent).toMatch(/here in both apps, the Love Corner and PoeTech/);
     expect(card.textContent).toMatch(/child level of every lesson and the whole first lesson are free to everyone/);
     expect(card.textContent).toMatch(/in whichever app you read/);
     expect(card.textContent).not.toMatch(/lives in the PoeTech app/);
-    expect(card.textContent).toMatch(/Plus \(\$39\/mo\)/);
+    expect(card.textContent).toMatch(/PoeTech\+ \(\$39\/mo\)/);
     expect(card.textContent).not.toMatch(/locked|unlock|paywall/i);
     expect(host.querySelector('[data-testid="poetech-showcase-link"]').getAttribute('href')).toMatch(
       /\/poetech-app\/\?view=church&sub=learn&course=rent-to-own-business$/
@@ -199,7 +201,7 @@ describe('inside the Love Corner, a PoeTech subject points home (DR-1428)', () =
     const card = host.querySelector('[data-testid="poetech-showcase"]');
     expect(card).toBeTruthy();
     expect(card.textContent).toMatch(/whole first lesson of this course are free to everyone/);
-    expect(card.textContent).toMatch(/Plus \(\$39\/mo\)/);
+    expect(card.textContent).toMatch(/PoeTech\+ \(\$39\/mo\)/);
     expect(host.querySelector('[data-testid="poetech-showcase-link"]')).toBeNull();
     act(() => root.render(createElement(PoeTechShowcase, { course: ll() })));
     expect(host.querySelector('[data-testid="poetech-showcase"]')).toBeNull();

@@ -67,7 +67,7 @@ export const MADE_IN_TIME_META = {
     sessionLabel: 'How to lead it (family or class)',
     countNoun: 'lesson',
   },
-  footer: '_Taught by Darrell Poe · built on Family Operating Systems. Word-first: neuroscience is a witness to Yahweh’s design, never over His Word. Science cited; every verse KJV, fetched verbatim. Doctrine on the mind and the adversary follows the house’s foundations; contested edges are left to the elders._',
+  footer: '_Taught by Darrell Poe · built on PoeTech. Word-first: neuroscience is a witness to Yahweh’s design, never over His Word. Science cited; every verse KJV, fetched verbatim. Doctrine on the mind and the adversary follows the house’s foundations; contested edges are left to the elders._',
 };
 
 export const MADE_IN_TIME_SESSION_FLOW = [

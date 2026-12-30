@@ -29,8 +29,9 @@ export function wordLatest(feed) {
   const items = (Array.isArray(feed) ? feed : []).filter((v) => v && /^[\w-]{6,}$/.test(String(v.videoId || '')));
   if (!items.length) return null;
   const newest = items[0];
-  const his = HIS.test(String(newest.title || ''));
-  const mine = his ? null : items.find((v) => HIS.test(String(v.title || ''))) || null;
+  const isHis = (v) => HIS.test(`${v.title || ''} ${v.speaker || ''}`);
+  const his = isHis(newest);
+  const mine = his ? null : items.find(isHis) || null;
   return { video: newest, his, hisLatest: mine };
 }
 

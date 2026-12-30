@@ -17,6 +17,7 @@ import SectionTabs from './SectionTabs.jsx';
 import { TLC_INSURANCE, TLC_SERVICES, TLC_BRAND } from '../lib/tlc-practice.js';
 import { useTlcRoster } from '../lib/tlc-roster.js';
 import { useOfficeStandingHere } from '../lib/instance-role.js';
+import TlcTestPayments from './TlcTestPayments.jsx';
 
 // Local helper (avoid main-monolith dep).
 const fmtCompact = (n) => { if (n == null || !isFinite(n)) return '—'; const a = Math.abs(n); const sign = n < 0 ? '-' : ''; if (a >= 1000000000) return `${sign}$${(a/1000000000).toFixed(2)}B`; if (a >= 1000000) return `${sign}$${(a/1000000).toFixed(1)}M`; if (a >= 1000) return `${sign}$${Math.round(a/1000)}k`; return `${sign}$${Math.round(a)}`; };
@@ -192,7 +193,7 @@ function Practice({ inquiries, contractors, addInquiry, updateInquiry, deleteInq
       render: () => (<div className="space-y-5">
       <section>
         <SectionTitle eyebrow="Practice Operations">Pre-Intake Inquiry Tracking</SectionTitle>
-        <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>
+        <p className="text-sm text-[#5A5751] leading-relaxed" style={{ fontFamily: '"Fraunces", serif' }}>
           Capture and track inquiries from prospective clients before they enter Acuity. <strong>No clinical detail. No PHI.</strong> Once an inquiry becomes a scheduled intake, the relationship moves to Acuity — the record of the inquiry stays here for marketing and source tracking only.
         </p>
       </section>
@@ -495,7 +496,7 @@ function Practice({ inquiries, contractors, addInquiry, updateInquiry, deleteInq
         </section>
       )}
       </div>),
-    } : null,
+    } : section === 'revenue' ? { id: 'revenue', label: 'Revenue & sources', render: () => <p className="bg-white border border-[#E8E4DC] rounded-2xl p-6 text-center text-sm text-[#5A5751]">No revenue to show yet. Estimates appear here once the first inquiry is logged under Inquiries.</p> } : null,
   ];
 
   const sections = [
@@ -536,7 +537,7 @@ function Practice({ inquiries, contractors, addInquiry, updateInquiry, deleteInq
   // One slider, no second row (Darrell 2026-09-10: "The tabs need to be only
   // side by side... slider"): an Operations sub-id ('inquiries' | 'services' |
   // 'revenue') renders under the pinned banner + KPIs; 'growth' / 'learn' bare.
-  const opsDirect = section ? (operationsSections.find((x) => x.id === section) || null) : null;
+  const opsDirect = section ? (operationsSections.find((x) => x?.id === section) || null) : null;
   const direct = section ? (opsDirect || sections.find((x) => x.id === section) || null) : null;
   if (direct && !opsDirect) return <div className="space-y-5">{direct.render()}</div>;
   return (
@@ -548,15 +549,15 @@ function Practice({ inquiries, contractors, addInquiry, updateInquiry, deleteInq
         <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
           <div className="min-w-0">
             <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-1">TLC Therapy Solutions</div>
-            <h2 className="text-2xl mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Real Solutions for Real Life.</h2>
-            <p className="text-sm text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>Faith-integrated therapy. Online & in-person. Christina Poe, LCSW + clinical team.</p>
+            {section ? null : <><h2 className="text-2xl mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Real Solutions for Real Life.</h2>
+            <p className="text-sm text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>{TLC_BRAND.care}, by telehealth. {TLC_BRAND.faithNote}. {TLC_BRAND.blurb}</p></>}
           </div>
           <a href={TLC_BRAND.bookingUrl} target="_blank" rel="noopener noreferrer" className="bg-[#1A1815] text-[#FAF8F4] px-4 py-2.5 text-xs uppercase tracking-wider hover:bg-[#B85838] whitespace-nowrap">📅 Book a Session →</a>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
           <a href="https://tlctherapysolutions.me/" target="_blank" rel="noopener noreferrer" className="border border-[#E8E4DC] p-2.5 hover:border-[#B85838]">
             <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Site</div>
-            <div style={{ fontFamily: '"Fraunces", serif', fontWeight: 500 }}>tlctherapysolutions.com →</div>
+            <div style={{ fontFamily: '"Fraunces", serif', fontWeight: 500 }}>tlctherapysolutions.me →</div>
           </a>
           <a href="https://tlctherapysolutions.me/find-your-therapist-flexible-career-opportunities-african-american-women-men-multicultural-illinois-communities" target="_blank" rel="noopener noreferrer" className="border border-[#E8E4DC] p-2.5 hover:border-[#B85838]">
             <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Match a Therapist</div>
@@ -578,6 +579,7 @@ function Practice({ inquiries, contractors, addInquiry, updateInquiry, deleteInq
       </section>
 
       {direct ? direct.render() : <SectionTabs sections={sections} ariaLabel="Practice sections" idBase="practice" defaultId="operations" />}
+      {section === 'revenue' && <TlcTestPayments />}
     </div>
   );
 }

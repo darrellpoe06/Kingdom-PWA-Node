@@ -83,7 +83,7 @@ describe('ChurchMembers — signed out and a plain member', () => {
     await mount();
     expect(container.querySelector('[data-not-governor]')).not.toBeNull();
     const steps = [...container.querySelectorAll('[data-step]')].map((li) => li.getAttribute('data-step'));
-    expect(steps).toEqual(['leader', 'invite', 'signin', 'claim', 'govern']);
+    expect(steps).toEqual(['leader', 'invite', 'signin', 'came', 'claim', 'govern']);
     expect(container.querySelector('[data-step-count]')).toBeNull();
     expect(chip('People')).toBeUndefined();
     expect(chip('Invite')).toBeUndefined();
@@ -122,8 +122,8 @@ describe('ChurchMembers — an owner governs from the door', () => {
     expect(calls.setRole).toEqual([['c1', 'u-ann', 'viewer']]);
     // rights: choir is an extra right she holds; bus she may not
     await click([...ann.querySelectorAll('button')].find((b) => b.textContent === 'Rights'));
-    expect(ann.querySelector('[data-may]').textContent).toMatch(/Choir — edit \(extra right\)/);
-    expect(ann.querySelector('[data-may-not]').textContent).toMatch(/Bus ministry — edit/);
+    expect(ann.querySelector('[data-may]').textContent).toMatch(/Run Choir/);
+    expect(ann.querySelector('[data-may-not]').textContent).toMatch(/Bus ministry/);
     // an extra-right box calls the guarded RPC and the box follows the re-read grants
     const box = ann.querySelector('input[data-right="write:bus"]');
     expect(box.checked).toBe(false);

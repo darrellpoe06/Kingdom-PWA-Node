@@ -57,23 +57,21 @@ export function canMoveApplication(from, to) {
 }
 
 // ---------------------------------------------------------------------------
-// THE TELEHEALTH HAND-OFF. The office's scheduling / telehealth platform is
-// named in the handbook (lib/tlc-handbook.js: "approved platforms (e.g.,
-// SimplePractice, Glide)"). It has no public API for adding a team member, so
-// the app records the hand-off and carries the message; it never pretends to
-// create the account. `confirm` is Christina's: the name and the steps are the
-// handbook's reading, to be ratified in-app (re-review 2026-09-17).
+// THE PLATFORM HAND-OFF. The practice named its systems on 2026-12-28:
+// TherapyNotes for the electronic health records, Acuity for scheduling. Adding
+// a team member there is the office's own step, so the app records the
+// hand-off and carries the message; it never pretends to create the account.
 // ---------------------------------------------------------------------------
 export const TLC_TELEHEALTH = Object.freeze({
-  name: 'SimplePractice',
-  role: 'scheduling and telehealth platform',
-  source: 'Independent Contractor Handbook, "Use of Approved Scheduling Platform"',
-  confirm: true,
+  name: 'TherapyNotes',
+  role: 'electronic health records platform',
+  source: 'The practice, 2026-12-28: records in TherapyNotes, scheduling in Acuity',
+  confirm: false,
   // What the office does there, in order, after the packet is approved.
   steps: Object.freeze([
-    'Add the therapist as a team member in the platform, with their clinician role and calendar.',
+    'Add the therapist as a team member in TherapyNotes with their clinician role, and add their calendar in Acuity.',
     'Send them the platform’s own invitation to their email; they set their own password there (the app never holds one).',
-    'Confirm their telehealth sessions, notes and scheduling live in the platform, not in this app (the TLC firewall: no client health information here).',
+    'Confirm their session notes and records live in TherapyNotes and their scheduling in Acuity, not in this app (the TLC firewall: no client health information here).',
     'Mark the hand-off Active below once they have signed in and their first availability is on the calendar.',
   ]),
 });
@@ -95,7 +93,7 @@ export function telehealthHandoffMessage({ name = '', platform = TLC_TELEHEALTH 
   return [
     `${who}, welcome to ${TLC_BRAND.name}.`,
     `Your onboarding packet is approved. The next step is ${platform.name}, our ${platform.role}: you will receive its invitation at this email. Set your own password there; nobody at TLC will ever ask for it.`,
-    'Your sessions, notes and scheduling live in that platform. The TLC app is where your training, the team, and the office live.',
+    'Your session notes and records live in TherapyNotes, and your scheduling in Acuity. The TLC app is where your training, the team, and the office live.',
     'Reply here when you are in, and we will confirm your first availability on the calendar.',
   ].join('\n\n');
 }
@@ -126,7 +124,7 @@ export const JOB_TEMPLATES = Object.freeze([
     summary: 'Be the person a colleague or a client reaches when the app, the door, a link or a device does not do what it should: answer, reproduce, fix what can be fixed, and hand the rest to development with a clear report.',
     requirements: ['Patient and clear with people who are not technical', 'Can reproduce a problem step by step and write it down', 'Knows the TLC app and the platforms the office runs on', 'Reports to the AI & Systems Specialist'] },
   { key: 'app-developer', title: 'App Developer (PWA)', employment_type: 'contractor', modality: 'telehealth',
-    summary: 'Build and keep the TLC app and Family Operating Systems it lives in: React, the database and its row-level security, the tests and gates every change must pass, and the sovereign services on our own hardware.',
+    summary: 'Build and keep the TLC app and the PoeTech platform it lives in: React, the database and its row-level security, the tests and gates every change must pass, and the sovereign services on our own hardware.',
     requirements: ['Modern JavaScript and React; SQL and row-level security', 'Ships with tests; every claim proven, never “it should work”', 'Cares about privacy: client health information never enters the app', 'Reports to the AI & Systems Specialist'] },
   { key: 'curriculum-content', title: 'Curriculum & Content Specialist', employment_type: 'contractor', modality: 'telehealth',
     summary: 'Write and keep the lessons and trainings: the client lessons, the therapist trainings and their Illinois rules, every verse verbatim, every claim sourced, plain by default with the Word on click.',

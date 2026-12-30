@@ -18,7 +18,8 @@
 #
 # Config (env, with safe defaults; override in infra/nas-loops/.env):
 #   HEALTH_TARGETS  space- or comma-separated "name=url" pairs to GET.
-#                   Default probes the kept n8n webhook surface + Ollama locally.
+#                   Default probes Ollama, the photo server and the Funnel. n8n was taken
+#                   out 2026-12-29: it had been stopped for two months (DR-2522).
 #   HEALTH_TIMEOUT  per-target curl timeout in seconds (default 8).
 # =============================================================================
 set -uo pipefail
@@ -28,7 +29,7 @@ set -uo pipefail
 # 525 outage was invisible to every NAS-side instrument because nothing here
 # probed the funnel. photo-local vs funnel distinguishes "service down" from
 # "funnel down" in one reel line. (An .env HEALTH_TARGETS override still wins.)
-TARGETS_RAW="${HEALTH_TARGETS:-n8n=http://127.0.0.1:5678/healthz ollama=http://127.0.0.1:11434/api/version photo-local=http://127.0.0.1:8099/healthz funnel=https://poetech.tail5a2f35.ts.net/nas-photos/healthz}"
+TARGETS_RAW="${HEALTH_TARGETS:-ollama=http://127.0.0.1:11434/api/version photo-local=http://127.0.0.1:8099/healthz funnel=https://poetech.tail5a2f35.ts.net/nas-photos/healthz}"
 CURL_TIMEOUT="${HEALTH_TIMEOUT:-8}"
 
 # Normalize commas to spaces so either separator works.

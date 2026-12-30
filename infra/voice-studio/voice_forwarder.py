@@ -67,7 +67,7 @@ UPSTREAM_DEFAULT = "http://tlcmediadpt:8770"
 # THE NAS'S OWN CLONE (DR-1538): when the tower's studio does not answer, "My
 # voice" is made on this box (infra/nas-voice-clone, Piper + the OpenVoice V2
 # converter) instead of the stand-in. Empty disables the fallback.
-NAS_CLONE_DEFAULT = os.environ.get("VOICE_NAS_CLONE_UPSTREAM", "http://127.0.0.1:8773")
+NAS_CLONE_DEFAULT = os.environ.get("VOICE_NAS_CLONE_UPSTREAM", "http://127.0.0.1:8774")
 # How long a studio that did not answer /health is skipped before it is asked
 # again: a dark tower costs one 5-second probe a minute, never one per piece.
 STUDIO_RECHECK_S = float(os.environ.get("VOICE_STUDIO_RECHECK", "60"))
@@ -128,7 +128,12 @@ def make_handler(upstream, token, max_inflight=MAX_INFLIGHT, timeout=UPSTREAM_TI
             return None, None
         try:
             with urllib.request.urlopen(clone + "/health", timeout=HEALTH_TIMEOUT) as r:
-                return r.status, r.read(4096)
+                body = r.read(4096)
+            # Ready only when it says it is the clone. Until 2026-12-24 the camera door sat at this
+            # address, answered 200, and this road called itself a voice for it (DR-2349).
+            if b'"nas-clone"' not in body:
+                return None, None
+            return r.status, body
         except urllib.error.HTTPError as e:
             return e.code, e.read(4096) or b""
         except (urllib.error.URLError, OSError, ValueError):
@@ -399,13 +404,15 @@ def _selftest():
     class Clone(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
         ready = True
+        other = False
         hits = 0
 
         def log_message(self, *a):
             pass
 
         def do_GET(self):
-            b = (b'{"ok": true, "engine": "nas-clone"}' if Clone.ready
+            b = (b'{"ok": true, "go2rtc": "1.9.14", "streams": 65}' if Clone.other
+                 else b'{"ok": true, "engine": "nas-clone"}' if Clone.ready
                  else b'{"ok": false, "reason": "weights missing"}')
             self.send_response(200 if Clone.ready else 503); self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
@@ -453,6 +460,9 @@ def _selftest():
     Clone.ready = False
     s, _, d = call2("GET", "/health")
     check(s == 502 and b"not ready (503)" in d, "PROVEN-TO-CATCH: a clone that is NOT ready never turns /health green")
+    Clone.other = Clone.ready = True
+    s, _, d = call2("GET", "/health")
+    check(s == 502 and b"not answering" in d, "PROVEN-TO-CATCH: another program at that address (the cameras, 2026-12-24) is never called a voice")
     f2.shutdown(); cl.shutdown()
 
     fwd.shutdown()

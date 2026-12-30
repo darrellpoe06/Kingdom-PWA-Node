@@ -14,7 +14,9 @@
 // second copy of the logic and no second store, so both faces are always on the
 // same rows (Darrell: "keeping both with latest Synced data").
 // =============================================================================
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import FinishDetails from './FinishDetails.jsx';
+import React, { useRef, useCallback, useEffect, useMemo, useState, lazy, Suspense } from 'react';
+import HeldChanges from './HeldChanges.jsx';
 import supabase, { resolveInitialSession, readPersistedSession, signOut } from '../lib/supabase.js';
 import PasswordAuth from './PasswordAuth.jsx';
 import PropertiesApp from '../modules/properties/PropertiesApp.jsx';
@@ -26,26 +28,37 @@ import { WHO_OPTIONS } from '../modules/properties/model.js';
 import { readApplyTarget, readListingTarget, resolveScan } from '../modules/properties/apply-link.js';
 import { readReportToken } from '../modules/properties/guest-report.js';
 import { GuestReportPage } from '../modules/properties/GuestReport.jsx';
+import JobLook from '../modules/properties/JobLook.jsx';
+import { readJobKey } from '../modules/properties/job-crew.js';
+import { readHomeTarget } from '../modules/properties/tenant-form.js';
+import ApplicationStatus from '../modules/properties/ApplicationStatus.jsx'; import { KeepCopy, SignYes } from '../modules/properties/SignYes.jsx'; import { myCopyLines, signingWords, storedWords } from '../modules/properties/sign-form.js';
+import { keepMyApplication, myKeptApplications, readStatusTarget, statusUrl } from '../modules/properties/application-status.js';
+import TenantForm from '../modules/properties/TenantForm.jsx';
 import { LifeWall } from '../modules/properties/StayWall.jsx';
 import { loadPublicVacancies, loadVacancyPhotos, submitApplication, loadMyLandlordSeat, claimLandlordSpace } from '../modules/properties/cloud.js';
 import { heroSlides, heroFallbackWhy } from '../modules/properties/hero-slides.js';
 import { readWhoIntent, withWhoIntent, withoutWhoIntent, LANDLORD_PATHS, landingFor, holdsSeat, navigate } from '../modules/properties/own-space.js';
 import { VacancyCard } from '../modules/properties/Storefront.jsx';
 import { vacancyUnits, readFailureLine } from '../modules/properties/vacancy-unit.js';
-import { APPLICATION_SECTIONS, validateApplication } from '../modules/properties/intake.js';
+import { validateApplication, missingInWords } from '../modules/properties/intake.js';
+import { MyPapers, PickPapers } from '../modules/properties/ApplicationPapers.jsx';
+import { sendPapers } from '../modules/properties/application-papers.js';
+import { KEPT_DAYS, dropUnsent, keepUnsent, readUnsent } from '../modules/properties/unsent-application.js';
+import { ApplicationFields, BeforeItGoes, IN_ORDER, leftBlank } from '../modules/properties/ApplicationFields.jsx';
 // WHAT AN APPLICANT IS OWED IN WRITING (DR-0357): the criteria every
 // application is judged by and the fair-housing commitment it is read under.
 // Read live where the reader's instance can be resolved (a signed-in
 // landlord); the originals the code ships otherwise, which is what an
 // anonymous applicant sees until the office saves its own words.
 import { originalProduct } from '../lib/product-forms.js';
-import { readProductForms } from '../lib/product-forms-sync.js';
+import { localToday } from '../lib/giving-records.js';
+import { readPublicRentalRules } from '../lib/product-forms-sync.js';
 // THE TENANTS' VERSION OF POETECH (DR-0827): the same chrome the PoeTech shell
 // and the TLC door carry, from the same shared libs, so a tenant or a 1099
 // worker gets the platform staples here too: the five themes, text size and
 // its escape hatch, the hideaway top space, the install button, the share QR,
 // read-aloud, and the post-update toast. No PoeTech monolith is imported.
-import { THEME_CSS, THEMES, useThemePref } from '../lib/theme-css.js';
+import { PROPERTIES_DEFAULT_THEME, THEME_CSS, THEMES, setThemeScope, useThemePref } from '../lib/theme-css.js';
 import { useTextSize } from '../lib/text-size.js';
 import { motionBehavior } from '../lib/gentle-motion.js';
 import { useAutoHideHeader } from '../lib/use-auto-hide-header.js';
@@ -56,8 +69,12 @@ import AppShareQR from './AppShareQR.jsx';
 import TTSControl from './TTSControl.jsx';
 import { UpdatePrompt } from './PwaPrompts.jsx';
 import UiIcon from './UiIcon.jsx';
+import BrowserDarkNote from './BrowserDarkNote.jsx';
 import AccessibilityNote from './AccessibilityNote.jsx';
-import { WELCOME_CSS, PoePropertiesMark, WelcomeHero, PortalCards, DoorFooter, cardCopy } from './PoePropertiesWelcome.jsx';
+import { WELCOME_CSS, PoePropertiesMark, WelcomeHero, PortalCards, DoorFooter, cardCopy } from './PoePropertiesWelcome.jsx'; import { givenName } from '../lib/given-name.js';
+// The Academy's banner is a separate piece of the bundle, fetched only once the launch switch is on.
+import { LAUNCHED } from '../modules/academy/launch.js';
+const AcademyHomeBanner = lazy(() => import('../modules/academy/HomeBanner.jsx'));
 
 // The focus ring the door's own buttons carry (UX-PATTERNS 2g.1), in the brand
 // red. A literal here, not an import: the ui-standards guard resolves a
@@ -83,6 +100,9 @@ export function addressPromise(vacancies = []) {
   if (shown === list.length) return 'The owner has chosen to show these addresses.';
   return 'Some places show their address by the owner\u2019s choice; the rest share it when you apply.';
 }
+
+/** Black the first time, then the last look chosen here. No other app's choice reaches it (DR-2297). */
+export const enterPropertiesLook = () => setThemeScope('properties', PROPERTIES_DEFAULT_THEME);
 
 export default function PropertiesDoor() {
   const [session, setSession] = useState(undefined); // undefined = still checking
@@ -134,8 +154,19 @@ export default function PropertiesDoor() {
     () => (typeof window === 'undefined' ? null : readReportToken(window.location.search)),
     [],
   );
+  const jobKey = useMemo(() => (typeof window === 'undefined' ? null : readJobKey(window.location.search)), []); // a worker's link to one job (DR-2293)
+  // A TENANT'S FORM (DR-2246): the link names the home. It holds the page through
+  // its own sign-in, so the answers are never unmounted by the login they make.
+  const home = useMemo(() => (typeof window === 'undefined' ? null : readHomeTarget(window.location.search)), []);
+  // Where an application stands, for whoever holds its link (DR-2248).
+  const standing = useMemo(() => (typeof window === 'undefined' ? null : readStatusTarget(window.location.search)), []);
   const view = doorSession(DOORS.properties, session || null);
   const shown = left ? null : view.session;
+  // WHY THEY CAME IS READ ONCE, WHEN THEY COME IN (2026-12-28, DR-2502). It rides the address, and the app tidies the address: read
+  // again at the first scroll it answered differently, and the whole screen was swapped with a half-typed form on it.
+  const cameTo = useRef(null);
+  if (!shown) cameTo.current = null;
+  else if (cameTo.current === null) cameTo.current = { landlord: readWhoIntent(window.location.search) === 'landlord' };
 
   // The platform staples (DR-0827), the same keys the PoeTech shell writes, so
   // one choice follows a person between the apps on the same phone.
@@ -153,16 +184,37 @@ export default function PropertiesDoor() {
   // is exactly why this read as "the reader can't change the system" rather
   // than "the picker is broken" — it depended on which door you were standing
   // in. useThemePref both subscribes and saves, so the effect goes with it.
-  const [theme, setTheme] = useThemePref('cream');
+  const [theme, setTheme] = useThemePref(PROPERTIES_DEFAULT_THEME);
   const [sizeKey, setSizeKey, sizeSteps] = useTextSize();
   const headerHidden = useAutoHideHeader();
-  const [headerCollapsed, setHeaderCollapsed] = useState(() => readHeaderCollapsed(undefined, false));
+  const [headerCollapsed, setHeaderCollapsed] = useState(() => Boolean(home) || readHeaderCollapsed(undefined, false));
   const toggleHeaderChrome = () => setHeaderCollapsed((prev) => { const next = nextCollapsed(prev); writeHeaderCollapsed(next); return next; });
   const [showShare, setShowShare] = useState(false);
+
+  const wayOut = (
+    <>
+                  <button
+                    type="button"
+                    className="text-[0.625rem] uppercase tracking-wider underline text-[#5A5751] whitespace-nowrap focus:outline focus:outline-2 focus:outline-[#B85838]"
+                    // Leaves THIS door only. Never calls supabase.auth.signOut(), so
+                    // the PoeTech app on the same phone keeps its sign-in.
+                    onClick={() => { leaveDoor(DOORS.properties); setLeft(true); }}
+                  >Sign out of Poe Properties</button>
+                  <button
+                    type="button"
+                    className="text-[0.625rem] uppercase tracking-wider underline text-[#6B665E] focus:outline focus:outline-2 focus:outline-[#B85838]"
+                    // The real one. signOut() from lib/supabase (not
+                    // supabase.auth.signOut) opens the deliberate-sign-out window, so
+                    // the transient-logout guard does not "recover" it back in.
+                    onClick={() => { enterAllDoors(); signOut().then(() => window.location.reload()); }}
+                  >everywhere</button>
+    </>
+  );
 
   return (
     <div data-theme={theme === 'cream' ? undefined : theme} className="pp-door min-h-screen overflow-x-clip flex flex-col text-[#1A1815]">
       <style>{THEME_CSS}</style>
+      <HeldChanges alone />
       {/* The front page's own look (2026-10-13, Darrell's mock-up): the red /
           black / gold palette as custom properties, remapped for midnight, and
           the self-hosted headline face. Presentation only; see the file. */}
@@ -177,7 +229,7 @@ export default function PropertiesDoor() {
         data-testid="properties-door-header"
       >
         <div className="px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-2 py-2.5 sm:py-3">
+          <div className={`flex items-center justify-between gap-2 ${headerCollapsed ? 'py-1' : 'py-2.5 sm:py-3'}`}>
             <div className="min-w-0 ts-chrome-region pp-lockup">
               {/* The roof mark + wordmark from the mock-up: "Poe" red,
                   "Properties" black, PROPERTY MANAGEMENT between gold rules.
@@ -187,47 +239,36 @@ export default function PropertiesDoor() {
                 <h1 className="pp-wordmark text-xl sm:text-2xl">
                   <span className="pp-red">Poe</span> Properties
                 </h1>
-                <p className="pp-strap">Property Management</p>
+                <p className={`pp-strap ${headerCollapsed ? 'pp-tuck' : ''}`}>Property Management</p>
               </div>
             </div>
+            {/* ONE BAR WHEN THE TOP IS TUCKED AWAY (2026-12-28): the way back and the sizes had a second bar under this one. */}
+            <TextSizeEscapeHatch inline tight collapsed={headerCollapsed} onShowHeader={toggleHeaderChrome} />
             <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 ts-chrome-region">
-              {shown && (
-                <>
-                  <button
-                    type="button"
-                    className="text-[0.625rem] uppercase tracking-wider underline text-[#5A5751] whitespace-nowrap focus:outline focus:outline-2 focus:outline-[#B85838]"
-                    // Leaves THIS door only. Never calls supabase.auth.signOut(), so
-                    // the PoeTech app on the same phone keeps its sign-in.
-                    onClick={() => { leaveDoor(DOORS.properties); setLeft(true); }}
-                  >Sign out of Poe Properties</button>
-                  <button
-                    type="button"
-                    className="text-[0.625rem] uppercase tracking-wider underline text-[#8A867E] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                    // The real one. signOut() from lib/supabase (not
-                    // supabase.auth.signOut) opens the deliberate-sign-out window, so
-                    // the transient-logout guard does not "recover" it back in.
-                    onClick={() => { enterAllDoors(); signOut().then(() => window.location.reload()); }}
-                  >everywhere</button>
-                </>
-              )}
+              {/* On a phone the way out moves into the space below: beside the
+                  name it squeezed Poe Properties down to a P (DR-2246). */}
+              {shown && <span className="hidden sm:flex items-center gap-2">{wayOut}</span>}
+              {!headerCollapsed && (
               <button
                 type="button"
                 onClick={toggleHeaderChrome}
-                aria-expanded={!headerCollapsed}
-                aria-label={headerCollapsed ? 'Show the full header (tagline, comfort controls, install, share)' : 'Hide the top space — keep only the bar for more room'}
-                title={headerCollapsed ? 'Show the full header' : 'Hide the top space (keep the bar)'}
+                aria-expanded
+                aria-label="Hide the top space — keep only the bar for more room"
+                title="Hide the top space (keep the bar)"
                 data-testid="properties-door-hideaway"
                 className="shrink-0 min-h-[2.25rem] min-w-[2.25rem] flex items-center justify-center border border-[#1A1815] bg-transparent text-[#1A1815] hover:border-[#B85838] hover:text-[#B85838] focus:outline focus:outline-2 focus:outline-[#B85838]"
               >
-                <UiIcon name={headerCollapsed ? 'chevronDown' : 'chevronUp'} className="text-base" />
-                <span className="sr-only">{headerCollapsed ? 'Show header' : 'Hide header'}</span>
+                <UiIcon name="chevronUp" className="text-base" />
+                <span className="sr-only">Hide header</span>
               </button>
+              )}
             </div>
           </div>
 
           {!headerCollapsed && (
             <div className="pb-3 sm:pb-4">
               <p className="text-xs sm:text-sm text-[#5A5751] ts-chrome-region" style={serif}>{brand.tagline}</p>
+              {shown && <div className="sm:hidden mt-2 flex items-center gap-4 min-h-[44px] ts-chrome-region">{wayOut}</div>}
               {/* Comfort controls: theme + text size, the platform staples, from
                   the same libs the whole PoeTech app uses. */}
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5 ts-chrome-region ts-escape-hatch bg-white" role="group" aria-label="Comfort controls" data-testid="properties-door-comfort">
@@ -261,6 +302,7 @@ export default function PropertiesDoor() {
                     {st.label}
                   </button>
                 ))}
+                <BrowserDarkNote theme={theme} />
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-2 ts-chrome-region">
                 {/* Install on this phone: the browser's own dialog where it has
@@ -291,14 +333,15 @@ export default function PropertiesDoor() {
             </div>
           )}
         </div>
-        <TextSizeEscapeHatch collapsed={headerCollapsed} onShowHeader={toggleHeaderChrome} />
       </header>
 
       <main className="w-full flex-1 p-3 sm:p-4 lg:px-8">
         {/* A GUEST'S CARD (DR-0898). A code scanned inside a short stay opens
             the report form, signed in or not: the guest came to say what is
             wrong, and nothing about a session changes what they may do. */}
-        {guestToken ? <GuestReportPage token={guestToken} /> : (<>
+        {guestToken ? <GuestReportPage token={guestToken} /> : jobKey ? <JobLook token={jobKey} /> : standing ? <ApplicationStatus id={standing} /> : home ? (session === undefined ? <p className="text-xs text-[#5A5751] p-2" style={serif}>One moment…</p> : (
+          <TenantForm rentalId={home} session={session} onOpenApp={() => { enterDoor(DOORS.properties); navigate(`${POE_PROPERTIES.scope}app/?properties=1`); }} />
+        )) : (<>
         {session === undefined && (
           <p className="text-xs text-[#5A5751] p-2" style={serif}>Checking your sign-in…</p>
         )}
@@ -312,7 +355,9 @@ export default function PropertiesDoor() {
             the address through the reload; a person who holds no landlord
             seat is offered their own space before the app, never the tenant
             face. Anyone else, and anyone with a seat, gets the app. */}
-        {shown && (readWhoIntent(window.location.search) === 'landlord'
+        {/* A button to add what is missing, when the person wants to. It never opens by itself (DR-2473). */}
+        {shown && <FinishDetails />}
+        {shown && (cameTo.current.landlord
           ? <OwnSpace session={shown} />
           : <PropertiesApp surface="door" renderCameras={() => <Cameras />} />)}
         </>)}
@@ -375,7 +420,8 @@ function OwnSpace({ session }) {
   useEffect(() => { if (seated) dropIntent(); }, [seated]);
   if (seated) return <PropertiesApp surface="door" renderCameras={() => <Cameras />} />;
 
-  const name = String(session?.user?.email || '').split('@')[0] || null;
+  // The name they typed when they signed up; their email's first half only when there is none (DR-2502).
+  const name = givenName(session) || String(session?.user?.email || '').split('@')[0] || null;
   const pick = async (path) => {
     setClaiming(path); setSaid('');
     const r = await within(claimLandlordSpace({ path, name }), 15000, { ok: false, reason: 'timed-out' });
@@ -541,7 +587,24 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
   const [picked, setPicked] = useState({ id: '', pick: 0 });
   const applyFor = useCallback((rentalId) => {
     setPicked((p) => ({ id: String(rentalId || ''), pick: p.pick + 1 }));
-  }, []);
+    setApplying(true);
+    // The phone's own Back leaves the application for the homes, not the site.
+    if (!preview) { try { window.history.pushState({ applying: true }, ''); } catch { /* the page's own Back still works */ } }
+  }, [preview]);
+  // THE APPLICATION IS A PLACE, NOT A PART OF THE LIST (DR-2247). Darrell,
+  // 2026-12-23: "it needs to literally be at the exact screen so they can start
+  // filling it out... when you click on apply, it just drops down below you."
+  // Asked for, or scanned at the door, it is the whole page. What was typed is
+  // held here, so looking back at the homes loses nothing.
+  const [applying, setApplying] = useState(false);
+  const draft = React.useRef({});
+  useEffect(() => { if (scan.matched) setApplying(true); }, [scan.matched]);
+  useEffect(() => {
+    if (preview) return undefined;
+    const left = () => setApplying(false);
+    window.addEventListener('popstate', left);
+    return () => window.removeEventListener('popstate', left);
+  }, [preview]);
 
   const chosen = WHO_OPTIONS.find((w) => w.id === who) || null;
   const back = () => { setWho(null); setWantsAuth(false); };
@@ -578,6 +641,11 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
         {/* The six portals are WHO_OPTIONS, unchanged: same ids, same
             needsAccount, same handler (setWho). Only the look is new. */}
         <PortalCards options={WHO_OPTIONS} onPick={setWho} />
+        {LAUNCHED && (
+          <Suspense fallback={null}>
+            <AcademyHomeBanner />
+          </Suspense>
+        )}
         {/* THE ADVERTISED APARTMENTS, WITH THEIR PICTURES, UNDER THE PORTALS
             (DR-1236). Darrell, 2026-10-27, on this very screen signed out:
             "Images below for the advertised apartments?" The same cards the
@@ -597,6 +665,22 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
           onTryAgain={() => setShelfAsk((n) => n + 1)}
         />
       </div>
+    );
+  }
+
+  if (chosen.id === 'applicant' && applying) {
+    return (
+      <ApplyForm
+        key={picked.id || 'scan'}
+        vacancies={vacancies || []}
+        preselect={picked.id || (scan.matched ? scan.unit.id : '')}
+        preview={preview}
+        draft={draft}
+        onBack={() => {
+          if (!preview && window.history.state?.applying) window.history.back();
+          else setApplying(false);
+        }}
+      />
     );
   }
 
@@ -662,14 +746,7 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
           {addressPromise(vacancies || [])}
         </p>
         </div>
-        <BeforeYouApply />
-        <ApplyForm
-          vacancies={vacancies || []}
-          preselect={picked.id || (scan.matched ? scan.unit.id : '')}
-          openFor={picked.pick}
-          openOnLoad={scan.matched}
-          preview={preview}
-        />
+        <button type="button" onClick={() => applyFor('')} className={`pp-btn mt-4 ${FOCUS_RING}`}>Apply — no account needed</button>
       </div>
     );
   }
@@ -691,13 +768,13 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
           {chosen.id === 'landlord' ? (
             <p className="pp-panel-note" data-testid="landlord-note">
               Sign in or create a profile, and you choose how to run your doors: <strong>Poe Properties by itself</strong>,
-              or <strong>the full app</strong> with the properties inside it. Already on a landlord&rsquo;s team? The same
+              or <strong>the full PoeTech app</strong> with the properties inside it. Already on a landlord&rsquo;s team? The same
               sign-in takes you to your seat.
             </p>
           ) : (
             <p className="pp-panel-note">
               Your place is tied to the email address <strong>or the cell phone number</strong> your landlord used to invite you — that
-              is how the app knows which one is yours. Nothing to set up.
+              is how the app knows which one is yours. No invitation yet? Ask us to text you the link for your home.
             </p>
           )}
           {preview && (
@@ -812,7 +889,7 @@ function BeforeYouApply() {
   const [openKey, setOpenKey] = useState('');
   useEffect(() => {
     let alive = true;
-    readProductForms('properties').then((res) => { if (alive && res.ok) setForms(res.resolved); });
+    readPublicRentalRules().then((rules) => { if (alive && rules) setForms(rules); });
     return () => { alive = false; };
   }, []);
   const pages = ['rental-criteria', 'fair-housing'].map((k) => ({ key: k, entry: forms[k] })).filter((p) => p.entry && p.entry.doc);
@@ -857,165 +934,171 @@ function BeforeYouApply() {
  * SSN is never even asked for here. Submitting needs no sign-in; an account is
  * OFFERED afterward, never required, because the application is the point.
  */
+
 /**
- * `openFor` — a COUNTER, not a flag. Each increment means "someone just asked
- * to apply for `preselect`": open, select it, and scroll here (DR-0902).
- *
- * THE THIRD DEFECT IN THIS JOURNEY, and the quietest. Even when the unit id
- * DID survive — a scan that worked — this form still rendered its own
- * "Apply — no account needed" button and waited. The comment below has said
- * since the code was written that preselecting "is the whole point of the
- * code", and then the person who scanned a card ON the door of the unit they
- * want had to tap Apply anyway. That is the same extra tap Darrell named on
- * the lessons: "users have to click again!!! Why?"
- *
- * A counter rather than a boolean because the second tap matters: a person
- * comparing two units taps Apply on one card, then on another. With a boolean
- * the form is already open and nothing visibly happens — the selection would
- * change silently, under a form they are no longer looking at.
+ * The whole screen is the application (DR-2247): the home's name, then the
+ * first box, ready to type in. `preselect` is the home whose Apply was tapped or
+ * whose code was scanned; `draft` keeps the answers while they look at a home.
  */
-function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false, preview = false }) {
-  const [open, setOpen] = useState(openFor > 0 || openOnLoad);
-  const [values, setValues] = useState({});
-  // A scan already said which unit. Preselecting it is the whole point of the
-  // code — otherwise the person picks their own door out of a list they did not
-  // need to see.
-  const [unit, setUnit] = useState(preselect);
+const ORDER = IN_ORDER.map((x) => x.id);
+const APPLICATION_LABELS = Object.fromEntries(IN_ORDER.flatMap((s) => s.fields.map((f) => [`${s.id}.${f.id}`, `${s.title}, ${f.label}`])));
+function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }) {
+  // The day they want to move in starts as today; the days gone by are theirs to say (DR-2292).
+  // Closed before Send, it waits on their own phone (DR-2410). Our people typing for someone keep nothing.
+  const [waited, setWaited] = useState(() => (preview || draft.current.values ? null : readUnsent()));
+  const [values, setValues] = useState(() => ({ 'unit.startDate': localToday(), ...(waited?.values || {}), ...(draft.current.values || {}) }));
+  const [unit, setUnit] = useState(() => {
+    const was = draft.current.unit || waited?.unit || '';
+    return preselect || (vacancies.some((v) => v.id === was) ? was : '') || (vacancies.length === 1 ? vacancies[0].id : '');
+  });
+  const [onPhone, setOnPhone] = useState(false);
   const box = React.useRef(null);
-
-  // A SCAN OPENS, A TAP OPENS AND SCROLLS (DR-0902, corrected by its own test).
-  // These are two different events and the first version conflated them. A
-  // scan's unit only resolves once the vacancies list arrives, which is a
-  // second or so AFTER paint -- so driving the scroll from it yanked the view
-  // out from under someone who was reading the photos. A delayed, unasked-for
-  // jump is the jarring thing this guard exists to avoid. Opening the form is
-  // still right on a scan: that person is standing at the unit's door.
+  const top = React.useRef(null);
+  useEffect(() => { draft.current = { ...draft.current, values, unit }; }, [draft, values, unit]);
   useEffect(() => {
-    if (openOnLoad) setOpen(true);
-  }, [openOnLoad]);
-
-  // THE SCANNED UNIT ARRIVES LATE, AND HAS TO LAND IN THE PICKER. `unit` is
-  // seeded from `preselect` at first render, and at first render a scan has
-  // resolved to nothing yet — public_vacancies is the authority on whether the
-  // card is still good, and it has not answered. So the form opened with the
-  // picker EMPTY, which is the exact failure preselect exists to prevent: the
-  // person who scanned that unit's own door picks it out of a list again.
-  // Only fills an untouched picker, so a choice already made is never
-  // overwritten underneath someone.
-  useEffect(() => {
-    if (preselect) setUnit((u) => (u || preselect));
-  }, [preselect]);
-
-  // Open AND SCROLL on every ASK — a deliberate tap, where the form may be
-  // far below what the person is looking at.
-  const asked = React.useRef(openFor);
-  useEffect(() => {
-    if (openFor === asked.current) return;
-    asked.current = openFor;
-    if (openFor <= 0) return;
-    setOpen(true);
-    if (preselect) setUnit(preselect);
-    // Next frame: the form has to exist before it can be scrolled to.
-    if (typeof window !== 'undefined' && window.requestAnimationFrame) {
-      window.requestAnimationFrame(() => {
-        try {
-          if (box.current && box.current.scrollIntoView) {
-            box.current.scrollIntoView({ behavior: motionBehavior(), block: 'start' });
-          }
-        } catch { /* a view that cannot scroll is still a usable form */ }
-      });
-    }
-  }, [openFor, preselect]);
+    try { top.current.scrollIntoView({ block: 'start' }); } catch { /* it is already the whole page */ }
+    top.current?.querySelector('[data-field]')?.focus({ preventScroll: true });
+  }, []);
   const [sent, setSent] = useState(null);
+  useEffect(() => { if (!preview && !sent && draft.current.went !== JSON.stringify(values)) setOnPhone(keepUnsent({ values, unit })); }, [draft, preview, sent, values, unit]);
+  const startOver = () => { dropUnsent(); setWaited(null); setValues({ 'unit.startDate': localToday() }); };
+  // A send that failed leaves every answer where it was typed (DR-2214).
+  const [failed, setFailed] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [tried, setTried] = useState(false);
+  const [looking, setLooking] = useState(false);
+  const [papers, setPapers] = useState([]);
+  const [papersFor, setPapersFor] = useState(null);
+  const [kept, setKept] = useState(() => (typeof window === 'undefined' ? [] : myKeptApplications()));
+  const [yes, setYes] = useState(false);
+  const [copy, setCopy] = useState(null);
   const set = (key) => (e) => setValues((p) => ({ ...p, [key]: e.target.value }));
 
-  if (!open) {
-    return (
-      <button
-        type="button" onClick={() => setOpen(true)}
-        className={`pp-btn mt-4 ${FOCUS_RING}`}
-      >Apply — no account needed</button>
-    );
-  }
   if (sent) {
     return (
-      <div className="pp-panel mt-4">
+      <div className="pp-step" ref={top}>
+        <button type="button" onClick={onBack} className={`pp-back ${FOCUS_RING}`}>← Back to the homes</button>
+        <div className="pp-panel" role="status" data-testid="apply-sent">
         <p className="pp-panel-lead">{sent}</p>
+        <KeepCopy lines={copy} name="My rental application" />
+        {!preview && kept[0] && <p className="pp-panel-note"><a className={`pp-btn ${FOCUS_RING}`} href={statusUrl(kept[0].id)}>See where it stands, and get told when it moves</a></p>}
+        {!preview && kept[0] && <p className="pp-panel-note">Save that link, or come back here on this phone.</p>}
+        {papersFor && <MyPapers applicationId={papersFor} waiting={papers} />}
         <p className="pp-panel-note">
-          You do not need an account for us to read this. If you want one — to follow your application and, once you are approved,
-          to reach your unit — you can make one any time from this page.
+          You do not need an account for any of this. Once you are approved, we text you the link that opens your home.
         </p>
+        </div>
       </div>
     );
   }
 
   const check = validateApplication(values);
+  const home = vacancies.find((v) => v.id === unit) || null;
+  const place = home ? `${home.label}${home.unit ? ` · ${home.unit}` : ''}` : '';
+  const missing = [
+    ...(vacancies.length > 0 && !unit ? [{ key: 'unit.door', label: 'Which home', section: 'at the top', hint: '' }] : []),
+    ...missingInWords(check.missing).sort((a, b) => ORDER.indexOf(a.key.split('.')[0]) - ORDER.indexOf(b.key.split('.')[0])),
+  ];
   const name = `${values['applicant.firstName'] || ''} ${values['applicant.lastName'] || ''}`.trim();
-
+  const words = signingWords('this rental application', name);
+  const field = (key) => box.current?.querySelector(`[data-field="${key}"]`) || null;
+  const goTo = (key) => {
+    const el = field(key);
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: motionBehavior(), block: 'center' }); } catch { /* focus still moves */ }
+    el.focus({ preventScroll: true });
+  };
+  const blanks = leftBlank(values);
+  const send = async (asItIs = false) => {
+    setTried(true); setFailed('');
+    if (missing.length) {
+      goTo(missing[0].key);
+      return;
+    }
+    // A yes is a signature (DR-2318). Our own people filling it in never sign for someone.
+    if (!preview && !yes) { goTo('sign.yes'); return; }
+    // SEEN BEFORE IT GOES (DR-2280): what is blank is listed, and sending it so is their own choice.
+    if (blanks.length && asItIs !== true) { setLooking(true); return; }
+    setBusy(true);
+    const res = await submitApplication({
+      rentalId: unit || null, name,
+      email: values['applicant.email'], phone: values['applicant.cellPhone'],
+      answers: blanks.length ? { ...values, 'other.leftBlank': blanks.map((b) => `${b.label} (${b.section})`).join('; ') } : values,
+      signed: preview ? '' : storedWords(words),
+    });
+    // The application is in first. Its papers follow; any that fail wait on the next page to be sent again.
+    if (res.ok && res.applicationId && papers.length) setPapers((await sendPapers(res.applicationId, papers)).left);
+    setBusy(false);
+    if (res.ok && !preview) { dropUnsent(); draft.current.went = JSON.stringify(values); }
+    if (res.ok && res.applicationId) setPapersFor(res.applicationId);
+    if (res.ok && res.applicationId && !preview) { keepMyApplication(res.applicationId, place); setKept(myKeptApplications()); setCopy(myCopyLines({ what: 'rental application', name, words: storedWords(words), answers: { Home: place, ...values }, labels: APPLICATION_LABELS })); }
+    if (res.ok) setSent(preview ? `Filed for ${name}. It is on your Applications tab.` : 'Your application is in. We read every one ourselves, and we will call or text you about the next step.');
+    else setFailed('That did not send. Everything you typed is still here: press Send again, or call us.');
+  };
   return (
-    <div className="pp-panel pp-form mt-4" ref={box} data-testid="apply-form">
-      <span className="pp-kicker">Apply</span>
-      <p className="pp-panel-note" style={{ marginTop: 0, marginBottom: '1rem' }}>
-        Every adult 18 or older fills out their own. We never ask for a Social Security number here — if screening needs one,
-        a person asks you directly.
-      </p>
+    <div className="pp-step" ref={top} style={{ scrollMarginTop: '4rem' }}>
+    <button type="button" onClick={onBack} className={`pp-back ${FOCUS_RING}`}>← Back to the homes</button>
+    <div className="pp-panel pp-form" ref={box} data-testid="apply-form">
+      <span className="pp-kicker">Rental application</span>
+      <h2 className="pp-panel-title">{place || 'Apply for a home'}</h2>
       {vacancies.length > 0 && (
-        <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Which unit" className="mb-4">
-          <option value="">Which unit are you applying for?</option>
+        <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Which unit" className="mb-4" {...(place ? {} : { 'data-field': 'unit.door' })}>
+          <option value="">Which home are you applying for?</option>
           {vacancies.map((v) => <option key={v.id} value={v.id}>{v.label}{v.unit ? ` · ${v.unit}` : ''}</option>)}
         </select>
       )}
-      {APPLICATION_SECTIONS.map((section) => {
-        const fields = section.fields.filter((f) => f.collect === 'app');
-        if (!fields.length) return null;
-        return (
-          <fieldset key={section.id} className="mb-3">
-            <legend>{section.title}</legend>
-            {section.note && <p className="pp-panel-note" style={{ marginTop: 0, marginBottom: '.6rem' }}>{section.note}</p>}
-            {fields.map((f) => {
-              const key = `${section.id}.${f.id}`;
-              return (
-                <label key={key}>
-                  {f.label}{f.required ? ' *' : ''}
-                  {f.type === 'yesno' ? (
-                    <select value={values[key] || ''} onChange={set(key)}>
-                      <option value="">—</option><option value="no">No</option><option value="yes">Yes</option>
-                    </select>
-                  ) : (
-                    <input
-                      value={values[key] || ''} onChange={set(key)}
-                      type={f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'tel' ? 'tel' : 'text'}
-                    />
-                  )}
-                  {f.help && <span className="pp-help">{f.help}</span>}
-                </label>
-              );
-            })}
-          </fieldset>
-        );
-      })}
-      {preview ? (
-        <p className="pp-panel-note" data-testid="preview-apply-held">
-          Preview: this is the application exactly as an applicant fills it in. It is not sent from the owner&rsquo;s seat; an applicant&rsquo;s own Send puts it on your Doors board.
+      {!preview && kept.length > 0 && (
+        <p className="pp-panel-note" data-testid="kept-applications">{kept.length === 1 ? 'You sent one from this phone. ' : `You sent ${kept.length} from this phone. `}
+          {kept.map((k, i) => <a key={k.id} className="underline mr-3 inline-flex items-center min-h-[44px]" href={statusUrl(k.id)}>{k.place ? `Where ${k.place} stands` : kept.length > 1 ? `Where number ${kept.length - i} stands` : 'See where it stands'}</a>)}
         </p>
-      ) : (
-      <button
-        type="button" disabled={!check.ok || !name}
-        onClick={async () => {
-          const res = await submitApplication({
-            rentalId: unit || null, name,
-            email: values['applicant.email'], phone: values['applicant.cellPhone'], answers: values,
-          });
-          setSent(res.ok
-            ? 'Your application is in. Someone will reach out about the next step.'
-            : `That did not send (${res.reason}). Nothing was lost — try again, or call us.`);
-        }}
-        className={`pp-btn ${FOCUS_RING}`}
-      >Send my application</button>
       )}
-      {!check.ok && check.missing.length > 0 && (
-        <p className="pp-panel-note">Still needed: {check.missing.length} required field{check.missing.length === 1 ? '' : 's'}.</p>
+      <p className="pp-panel-note" style={{ marginTop: 0 }}>Every question is on this page. The ones marked <span className="pp-red font-semibold">Needed</span> must be answered before it can send. We call your landlords and your references before we decide.</p>
+      {waited && (
+        <p role="status" className="pp-panel-note" data-testid="apply-waited">
+          Welcome back. What you wrote before is still here. Any papers you picked need to be picked again.{' '}
+          <button type="button" className={`underline min-h-[44px] ${FOCUS_RING}`} onClick={startOver}>Erase it and start over</button>
+        </p>
       )}
+      <ApplicationFields values={values} set={set} blankNow={(key) => tried && check.missing.includes(key)} />
+      <PickPapers papers={papers} setPapers={setPapers} />
+      {preview && (
+        <p className="pp-panel-note" data-testid="preview-apply-held">
+          You are signed in as the landlord. Fill it in for someone here, and Send files it on your Applications tab under their name.
+        </p>
+      )}
+      {!preview && <SignYes words={words} checked={yes} onChange={setYes} asked={tried && missing.length === 0} />}
+      {/* SEND NEVER SITS GRAY (DR-2247). It said "Still needed: 4 required
+          fields" and not which; four unanswered choices read as answered. */}
+      <button type="button" disabled={busy} onClick={() => send()} className={`pp-btn ${FOCUS_RING}`}>{busy ? 'Sending…' : 'Send my application'}</button>
+      {onPhone && (
+        <p className="pp-panel-note" data-testid="apply-on-phone">
+          Not ready? You can close this and come back. What you wrote is kept on this phone only, for {KEPT_DAYS} days, and we do not see it until you press Send.
+          {!waited && <>{' '}<button type="button" className={`underline min-h-[44px] ${FOCUS_RING}`} onClick={startOver}>Erase it from this phone</button></>}
+        </p>
+      )}
+      {!tried && missing.length > 0 && <p className="pp-panel-note" data-testid="apply-count">{missing.length} needed {missing.length === 1 ? 'answer' : 'answers'} to go.</p>}
+      {looking && missing.length === 0 && blanks.length > 0 && <BeforeItGoes blanks={blanks} goTo={goTo} onSend={() => send(true)} busy={busy} ring={FOCUS_RING} />}
+      {tried && missing.length > 0 && (
+        <div role="alert" className="pp-panel-note mt-3" data-testid="apply-missing">
+          <p>{missing.length === 1 ? 'One answer needs' : `${missing.length} answers need`} you before this can send. Tap one to go to it:</p>
+          <ul>
+            {missing.map((m) => (
+              <li key={m.key}>
+                <button type="button" className={`underline min-h-[44px] text-left ${FOCUS_RING}`} onClick={() => goTo(m.key)}>
+                  {m.label} <span className="font-normal">({m.section})</span>{m.hint ? `: ${m.hint}` : ''}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {failed && <p role="alert" className="pp-panel-note" data-testid="apply-failed">{failed}</p>}
+      <p className="pp-panel-note">
+        Every adult 18 or older fills out their own. We never ask for a Social Security number here — if screening needs one,
+        a person asks you directly.
+      </p>
+    </div>
+    <BeforeYouApply />
     </div>
   );
 }

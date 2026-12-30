@@ -30,6 +30,20 @@ export function toCsv(headers, rows) {
 // header line. A full-document state machine, so quoted commas/newlines survive.
 // Blank trailing lines are ignored; a row with fewer cells fills '' for the rest.
 export function parseCsv(text) {
+  // drop fully-empty records (e.g. a trailing blank line)
+  const nonEmpty = csvCells(text).filter((r) => !(r.length === 1 && r[0] === ''));
+  if (nonEmpty.length === 0) return { headers: [], rows: [] };
+  const headers = nonEmpty[0].map((h) => asStr(h).trim());
+  const rows = nonEmpty.slice(1).map((cells) => {
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = idx < cells.length ? cells[idx] : ''; });
+    return obj;
+  });
+  return { headers, rows };
+}
+
+/** Every line as its cells, blank lines kept, so a line keeps its number. */
+export function csvCells(text, sep = ',') {
   const src = asStr(text).replace(/^\uFEFF/, ''); // strip a BOM if present
   const records = [];
   let field = '';
@@ -48,21 +62,12 @@ export function parseCsv(text) {
       field += c; i += 1; continue;
     }
     if (c === '"') { inQuotes = true; i += 1; continue; }
-    if (c === ',') { pushField(); i += 1; continue; }
+    if (c === sep) { pushField(); i += 1; continue; }
     if (c === '\r') { i += 1; continue; } // CRLF: swallow CR, act on LF
     if (c === '\n') { pushField(); pushRecord(); i += 1; continue; }
     field += c; i += 1;
   }
   // flush the final field/record if the file didn't end with a newline
   if (field !== '' || record.length > 0) { pushField(); pushRecord(); }
-  // drop fully-empty records (e.g. a trailing blank line)
-  const nonEmpty = records.filter((r) => !(r.length === 1 && r[0] === ''));
-  if (nonEmpty.length === 0) return { headers: [], rows: [] };
-  const headers = nonEmpty[0].map((h) => asStr(h).trim());
-  const rows = nonEmpty.slice(1).map((cells) => {
-    const obj = {};
-    headers.forEach((h, idx) => { obj[h] = idx < cells.length ? cells[idx] : ''; });
-    return obj;
-  });
-  return { headers, rows };
+  return records;
 }

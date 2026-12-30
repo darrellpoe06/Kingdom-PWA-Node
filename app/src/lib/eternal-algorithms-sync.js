@@ -24,6 +24,7 @@
 // =============================================================================
 import { supabase } from './supabase.js';
 import { normalizeAlgorithm } from './eternal-algorithms.js';
+import { newestLast } from './study-sync.js';
 
 // --- Pure: row <-> entry mapping ---------------------------------------------
 
@@ -132,7 +133,7 @@ export async function fetchLibraryCloud() {
       .from('eternal_algorithms')
       .select('id,doc,published,deleted,updated_at');
     if (error) { console.warn('[ea-sync] fetch failed:', error); return null; }
-    return { rows: data || [] };
+    return { rows: newestLast(data) };
   } catch (err) {
     console.warn('[ea-sync] fetch failed:', err);
     return null;

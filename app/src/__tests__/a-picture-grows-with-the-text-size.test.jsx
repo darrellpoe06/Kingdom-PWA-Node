@@ -86,7 +86,7 @@ describe('the office’s pictures on the church door', () => {
     const img = q('[data-testid="church-office-full-img"]');
     expect(img.style.width).toBe('100%');
     expect(q('[data-testid="picture-zoom-now"]').textContent).toBe('100%');
-    expect(q('[data-testid="picture-zoom-smaller"]').disabled).toBe(true);
+    expect(q('[data-testid="picture-zoom-smaller"]').disabled, 'smaller than the screen is a choice too (DR-2527)').toBe(false);
     click(q('[data-testid="picture-zoom-larger"]'));
     expect(img.style.width).toBe('120%');
     click(q('[data-testid="picture-zoom-larger"]'));
@@ -112,8 +112,8 @@ describe('the office’s pictures on the church door', () => {
     expect(img.style.width).toBe('200%');
   });
   it('the viewer scrolls both ways under a bar that stays put, and Escape still closes it', () => {
-    expect(rule('.lc-office-scroll')).toMatch(/overflow:auto/);
-    expect(rule('.lc-office-scroll img')).toMatch(/max-width:none/);
+    expect(rule('.wall-pic-scroll')).toMatch(/overflow:auto/);
+    expect(rule('.wall-pic-scroll img')).toMatch(/max-width:none/);
     act(() => root.render(createElement(ChurchOfficeBoard, { digest: DIGEST })));
     click(q('[data-testid="church-office-calendar"] button'));
     const full = q('[data-testid="church-office-full"]');

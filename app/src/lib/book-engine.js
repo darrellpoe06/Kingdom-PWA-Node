@@ -186,7 +186,7 @@ export function assembleBook({
     id: asStr(id) || `book-${asStr(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'untitled'}`,
     title: asStr(title) || 'Untitled',
     subtitle: asStr(subtitle),
-    author: asStr(author) || 'Family Operating Systems / Church of the Living God',
+    author: asStr(author) || 'PoeTech / Church of the Living God',
     edition: asStr(edition) || 'First edition',
     createdIso: asStr(nowIso) || '',
     businesses: asArr(businesses).map(asStr).filter(Boolean),
@@ -197,7 +197,7 @@ export function assembleBook({
     attribution: {
       note: DEFAULT_ATTRIBUTION_NOTE,
       scripture: 'Scripture quotations: King James Version (KJV), public domain.',
-      generatedBy: 'Assembled by the app from the family + community corpus.',
+      generatedBy: 'Assembled by the PoeTech app from the family + community corpus.',
     },
   };
   book.stats = bookStats(book);

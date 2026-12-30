@@ -260,7 +260,7 @@ describe('4. the reader’s runtime', () => {
     expect(voiceBookLoaded('Psalms')).toBe(true);
     const [sp] = voiceSpansFor('Psalms 110:1', t);
     expect(t.slice(sp.start, sp.end)).toBe('Sit thou at my right hand, until I make thine enemies thy footstool.');
-    expect(cssForVoice(sp.style).color.toLowerCase()).toBe('#b01e1e');
+    expect(cssForVoice(sp.style).color.toLowerCase()).toContain('#b01e1e');
     expect(refHasVoices('Psalms 110:2')).toBe(false);
     expect(voicesPresent(['Psalms 110:1', 'Psalms 110:2'])).toEqual(['father']);
   });

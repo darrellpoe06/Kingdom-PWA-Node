@@ -19,6 +19,7 @@
 // Large-print is the ONE global control in the app header (lib/text-size.js scales
 // root rem app-wide); this surface carries no duplicate sizer.
 // =============================================================================
+import { entersSend } from '../lib/enter-sends.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import SectionBoundary from './SectionBoundary.jsx';
 import { subscribeMembers } from '../lib/choir-sync.js';
@@ -34,6 +35,7 @@ import { looksLikeListLink, readListBehindLink, linkFailureMessage } from '../li
 import { songsFromDocument, emptyReason } from '../lib/song-list-import.js';
 import { readAnyFile } from '../lib/books-intake-read.js';
 import { stamp, exactStamp } from '../lib/record-stamp.js';
+import { newestFirst } from '../lib/newest-first.js';
 
 const STATUS_LABEL = { idea: 'Candidate', final: 'Final', pool: 'Pool' };
 
@@ -63,7 +65,7 @@ function Player({ idea }) {
         <button type="button" onClick={() => setOpen(false)} aria-expanded={true} className={`${BTN} mb-1 border border-[#5A5751] text-[#5A5751] hover:border-[#1A1815] hover:text-[#1A1815]`}>
           ▾ Close player
         </button>
-        <div className="relative w-full" style={{ aspectRatio: '16 / 9' }}>
+        <div className="relative video-fill" style={{ aspectRatio: '16 / 9' }}>
           <iframe
             className="absolute inset-0 w-full h-full border border-[#1A1815]"
             src={embed}
@@ -99,25 +101,25 @@ function CommentThread({ comments, onSend }) {
   const send = () => { const t = draft.trim(); if (!t) return; onSend(t); setDraft(''); };
   return (
     <div className="mt-2 border-t border-[#E8E4DC] pt-2">
-      <div className="max-h-48 overflow-y-auto" aria-live="polite">
-        {comments.length ? comments.map((c) => (
-          <div key={c.id} className="mb-1.5">
-            <span className="text-[0.625rem] text-[#5A5751]">{c.author}{c.createdAt ? ` · ${fmtWhen(c.createdAt)}` : ''}</span>
-            <p className="text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>{c.body}</p>
-          </div>
-        )) : <p className="text-xs text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No comments yet — start the conversation.</p>}
-      </div>
-      <div className="flex gap-2 mt-2">
+      <div className="flex gap-2 mb-2">
         <label className="sr-only" htmlFor={`cmt-${comments[0]?.songId || 'new'}`}>Add a comment</label>
         <input
           className={FIELD}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
+          onKeyDown={(e) => { if (entersSend(e)) send(); }}
           placeholder="Add a comment…"
           maxLength={2000}
         />
         <button type="button" onClick={send} disabled={!draft.trim()} className={`${BTN} bg-[#1A1815] text-white font-semibold hover:bg-[#B85838] disabled:opacity-50`}>Post</button>
+      </div>
+      <div className="max-h-48 overflow-y-auto" aria-live="polite">
+        {comments.length ? newestFirst(comments).map((c) => (
+          <div key={c.id} className="mb-1.5">
+            <span className="text-[0.625rem] text-[#5A5751]">{c.author}{c.createdAt ? ` · ${fmtWhen(c.createdAt)}` : ''}</span>
+            <p className="text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>{c.body}</p>
+          </div>
+        )) : <p className="text-xs text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No comments yet — start the conversation.</p>}
       </div>
     </div>
   );

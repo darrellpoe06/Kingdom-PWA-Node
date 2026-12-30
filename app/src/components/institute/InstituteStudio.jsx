@@ -21,12 +21,13 @@
 import InstituteRecord from './InstituteRecord.jsx';
 import React, { useMemo } from 'react';
 import UiIcon from '../UiIcon.jsx';
-import { InstituteArt } from '../ChurchInstitute.jsx';
+import { InstituteArt } from '../InstituteArt.jsx';
 import { INSTITUTE_META } from '../../lib/church-institute.js';
+import { PersonPicture } from '../ProfileCard.jsx';
 import { PROGRAM_ART, studentStats, continueItems, nextUpCourse, firstName } from '../../lib/institute-studio.js';
 import { placesToShow, placeReached } from '../../lib/learn-resume.js';
 import { presentationIndex, VISIBLE_STATUSES } from '../../lib/learn-presentation/presentation.js';
-import { lessonUrl } from '../../lib/lesson-links.js';
+import { lessonHere } from '../../lib/lesson-here.js';
 import { LIVING_LESSONS_MODULES } from '../../lib/living-lessons-class.js';
 import { LITTLE_LEARNERS_MODULES } from '../../lib/little-learners-class.js';
 
@@ -139,7 +140,7 @@ export default function InstituteStudio({
           </div>
         </div>
         <figure className="is-leader" data-testid="institute-studio-leader">
-          <img className="is-leader-ph" src={BISHOP.src} srcSet={BISHOP.srcSet} sizes="(min-width: 768px) 320px, 46vw" alt={`${BISHOP.name}, ${BISHOP.role}`} />
+          <img className="is-leader-ph" src={BISHOP.src} srcSet={BISHOP.srcSet} sizes="(min-width: 1800px) 900px, (min-width: 768px) 420px, 46vw" alt={`${BISHOP.name}, ${BISHOP.role}`} />
           <figcaption className="is-leader-cap">
             <b>{BISHOP.name}</b>
             <i>{BISHOP.role}</i>
@@ -167,7 +168,9 @@ export default function InstituteStudio({
       <section className="is-welcome" aria-label="My dashboard" data-testid="institute-studio-dashboard">
         <div className="is-hello">
           <span className="is-avatar" aria-hidden="true">
-            {name ? name[0] : <UiIcon name="users" />}
+            <PersonPicture mine={signedIn} size={46}>
+              {name ? name[0] : <UiIcon name="users" />}
+            </PersonPicture>
           </span>
           <div className="min-w-0">
             <b className="is-hello-t" data-testid="institute-studio-hello">
@@ -248,7 +251,7 @@ export default function InstituteStudio({
               <a
                 key={g.lessonId}
                 className={`is-card is-lesson ${FOCUS}`}
-                href={lessonUrl({ courseKey: g.courseKey, lessonId: g.lessonId, course: catalog.get(g.courseKey) })}
+                href={lessonHere({ courseKey: g.courseKey, lessonId: g.lessonId, course: catalog.get(g.courseKey) })}
                 data-testid={`institute-studio-continue-${g.lessonId}`}
               >
                 {g.image && <img src={g.image} alt="" loading="lazy" className="is-lesson-img" />}
@@ -269,7 +272,7 @@ export default function InstituteStudio({
           {nextCourse && (
             <a
               className={`is-card is-lesson is-next ${FOCUS}`}
-              href={lessonUrl({ courseKey: next.courseKey, course: nextCourse })}
+              href={lessonHere({ courseKey: next.courseKey, course: nextCourse })}
               data-testid="institute-studio-next"
             >
               {art(next.programKey) && <img src={art(next.programKey)} alt="" loading="lazy" className="is-lesson-img" />}

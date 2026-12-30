@@ -130,6 +130,15 @@ describe('PARITY — the witness names the lesson and the field', () => {
     expect(r.drift).toContainEqual(expect.objectContaining({ id: 'll999-stale', kind: 'stale-preview', pr: 'https://github.com/x/y/pull/2' }));
   });
 
+  it('a draft whose end is written down is kept as history, and one that is not is still drift', () => {
+    const rows = JSON.parse(JSON.stringify(clean));
+    const now = Date.parse('2026-10-01T00:00:00Z');
+    for (const id of ['ll998-folded', 'll999-nobody-said']) rows.lessons.push({ course_key: 'living-lessons', lesson_id: id, key_order: ['id', 'title'], title: id, status: 'preview', updated_at: '2026-09-20T12:00:00Z' });
+    const r = parity(courses, rows, { now, settled: { 'll998-folded': { pr: 1, why: 'folded' } } });
+    expect(r.kept).toEqual(['ll998-folded']);
+    expect(r.drift.map((d) => d.id)).toEqual(['ll999-nobody-said']);
+  });
+
   it('a merged lesson still marked preview on the NAS is drift', () => {
     const rows = JSON.parse(JSON.stringify(clean));
     rows.lessons[0].status = 'preview';

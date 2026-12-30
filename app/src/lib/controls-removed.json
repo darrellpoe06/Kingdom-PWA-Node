@@ -1,0 +1,20 @@
+{
+  "_what": "Named controls taken out on purpose (DR-2490). Each: name, why, now.",
+  "removed": [
+    {
+      "name": "Name for …",
+      "why": "The form for a person holds the cell and the email too (DR-2482).",
+      "now": "The same form, called “Name, cell and email for …”."
+    },
+    {
+      "name": "Temporary cover placeholder: …",
+      "why": "The book has its cover now; the placeholder stood only until one was made.",
+      "now": "The same spot shows the drawn cover, labelled “From Property to Prosperity by Christina Poe, LCSW: …”."
+    },
+    {
+      "name": "sp-start-first",
+      "why": "DR-2558: every Sunday is already there, so there is no empty page to start from.",
+      "now": "Edit this Sunday, on the same page, starts it from Bishop Gwin's order when there is no earlier one."
+    }
+  ]
+}

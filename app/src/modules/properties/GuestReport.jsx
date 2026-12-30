@@ -20,6 +20,7 @@ import { boundedRead } from '../../lib/bounded-read.js';
 import { loadGuestLink, openGuestLink, closeGuestLink, loadGuestDoor, submitGuestReport } from './cloud.js';
 import { reportUrl, validateGuestReport, guestCardCaption, GUEST_LIMITS } from './guest-report.js';
 import { StayWallMine } from './StayWall.jsx';
+import { homeName } from './homes.js';
 
 const serif = { fontFamily: '"Fraunces", Georgia, serif' };
 const READ_MS = 8000;
@@ -37,7 +38,7 @@ const Btn = ({ children, onClick, tone = 'ghost', disabled, ...rest }) => (
 /** The family's card on a door: open, print, replace, close. */
 export function GuestLinkCard({ rental }) {
   const rentalId = rental?.id || null;
-  const label = [rental?.display_name || rental?.address, rental?.unit].filter(Boolean).join(' · ');
+  const label = homeName(rental);
   const [state, setState] = useState({ loading: true, token: null, error: '' });
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -135,7 +136,7 @@ export function GuestReportPage({ token }) {
   const where = door ? [door.label, door.unit].filter(Boolean).join(' · ') : '';
   const field = 'w-full text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]';
   return (
-    <div className="bg-white border border-[#E8E4DC] p-4 max-w-xl" data-testid="guest-report-page">
+    <div className="bg-white border border-[#E8E4DC] p-4" data-testid="guest-report-page">
       {door === undefined && <p className="text-xs text-[#5A5751]" style={serif}>Opening the report form…</p>}
       {door === null && (
         <>

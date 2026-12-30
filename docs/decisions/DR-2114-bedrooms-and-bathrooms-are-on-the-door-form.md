@@ -32,6 +32,7 @@ A feature that exists and cannot be found is, to the person looking, a feature t
 - **One tap on the Rooms tab too.** Having found the tab he wrote: "edit should be able to be easier to understand". Its unit card now has `+ bedroom`, `+ bathroom` and `+ half bath`, already named.
 - **A room can be changed after it is there.** Then: "Can't edit a room after its there... need that to work". The list offered Remove only. Each room now has Edit: its name and kind, Save and Cancel. `editRoom` writes only what changed, refuses a blank or taken name, and says what the door became when a kind changes its size. `{ ok: false }` from the write is said on the row, not read as a save.
 - **Other rooms** (kitchens, basements, garages) are added on the Rooms tab; the form says where.
+- **Only the owner takes a room away** (2026-12-30, joining main after #3532 made Remove the owner's). A manager adds and edits; the minus and Remove are the owner's.
 
 ## Verification
 

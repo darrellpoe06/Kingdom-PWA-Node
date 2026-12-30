@@ -43,6 +43,21 @@ export function competencyBand(pct) {
   return COMPETENCY_BANDS.find((b) => n >= b.min) || COMPETENCY_BANDS[COMPETENCY_BANDS.length - 1];
 }
 
+// Kids Zone activities are kept as rows beside the lessons (KidsZone, Storybook,
+// StoryOrder). They are play and practice, and are never lessons (DR-2269).
+const ACTIVITY = /^(storybook|order|memory|whoami|episode)-/;
+export const isActivityId = (id) => ACTIVITY.test(String(id || ''));
+
+// AN AVERAGE OF 100% MEANS EVERY EXAM WAS 100% (DR-2269). 191 perfect exams
+// and one at 25% is 99.6%, which rounding printed as "100%" beside "191 passed
+// of 192". Anything short of perfect now reads 99% at most.
+export function averagePct(scores = []) {
+  if (!scores.length) return null;
+  const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
+  const shown = Math.round(mean);
+  return shown === 100 && scores.some((s) => s < 100) ? 99 : shown;
+}
+
 function iso(v) {
   if (!v) return null;
   const d = v instanceof Date ? v : new Date(v);
@@ -265,16 +280,15 @@ function summarize(records, known = null) {
   const all = records;
   const off = known ? all.filter((r) => !known.has(r.lessonId)) : [];
   records = known ? all.filter((r) => known.has(r.lessonId)) : all;
-  const offCatalogRead = off.filter((r) => !!r.completedAt).length;
+  const activitiesDone = off.filter((r) => isActivityId(r.lessonId) && !!r.completedAt).length;
+  const offCatalogRead = off.filter((r) => !isActivityId(r.lessonId) && !!r.completedAt).length;
   const offCatalogExams = off.filter((r) => r.quizPct !== null && r.quizPct !== undefined).length;
   const lessonsRead = records.filter((r) => !!r.completedAt).length;
   const tested = records.filter((r) => r.quizPct !== null && r.quizPct !== undefined);
   const scores = tested.map((r) => r.quizPct);
   const passed = tested.filter((r) => r.quizPassed === true).length;
   const attempts = records.reduce((sum, r) => sum + (r.quizAttempts || 0), 0);
-  const avgQuizPct = scores.length
-    ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
-    : null;
+  const avgQuizPct = averagePct(scores);
   const bestQuizPct = scores.length ? Math.max(...scores) : null;
   const lastActivityAt = records
     .map((r) => r.quizAt || r.completedAt || r.updatedAt)
@@ -291,6 +305,7 @@ function summarize(records, known = null) {
     lessonsRead,
     // Real reading on lessons the catalog has since dropped: named, not erased.
     offCatalogRead,
+    activitiesDone,
     offCatalogExams,
     versionsRead: versionsReadAll,
     examsTaken: tested.length,
@@ -340,6 +355,7 @@ export function aggregateLearnerRecords(rows = [], { courseTotals = null, knownL
   const learners = [...byLearner.entries()].map(([userId, list]) => {
     const byCourse = new Map();
     for (const rec of list) {
+      if (known && isActivityId(rec.lessonId)) continue;
       const ck = rec.courseKey || 'unplaced';
       if (!byCourse.has(ck)) byCourse.set(ck, []);
       byCourse.get(ck).push(rec);

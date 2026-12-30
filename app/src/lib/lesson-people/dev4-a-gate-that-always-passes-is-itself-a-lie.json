@@ -1,0 +1,30 @@
+{
+  "lesson": "dev4-a-gate-that-always-passes-is-itself-a-lie",
+  "sources": [
+    {
+      "title": "Told in Lesson 171",
+      "maker": "Darrell Poe"
+    }
+  ],
+  "people": [
+    {
+      "name": "Darrell Poe",
+      "who": "he worked for years with the controls that run the heating and cooling of large buildings",
+      "from": "ll171-trend-it-against-the-shoreline-points-setpoints-and-the-trends-of-our-lives",
+      "said": [
+        {
+          "point": "A simple point is on or off, and you can make its resting state either one, so test it both ways",
+          "detail": "He says all of those variations are really testing, to make sure that what you believe is true is true",
+          "word": "A check that has only ever been seen saying yes has not been tested. Make it say no once. \"But let your communication be, Yea, yea; Nay, nay: for whatsoever is more than these cometh of evil.\" (Matthew 5:37)",
+          "young": "A light is on or it is off. To know the switch works, try it both ways. Do the same with a test you write.",
+          "weight": 3
+        }
+      ]
+    }
+  ],
+  "written": {
+    "at": "2026-12-27",
+    "by": "claude",
+    "asked": "Darrell, 2026-12-27: people who tell how they use it belong in those courses"
+  }
+}

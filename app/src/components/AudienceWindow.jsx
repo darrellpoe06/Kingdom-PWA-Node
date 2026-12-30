@@ -63,6 +63,7 @@ export default function AudienceWindow() {
 
   return (
     <div
+      data-wall
       style={{
         minHeight: '100vh', background: '#14110E', color: '#FAF8F4',
         // Top-aligned on purpose: on an LED wall the speaker stands BELOW the words,

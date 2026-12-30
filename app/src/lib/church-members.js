@@ -22,6 +22,7 @@
 // (unaccepted, unexpired) when they sign in. That is the onboarding process;
 // wayInSteps() states it with the live counts beside each step so the process
 // is SEEN, and the controls on the tab are how it is EDITED.
+import { CHURCH_AREAS } from './church-areas.js';
 import { supabase } from './supabase.js';
 import {
   listMyAdminInstances, listInstanceMembersStrict, listMemberCapabilities,
@@ -81,9 +82,12 @@ export function rightsFor(role, grants = [], userId = null) {
   if (['member', 'viewer'].includes(role)) {
     const mine = new Set(grants.filter((g) => g.userId === userId).map((g) => g.capability));
     for (const c of CAPABILITIES) {
+      if (role === 'member' && CHURCH_AREAS.some((a) => a.key === c.key)) continue;
       if (mine.has(c.key)) may.push(`${c.label} (extra right)`);
       else mayNot.push(c.label);
     }
+    // A member given an area runs it (0416). A viewer's box is the older, smaller right, and reads as it did.
+    for (const a of role === 'member' ? CHURCH_AREAS : []) (mine.has(a.key) ? may : mayNot).push(mine.has(a.key) ? `Run ${a.name}` : a.name);
   }
   return { may, mayNot };
 }
@@ -146,6 +150,13 @@ export function wayInSteps({ counts, invites, claims } = {}) {
       detail: 'Their open invite is accepted on sign-in and they become a member of this door with the standing you chose — nothing else to confirm for the church.',
       count: c ? c.total : null,
       unit: 'people on the door',
+    },
+    {
+      id: 'came',
+      title: 'Somebody comes on their own, and you say yes',
+      detail: 'Anybody may sign in at this app. They join nothing by it. You see them at the top of this page, by the name they gave, and one tap brings them in as a member.',
+      count: null,
+      unit: 'waiting on you',
     },
     {
       id: 'claim',

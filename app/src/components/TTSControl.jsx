@@ -13,6 +13,7 @@
 // renders nothing — no crash (unbreakable). Status is announced for screen
 // readers; every control is keyboard reachable; the panel is a high-contrast
 // (WCAG AA) white card regardless of app theme.
+import VoiceShelf from './VoiceShelf.jsx';
 import { noteUse } from '../lib/usage-events.js';
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { tripSummary } from '../lib/reader-trip.js';
@@ -32,19 +33,17 @@ import { useShowTheWord, toggleShowTheWord } from '../lib/show-the-word.js';
 import { getPlace, getPlaceFor, recordPlace, sentenceKeyOf, findSentence, finishPlace, placeIsFinished } from '../lib/learn-resume.js';
 import { IDLE as RETURN_IDLE, foldReturn, offersReturn, returnPlan, returnLabel } from '../lib/reader-return.js';
 import { getBookmark, saveBookmark, offersResume, resumeLabel, paragraphOf, paragraphLabels } from '../lib/reader-bookmarks.js';
-import { subscribeReadRequest } from '../lib/read-request.js';
-import { revealAllForReading, settled, afterRender } from '../lib/read-reveal.js';
-import UiIcon from './UiIcon.jsx';
+import { subscribeReadRequest } from '../lib/read-request.js'; import { revealAllForReading, settled, afterRender } from '../lib/read-reveal.js';
+import UiIcon from './UiIcon.jsx'; import BrowserDarkNote from './BrowserDarkNote.jsx';
 import { helpFor } from '../lib/help-content.js';
 import { buildSurfaceDigest } from '../lib/surface-digest.js';
 import { talkAboutSurface } from '../lib/talk-about.js';
 import { useIdleReveal } from '../lib/use-idle-reveal.js';
-import { motionBehavior } from '../lib/gentle-motion.js';
 // THE BAR, NOT THE CORNER (DR-0716): when the app's bottom bar is mounted its
 // reader slot takes this control's button, mini-bar and pill (a portal); a
 // surface with no bar keeps the corner stack exactly as before.
 import { createPortal } from 'react-dom';
-import { useDockSlot, useScrolledDeep, DOCK_BTN, DOCK_BTN_ON, DOCK_LABEL, DOCK_ICON } from '../lib/chrome-dock.js';
+import { useDockSlot, useScrolledDeep, scrollPageToTop, DOCK_BTN, DOCK_BTN_ON, DOCK_LABEL, DOCK_ICON } from '../lib/chrome-dock.js';
 import { useScreenAwake, NO_WAKE_LOCK_HINT } from '../lib/screen-awake.js';
 import { mayTryLiteVoice } from '../lib/voice-service.js';
 import { standInWords } from '../lib/my-voice.js';
@@ -57,7 +56,7 @@ import { PITCH_STEPS, pitchStep } from '../lib/voice-shape.js';
 // A POINTER FOR A REMOTE (DR-0802): an option, off by default, offered on a TV.
 import RemotePointer from './RemotePointer.jsx';
 import { loadPointerPref, savePointerPref } from '../lib/remote-pointer.js';
-import { loadControllerPref, saveControllerPref, controllerLayout, flippedControllerPref, controllerToggleLabel, controllerToggleTitle, railWidth, railButtonIds, nextInCycle, railWord, markRails, enterFullScreen, exitFullScreen, leavesFullScreen, FULLSCREEN_ATTR } from '../lib/reader-controller.js';
+import { loadControllerPref, saveControllerPref, controllerLayout, flippedControllerPref, controllerToggleLabel, controllerToggleTitle, railWidth, railButtonIds, nextInCycle, railWord, markRails, enterFullScreen, exitFullScreen, leavesFullScreen, FULLSCREEN_ATTR, hearFullScreen } from '../lib/reader-controller.js';
 import { deviceClipCache, rememberReadingKeys, recallReadingKeys, formatSaved, loadCapMb, saveCapMb, CAP_CHOICES_MB } from '../lib/clip-cache.js';
 // THE ONE LESSON LANDING (lib/learn-open.js, DR-0642): opens a lesson at a
 // saved sentence, scrolls it under the top bars and marks it. Read through a
@@ -91,7 +90,7 @@ import { useTextSize } from '../lib/text-size.js';
 // longer needs the reader opened (DR-0724). Same store as the panel's row.
 import { TextSizeQuick } from './TextSizeControl.jsx';
 import { countWords, fractionOf, createPaceMeter, announceReaderProgress } from '../lib/reading-progress.js';
-import { THEMES, useThemePref } from '../lib/theme-css.js';
+import { themesForScope, useThemePref, THEMES } from '../lib/theme-css.js';
 
 // After the page comes back from dark, the engine's own foreground recovery
 // (lib/tts.js _recoverForeground) gets this long to bring the audio back before
@@ -565,7 +564,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
   }, [controller]);
   const [pointerOn, setPointerOn] = useState(() => loadPointerPref());
   const flipPointer = useCallback(() => { noteUse('reader.pointer'); setPointerOn((p) => savePointerPref(!p)); }, []);
-  const [fullScreen, setFullScreen] = useState(false);
+  const [fullScreen, setFullScreen] = useState(false); useEffect(() => hearFullScreen(setFullScreen), []); // DR-2519
   const goFullScreen = useCallback(() => { setFullScreen(true); enterFullScreen(typeof document !== 'undefined' ? document : null); }, []);
   const leaveFullScreen = useCallback(() => { setFullScreen(false); exitFullScreen(typeof document !== 'undefined' ? document : null); }, []);
   useEffect(() => {
@@ -1151,7 +1150,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
   const scrollTopBtn = showTop && !isOpen && !docked ? (
     <button
       type="button"
-      onClick={() => { try { window.scrollTo({ top: 0, behavior: motionBehavior() }); } catch (_) { window.scrollTo(0, 0); } }}
+      onClick={scrollPageToTop}
       aria-label="Back to the top of the page"
       title="Back to top"
       className="ts-chrome-region bg-[#FAF8F4] text-[#1A1815] w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-lg border-2 border-[#1A1815] hover:bg-[#1A1815] hover:text-white flex items-center justify-center text-xl sm:text-2xl focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
@@ -1603,8 +1602,10 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
   const jumpTop = () => {
     const f = followRef.current;
     lastBackRef.current = null;
-    try { window.scrollTo({ top: 0, behavior: motionBehavior() }); } catch (_) { /* best-effort */ }
-    if (f && f.follow && isReading) jumpToSegment(0);
+    scrollPageToTop();
+    // A lesson reading in its own player starts again from its first line, or its follow-along pulls the page back (DR-2533).
+    if (target && target.playing && typeof target.top === 'function') target.top();
+    else if (f && f.follow && isReading) jumpToSegment(0);
   };
   // THE STEPS STAY ON SCREEN WHILE A STEP IS IN FLIGHT (2026-10-07). A jump
   // restarts the voice, and the NAS voice takes seconds to answer; isReading
@@ -2062,8 +2063,8 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
       case 'voice':
         if (usable.length < 2 || !voiceNow) return null;
         return { icon: <UiIcon name="volume" />, word: railWord(voiceNow.label), title: `Voice: ${voiceNow.label} — tap for the next`, onClick: () => setVoiceId(nextInCycle(usable.map((c) => c.id), voiceNow.id)) };
-      case 'colors':
-        return { icon: '◐', word: railWord(themeNow.label), title: `Colors: ${themeNow.label} — tap for the next; dark reads easier at night`, onClick: () => setTheme(nextInCycle(THEMES.map((t) => t.key), themeNow.key)) };
+      case 'colors': if (themesForScope().length < 2) return null; // one look, no switch
+        return { icon: '◐', word: railWord(themeNow.label), title: `Colors: ${themeNow.label} — tap for the next; dark reads easier at night`, onClick: () => setTheme(nextInCycle(themesForScope().map((t) => t.key), themeNow.key)) };
       case 'highlight':
         return { icon: '▮', word: followPrefs.highlight === 'off' ? 'No light' : 'Lit', on: followPrefs.highlight !== 'off', title: 'Light the sentence being read', onClick: () => setHighlight(followPrefs.highlight === 'off' ? 'sentence' : 'off') };
       case 'place':
@@ -2307,7 +2308,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
             </div>
             <div className="text-[0.5625em] uppercase tracking-wider text-[#5A5751] mt-[0.5em] mb-[0.25em]">Colors — dark for night reading</div>
             <div className="flex flex-wrap items-center gap-[0.375em]" role="group" aria-label="Theme selector" data-testid="reader-theme">
-              {THEMES.map((t) => (
+              {themesForScope().map((t) => (
                 <button
                   key={t.key}
                   type="button"
@@ -2320,6 +2321,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
                 />
               ))}
             </div>
+            <BrowserDarkNote theme={theme} />
           </div>
 
           {/* FOLLOW ALONG (DR-0659; Darrell: "Still need the reader to keep up
@@ -2426,17 +2428,9 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
             </div>
           </div>
 
-          {/* THE SOUND OF THIS VOICE (DR-0801). Darrell 2026-10-07: "Can we
-              choose different male and female voices... different pitches...
-              to get a unique voice that has the right sound for each
-              individual?" The Web Speech API has no gender field - male and
-              female come only from which named voices a device offers, and a
-              TV browser offers almost none. Pitch is the lever we own, and
-              the engine has carried one all along (the Scripture cast tells
-              its characters apart with it); nothing ever exposed a control.
-              Kept PER VOICE, so picking a voice brings back the sound shaped
-              for it: one engine voice at five pitches is five readers a
-              listener can tell apart, with no studio and no 4070. */}
+          {/* THE SOUND OF THIS VOICE (DR-0801). Darrell 2026-10-07: "Can we choose different male and female voices...
+              different pitches... to get a unique voice that has the right sound for each individual?" Kept PER VOICE,
+              so picking a voice brings back the sound shaped for it. */}
           <div className="mb-[0.5em]" data-testid="reader-pitch">
             <div className="text-[0.5625em] uppercase tracking-wider text-[#5A5751] mb-[0.25em]">The sound of this voice{currentItem && currentItem.label ? ` — kept for ${currentItem.label}` : ''}</div>
             <div className="grid grid-cols-5 gap-[0.25em]" role="group" aria-label="The sound of this voice — how high or low it reads">
@@ -2451,7 +2445,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
                     aria-label={`${st.name}${on ? ' — current' : ''}`}
                     title={st.name}
                     data-testid={`reader-pitch-${st.label.toLowerCase()}`}
-                    className={`px-[0.25em] py-[0.5em] min-h-[2.25em] text-[0.5625em] uppercase tracking-wider border leading-none focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[#B85838] ${on ? 'border-[#1A1815] bg-[#1A1815] text-white' : 'border-[#E8E4DC] text-[#5A5751] hover:border-[#1A1815]'}`}
+                    className={`px-0 py-[0.5em] min-h-[2.25em] text-[0.5625em] uppercase tracking-tighter min-w-0 border leading-none focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[#B85838] ${on ? 'border-[#1A1815] bg-[#1A1815] text-white' : 'border-[#E8E4DC] text-[#5A5751] hover:border-[#1A1815]'}`}
                   >{st.label}</button>
                 );
               })}
@@ -2477,6 +2471,11 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
                   </optgroup>
                 ))}
               </select>
+              {/* Every voice of ours, downloaded once and kept (DR-2533). */}
+              <details className="mt-[0.5em]" data-testid="reader-voices">
+                <summary className="min-h-[44px] flex items-center cursor-pointer text-[0.6875em] font-semibold underline text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">Download voices to this phone</summary>
+                <VoiceShelf inPanel voiceId={voiceId} onPick={setVoiceId} className="mt-[0.25em]" />
+              </details>
               {/* MY VOICE, SAID BEFORE PLAY (DR-0721; Darrell 2026-10-01: "my
                   recorded voice still will not work as my reader voice… why?").
                   Whether his own voice can read now, and if not, why, in one
@@ -2577,7 +2576,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
         <div
           data-testid="reader-panel"
           data-layout="tall"
-          className="bg-white border-2 border-[#1A1815] p-[0.75em] shadow-lg w-[16.25em] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-7rem)] overflow-y-auto"
+          className="bg-white border-2 border-[#1A1815] p-[0.75em] shadow-lg w-[16.25em] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-8.5rem)] overflow-y-auto"
           style={{ fontSize: 'calc(1rem * var(--ts-chrome-scale, 1))' }}
         >
           {renderRailLeft()}

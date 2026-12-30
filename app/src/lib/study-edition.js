@@ -42,7 +42,7 @@ export const LAYER = {
 
 export const LAYER_LABELS = {
   scripture: 'Scripture text — public domain, reproduced verbatim',
-  clarification: 'Clarification — Family Operating Systems Study Edition (study notes, not Scripture)',
+  clarification: 'Clarification — PoeTech Study Edition (study notes, not Scripture)',
 };
 
 // The binding banner every surface shows so a reader is never confused about which

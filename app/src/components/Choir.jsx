@@ -16,7 +16,9 @@
 // Accessibility: white cards / #1A1815 body (>= 16:1), #5A5751 secondary (~7:1),
 // labelled inputs, visible #B85838 focus outline, aria-live on the thread.
 // =============================================================================
+import { entersSend } from '../lib/enter-sends.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import { SectionTitle } from './shared.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import ChoirSongWorkshop from './ChoirSongWorkshop.jsx';
@@ -46,6 +48,7 @@ import { extractHeardQuote, draftWordsFromTranscript } from '../lib/choir-words.
 import { isAutoDraft } from '../lib/ari-words-training.js';
 import { fetchTranscriptsFor } from '../lib/sermon-library-sync.js';
 import { compressImageFile, fileToDataUrl } from '../lib/image.js';
+import { newestFirst } from '../lib/newest-first.js';
 
 const ROLE_OPTS = [['member', 'Member'], ['assistant', 'Assistant director'], ['director', 'Director'], ['musician', 'Musician'], ['sound', 'Sound'], ['media', 'Media'], ['tech', 'Tech']];
 const roleLabel = (r) => (ROLE_OPTS.find(([k]) => k === r)?.[1]) || r;
@@ -140,7 +143,7 @@ function SongRow({ song, canEdit, onEdit, onDelete, onReuse, onDraftWords }) {
         </div>
       )}
       {open && embed && (
-        <div className="mt-2 aspect-video">
+        <div className="mt-2 video-fill aspect-video">
           <iframe src={embed} title={`${song.title} — rehearsal video`} className="w-full h-full border border-[#1A1815]" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
         </div>
       )}
@@ -418,24 +421,21 @@ function SchedulePanel({ schedule, songs, absences, canEdit, onAdd, onEdit, onDe
 
 function MessagesPanel({ messages, onSend }) {
   const [draft, setDraft] = useState('');
-  const endRef = useRef(null);
-  useEffect(() => { endRef.current?.scrollIntoView({ block: 'nearest' }); }, [messages]);
   const send = () => { const t = draft.trim(); if (!t) return; onSend(t); setDraft(''); };
   return (
     <div>
+      <div className="flex gap-2 mb-2">
+        <label className="sr-only" htmlFor="choir-msg">Message to the choir</label>
+        <input id="choir-msg" className={FIELD} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (entersSend(e)) send(); }} placeholder="Message the choir…" />
+        <button type="button" onClick={send} disabled={!draft.trim()} className={`${BTN} bg-[#1A1815] text-white font-semibold hover:bg-[#B85838] disabled:opacity-50`}>Send</button>
+      </div>
       <div className="bg-white border border-[#1A1815] p-3 max-h-80 overflow-y-auto" aria-live="polite">
-        {messages.length ? messages.map((m) => (
+        {messages.length ? newestFirst(messages).map((m) => (
           <div key={m.id} className={`mb-2 ${m.mine ? 'text-right' : ''}`}>
             <div className="text-[0.625rem] text-[#5A5751]">{m.displayName}{m.createdAt ? ` · ${new Date(m.createdAt).toLocaleString()}` : ''}</div>
-            <div className={`inline-block px-2 py-1 text-sm ${m.mine ? 'bg-[#1A1815] text-white' : 'bg-[#FAF8F4] border border-[#E8E4DC]'}`} style={{ fontFamily: '"Fraunces", serif' }}>{m.body}</div>
+            <div className={`inline-block px-2 py-1 text-sm ${m.mine ? 'bg-[#1A1815] text-white' : 'bg-[#FAF8F4] border border-[#E8E4DC]'}`} style={{ fontFamily: '"Fraunces", serif' }}><MessageWords text={m.body} /></div>
           </div>
         )) : <p className="text-xs text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No messages yet. Post the week's focus for the choir to review.</p>}
-        <div ref={endRef} />
-      </div>
-      <div className="flex gap-2 mt-2">
-        <label className="sr-only" htmlFor="choir-msg">Message to the choir</label>
-        <input id="choir-msg" className={FIELD} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="Message the choir…" />
-        <button type="button" onClick={send} disabled={!draft.trim()} className={`${BTN} bg-[#1A1815] text-white font-semibold hover:bg-[#B85838] disabled:opacity-50`}>Send</button>
       </div>
     </div>
   );
@@ -526,7 +526,7 @@ function RosterPanel({ members, invites = [], canEdit, onAdd, onRemove, onInvite
       {canEdit && onInvite && (
         <div className="bg-[#FAF8F4] border border-[#5A6E3D] p-3 mb-3">
           <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A6E3D] font-semibold mb-1">Invite a member to the choir</div>
-          <p className="text-[0.6875rem] text-[#5A5751] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>Send an email invite. When they sign in to Family Operating Systems they'll see the Choir tab. Use "Co-director" for someone who should edit.</p>
+          <p className="text-[0.6875rem] text-[#5A5751] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>Send an email invite. When they sign in to PoeTech they'll see the Choir tab. Use "Co-director" for someone who should edit.</p>
           <div className="flex items-end gap-2 flex-wrap">
             <div className="flex-1 min-w-[180px]"><label className={LABEL} htmlFor="ci-email">Email</label><input id="ci-email" type="email" className={FIELD} value={inv.email} onChange={(e) => setInv((p) => ({ ...p, email: e.target.value }))} placeholder="member@email.com" /></div>
             <div><label className={LABEL} htmlFor="ci-role">Access</label>
@@ -1029,7 +1029,7 @@ export default function Choir() {
 
   if (!signedIn) {
     return (
-      <div className="max-w-2xl">
+      <div>
         <SectionTitle eyebrow="Church · choir">Choir</SectionTitle>
         <p className="text-sm text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>Sign in to see the choir's music, schedule, and messages.</p>
       </div>
@@ -1067,7 +1067,7 @@ export default function Choir() {
   }
   if (!access.canSee) {
     return (
-      <div className="max-w-2xl">
+      <div>
         <SectionTitle eyebrow="Church · choir">Choir</SectionTitle>
         <div className="bg-white border border-[#E8E4DC] p-6 text-center">
           <div className="text-2xl mb-1" aria-hidden="true">🎵</div>
@@ -1163,7 +1163,7 @@ export default function Choir() {
   const sections = TABS.map(([id, label]) => ({ id, label, render: PANELS[id] }));
 
   return (
-    <div className="max-w-2xl">
+    <div>
       <SectionTitle eyebrow="Church · choir">Choir</SectionTitle>
 
       {err && <div role="alert" className="bg-[#FAF8F4] border-2 border-[#B85838] p-2 mb-2 text-xs" style={{ fontFamily: '"Fraunces", serif' }}>{err}</div>}

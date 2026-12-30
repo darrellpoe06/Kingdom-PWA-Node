@@ -204,6 +204,12 @@ describe('covers from metadata alone', () => {
     expect(m.get('u1').id).toBe('c');
   });
 
+  it('a scanned paper is never the picture of a home, newest or placed first', () => {
+    const paper = { kind: 'document-scan', taken_at: '2026-12-20', sort_order: 1 };
+    expect(pickCovers([P('a', 'u1'), P('paper', 'u1', paper)]).get('u1').id).toBe('a');
+    expect(pickCovers([P('paper', 'u1', paper)]).has('u1')).toBe(false);
+  });
+
   it('never picks an archived picture or one with no door', () => {
     const m = pickCovers([P('a', 'u1', { archived_at: '2026-09-02' }), P('b', null)]);
     expect(m.size).toBe(0);

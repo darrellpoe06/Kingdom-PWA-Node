@@ -28,6 +28,7 @@
 // The class itself teaches this: the tutor is a tool, tested and verified, not a
 // source of truth (week 1 + week 3). Its replies carry the same caution.
 // =============================================================================
+import { everyWord } from './lesson-people.js';
 import { bridgeAuthHeaders } from './bridge-auth.js';
 import { ariSystemPrompt } from './ari.js';
 
@@ -96,6 +97,7 @@ export function tutorSystemPrompt(module, courseMeta = null) {
     `THIS WEEK — ${m.title || ''}`,
     m.bigIdea ? `Big idea: ${m.bigIdea}` : '',
     m.lesson ? `Lesson: ${m.lesson}` : '',
+    everyWord(m) ? `From the people who live this work: ${everyWord(m)}` : '',
     m.inApp ? `Their hands-on activity this week: ${m.inApp}` : '',
     anchor ? `Scripture anchor: ${anchor}` : '',
     points ? `Key points to draw out:\n${points}` : '',

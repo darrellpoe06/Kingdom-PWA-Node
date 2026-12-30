@@ -41,6 +41,8 @@ vi.mock('../lib/person-links.js', () => ({
 vi.mock('../lib/auth-error-message.js', () => ({
   authErrorMessage: (_e, fb) => ({ text: fb }),
 }));
+// What the account holds and what can be added has its own test (one-account-email-and-phone).
+vi.mock('../components/WaysIn.jsx', () => ({ default: () => createElement('div', { 'data-ways': '1' }) }));
 // Icon → a marker carrying its name so we can assert both icons render.
 vi.mock('../components/UiIcon.jsx', () => ({
   default: ({ name }) => createElement('span', { 'data-icon': name }),
@@ -112,12 +114,12 @@ describe('AuthBanner — status as icons, PII off the chrome', () => {
       .toBe(false);
   });
 
-  it('5. phone-only account: offers Add email inside the dialog (DR-0253)', () => {
+  it('5. every account: the dialog shows its ways in, where the other one is added (DR-2377)', () => {
     currentSession = PHONE; phoneUser = true; linked = false; labelVal = '(563) 650-2416';
     mount();
+    expect(container.querySelector('[data-ways]')).toBeFalsy();
     open();
-    expect([...dialog().querySelectorAll('button')].some((b) => /add email/i.test(b.textContent || '')))
-      .toBe(true);
+    expect(dialog().querySelector('[data-ways]')).toBeTruthy();
   });
 
   it('6. email account: address off the chrome, "email attached" in the label', () => {

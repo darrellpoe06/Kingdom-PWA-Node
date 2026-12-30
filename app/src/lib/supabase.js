@@ -24,10 +24,17 @@
 // =============================================================================
 
 import { createClient } from '@supabase/supabase-js';
+import { ownChannels } from './own-channel.js';
 import { createFailoverFetch } from './sb-failover.js';
 import { resolveAuthSession, isPossibleLogout } from './auth-session-guard.js';
 import { recordSignOut } from './sign-out-record.js';
 import { resolveSupabaseConfig, currentHostname, purgePreviewForeignState } from './preview-isolation.js';
+import { normalizePhone, formatPhoneDisplay } from './phone-number.js';
+import { signupApp } from './app-doors.js';
+
+export { formatPhoneDisplay };
+import { eitherWaySignIn, phoneSignIn } from './one-account.js';
+import { forgetAllKept, keptFor, sessionSoon } from './kept.js';
 
 // PREVIEW ISOLATION (2026-10-28, lib/preview-isolation.js): on a preview host
 // (*.vercel.app, a Pages branch alias) the client is built against a stub that
@@ -132,6 +139,8 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     lockAcquireTimeout: 1200,
   },
 });
+ownChannels(supabase); // a second watcher of a list hears its changes too
+
 
 // -----------------------------------------------------------------------------
 // Auth helpers — thin wrappers so call sites don't import supabase-js types
@@ -166,7 +175,7 @@ export async function sendRoyaltyLink(email, { name } = {}) {
   // your way), so the passwordless path is never a nameless profile.
   const options = { emailRedirectTo: redirectTo };
   const cleanName = (name || '').trim();
-  if (cleanName) options.data = { full_name: cleanName };
+  options.data = { ...(cleanName ? { full_name: cleanName } : {}), ...signupApp() };
   const { data, error } = await supabase.auth.signInWithOtp({
     email: trimmed,
     options,
@@ -231,7 +240,7 @@ export async function signUpWithPassword(email, password, displayName) {
   return supabase.auth.signUp({
     email: v.email,
     password,
-    options: { data: { name: (displayName || '').trim() || null } },
+    options: { data: { name: (displayName || '').trim() || null, ...signupApp() } },
   });
 }
 
@@ -243,7 +252,25 @@ export async function signUpWithPassword(email, password, displayName) {
 export async function signInWithPassword(email, password) {
   const v = validateSignIn(email, password);
   if (v.error) return v;
-  return supabase.auth.signInWithPassword({ email: v.email, password });
+  const first = await supabase.auth.signInWithPassword({ email: v.email, password });
+  // Six digits may be the PIN of the phone on this account (DR-2377), and this email may be the second one of an account, with
+  // its own password (0427). The way that always worked goes first.
+  if (!first.error) return first;
+  const second = await eitherWaySignIn(supabase, v.email, password);
+  if (!second.error) return second;
+  return second.error.reason === 'wait' && /^\d{6}$/.test(password) ? { ...second, error: { ...second.error, message: WAIT_WORDS } } : first;
+}
+const WAIT_WORDS = 'Too many tries from here just now. Your phone number with its PIN, your email with its password, and Google all still work.';
+
+/** A phone number with the password of the email on the same account (DR-2377). */
+export async function signInWithPhonePassword(rawPhone, password) {
+  if (!normalizePhone(rawPhone)) return { error: { message: 'Please enter a valid phone number.' } };
+  if (!password) return { error: { message: 'Please enter your password.' } };
+  const r = await eitherWaySignIn(supabase, rawPhone, password);
+  if (!r.error) return r;
+  if (r.error.reason === 'wait') return { ...r, error: { ...r.error, message: WAIT_WORDS } };
+  if (r.error.reason === 'no-match') return { ...r, error: { ...r.error, message: 'That number and password do not match an account.' } };
+  return r;
 }
 
 // -----------------------------------------------------------------------------
@@ -275,14 +302,7 @@ export async function signInWithPassword(email, password) {
 // receives mail; it only gives Supabase Auth a well-formed identifier.
 export const PHONE_LOGIN_DOMAIN = 'phone.poetech.us';
 
-// Strip a typed phone to digits; normalize a US 10-digit number to 11 (lead 1).
-// Returns '' when the digits can't be a real number. Pure.
-export function normalizePhone(raw) {
-  const digits = String(raw || '').replace(/\D+/g, '');
-  if (digits.length === 10) return '1' + digits;                 // US national → E.164 digits
-  if (digits.length >= 11 && digits.length <= 15) return digits; // already country-coded
-  return '';                                                     // too short / too long
-}
+export { normalizePhone };
 
 // The Supabase identifier for a phone login. Pure; '' in → '' out.
 export function phoneLoginEmail(rawPhone) {
@@ -309,22 +329,37 @@ export function validatePhonePin(rawPhone, pin) {
 export async function signUpWithPhonePin(rawPhone, pin, displayName) {
   const v = validatePhonePin(rawPhone, pin);
   if (v.error) return v;
-  return supabase.auth.signUp({
+  const made = await supabase.auth.signUp({
     email: v.email,
     password: v.pin,
     options: { data: {
       name: (displayName || '').trim() || null,
       phone: normalizePhone(rawPhone),
       login_method: 'phone-pin',
+      ...signupApp(),
     } },
   });
+  // The number is already on an account that also has an email (DR-2377): open that one
+  // when the PIN is its own, and never start a second.
+  if (!made.error) return made;
+  const there = await phoneSignIn(supabase, rawPhone, v.pin);
+  if (!there.error) return there;
+  return /already|saving new user|phone_already/i.test(String(made.error.message || ''))
+    ? { data: { session: null }, error: { message: 'That number already has an account. Tap "Already have a profile? Sign in" and use its PIN.' } }
+    : made;
 }
 
 /** Sign in an existing phone + PIN account. Returns { data, error }. */
 export async function signInWithPhonePin(rawPhone, pin) {
   const v = validatePhonePin(rawPhone, pin);
   if (v.error) return v;
-  return supabase.auth.signInWithPassword({ email: v.email, password: v.pin });
+  // The way that has always worked goes first. An account that also has an email answers
+  // to the second (DR-2377).
+  const first = await supabase.auth.signInWithPassword({ email: v.email, password: v.pin });
+  if (!first.error) return first;
+  const second = await phoneSignIn(supabase, rawPhone, v.pin);
+  if (!second.error) return second;
+  return second.error.reason === 'wait' ? second : first;
 }
 
 /**
@@ -368,16 +403,8 @@ export function isPhoneLoginSession(session) {
   const email = session && session.user ? session.user.email : '';
   const method = session && session.user && session.user.user_metadata
     ? session.user.user_metadata.login_method : undefined;
-  return method === 'phone-pin' || isSyntheticPhoneEmail(email || '');
-}
-
-// Format normalized phone digits as (xxx) xxx-xxxx for display; leaves anything
-// non-standard untouched. Pure — never throws.
-export function formatPhoneDisplay(rawPhone) {
-  const d = String(rawPhone || '').replace(/\D+/g, '');
-  const local = d.length === 11 && d[0] === '1' ? d.slice(1) : d;
-  if (local.length === 10) return `(${local.slice(0, 3)}) ${local.slice(3, 6)}-${local.slice(6)}`;
-  return String(rawPhone || '');
+  // Once a real email is on the account it is no longer phone-only, however it began (DR-2377).
+  return isSyntheticPhoneEmail(email || '') || (!email && method === 'phone-pin');
 }
 
 // The friendly identity label for the signed-in strip + admin list: a phone user
@@ -598,6 +625,7 @@ export const SIGN_OUT_SCOPE = 'local';
 
 /** Sign the user out. Returns the supabase-js result. */
 export async function signOut() {
+  forgetAllKept(); // a shared phone keeps nothing of the person who left (DR-2452)
   // Open the window BEFORE calling signOut() so the SIGNED_OUT event it emits
   // is treated as deliberate by every subscriber (no recovery attempt).
   deliberateSignOutUntil = Date.now() + DELIBERATE_SIGNOUT_WINDOW_MS;
@@ -737,5 +765,14 @@ try {
   });
   setTimeout(() => publishDmKeyOnSignIn(readPersistedSession()), 0);
 } catch (_) { /* auth unavailable (tests/SSR) — Messages still publishes on open */ }
+
+// WITH NO SIGNAL, WHO YOU ARE COMES FROM THE PHONE (DR-2452). Every page that asks for the session gets the saved one after
+// a moment; the client's own requests keep waiting for a renewed key, through the seam they already read it from.
+keptFor(() => { const s = readPersistedSession(); return (s && s.user && s.user.id) || null; });
+if (supabase.auth && typeof supabase.auth.getSession === 'function' && typeof supabase._getSessionToken === 'function') {
+  const live = supabase.auth.getSession.bind(supabase.auth);
+  supabase._getSessionToken = async () => { const { data } = await live(); return (data && data.session && data.session.access_token) || null; };
+  supabase.auth.getSession = () => sessionSoon(live, readPersistedSession);
+}
 
 export default supabase;

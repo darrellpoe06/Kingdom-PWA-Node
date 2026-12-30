@@ -76,7 +76,7 @@ export const SOUND_BOARD_META = {
     sessionLabel: 'How to learn it (at the board, alone or with the engineer)',
     countNoun: 'lesson',
   },
-  footer: '_Built for the Church of the Living God sound team · taught with the church’s own sound engineer · on Family Operating Systems. Skill is a calling (1 Chronicles 15:22) and an offering (Colossians 3:23) — we mix so the Word is heard and the worship carries, decently and in order. Sovereign and local. The A.I. mix helper starts by suggesting (you apply every change), and grows over time — in earned, bounded stages — toward doing more of the mixing, ALWAYS with a person on the loop who can take over instantly. You are never removed from the board._',
+  footer: '_Built for the Church of the Living God sound team · taught with the church’s own sound engineer · on PoeTech. Skill is a calling (1 Chronicles 15:22) and an offering (Colossians 3:23) — we mix so the Word is heard and the worship carries, decently and in order. Sovereign and local. The A.I. mix helper starts by suggesting (you apply every change), and grows over time — in earned, bounded stages — toward doing more of the mixing, ALWAYS with a person on the loop who can take over instantly. You are never removed from the board._',
 };
 
 // A practical learning rhythm for time AT the board — not a lecture clock.

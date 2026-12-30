@@ -24,6 +24,7 @@ export const ROLE_CEILING = Object.freeze({
   manager: Object.freeze([
     'request.manage', 'message.tenant', 'notice.post',
     'rentroll.view', 'rent.confirm', 'rent.adjust', 'application.review',
+    'property.history', 'docs.add', // a 1099 worker may be the manager, and still documents jobs (0365)
   ]),
   field_worker: Object.freeze(['property.history', 'docs.add']),
   tenant: Object.freeze([]),     // a tenant's reach is their tenancy, not a grant
@@ -40,12 +41,12 @@ export const ALL_CAPABILITIES = Object.freeze(
 export const CAPABILITY_LABELS = Object.freeze({
   'request.manage': 'Manage work orders (triage, assign, close)',
   'message.tenant': 'Message tenants',
-  'notice.post': 'Post notices + see tenant contact',
+  'notice.post': 'Post notices, see tenant contact, and keep their information up to date',
   'rentroll.view': 'See the rent roll for managed doors',
   'rent.confirm': 'Confirm a payment was received',
   'rent.adjust': 'Adjust a balance owed (audited)',
   'application.review': 'Review rental applications',
-  'property.history': 'See the property history',
+  'property.history': 'See the property history and papers',
   'docs.add': 'Add job documentation (photos, outcome)',
 });
 
@@ -80,6 +81,23 @@ export function defaultInviteCapabilities(role) {
 export function inviteGrantsNothing(role, requested = []) {
   const ceiling = ROLE_CEILING[role] || [];
   return ceiling.length > 0 && capabilitiesFor(role, Array.isArray(requested) ? requested : []).length === 0;
+}
+
+/**
+ * THE THREE WAYS SOMEONE WORKS FOR THE FAMILY (DR-2289). Darrell, 2026-12-24:
+ * "the ability to give and take that responsibility from our manager and even a
+ * 1099 worker... sometimes 1099 only does one job a year or two". On call holds
+ * no check mark on purpose: the jobs sent to them reach them (0337, 0357).
+ */
+export const WAYS_TO_WORK = Object.freeze([
+  Object.freeze({ id: 'on-call', role: 'field_worker', label: 'On call: only the jobs I send' }),
+  Object.freeze({ id: 'field_worker', role: 'field_worker', label: '1099 worker' }),
+  Object.freeze({ id: 'manager', role: 'manager', label: 'Manager' }),
+]);
+
+export function wayOf(role, caps = []) {
+  if (role === 'manager') return 'manager';
+  return role === 'field_worker' ? (caps.length ? 'field_worker' : 'on-call') : null;
 }
 
 /**
@@ -128,8 +146,8 @@ export const WORKER_TABS = [
   // "Add job documentation" now reaches the door itself, so the doors he is
   // delegated to are listed and their pictures can be filed from his phone.
   TAB('doors', 'My doors', 'The doors I am sent to, with their pictures.', 'docs.add'),
-  TAB('jobs', 'My jobs', 'The work orders assigned to me.', 'property.history'),
-  TAB('document', 'Document it', 'Fixed, or not fixed and why — two taps and a photo.', 'docs.add'),
+  TAB('jobs', 'My jobs', 'The work orders assigned to me.'),
+  TAB('document', 'Document it', 'Fixed, or not fixed and why — two taps and a photo.'),
   TAB('gallery', 'Pictures', 'Before and after, room by room — take a photo and say what it shows.', 'docs.add'),
   TAB('history', 'Property history', 'What this door has needed before.', 'property.history'),
   TAB('thread', 'Job messages', 'The thread for a job the landlord opened to me.'),
@@ -149,6 +167,10 @@ export const MANAGER_TABS = [
   // First in the row because it is the one view that is not one door.
   TAB('overview', 'Overview', 'Every door at once: open work, the latest message, payments to confirm, sorted by what needs you.'),
   TAB('doors', 'Doors', 'The doors I manage and who lives in them.'),
+  // THE APPLICATIONS PEOPLE SENT (DR-2119). Darrell, 2026-12-20: "Tenant
+  // application can't be found". They were saved and no screen read them.
+  // Not one door's: an applicant names a door, and the landlord reads them all.
+  TAB('applications', 'Applications', 'Everyone who has applied to rent: read what they sent, reach them, and record where it stands.', 'application.review'),
   TAB('board', 'Work board', 'The open work orders on this door.', 'request.manage'),
   TAB('dispatch', 'Dispatch', 'Send one of this door\u2019s jobs to a 1099 worker by text or call, and record it.', 'request.manage'),
   TAB('thread', 'Messages', 'Tenant threads for my doors.', 'message.tenant'),
@@ -258,9 +280,14 @@ export function unreadNote(unreadable = []) {
  */
 export function resolveFace(role, grants = []) {
   const held = new Set(grants);
-  const base = role === 'tenant' || role === 'household' ? TENANT_TABS
+  let base = role === 'tenant' || role === 'household' ? TENANT_TABS
     : role === 'field_worker' ? WORKER_TABS
     : MANAGER_TABS;
+  // A manager who also does the work keeps his own jobs and his own paperwork.
+  if (role === 'manager' && held.has('docs.add')) {
+    const at = base.findIndex((t) => t.id === 'dispatch') + 1;
+    base = [...base.slice(0, at), ...WORKER_TABS.filter((t) => t.id === 'jobs' || t.id === 'document'), ...base.slice(at)];
+  }
   // THE OWNER HOLDS EVERY CAPABILITY BY BEING THE OWNER. His ceiling in
   // ROLE_CEILING is [] because he is an instance member, not a delegate — the
   // database grants him everything through user_role_in_instance, never
@@ -329,7 +356,7 @@ export function buildJobDoc({ instanceId, requestId, tenancyId, rentalId, outcom
 }
 
 /** One note on the shared relationship record (tenancy_notes, 0150). */
-export function buildTenancyNote({ instanceId, tenancyId, rentalId, requestId, authorRole, authorLabel, body } = {}) {
+export function buildTenancyNote({ instanceId, tenancyId, rentalId, requestId, authorRole, authorLabel, body, familyOnly = false } = {}) {
   const role = PROPERTY_ROLES.includes(authorRole) ? authorRole : 'tenant';
   return {
     instance_id: instanceId || null,
@@ -341,6 +368,7 @@ export function buildTenancyNote({ instanceId, tenancyId, rentalId, requestId, a
     author_role: role === 'owner' ? 'landlord' : role === 'field_worker' ? 'worker' : role,
     author_label: String(authorLabel || '').trim() || null,
     body: String(body || '').trim(),
+    ...(familyOnly ? { family_only: true } : {}), // the family's own note (0357): nobody else reads it
   };
 }
 
@@ -396,7 +424,7 @@ export function buildHistory({
     }
   }
   for (const m of messages) push('message', m, at(m.sent_at), m.body || '', speaker(m, m.from_role));
-  for (const n of notes) push('note', n, at(n.created_at), n.body || '', n.author_label || n.author_role || '');
+  for (const n of notes) push('note', n, at(n.created_at), n.body || '', `${n.author_label || n.author_role || ''}${n.family_only ? ' \u00b7 only the family sees this' : ''}`);
   for (const d of docs) {
     const head = d.outcome === 'fixed' ? 'Fixed' : `Not fixed — ${FOLLOWUP_LABELS[d.followup] || 'follow-up needed'}`;
     push('job-doc', d, at(d.created_at), d.note ? `${head}. ${d.note}` : head, 'worker');

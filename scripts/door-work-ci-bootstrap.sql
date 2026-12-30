@@ -47,8 +47,8 @@ CREATE OR REPLACE FUNCTION public.engagement_touch_updated_at()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN NEW.updated_at := now(); RETURN NEW; END $$;
 
-CREATE OR REPLACE FUNCTION public.apply_viewer_readonly_overlay() RETURNS void LANGUAGE sql AS $$ SELECT $$;
-CREATE OR REPLACE FUNCTION public.apply_assistant_scope_overlay() RETURNS void LANGUAGE sql AS $$ SELECT $$;
+CREATE OR REPLACE FUNCTION public.apply_viewer_readonly_overlay() RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
+CREATE OR REPLACE FUNCTION public.apply_assistant_scope_overlay() RETURNS integer LANGUAGE sql AS $$ SELECT 0 $$;
 
 -- push_outbox, the shape 0220 creates (0261 enqueues the office push into it
 -- when it exists). Copied in shape only; no policy is needed for the smoke,

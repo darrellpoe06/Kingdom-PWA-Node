@@ -38,6 +38,8 @@
 // on the phone by itself on an unmetered connection (DR-1494).
 // =============================================================================
 import ortWasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
+import workerUrl from './device-voice.worker.js?worker&url';
+import { DEVICE_VOICES } from './our-voices.js';
 import { forSynthesis } from './synthesis-text.js';
 
 export const DEVICE_VOICE_CACHE = 'poetech-keep-device-voice-v1';
@@ -48,10 +50,7 @@ export const DEFAULT_VOICE_BASE = 'https://huggingface.co/rhasspy/piper-voices/r
 // Stable logical cache keys: the host can change without a re-download.
 const KEY_BASE = 'https://device-voice.poetech.invalid/v1/';
 
-export const DEVICE_VOICES = Object.freeze({
-  male: Object.freeze({ id: 'en_US-ryan-medium', path: 'en/en_US/ryan/medium/en_US-ryan-medium', label: 'Ryan (male)' }),
-  female: Object.freeze({ id: 'en_US-amy-medium', path: 'en/en_US/amy/medium/en_US-amy-medium', label: 'Amy (female)' }),
-});
+export { DEVICE_VOICES };
 
 function voiceBase() {
   try {
@@ -180,6 +179,11 @@ export async function downloadDeviceVoice({ voice = 'male', onProgress, fetchImp
   const list = files || deviceVoiceFiles(voice);
   let cache;
   try { cache = await cs.open(DEVICE_VOICE_CACHE); } catch (e) { return { error: 'cache-open-failed' }; }
+  // KEPT MEANS KEPT (DR-2533): the browser is asked not to clear this app's storage when the phone runs low.
+  try {
+    const store = globalThis.navigator && globalThis.navigator.storage;
+    if (store && typeof store.persist === 'function') await store.persist();
+  } catch (_) { /* a browser that will not promise still keeps the file */ }
   let loaded = 0;
   let total = 0;
   let fetched = 0;
@@ -280,6 +284,26 @@ export async function removeDeviceVoice({ voice = 'male', cachesImpl } = {}) {
   return true;
 }
 
+/**
+ * The part of the app that RUNS a voice, kept beside the voice (DR-2533). Each release names it anew, so it is looked for
+ * whenever a kept voice is looked for, and fetched while there is internet. The service worker answers it from any cache.
+ */
+export async function keepRunner({ cachesImpl, fetchImpl, url = workerUrl } = {}) {
+  const cs = cachesApi(cachesImpl);
+  const f = fetchImpl || (typeof fetch === 'function' ? fetch : null);
+  if (!cs || !f || !url) return false;
+  try {
+    const full = new URL(url, globalThis.location ? globalThis.location.href : 'https://poetech.us/').href;
+    const cache = await cs.open(DEVICE_VOICE_CACHE);
+    if (await cache.match(full)) return true;
+    const res = await f(full);
+    if (!res || !res.ok || !/javascript/.test((res.headers && res.headers.get('Content-Type')) || '')) return false;
+    for (const k of await cache.keys()) if (/device-voice\.worker/.test(k.url)) await cache.delete(k);
+    await cache.put(full, res);
+    return true;
+  } catch (_) { return false; }
+}
+
 // --- the worker --------------------------------------------------------------
 const workers = new Map(); // voice -> { worker, ready: Promise, seq, pending }
 
@@ -308,20 +332,42 @@ async function workerFor(voice, { cachesImpl, workerFactory } = {}) {
     if (!hit) return { error: 'device-voice-not-downloaded' };
     got[f.kind] = f.kind === 'config' ? await hit.json() : await hit.arrayBuffer();
   }
-  const worker = (workerFactory || defaultWorkerFactory)();
-  const entry = { worker, seq: 0, pending: new Map() };
-  worker.onmessage = (e) => {
-    const r = entry.pending.get(e.data && e.data.id);
-    if (r) { entry.pending.delete(e.data.id); r(e.data); }
+  // Two voices at once at most (a reading with a man and a woman in it): each one holds about 100 MB.
+  for (const old of [...workers.keys()].slice(0, Math.max(0, workers.size - 1))) {
+    const e = workers.get(old);
+    if (e.pending.size) continue;
+    try { e.worker.terminate(); } catch (_) { /* gone */ }
+    workers.delete(old);
+  }
+  const start = async (make) => {
+    const worker = make();
+    const entry = { worker, seq: 0, pending: new Map() };
+    worker.onmessage = (e) => {
+      const r = entry.pending.get(e.data && e.data.id);
+      if (r) { entry.pending.delete(e.data.id); r(e.data); }
+    };
+    worker.onerror = (e) => {
+      for (const r of entry.pending.values()) r({ error: `worker-error:${(e && e.message) || ''}` });
+      entry.pending.clear();
+      if (workers.get(voice) === entry) workers.delete(voice);
+    };
+    return { entry, init: await call(entry, { type: 'init', config: got.config, model: got.model, wasmBinary: got.runtime }) };
   };
-  worker.onerror = (e) => {
-    for (const r of entry.pending.values()) r({ error: `worker-error:${(e && e.message) || ''}` });
-    entry.pending.clear();
-    workers.delete(voice);
-  };
-  const init = await call(entry, { type: 'init', config: got.config, model: got.model, wasmBinary: got.runtime }, [got.model, got.runtime]);
+  let { entry, init } = await start(workerFactory || defaultWorkerFactory);
+  // With no internet a browser may refuse to load the runner even though it is kept: it is started from the kept copy
+  // itself (DR-2533; found in a real browser with the internet off).
+  if (!workerFactory && init && /^worker-error/.test(init.error || '')) {
+    try { entry.worker.terminate(); } catch (_) { /* gone */ }
+    const copy = (await cache.keys()).find((k) => /device-voice\.worker/.test(k.url));
+    const hit = copy ? await cache.match(copy) : null;
+    if (hit) {
+      const url = URL.createObjectURL(new Blob([await hit.text()], { type: 'text/javascript' }));
+      ({ entry, init } = await start(() => new Worker(url, { type: 'module' })));
+      URL.revokeObjectURL(url);
+    }
+  }
   if (!init || init.error) {
-    try { worker.terminate(); } catch (_) { /* gone */ }
+    try { entry.worker.terminate(); } catch (_) { /* gone */ }
     if (init && /protobuf|model|onnx/i.test(init.error)) {
       // A damaged model must not stay "ready" forever: drop it so the card offers the download again.
       try { await cache.delete(files[1].key); } catch (_) { /* best effort */ }
@@ -337,14 +383,14 @@ async function workerFor(voice, { cachesImpl, workerFactory } = {}) {
  * Speak `text` on this device. Reads ONLY Cache Storage — never the network.
  * @returns {Promise<{url:string, ms:number, audioSeconds:number, initMs?:number}|{error:string}>}
  */
-export async function synthesizeOnDevice({ text, voice = 'male', cachesImpl, workerFactory } = {}) {
+export async function synthesizeOnDevice({ text, voice = 'male', speed = 1, cachesImpl, workerFactory } = {}) {
   // Short, closed sentences only (DR-0851): the same shaping the NAS voice gets.
   const body = forSynthesis(String(text || '').trim());
   if (!body) return { error: 'empty-text' };
   let entry;
   try { entry = await workerFor(voice, { cachesImpl, workerFactory }); } catch (e) { return { error: (e && e.message) || 'device-voice-error' }; }
   if (entry.error) return { error: entry.error };
-  const r = await call(entry, { type: 'speak', text: body });
+  const r = await call(entry, { type: 'speak', text: body, speed });
   if (!r || r.error) return { error: (r && r.error) || 'device-voice-error' };
   const blob = new Blob([r.wav], { type: 'audio/wav' });
   // THE SAME SHAPE synthesizeLite ANSWERS IN (DR-0881). This file's header has

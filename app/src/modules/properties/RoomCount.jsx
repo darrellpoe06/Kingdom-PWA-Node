@@ -39,7 +39,7 @@ function within(promise, ms = WRITE_TIMEOUT_MS) {
 
 const failed = (what, r) => `${what} did not save: ${(r && r.reason) || 'no answer'}${r && r.error ? ` · ${String(r.error).slice(0, 80)}` : ''}`;
 
-export default function RoomCount({ rental, io = LIVE_IO, confirm = null }) {
+export default function RoomCount({ rental, canRemove = false, io = LIVE_IO, confirm = null }) {
   const [state, setState] = useState({ reading: true, rooms: [], error: '' });
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
@@ -124,7 +124,7 @@ export default function RoomCount({ rental, io = LIVE_IO, confirm = null }) {
                 <div key={c.id} data-testid={`room-count-${c.id}`}>
                   <span className={lbl}>{c.label}</span>
                   <div className="flex items-center gap-2">
-                    <button type="button" className={step} disabled={busy || n === 0} onClick={() => change(c.id, -1)} aria-label={`One fewer: ${c.label}`}>
+                    <button type="button" className={step} disabled={busy || n === 0 || !canRemove} onClick={() => change(c.id, -1)} aria-label={`One fewer: ${c.label}`}>
                       −
                     </button>
                     <span className="min-w-[2ch] text-center text-[1rem] text-[#1A1815]" aria-live="polite" data-testid={`room-count-${c.id}-n`}>

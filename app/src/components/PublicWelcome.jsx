@@ -31,17 +31,21 @@
 // It shows ONLY to a signed-out visitor on a public church link. A member who
 // is signed in never sees it, and it never covers the content.
 import React, { useMemo, useState, useEffect } from 'react';
-import { LEARN_CATALOG } from '../lib/learn-catalog.js';
+import { LEARN_SHELF } from '../lib/learn-shelf.js';
 import AuthModal from './AuthModal.jsx';
 
 const SERIF = { fontFamily: '"Fraunces", serif' };
 const MONO = { fontFamily: '"JetBrains Mono", monospace' };
 
 /** Live totals from the mounted catalog — counted, never typed. */
-export function catalogTotals(catalog = LEARN_CATALOG) {
+export function catalogTotals(catalog = LEARN_SHELF) {
   const list = Array.isArray(catalog) ? catalog : [];
   let lessons = 0;
   for (const e of list) {
+    if (e && Number.isFinite(e.lessons)) {
+      lessons += e.lessons; // counted from the course when the app was built (lib/learn-shelf.js)
+      continue;
+    }
     let rows = e && (e.schedule || e.modules);
     if (!rows && e && typeof e.buildScheduleRows === 'function') {
       try { rows = e.buildScheduleRows(); } catch { rows = []; }
@@ -70,7 +74,7 @@ export function catalogTotals(catalog = LEARN_CATALOG) {
 // the line back for as long as it is wanted.
 export const TOP_BANNER_DWELL_MS = 12000;
 
-export default function PublicWelcome({ catalog = LEARN_CATALOG, placement = 'top', dwellMs = TOP_BANNER_DWELL_MS }) {
+export default function PublicWelcome({ catalog = LEARN_SHELF, placement = 'top', dwellMs = TOP_BANNER_DWELL_MS }) {
   const [open, setOpen] = useState(false);
   // HIDE MEANS "GET OUT OF MY WAY", NOT "ERASE YOURSELF".
   //
@@ -169,7 +173,7 @@ export default function PublicWelcome({ catalog = LEARN_CATALOG, placement = 'to
       <div className="px-4 py-3 space-y-2">
         <p className="text-sm text-[#1A1815] leading-relaxed" style={SERIF}>
           This is <strong>The Love Corner</strong> — the study and stewardship space of
-          <strong> The Church of the Living God</strong>, built on Family Operating Systems. It exists so that
+          <strong> The Church of the Living God</strong>, built on PoeTech. It exists so that
           Yahweh’s Word comes first, in plain language, to anyone who wants it: a teenager on a
           phone, an elder who would rather listen than read, a family at a kitchen table. Every
           teaching opens with Scripture, every verse is quoted word-for-word from the KJV, and

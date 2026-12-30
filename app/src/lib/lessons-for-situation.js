@@ -31,9 +31,9 @@
 // Pure and deterministic: no network, no randomness, no clock. The same words
 // give the same answer every time, in catalog order when scores tie.
 import { buildSelfPacedDescriptors } from './learn-catalog.js';
-import { lessonQuery } from './lesson-links.js';
+import { LIVING_LESSONS_KEY, lessonQuery } from './lesson-links.js';
 
-export const LIVING_LESSONS_KEY = 'living-lessons';
+export { LIVING_LESSONS_KEY };
 
 // Weights by position in a situation's lesson list (first = the lesson that
 // speaks to it most directly). Every listed lesson clears the bar on its own:

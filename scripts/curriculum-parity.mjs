@@ -32,8 +32,11 @@ export const PREVIEW_WINDOW_HOURS = 72;
  * @param repoCourses { courseKey: [lesson] } — from the code
  * @param dbRows      { lessons, bands, quiz, movements, sources } — from the copy
  */
-export function parity(repoCourses, dbRows, { now = Date.now(), previewWindowHours = PREVIEW_WINDOW_HOURS } = {}) {
+// `settled`: drafts whose end is known and written down (scripts/settled-previews.json). They stay on
+// the copy as history and are counted apart; a draft with no reason is still drift (DR-2349).
+export function parity(repoCourses, dbRows, { now = Date.now(), previewWindowHours = PREVIEW_WINDOW_HOURS, settled = {} } = {}) {
   const drift = [];
+  const kept = [];
   const dbCourses = rowsToCourses(dbRows);
   const rowById = new Map((dbRows.lessons || []).map((r) => [r.lesson_id, r]));
   const dbById = new Map();
@@ -63,13 +66,14 @@ export function parity(repoCourses, dbRows, { now = Date.now(), previewWindowHou
     if (row.status === 'preview') {
       const born = Date.parse(row.updated_at || '') || now;
       if (now - born > previewWindowHours * 3600 * 1000) {
-        drift.push({ id, course: key, field: 'status', kind: 'stale-preview', pr: row.pr_url || null });
+        if (settled[id]) kept.push(id);
+        else drift.push({ id, course: key, field: 'status', kind: 'stale-preview', pr: row.pr_url || null });
       }
       continue;
     }
     drift.push({ id, course: key, field: '*', kind: 'extra-on-nas' });
   }
-  return { inStep: drift.length === 0, drift };
+  return { inStep: drift.length === 0, drift, kept };
 }
 
 /** One readable line per finding. */

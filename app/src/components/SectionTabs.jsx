@@ -105,7 +105,8 @@ export default function SectionTabs({
   const onKeyDown = useCallback(
     (e) => {
       if (!valid.length) return;
-      const idx = valid.findIndex((s) => s.id === active);
+      const focused = valid.findIndex((s) => btnRefs.current[s.id] && btnRefs.current[s.id] === e.currentTarget);
+      const idx = focused >= 0 && valid[focused].go ? focused : valid.findIndex((s) => s.id === active);
       if (idx < 0 && !allowNone) return;
       let next = null;
       // With nothing selected (allowNone), Right/Down go to the first chip and
@@ -116,7 +117,8 @@ export default function SectionTabs({
       else if (e.key === 'End') next = valid[valid.length - 1];
       if (next) {
         e.preventDefault();
-        setActive(next.id);
+        // A tab that opens another page (`go`) is only focused by the arrows; Enter or a tap opens it.
+        if (!next.go) setActive(next.id);
         const el = btnRefs.current[next.id];
         if (el && el.focus) el.focus();
       }
@@ -150,8 +152,10 @@ export default function SectionTabs({
           : `px-3 py-2 my-1 whitespace-nowrap rounded-lg transition-colors focus:outline focus:outline-2 focus:outline-[#B85838] inline-flex items-center gap-1.5 text-sm ${on ? 'poe-selected bg-[#1A1815] text-white font-medium' : 'text-[#5A5751] hover:text-[#1A1815] hover:bg-white'}`;
         const btnCls = chipClassName ? `${cls} ${chipClassName}` : cls;
         return (
+          <React.Fragment key={s.id}>
+          {/* An optional heading inside the strip: a door that separates its office tools names them (TLC). */}
+          {s.groupStart ? <span role="presentation" className="shrink-0 mx-1 pl-3 border-l border-[#C9BFA8] text-[0.625rem] uppercase tracking-wider font-semibold text-[#5A5751] whitespace-nowrap">{s.groupStart}</span> : null}
           <button
-            key={s.id}
             type="button"
             ref={(el) => {
               btnRefs.current[s.id] = el;
@@ -161,7 +165,7 @@ export default function SectionTabs({
             aria-selected={on}
             aria-controls={`${idBase}-panel-${s.id}`}
             tabIndex={stop ? 0 : -1}
-            onClick={() => setActive(s.id)}
+            onClick={() => (s.go ? s.go() : setActive(s.id))}
             onKeyDown={onKeyDown}
             className={btnCls}
           >
@@ -178,6 +182,7 @@ export default function SectionTabs({
               </span>
             ) : null}
           </button>
+          </React.Fragment>
         );
       })}
     </TabScroll>

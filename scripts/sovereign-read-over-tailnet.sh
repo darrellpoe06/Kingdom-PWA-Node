@@ -72,6 +72,9 @@ MODE="${1:-feedback}"
 DAYS="${2:-30}"
 FUNCTIONS="${3:-}"
 TABLES="${4:-}"
+# The project is public, so its logs are too (DR-2497). What people wrote, and anything about when one person
+# did something, is printed only locked to a key the asker holds; asked without one, nothing is read.
+SEAL="${SEAL:-}"
 NAS_HOST="${NAS_HOST:-dpoe@poetech.tail5a2f35.ts.net}"
 NAS_ENV="${NAS_ENV:-/volume1/docker/supabase/.env}"
 
@@ -86,8 +89,11 @@ DEFAULT_FUNCTIONS='list_instance_members,my_church_instance_id,church_member_rec
 DEFAULT_TABLES='board_tasks,rentals,rental_tenancies,property_rooms,feedback'
 
 case "$MODE" in
-  feedback|definitions|tables|instances|intake|dm_keys) ;;
-  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys)"; exit 2 ;;
+  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked|open|prints|orders) ;;
+  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked|open|prints|orders)"; exit 2 ;;
+esac
+case "$MODE" in feedback|asked|open|orders|homes|church|accounts|reading|waiting|instances|dm_keys)
+  [ -n "$SEAL" ] || { echo "::error::'$MODE' answers about people and these logs are public: ask with node scripts/sealed-read.mjs $MODE. Nothing was read."; exit 2; } ;;
 esac
 case "$DAYS" in
   ''|*[!0-9]*) echo "::error::days must be a whole number, got '$DAYS'"; exit 2 ;;
@@ -120,6 +126,20 @@ TABLE_IN="'$(printf '%s' "$TABLES" | sed "s/,/','/g")'"
 say() {
   echo "$1"
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then echo "$1" >> "$GITHUB_STEP_SUMMARY"; fi
+}
+
+# Locked to the asker's public key: a one-time AES key, itself locked with RSA. Only the base64 is printed,
+# in short lines: a log drops a line that is very long, and on 2026-12-30 the whole backlog came back empty for it.
+# A dot stands after every two letters, so nothing in it can look like one of the project's secrets and be starred out.
+sealed() {
+  local d; d="$(mktemp -d)"
+  printf '%s' "$SEAL" | base64 -d > "$d/pub.pem" && openssl rand -hex 32 > "$d/k" \
+    && openssl pkeyutl -encrypt -pubin -inkey "$d/pub.pem" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in "$d/k" -out "$d/k.enc" \
+    && printf '%s' "$1" | openssl enc -aes-256-cbc -pbkdf2 -salt -pass "file:$d/k" -out "$d/body.enc" \
+    && { echo "SEALED-KEY:$(base64 -w0 < "$d/k.enc")"; base64 -w 4000 < "$d/body.enc" | sed 's/../&./g; s/^/SEALED-BODY:/'; }
+  local rc=$?; rm -rf "$d"
+  [ $rc -eq 0 ] || echo "::error::the answer could not be locked, so it is not shown"
+  return $rc
 }
 
 if [ -z "${NAS_SSH_KEY:-}" ]; then
@@ -263,6 +283,141 @@ elif [ "$MODE" = "dm_keys" ]; then
               FROM public.direct_messages
              WHERE created_at >= now() - (${DAYS} || ' days')::interval
              GROUP BY 1, 2, 3) d"
+elif [ "$MODE" = "waiting" ]; then
+  # HOW MANY WAIT, AND WHAT THE HOMES TABLE ASKS FOR (DR-2333). Counts and rules; no words, no names.
+  echo "---WAITING---"
+  psql_q "SELECT 'lessons waiting: ' || count(*) || ', oldest ' || coalesce(min(created_at)::date::text, 'none') || ', newest ' || coalesce(max(created_at)::date::text, 'none')
+            || ', by a member: ' || count(*) FILTER (WHERE lower(coalesce((SELECT u.email FROM auth.users u WHERE u.id = a.created_by), '')) <> ALL (public.lesson_governor_emails()) AND a.created_by IS NOT NULL)
+            FROM agent_inbox a WHERE a.tags @> '[\"lesson\"]'::jsonb AND NOT (a.tags ?| array['lesson-approved', 'lesson-declined', 'voice-failed'])"
+  psql_q "SELECT 'rentals.' || column_name || ' may be empty: ' || is_nullable || ', starts as: ' || coalesce(column_default, 'nothing') FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'rentals' AND column_name IN ('monthly_rent', 'property_type')"
+elif [ "$MODE" = "academy" ]; then
+  # IS THE ACADEMY READY (DR-2480). Counts, product ids and prices only: no lesson words, no answers, no person.
+  echo "---ACADEMY-CONTENT---"
+  psql_q "SELECT 'lessons published='||count(*) FILTER (WHERE status='published')||' draft='||count(*) FILTER (WHERE status<>'published')||' free='||count(*) FILTER (WHERE free_preview) FROM public.academy_lessons"
+  psql_q "SELECT 'course '||course_id||': published='||count(*) FILTER (WHERE status='published')||' without_text='||count(*) FILTER (WHERE btrim(body)='') FROM public.academy_lessons GROUP BY course_id ORDER BY course_id"
+  psql_q "SELECT 'quizzes published='||count(*) FILTER (WHERE status='published')||' draft='||count(*) FILTER (WHERE status<>'published')||' lessons_with_two='||(SELECT count(*) FROM (SELECT lesson_id FROM public.academy_quizzes WHERE status='published' GROUP BY lesson_id HAVING count(*)>1) d) FROM public.academy_quizzes"
+  psql_q "SELECT 'questions in published quizzes='||count(*)||' without_an_answer='||count(*) FILTER (WHERE k.question_id IS NULL) FROM public.academy_quiz_questions x JOIN public.academy_quizzes z ON z.id=x.quiz_id AND z.status='published' LEFT JOIN public.academy_quiz_keys k ON k.question_id=x.id"
+  echo "---ACADEMY-STORE---"
+  psql_q "SELECT 'product '||p.id||': price='||p.price_cents||' '||p.status||' files='||(SELECT count(*) FROM public.academy_product_files f WHERE f.product_id=p.id) FROM public.academy_products p ORDER BY p.id"
+  psql_q "SELECT 'recordings='||count(*) FROM public.academy_media"
+  echo "---ACADEMY-LAUNCH-RULES---"
+  psql_q "SELECT 'file rule requires a download record: '||count(*) FROM pg_policies WHERE schemaname='storage' AND policyname='academy_product_object_read' AND qual LIKE '%academy_downloads%'"
+  psql_q "SELECT 'corrected lesson '||l.id||': lines='||count(*)||' table='||count(*) FILTER (WHERE t.line LIKE '|%') FROM public.academy_lessons l, regexp_split_to_table(btrim(l.body), chr(10)) AS t(line) WHERE l.id IN ('financial-freedom-c3-4','financial-freedom-c3-8','financial-freedom-c4-8','financial-freedom-c6-3','financial-freedom-c7-5','financial-freedom-c7-6','homeowner-c8-4','homeowner-c8-5','homeowner-c9-2','homeowner-c9-3','homeowner-c9-5','investor-c10-3','investor-c10-6','investor-c12-2','empire-c18-6','empire-c21-1','empire-c22-1','empire-c23-1','legacy-c25-2','legacy-c25-4') GROUP BY l.id ORDER BY l.id"
+  psql_q "SELECT 'students='||count(*)||' proved='||count(verified_email)||' downloads='||(SELECT count(*) FROM public.academy_downloads) FROM public.academy_customers"
+  echo "---ACADEMY-TEST-PURCHASES---"
+  psql_q "SELECT 'test orders: '||coalesce(string_agg(status||'='||n, ' '), 'none') FROM (SELECT status, count(*) n FROM public.academy_orders WHERE test GROUP BY status) t"
+  psql_q "SELECT 'access given by a purchase='||count(*) FILTER (WHERE source='purchase')||' certificates='||(SELECT count(*) FROM public.academy_certificates) FROM public.academy_entitlements"
+elif [ "$MODE" = "reading" ]; then
+  # WHOSE READING IS ON THE RECORD (DR-2399). Counts per reader, never a name, an
+  # email, an id or a lesson: enough to say whether a reader's lessons reached
+  # the record, on which day last, and at which level.
+  psql_q "SELECT 'reader '||row_number() OVER (ORDER BY count(*) DESC)||': lessons='||count(*)
+                 ||' finished='||count(r.completed_at)||' tested='||count(r.quiz_at)
+                 ||' kids='||count(*) FILTER (WHERE r.age_band IN ('child','kids','little','youth'))
+                 ||' teen='||count(*) FILTER (WHERE r.age_band = 'teen')
+                 ||' adult='||count(*) FILTER (WHERE r.age_band = 'adult')
+                 ||' last7='||count(*) FILTER (WHERE r.updated_at > now() - interval '7 days')
+                 ||' last='||max(r.updated_at)::date
+                 ||' governor='||bool_or(lower(u.email) = ANY (public.lesson_governor_emails()))
+            FROM public.learner_lesson_records r JOIN auth.users u ON u.id = r.user_id
+           GROUP BY r.user_id ORDER BY count(*) DESC LIMIT 40;"
+elif [ "$MODE" = "asked" ]; then
+  # WHAT THE OWNER SAID TO BUILD, AND THE WHOLE TALK (DR-2548). For the builder, always locked. First in line first.
+  echo "---ASKED---"
+  psql_q "SELECT w.key||' | '||w.id||' | '||f.triage_status||' | asked '||f.submitted_at::date||' | '||coalesce(f.which_tab,'')||chr(10)||f.feedback_text
+      ||coalesce((SELECT string_agg(chr(10)||'  '||t.who||' ('||t.kind||', '||to_char(t.at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||'): '||t.words, '' ORDER BY t.at) FROM public.request_talk t WHERE t.feedback_id = f.id), '')
+      FROM public.waiting_lines() w JOIN public.feedback f ON f.id = w.id WHERE w.key IN ('do-right-away','asked-not-answered','requests-approved-not-built') ORDER BY (w.key = 'do-right-away') DESC, (w.key = 'asked-not-answered') DESC, w.at"
+elif [ "$MODE" = "orders" ]; then
+  # The church's orders of service and what was done to them, newest first. Always locked: people are named in them.
+  echo "---ORDERS---"
+  psql_q "SELECT p.id||' | '||p.service_date||' | '||p.service_type||' | slot='||coalesce(p.service_slot,'')||' | '||coalesce(p.start_time,'')||' | '||p.status||' | '||p.title||' | lines='||(SELECT count(*) FROM public.church_service_segments g WHERE g.program_id=p.id)||' | made='||to_char(p.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' changed='||to_char(p.updated_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' | '||i.slug
+      FROM public.church_service_programs p JOIN public.instances i ON i.id=p.instance_id ORDER BY p.service_date DESC"
+  echo "---CHANGES---"
+  psql_q "SELECT to_char(c.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS')||' | '||coalesce(c.actor_name,'')||' | '||coalesce(c.action,'')||' | '||coalesce(c.summary,'')||' | '||coalesce(c.program_id::text,'') FROM public.church_service_program_changes c ORDER BY c.created_at DESC LIMIT 60"
+elif [ "$MODE" = "prints" ]; then
+  # A FINGERPRINT OF EVERY RULE IN THE DATABASE THE APP READS (names and marks only, nobody's words), so it can be held beside what
+  # the files say it should be: scripts/database-as-written.mjs. On 2026-12-30 nothing could answer "is it all there, and is it the newest?"
+  echo "---PRINTS---"
+  psql_q "SELECT p.proname||'/'||p.pronargs||'='||left(md5(p.prosrc),7) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_language l ON l.oid=p.prolang WHERE n.nspname='public' AND l.lanname IN ('sql','plpgsql') ORDER BY 1"
+  psql_q "SELECT 'policy:'||tablename||'.'||policyname||'='||left(md5(coalesce(qual,'')||'~'||coalesce(with_check,'')||cmd||array_to_string(roles,',')),7) FROM pg_policies WHERE schemaname='public' ORDER BY 1"
+  psql_q "SELECT 'trigger:'||c.relname||'.'||t.tgname||'='||left(md5(pg_get_triggerdef(t.oid)),7) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE NOT t.tgisinternal AND n.nspname='public' ORDER BY 1"
+elif [ "$MODE" = "open" ]; then
+  # EVERY WORD A PERSON SENT THAT HAS NO OUTCOME YET (DR-0625), without the signals the app sends by itself. Always locked.
+  echo "---OPEN---"
+  psql_q "SELECT coalesce(f.triage_status,'-')||' | '||coalesce(f.intake_category,'-')||' | '||f.id||' | '||f.submitted_at::date||' | '||coalesce(f.which_tab,'')||' | '||coalesce(f.display_name,'')||' | '||coalesce(i.slug,'')||chr(10)
+      ||left(split_part(f.feedback_text,'THE RESEARCH (unverified)',1),1800)||coalesce(chr(10)||'  NOTES: '||left(f.triage_notes,400),'')||coalesce(chr(10)||'  OUTCOME: '||left(f.outcome_note,400),'')
+      FROM public.feedback f LEFT JOIN public.instances i ON i.id = f.instance_id
+      WHERE coalesce(f.triage_status,'new') NOT IN ('fixed','declined') AND f.feedback_text !~ '^\[(Learn engagement|[a-z-]+ signal)' AND coalesce(f.is_confidential,false) = false ORDER BY f.submitted_at"
+  echo "---BY-STATE---"
+  psql_q "SELECT coalesce(triage_status,'-')||' | '||coalesce(intake_category,'-')||' | '||(feedback_text ~ '^\[')::text||' | '||count(*) FROM public.feedback GROUP BY 1,triage_status,intake_category,(feedback_text ~ '^\[') ORDER BY 1"
+  echo "---LESSONS-ASKED---"
+  psql_q "SELECT w.key||' | '||w.id||' | '||w.at::date FROM public.waiting_lines() w WHERE w.key LIKE 'lesson%' OR w.key LIKE 'research%' ORDER BY w.at"
+elif [ "$MODE" = "homes" ]; then
+  # What happened between each home and us, in order (DR-2497). Always locked. Central time.
+  echo "---HOMES---"
+  psql_q "SELECT coalesce(r.property_label,r.rental_ref)||' | '||coalesce(r.tenant_name,'')||' | '||r.status||' | written_down='||to_char(r.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' connected='||(r.tenant_user_id IS NOT NULL)
+      ||' cell='||(coalesce(r.tenant_phone,'')<>'')||' email='||(coalesce(r.tenant_email,'')<>'')
+      ||' | invites: '||coalesce((SELECT string_agg(i.role_label||' made '||to_char(i.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||CASE WHEN i.revoked THEN ' taken-away' WHEN i.claimed_at IS NULL THEN ' not-taken-up' ELSE ' taken-up '||to_char(i.claimed_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI') END||' account='||(public.account_at(i.email) IS NOT NULL), ', ' ORDER BY i.created_at) FROM public.property_access_invites i WHERE i.tenancy_id=r.id),'none')
+      ||' | messages: '||coalesce((SELECT string_agg(m.from_role||CASE WHEN m.sender_user_id IS NULL THEN '(app)' ELSE '' END||' '||to_char(m.sent_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' rang='||coalesce((SELECT string_agg(p.success_count||'/'||p.device_count,'+') FROM public.push_sends p WHERE p.dedupe_key LIKE 'home:'||m.id||':%'),'nobody'), ', ' ORDER BY m.sent_at) FROM (SELECT * FROM public.tenant_messages x WHERE x.tenancy_id=r.id ORDER BY x.sent_at DESC LIMIT 8) m),'none')
+      ||' | forms: '||coalesce((SELECT string_agg(to_char(q.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' '||q.status||' signed_in='||(q.requested_by IS NOT NULL), ', ') FROM public.tenant_portal_requests q JOIN public.rentals h ON h.id=q.rental_id WHERE h.slug=r.rental_ref AND h.instance_id=r.instance_id),'none')
+      FROM public.rental_tenancies r WHERE r.status IN ('active','pending') ORDER BY r.created_at"
+  echo "---ACCOUNTS-THIS-WEEK---"
+  psql_q "SELECT coalesce(public.name_they_gave(u.id),'(no name)')||' | by='||CASE WHEN u.email LIKE '%@phone.poetech.us' THEN 'cell' ELSE 'email' END||' confirmed='||(u.email_confirmed_at IS NOT NULL)||' made='||to_char(u.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' last_sign_in='||coalesce(to_char(u.last_sign_in_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI'),'never')
+      ||' invited_as='||coalesce((SELECT string_agg(DISTINCT i.role_label||CASE WHEN i.tenancy_id IS NULL THEN '(no home)' ELSE '' END||CASE WHEN i.claimed_at IS NULL THEN ' waiting' ELSE ' taken-up' END,',') FROM public.property_access_invites i WHERE lower(i.email)=lower(u.email) OR lower(i.other_email)=lower(u.email) OR i.claimed_by=u.id),'nothing')
+      ||' record_by_cell='||coalesce((SELECT string_agg(coalesce(r.property_label,r.rental_ref)||':'||r.status,',') FROM public.rental_tenancies r WHERE public.phone10(r.tenant_phone)=CASE WHEN u.email LIKE '%@phone.poetech.us' THEN public.phone10(split_part(u.email,'@',1)) END),'none')
+      ||' by_email='||coalesce((SELECT string_agg(coalesce(r.property_label,r.rental_ref)||':'||r.status,',') FROM public.rental_tenancies r WHERE lower(btrim(r.tenant_email))=lower(u.email)),'none')
+      ||' forms='||(SELECT count(*) FROM public.tenant_portal_requests q WHERE q.requested_by=u.id)
+      ||' doors='||coalesce((SELECT string_agg(DISTINCT coalesce(e.door,'?'),',') FROM public.usage_events e WHERE e.owner=u.id AND e.at>now()-interval '7 days'),'none')
+      FROM auth.users u WHERE u.created_at>now()-interval '7 days' OR u.last_sign_in_at>now()-interval '3 days' ORDER BY u.created_at"
+elif [ "$MODE" = "church" ]; then
+  # Who belongs to the church app, what each one was given, and what they asked for (DR-2523). Always locked. Central time.
+  echo "---CHURCH-PEOPLE---"
+  psql_q "SELECT coalesce(m.display_name,public.name_they_gave(u.id),'(no name)')||' | '||m.role||' | by='||CASE WHEN u.email LIKE '%@phone.poetech.us' THEN 'cell' ELSE 'email' END||' last_sign_in='||coalesce(to_char(u.last_sign_in_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI'),'never')
+      ||' | given: '||coalesce((SELECT string_agg(c.capability,',' ORDER BY c.capability) FROM public.member_capabilities c WHERE c.instance_id=m.instance_id AND c.user_id=m.user_id),'none')
+      ||' | teams: '||coalesce((SELECT string_agg(DISTINCT t.ministry||':'||coalesce(t.team_role,'')||'/'||coalesce(t.job,''),',') FROM public.ministry_members t WHERE t.instance_id=m.instance_id AND t.user_id=m.user_id),'none')
+      FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id LEFT JOIN auth.users u ON u.id=m.user_id WHERE i.slug='colg' ORDER BY m.role, 1"
+  echo "---SIGNED-IN-NOT-IN-THE-CHURCH---"
+  psql_q "SELECT coalesce(public.name_they_gave(u.id),'(no name)')||' | by='||CASE WHEN u.email LIKE '%@phone.poetech.us' THEN 'cell' ELSE 'email' END||' made='||to_char(u.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' last_sign_in='||coalesce(to_char(u.last_sign_in_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI'),'never')||' doors='||coalesce((SELECT string_agg(DISTINCT coalesce(e.door,'?'),',') FROM public.usage_events e WHERE e.owner=u.id),'none')
+      FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.slug='colg' AND m.user_id=u.id) ORDER BY u.created_at"
+  echo "---INVITED---"
+  psql_q "SELECT split_part(v.email,'@',2)||' | '||v.role||' | taken_up='||(v.accepted_at IS NOT NULL)||' until='||v.expires_at::date FROM public.instance_invites v JOIN public.instances i ON i.id=v.instance_id WHERE i.slug='colg' ORDER BY v.expires_at"
+  echo "---ASKED---"
+  psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
+elif [ "$MODE" = "accounts" ]; then
+  # ONE PERSON, ONE ACCOUNT (DR-2377). How many accounts carry an email, a phone,
+  # or both; and for each pair already known to be one person, how many rows each
+  # side holds in every column that points at an account. Counts and column names
+  # only: no address, no number, no row contents. Accounts show 8 characters of id.
+  echo "---ACCOUNTS---"
+  psql_q "SELECT 'accounts='||count(*)||' phone_login='||count(*) FILTER (WHERE email LIKE '%@phone.poetech.us')
+            ||' email_login='||count(*) FILTER (WHERE email NOT LIKE '%@phone.poetech.us')
+            ||' email_with_phone_kept='||count(*) FILTER (WHERE email NOT LIKE '%@phone.poetech.us' AND coalesce(raw_user_meta_data->>'phone','')<>'')
+            ||' phone_with_contact_email='||count(*) FILTER (WHERE email LIKE '%@phone.poetech.us' AND coalesce(raw_user_meta_data->>'contact_email','')<>'')
+            ||' signed_in_30_days='||count(*) FILTER (WHERE last_sign_in_at > now() - interval '30 days')
+            ||' latest_sign_in='||coalesce(max(last_sign_in_at)::text,'none') FROM auth.users"
+  echo "---PASSWORD-KIND---"
+  psql_q "SELECT left(coalesce(encrypted_password,'none'),4)||' x'||count(*) FROM auth.users GROUP BY 1"
+  echo "---LINKED-PAIRS---"
+  psql_q "SELECT left(primary_user::text,8)||' <- '||left(door_user::text,8)||' since '||created_at::date FROM public.person_links"
+  echo "---ROWS-ON-EACH-SIDE--- (table.column primary|door)"
+  psql_q "WITH cols AS (
+            SELECT n.nspname s, c.relname t, a.attname col
+              FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace
+              JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum=k.conkey[1]
+             WHERE k.contype='f' AND k.confrelid='auth.users'::regclass AND n.nspname='public' AND c.relname<>'person_links'),
+          n AS (SELECT cols.t, cols.col, l.primary_user, l.door_user,
+                 (xpath('//c/text()', query_to_xml(format('SELECT count(*) c FROM %I.%I WHERE %I=%L', s, t, col, l.primary_user),false,true,'')))[1]::text::int p,
+                 (xpath('//c/text()', query_to_xml(format('SELECT count(*) c FROM %I.%I WHERE %I=%L', s, t, col, l.door_user),false,true,'')))[1]::text::int d
+                FROM cols, public.person_links l)
+          SELECT t||'.'||col||' '||p||'|'||d FROM n WHERE d>0 ORDER BY 1"
+  echo "---ID-COLUMNS-WITH-NO-KEY--- (uuid columns named like a person, not tied to an account)"
+  psql_q "SELECT string_agg(table_name||'.'||column_name, ' ' ORDER BY table_name) FROM information_schema.columns c
+           WHERE table_schema='public' AND data_type='uuid' AND column_name ~ '(user|owner|_by|person|author|member)'
+             AND EXISTS (SELECT 1 FROM information_schema.tables t WHERE t.table_schema='public' AND t.table_name=c.table_name AND t.table_type='BASE TABLE')
+             AND NOT EXISTS (SELECT 1 FROM pg_constraint k JOIN pg_attribute a ON a.attrelid=k.conrelid AND a.attnum=k.conkey[1]
+                              WHERE k.contype='f' AND k.confrelid='auth.users'::regclass AND k.conrelid=(quote_ident(c.table_name))::regclass AND a.attname=c.column_name)"
+  echo "---CRYPT---"
+  psql_q "SELECT coalesce(string_agg(e.extname||' in '||n.nspname,', '),'pgcrypto absent') FROM pg_extension e JOIN pg_namespace n ON n.oid=e.extnamespace WHERE e.extname='pgcrypto'"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
@@ -416,6 +571,11 @@ REMOTE
 OUT="$($SSH "NAS_ENV='$NAS_ENV' MODE='$MODE' DAYS='$DAYS' FUNC_IN=\"$FUNC_IN\" TABLE_IN=\"$TABLE_IN\" bash -s" < "$REMOTE_SCRIPT" 2>&1)"
 RC=$?
 rm -f "$REMOTE_SCRIPT"
+if [ -n "$SEAL" ]; then
+  sealed "$OUT" || exit 4
+  echo "Read ($MODE), locked for the one who asked. rc=$RC"
+  exit "$RC"
+fi
 
 if [ $RC -ne 0 ]; then
   say "## Sovereign read - FAILED"
@@ -457,7 +617,7 @@ fi
 # did not agree to have their address or number read into a CI log.
 MASKED="$(printf '%s' "$OUT" \
   | sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<email masked>/g' \
-  | sed -E 's/(\+?1[ .-]?)?\(?[0-9]{3}\)?[ .-]?[0-9]{3}[ .-]?[0-9]{4}/<phone masked>/g')"
+  | sed -E '/^SEALED-/!s/(\+?1[ .-]?)?\(?[0-9]{3}\)?[ .-]?[0-9]{3}[ .-]?[0-9]{4}/<phone masked>/g')" # locked text holds digits by chance
 
 say "## Sovereign read - $MODE ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
 say ""

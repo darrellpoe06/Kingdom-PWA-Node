@@ -39,7 +39,7 @@ export default function RecordStrip({ headline, onOpenRecord, onOpenLesson, onRe
       return;
     }
     if (step.lessonId && onOpenLesson) {
-      onOpenLesson(step.courseKey, step.lessonId);
+      onOpenLesson(step.courseKey, step.lessonId, step.kind);
       return;
     }
     if (onOpenRecord) onOpenRecord();
@@ -98,7 +98,7 @@ export default function RecordStrip({ headline, onOpenRecord, onOpenLesson, onRe
             {' · '}
             {h.versionsEver.length} of {h.versionsOffered} versions
             {' · '}
-            {h.examsAvailable - h.examsTaken} {h.examsAvailable - h.examsTaken === 1 ? 'exam' : 'exams'} still to answer
+            {h.untested === 0 ? 'every lesson read has its exam taken' : `${h.untested} ${h.untested === 1 ? 'lesson' : 'lessons'} read with no exam taken yet`}
           </p>
         </>
       )}

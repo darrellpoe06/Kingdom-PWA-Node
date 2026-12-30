@@ -140,7 +140,7 @@ jobs:
           python3 - <<'PY'
           import json, os, re, time
           from datetime import datetime, timezone
-          loops = ["lesson-voice","lesson-parity","church-mail","lesson-mail","family-key","agent-consumer","db-backup","sovereign-replay","choir-dates","stream-length","worship-song-harvest","nas-heartbeat","lesson-queue-census","content-sync","bg-message-lessons","learn-thumbs-pull","church-archive","cf-tunnel","house-runner-pull","house-devices","research-day-scan"]
+          loops = ["lesson-voice","lesson-parity","church-mail","lesson-mail","family-key","agent-consumer","db-backup","sovereign-replay","choir-dates","stream-length","service-views","worship-song-harvest","nas-heartbeat","lesson-queue-census","content-sync","bg-message-lessons","learn-thumbs-pull","church-archive","cf-tunnel","house-runner-pull","house-devices","research-day-scan"]
           try:
               with open(os.environ["CRON_FILE"], encoding="utf-8", errors="replace") as fh: cron = fh.read().splitlines()
           except OSError: cron = []
@@ -190,7 +190,7 @@ jobs:
                   "family-key": "infra/nas-bridge-publish/install.sh",
                   "agent-consumer": "infra/nas-agent/install.sh", "db-backup": "infra/nas-db-backup/install.sh",
                   "sovereign-replay": "infra/nas-supabase/replay-on-clock.sh",
-                  "choir-dates": "infra/church-media-golive/choir_dates_install.sh", "stream-length": "infra/church-media-golive/stream_length_install.sh",
+                  "choir-dates": "infra/church-media-golive/choir_dates_install.sh", "stream-length": "infra/church-media-golive/stream_length_install.sh", "service-views": "infra/church-media-golive/service_views_install.sh",
                   "worship-song-harvest": "infra/church-media-golive/worship_song_harvest_install.sh",
                   "nas-heartbeat": "infra/nas-loops/heartbeat-install.sh",
                   "lesson-queue-census": "infra/nas-loops/lesson-queue-census-install.sh",
@@ -213,13 +213,13 @@ jobs:
               # seeing before the credential is placed.
               prefixes = {"family-key": "family-key:", "agent-consumer": "agent-consumer:", "church-mail": "church-mail:", "lesson-mail": "lesson-mail", "db-backup": "db-backup:", "sovereign-replay": "sovereign-replay:",
                           "worship-song-harvest": "worship-song-harvest", "lesson-voice": "lesson-voice", "lesson-parity": "lesson-parity",
-                          "choir-dates": "choir", "stream-length": "stream-length", "nas-heartbeat": "nas-heartbeat:",
+                          "choir-dates": "choir", "stream-length": "stream-length", "service-views": "service-views:", "nas-heartbeat": "nas-heartbeat:",
                           "lesson-queue-census": "lesson-queue-census:", "content-sync": "content-sync:", "bg-message-lessons": "bg-message-lessons:", "learn-thumbs-pull": "learn-thumbs-pull:", "church-archive": "church-archive:", "cf-tunnel": "cf-tunnel:", "house-runner-pull": "house-runner-pull:", "house-devices": "house-devices:", "research-day-scan": "research-day-scan:"}
               own = [l[:240] for l in cron if l.startswith(prefixes[name])]
               e["own_lines"] = own[-3:]
               if name in ledgers:
                   e["ledger"], e["ledger_age_s"] = ledgers[name]
-              if name in ("choir-dates", "stream-length"):
+              if name in ("choir-dates", "stream-length", "service-views"):
                   e["ledger"] = (os.environ.get("CMG") or "")[-600:] or None
               out["loops"][name] = e
           print(json.dumps(out))
@@ -236,7 +236,7 @@ jobs:
         run: |
           python3 scripts/served-heartbeat-receipt.py --needed /tmp/witness.json || exit 0
           KEY=$(python3 scripts/served-anon-key.py) || KEY=""; [ -n "$KEY" ] && echo "::add-mask::$KEY"
-          SOVEREIGN_ANON_KEY="$KEY" python3 scripts/served-heartbeat-receipt.py --loops "lesson-voice,lesson-parity,church-mail,lesson-mail,family-key,agent-consumer,db-backup,sovereign-replay,choir-dates,stream-length,worship-song-harvest,nas-heartbeat,lesson-queue-census,content-sync,bg-message-lessons,learn-thumbs-pull,church-archive,cf-tunnel,house-runner-pull,house-devices,research-day-scan" > /tmp/witness.next && mv /tmp/witness.next /tmp/witness.json
+          SOVEREIGN_ANON_KEY="$KEY" python3 scripts/served-heartbeat-receipt.py --loops "lesson-voice,lesson-parity,church-mail,lesson-mail,family-key,agent-consumer,db-backup,sovereign-replay,choir-dates,stream-length,service-views,worship-song-harvest,nas-heartbeat,lesson-queue-census,content-sync,bg-message-lessons,learn-thumbs-pull,church-archive,cf-tunnel,house-runner-pull,house-devices,research-day-scan" > /tmp/witness.next && mv /tmp/witness.next /tmp/witness.json
       - name: Judge each loop on what it wrote, and report
         if: steps.gate.outputs.go == 'true'
         run: |
@@ -455,7 +455,7 @@ jobs:
                 # the roster beside it. Names only (DR-1132).
                 if grep -q '^LESSON_MAIL_APP_PASSWORD=' /volume1/docker/poetech/agent.env 2>/dev/null || sudo -n grep -q '^LESSON_MAIL_APP_PASSWORD=' /volume1/docker/poetech/agent.env 2>/dev/null; then echo "mailbox credential: present"; else echo "mailbox credential: ABSENT (the only step that is Darrell's: mint a Google App Password)"; fi
                 echo "roster: $(ls -la /volume1/PoeTech/secrets/lesson-mail-roster.json 2>/dev/null || sudo -n ls -la /volume1/PoeTech/secrets/lesson-mail-roster.json 2>/dev/null || echo absent)" ;;
-              choir-dates|stream-length) tail -n 4 "$REPO/infra/church-media-golive/events/events.jsonl" 2>/dev/null | cut -c1-300; ls "$REPO/infra/church-media-golive/state" 2>/dev/null
+              choir-dates|stream-length|service-views) tail -n 4 "$REPO/infra/church-media-golive/events/events.jsonl" 2>/dev/null | cut -c1-300; ls "$REPO/infra/church-media-golive/state" 2>/dev/null
                 echo "sovereign yt-dlp (DR-0723): $( (/volume1/PoeTech/yt-dlp/yt-dlp --version 2>&1 || sudo -n /volume1/PoeTech/yt-dlp/yt-dlp --version 2>&1) | tail -1 | cut -c1-160)"
                 echo "its install log, last lines: $( (tail -n 4 /volume1/PoeTech/yt-dlp/install.log 2>/dev/null || sudo -n tail -n 4 /volume1/PoeTech/yt-dlp/install.log 2>/dev/null) | tr '\n' ' ' | cut -c1-500)"
                 echo "docker wrapper: $(ls -la "$REPO/infra/church-media-golive/state/yt-dlp" 2>/dev/null || echo absent)" ;;

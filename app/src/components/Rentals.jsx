@@ -1,7 +1,7 @@
 // Rentals + PropertyDetails + EQUIPMENT_CATEGORIES — extracted from
 // monolith (r34) per MODULAR-EXTENSIBILITY.md. Largest single extraction
 // of the refactor pass. Includes RentCast prefill connector wiring.
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react'; import { askToDeleteHome } from '../lib/ask-to-delete-home.js';
 import { MetricCell, SectionTitle } from './shared.jsx';
 import { RentCastPrefill } from './connectors/RentCast.jsx';
 import { findRelatedAuto } from '../poe-financial-mvp-v28.jsx';
@@ -1512,7 +1512,7 @@ function Rentals({ rentals, entities, totals, snowballSort, setSnowballSort, sno
     }
     cancelPropForm();
   };
-  const confirmDeleteProp = (r) => { if (confirm(`Delete property "${r.name}"? Snowball math will recompute without it.`)) deleteRental(r.id); };
+  const confirmDeleteProp = (r) => askToDeleteHome(r, deleteRental); // who is asking is read first (DR-2415)
 
   // Restore a multi-unit building's separate doors. The reported 805 N Prospect
   // regression collapsed a four-plex to ONE door (losing per-unit records). This
@@ -1911,7 +1911,7 @@ function Rentals({ rentals, entities, totals, snowballSort, setSnowballSort, sno
         <RealEstateDoor state={door} focus={doorFocus} onFocus={setDoorFocus} calc={{ rentals, entities, currentDate, plan, updateRental: readOnly ? null : updateRental }} />
 
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-[#1A1815] gap-2 flex-wrap">
-          <h2 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751]">Properties · {rentals.length}</h2>
+          <h2 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751]">Properties{rentals.length > 0 ? ` · ${rentals.length}` : ''}</h2>
           <button type="button" onClick={() => showPropForm ? cancelPropForm() : startAddProp()} className="text-[0.625rem] uppercase tracking-wider text-[#B85838] hover:text-[#1A1815] min-h-[44px] px-1 focus:outline focus:outline-2 focus:outline-[#B85838]">{showPropForm ? '× Cancel' : '+ Add property'}</button>
         </div>
 

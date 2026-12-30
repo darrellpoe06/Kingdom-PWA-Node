@@ -67,6 +67,14 @@ export const NEVER_CAPITALIZED = [
   'the adversary', 'the accuser', 'the deceiver', 'baal',
 ];
 
+/**
+ * And no spirit but Him. Darrell, 2026-12-23, on a line that opened "Spirits are
+ * real": the only spirit that carries a capital is the Holy Spirit, above all
+ * never an evil one, not even to begin a sentence or in a title (DR-2286).
+ * "Spirits", many, can never be Him. A man's own spirit is lower case too.
+ */
+export const NEVER_CAPITALIZED_SPIRITS = ['spirits', 'demon', 'demons', 'devil', 'devils', 'antichrist', 'antichrists', 'principalities'];
+
 /** The one sentence that carries the whole reason for the list above. */
 export const WHY_LOWERCASE = 'The adversary lost the right to that honour. A capital letter is a small honour and we do not pay it to him -- not even when he begins a sentence, which is the only place this rule ever looks like a mistake. One thing that is NOT an exception: an ordinary "The" that opens a sentence is just English, and the name after it stays lower case. So "The adversary tempted Him" is written correctly -- the capital belongs to the sentence, never to him.';
 

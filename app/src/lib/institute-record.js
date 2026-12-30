@@ -17,11 +17,11 @@
 //     trend appears after four exams instead of drawing one.
 //   • earned — each passed exam, newest first, with its real title and date. A
 //     lesson whose title is not in the mounted catalog is counted but not listed.
-import { competencyBand } from './learner-records.js';
+import { competencyBand, averagePct, isActivityId } from './learner-records.js';
 
 const DAY = 86400000;
 const num = (v) => (v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v));
-const mean = (xs) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
+const mean = averagePct;
 
 /** lessonId → { title, courseKey, course } over the mounted courses. */
 export function lessonIndex(courses = []) {
@@ -55,11 +55,11 @@ export function myAccomplishments({
   limit = 6,
 } = {}) {
   const index = given || lessonIndex(courses);
-  const rows = (Array.isArray(records) ? records : []).filter((r) => r && r.lessonId && (!userId || !r.userId || r.userId === userId));
+  const rows = (Array.isArray(records) ? records : []).filter((r) => r && r.lessonId && !isActivityId(r.lessonId) && (!userId || !r.userId || r.userId === userId));
 
   const read = new Map(); // lessonId → iso
   for (const r of rows) if (r.completedAt) read.set(r.lessonId, r.completedAt);
-  for (const [id, at] of Object.entries(progress || {})) if (at && !read.has(id)) read.set(id, typeof at === 'string' ? at : '');
+  for (const [id, at] of Object.entries(progress || {})) if (at && !isActivityId(id) && !read.has(id)) read.set(id, typeof at === 'string' ? at : '');
 
   const exams = new Map(); // lessonId → { pct, passed, at }
   for (const r of rows) {
@@ -68,7 +68,7 @@ export function myAccomplishments({
   }
   for (const [id, q] of Object.entries(quizState || {})) {
     const pct = q ? num(q.pct) : null;
-    if (pct !== null && !exams.has(id)) exams.set(id, { pct, passed: q.passed === true, at: q.at || '' });
+    if (pct !== null && !isActivityId(id) && !exams.has(id)) exams.set(id, { pct, passed: q.passed === true, at: q.at || '' });
   }
 
   const all = [...exams.entries()].map(([lessonId, e]) => ({ lessonId, ...e }));

@@ -104,7 +104,7 @@ describe('who is on this door', () => {
       invite({ id: 'b', display_name: 'Rita Alvarez', role_label: 'tenant', invited_phone: '2175550144' }),
     ], scope);
     expect(people.map((p) => `${p.name} · ${p.roleName}`))
-      .toEqual(['Marcus Webb · 1099 worker', 'Rita Alvarez · Tenant']);
+      .toEqual(['Marcus Webb · On call', 'Rita Alvarez · Tenant']);
   });
 
   it('keeps another door\'s people off this door', () => {
@@ -235,8 +235,9 @@ describe('the wiring the screens depend on', () => {
   const app = read('modules', 'properties', 'PropertiesApp.jsx');
 
   it('PROVEN-TO-CATCH: the invite form collects a name and sends it', () => {
-    expect(app).toContain('data-testid="invite-name"');
-    expect(app).toContain('displayName: name.trim()');
+    const people = read('modules', 'properties', 'PeopleTab.jsx'); // its own file since DR-2222
+    expect(people).toContain('data-testid="invite-name"');
+    expect(people).toContain('displayName: name.trim()');
   });
 
   it('the confirmation names the person, not an empty string', () => {
@@ -247,7 +248,7 @@ describe('the wiring the screens depend on', () => {
   });
 
   it('revoke is wired to the surface that grants access', () => {
-    expect(app).toContain('revokeInvite(person.id)');
+    expect(app).toContain('revokeInvite(person.ids)');
   });
 
   it('activeDoor never silently falls back to a DIFFERENT property', () => {
@@ -345,7 +346,7 @@ describe('the People tab as the landlord meets it', () => {
     };
     await act(async () => { setValue(container.querySelector('[data-testid="invite-name"]'), 'Marcus Webb'); });
     await act(async () => { setValue(container.querySelector('input[type="tel"]'), '2179040219'); });
-    const write = [...container.querySelectorAll('button')].find((b) => /write the invitation/i.test(b.textContent));
+    const write = [...container.querySelectorAll('button')].find((b) => /add them|write the invitation/i.test(b.textContent));
     expect(write.disabled, 'the button should be live once name and number are in').toBe(false);
     await act(async () => { write.click(); });
     expect(sent.displayName).toBe('Marcus Webb');

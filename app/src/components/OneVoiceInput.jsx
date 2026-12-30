@@ -26,9 +26,9 @@ import { useIntakeHold } from '../lib/intake-guard.js';
 import { relayThought } from '../lib/agent-inbox-sync.js';
 import { lessonDoorTags } from '../lib/research-create.js';
 import VoiceLessonRecorder from './VoiceLessonRecorder.jsx';
-import LessonInbox from './LessonInbox.jsx';
+import LessonInbox from './LessonInboxLazy.jsx';
 import { sendVoiceLesson, formatClock, recordingProblem, RECORDING_KINDS, RECORDING_KIND_LABELS, DEFAULT_RECORDING_KIND } from '../lib/lesson-voice.js';
-import LessonsForSituation from './LessonsForSituation.jsx';
+import LessonsForSituation from './LessonsForSituationLazy.jsx';
 import ConversationRecorder from './ConversationRecorder.jsx';
 import { isMicCaptureSupported } from '../lib/workflow-scribe.js';
 import { rememberPrompt, AUTO_REMEMBERED, USE_PROMPT_EVENT, boxAfter } from '../lib/saved-prompts.js';
@@ -611,7 +611,7 @@ export function OneVoiceInput({
       {confirmation && lastSent && officeEmail && (
         <p className="text-[0.6875rem] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>
           <a
-            href={`mailto:${officeEmail}?subject=${encodeURIComponent('Yahweh Hears You note')}&body=${encodeURIComponent(`Sent from Family Operating Systems · Church tab.
+            href={`mailto:${officeEmail}?subject=${encodeURIComponent('Yahweh Hears You note')}&body=${encodeURIComponent(`Sent from PoeTech Family OS · Church tab.
 
 ${lastSent.text}${lastSent.who ? `
 

@@ -41,6 +41,7 @@ import NetworkStatus from './NetworkStatus.jsx';
 import ArrivalsBell from './ArrivalsBell.jsx';
 import { ChurchGiveDockButton } from './ChurchGiving.jsx';
 import UiIcon from './UiIcon.jsx';
+import HeldChanges from './HeldChanges.jsx';
 import { useUpdateReady, loadUpdateNow, UPDATE_READY_WORDS } from '../lib/update-while-reading.js';
 import { useTextSize } from '../lib/text-size.js';
 import { useComfortCollapsed, useInReader } from '../lib/comfort-bar.js';
@@ -289,6 +290,42 @@ export default function ChromeDock({ onFeedback, feedbackOpen = false, church = 
   // On the church door Give is a bar tab (CHURCH_BOTTOM_NAV); elsewhere it rides beside Feedback as before.
   const giveBtn = showGive && !churchOnly ? <ChurchGiveDockButton church={church} /> : null;
 
+  // A- / A+ IN THE BAR, NOT ONLY IN A LESSON (DR-2567; Darrell 2026-12-30, the
+  // Order of Service on his Fold: "I don't want to have to open something to do
+  // it... where we can just push it right there at the bottom"). One pair, in
+  // the left corner of every screen this bar is on; in a lesson it stays where
+  // it was, in the comfort row. The header's Aa and Personalize keep theirs.
+  const sizeButtons = (
+    <>
+      <button
+        type="button"
+        data-testid="dock-text-smaller"
+        onClick={() => stepSize(-1)}
+        disabled={sizeAt === 0}
+        aria-label={sizeAt === 0 ? 'Smaller text (already the smallest)' : `Smaller text size (now ${sizeNow.name})`}
+        title="Smaller text"
+        className={`${DOCK_BTN} ${FOCUS} disabled:opacity-50`}
+      >
+        <span aria-hidden="true" className="text-[0.875rem] leading-none">
+          A−
+        </span>
+      </button>
+      <button
+        type="button"
+        data-testid="dock-text-bigger"
+        onClick={() => stepSize(1)}
+        disabled={sizeAt === steps.length - 1}
+        aria-label={sizeAt === steps.length - 1 ? 'Bigger text (already the biggest)' : `Bigger text size (now ${sizeNow.name})`}
+        title="Bigger text"
+        className={`${DOCK_BTN} ${FOCUS} disabled:opacity-50`}
+      >
+        <span aria-hidden="true" className="text-[1.125rem] leading-none">
+          A+
+        </span>
+      </button>
+    </>
+  );
+
   // The reader's comfort buttons: inline on the slim row, or inside More
   // while the Word plays on a phone (oneRow). One set of buttons either way.
   const comfortButtons = (
@@ -313,32 +350,7 @@ export default function ChromeDock({ onFeedback, feedbackOpen = false, church = 
         </span>
         <DockLabel>Controls</DockLabel>
       </button>
-      <button
-        type="button"
-        data-testid="dock-text-smaller"
-        onClick={() => stepSize(-1)}
-        disabled={sizeAt === 0}
-        aria-label={sizeAt === 0 ? 'Smaller text (already the smallest)' : `Smaller text size (now ${sizeNow.name})`}
-        title="Smaller text"
-        className={`${DOCK_BTN} ${FOCUS} disabled:opacity-40`}
-      >
-        <span aria-hidden="true" className="text-[0.875rem] leading-none">
-          A−
-        </span>
-      </button>
-      <button
-        type="button"
-        data-testid="dock-text-bigger"
-        onClick={() => stepSize(1)}
-        disabled={sizeAt === steps.length - 1}
-        aria-label={sizeAt === steps.length - 1 ? 'Bigger text (already the biggest)' : `Bigger text size (now ${sizeNow.name})`}
-        title="Bigger text"
-        className={`${DOCK_BTN} ${FOCUS} disabled:opacity-40`}
-      >
-        <span aria-hidden="true" className="text-[1.125rem] leading-none">
-          A+
-        </span>
-      </button>
+      {sizeButtons}
       {feedbackBtn}
       {giveBtn}
     </>
@@ -368,6 +380,11 @@ export default function ChromeDock({ onFeedback, feedbackOpen = false, church = 
         style={{ bottom: 'var(--ts-hatch-h, 0px)', boxShadow: '0 -1px 0 rgba(128, 128, 128, 0.6)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         <div className="chrome-dock-row flex flex-wrap items-center gap-[3px] px-[4px]" style={{ minHeight: `${DOCK_HEIGHT_PX}px` }}>
+          {!inReader && (
+            <div className="dock-size-corner flex items-center gap-[3px] shrink-0" data-testid="dock-size" role="group" aria-label="Text size">
+              {sizeButtons}
+            </div>
+          )}
           {/* WHAT ARRIVED, where it can always be seen (DR-0741). The header's
               bell leaves with the collapsed header; this one stays: "N new",
               what the N is made of in its name, the same list behind it, and
@@ -397,6 +414,8 @@ export default function ChromeDock({ onFeedback, feedbackOpen = false, church = 
               <DockLabel>Update</DockLabel>
             </button>
           )}
+          {/* Changes made with no signal, until they are sent (DR-2466). Drawn only while one waits. */}
+          <HeldChanges />
           {inReader && !oneRow && (
             <div className="flex items-center gap-[3px] shrink-0" data-testid="dock-reader-row" role="group" aria-label="Reading comfort">
               {comfortButtons}

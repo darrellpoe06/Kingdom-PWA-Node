@@ -30,7 +30,7 @@
 
 export const DESTINATIONS = [
   { key: 'private',    label: '📓 Private',    hint: 'stays yours alone — your diary' },
-  { key: 'poetech',    label: '💡 Family Operating Systems',    hint: 'a build directive — shapes what gets built' },
+  { key: 'poetech',    label: '💡 PoeTech',    hint: 'a build directive — shapes what gets built' },
   { key: 'prayer',     label: '🙏 Prayer',     hint: 'goes to the church prayer list' },
   { key: 'pastor',     label: '⛪ Pastor',     hint: 'a note the pastors see' },
   { key: 'conference', label: '🎪 Conference', hint: 'the Assembly feedback line' },

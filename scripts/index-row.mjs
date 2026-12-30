@@ -15,7 +15,7 @@
 // different places and GitHub merges both cleanly. Row order carries no
 // meaning here; every reader finds a row by its id.
 //
-//   node scripts/index-row.mjs --add '| [DR-NNNN](DR-NNNN-slug.md) | ... |'
+//   node scripts/index-row.mjs --add '| [DR-2446](DR-2446-slug.md) | ... |'
 //   node scripts/index-row.mjs --check     (business-systems-guard runs this)
 // =============================================================================
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -31,7 +31,7 @@ export const INDEX_PATH = 'docs/decisions/INDEX.md';
 /** Insert `row` at its slot. Refuses a malformed row or a DR already in the file. */
 export function placeRow(text, row) {
   const m = ROW.exec(row);
-  if (!m || !row.trimEnd().endsWith('|')) throw new Error('not an INDEX row: it must start "| [DR-NNNN](" and end with "|"');
+  if (!m || !row.trimEnd().endsWith('|')) throw new Error('not an INDEX row: it must start "| [DR-2446](" and end with "|"');
   if (text.split('\n').some((l) => l.startsWith(`| [DR-${m[1]}]`))) throw new Error(`DR-${m[1]} already has a row`);
   const lines = text.split('\n');
   const t = liveTable(lines);

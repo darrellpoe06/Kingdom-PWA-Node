@@ -6,7 +6,9 @@
 // (DR-1099): a question goes to the NAS, which searches the web through our
 // own SearxNG, answers on our own model, and returns the sources. This module
 // is the whole contract the app holds with that road:
-//   GET  /research/health  open; 200 only when Vane answers with real models
+// Since DR-2344 the NAS goes to the libraries and records itself first (research_sources.py)
+// and asks Vane only when they give nothing.
+//   GET  /research/health  open; 200 only when a tower can answer
 //   POST /research/ask     the family key; {query, mode, sources}
 // infra/nas-research/research_forwarder.py is the other end, and its selftest
 // pins the same caps this file mirrors.
@@ -26,7 +28,7 @@ export const RESEARCH_BASE = '/research';
 // where the user meets it.
 export const MAX_QUERY_CHARS = 4000;         // the forwarder's own cap
 export const HEALTH_TIMEOUT_MS = 12000;
-export const ASK_TIMEOUT_MS = 200000;        // the forwarder gives Vane 180 s
+export const ASK_TIMEOUT_MS = 200000;        // the forwarder answers inside 180 s
 export const MODES = Object.freeze(['speed', 'balanced', 'quality']);
 
 export function healthUrl() { return `${RESEARCH_BASE}/health`; }
@@ -48,7 +50,7 @@ export function safeSources(list) {
     const url = String(s?.url ?? '').trim();
     if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
     seen.add(url);
-    out.push({ title: String(s?.title || url), url });
+    out.push({ title: String(s?.title || url), url, ...(s?.quote ? { quote: String(s.quote), by: String(s.by || '') } : {}) });
   }
   return out;
 }
@@ -125,6 +127,7 @@ export async function askResearch(query, { token, mode = 'speed', fetchImpl = gl
     sources: safeSources(body.sources),
     model: body.model || null,
     verified: false,
+    ...(typeof body.settled === 'boolean' ? { settled: body.settled } : {}),
     note: String(body.note || 'Unverified: read the source before relying on a sentence.'),
   };
 }

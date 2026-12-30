@@ -612,7 +612,8 @@ describe('the record, dated: the timeline is managed by a gate, not typed by han
 });
 
 describe('the surface shows the voices and the record (DR-0580 source pins)', () => {
-  const src = readFileSync(join(process.cwd(), 'src', 'components', 'ChurchLearn.jsx'), 'utf8');
+  // The blocks moved to LessonMore.jsx, drawn by the old page and the new look alike (DR-2375).
+  const src = ['ChurchLearn', 'LessonMore'].map((f) => readFileSync(join(process.cwd(), 'src', 'components', `${f}.jsx`), 'utf8')).join('\n');
   it('renders both blocks on screen, each with its share control, and prints both', () => {
     expect(src).toContain('data-testid="lesson-voices"');
     expect(src).toContain('data-testid="lesson-timeline"');

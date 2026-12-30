@@ -52,6 +52,8 @@ export function vacancyUnit(v) {
     weekly: pos(v.weekly_rate),
     biweekly: pos(v.biweekly_rate),
     buildingNote: str(v.building_note) || null,
+    // THE FAMILY'S OWN ORDER AND WORDS (DR-2307); null is the usual card.
+    lines: Array.isArray(v.listing_lines) ? v.listing_lines : null,
     note: str(v.note || v.listed_note || v.blurb),
     // Undefined (an older RPC) reads as SHOWN, because that is what the old
     // behaviour actually was — claiming a door is protected when the

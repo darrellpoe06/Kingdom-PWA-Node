@@ -26,6 +26,7 @@
 //     status banner rides above every number. A proposal rendered as a settled
 //     price would be the painted-number failure on a money surface.
 // =============================================================================
+import { entersSend } from '../lib/enter-sends.js';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import KpiDot from './KpiDot.jsx';
 import {
@@ -36,6 +37,7 @@ import {
 import {
   saveRateCard, resetRateCardToDefaults, fetchRateCardNotes, sendRateCardNote,
 } from '../lib/venue-rental.js';
+import { newestFirst } from '../lib/newest-first.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 const labelCls = 'text-[0.6875rem] uppercase tracking-wider text-[#5A5751] font-semibold';
@@ -328,11 +330,24 @@ function RateCardDiscussion() {
       <p className="text-xs text-[#5A5751] mt-0.5 mb-2" style={serif}>
         The discussion lives here, beside the numbers, so the reasoning behind an agreed rate outlives whoever typed it. Staff only; nothing here is ever shown to a requester.
       </p>
+      <div className="flex gap-2 mb-2">
+        <input
+          type="text"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => { if (entersSend(e)) { e.preventDefault(); send(); } }}
+          placeholder="Add a note for the team…"
+          aria-label="Add a note about the commercial rate card"
+          className={inputCls}
+        />
+        <button type="button" onClick={send} disabled={state === 'sending' || !draft.trim()} className={`${btnGhost} focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]`}>Post</button>
+      </div>
+      {state === 'error' && <p className="text-xs text-[#7A1F1F] mt-1" aria-live="assertive" style={serif}>That note did NOT post — please try again.</p>}
       {notes.length === 0
         ? <p className="text-xs text-[#5A5751] italic" style={serif}>No notes yet — first word on these rates goes here.</p>
         : (
           <ul className="space-y-2 max-h-64 overflow-y-auto">
-            {notes.map((n) => (
+            {newestFirst(notes).map((n) => (
               <li key={n.id} className="text-xs" style={serif}>
                 <span className="font-semibold text-[#1A1815]">{n.authorEmail || 'Staff'}</span>
                 <span className="text-[#5A5751]"> · {n.createdAt ? new Date(n.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</span>
@@ -341,19 +356,6 @@ function RateCardDiscussion() {
             ))}
           </ul>
         )}
-      <div className="flex gap-2 mt-2">
-        <input
-          type="text"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } }}
-          placeholder="Add a note for the team…"
-          aria-label="Add a note about the commercial rate card"
-          className={inputCls}
-        />
-        <button type="button" onClick={send} disabled={state === 'sending' || !draft.trim()} className={`${btnGhost} focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]`}>Post</button>
-      </div>
-      {state === 'error' && <p className="text-xs text-[#7A1F1F] mt-1" aria-live="assertive" style={serif}>That note did NOT post — please try again.</p>}
     </div>
   );
 }

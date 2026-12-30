@@ -41,7 +41,7 @@ const read = (f) => readFileSync(join(HERE, '..', 'components', f), 'utf8');
 // holds — every door reads the preference THROUGH useThemePref and keeps no
 // private copy — is unchanged; the fallback is simply named per door.
 const DOORS = [
-  ['PropertiesDoor.jsx', "useThemePref('cream')"],
+  ['PropertiesDoor.jsx', 'useThemePref(PROPERTIES_DEFAULT_THEME)'],
   ['TlcPublicDoor.jsx', 'useThemePref(TLC_DEFAULT_THEME)'],
   ['MooreDoor.jsx', "useThemePref('cream')"],
 ];

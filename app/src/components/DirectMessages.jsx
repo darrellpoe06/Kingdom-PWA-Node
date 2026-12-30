@@ -15,7 +15,9 @@
 // A11y: white cards, #1A1815 body / #5A5751 secondary, labelled inputs, visible
 // #B85838 focus outline, aria-live on the thread.
 // =============================================================================
+import { entersSend, onPhone } from '../lib/enter-sends.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import { onAuthChange } from '../lib/supabase.js';
 import {
   subscribeDirectMessages, sendDirectMessage, markThreadRead,
@@ -31,7 +33,10 @@ import PushNotifications from './PushNotifications.jsx';
 import { pushSupported } from '../lib/push-subscribe.js';
 import { useVapidPublicKey } from '../lib/push-key.js';
 import UiIcon from './UiIcon.jsx';
+import { GraceConversation, GraceInbox } from './WithGrace.jsx';
+import { loadCutOffs, spaceOf } from '../lib/with-grace.js';
 import ProfileCard, { ProfileAvatar } from './ProfileCard.jsx';
+import { newestFirst } from '../lib/newest-first.js';
 
 // Long inputs grow with the writer (Darrell 2026-07-27: "also long inputs"):
 // the composer rises with its content up to a screen-friendly cap, then
@@ -61,6 +66,9 @@ const fmtTime = (iso) => {
 // `title` labels the panel.
 export default function DirectMessages({ roster = [], invited = [], displayName = '', title = 'Direct messages', openWithUserId = null }) {
   const [signedIn, setSignedIn] = useState(false);
+  const [me, setMe] = useState(null);
+  // The people I cut off (DR-2328). Mine alone to see.
+  const [cuts, setCuts] = useState(() => new Set());
   const [rows, setRows] = useState([]);
   const [openWith, setOpenWith] = useState(null); // otherUserId
   // The person's full profile (DR-0342) opens from their name in the thread
@@ -85,8 +93,8 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
   const [notifPerm, setNotifPerm] = useState(() => (
     typeof Notification !== 'undefined' && Notification.permission ? Notification.permission : 'unsupported'
   ));
-  const endRef = useRef(null);
   const taRef = useRef(null);
+  const sending = useRef(false);
   // THE DEVICES MY SEALED MESSAGES OPEN ON (DR-0737). Each device I have
   // opened Messages on holds its own key, and every message to me is sealed
   // for all of them; the list says which, marks this one, and lets me forget
@@ -103,7 +111,8 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
   });
   useEffect(() => { autoGrow(taRef.current); }, [draft]);
 
-  useEffect(() => onAuthChange((s) => setSignedIn(!!s)), []);
+  useEffect(() => onAuthChange((s) => { setSignedIn(!!s); setMe(s?.user?.id || null); }), []);
+  useEffect(() => { if (signedIn) loadCutOffs().then((c) => { if (c) setCuts(c); }).catch(() => {}); }, [signedIn]);
   // The subscription handle carries .refresh() — pulled the instant the user
   // acts (open, send) so the thread never waits on the realtime stream or the
   // heartbeat (measured 2026-08-22: both readers had to leave and re-enter to
@@ -174,7 +183,6 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
   // value (read_at, stamped by the reader's device), refreshed by the same
   // three triggers the thread rides (stream, 15s heartbeat, visibility).
   const receipts = useMemo(() => receiptLabels(convo, fmtTime), [convo]);
-  useEffect(() => { try { endRef.current?.scrollIntoView({ block: 'end' }); } catch { /* noop */ } }, [convo.length, openWith]);
 
   // A message that arrives WHILE the thread is open is read the moment it
   // renders — never a stale badge for a conversation the reader is inside.
@@ -187,14 +195,18 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
   }, [convo, openWith]);
 
   const send = async () => {
-    if (!isSendableBody(draft) || !openWith) return;
+    // One at a time, and the box is empty the moment it goes: words typed while it is on its way stay for the next one (DR-2528).
+    if (!isSendableBody(draft) || !openWith || sending.current) return;
     const text = draft;
+    sending.current = true;
+    setDraft('');
     setBusy(true);
     const contact = (roster || []).find((p) => p && p.userId === openWith);
-    const r = await sendDirectMessage(openWith, text, displayName, contact?.instanceId);
+    const r = await sendDirectMessage(openWith, text, displayName, spaceOf(contact, convo)).catch(() => null);
+    sending.current = false;
     setBusy(false);
+    if (!r?.sent) setDraft((d) => (d ? `${text} ${d}` : text));
     if (r?.sent) {
-      setDraft('');
       setErr('');
       setPushNote('Sent.');
       if (r.push && typeof r.push.then === 'function') {
@@ -212,7 +224,9 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
       try { taRef.current?.focus(); } catch { /* noop */ }
     } else {
       setErr(r?.skipped === 'send-blocked'
-        ? 'Message not sent — you may not have a shared ministry with this person.'
+        ? (cuts.has(openWith)
+          ? 'Not sent. You cut this person off; open it again below to write to them.'
+          : 'Not sent. This person cannot be messaged here right now. The church office can help you reach them.')
         : `Message not sent (${r?.skipped || 'error'}). Your words are still in the box — try again.`);
     }
   };
@@ -312,16 +326,54 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
               </div>
             </div>
           )}
+          {[...new Set([...(roster || []), ...rows].map((x) => x && x.instanceId).filter(Boolean))].map((id) => (
+            <GraceInbox key={id} me={me} instanceId={id} nameFor={(who) => nameFor(who) || 'A member'} />
+          ))}
         </div>
       ) : (
         <div className="space-y-2">
+          <label className="block">
+            <span className={LABEL}>Message {nameFor(openWith)}</span>
+            <textarea
+              ref={taRef}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                // The messenger feel (Darrell 2026-08-22: "make it flow better"):
+                // Enter sends, Shift+Enter makes a new line, on a computer. On a
+                // phone only the Send button sends (DR-2528).
+                if (entersSend(e)) { e.preventDefault(); send(); }
+              }}
+              rows={2}
+              className={`${FIELD} overflow-y-auto`}
+              placeholder={onPhone() ? 'Words that edify (Ephesians 4:29)…' : 'Words that edify (Ephesians 4:29)… Enter sends · Shift+Enter for a new line'}
+            />
+          </label>
+          {mic.error && <p className="text-[0.625rem] text-[#B85838]" role="status">{mic.error}</p>}
+          {pushNote && <p className="text-[0.625rem] text-[#5A5751]" role="status" data-push-report>{pushNote}</p>}
+          <div className="flex items-center justify-between gap-2">
+            {mic.supported ? (
+              <button
+                type="button"
+                onClick={mic.toggle}
+                aria-pressed={mic.listening}
+                aria-label={mic.listening ? 'Stop voice input' : 'Speak your message instead of typing'}
+                className={`${BTN} border-2 ${mic.listening ? 'bg-[#B85838] text-white border-[#B85838]' : 'border-[#1A1815] text-[#1A1815] bg-white hover:bg-[#1A1815] hover:text-white'}`}
+              >
+                {mic.listening ? <><UiIcon name="stop" /> Stop</> : <><UiIcon name="mic" /> Speak</>}
+              </button>
+            ) : <span />}
+            <button type="button" disabled={busy || !isSendableBody(draft)} onClick={send} className={`${BTN} bg-[#B85838] text-white disabled:opacity-50`}>
+              {busy ? 'Sending…' : 'Send'}
+            </button>
+          </div>
           <div className="border border-[#E8E4DC] bg-[#FAF8F4] rounded-2xl p-3 max-h-72 overflow-y-auto space-y-2" aria-live="polite">
             {convo.length === 0 && <p className="text-xs text-[#5A5751]">No messages yet — say hello.</p>}
-            {convo.map((m) => (
+            {newestFirst(convo).map((m) => (
               <div key={m.id} className={`text-sm ${m.mine ? 'text-right' : 'text-left'}`}>
                 {!m.mine && <span className="inline-block align-bottom mr-1.5">{avatarFor(openWith, 20)}</span>}
                 <div className={`inline-block px-3 py-1.5 max-w-[85%] rounded-2xl ${m.locked ? 'italic text-[#5A5751] bg-white border border-dashed border-[#C9BFA8]' : m.mine ? 'bg-[#1A1815] text-white rounded-br-md' : 'bg-white border border-[#E8E4DC] text-[#1A1815] rounded-bl-md'}`}>
-                  {m.body}
+                  <MessageWords text={m.body} />
                 </div>
                 <div className="text-[0.5625rem] text-[#5A5751] mt-0.5">
                   {fmtTime(m.createdAt)}
@@ -335,7 +387,6 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
                 )}
               </div>
             ))}
-            <div ref={endRef} />
           </div>
           <p className="text-[0.625rem] text-[#5A5751]">
             Sealed end-to-end for every device you and they have opened Messages on —
@@ -360,41 +411,12 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
               ))}
             </div>
           )}
-          <label className="block">
-            <span className={LABEL}>Message {nameFor(openWith)}</span>
-            <textarea
-              ref={taRef}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                // The messenger feel (Darrell 2026-08-22: "make it flow better"):
-                // Enter sends, Shift+Enter makes a new line — long-form still
-                // welcome via Shift+Enter or Speak.
-                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
-              }}
-              rows={2}
-              className={`${FIELD} overflow-y-auto`}
-              placeholder="Words that edify (Ephesians 4:29)… Enter sends · Shift+Enter for a new line"
-            />
-          </label>
-          {mic.error && <p className="text-[0.625rem] text-[#B85838]" role="status">{mic.error}</p>}
-          {pushNote && <p className="text-[0.625rem] text-[#5A5751]" role="status" data-push-report>{pushNote}</p>}
-          <div className="flex items-center justify-between gap-2">
-            {mic.supported ? (
-              <button
-                type="button"
-                onClick={mic.toggle}
-                aria-pressed={mic.listening}
-                aria-label={mic.listening ? 'Stop voice input' : 'Speak your message instead of typing'}
-                className={`${BTN} border-2 ${mic.listening ? 'bg-[#B85838] text-white border-[#B85838]' : 'border-[#1A1815] text-[#1A1815] bg-white hover:bg-[#1A1815] hover:text-white'}`}
-              >
-                {mic.listening ? <><UiIcon name="stop" /> Stop</> : <><UiIcon name="mic" /> Speak</>}
-              </button>
-            ) : <span />}
-            <button type="button" disabled={busy || !isSendableBody(draft)} onClick={send} className={`${BTN} bg-[#B85838] text-white disabled:opacity-50`}>
-              {busy ? 'Sending…' : 'Send'}
-            </button>
-          </div>
+          <GraceConversation
+            key={openWith} me={me} other={openWith} name={nameFor(openWith) || 'this person'} convo={convo}
+            instanceId={spaceOf((roster || []).find((p) => p && p.userId === openWith), convo)}
+            cut={cuts.has(openWith)}
+            onCut={(yes) => setCuts((was) => { const n = new Set(was); if (yes) n.add(openWith); else n.delete(openWith); return n; })}
+          />
         </div>
       )}
     </div>

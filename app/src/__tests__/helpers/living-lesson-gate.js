@@ -14,6 +14,7 @@
 // it (scripts/new-lesson.mjs writes the test that calls it).
 // living-lesson-gate.test.js plants each defect and proves each check names it.
 import { describe, it, expect } from 'vitest';
+import { NEVER_CAPITALIZED_SPIRITS } from '../../lib/typographic-theology.js';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { LIVING_LESSONS_MODULES, buildLivingLessonsSchedule } from '../../lib/living-lessons-class.js';
@@ -182,6 +183,35 @@ export function adversaryFaults(L) {
   );
 }
 
+/**
+ * No spirit but the Holy Spirit carries a capital, not even to open a sentence
+ * (DR-2286). One pattern, read here by each new lesson and by
+ * adversary-is-never-capitalized.test.js over the whole app. L626 opened an
+ * answer with one on 2026-12-24 and only the whole-app sweep saw it.
+ */
+export const SPIRITS = new RegExp(`\\b(${NEVER_CAPITALIZED_SPIRITS.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('|')})\\b`, 'g');
+export const NOT_HIM = /\b([Ee]vil|[Uu]nclean|[Ff]amiliar|[Ll]ying|[Ss]educing|[Ff]oul|[Dd]eaf|[Dd]umb|[Hh]uman|[Bb]roken|[Cc]ontrite|[Ww]illing|[Rr]uling [Yy]our( [Oo]wn)?|[Rr]ule [Yy]our) Spirits?\b/g;
+
+export function spiritFaults(L) {
+  return stringsOf(L).flatMap((t) => [SPIRITS, NOT_HIM].flatMap((re) => ourVoice(t).match(re) || []));
+}
+
+/**
+ * No text says that no one is condemned and stops at John 3:17 (DR-2359). The next
+ * verse says who is not condemned and who is condemned already. "We condemn no one"
+ * is about us and stays; a claim that a person is not condemned names John 3:18.
+ * "Condemned for his ancestors" is Ezekiel 18:20's own subject (L570) and stays.
+ */
+export function halfVerdictFaults(L) {
+  const out = [];
+  for (const t of stringsOf(L)) {
+    for (const s of ourVoice(t).split(/(?<=[.!?])\s+/)) {
+      if (/\b(no one|nobody|the (man|woman|person))\b[^.]{0,20}\b(is not|is|isn.t) condemned\b(?! (for|because|by)\b)/i.test(s) && !/3:18|in Him|on Him|not true/.test(s)) out.push(s.slice(0, 140));
+    }
+  }
+  return out;
+}
+
 /** Each place (adult and every band) sends the reader all three ways (DR-0733 / DR-0795). */
 export function directionFaults(L) {
   return placesMissingDirections(L).map((p) => `${p.place} is missing ${p.missing.join(', ')}`);
@@ -241,6 +271,38 @@ export function storyFaults(L) {
   return out;
 }
 
+/** Lessons added from this day open with the issue and what King Jesus says of it (DR-2382). */
+export const KING_FROM = '2026-12-26';
+export const ISSUE = 'THE ISSUE.';
+export const KING = 'WHAT DOES KING JESUS SAY?';
+export const NO_SAYING = 'No saying of His on this is written.';
+// Where His own words are kept. Whether a span there is Him speaking is read by the writer: the
+// corpus has no mark for it, so this check cannot tell His words from another speaker's.
+const HIS_WORDS = /^(Matthew|Mark|Luke|John|Acts|1 Corinthians 11|2 Corinthians 12|Revelation)\b/;
+
+/**
+ * Darrell 2026-12-25 (L405): "what does the King Jesus Say?" Every text opens: the title, the issue
+ * in a sentence or two, then His answer in His own words, before any report of what happened. Where
+ * He left no saying on it, the text says so and gives the Word that speaks to it.
+ */
+export function kingFaults(L) {
+  const out = [];
+  for (const [where, text] of Object.entries(textsOf(L))) {
+    const parts = String(text).split('\n\n');
+    const [issue = '', king = ''] = [parts[1], parts[2]];
+    if (!issue.startsWith(ISSUE)) out.push(`${where}: the paragraph after the title is not ${ISSUE}`);
+    else if (issue.split(/\s+/).length > 45) out.push(`${where}: the issue takes more than 45 words`);
+    if (!king.startsWith(KING)) out.push(`${where}: ${KING} does not follow the issue`);
+    else {
+      const refs = quotedPairs(king).map((p) => p.ref || '');
+      const his = refs.some((r) => HIS_WORDS.test(r));
+      if (!his && !(king.includes(NO_SAYING) && refs.some(Boolean))) out.push(`${where}: no words of His are quoted, and it does not say that none are written`);
+    }
+    if (/\n\nWHAT WAS SENT\b/.test(text)) out.push(`${where}: WHAT WAS SENT is our errand; the reader is told what the reports say`);
+  }
+  return out;
+}
+
 /** All of the above, by name. */
 export function lessonGateFaults(L, { spine = [], questions = 10, voiceAllow = [], quotedWorks = [] } = {}) {
   const strings = stringsOf(L);
@@ -251,6 +313,8 @@ export function lessonGateFaults(L, { spine = [], questions = 10, voiceAllow = [
     yahwehInQuotes: yahwehInQuoteFaults(L),
     voice: voiceFaults(L, voiceAllow),
     adversary: adversaryFaults(L),
+    spirits: spiritFaults(L),
+    halfVerdict: halfVerdictFaults(L),
     directions: directionFaults(L),
     bandShares: bandShareFaults(L),
     overlap: overlapFaults(L),
@@ -315,7 +379,18 @@ export function livingLessonGate({
       expect(voiceFaults(L, voiceAllow)).toEqual([]);
       expect(yahwehInQuoteFaults(L)).toEqual([]);
       expect(adversaryFaults(L)).toEqual([]);
+      expect(spiritFaults(L), 'only the Holy Spirit carries a capital').toEqual([]);
     });
+
+    it('says who is not condemned with John 3:18 beside it, never that no one is (DR-2359)', () => {
+      expect(halfVerdictFaults(L)).toEqual([]);
+    });
+
+    if (added >= KING_FROM || String(L && L.lesson).includes(KING)) {
+      it('opens with the issue, then what King Jesus says of it, at every level (DR-2382)', () => {
+        expect(kingFaults(L)).toEqual([]);
+      });
+    }
 
     it('every double-quoted span carries its reference: spoken words are rendered, never put in quotes', () => {
       expect(bareQuoteFaults(L)).toEqual([]);
