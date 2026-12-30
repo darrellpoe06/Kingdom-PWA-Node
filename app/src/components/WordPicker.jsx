@@ -109,6 +109,11 @@ export default function WordPicker({ start = '', onSlide, stepRef = null, lineup
 
   return (
     <div className="bg-white text-[#1A1815] border border-[#1A1815] p-3 w-full" data-testid="word-picker" onClick={(e) => e.stopPropagation()}>
+      {part && (
+        <div className="mb-2 flex flex-wrap items-center gap-2" role="group" aria-label={`Ready for ${part.title}`}>
+          <ReadyChips part={part} onSay={say} />
+        </div>
+      )}
       <VerseTaps at={up} range={much === 'all'} onPick={tapped} />
       <form
         className="mt-2 flex flex-wrap gap-2"
@@ -173,11 +178,6 @@ export default function WordPicker({ start = '', onSlide, stepRef = null, lineup
               Show “{text.trim().slice(0, 40)}” just as typed
             </button>
           )}
-        </div>
-      )}
-      {part && (
-        <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={`Ready for ${part.title}`}>
-          <ReadyChips part={part} onSay={say} />
         </div>
       )}
       {lineup && running && <ServiceReady up={deck[at]?.big ? deck[at].title : up ? nameOf(run ? up : from).replace('\u2013', '-') : ''} onSay={say} />}
