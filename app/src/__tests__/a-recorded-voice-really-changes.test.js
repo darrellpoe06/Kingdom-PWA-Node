@@ -42,7 +42,10 @@ const wavOf = (samples) => new Blob([pcmToWav({ sampleRate: RATE, samples })], {
 async function heardIn(blob) {
   const w = parseWav(new Uint8Array(await blob.arrayBuffer()));
   const v = new DataView(w.data.buffer, w.data.byteOffset, w.data.byteLength);
-  return heard(Float32Array.from({ length: w.data.length / 2 }, (_, i) => v.getInt16(i * 2, true) / 32768), w.sampleRate);
+  return heard(
+    Float32Array.from({ length: w.data.length / 2 }, (_, i) => v.getInt16(i * 2, true) / 32768),
+    w.sampleRate
+  );
 }
 
 describe('the sound itself', () => {
@@ -66,9 +69,20 @@ describe('the sound itself', () => {
   it('another pitch is always made from the recording, never from the last change', async () => {
     const made = new Map();
     let n = 0;
-    const io = { makeUrl: (b) => { made.set(`u${(n += 1)}`, b); return `u${n}`; }, revoke: vi.fn() };
+    const io = {
+      makeUrl: (b) => {
+        made.set(`u${(n += 1)}`, b);
+        return `u${n}`;
+      },
+      revoke: vi.fn(),
+    };
     let got = { url: 'u0', blob: wavOf(hum(100)) };
-    for (const [pitch, want] of [[0.6, 0.8], [1.6, 1.25], [1, 1], [0.8, 0.9]]) {
+    for (const [pitch, want] of [
+      [0.6, 0.8],
+      [1.6, 1.25],
+      [1, 1],
+      [0.8, 0.9],
+    ]) {
       got = await shapeGot(got, pitch, io);
       expect((await heardIn(made.get(got.url))) / 100).toBeCloseTo(want, 1);
     }
