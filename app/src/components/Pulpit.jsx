@@ -825,7 +825,7 @@ export default function Pulpit() {
       {/* BISHOP GWIN'S LATEST, IN BIG (DR-1639): the tab opens on the message
           to watch at the tab's full width (CONSISTENCY-STANDARD rule 1, DR-0246),
           like the Church tab's Large player; the study tools and the library
-          follow in their reading column. */}
+          follow at the same width (DR-2526). */}
       <WordLatestMessage feed={channelFresh.length ? channelFresh : fromOurRecords(canManage ? sermons.filter((x) => x.status !== 'draft') : publicSermons)} channelId={(COLG_DEFAULT_CHURCH.youtubeChannelId || '').trim()} />
 
       <div>
