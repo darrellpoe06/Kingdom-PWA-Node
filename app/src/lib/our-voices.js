@@ -14,3 +14,23 @@ export const DEVICE_VOICES = Object.freeze({
   bryce: piper('bryce', 'Bryce (male)', 'Bryce', 'male'),
   kristin: piper('kristin', 'Kristin (female)', 'Kristin', 'female'),
 });
+
+// THE FAMILY'S VOICES (DR-2539). Darrell 2026-12-29: "This is an African-American church... we need to make sure we hear ourselves."
+// Blended from his own voice and named by him for his family. Our own machine at the house speaks them; a phone cannot keep one yet.
+const family = (person, kind) => Object.freeze({ person, kind });
+export const FAMILY_VOICES = Object.freeze({
+  michael: family('Michael', 'male'),
+  james: family('James', 'male'),
+  joseph: family('Joseph', 'male'),
+  bo: family('Bo', 'male'),
+  isaac: family('Isaac', 'male'),
+  nancy: family('Nancy', 'female'),
+  elaine: family('Elaine', 'female'),
+  sharon: family('Sharon', 'female'),
+  cheryl: family('Cheryl', 'female'),
+  jeanette: family('Jeanette', 'female'),
+  lynette: family('Lynette', 'female'),
+  anice: family('Anice', 'female'),
+});
+/** Every voice that is ours, wherever it is spoken. */
+export const OUR_VOICES = Object.freeze({ ...FAMILY_VOICES, ...DEVICE_VOICES });

@@ -293,6 +293,8 @@ describe('our own house: every claim the lesson makes is still true of the repos
     const hits = [];
     for (const p of allFiles(INFRA)) {
       const t = readFileSync(p, 'utf8');
+      // A packed file is not words: chance letters in one spelled "jDK" on 2026-12-30.
+      if (t.includes('\0')) continue;
       for (const m of t.matchAll(/\b(java|jdk|jre|temurin|openjdk|corretto|graalvm)\w*/gi)) {
         if (!/^javascript$/i.test(m[0])) hits.push(`${relative(REPO, p)}: ${m[0]}`);
       }

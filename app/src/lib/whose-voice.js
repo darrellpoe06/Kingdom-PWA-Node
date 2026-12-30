@@ -5,7 +5,7 @@
 // same System voice for a man; the small readers (children's stories, quiz answers, study pages) and the
 // Bible's narrator never looked at the pick at all. They all ask here now.
 import { SYSTEM_VOICE_ID, houseVoiceKeyOf, isPersonVoiceId, isSystemVoiceId, loadReadingVoiceId, personKeyOf } from './reading-voice.js';
-import { DEVICE_VOICES } from './our-voices.js';
+import { OUR_VOICES } from './our-voices.js';
 import { SEED_PERSONAL_VOICES, SYSTEM_VOICE } from './voice-registry.js';
 import { classifyVoiceGender, resolveVoiceURIForId, standInVoiceURI } from './voice-assignment.js';
 import { DEFAULT_PITCH } from './voice-shape.js';
@@ -14,7 +14,7 @@ import { deviceVoiceForPin, newReadingPin } from './reading-voice-pin.js';
 /** 'male' or 'female' for a pick. The house voice is the man's unless the woman's was picked. Pure. */
 export function genderOfPick(id, people = SEED_PERSONAL_VOICES) {
   const ours = houseVoiceKeyOf(id);
-  if (ours) return DEVICE_VOICES[ours] && DEVICE_VOICES[ours].kind === 'female' ? 'female' : 'male';
+  if (ours) return OUR_VOICES[ours] && OUR_VOICES[ours].kind === 'female' ? 'female' : 'male';
   if (isPersonVoiceId(id)) {
     const p = (people || []).find((x) => x && x.personKey === personKeyOf(id));
     return p && p.gender === 'female' ? 'female' : 'male';
@@ -25,7 +25,7 @@ export function genderOfPick(id, people = SEED_PERSONAL_VOICES) {
 /** Which of our own voices a pick is made in: 'male', 'female', or one kept by name, 'john' (DR-2533). Pure. */
 export function voiceKeyOfPick(id, people = SEED_PERSONAL_VOICES) {
   const ours = houseVoiceKeyOf(id);
-  return ours && DEVICE_VOICES[ours] ? ours : genderOfPick(id, people);
+  return ours && OUR_VOICES[ours] ? ours : genderOfPick(id, people);
 }
 
 /** How low or high a phone's voice reads when it has none of the kind that was picked (DR-0138). Pure. */

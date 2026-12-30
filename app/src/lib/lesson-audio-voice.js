@@ -21,8 +21,8 @@
 // (markLiteVoiceMiss), so the next lesson goes straight to the device voice
 // instead of paying the same timeout again.
 // =============================================================================
-import { NO_SUCH_VOICE, synthesizeLite, markLiteVoiceMiss, mayTryLiteVoice, voiceSpeedFor, LITE_FIRST_TIMEOUT_MS, LITE_TIMEOUT_MS } from './voice-service.js';
-import { DEVICE_VOICES } from './our-voices.js';
+import { NO_SUCH_VOICE, synthesizeLite, markLiteVoiceMiss, mayTryLiteVoice, voiceSpeedFor, firstTimeoutFor, LITE_TIMEOUT_MS } from './voice-service.js';
+import { FAMILY_VOICES, OUR_VOICES } from './our-voices.js';
 import { deviceVoiceKept, deviceVoicePiece } from './device-voice-piece.js';
 import { hasBridgeToken } from './nas-photos.js';
 import { clipKey, deviceClipCache } from './clip-cache.js';
@@ -74,6 +74,7 @@ export function liteClipFor(
     cacheMs = CACHE_LOOKUP_MS,
   } = {}
 ) {
+  let misses = 0;
   let ofItsKind = null; // the house's man or woman, when it has not got the voice picked by name (DR-2533)
   return async (text, index, pace) => {
     if (ofItsKind) return ofItsKind(text, index, pace);
@@ -96,7 +97,7 @@ export function liteClipFor(
     // signal (DR-2428). A device that has it kept does not wait on a server it cannot reach.
     const asked = !kept(voice) || mayAsk();
     let got = asked
-      ? await synth({ text: spoken, voice, speed, timeoutMs: index === 0 ? LITE_FIRST_TIMEOUT_MS : LITE_TIMEOUT_MS })
+      ? await synth({ text: spoken, voice, speed, timeoutMs: index === 0 ? firstTimeoutFor(voice) : LITE_TIMEOUT_MS })
       : { error: 'voice-lite-401' };
     const miss = !got || !got.url ? (got && got.error) || 'voice-lite-empty' : '';
     if (miss) {
@@ -108,8 +109,9 @@ export function liteClipFor(
       }
       const mine = await Promise.resolve(onDevice(spoken, speed, voice)).catch(() => null);
       if (mine && mine.url) got = mine;
-      else if (miss === NO_SUCH_VOICE) {
-        const kind = DEVICE_VOICES[voice] && DEVICE_VOICES[voice].kind === 'female' ? 'female' : 'male';
+      // A family voice the house cannot speak right now hands over to our own man or woman, who are real sound too.
+      else if (miss === NO_SUCH_VOICE || (FAMILY_VOICES[voice] && (index === 0 || (misses += 1) > 1))) {
+        const kind = OUR_VOICES[voice] && OUR_VOICES[voice].kind === 'female' ? 'female' : 'male';
         ofItsKind = liteClipFor(kind, { synth, cache, markMiss, mayAsk, kept, onDevice, makeUrl, cacheMs });
         return ofItsKind(text, index, pace);
       }
