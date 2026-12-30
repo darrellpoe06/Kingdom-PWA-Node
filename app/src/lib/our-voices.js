@@ -4,7 +4,8 @@
 // you could pick whatever and it's like there because you put it on your phone." `person` and `kind` are what the
 // pickers say. John, Norman, Bryce and Kristin were made by Bryce Beattie from public domain recordings (their own
 // cards, read 2026-12-29), so they may be used in anything, paid or free.
-const piper = (name, label, person, kind) => Object.freeze({ id: `en_US-${name}-medium`, path: `en/en_US/${name}/medium/en_US-${name}-medium`, label, person, kind });
+const piper = (name, label, person, kind) =>
+  Object.freeze({ id: `en_US-${name}-medium`, path: `en/en_US/${name}/medium/en_US-${name}-medium`, label, person, kind });
 export const DEVICE_VOICES = Object.freeze({
   male: piper('ryan', 'Ryan (male)', 'Ryan', 'male'),
   female: piper('amy', 'Amy (female)', 'Amy', 'female'),
