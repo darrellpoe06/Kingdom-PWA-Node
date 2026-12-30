@@ -18,7 +18,13 @@
 // =============================================================================
 
 export const EMPTY_RECORD = Object.freeze({
-  requests: [], messages: [], notes: [], docs: [], rent: [], notices: [], unreadable: [],
+  requests: [],
+  messages: [],
+  notes: [],
+  docs: [],
+  rent: [],
+  notices: [],
+  unreadable: [],
 });
 
 /** The key a home's reads are stamped with: its rentals id, else its slug. */

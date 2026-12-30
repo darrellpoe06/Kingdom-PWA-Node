@@ -20,15 +20,28 @@ import { createRoot } from 'react-dom/client';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const home = (id, slug, address) => ({
-  id, slug, instance_id: 'i1', address, unit: null, city: 'Champaign', state: 'IL',
-  status: 'occupied', property_type: 'single-family', display_name: address,
+  id,
+  slug,
+  instance_id: 'i1',
+  address,
+  unit: null,
+  city: 'Champaign',
+  state: 'IL',
+  status: 'occupied',
+  property_type: 'single-family',
+  display_name: address,
 });
 const KOEHN = home('aaaaaaaa-0000-4000-8000-000000000003', 'r-1003-koehn', '1003 Koehn Drive');
 const HOLLY = home('aaaaaaaa-0000-4000-8000-000000000015', 'r-1508-holly', '1508 Holly Hill Drive');
 
 const H = vi.hoisted(() => ({
-  doors: [], messages: [], reads: [], minted: 0,
-  holdHolly: false, releaseHolly: null, recordFails: false,
+  doors: [],
+  messages: [],
+  reads: [],
+  minted: 0,
+  holdHolly: false,
+  releaseHolly: null,
+  recordFails: false,
 }));
 
 vi.mock('../modules/properties/cloud.js', () => {
@@ -99,8 +112,12 @@ vi.mock('../modules/properties/cloud.js', () => {
       // on tenant_messages and 0260 never touched it.
       if (!tenancyId) return { ok: false, reason: 'null-tenancy' };
       H.messages.push({
-        id: `m${H.messages.length + 1}`, instance_id: instanceId, tenancy_id: tenancyId,
-        body, from_role: fromRole, sent_at: new Date().toISOString(),
+        id: `m${H.messages.length + 1}`,
+        instance_id: instanceId,
+        tenancy_id: tenancyId,
+        body,
+        from_role: fromRole,
+        sent_at: new Date().toISOString(),
       });
       return { ok: true };
     },
@@ -111,17 +128,22 @@ vi.mock('../modules/properties/cloud.js', () => {
     loadSiblingPhotos: async () => ({ ok: true, photos: [], siblings: [] }),
     // The building's picture pool (DR-1290), empty: a door with no other apartments.
     loadBuildingPool: async () => ({ ok: true, photos: [], doors: [], placed: {} }),
-    placeBuildingPhoto: async () => ({ ok: true, saved: 1 }), unplaceBuildingPhoto: async () => ({ ok: true, removed: 1 }),
+    placeBuildingPhoto: async () => ({ ok: true, saved: 1 }),
+    unplaceBuildingPhoto: async () => ({ ok: true, removed: 1 }),
     loadDoorPhotoOrders: async () => ({ ok: true, orders: {} }),
-  loadDoorAreas: async () => ({ ok: false }), saveDoorPhotoOrder: async () => ({ ok: true, saved: 0 }),
-  loadDoorArchives: async () => ({ ok: true, channels: {}, heldAt: {} }),
-  loadDoorPhotoSources: async () => ({ ok: true, sources: {} }),
+    loadDoorAreas: async () => ({ ok: false }),
+    saveDoorPhotoOrder: async () => ({ ok: true, saved: 0 }),
+    loadDoorArchives: async () => ({ ok: true, channels: {}, heldAt: {} }),
+    loadDoorPhotoSources: async () => ({ ok: true, sources: {} }),
     loadDoorPhotos: async () => ({ ok: true, photos: [] }),
     // A home's own tenancies, by its slug. Holly Hill's list can be held back,
     // the way a slow road answers on a phone.
     loadDoorTenancies: async (ref) => {
       const answer = { ok: true, tenancies: H.doors.filter((d) => d.rental_ref === ref) };
-      if (ref === HOLLY.slug && H.holdHolly) return new Promise((res) => { H.releaseHolly = () => res(answer); });
+      if (ref === HOLLY.slug && H.holdHolly)
+        return new Promise((res) => {
+          H.releaseHolly = () => res(answer);
+        });
       return answer;
     },
     loadDocuments: async () => ({ ok: true, documents: [] }),
@@ -130,14 +152,27 @@ vi.mock('../modules/properties/cloud.js', () => {
     loadDoorNotes: async () => ({ ok: true, notes: [] }),
     loadApplications: async () => ({ ok: true, applications: [], unreadable: [] }),
     decideApplication: noop,
-    addSystem: noop, patchSystem: noop, addSystemEvent: noop,
+    addSystem: noop,
+    patchSystem: noop,
+    addSystemEvent: noop,
     fileWorkOrder: async (row) => ({ ok: true, row }),
-    setWorkOrderStatus: noop, assignWorkOrder: noop,
-    postNote: noop, postJobDoc: noop,
-    recordRent: noop, confirmRent: noop, markRentPosted: noop,
-    inviteToProperties: noop, revokeInvite: noop,
-    addRoom: noop, patchRoom: noop, updateTenancy: noop, updateRental: noop,
-    addPhoto: noop, patchPhoto: noop, addDocument: noop, patchDocument: noop,
+    setWorkOrderStatus: noop,
+    assignWorkOrder: noop,
+    postNote: noop,
+    postJobDoc: noop,
+    recordRent: noop,
+    confirmRent: noop,
+    markRentPosted: noop,
+    inviteToProperties: noop,
+    revokeInvite: noop,
+    addRoom: noop,
+    patchRoom: noop,
+    updateTenancy: noop,
+    updateRental: noop,
+    addPhoto: noop,
+    patchPhoto: noop,
+    addDocument: noop,
+    patchDocument: noop,
     submitApplication: noop,
   };
 });
@@ -151,7 +186,8 @@ vi.mock('../lib/supabase.js', () => ({
 const PropertiesApp = (await import('../modules/properties/PropertiesApp.jsx')).default;
 const RentalsWaiting = (await import('../components/RentalsWaiting.jsx')).default;
 
-let container; let root;
+let container;
+let root;
 beforeEach(() => {
   H.doors = [
     { id: 't-koehn', instance_id: 'i1', rental_ref: KOEHN.slug, property_label: '1003 Koehn Drive', tenant_name: 'Koehn Tenant', status: 'active' },
@@ -161,7 +197,11 @@ beforeEach(() => {
     { id: 'm-k', instance_id: 'i1', tenancy_id: 't-koehn', body: 'Sanitation for Koehn is due.', from_role: 'landlord', sent_at: '2026-12-14T15:00:00Z' },
     { id: 'm-h', instance_id: 'i1', tenancy_id: 't-holly', body: 'Holly Hill furnace filter Friday.', from_role: 'landlord', sent_at: '2026-12-15T15:00:00Z' },
   ];
-  H.reads = []; H.minted = 0; H.holdHolly = false; H.releaseHolly = null; H.recordFails = false;
+  H.reads = [];
+  H.minted = 0;
+  H.holdHolly = false;
+  H.releaseHolly = null;
+  H.recordFails = false;
 });
 afterEach(() => {
   if (root) act(() => root.unmount());
@@ -170,20 +210,28 @@ afterEach(() => {
 });
 
 async function settle(n = 10) {
-  for (let i = 0; i < n; i += 1) await act(async () => { await Promise.resolve(); });
+  for (let i = 0; i < n; i += 1)
+    await act(async () => {
+      await Promise.resolve();
+    });
 }
 const buttons = () => [...container.querySelectorAll('button')];
 const tapText = async (re) => {
   const b = buttons().find((x) => re.test((x.textContent || '').trim()));
   expect(b, `no button matching ${re}`).toBeTruthy();
-  await act(async () => { b.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+  await act(async () => {
+    b.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
   await settle(8);
 };
 async function openKoehnMessages() {
   window.history.replaceState(null, '', `${window.location.pathname}?properties=1&door=${KOEHN.id}`);
   container = document.createElement('div');
   document.body.appendChild(container);
-  await act(async () => { root = createRoot(container); root.render(createElement(PropertiesApp, { surface: 'poetech' })); });
+  await act(async () => {
+    root = createRoot(container);
+    root.render(createElement(PropertiesApp, { surface: 'poetech' }));
+  });
   await settle();
   await tapText(/^Messages$/i);
   expect(container.textContent).toContain('Sanitation for Koehn is due.');
@@ -191,7 +239,10 @@ async function openKoehnMessages() {
 async function switchTo(rental) {
   const pick = [...container.querySelectorAll('select')].find((s) => [...s.options].some((o) => o.value === rental.id));
   expect(pick, 'no home picker').toBeTruthy();
-  await act(async () => { pick.value = rental.id; pick.dispatchEvent(new Event('change', { bubbles: true })); });
+  await act(async () => {
+    pick.value = rental.id;
+    pick.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   await settle(8);
   await tapText(/^Messages$/i);
 }
@@ -202,15 +253,19 @@ describe("a home's messages are that home's alone", () => {
     H.holdHolly = true;
     await switchTo(HOLLY);
     expect(container.textContent, "Koehn's message shown on Holly Hill").not.toContain('Sanitation for Koehn is due.');
-    expect(H.reads.some((ids) => ids.includes('t-holly') && ids.includes('t-koehn')),
-      "Holly Hill's read asked for Koehn's tenancy").toBe(false);
-    await act(async () => { H.releaseHolly(); });
+    expect(
+      H.reads.some((ids) => ids.includes('t-holly') && ids.includes('t-koehn')),
+      "Holly Hill's read asked for Koehn's tenancy"
+    ).toBe(false);
+    await act(async () => {
+      H.releaseHolly();
+    });
     await settle(10);
     expect(container.textContent).toContain('Holly Hill furnace filter Friday.');
     expect(container.textContent).not.toContain('Sanitation for Koehn is due.');
   });
 
-  it("PROVEN-TO-CATCH: a read that fails shows nothing of the last home, and says it could not read", async () => {
+  it('PROVEN-TO-CATCH: a read that fails shows nothing of the last home, and says it could not read', async () => {
     await openKoehnMessages();
     H.recordFails = true;
     await switchTo(HOLLY);
@@ -224,7 +279,9 @@ describe("a home's messages are that home's alone", () => {
     const box = container.querySelector('textarea');
     const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value');
     setter.set.call(box, 'Gutters next week.');
-    await act(async () => { box.dispatchEvent(new Event('input', { bubbles: true })); });
+    await act(async () => {
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    });
     await settle(2);
     await tapText(/^Send$/i);
     expect(H.messages.find((m) => m.body === 'Gutters next week.')?.tenancy_id).toBe('t-holly');
@@ -236,17 +293,23 @@ describe('the rental-forms banner on a home says it is about every home', () => 
   const win = (extra = {}) => ({
     location: { pathname: '/properties/app/', search: '' },
     localStorage: { getItem: () => null },
-    addEventListener: () => {}, removeEventListener: () => {},
-    __ptArrivals: { all: [
-      { id: 'a', kind: 'application-new', waiting: true, who: 'Lanaya Jackson', place: '1508 Holly Hill Drive', at: '2026-12-29T23:58:00Z' },
-      { id: 'b', kind: 'application-new', waiting: true, who: 'Someone Else', place: '709 Commercial St', at: '2026-12-28T15:00:00Z' },
-    ] },
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    __ptArrivals: {
+      all: [
+        { id: 'a', kind: 'application-new', waiting: true, who: 'Lanaya Jackson', place: '1508 Holly Hill Drive', at: '2026-12-29T23:58:00Z' },
+        { id: 'b', kind: 'application-new', waiting: true, who: 'Someone Else', place: '709 Commercial St', at: '2026-12-28T15:00:00Z' },
+      ],
+    },
     ...extra,
   });
   const show = async (props) => {
     container = document.createElement('div');
     document.body.appendChild(container);
-    await act(async () => { root = createRoot(container); root.render(createElement(RentalsWaiting, props)); });
+    await act(async () => {
+      root = createRoot(container);
+      root.render(createElement(RentalsWaiting, props));
+    });
     return container.textContent;
   };
   it('PROVEN-TO-CATCH: on a home, it opens "Every home:"', async () => {
