@@ -323,7 +323,7 @@ export default function RunTheWall() {
                   type="button"
                   title={f.note}
                   aria-pressed={(next.fit || 'soft') === f.key}
-                  className={(next.fit || 'soft') === f.key ? ON : BTN}
+                  className={`focus:outline focus:outline-2 ${(next.fit || 'soft') === f.key ? ON : BTN}`}
                   onClick={() => choose({ ...next, fit: f.key })}
                 >
                   {f.name}
@@ -363,7 +363,13 @@ export default function RunTheWall() {
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="What to put on the wall">
           {TABS.map(([k, name]) => (
-            <button key={k} type="button" aria-pressed={tab === k} className={tab === k ? ON : BTN} onClick={() => setTab(k)}>
+            <button
+              key={k}
+              type="button"
+              aria-pressed={tab === k}
+              className={`focus:outline focus:outline-2 ${tab === k ? ON : BTN}`}
+              onClick={() => setTab(k)}
+            >
               {name}
             </button>
           ))}

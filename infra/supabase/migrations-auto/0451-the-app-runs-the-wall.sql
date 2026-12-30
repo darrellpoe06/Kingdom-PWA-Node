@@ -49,11 +49,13 @@ CREATE OR REPLACE FUNCTION public.wall_scene_ok(s jsonb) RETURNS boolean LANGUAG
     ELSE false END, false)
 $$;
 
+ALTER TABLE public.church_walls ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.church_wall_screens ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.church_wall_pieces ENABLE ROW LEVEL SECURITY;
 DO $$
 DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['church_walls', 'church_wall_screens', 'church_wall_pieces'] LOOP
-    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('REVOKE ALL ON public.%I FROM anon, authenticated', t);
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', t || '_read', t);
     EXECUTE format('CREATE POLICY %I ON public.%I FOR SELECT TO authenticated USING (public.runs_the_wall(instance_id))', t || '_read', t);
