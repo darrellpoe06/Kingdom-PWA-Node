@@ -9,6 +9,10 @@
 
 "Why would we need to type it? A person up there speaking would like to just click on Genesis or Revelation or Malachi, and then click to where they're going, and it pops up and they can hit next." He also changed WEB to KJV while verse 19 was up and was put back to verse 17.
 
+## What was measured
+
+Typing a passage took a tap, the keyboard, twelve or more letters and Show. Changing the Bible reloaded the passage at its first screen: his photographs show verse 19 become verse 17. The dark bar drew the chosen one of Slides and The Word as the one not chosen.
+
 ## Decision
 
 1. Book, chapter, verse: three taps put a verse on the screen. The counts come from the Bible the app carries.

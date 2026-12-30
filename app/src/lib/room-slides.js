@@ -27,6 +27,7 @@ export function roomHeading(heading) {
   if (s.length > 64) {
     const short = s.split(/\s+\u2014\s+|:\s+|\s*\(/)[0];
     if (short.length >= 8) s = short;
+    if (s.length > 64) s = s.split(/,\s+(?=(?:and|because|so|but|which|who|with)\b)/i)[0];
   }
   s = s.replace(/[.:,;\s\u2014-]+$/, '');
   if (!s) return '';

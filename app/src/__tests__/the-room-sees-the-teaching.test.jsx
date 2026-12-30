@@ -25,7 +25,17 @@ describe('every Living Lesson', () => {
         const words = [x.title, x.lead, ...(x.points || [])].join(' ');
         if (/\b\d+ min(utes)?:/.test(words) || (plan && plan.length > 80 && words.includes(plan.slice(0, 80)))) shown.push(s.id);
       });
-      if (plan && !/\(\d+\)/.test(plan) && !JSON.stringify(p.scenes.map((s) => s.notes)).includes(JSON.stringify(plan).slice(1, 80))) lost.push(m.id);
+      // Each piece of it is told to the leader: whole, or part by part as the lesson divides it.
+      const told = JSON.stringify(p.scenes.map((s) => [s.audience.title, s.notes]));
+      const pieces = plan.split('|').map((x) =>
+        JSON.stringify(
+          x
+            .trim()
+            .replace(/\s*\(\d[^)]*\).*$/s, '')
+            .slice(0, 40)
+        ).slice(1, -1)
+      );
+      if (/\(\d+\)/.test(plan) ? false : pieces.some((x) => !told.includes(x))) lost.push(m.id);
     }
     expect(shown).toEqual([]);
     expect(lost).toEqual([]);

@@ -74,7 +74,7 @@ export default function VerseTaps({ at = null, range = false, onPick }) {
             type="button"
             disabled={!can}
             aria-expanded={open === k}
-            className={`${open === k ? PICKED : PLAIN} flex-1 min-w-[6rem] disabled:opacity-40`}
+            className={`${open === k ? PICKED : PLAIN} ${RING} flex-1 min-w-[6rem] disabled:opacity-40`}
             onClick={() => setOpen(open === k ? '' : k)}
           >
             {words}
@@ -95,7 +95,7 @@ export default function VerseTaps({ at = null, range = false, onPick }) {
                     key={b.name}
                     type="button"
                     aria-pressed={b.name === book}
-                    className={b.name === book ? PICKED : PLAIN}
+                    className={`${b.name === book ? PICKED : PLAIN} ${RING}`}
                     onClick={() => {
                       setBook(b.name);
                       setFirst(0);

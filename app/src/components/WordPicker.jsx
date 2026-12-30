@@ -13,7 +13,7 @@ import WordLineup from './WordLineup.jsx';
 const BTN =
   'min-h-[44px] px-3 text-sm font-semibold border border-[#1A1815] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838] disabled:opacity-40';
 // Back is at the left edge and Next at the right, wide enough for a thumb.
-const SIDE = 'min-h-[56px] w-[32%] max-w-[16rem] shrink-0';
+const SIDE = 'min-h-[56px] w-[32%] shrink-0';
 
 export default function WordPicker({ start = '', onSlide, stepRef = null, lineup = true, running = true }) {
   const [text, setText] = useState(start);
