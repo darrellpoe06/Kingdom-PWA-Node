@@ -2,6 +2,8 @@
 import React, { useRef, useState } from 'react';
 import { LOOKS } from './WallStage.jsx';
 import WordPicker from '../WordPicker.jsx';
+import { resolveChurch } from '../../lib/resolve-church.js';
+import { READY_WORDS, readyCountdowns } from '../../lib/wall-ready.js';
 import { BTN, FIELD, ON, RING, cover } from './wall-look.js';
 import { extractYoutubeId } from '../../lib/youtube-title-parse.js';
 import { leftUntil } from '../../lib/church-wall.js';
@@ -131,11 +133,35 @@ export function Videos({ sermons, onPick }) {
   );
 }
 
+/** Ready to use: one tap fills the boxes and puts it in Next. */
+function Ready({ list, onPick }) {
+  return (
+    <div>
+      <div className={HEAD}>Ready to use, one tap</div>
+      <div className="mt-1 flex flex-wrap gap-2">
+        {list.map(([key, name]) => (
+          <button key={key} type="button" className={BTN} onClick={() => onPick(key)}>
+            {name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Words({ pieces, onPick, onKeep, onRemove }) {
   const [w, setW] = useState({ title: '', body: '', look: 'dark', size: 1 });
   const some = !!(w.title + w.body).trim();
   return (
     <div className="space-y-3">
+      <Ready
+        list={READY_WORDS.map(([title], i) => [i, title])}
+        onPick={(i) => {
+          const one = { ...w, title: READY_WORDS[i][0], body: READY_WORDS[i][1] };
+          setW(one);
+          onPick({ kind: 'words', ...one });
+        }}
+      />
       <label className={`block ${HEAD}`}>
         Big line
         <input className={FIELD} maxLength={200} value={w.title} onChange={(e) => setW({ ...w, title: e.target.value })} />
@@ -170,20 +196,26 @@ export function Words({ pieces, onPick, onKeep, onRemove }) {
   );
 }
 
-const midnight = () => {
-  const d = new Date();
-  d.setHours(24, 0, 0, 0);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-};
-
 export function Countdowns({ onPick }) {
-  const [c, setC] = useState(() => ({ title: '', until: midnight(), done: '', look: 'night' }));
+  const [ready] = useState(() => readyCountdowns(resolveChurch(null).services));
+  const fill = ({ title, until, done, look }) => ({ title, until, done, look });
+  const [c, setC] = useState(() => fill(ready[0]));
+  const use = (x) => onPick({ kind: 'countdown', ...x, until: new Date(x.until).toISOString() });
   const ahead = !!c.until && !!leftUntil(new Date(c.until), Date.now());
   return (
     <div className="space-y-3">
+      <Ready
+        list={ready.map((r) => [r.key, r.name])}
+        onPick={(key) => {
+          // Minutes are counted from this tap, not from when the page was opened.
+          const one = fill(readyCountdowns(resolveChurch(null).services).find((r) => r.key === key) || ready[0]);
+          setC(one);
+          use(one);
+        }}
+      />
       <label className={`block ${HEAD}`}>
         Line above it
-        <input className={FIELD} maxLength={120} value={c.title} placeholder="Happy New Year in" onChange={(e) => setC({ ...c, title: e.target.value })} />
+        <input className={FIELD} maxLength={120} value={c.title} onChange={(e) => setC({ ...c, title: e.target.value })} />
       </label>
       <label className={`block ${HEAD}`}>
         Counting to
@@ -191,10 +223,10 @@ export function Countdowns({ onPick }) {
       </label>
       <label className={`block ${HEAD}`}>
         When it gets there
-        <input className={FIELD} maxLength={120} value={c.done} placeholder="Happy New Year!" onChange={(e) => setC({ ...c, done: e.target.value })} />
+        <input className={FIELD} maxLength={120} value={c.done} onChange={(e) => setC({ ...c, done: e.target.value })} />
       </label>
       <Looks value={c.look} onPick={(look) => setC({ ...c, look })} />
-      <button type="button" className={BTN} disabled={!ahead} onClick={() => onPick({ kind: 'countdown', ...c, until: new Date(c.until).toISOString() })}>
+      <button type="button" className={BTN} disabled={!ahead} onClick={() => use(c)}>
         Use this countdown
       </button>
       {!ahead && <p className="text-sm text-[#7A1F1F]">Choose a time that has not come yet.</p>}

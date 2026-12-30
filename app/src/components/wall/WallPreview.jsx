@@ -26,7 +26,38 @@ export default function WallPreview({ scene, picture, label, children }) {
   );
 }
 
+const WORDS = ['welcome', 'word', 'words', 'countdown'];
+
+/** People stand and walk in front of the lower half (DR-2537), so what is read starts above them; the whole screen is one tap. */
+function WhereItStands({ scene, onFit }) {
+  const picture = scene?.kind === 'picture';
+  if (!picture && !WORDS.includes(scene?.kind)) return null;
+  const top = picture ? Boolean(scene.high) : !scene.whole;
+  const pick = (t) => onFit(picture ? { ...scene, high: t } : { ...scene, whole: !t });
+  return (
+    <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Where it stands on the wall">
+      {[
+        [true, 'Top half, people in front'],
+        [false, 'Whole screen'],
+      ].map(([t, name]) => (
+        <button key={name} type="button" aria-pressed={top === t} className={`focus:outline focus:outline-2 ${top === t ? ON : BTN}`} onClick={() => pick(t)}>
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function PictureFit({ scene, onFit, onSlide }) {
+  return (
+    <>
+      <WhereItStands scene={scene} onFit={onFit} />
+      {!scene?.high && <HowItFits scene={scene} onFit={onFit} onSlide={onSlide} />}
+    </>
+  );
+}
+
+function HowItFits({ scene, onFit, onSlide }) {
   if (scene?.kind !== 'picture') return null;
   const fit = scene.fit || 'soft';
   return (
