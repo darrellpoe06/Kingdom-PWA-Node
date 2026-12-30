@@ -4059,6 +4059,21 @@
       "notes": "Official hosts did not resolve from the sandbox; read as search-indexed text; tiers are in the record."
     },
     {
+      "id": "voice-pitch-2026-12-30",
+      "date": "2026-12-30",
+      "task": "The pitch changes a recorded voice",
+      "drs": [
+        "DR-2568"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
       "id": "smaller-words-2547",
       "date": "2026-12-30",
       "task": "Smaller words, changed on the screen itself",
