@@ -53,16 +53,17 @@ export function Pictures({ pieces, flyers, onPick, onUpload, onRemove, busy }) {
         ref={file}
         type="file"
         accept="image/*"
+        multiple
         className="hidden"
-        aria-label="A picture from this device"
+        aria-label="Pictures from this device"
         onChange={(e) => {
-          const f = e.target.files?.[0];
+          const files = [...(e.target.files || [])];
           e.target.value = '';
-          if (f) onUpload(f);
+          if (files.length) onUpload(files);
         }}
       />
       <button type="button" className={BTN} disabled={busy} onClick={() => file.current.click()}>
-        {busy ? 'Adding…' : 'Add a picture from this device'}
+        {busy ? 'Adding…' : 'Add pictures from this device'}
       </button>
       <p className="text-sm text-[#5A5751]">Made for the wall: 2560 wide by 1440 tall fills it with nothing cut.</p>
       {flyers.length > 0 && <div className={HEAD}>From the church office</div>}
@@ -85,7 +86,7 @@ export function Pictures({ pieces, flyers, onPick, onUpload, onRemove, busy }) {
   );
 }
 
-export function Videos({ messages, onPick }) {
+export function Videos({ sermons, onPick }) {
   const [link, setLink] = useState('');
   const [live, setLive] = useState(false);
   const id = extractYoutubeId(link.trim());
@@ -107,9 +108,9 @@ export function Videos({ messages, onPick }) {
         Use this video
       </button>
       {link && !id && <p className="text-sm text-[#7A1F1F]">That is not a YouTube link I can read.</p>}
-      {messages.length > 0 && <div className={HEAD}>The newest messages</div>}
+      {sermons.length > 0 && <div className={HEAD}>The newest messages</div>}
       <ul className="space-y-2">
-        {messages.map((m) => (
+        {sermons.map((m) => (
           <li key={m.id}>
             <button
               type="button"

@@ -829,7 +829,7 @@ export const PEOPLE = {
         await tap(page, /^The Word$/);
         await shot('wall-word');
         await tap(page, /^Flyers and pictures$/);
-        await page.getByLabel('A picture from this device').setInputFiles(join(SHOTS, 'wall-welcome.png'));
+        await page.getByLabel('Pictures from this device').setInputFiles(join(SHOTS, 'wall-welcome.png'));
         await sees(page, /Next: wall-welcome/);
         await tap(page, /^Put it on the wall$/);
         await on('picture');
