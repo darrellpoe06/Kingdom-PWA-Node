@@ -11,6 +11,7 @@
 // no device-font emoji (icons via UiIcon). Posters are external (TVmaze); a broken
 // image collapses to a titled placeholder.
 // =============================================================================
+import { entersSend } from '../lib/enter-sends.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SectionTitle } from './shared.jsx';
 import UiIcon from './UiIcon.jsx';
@@ -283,7 +284,7 @@ function ShowCard({ show, me, state, onStatus, onRate, onAddComment, onReact, on
           </div>
           <div className="flex gap-1.5 mb-2">
             <label className="sr-only" htmlFor={`cm-${show.id}`}>Add a comment</label>
-            <input id={`cm-${show.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
+            <input id={`cm-${show.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (entersSend(e)) send(); }}
               placeholder="What did you think? Keep it real…" className="flex-1 text-sm px-2 py-1 border border-[#E8E4DC] text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" style={serif} />
             <button type="button" onClick={send} disabled={!draft.trim()} className={`${BTN} border border-[#B85838] text-[#B85838] hover:bg-[#B85838] hover:text-white disabled:opacity-50`}>Post</button>
           </div>

@@ -17,6 +17,7 @@
 //
 // Real data: venue_bookings (migration 0030), live via subscribeBookings. No painted
 // numbers — revenue sums REAL quoted prices on scheduled/completed bookings only.
+import { entersSend } from '../lib/enter-sends.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import MessageWords from './MessageWords.jsx';
 import KpiDot from './KpiDot.jsx';
@@ -153,7 +154,7 @@ function CorrespondenceThread({ bookingId, viewerIsStaff }) {
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } }}
+          onKeyDown={(e) => { if (entersSend(e)) { e.preventDefault(); send(); } }}
           placeholder="Write a message…"
           aria-label="Write a correspondence message"
           className="flex-1 border border-[#1A1815] px-3 py-2 min-h-[40px] text-sm text-[#1A1815] bg-white focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[#B85838]"

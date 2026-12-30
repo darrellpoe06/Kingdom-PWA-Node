@@ -19,6 +19,7 @@
 // Large-print is the ONE global control in the app header (lib/text-size.js scales
 // root rem app-wide); this surface carries no duplicate sizer.
 // =============================================================================
+import { entersSend } from '../lib/enter-sends.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import SectionBoundary from './SectionBoundary.jsx';
 import { subscribeMembers } from '../lib/choir-sync.js';
@@ -106,7 +107,7 @@ function CommentThread({ comments, onSend }) {
           className={FIELD}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
+          onKeyDown={(e) => { if (entersSend(e)) send(); }}
           placeholder="Add a comment…"
           maxLength={2000}
         />

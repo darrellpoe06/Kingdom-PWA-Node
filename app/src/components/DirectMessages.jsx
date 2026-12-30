@@ -15,6 +15,7 @@
 // A11y: white cards, #1A1815 body / #5A5751 secondary, labelled inputs, visible
 // #B85838 focus outline, aria-live on the thread.
 // =============================================================================
+import { entersSend, onPhone } from '../lib/enter-sends.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import MessageWords from './MessageWords.jsx';
 import { onAuthChange } from '../lib/supabase.js';
@@ -93,6 +94,7 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
     typeof Notification !== 'undefined' && Notification.permission ? Notification.permission : 'unsupported'
   ));
   const taRef = useRef(null);
+  const sending = useRef(false);
   // THE DEVICES MY SEALED MESSAGES OPEN ON (DR-0737). Each device I have
   // opened Messages on holds its own key, and every message to me is sealed
   // for all of them; the list says which, marks this one, and lets me forget
@@ -193,14 +195,18 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
   }, [convo, openWith]);
 
   const send = async () => {
-    if (!isSendableBody(draft) || !openWith) return;
+    // One at a time, and the box is empty the moment it goes: words typed while it is on its way stay for the next one (DR-2528).
+    if (!isSendableBody(draft) || !openWith || sending.current) return;
     const text = draft;
+    sending.current = true;
+    setDraft('');
     setBusy(true);
     const contact = (roster || []).find((p) => p && p.userId === openWith);
-    const r = await sendDirectMessage(openWith, text, displayName, spaceOf(contact, convo));
+    const r = await sendDirectMessage(openWith, text, displayName, spaceOf(contact, convo)).catch(() => null);
+    sending.current = false;
     setBusy(false);
+    if (!r?.sent) setDraft((d) => (d ? `${text} ${d}` : text));
     if (r?.sent) {
-      setDraft('');
       setErr('');
       setPushNote('Sent.');
       if (r.push && typeof r.push.then === 'function') {
@@ -334,13 +340,13 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
                 // The messenger feel (Darrell 2026-08-22: "make it flow better"):
-                // Enter sends, Shift+Enter makes a new line — long-form still
-                // welcome via Shift+Enter or Speak.
-                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+                // Enter sends, Shift+Enter makes a new line, on a computer. On a
+                // phone only the Send button sends (DR-2528).
+                if (entersSend(e)) { e.preventDefault(); send(); }
               }}
               rows={2}
               className={`${FIELD} overflow-y-auto`}
-              placeholder="Words that edify (Ephesians 4:29)… Enter sends · Shift+Enter for a new line"
+              placeholder={onPhone() ? 'Words that edify (Ephesians 4:29)…' : 'Words that edify (Ephesians 4:29)… Enter sends · Shift+Enter for a new line'}
             />
           </label>
           {mic.error && <p className="text-[0.625rem] text-[#B85838]" role="status">{mic.error}</p>}

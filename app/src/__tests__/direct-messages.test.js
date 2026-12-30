@@ -131,7 +131,7 @@ describe('the stream is never the only path (source gates, proven-to-catch)', ()
   it('sending appends optimistically and keeps the composer focused; Enter sends', () => {
     expect(surface).toMatch(/local-\$\{nowIso\}/);
     expect(surface).toMatch(/taRef\.current\?\.focus\(\)/);
-    expect(surface).toMatch(/e\.key === 'Enter' && !e\.shiftKey/);
+    expect(surface).toMatch(/if \(entersSend\(e\)\) \{ e\.preventDefault\(\); send\(\); \}/) /* on a computer only, DR-2528 */;
   });
 });
 

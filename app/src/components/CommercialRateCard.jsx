@@ -26,6 +26,7 @@
 //     status banner rides above every number. A proposal rendered as a settled
 //     price would be the painted-number failure on a money surface.
 // =============================================================================
+import { entersSend } from '../lib/enter-sends.js';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import KpiDot from './KpiDot.jsx';
 import {
@@ -334,7 +335,7 @@ function RateCardDiscussion() {
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } }}
+          onKeyDown={(e) => { if (entersSend(e)) { e.preventDefault(); send(); } }}
           placeholder="Add a note for the team…"
           aria-label="Add a note about the commercial rate card"
           className={inputCls}

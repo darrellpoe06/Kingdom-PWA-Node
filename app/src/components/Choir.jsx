@@ -16,6 +16,7 @@
 // Accessibility: white cards / #1A1815 body (>= 16:1), #5A5751 secondary (~7:1),
 // labelled inputs, visible #B85838 focus outline, aria-live on the thread.
 // =============================================================================
+import { entersSend } from '../lib/enter-sends.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import MessageWords from './MessageWords.jsx';
 import { SectionTitle } from './shared.jsx';
@@ -425,7 +426,7 @@ function MessagesPanel({ messages, onSend }) {
     <div>
       <div className="flex gap-2 mb-2">
         <label className="sr-only" htmlFor="choir-msg">Message to the choir</label>
-        <input id="choir-msg" className={FIELD} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="Message the choir…" />
+        <input id="choir-msg" className={FIELD} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (entersSend(e)) send(); }} placeholder="Message the choir…" />
         <button type="button" onClick={send} disabled={!draft.trim()} className={`${BTN} bg-[#1A1815] text-white font-semibold hover:bg-[#B85838] disabled:opacity-50`}>Send</button>
       </div>
       <div className="bg-white border border-[#1A1815] p-3 max-h-80 overflow-y-auto" aria-live="polite">
