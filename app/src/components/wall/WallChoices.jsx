@@ -11,7 +11,14 @@ function Looks({ value, onPick }) {
   return (
     <div className="flex flex-wrap gap-2" role="group" aria-label="Background">
       {Object.entries(LOOKS).map(([k, l]) => (
-        <button key={k} type="button" aria-pressed={value === k} onClick={() => onPick(k)} className={`${BTN} ${value === k ? 'ring-4 ring-[#B85838]' : ''}`} style={{ background: l.back, color: l.ink }}>
+        <button
+          key={k}
+          type="button"
+          aria-pressed={value === k}
+          onClick={() => onPick(k)}
+          className={`${BTN} ${value === k ? 'ring-4 ring-[#B85838]' : ''}`}
+          style={{ background: l.back, color: l.ink }}
+        >
           {l.name}
         </button>
       ))}
@@ -61,7 +68,12 @@ export function Pictures({ pieces, flyers, onPick, onUpload, onRemove, busy }) {
       {flyers.length > 0 && <div className={HEAD}>From the church office</div>}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {flyers.map((f) => (
-          <button key={f.src} type="button" className={`border border-[#E8E4DC] bg-white p-1 text-left ${RING}`} onClick={() => onPick({ kind: 'picture', src: f.src, title: f.name, fit: 'soft' })}>
+          <button
+            key={f.src}
+            type="button"
+            className={`border border-[#E8E4DC] bg-white p-1 text-left ${RING}`}
+            onClick={() => onPick({ kind: 'picture', src: f.src, title: f.name, fit: 'soft' })}
+          >
             <img src={f.src} alt="" loading="lazy" className="w-full aspect-video object-contain bg-black" />
             <span className="block text-sm text-[#1A1815] p-1">{f.name}</span>
           </button>
@@ -86,7 +98,12 @@ export function Videos({ messages, onPick }) {
       <label className="flex items-center gap-2 min-h-[44px] text-base text-[#1A1815]">
         <input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} className="w-5 h-5" /> It is live right now
       </label>
-      <button type="button" className={BTN} disabled={!id} onClick={() => onPick({ kind: 'video', video: id, title: live ? 'Live stream' : 'Video', live, playing: true, from: 0, volume: 100 })}>
+      <button
+        type="button"
+        className={BTN}
+        disabled={!id}
+        onClick={() => onPick({ kind: 'video', video: id, title: live ? 'Live stream' : 'Video', live, playing: true, from: 0, volume: 100 })}
+      >
         Use this video
       </button>
       {link && !id && <p className="text-sm text-[#7A1F1F]">That is not a YouTube link I can read.</p>}

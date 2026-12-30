@@ -4,7 +4,15 @@ import { supabase } from './supabase.js';
 
 export const WALL_KEY = 'church-wall-key';
 /** The words a person sees for each kind of thing the wall shows. */
-export const KINDS = Object.freeze({ welcome: 'Welcome', black: 'Black', picture: 'Picture', video: 'Video', word: 'The Word', words: 'Words', countdown: 'Countdown' });
+export const KINDS = Object.freeze({
+  welcome: 'Welcome',
+  black: 'Black',
+  picture: 'Picture',
+  video: 'Video',
+  word: 'The Word',
+  words: 'Words',
+  countdown: 'Countdown',
+});
 
 export function sceneName(s) {
   if (!s) return 'Nothing yet';
@@ -101,7 +109,12 @@ export function videoAt(s, now) {
 
 export async function loadPieces(instance) {
   try {
-    const { data, error } = await supabase.from('church_wall_pieces').select('id, name, scene, made_at').eq('instance_id', instance).order('made_at', { ascending: false }).limit(60);
+    const { data, error } = await supabase
+      .from('church_wall_pieces')
+      .select('id, name, scene, made_at')
+      .eq('instance_id', instance)
+      .order('made_at', { ascending: false })
+      .limit(60);
     return error ? null : data;
   } catch {
     return null;

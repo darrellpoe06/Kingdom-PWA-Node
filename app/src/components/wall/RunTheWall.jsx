@@ -24,7 +24,11 @@ function Small({ scene, picture, label, children }) {
         <WallStage
           scene={scene}
           picture={picture}
-          video={scene?.kind === 'video' && <img src={cover(scene.video)} alt={scene.title || 'The video'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+          video={
+            scene?.kind === 'video' && (
+              <img src={cover(scene.video)} alt={scene.title || 'The video'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            )
+          }
         />
       </div>
       {children}
@@ -68,7 +72,17 @@ function VideoOnTheWall({ video, there, time, steer }) {
       </div>
       <label className="flex items-center gap-3 text-sm font-semibold text-[#1A1815] min-h-[44px]">
         Sound
-        <input key={video.volume} type="range" min="0" max="100" step="5" defaultValue={video.volume ?? 100} className="flex-1" onPointerUp={loud} onKeyUp={loud} />
+        <input
+          key={video.volume}
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          defaultValue={video.volume ?? 100}
+          className="flex-1"
+          onPointerUp={loud}
+          onKeyUp={loud}
+        />
         <span className="tabular-nums">{video.volume ?? 100}</span>
       </label>
     </div>
@@ -172,7 +186,9 @@ export default function RunTheWall() {
     if (!mayRun) return;
     wall.loadPieces(church).then((p) => p && setPieces(p));
     loadChurchSite()
-      .then((d) => setFlyers([...(d.calendar ? [{ src: d.calendar.src, name: `${d.calendar.label} calendar` }] : []), ...(d.events?.flyers || [])].slice(0, 12)))
+      .then((d) =>
+        setFlyers([...(d.calendar ? [{ src: d.calendar.src, name: `${d.calendar.label} calendar` }] : []), ...(d.events?.flyers || [])].slice(0, 12))
+      )
       .catch(() => {});
     fetchPublicSermons()
       .then((all) =>
@@ -206,7 +222,9 @@ export default function RunTheWall() {
     setBusy('put');
     const got = await wall.putOnWall(church, s, () => bell.current?.ring());
     setBusy('');
-    setSaid(got.ok ? '' : got.code === '42501' ? 'The office has not opened the wall to you.' : 'That did not go up. What was on the wall is still there. Try again.');
+    setSaid(
+      got.ok ? '' : got.code === '42501' ? 'The office has not opened the wall to you.' : 'That did not go up. What was on the wall is still there. Try again.'
+    );
     if (got.ok) await read();
   };
   const choose = (scene) => {
@@ -275,7 +293,9 @@ export default function RunTheWall() {
         <p className="text-base font-semibold text-[#1A1815]">
           {there ? `The wall is connected: ${there.name}.` : screens.length ? 'The wall computer is not answering.' : 'No computer is the wall yet.'}
         </p>
-        {there && there.says?.sound === false && <p className="text-base text-[#7A1F1F]">Somebody needs to press Start the wall on it once, for the full picture and the sound.</p>}
+        {there && there.says?.sound === false && (
+          <p className="text-base text-[#7A1F1F]">Somebody needs to press Start the wall on it once, for the full picture and the sound.</p>
+        )}
         {!there && (
           <p className="text-base text-[#1A1815]">
             {screens.length
@@ -337,7 +357,8 @@ export default function RunTheWall() {
             Black now
           </button>
           <label className="flex items-center gap-2 min-h-[44px] text-base text-[#1A1815]">
-            <input type="checkbox" className="w-5 h-5" checked={straight} onChange={(e) => setStraight(e.target.checked)} /> Send each choice straight to the wall
+            <input type="checkbox" className="w-5 h-5" checked={straight} onChange={(e) => setStraight(e.target.checked)} /> Send each choice straight to the
+            wall
           </label>
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="What to put on the wall">
@@ -363,7 +384,13 @@ export default function RunTheWall() {
         {tab === 'countdown' && <Countdowns onPick={choose} />}
       </div>
 
-      <TheComputer screens={screens} time={time} busy={busy === 'connect'} onConnect={connect} onTakeOff={async (s) => (await wall.takeScreenOff(s.id)).ok && read()} />
+      <TheComputer
+        screens={screens}
+        time={time}
+        busy={busy === 'connect'}
+        onConnect={connect}
+        onTakeOff={async (s) => (await wall.takeScreenOff(s.id)).ok && read()}
+      />
     </div>
   );
 }

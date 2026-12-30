@@ -125,8 +125,34 @@ export default function WallScreen() {
     }
   };
   const home = `${window.location.origin}/lovecorner/app/?view=church&sub=videowall`;
-  const box = { position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20, textAlign: 'center', padding: 24, background: '#14110E', color: '#FAF8F4', fontFamily: '"Fraunces", Georgia, serif' };
-  const btn = { minHeight: 64, padding: '0 32px', borderRadius: 16, border: 0, background: '#fff', color: '#1A1815', fontSize: 24, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', textDecoration: 'none' };
+  const box = {
+    position: 'fixed',
+    inset: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 20,
+    textAlign: 'center',
+    padding: 24,
+    background: '#14110E',
+    color: '#FAF8F4',
+    fontFamily: '"Fraunces", Georgia, serif',
+  };
+  const btn = {
+    minHeight: 64,
+    padding: '0 32px',
+    borderRadius: 16,
+    border: 0,
+    background: '#fff',
+    color: '#1A1815',
+    fontSize: 24,
+    fontWeight: 700,
+    cursor: 'pointer',
+    display: 'inline-flex',
+    alignItems: 'center',
+    textDecoration: 'none',
+  };
   if (!key || gone) {
     return (
       <div style={box} data-testid="wall-not-connected">
@@ -142,7 +168,9 @@ export default function WallScreen() {
     return (
       <div style={box} data-testid="wall-start">
         <h1 style={{ fontSize: 48, margin: 0 }}>The wall is ready</h1>
-        <p style={{ fontSize: 22, margin: 0 }}>Drag this window to the wall if it is on another screen. Then press Start once, so the picture can fill it and the sound can play.</p>
+        <p style={{ fontSize: 22, margin: 0 }}>
+          Drag this window to the wall if it is on another screen. Then press Start once, so the picture can fill it and the sound can play.
+        </p>
         <button type="button" style={btn} onClick={start} autoFocus>
           Start the wall
         </button>
@@ -155,7 +183,21 @@ export default function WallScreen() {
       <WallStage
         scene={s}
         picture={s.kind === 'picture' ? pictures[s.piece] || s.src || '' : ''}
-        video={s.kind === 'video' && <WallVideo scene={s} clock={() => Date.now() + skew.current} onSays={(i) => (said.current = { t: Math.round(i.currentTime ?? said.current.t ?? 0), long: Math.round(i.duration ?? said.current.long ?? 0), state: i.playerState ?? said.current.state })} />}
+        video={
+          s.kind === 'video' && (
+            <WallVideo
+              scene={s}
+              clock={() => Date.now() + skew.current}
+              onSays={(i) =>
+                (said.current = {
+                  t: Math.round(i.currentTime ?? said.current.t ?? 0),
+                  long: Math.round(i.duration ?? said.current.long ?? 0),
+                  state: i.playerState ?? said.current.state,
+                })
+              }
+            />
+          )
+        }
       />
       {!still && !document.fullscreenElement && (
         <button type="button" onClick={start} style={{ ...btn, minHeight: 44, fontSize: 16, padding: '0 16px', position: 'fixed', right: 16, bottom: 16 }}>

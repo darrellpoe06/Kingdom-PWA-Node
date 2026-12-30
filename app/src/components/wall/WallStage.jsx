@@ -24,7 +24,19 @@ function Fitted({ watch, children, style }) {
     if (el && el.scrollHeight > el.clientHeight + 1 && fit > 0.25) setFit((f) => f * 0.93);
   });
   return (
-    <div ref={box} style={{ position: 'absolute', inset: '6cqh 6cqw', display: 'flex', flexDirection: 'column', justifyContent: 'safe center', overflow: 'hidden', '--fit': fit, ...style }}>
+    <div
+      ref={box}
+      style={{
+        position: 'absolute',
+        inset: '6cqh 6cqw',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'safe center',
+        overflow: 'hidden',
+        '--fit': fit,
+        ...style,
+      }}
+    >
       {children}
     </div>
   );
@@ -58,7 +70,20 @@ export default function WallStage({ scene, picture = '', video = null, style }) 
     body = picture && (
       <>
         {fit === 'soft' && (
-          <img src={picture} alt="" aria-hidden="true" style={{ position: 'absolute', inset: '-6%', width: '112%', height: '112%', maxWidth: 'none', objectFit: 'cover', filter: 'blur(4cqh) brightness(.55)' }} />
+          <img
+            src={picture}
+            alt=""
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: '-6%',
+              width: '112%',
+              height: '112%',
+              maxWidth: 'none',
+              objectFit: 'cover',
+              filter: 'blur(4cqh) brightness(.55)',
+            }}
+          />
         )}
         <img
           src={picture}
@@ -104,7 +129,20 @@ export default function WallStage({ scene, picture = '', video = null, style }) 
     body = (
       <Fitted watch={`${s.title}${s.body}${s.size}`} style={{ alignItems: 'center', textAlign: 'center' }}>
         {s.title && <div style={{ fontSize: size(s.body ? 13 : 18), fontWeight: 700, lineHeight: 1.1, color: s.body ? look.second : look.ink }}>{s.title}</div>}
-        {s.body && <p style={{ margin: s.title ? '3cqh 0 0' : 0, fontSize: size(9), lineHeight: 1.3, whiteSpace: 'pre-wrap', overflowWrap: 'break-word', maxWidth: '100%' }}>{s.body}</p>}
+        {s.body && (
+          <p
+            style={{
+              margin: s.title ? '3cqh 0 0' : 0,
+              fontSize: size(9),
+              lineHeight: 1.3,
+              whiteSpace: 'pre-wrap',
+              overflowWrap: 'break-word',
+              maxWidth: '100%',
+            }}
+          >
+            {s.body}
+          </p>
+        )}
       </Fitted>
     );
   } else if (s.kind === 'countdown') {
@@ -123,7 +161,18 @@ export default function WallStage({ scene, picture = '', video = null, style }) 
     <div
       data-testid="wall-stage"
       data-kind={s.kind}
-      style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', containerType: 'size', fontFamily: SERIF, background: s.kind === 'black' || s.kind === 'video' ? '#000' : plain ? look.back : '#14110E', color: plain ? look.ink : '#FAF8F4', '--ask': Number(s.size) || 1, ...style }}
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        overflow: 'hidden',
+        containerType: 'size',
+        fontFamily: SERIF,
+        background: s.kind === 'black' || s.kind === 'video' ? '#000' : plain ? look.back : '#14110E',
+        color: plain ? look.ink : '#FAF8F4',
+        '--ask': Number(s.size) || 1,
+        ...style,
+      }}
     >
       {body}
     </div>
