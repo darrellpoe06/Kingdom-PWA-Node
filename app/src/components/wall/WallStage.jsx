@@ -1,0 +1,180 @@
+// What the wall shows, drawn the same on the wall and in the small picture at the controls (DR-2529). Every size is a share of its own
+// box, so a preview is the wall made small and never a different drawing.
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { cssForVoice } from '../../lib/scripture-voices.js';
+import { DARK_VOICES } from '../WordSlide.jsx';
+import { leftUntil } from '../../lib/church-wall.js';
+
+const SERIF = '"Fraunces", Georgia, serif';
+const FIT = { soft: 'contain', black: 'contain', fill: 'cover', move: 'cover', stretch: 'fill' };
+export const LOOKS = Object.freeze({
+  dark: { name: 'Black', back: '#14110E', ink: '#FAF8F4', second: '#E8C66A' },
+  wine: { name: 'Wine', back: 'linear-gradient(135deg, #4A0D12, #1A0506)', ink: '#FFFFFF', second: '#F2CF77' },
+  night: { name: 'Purple', back: 'linear-gradient(135deg, #2B0B45, #0C0618)', ink: '#FFFFFF', second: '#F2CF77' },
+  light: { name: 'White', back: '#FFFFFF', ink: '#1A1815', second: '#7A1F1F' },
+});
+
+/** As large as asked, and drawn smaller until all of it shows. */
+function Fitted({ watch, children, style }) {
+  const box = useRef(null);
+  const [fit, setFit] = useState(1);
+  useEffect(() => setFit(1), [watch]);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (el && el.scrollHeight > el.clientHeight + 1 && fit > 0.25) setFit((f) => f * 0.93);
+  }, [fit, watch]);
+  return (
+    <div
+      ref={box}
+      style={{
+        position: 'absolute',
+        inset: '6cqh 6cqw',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'safe center',
+        overflow: 'hidden',
+        '--fit': fit,
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+const size = (share) => `calc(${share}cqh * var(--fit, 1) * var(--ask, 1))`;
+
+function Countdown({ s, look }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(id);
+  }, []);
+  const left = leftUntil(s.until, now);
+  return (
+    <Fitted watch={`${s.title}${s.done}`} style={{ alignItems: 'center', textAlign: 'center' }}>
+      {s.title && <div style={{ fontSize: size(9), color: look.second, fontWeight: 600 }}>{s.title}</div>}
+      <div role="timer" style={{ fontSize: left ? size(34) : size(20), fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
+        {left || s.done || 'Now'}
+      </div>
+    </Fitted>
+  );
+}
+
+/** `picture`: the address of the picture to draw. `video`: what to draw where a video goes (the wall gives the player; a preview its cover). */
+export default function WallStage({ scene, picture = '', video = null, style }) {
+  const s = scene || { kind: 'welcome' };
+  const look = LOOKS[s.look] || LOOKS.dark;
+  let body;
+  if (s.kind === 'picture') {
+    const fit = FIT[s.fit] ? s.fit : 'soft';
+    body = picture && (
+      <>
+        {fit === 'soft' && (
+          <img
+            src={picture}
+            alt=""
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: '-6%',
+              width: '112%',
+              height: '112%',
+              maxWidth: 'none',
+              objectFit: 'cover',
+              filter: 'blur(4cqh) brightness(.55)',
+            }}
+          />
+        )}
+        <img
+          src={picture}
+          alt={s.title || 'Picture'}
+          data-testid="wall-stage-picture"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            maxWidth: 'none',
+            objectFit: FIT[fit],
+            objectPosition: fit === 'fill' ? `${s.at ?? 0}% ${s.at ?? 0}%` : '50% 50%',
+            animation: fit === 'move' ? 'wall-pic-move 40s ease-in-out infinite alternate' : undefined,
+          }}
+        />
+      </>
+    );
+  } else if (s.kind === 'video') {
+    body = video;
+  } else if (s.kind === 'word') {
+    const slide = s.slide || {};
+    body = (
+      <Fitted watch={JSON.stringify(slide)} style={DARK_VOICES}>
+        <div style={{ fontSize: size(6.5), color: '#C9D9A6', fontWeight: 600, marginBottom: '2cqh' }}>
+          {slide.title} <span style={{ fontSize: '0.5em', color: '#CFC9BD' }}>{[slide.edition, slide.indexLabel].filter(Boolean).join(' · ')}</span>
+        </div>
+        <p style={{ margin: 0, fontSize: size(10.5), lineHeight: 1.26, overflowWrap: 'break-word' }}>
+          {(slide.verses || []).map((x) => (
+            <span key={x.v}>
+              <sup style={{ fontSize: '0.45em', color: '#C9D9A6', marginRight: '0.25em' }}>{x.v}</sup>
+              {(x.parts || []).map((p, i) => (
+                <span key={i} style={p.voice ? cssForVoice(p.voice) : undefined}>
+                  {p.text}
+                </span>
+              ))}{' '}
+            </span>
+          ))}
+        </p>
+      </Fitted>
+    );
+  } else if (s.kind === 'words') {
+    body = (
+      <Fitted watch={`${s.title}${s.body}${s.size}`} style={{ alignItems: 'center', textAlign: 'center' }}>
+        {s.title && <div style={{ fontSize: size(s.body ? 13 : 18), fontWeight: 700, lineHeight: 1.1, color: s.body ? look.second : look.ink }}>{s.title}</div>}
+        {s.body && (
+          <p
+            style={{
+              margin: s.title ? '3cqh 0 0' : 0,
+              fontSize: size(9),
+              lineHeight: 1.3,
+              whiteSpace: 'pre-wrap',
+              overflowWrap: 'break-word',
+              maxWidth: '100%',
+            }}
+          >
+            {s.body}
+          </p>
+        )}
+      </Fitted>
+    );
+  } else if (s.kind === 'countdown') {
+    body = <Countdown s={s} look={look} />;
+  } else if (s.kind === 'welcome') {
+    body = (
+      <Fitted watch="welcome" style={{ alignItems: 'center', textAlign: 'center' }}>
+        <img src="/lovecorner-seal.svg" alt="" style={{ height: '34cqh', width: '34cqh', objectFit: 'cover', borderRadius: '50%', marginBottom: '4cqh' }} />
+        <div style={{ fontSize: size(11), fontWeight: 700, lineHeight: 1.1 }}>The Church of the Living God</div>
+        <div style={{ fontSize: size(7.5), color: LOOKS.dark.second, fontStyle: 'italic' }}>The Love Corner</div>
+      </Fitted>
+    );
+  }
+  const plain = s.kind === 'words' || s.kind === 'countdown';
+  return (
+    <div
+      data-testid="wall-stage"
+      data-kind={s.kind}
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        overflow: 'hidden',
+        containerType: 'size',
+        fontFamily: SERIF,
+        background: s.kind === 'black' || s.kind === 'video' ? '#000' : plain ? look.back : '#14110E',
+        color: plain ? look.ink : '#FAF8F4',
+        '--ask': Number(s.size) || 1,
+        ...style,
+      }}
+    >
+      {body}
+    </div>
+  );
+}

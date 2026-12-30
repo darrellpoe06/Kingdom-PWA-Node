@@ -583,12 +583,13 @@ export async function getServiceProgramAccess(displayName) {
   const email = session.user?.email ?? null;
   const tenantId = await churchInstanceId(displayName);
   if (!tenantId) return { signedIn: true, canSee: false, canEdit: false, isFinalizer: false, tenantId: null, role: null, choirRole: null, sector: 'worship', actorName: resolveActorName(session), email, errors: ['no church space answered for this account'] };
-  const [roleRes, choirRes, finRes, member, tech] = await Promise.all([
+  const [roleRes, choirRes, finRes, member, tech, media] = await Promise.all([
     supabase.rpc('user_role_in_instance', { tenant_uuid: tenantId }),
     supabase.rpc('user_in_choir', { instance_uuid: tenantId }),
     supabase.rpc('user_is_worship_finalizer', { instance_uuid: tenantId }),
     supabase.from('choir_members').select('choir_role').eq('instance_id', tenantId).eq('user_id', session.user.id).maybeSingle(),
     supabase.rpc('church_area', { p_instance: tenantId, p_area: 'it' }), // the IT department reads the media team's part (DR-2523)
+    supabase.rpc('church_area', { p_instance: tenantId, p_area: 'media' }), // and so does the media department (DR-2529)
   ]);
   // Every read that failed is NAMED, never swallowed into "not on the team":
   // a refused screen must say what was read, so the next screenshot is a
@@ -601,7 +602,7 @@ export async function getServiceProgramAccess(displayName) {
   const role = roleRes?.data; const inChoir = choirRes?.data; const isFinalizer = finRes?.data;
   const { canEdit, canSee } = deriveAccess(role, inChoir, isFinalizer);
   const choirRole = member?.data?.choir_role ?? null;
-  return { signedIn: true, canSee, canEdit, isFinalizer: !!isFinalizer, tenantId, role: role ?? null, choirRole, sector: sectorForRole(role, choirRole || (tech?.data === true ? 'tech' : null)), actorName: resolveActorName(session), email, errors };
+  return { signedIn: true, canSee, canEdit, isFinalizer: !!isFinalizer, tenantId, role: role ?? null, choirRole, sector: sectorForRole(role, choirRole || (tech?.data === true || media?.data === true ? 'tech' : null)), actorName: resolveActorName(session), email, errors };
 }
 
 /**

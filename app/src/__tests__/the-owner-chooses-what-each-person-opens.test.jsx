@@ -75,7 +75,7 @@ describe('the tabs', () => {
   const seen = (caps, more) => ids(caps, more).filter((x) => staff.includes(x));
   it('one area shows its own tabs and no other staff tab', () => {
     expect(seen([])).toEqual([]);
-    expect(seen(['write:media'])).toEqual(['harvest', 'devices']);
+    expect(seen(['write:media'])).toEqual(['harvest', 'videowall', 'devices']); // media runs the wall (DR-2529)
     expect(seen(['write:projects'])).toEqual(['videowall']);
     expect(seen(['write:media'], { reviewerMode: true })).toEqual([]);
     expect(seen([], { isChurchStaff: true })).toEqual(staff);

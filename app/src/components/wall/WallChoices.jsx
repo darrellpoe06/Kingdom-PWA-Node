@@ -1,0 +1,202 @@
+// What may go on the wall, and how each is made (DR-2529): pictures, videos, words and a countdown.
+import React, { useRef, useState } from 'react';
+import { LOOKS } from './WallStage.jsx';
+import { BTN, FIELD, RING, cover } from './wall-look.js';
+import { extractYoutubeId } from '../../lib/youtube-title-parse.js';
+import { leftUntil } from '../../lib/church-wall.js';
+
+const HEAD = 'text-sm font-semibold text-[#1A1815]';
+
+function Looks({ value, onPick }) {
+  return (
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Background">
+      {Object.entries(LOOKS).map(([k, l]) => (
+        <button
+          key={k}
+          type="button"
+          aria-pressed={value === k}
+          onClick={() => onPick(k)}
+          className={`${BTN} ${value === k ? 'ring-4 ring-[#B85838]' : ''}`}
+          style={{ background: l.back, color: l.ink }}
+        >
+          {l.name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Kept({ list, onPick, onRemove }) {
+  if (!list.length) return null;
+  return (
+    <ul className="space-y-2">
+      {list.map((p) => (
+        <li key={p.id} className="flex flex-wrap items-center gap-2">
+          <button type="button" className={`${BTN} flex-1 text-left`} onClick={() => onPick(p)}>
+            {p.name}
+          </button>
+          <button type="button" className={BTN} aria-label={`Remove ${p.name}`} onClick={() => onRemove(p)}>
+            Remove
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Pictures({ pieces, flyers, onPick, onUpload, onRemove, busy }) {
+  const file = useRef(null);
+  const mine = pieces.filter((p) => p.scene?.kind === 'picture');
+  return (
+    <div className="space-y-3">
+      <input
+        ref={file}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        aria-label="Pictures from this device"
+        onChange={(e) => {
+          const files = [...(e.target.files || [])];
+          e.target.value = '';
+          if (files.length) onUpload(files);
+        }}
+      />
+      <button type="button" className={BTN} disabled={busy} onClick={() => file.current.click()}>
+        {busy ? 'Adding…' : 'Add pictures from this device'}
+      </button>
+      <p className="text-sm text-[#5A5751]">Made for the wall: 2560 wide by 1440 tall fills it with nothing cut.</p>
+      {flyers.length > 0 && <div className={HEAD}>From the church office</div>}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {flyers.map((f) => (
+          <button
+            key={f.src}
+            type="button"
+            className={`border border-[#E8E4DC] bg-white p-1 text-left ${RING}`}
+            onClick={() => onPick({ kind: 'picture', src: f.src, title: f.name, fit: 'soft' })}
+          >
+            <img src={f.src} alt="" loading="lazy" className="w-full aspect-video object-contain bg-black" />
+            <span className="block text-sm text-[#1A1815] p-1">{f.name}</span>
+          </button>
+        ))}
+      </div>
+      {mine.length > 0 && <div className={HEAD}>Added here</div>}
+      <Kept list={mine} onPick={(p) => onPick({ kind: 'picture', fit: p.scene.fit || 'soft', piece: p.id, title: p.name })} onRemove={onRemove} />
+    </div>
+  );
+}
+
+export function Videos({ sermons, onPick }) {
+  const [link, setLink] = useState('');
+  const [live, setLive] = useState(false);
+  const id = extractYoutubeId(link.trim());
+  return (
+    <div className="space-y-3">
+      <label className={`block ${HEAD}`}>
+        A YouTube link
+        <input className={FIELD} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" />
+      </label>
+      <label className="flex items-center gap-2 min-h-[44px] text-base text-[#1A1815]">
+        <input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} className="w-5 h-5" /> It is live right now
+      </label>
+      <button
+        type="button"
+        className={BTN}
+        disabled={!id}
+        onClick={() => onPick({ kind: 'video', video: id, title: live ? 'Live stream' : 'Video', live, playing: true, from: 0, volume: 100 })}
+      >
+        Use this video
+      </button>
+      {link && !id && <p className="text-sm text-[#7A1F1F]">That is not a YouTube link I can read.</p>}
+      {sermons.length > 0 && <div className={HEAD}>The newest messages</div>}
+      <ul className="space-y-2">
+        {sermons.map((m) => (
+          <li key={m.id}>
+            <button
+              type="button"
+              className={`${BTN} w-full text-left flex items-center gap-3 py-2`}
+              onClick={() => onPick({ kind: 'video', video: m.video, title: m.title.slice(0, 200), playing: true, from: 0, volume: 100 })}
+            >
+              <img src={cover(m.video)} alt="" loading="lazy" className="w-24 aspect-video object-cover" />
+              <span>
+                {m.title}
+                <span className="block font-normal text-[#5A5751]">{m.day}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function Words({ pieces, onPick, onKeep, onRemove }) {
+  const [w, setW] = useState({ title: '', body: '', look: 'dark', size: 1 });
+  const some = !!(w.title + w.body).trim();
+  return (
+    <div className="space-y-3">
+      <label className={`block ${HEAD}`}>
+        Big line
+        <input className={FIELD} maxLength={200} value={w.title} onChange={(e) => setW({ ...w, title: e.target.value })} />
+      </label>
+      <label className={`block ${HEAD}`}>
+        The rest
+        <textarea className={FIELD} rows={4} maxLength={2500} value={w.body} onChange={(e) => setW({ ...w, body: e.target.value })} />
+      </label>
+      <Looks value={w.look} onPick={(look) => setW({ ...w, look })} />
+      <label className={`flex items-center gap-3 min-h-[44px] ${HEAD}`}>
+        Size
+        <input type="range" min="0.5" max="1.8" step="0.1" value={w.size} onChange={(e) => setW({ ...w, size: Number(e.target.value) })} />
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={BTN} disabled={!some} onClick={() => onPick({ kind: 'words', ...w })}>
+          Use these words
+        </button>
+        <button type="button" className={BTN} disabled={!some} onClick={() => onKeep((w.title || w.body).trim().slice(0, 100), { kind: 'words', ...w })}>
+          Keep them for later
+        </button>
+      </div>
+      <Kept
+        list={pieces.filter((p) => p.scene?.kind === 'words')}
+        onRemove={onRemove}
+        onPick={(p) => {
+          const { title = '', body = '', look = 'dark', size = 1 } = p.scene;
+          setW({ title, body, look, size });
+          onPick({ kind: 'words', title, body, look, size });
+        }}
+      />
+    </div>
+  );
+}
+
+const midnight = () => {
+  const d = new Date();
+  d.setHours(24, 0, 0, 0);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
+
+export function Countdowns({ onPick }) {
+  const [c, setC] = useState(() => ({ title: '', until: midnight(), done: '', look: 'night' }));
+  const ahead = !!c.until && !!leftUntil(new Date(c.until), Date.now());
+  return (
+    <div className="space-y-3">
+      <label className={`block ${HEAD}`}>
+        Line above it
+        <input className={FIELD} maxLength={120} value={c.title} placeholder="Happy New Year in" onChange={(e) => setC({ ...c, title: e.target.value })} />
+      </label>
+      <label className={`block ${HEAD}`}>
+        Counting to
+        <input type="datetime-local" className={FIELD} value={c.until} onChange={(e) => setC({ ...c, until: e.target.value })} />
+      </label>
+      <label className={`block ${HEAD}`}>
+        When it gets there
+        <input className={FIELD} maxLength={120} value={c.done} placeholder="Happy New Year!" onChange={(e) => setC({ ...c, done: e.target.value })} />
+      </label>
+      <Looks value={c.look} onPick={(look) => setC({ ...c, look })} />
+      <button type="button" className={BTN} disabled={!ahead} onClick={() => onPick({ kind: 'countdown', ...c, until: new Date(c.until).toISOString() })}>
+        Use this countdown
+      </button>
+      {!ahead && <p className="text-sm text-[#7A1F1F]">Choose a time that has not come yet.</p>}
+    </div>
+  );
+}
