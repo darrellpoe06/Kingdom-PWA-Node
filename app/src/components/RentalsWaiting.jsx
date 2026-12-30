@@ -17,7 +17,7 @@ import { isReviewerStranger } from '../lib/reviewer-lens.js';
 const KINDS = ['application-new', 'tenant-form-new'];
 export const waitingOnLandlord = (snap) => (snap?.all || []).filter((i) => i && i.waiting && KINDS.includes(i.kind));
 
-export default function RentalsWaiting({ onOpen = null, win = typeof window !== 'undefined' ? window : undefined }) {
+export default function RentalsWaiting({ onOpen = null, everyHome = false, win = typeof window !== 'undefined' ? window : undefined }) {
   const [items, setItems] = useState(() => waitingOnLandlord(win?.__ptArrivals));
   useEffect(() => {
     if (!win) return undefined;
@@ -43,6 +43,8 @@ export default function RentalsWaiting({ onOpen = null, win = typeof window !== 
       className={`w-full text-left ${paint} text-white px-3 py-3 mb-3 min-h-[44px] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]`}
     >
       <span className="block text-base font-semibold" role="status">
+        {/* On one home's page it says it is about every home, not this one (DR-2577). */}
+        {everyHome ? 'Every home: ' : ''}
         {n === 1 ? 'Someone is waiting to hear from you about a home' : `${n} rental forms are waiting on you`}
       </span>
       <span className="block text-sm">
