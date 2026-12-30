@@ -46,7 +46,13 @@ export function clockFace(clock, now) {
     const left = leftUntil(end, now);
     if (left) return { time, title: r.title, left, note: `left for ${r.title}`, state: end - now <= LAST_MIN * MIN ? 'last' : 'on' };
     // Past the time: counted up, so it is known by how much.
-    return { time, title: r.title, left: leftUntil(now + Math.floor((now - end) / 1000) * 1000, now) || '0:00', note: `past the time for ${r.title}`, state: 'over' };
+    return {
+      time,
+      title: r.title,
+      left: leftUntil(now + Math.floor((now - end) / 1000) * 1000, now) || '0:00',
+      note: `past the time for ${r.title}`,
+      state: 'over',
+    };
   }
   const starts = clock?.service?.starts_at ? new Date(clock.service.starts_at).getTime() : 0;
   if (starts > now) return { time, title: clock.service.title, left: leftUntil(starts, now), note: `until ${clock.service.title}`, state: 'before' };
