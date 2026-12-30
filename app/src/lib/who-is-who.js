@@ -46,6 +46,16 @@ export const whoLines = (recs = []) =>
       fix: !r.tied && HAS_A_PLACE.includes(r.kind),
     }))
     .sort((a, b) => Number(b.fix) - Number(a.fix));
+/** The same lines said once each, with how many times: twenty applications for one home are one line. */
+export const grouped = (lines = []) => {
+  const seen = new Map();
+  for (const l of lines) {
+    const k = JSON.stringify([l.app, l.text, l.connected]);
+    if (seen.has(k)) seen.get(k).times += 1;
+    else seen.set(k, { ...l, times: 1 });
+  }
+  return [...seen.values()];
+};
 /** The number to watch: people signed in, on a record that gives them a place, and not connected to it. */
 export const notConnected = (all = {}) => Object.values(all).filter((recs) => whoLines(recs).some((l) => l.fix)).length;
 

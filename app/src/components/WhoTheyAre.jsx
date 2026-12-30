@@ -1,18 +1,35 @@
 // One person's records, on their row, and the count of people who are on a record and not connected to it (DR-2501).
-import React from 'react';
-import { notConnected, whoLines } from '../lib/who-is-who.js';
+import React, { useState } from 'react';
+import { grouped, notConnected, whoLines } from '../lib/who-is-who.js';
+
+const SHOWN = 4; // the rest are one tap away, so one person's records never push everybody else off the page (DR-2531)
 
 export default function WhoTheyAre({ recs = [] }) {
-  const lines = whoLines(recs);
-  if (!lines.length) return null;
+  const [all, setAll] = useState(false);
+  const every = grouped(whoLines(recs));
+  if (!every.length) return null;
+  const lines = all ? every : every.slice(0, SHOWN);
   return (
-    <ul className="text-xs" data-testid="who-they-are">
-      {lines.map((l, i) => (
-        <li key={`${l.app}-${l.text}-${i}`} className={l.fix ? 'text-[#8C2F2F] font-semibold' : 'text-[#5A5751]'}>
-          {l.app}: {l.text}. {l.connected ? 'Connected' : 'Not connected'}
-        </li>
-      ))}
-    </ul>
+    <div>
+      <ul className="text-xs" data-testid="who-they-are">
+        {lines.map((l, i) => (
+          <li key={`${l.app}-${l.text}-${i}`} className={l.fix ? 'text-[#8C2F2F] font-semibold' : 'text-[#5A5751]'}>
+            {l.app}: {l.text}. {l.connected ? 'Connected' : 'Not connected'}
+            {l.times > 1 ? `, ${l.times} times` : ''}
+          </li>
+        ))}
+      </ul>
+      {every.length > SHOWN && (
+        <button
+          type="button"
+          aria-expanded={all}
+          className="min-h-[44px] text-xs font-semibold underline focus:outline focus:outline-2"
+          onClick={() => setAll(!all)}
+        >
+          {all ? 'Show fewer' : `Show all ${every.length}`}
+        </button>
+      )}
+    </div>
   );
 }
 

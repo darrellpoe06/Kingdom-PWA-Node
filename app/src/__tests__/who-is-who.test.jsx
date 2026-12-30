@@ -45,6 +45,13 @@ describe('the number to watch', () => {
 describe('on the screen', () => {
   it('each record says the app, what they are, and whether it is connected', async () =>
     expect(await show(<WhoTheyAre recs={[rec('tenant', false, '1 Practice')]} />)).toBe('Homes: Tenant, 1 Practice. Not connected'));
+  it('the same record many times is one line, and a long list waits behind one tap (DR-2531)', async () => {
+    const many = [...Array(20).fill(rec('applicant', true, '1 Practice')), ...['a', 'b', 'c', 'd', 'e'].map((x) => rec('applicant', true, x))];
+    expect(await show(<WhoTheyAre recs={many} />)).toContain('1 Practice. Connected, 20 times');
+    expect(box.querySelectorAll('li')).toHaveLength(4);
+    await act(async () => box.querySelector('button').click());
+    expect(box.querySelectorAll('li')).toHaveLength(6);
+  });
   it('nothing on record adds nothing to the row', async () => expect(await show(<WhoTheyAre recs={[]} />)).toBe(''));
   it('a read that failed is never shown as "everyone is connected"', async () =>
     expect(await show(<NotConnected got={{ ok: false, reason: 'offline' }} />)).toContain('could not be read'));
