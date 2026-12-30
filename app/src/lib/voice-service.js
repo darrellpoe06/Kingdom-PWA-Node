@@ -436,6 +436,8 @@ export function _resetLiteVoiceForTests() { liteDownUntil = 0; liteDownKey = '';
 // play the screen refused is not a dark road at all; a slow answer rests the
 // road briefly; a locked door or a missing route rests it longer (and a locked
 // door opens again the moment the device holds a new key, mayTryLiteVoice).
+/** The house does not have the voice picked by name (yet): not a road that is down (DR-2533). */
+export const NO_SUCH_VOICE = 'voice-lite-no-such-voice';
 export const LITE_REST_MS = Object.freeze({ timeout: 30 * 1000, road: 45 * 1000, locked: LITE_DOWN_MS });
 /** Is this a play the browser refused (a gesture matter), not a voice fault? Pure. */
 export function isPlayRefusal(reason) {
@@ -445,6 +447,7 @@ export function isPlayRefusal(reason) {
 export function liteRestFor(reason) {
   const r = String(reason || '');
   if (!r || isPlayRefusal(r) || r === 'voice-lite-503' || r === 'empty-text') return 0;
+  if (r === NO_SUCH_VOICE) return 0; // it answered; that voice is not in the house
   if (r === 'voice-lite-timeout') return LITE_REST_MS.timeout;
   if (/^voice-lite-(401|403|404|not-audio)$/.test(r)) return LITE_REST_MS.locked;
   return LITE_REST_MS.road;
@@ -488,7 +491,7 @@ const LITE_RETRY_BASE_MS = 600;
 function liteTransient(err) {
   const e = String(err || '');
   if (!e || e === 'voice-lite-timeout' || e === 'empty-text' || e === 'no-fetch') return false;
-  if (/^voice-lite-(401|403|404|not-audio|empty)$/.test(e)) return false;
+  if (/^voice-lite-(401|403|404|not-audio|empty|no-such-voice)$/.test(e)) return false;
   return true;
 }
 
@@ -550,11 +553,18 @@ async function synthesizeLiteOnce({ text, voice = 'male', format, speed = 1, tim
     const res = await f(`${base}${LITE_VOICE_PATH}`, {
       method: 'POST', headers, body: JSON.stringify({ text: body, voice, format: want, ...(voiceSpeedFor(speed) !== 1 ? { speed: voiceSpeedFor(speed) } : {}) }), signal: ctrl ? ctrl.signal : undefined,
     });
+    if (res && res.status === 409) return { error: NO_SUCH_VOICE };
     if (!res || !res.ok) return { error: `voice-lite-${res ? res.status : 'no-response'}` };
     const ctype = (res.headers && typeof res.headers.get === 'function' && res.headers.get('Content-Type')) || '';
     // A route that fell through to the app shell answers 200 with HTML; that
     // is not a voice, and must never be played as one.
     if (ctype && !/^audio\//i.test(ctype)) return { error: 'voice-lite-not-audio' };
+    // A voice picked by name is that voice or none (DR-2533): a house server that does not have it answers in its
+    // default man, and says so by leaving the name off.
+    if (voice !== 'male' && voice !== 'female') {
+      const who = (res.headers && typeof res.headers.get === 'function' && res.headers.get('X-Voice-Lite-Voice')) || '';
+      if (who !== voice) return { error: NO_SUCH_VOICE };
+    }
     const blob = await res.blob();
     if (!blob || !blob.size) return { error: 'voice-lite-empty' };
     // The blob rides along so the reader can keep the clip on the device

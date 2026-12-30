@@ -157,7 +157,7 @@ describe('liteClipFor: saved first, the road bounded, a miss remembered', () => 
     const blob = { size: 10 };
     const synth = vi.fn();
     const get = liteClipFor('male', { synth, cache: () => ({ get: async () => blob }), makeUrl: () => 'blob:saved' });
-    expect(await get('Hello there.', 0, 1)).toEqual({ url: 'blob:saved', saved: true });
+    expect(await get('Hello there.', 0, 1)).toMatchObject({ url: 'blob:saved', saved: true });
     expect(synth).not.toHaveBeenCalled();
   });
 
@@ -174,7 +174,7 @@ describe('liteClipFor: saved first, the road bounded, a miss remembered', () => 
     const put = vi.fn(async () => true);
     const synth = vi.fn(async () => ({ url: 'blob:road', blob: { size: 9 } }));
     const get = liteClipFor('male', { synth, cache: () => ({ get: async () => null, put }) });
-    expect(await get('Hello there.', 3, 1)).toEqual({ url: 'blob:road' });
+    expect(await get('Hello there.', 3, 1)).toMatchObject({ url: 'blob:road' });
     expect(synth).toHaveBeenCalledWith(expect.objectContaining({ timeoutMs: 60000 }));
     expect(put).toHaveBeenCalled();
   });

@@ -441,8 +441,9 @@ export function createClipSource({ keys, fetchBlob, cache, makeUrl, isAudio = lo
         let got;
         try { got = await fetchBlob(i, timeoutMs); } catch (e) { got = { error: (e && e.message) || 'fetch-failed' }; }
         if (got && got.blob && got.blob.size) {
-          if (await isAudio(got.blob)) await cache.put(keys[i], got.blob);
-          else got = { error: 'voice-lite-not-audio' };
+          if (await isAudio(got.blob)) {
+            if (got.keep !== false) await cache.put(keys[i], got.blob); // a stand-in is played, never kept under this voice's name (DR-2533)
+          } else got = { error: 'voice-lite-not-audio' };
         }
         return got || { error: 'fetch-failed' };
       })().finally(() => inflight.delete(i)));

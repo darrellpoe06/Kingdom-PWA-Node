@@ -182,7 +182,11 @@ export function useScrolledDeep() {
 /** Back to the top of the page, honoring reduced motion (gentle-motion.js). */
 export function scrollPageToTop() {
   if (typeof window === 'undefined') return;
+  const from = window.scrollY || 0;
   try { window.scrollTo({ top: 0, behavior: motionBehavior() }); } catch (_) { window.scrollTo(0, 0); }
+  // A gentle scroll is dropped when the page moves under it (a picture landing, a panel closing). Asked for the top,
+  // the page gets there (DR-2533).
+  setTimeout(() => { if (from > 2 && (window.scrollY || 0) > from / 2) window.scrollTo(0, 0); }, 900);
 }
 
 // THE FAMILY LOOK. The text-size row's unselected chip is a white square with a

@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTextToSpeech, waitForVoices, PHONE_DEFAULT_VOICE } from './tts.js';
 import { takeFloor } from './voice-floor.js';
 import {
-  useReadingVoice, isPersonVoiceId, personKeyOf, isSystemVoiceId, SYSTEM_VOICE_ID, HOUSE_MAN_ID, HOUSE_WOMAN_ID, personVoiceId,
+  useReadingVoice, isPersonVoiceId, personKeyOf, isSystemVoiceId, SYSTEM_VOICE_ID, HOUSE_MAN_ID, HOUSE_WOMAN_ID, houseVoiceId, personVoiceId,
 } from './reading-voice.js';
 import { mergeVoiceCatalog, canCloneVoice, isVoiceEntitled, resolveVoiceProvider, KIND, SYSTEM_VOICE } from './voice-registry.js';
 import { buildStandInAssignments, resolveVoiceURIForId, standInPitch } from './voice-assignment.js';
@@ -26,7 +26,7 @@ import { buildStandInAssignments, resolveVoiceURIForId, standInPitch } from './v
 // sound shaped for it, so one engine voice can be several readers.
 import { loadVoiceShapes, saveVoiceShape, shapeFor, clampPitch, nextPitch } from './voice-shape.js';
 import { loadPersonaVoiceMap } from './persona-voice-prefs.js';
-import { isVoiceServiceReady, synthesizeSpeech, activeVoiceEndpoint, builtInVoiceSupport, voiceServiceHealth, voiceServiceEngine, probeVoiceService, speakTimeoutFor, mayAttemptStudio, isStudioRoadProblem, synthesizeLite, mayTryLiteVoice, markLiteVoiceMiss, isPlayRefusal, liteVoiceReasonText, LITE_FIRST_TIMEOUT_MS, SPEAK_TIMEOUT_MS, voiceSpeedFor, residualRate } from './voice-service.js';
+import { NO_SUCH_VOICE, isVoiceServiceReady, synthesizeSpeech, activeVoiceEndpoint, builtInVoiceSupport, voiceServiceHealth, voiceServiceEngine, probeVoiceService, speakTimeoutFor, mayAttemptStudio, isStudioRoadProblem, synthesizeLite, mayTryLiteVoice, markLiteVoiceMiss, isPlayRefusal, liteVoiceReasonText, LITE_FIRST_TIMEOUT_MS, SPEAK_TIMEOUT_MS, voiceSpeedFor, residualRate } from './voice-service.js';
 import { chunkForClips, createClipQueue, speakPieceOnPhone } from './clip-queue.js';
 import { clipKey, createClipSource, deviceClipCache, AHEAD_CONCURRENCY } from './clip-cache.js';
 import { joinClipBlobs } from './joined-clip.js';
@@ -52,7 +52,8 @@ import { MY_VOICE, myVoiceLabel, myVoiceStatus, myVoiceLine } from './my-voice.j
 import { hasBridgeToken } from './nas-photos.js';
 import { provisionBridgeToken } from './bridge-provision.js';
 import { setDownloadVoice } from './lesson-downloads.js';
-import { genderOfPick, houseVoiceURI, readingPitch } from './whose-voice.js';
+import { genderOfPick, voiceKeyOfPick, houseVoiceURI, readingPitch } from './whose-voice.js';
+import { DEVICE_VOICES } from './our-voices.js';
 import { newReadingPin, deviceVoiceForPin, genderOfDeviceVoice } from './reading-voice-pin.js';
 import { createTripLog } from './reader-trip.js';
 import { useReadingHold } from './update-while-reading.js';
@@ -326,6 +327,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     const sysDev = assignments[SYSTEM_VOICE.id];
     const out = [{ id: SYSTEM_VOICE_ID, label: 'System voice', group: 'Default', ai: false, entitled: true, usable: true, deviceVoice: sysDev ? sysDev.name : null }];
     for (const [id, label] of [[HOUSE_MAN_ID, 'Man’s voice'], [HOUSE_WOMAN_ID, 'Woman’s voice']]) out.push({ id, label, group: 'Default', ai: false, entitled: true, usable: true });
+    for (const [key, v] of Object.entries(DEVICE_VOICES)) if (key !== 'male' && key !== 'female') out.push({ id: houseVoiceId(key), label: `${v.person} (${v.kind === 'female' ? 'woman' : 'man'})`, group: 'Default', ai: false, entitled: true, usable: true });
     for (const v of personalVoices) {
       const mine = samplesHere.has(v.personKey);
       // Only consented personal voices are offerable -- and the listener's
@@ -586,7 +588,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
       const v = personalVoices.find((x) => x.personKey === personKeyOf(voiceId));
       return v && v.gender === 'female' ? 'female' : 'male';
     }
-    return genderOfPick(voiceId); // the lesson player asks the same place (DR-2426)
+    return voiceKeyOfPick(voiceId); // the lesson player asks the same place (DR-2426), by name when one was picked (DR-2533)
   }, [voiceId, personalVoices]);
   // A download saves the pieces in the voice this reader reads in (DR-0722).
   useEffect(() => { setDownloadVoice(liteVoiceFor()); }, [liteVoiceFor]);
@@ -594,7 +596,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
   /** Play `clean` in the NAS audio voice. Resolves true once the first piece plays. */
   const playLiteVoice = useCallback(async (clean, gen = readGenRef.current) => {
     // The reading's pinned gender (DR-0654), never a fresh choice mid-reading.
-    const voice = (readingPinRef.current && readingPinRef.current.gender) || liteVoiceFor();
+    const voice = (readingPinRef.current && readingPinRef.current.key) || liteVoiceFor();
     // Pieces are cut from the text AS WRITTEN, so piece i is highlight segment
     // i; each piece is turned into its spoken form on its own way out
     // (DR-0653). Cutting the SPOKEN form moves the cuts wherever the spoken
@@ -641,6 +643,8 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
       if (got.error) {
         const d = await deviceVoicePiece(forVoice(t), sp, voice);
         if (d) { trip().note('device-voice', { ms: d.ms, audioSeconds: d.audioSeconds }); got = d; }
+        // The house has not got this named voice yet: its man or woman reads, and is not kept under this name (DR-2533).
+        else if (got.error === NO_SUCH_VOICE) got = { ...(await synthesizeLite({ text: forVoice(t), voice: genderOfPick(voiceId), speed: sp, timeoutMs })), keep: false };
       }
       // The source keeps the blob and makes its own URL for the player.
       if (got.url) { try { URL.revokeObjectURL(got.url); } catch (_) { /* ignore */ } }
@@ -828,7 +832,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
         .catch(() => { /* a piece not kept is fetched when it is reached */ });
     }
     return ok || queueRef.current === null;
-  }, [liteVoiceFor, setNotice, markVoice]);
+  }, [voiceId, liteVoiceFor, setNotice, markVoice]);
 
   // THE ONE HAND-OFF TO THE DEVICE VOICE (DR-0654). Every path that moves a
   // reading from an audio voice to the phone's own voice comes through here:
@@ -840,7 +844,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
   deviceRestRef.current = async (rest, reason, { anyVoice = false } = {}) => {
     silenceAudio();
     trip().note('handoff', { reason: reason || '' });
-    const pin = readingPinRef.current || (readingPinRef.current = newReadingPin(liteVoiceFor()));
+    const pin = readingPinRef.current || (readingPinRef.current = newReadingPin(genderOfPick(voiceId, personalVoices), liteVoiceFor()));
     // The voice list can still be empty on a cold phone; wait for it rather
     // than let the phone's default (any gender) take the reading.
     let voices = tts.voices || [];
@@ -1006,7 +1010,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
   /** True when every piece of this reading, in the voice it will read in, is on the device. */
   const savedOnDevice = useCallback(async (text) => {
     try {
-      const voice = (readingPinRef.current && readingPinRef.current.gender) || liteVoiceFor();
+      const voice = (readingPinRef.current && readingPinRef.current.key) || liteVoiceFor();
       const chunks = chunkForClips(String(text || '').trim());
       if (!chunks.length) return false;
       const s = await deviceClipCache().status(chunks.map((c) => clipKey({ voice, text: forVoice(c.text) })));
@@ -1091,10 +1095,10 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     // (a paragraph jump, the hand-over into the dark, a pick-up) CONTINUES
     // that reading and keeps its pin; a read from rest starts a new one.
     const continuing = readingNowRef.current && !!readingPinRef.current;
-    if (!continuing) readingPinRef.current = newReadingPin(liteVoiceFor());
+    if (!continuing) readingPinRef.current = newReadingPin(genderOfPick(voiceId, personalVoices), liteVoiceFor());
     if (!continuing) { if (trip().open()) trip().end('left'); trip().start({ title: title || '' }); }
     // The man's voice kept on the phone by itself, on wifi only (DR-1494).
-    if (!continuing) keepVoiceOnWifi({ voice: readingPinRef.current.gender, note: (k, d) => trip().note(k, d) });
+    if (!continuing) keepVoiceOnWifi({ voice: readingPinRef.current.key, note: (k, d) => trip().note(k, d) });
     setNotice('');
     setStandInWhy('');
     stopCloud();
