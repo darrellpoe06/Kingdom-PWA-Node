@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L686 doers of the Word, not hearers only: the promises without the commandments, such were some of you (DR-2565)
+    'll686-',
     // L679 the powers the nations served and the name above every name (DR-2448)
     'll679-',
     'll674-',
