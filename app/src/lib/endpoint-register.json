@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 423,
+    "tables": 424,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1290,6 +1290,12 @@
       "definedIn": "infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql",
       "rls": true,
       "policies": 4
+    },
+    {
+      "table": "church_clocks",
+      "definedIn": "infra/supabase/migrations-auto/0461-a-clock-for-every-service.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "church_devices",

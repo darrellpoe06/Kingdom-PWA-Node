@@ -10,24 +10,43 @@ import { clockFace, countdownFor, speakersPart } from '../lib/service-clock.js';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const NOW = Date.parse('2026-12-31T18:00:00Z'); // noon in Champaign
 const ago = (min) => new Date(NOW - min * 60000).toISOString();
-const run = (min, minutes, by = 'hand') => ({ at: new Date(NOW).toISOString(), may: true, service: null, running: { id: 'r', title: 'The message', minutes, since: ago(min), by } });
+const run = (min, minutes, by = 'hand') => ({
+  at: new Date(NOW).toISOString(),
+  may: true,
+  service: null,
+  running: { id: 'r', title: 'The message', minutes, since: ago(min), by },
+});
 
 describe('what the clock says', () => {
   it('the time it is, and the time left; then the last minutes; then by how much it went past', () => {
     expect(clockFace(run(10, 35), NOW)).toMatchObject({ time: '12:00 PM', left: '25:00', note: 'left', state: 'on' });
     expect(clockFace(run(31, 35), NOW).state).toBe('last');
     expect(clockFace(run(37, 35), NOW)).toMatchObject({ left: '2:00', note: 'past the time', state: 'over' });
-    expect(clockFace({ service: { title: 'Service', starts_at: new Date(NOW + 90 * 60000).toISOString() } }, NOW)).toMatchObject({ left: '1:30:00', note: 'until we begin' });
+    expect(clockFace({ service: { title: 'Service', starts_at: new Date(NOW + 90 * 60000).toISOString() } }, NOW)).toMatchObject({
+      left: '1:30:00',
+      note: 'until we begin',
+    });
     expect(clockFace(null, NOW)).toMatchObject({ time: '12:00 PM', left: '' });
   });
   it('the wall counts down to every service by itself, only over the welcome screen, and stops soon after it begins', () => {
     const at = (min) => ({ title: 'New Year’s Eve Service', starts_at: new Date(NOW + min * 60000).toISOString() });
     expect(countdownFor({ kind: 'welcome' }, at(10), NOW)).toMatchObject({ kind: 'countdown', title: 'New Year’s Eve Service begins in', done: 'Welcome!' });
     expect(countdownFor({ kind: 'welcome' }, at(-1), NOW)).toBeTruthy();
-    for (const [scene, min] of [[{ kind: 'welcome' }, 40], [{ kind: 'welcome' }, -5], [{ kind: 'picture' }, 5], [{ kind: 'black' }, 5]]) expect(countdownFor(scene, at(min), NOW)).toBeNull();
+    for (const [scene, min] of [
+      [{ kind: 'welcome' }, 40],
+      [{ kind: 'welcome' }, -5],
+      [{ kind: 'picture' }, 5],
+      [{ kind: 'black' }, 5],
+    ])
+      expect(countdownFor(scene, at(min), NOW)).toBeNull();
   });
   it('the minutes come from the speaker’s line in the order', () => {
-    expect(speakersPart([{ title: 'Welcome', plannedMinutes: 5 }, { title: 'The Message', plannedMinutes: 40 }])).toEqual({ title: 'The Message', minutes: 40 });
+    expect(
+      speakersPart([
+        { title: 'Welcome', plannedMinutes: 5 },
+        { title: 'The Message', plannedMinutes: 40 },
+      ])
+    ).toEqual({ title: 'The Message', minutes: 40 });
     expect(speakersPart([]).minutes).toBe(35);
   });
 });
@@ -52,7 +71,10 @@ describe('on the screen', () => {
     }),
     pastClocks: async () => [{ id: 'p', title: 'The message', minutes: 35, began_at: ago(60), ended_at: ago(18) }],
   };
-  const wait = () => act(async () => { await vi.advanceTimersByTimeAsync(600); });
+  const wait = () =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(600);
+    });
   const show = async (el) => {
     root = createRoot(document.body.appendChild(document.createElement('div')));
     await act(async () => root.render(el));
@@ -93,7 +115,9 @@ describe('on the screen', () => {
     await show(<ServiceClock io={io} />);
     expect(document.body.textContent).not.toMatch(/Start the speaker/);
     held = null;
-    await act(async () => { await vi.advanceTimersByTimeAsync(61000); });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(61000);
+    });
     expect(document.body.textContent).toMatch(/No signal. It goes on counting here/);
     expect(document.querySelector('[data-testid="clock-left"]').textContent).toMatch(/^28:/);
   });

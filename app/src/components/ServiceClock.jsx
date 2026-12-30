@@ -32,7 +32,13 @@ function ForTheSpeaker({ face, onClose }) {
       <div style={{ fontSize: 'min(9cqw, 12cqh)', color: '#CFC9BD' }}>{face.time}</div>
       <div
         role="timer"
-        style={{ fontSize: `min(${face.left.length > 5 ? 20 : 30}cqw, 46cqh)`, fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums', color: TONE[face.state] || '#FAF8F4' }}
+        style={{
+          fontSize: `min(${face.left.length > 5 ? 20 : 30}cqw, 46cqh)`,
+          fontWeight: 700,
+          lineHeight: 1.1,
+          fontVariantNumeric: 'tabular-nums',
+          color: TONE[face.state] || '#FAF8F4',
+        }}
       >
         {face.left || face.time}
       </div>
@@ -127,7 +133,8 @@ export default function ServiceClock({ segments = [], io = LIVE }) {
     setSaid('');
     const got = await what();
     setBusy(false);
-    if (!got.ok) setSaid(got.code === '42501' ? 'The office has not opened the clock to you.' : 'That did not go through. The clock is as it was. Press it again.');
+    if (!got.ok)
+      setSaid(got.code === '42501' ? 'The office has not opened the clock to you.' : 'That did not go through. The clock is as it was. Press it again.');
     await read();
   };
   if (!clock) return null;
@@ -152,7 +159,16 @@ export default function ServiceClock({ segments = [], io = LIVE }) {
         <div className="flex flex-wrap items-end gap-2">
           <label className="text-sm text-[#5A5751]">
             Minutes
-            <input type="number" min="1" max="300" inputMode="numeric" className={`${FIELD} !w-24 block`} value={minutes} placeholder={String(part.minutes)} onChange={(e) => setMinutes(e.target.value)} />
+            <input
+              type="number"
+              min="1"
+              max="300"
+              inputMode="numeric"
+              className={`${FIELD} !w-24 block`}
+              value={minutes}
+              placeholder={String(part.minutes)}
+              onChange={(e) => setMinutes(e.target.value)}
+            />
           </label>
           <button type="button" className={MAIN} disabled={busy} onClick={() => go(() => io.startClock(church, part.title, Math.min(300, given)))}>
             Start the speaker’s timer
@@ -164,7 +180,12 @@ export default function ServiceClock({ segments = [], io = LIVE }) {
           <button type="button" className={BTN} disabled={busy} onClick={() => go(() => io.setClock(church, Math.min(300, Number(running.minutes) + 5)))}>
             5 more minutes
           </button>
-          <button type="button" className={BTN} disabled={busy || Number(running.minutes) <= 5} onClick={() => go(() => io.setClock(church, Number(running.minutes) - 5))}>
+          <button
+            type="button"
+            className={BTN}
+            disabled={busy || Number(running.minutes) <= 5}
+            onClick={() => go(() => io.setClock(church, Number(running.minutes) - 5))}
+          >
             5 fewer
           </button>
           <button type="button" className={BTN} disabled={busy} onClick={() => go(() => io.stopClock(church))}>
