@@ -164,7 +164,7 @@ jobs:
           EOS
           wc -c /tmp/answer.txt
           P="$(openssl rand -hex 32)"
-          echo "SEALED-KEY:$(printf %s "$P" | openssl pkeyutl -encrypt -pubin -inkey probe/pub.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 | base64 | tr -d '\n')"
+          echo "SEALED-KEY:$(printf %s "$P" | openssl pkeyutl -encrypt -pubin -inkey probe/pub.txt -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 | base64 | tr -d '\n')"
           openssl enc -aes-256-cbc -pbkdf2 -iter 10000 -salt -pass "pass:$P" -in /tmp/answer.txt | base64 | tr -d '\n' | fold -w 1000 | sed 's/^/SEALED-BODY:/'
           echo; rm -f /tmp/answer.txt
 
