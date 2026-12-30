@@ -4520,6 +4520,21 @@
       "notes": ""
     },
     {
+      "id": "text-size-bar-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Text size in the bottom bar",
+      "drs": [
+        "DR-2567"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "sov102-he-shall-not-be-afraid-of-evil-tidings",
       "date": "2026-12-01",
       "task": "Sovereign A.I. week 102 from one word over a forwarded technology newsletter (thread 1a182d6b6a581622): a second report of the PHP flaw already taught in sov71 and spm11, built only on what is new; Word first on Psalms 112:7 and Isaiah 8:12; the finder's own headline weighed, two witnesses, neither freeze nor flail, and change the locks when memory could be read; four hand-written bands, every verse generator-filled from the KJV; the repository measured for PHP.",
@@ -8221,6 +8236,21 @@
       "notes": "Ships with both variables unset; no house runner has taken a job yet."
     },
     {
+      "id": "way-out-of-wall-2026-12-30",
+      "date": "2026-12-30",
+      "task": "A way out of the wall",
+      "drs": [
+        "DR-2574"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "dr-1857-witness-measures-second-road",
       "date": "2026-12-09",
       "task": "Site witness measures the second road (tunnel) before a sign-in verdict",
@@ -8477,6 +8507,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 4,
       "notes": "Measured in Chromium: 307 to 255 px at 901 wide, 328 to 276 at 412."
+    },
+    {
+      "id": "service-clock-2026-12-30",
+      "date": "2026-12-30",
+      "task": "A clock for every service",
+      "drs": [
+        "DR-2570"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 18,
+      "notes": ""
     },
     {
       "id": "dr-1412-record-figures-fit",
@@ -9019,6 +9064,22 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "ari-and-questions-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Ari finds the right lesson; questions match each level",
+      "drs": [
+        "DR-2561",
+        "DR-2562"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 30,
       "notes": ""
     },
     {
@@ -11766,6 +11827,21 @@
       "notes": ""
     },
     {
+      "id": "every-word-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Every word of a family voice is heard",
+      "drs": [
+        "DR-2569"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "a-timeout-does-not-kill-the-witness",
       "date": "2026-12-15",
       "task": "The site probe crashed on a curl timeout and filed 'the probe crashed before reporting' instead of the six-day-old sign-in outage it had already measured. Guarded both unguarded captures and gated the class.",
@@ -13409,6 +13485,21 @@
       "wallClockHours": 1.2,
       "estimateWithoutAiHours": 12,
       "notes": "House prayer made from each lesson's title and first anchor reference; written prayers for the existing library are not done."
+    },
+    {
+      "id": "waiting-list-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Approved, on the waiting list",
+      "drs": [
+        "DR-2566"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
     },
     {
       "id": "sov90-let-your-yea-be-yea",

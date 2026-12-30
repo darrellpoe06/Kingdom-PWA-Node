@@ -118,7 +118,7 @@ export function AdvisementBanner() {
       cta: 'Visit thechurchofthelivinggod.com',
       url: FAMILY_MINISTRIES.colg.siteUrl,
       tag: 'Faith Community',
-      accent: '#B85838',
+      ink: 'text-[#B85838]',
     },
     {
       brand: FAMILY_MINISTRIES.tlc.name,
@@ -127,7 +127,7 @@ export function AdvisementBanner() {
       cta: 'Book a Session →',
       url: FAMILY_MINISTRIES.tlc.bookingUrl,
       tag: 'Mental Health',
-      accent: '#5A6E3D',
+      ink: 'text-[#5A6E3D]',
     },
     {
       brand: 'COLG · YouTube Live',
@@ -136,7 +136,7 @@ export function AdvisementBanner() {
       cta: 'Watch on YouTube →',
       url: FAMILY_MINISTRIES.colg.youtubeUrl,
       tag: 'Live Worship',
-      accent: '#B85838',
+      ink: 'text-[#B85838]',
     },
     {
       brand: FAMILY_MINISTRIES.poeProperties.name,
@@ -145,7 +145,7 @@ export function AdvisementBanner() {
       cta: 'Inquire about availability',
       url: FAMILY_MINISTRIES.poeProperties.contact,
       tag: 'Housing',
-      accent: '#5A6E3D',
+      ink: 'text-[#5A6E3D]',
     },
     {
       brand: `COLG · ${FAMILY_MINISTRIES.assembly.name}`,
@@ -154,7 +154,7 @@ export function AdvisementBanner() {
       cta: 'Learn more →',
       url: FAMILY_MINISTRIES.assembly.infoUrl,
       tag: 'Event',
-      accent: '#B85838',
+      ink: 'text-[#B85838]',
     },
     {
       brand: 'COLG · Bible Reading Challenge 2026',
@@ -163,7 +163,7 @@ export function AdvisementBanner() {
       cta: 'See the reading plan →',
       url: 'https://www.thechurchofthelivinggod.com/bible-reading-challenge-2026.html',
       tag: 'Discipleship',
-      accent: '#B85838',
+      ink: 'text-[#B85838]',
     },
   ];
 
@@ -186,13 +186,13 @@ export function AdvisementBanner() {
       </div>
       <a href={a.url} target="_blank" rel="noopener noreferrer" className="block p-4 hover:bg-[#FAF8F4] transition-colors">
         <div className="flex items-baseline justify-between gap-3 mb-1 flex-wrap">
-          <div className="text-[0.625rem] uppercase tracking-[0.25em] font-semibold" style={{ color: a.accent }}>{a.tag}</div>
+          <div className={`text-[0.625rem] uppercase tracking-[0.25em] font-semibold ${a.ink}`}>{a.tag}</div>
           <div className="text-[0.625rem] uppercase tracking-wider text-[#5A5751]">{index + 1} of {advisements.length}</div>
         </div>
         <h3 className="text-base sm:text-lg mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.01em' }}>{a.brand}</h3>
         <p className="text-sm mb-1" style={{ fontFamily: '"Fraunces", serif', fontStyle: 'italic' }}>{a.tagline}</p>
         <p className="text-xs text-[#5A5751] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>{a.detail}</p>
-        <div className="text-[0.625rem] uppercase tracking-wider font-semibold" style={{ color: a.accent }}>{a.cta} →</div>
+        <div className={`text-[0.625rem] uppercase tracking-wider font-semibold ${a.ink}`}>{a.cta} →</div>
       </a>
       <div className="px-3 py-1.5 border-t border-[#E8E4DC] text-[0.5625rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>
         Foundation tier · Family ministries & businesses are highlighted to all free users. Paid tiers don't see this.

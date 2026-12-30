@@ -11,6 +11,7 @@ import AskAri from './AskAri.jsx';
 import { ARI } from '../../lib/ari.js';
 import { Icon, CoverImage, saved, KeyPoints, ScriptureList } from './lesson-parts.jsx';
 import { ExperienceToolsContext } from './LessonExperienceTools.jsx';
+import { withLevelQuiz } from '../../lib/quiz-at-level.js';
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 const NOTES_KEY = (id) => `poe-lesson-experience:${id}:notes`;
@@ -35,7 +36,8 @@ function StudySection({ icon, title, open = false, children }) {
 // STUDY — the reference's study guide, filled only from the lesson's own
 // fields: anchor + verses, big idea + benefits, discussion prompts, the
 // in-app practice and the REAL quiz with its real explanations.
-export default function StudyMode({ lesson, record, number, verses, conversation = null, toExam = false }) {
+export default function StudyMode({ lesson: whole, level = 'adult', record, number, verses, conversation = null, toExam = false }) {
+  const lesson = withLevelQuiz(whole, level); // the questions of the level being read (DR-2562)
   const tools = React.useContext(ExperienceToolsContext);
   const [notes, setNotes] = useState(() => saved.get(NOTES_KEY(lesson.id), ''));
   const prompts = lesson.facilitator?.discussionPrompts || [];

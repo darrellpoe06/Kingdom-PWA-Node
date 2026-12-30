@@ -35,6 +35,7 @@ import { COLG_DEFAULT_CHURCH } from '../lib/default-church.js';
 import { parseEmailOrder } from '../lib/order-import.js';
 import { orderDocuments, orderReadFailure, readOrderText } from '../lib/order-from-document.js';
 import { confirmThen } from '../lib/confirm-action.js';
+import ServiceClock from './ServiceClock.jsx';
 import { OrderLine } from './OrderLines.jsx';
 import UiIcon from './UiIcon.jsx';
 import SectionTabs from './SectionTabs.jsx';
@@ -741,6 +742,7 @@ export default function ServiceProgram() {
             ))}
           </TabScroll>
 
+          <ServiceClock segments={segments} />
           {/* Program header */}
           <div className="bg-white border border-[#1A1815] p-3 mb-3">
             <div className="flex items-baseline justify-between gap-2 flex-wrap">

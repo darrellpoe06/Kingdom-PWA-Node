@@ -23,6 +23,7 @@ import React from 'react';
 import StudyQuiz from './StudyQuiz.jsx';
 import { LessonPartsContext } from './lesson-parts-context.js';
 import { ExperienceToolsContext } from './LessonExperienceTools.jsx';
+import { withLevelQuiz } from '../../lib/quiz-at-level.js';
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 export const GROWN_LEVELS = Object.freeze(['adult', 'senior']);
@@ -72,7 +73,8 @@ export function PartNav({ level }) {
   );
 }
 
-export default function LessonEnd({ lesson, level = 'adult', onFullPage = null }) {
+export default function LessonEnd({ lesson: whole, level = 'adult', onFullPage = null }) {
+  const lesson = withLevelQuiz(whole, level);
   const tools = React.useContext(ExperienceToolsContext);
   if (!lesson || !lesson.id) return null;
   const questions = (lesson.quiz && lesson.quiz.questions) || [];
@@ -90,12 +92,12 @@ export default function LessonEnd({ lesson, level = 'adult', onFullPage = null }
             <p className="le-end-sub">
               {questions.length} question{questions.length === 1 ? '' : 's'} on this lesson. Answer each one and you are graded here.
             </p>
-            <StudyQuiz lesson={lesson} tools={tools} />
+            <StudyQuiz key={level} lesson={lesson} tools={tools} />
           </div>
         ) : (
           <details className="le-end-quiz le-end-quiz--fold" data-testid="le-end-quiz">
-            <summary className={`le-end-summary ${RING}`}>Check Your Understanding ({questions.length} grown-up questions)</summary>
-            <StudyQuiz lesson={lesson} tools={tools} />
+            <summary className={`le-end-summary ${RING}`}>Check Your Understanding ({questions.length} questions)</summary>
+            <StudyQuiz key={level} lesson={lesson} tools={tools} />
           </details>
         ))}
       {(share || downloads) && (

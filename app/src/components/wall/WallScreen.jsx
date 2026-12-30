@@ -1,11 +1,13 @@
 // The computer that IS the wall (DR-2529). It shows what it is told, full screen, with nothing else on it. It holds its own key, so
 // nobody has to be signed in on it, and when the internet drops it keeps showing what is up.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import LeaveTheWall from './LeaveTheWall.jsx';
 import WallStage from './WallStage.jsx';
 import WallVideo from './WallVideo.jsx';
 import { askTheWall, keepWallKey, nextAsk, pressedHere, readPicture, readPlan, wallBell, wallKey } from '../../lib/church-wall.js';
 import { picturesOf, runTo, sceneAt, stepFrom } from '../../lib/church-wall-plan.js';
 import { asData, keepPlan, keptPlan, letGo, pictureFor } from '../../lib/church-wall-kept.js';
+import { countdownFor, nextForWall } from '../../lib/service-clock.js';
 import { useScreenAwake } from '../../lib/screen-awake.js';
 
 const LAST = 'church-wall-last';
@@ -22,6 +24,7 @@ export default function WallScreen() {
   const [key] = useState(wallKey);
   const [on, setOn] = useState(false); // the one tap that lets a browser fill the screen and play sound
   const [gone, setGone] = useState(false);
+  const [leaving, setLeaving] = useState(false); // somebody at this computer wants out (DR-2574)
   const [up, setUp] = useState(() => last() || { version: 0, showing: { kind: 'welcome' } });
   const [pictures, setPictures] = useState({});
   const [still, setStill] = useState(false);
@@ -33,7 +36,7 @@ export default function WallScreen() {
   const skew = useRef(0); // the church computer's clock may be wrong: the server's is used
   const said = useRef({});
   const state = useRef({});
-  state.current = { up, on, plan, alone };
+  state.current = { up, on, plan, alone, leaving };
   useScreenAwake(on, 'church-wall');
 
   const now = () => Date.now() + skew.current;
@@ -165,6 +168,23 @@ export default function WallScreen() {
       if (here.part !== up.run?.part || up.run?.plan !== plan.id) scene = sceneAt(plan, here);
     }
   }
+  // Before every service the welcome screen counts down to it by itself (DR-2570). Whatever somebody put up is left alone.
+  const [service, setService] = useState(null);
+  useEffect(() => {
+    if (!key) return undefined;
+    const get = () => nextForWall(key).then((g) => g.ok && setService(g.data));
+    get();
+    const id = setInterval(get, 2 * 60000);
+    return () => clearInterval(id);
+  }, [key]);
+  const [, minute] = useState(0);
+  const waits = scene?.kind === 'welcome' && !!service;
+  useEffect(() => {
+    if (!waits) return undefined;
+    const id = setInterval(() => minute((n) => n + 1), 5000);
+    return () => clearInterval(id);
+  }, [waits]);
+  scene = countdownFor(scene, service, now()) || scene;
   const at = useRef(null);
   at.current = here || (up.run?.plan ? up.run : null);
 
@@ -173,8 +193,8 @@ export default function WallScreen() {
     if (!on || !key) return undefined;
     const by = { ArrowRight: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, PageUp: -1 };
     const press = (e) => {
-      const { plan: p } = state.current;
-      if (!by[e.key] || !p) return;
+      const { plan: p, leaving: asked } = state.current;
+      if (!by[e.key] || !p || asked) return; // the space bar presses a button of the way out, and moves nothing
       const t = now();
       const run = at.current?.plan === p.id ? at.current : null;
       const near = Math.abs(t - new Date(p.starts_at).getTime()) < SOON;
@@ -199,13 +219,23 @@ export default function WallScreen() {
     };
     wake();
     window.addEventListener('pointermove', wake);
+    window.addEventListener('pointerdown', wake);
     window.addEventListener('keydown', wake);
     return () => {
       clearTimeout(timer);
       window.removeEventListener('pointermove', wake);
+      window.removeEventListener('pointerdown', wake);
       window.removeEventListener('keydown', wake);
     };
   }, []);
+
+  // Escape is the way out everywhere else. The first one leaves full screen, which the browser does itself; the next one asks.
+  useEffect(() => {
+    if (!key) return undefined;
+    const out = (e) => e.key === 'Escape' && setLeaving((v) => !v);
+    window.addEventListener('keydown', out);
+    return () => window.removeEventListener('keydown', out);
+  }, [key]);
 
   const start = () => {
     setOn(true);
@@ -265,6 +295,10 @@ export default function WallScreen() {
         <button type="button" style={btn} onClick={start} autoFocus>
           Start the wall
         </button>
+        <button type="button" style={{ ...btn, background: 'transparent', color: '#FAF8F4', border: '2px solid #FAF8F4' }} onClick={() => setLeaving(true)}>
+          Leave the wall
+        </button>
+        {leaving && <LeaveTheWall home={home} onStay={() => setLeaving(false)} />}
       </div>
     );
   }
@@ -291,11 +325,19 @@ export default function WallScreen() {
           )
         }
       />
-      {!still && !document.fullscreenElement && (
-        <button type="button" onClick={start} style={{ ...btn, minHeight: 44, fontSize: '1rem', padding: '0 16px', position: 'fixed', right: 16, bottom: 16 }}>
-          Full screen
-        </button>
+      {!still && !leaving && (
+        <div style={{ position: 'fixed', right: 16, bottom: 16, display: 'flex', gap: 12 }}>
+          {!document.fullscreenElement && (
+            <button type="button" onClick={start} style={{ ...btn, minHeight: 44, fontSize: '1rem', padding: '0 16px' }}>
+              Full screen
+            </button>
+          )}
+          <button type="button" onClick={() => setLeaving(true)} style={{ ...btn, minHeight: 44, fontSize: '1rem', padding: '0 16px' }}>
+            Leave the wall
+          </button>
+        </div>
       )}
+      {leaving && <LeaveTheWall home={home} onStay={() => setLeaving(false)} />}
     </div>
   );
 }

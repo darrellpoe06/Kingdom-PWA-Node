@@ -6,6 +6,8 @@
 //
 // Each row: the ways it is asked, then the answer. The question arrives in small letters with no marks (see `plain`), and
 // God, the Lord and Yahweh all arrive as "yahweh".
+import { LESSON_FOR, LESSON_NAMES, MORE_QUESTIONS } from './first-questions-more.js';
+
 const HE = '(yahweh|jesus|he)';
 export const FIRST_QUESTIONS = Object.freeze(
   [
@@ -293,6 +295,8 @@ export const FIRST_QUESTIONS = Object.freeze(
     ],
   ].map(([ask, answer]) => Object.freeze({ ask, answer }))
 );
+/** Every written answer, the newer set first (DR-2561). */
+export const ALL_QUESTIONS = Object.freeze([...MORE_QUESTIONS.map(([ask, answer, lessonId]) => Object.freeze({ ask, answer, lessonId })), ...FIRST_QUESTIONS]);
 
 /** A question in small letters with no marks, with one name for Yahweh. */
 export function plain(question) {
@@ -307,8 +311,16 @@ export function plain(question) {
     .trim();
 }
 
-export function firstAnswer(question) {
+/** The written answer to a question, and the lesson that teaches it: { answer, lesson }. Null when it is not one of these. */
+export function firstFound(question) {
   const q = plain(question);
-  const hit = q && FIRST_QUESTIONS.find((x) => x.ask.test(q));
-  return hit ? hit.answer : '';
+  const hit = q && ALL_QUESTIONS.find((x) => x.ask.test(q));
+  if (!hit) return null;
+  const id = hit.lessonId || (LESSON_FOR.find(([re]) => re.test(q)) || [])[1];
+  return { answer: hit.answer, lesson: id ? { lessonId: id, courseKey: id.startsWith('lil') ? 'little-learners' : 'living-lessons', title: LESSON_NAMES[id] } : null };
+}
+
+export function firstAnswer(question) {
+  const found = firstFound(question);
+  return found ? found.answer : '';
 }

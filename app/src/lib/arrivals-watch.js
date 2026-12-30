@@ -342,7 +342,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
         const a = await loadApps(client);
         if (!cancelled && a && a.ok) {
           // The home's name, asked for only when somebody is waiting and it is not known yet.
-          if (a.applications.some((r) => r.status === 'submitted' && !r.imported_from && r.rental_id && !state.homes[r.rental_id])) state.homes = { ...state.homes, ...(await loaders.homes(client)) };
+          if (a.applications.some((r) => ['submitted', 'waitlisted'].includes(r.status) && !r.imported_from && r.rental_id && !state.homes[r.rental_id])) state.homes = { ...state.homes, ...(await loaders.homes(client)) };
           state.parts.applications = applicationArrivals(a.applications, state.homes);
         }
       } catch { /* the last application picture stands */ }

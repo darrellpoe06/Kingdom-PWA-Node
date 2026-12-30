@@ -30,6 +30,7 @@ import KidsReader from './KidsReader.jsx';
 import ColoringSheet from '../ColoringSheet.jsx';
 import { GuideBubble, ShotSlot, Shot, AriStar, KZ_FOCUS } from './GuideArt.jsx';
 import { latestTurnFirst } from '../../lib/newest-first.js';
+import { withLevelQuiz } from '../../lib/quiz-at-level.js';
 
 /** Ari's meta for a child in the Kids Zone: child mode on, whichever course the lesson is from. */
 export function kidsTutorMeta(courseKey, band = 'child') {
@@ -337,7 +338,8 @@ export default function KidsAdventure({
       </GuideBubble>
       <div className="kz-panel quiz" data-testid="adventure-quiz">
         <QuizBlock
-          module={{ ...module, readOptionsAloud: band === 'child' }}
+          key={band}
+          module={{ ...withLevelQuiz(module, band), readOptionsAloud: band === 'child' }}
           onRecord={(id, q) => record({ quiz: { passed: q.passed, pct: q.pct, at: q.at, attempts: 1 } })}
         />
         {saved === 'signed-out' && (
