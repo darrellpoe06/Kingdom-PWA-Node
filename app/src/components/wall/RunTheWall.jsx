@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import WallPreview, { PictureFit } from './WallPreview.jsx';
 import PlanAhead from './PlanAhead.jsx';
+import ServiceClock from '../ServiceClock.jsx';
 import RunningPlan from './RunningPlan.jsx';
 import WallChoices from './WallChoices.jsx';
 import { churchInstanceId } from '../../lib/church-instance.js';
@@ -309,6 +310,7 @@ export default function RunTheWall() {
         )}
       </div>
 
+      <ServiceClock />
       {run.plan && (
         <RunningPlan
           church={church}
