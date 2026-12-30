@@ -5,7 +5,7 @@
     "nasServices": 7,
     "nasRoutes": 35,
     "tables": 420,
-    "tablesWithoutRls": 7
+    "tablesWithoutRls": 4
   },
   "functions": [
     {
@@ -770,24 +770,6 @@
       "policies": 0
     },
     {
-      "table": "church_wall_pieces",
-      "definedIn": "infra/supabase/migrations-auto/0451-the-app-runs-the-wall.sql",
-      "rls": false,
-      "policies": 2
-    },
-    {
-      "table": "church_wall_screens",
-      "definedIn": "infra/supabase/migrations-auto/0451-the-app-runs-the-wall.sql",
-      "rls": false,
-      "policies": 0
-    },
-    {
-      "table": "church_walls",
-      "definedIn": "infra/supabase/migrations-auto/0451-the-app-runs-the-wall.sql",
-      "rls": false,
-      "policies": 0
-    },
-    {
       "table": "phone_sign_in_misses",
       "definedIn": "infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql",
       "rls": false,
@@ -1404,6 +1386,24 @@
       "definedIn": "infra/supabase/migrations-auto/0442-the-church-office-is-told-who-came.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "church_wall_pieces",
+      "definedIn": "infra/supabase/migrations-auto/0451-the-app-runs-the-wall.sql",
+      "rls": true,
+      "policies": 2
+    },
+    {
+      "table": "church_wall_screens",
+      "definedIn": "infra/supabase/migrations-auto/0451-the-app-runs-the-wall.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_walls",
+      "definedIn": "infra/supabase/migrations-auto/0451-the-app-runs-the-wall.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "class_sessions",
