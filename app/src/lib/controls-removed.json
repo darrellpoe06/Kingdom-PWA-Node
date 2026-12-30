@@ -10,6 +10,11 @@
       "name": "Temporary cover placeholder: …",
       "why": "The book has its cover now; the placeholder stood only until one was made.",
       "now": "The same spot shows the drawn cover, labelled “From Property to Prosperity by Christina Poe, LCSW: …”."
+    },
+    {
+      "name": "sp-start-first",
+      "why": "DR-2558: every Sunday is already there, so there is no empty page to start from.",
+      "now": "Edit this Sunday, on the same page, starts it from Bishop Gwin's order when there is no earlier one."
     }
   ]
 }

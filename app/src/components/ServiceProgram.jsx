@@ -541,7 +541,7 @@ export default function ServiceProgram() {
     const srcSegments = segments.filter((s) => s.programId === src.id);
     const srcActuals = actuals.filter((a) => a.programId === src.id);
     return blueprintFromActual(src, srcSegments, srcActuals);
-  }, [program, programSegments, programs, segments, actuals]);
+  }, [program, programSegments, savedPrograms, segments, actuals]);
 
   const report = (res) => { if (res && res.skipped) setErr(`Could not save (${res.skipped}). Your change was not stored — try again.`); else setErr(''); return res; };
 
