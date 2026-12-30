@@ -27,13 +27,15 @@ import {
   deriveSectorView, reflowProgram, formatClock,
   getServiceProgramAccess, accessDiagnosis, playbookFor, subscribePrograms, subscribeSegments, subscribeChanges, subscribeFinalizerMembers,
   saveProgram, deleteProgram, saveSegment, deleteSegment, seedProgramSegments, seedDefaultOrder, setFinalizer,
-  importSegmentsFromEmail, parsePeople, peopleOf, whoServes, SERVICE_WINDOW,
-  nextServiceDate, postedStartTimes, dayMismatch, weekdayOf,
+  importSegmentsFromEmail, isReadySunday, movedLines, parsePeople, readyLines, rereadOrders, servicesByTime, sundaysAhead, peopleOf, whoServes, SERVICE_WINDOW,
+  existingOrderFor, nextServiceDate, postedStartTimes, dayMismatch, weekdayOf,
   currentProgram, startOrder, startsFromSay,
 } from '../lib/service-program.js';
 import { COLG_DEFAULT_CHURCH } from '../lib/default-church.js';
 import { parseEmailOrder } from '../lib/order-import.js';
 import { orderDocuments, orderReadFailure, readOrderText } from '../lib/order-from-document.js';
+import { confirmThen } from '../lib/confirm-action.js';
+import { OrderLine } from './OrderLines.jsx';
 import UiIcon from './UiIcon.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import ServiceActuals, { TrackRecord } from './ServiceActuals.jsx';
@@ -71,7 +73,8 @@ const STATUS_STYLE = {
 // time with it until the person sets either one by hand.
 const POSTED = COLG_DEFAULT_CHURCH.services || [];
 function ProgramForm({ initial, busy, onSave, onCancel, programs = [], segments = [] }) {
-  const startType = initial?.serviceType || 'sunday';
+  // Every Sunday is already there, so a service being added is another one (DR-2558).
+  const startType = initial?.serviceType || 'special';
   const startPosted = postedStartTimes(startType, POSTED);
   const [touched, setTouched] = useState({ date: Boolean(initial?.id), time: Boolean(initial?.id) });
   const [f, setF] = useState({
@@ -79,7 +82,7 @@ function ProgramForm({ initial, busy, onSave, onCancel, programs = [], segments 
     serviceDate: initial?.serviceDate || nextServiceDate(startType),
     serviceType: startType,
     serviceSlot: initial?.serviceSlot || '',
-    title: initial?.title || 'Order of Worship',
+    title: initial?.title || '',
     theme: initial?.theme || '',
     scriptureRef: initial?.scriptureRef || '',
     startTime: initial?.startTime || (startPosted.length === 1 ? startPosted[0] : '11:00'),
@@ -105,10 +108,11 @@ function ProgramForm({ initial, busy, onSave, onCancel, programs = [], segments 
   const startsFrom = f.id ? null : startsFromSay(programs, segments, f.serviceType, f.serviceDate);
   return (
     <form className="bg-white border-2 border-[#1A1815] p-3 mb-3" onSubmit={(e) => { e.preventDefault(); onSave({ ...f, targetMinutes: f.targetMinutes ? Number(f.targetMinutes) : null }); }}>
+      <h3 className="text-base text-[#1A1815] font-semibold mb-2">{f.id ? `Date, time and title: ${fmtDate(initial.serviceDate)}` : 'Add a service'}</h3>
       {startsFrom && <p data-testid="sp-starts-from" className="text-xs text-[#5A6E3D] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>{startsFrom.say} Earlier orders are archived, never deleted.</p>}
       <div className="grid grid-cols-2 gap-2">
         <div><label className={LABEL} htmlFor="sp-date">Service date</label><input id="sp-date" type="date" className={FIELD} value={f.serviceDate} onChange={setByHand('serviceDate', 'date')} required />
-          {offDay && <p data-testid="sp-day-mismatch" className="text-[0.75rem] text-[#B85838] mt-1">That date is a {weekdayOf(f.serviceDate)}, not a {f.serviceType === 'sunday' ? 'Sunday' : 'Wednesday'}.</p>}
+          {offDay && <p data-testid="sp-day-mismatch" className="text-[0.75rem] text-[#B85838] mt-1">That date is a {weekdayOf(f.serviceDate)}, not a {f.serviceType === 'sunday' ? 'Sunday' : 'Wednesday'}. <button type="button" onClick={() => setF((p) => ({ ...p, serviceType: 'special' }))} className="underline min-h-[44px] px-1 text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">Make it a special service</button></p>}
         </div>
         <div><label className={LABEL} htmlFor="sp-type">Service</label>
           <select id="sp-type" className={FIELD} value={f.serviceType} onChange={setType}>
@@ -129,7 +133,7 @@ function ProgramForm({ initial, busy, onSave, onCancel, programs = [], segments 
           )}
         </div>
         <div><label className={LABEL} htmlFor="sp-target">Target length (min)</label><input id="sp-target" type="number" min="0" className={FIELD} value={f.targetMinutes} onChange={set('targetMinutes')} placeholder={`${SERVICE_WINDOW.minMinutes}–${SERVICE_WINDOW.maxMinutes}`} /></div>
-        <div className="col-span-2"><label className={LABEL} htmlFor="sp-title">Title</label><input id="sp-title" className={FIELD} value={f.title} onChange={set('title')} /></div>
+        <div className="col-span-2"><label className={LABEL} htmlFor="sp-title">Title</label><input id="sp-title" className={FIELD} value={f.title} onChange={set('title')} placeholder="New Year’s Eve service, funeral, revival" /></div>
         <div className="col-span-2"><label className={LABEL} htmlFor="sp-theme">Theme / series</label><input id="sp-theme" className={FIELD} value={f.theme} onChange={set('theme')} placeholder="optional" /></div>
         <div className="col-span-2"><label className={LABEL} htmlFor="sp-scr">Anchoring scripture</label><input id="sp-scr" className={FIELD} value={f.scriptureRef} onChange={set('scriptureRef')} placeholder="e.g. Psalm 100:1-5 (ESV)" /></div>
         <div><label className={LABEL} htmlFor="sp-status">Status</label>
@@ -420,14 +424,19 @@ export default function ServiceProgram() {
   const [signedIn, setSignedIn] = useState(false);
   const [access, setAccess] = useState({ canSee: false, canEdit: false, sector: 'worship', loading: true, failed: null });
   const [reload, setReload] = useState(() => () => {});
-  const [programs, setPrograms] = useState([]);
-  const [segments, setSegments] = useState([]);
+  const [savedPrograms, setPrograms] = useState([]);
+  const [savedSegments, setSegments] = useState([]);
+  const [read, setRead] = useState({ programs: false, segments: false });
+  const loaded = read.programs && read.segments;
   const [songs, setSongs] = useState([]);
   const [sermons, setSermons] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [lens, setLens] = useState('worship');
   const [programForm, setProgramForm] = useState(null);
   const [segmentForm, setSegmentForm] = useState(null);
+  // Which lines are open to change: 'all', or one line's id (DR-2558).
+  const [openLines, setOpenLines] = useState(null);
+  const [fullLine, setFullLine] = useState(null);
   const [emailImportOpen, setEmailImportOpen] = useState(false);
   const [reflowMin, setReflowMin] = useState('');
   const [changes, setChanges] = useState([]);
@@ -468,8 +477,8 @@ export default function ServiceProgram() {
   useEffect(() => {
     if (!signedIn || !access.canSee) return undefined;
     const unsubs = [
-      subscribePrograms(setPrograms),
-      subscribeSegments(setSegments),
+      subscribePrograms((rows) => { setPrograms(rows); setRead((x) => ({ ...x, programs: true })); }),
+      subscribeSegments((rows) => { setSegments(rows); setRead((x) => ({ ...x, segments: true })); }),
       subscribeSongs(setSongs),
       subscribeSermons(setSermons),
       subscribeChanges(setChanges),
@@ -483,8 +492,19 @@ export default function ServiceProgram() {
 
   const isSteward = access.role === 'owner' || access.role === 'admin';
 
-  const program = useMemo(() => currentProgram(programs, selectedId), [programs, selectedId]);
-  const programSegments = useMemo(() => segments.filter((s) => program && s.programId === program.id), [segments, program]);
+  const segments = savedSegments;
+  // What is written down, and every Sunday ahead that nobody has opened yet.
+  const programs = useMemo(() => (loaded ? [...savedPrograms, ...sundaysAhead(savedPrograms, { startTime: postedStartTimes('sunday', POSTED)[0] })] : savedPrograms), [savedPrograms, loaded]);
+  const program = useMemo(() => {
+    // A Sunday picked here and opened by somebody else meanwhile is still that Sunday.
+    const now = String(selectedId || '').startsWith('sunday:') && !programs.some((p) => p.id === selectedId) ? existingOrderFor(savedPrograms, selectedId.slice(7), 'sunday')?.id : selectedId;
+    return currentProgram(programs, now);
+  }, [programs, savedPrograms, selectedId]);
+  const ready = isReadySunday(program);
+  const programSegments = useMemo(() => {
+    if (!program) return [];
+    return ready ? readyLines(program, savedPrograms, segments) : segments.filter((s) => s.programId === program.id);
+  }, [segments, savedPrograms, program, ready]);
   const programSongs = useMemo(() => {
     if (!program) return [];
     const onDate = songs.filter((s) => s.serviceDate === program.serviceDate);
@@ -516,12 +536,12 @@ export default function ServiceProgram() {
   // yet (a fresh service to build), so the steward starts from what worked.
   const blueprint = useMemo(() => {
     if (!program || programSegments.length > 0) return null;
-    const src = pickBlueprintProgram(programs, { serviceType: program.serviceType, beforeDate: program.serviceDate, excludeId: program.id });
+    const src = pickBlueprintProgram(savedPrograms, { serviceType: program.serviceType, beforeDate: program.serviceDate, excludeId: program.id });
     if (!src) return null;
     const srcSegments = segments.filter((s) => s.programId === src.id);
     const srcActuals = actuals.filter((a) => a.programId === src.id);
     return blueprintFromActual(src, srcSegments, srcActuals);
-  }, [program, programSegments, programs, segments, actuals]);
+  }, [program, programSegments, savedPrograms, segments, actuals]);
 
   const report = (res) => { if (res && res.skipped) setErr(`Could not save (${res.skipped}). Your change was not stored — try again.`); else setErr(''); return res; };
 
@@ -529,6 +549,7 @@ export default function ServiceProgram() {
     if (!program || !blueprint) return;
     setBusy(true);
     report(await seedSegmentsFromBlueprint(program.id, blueprint));
+    await rereadOrders();
     setBusy(false);
   };
 
@@ -539,32 +560,52 @@ export default function ServiceProgram() {
     setBusy(true); setNote('');
     if (f.id) {
       report(await saveProgram(f));
+      await rereadOrders();
     } else {
-      const res = report(await startOrder(f, { programs, segments }));
-      if (res?.id) setSelectedId(res.id);
-      if (res?.opened) setNote(`That ${weekdayOf(f.serviceDate) || 'day'}’s order already exists, so it is open below.`);
+      const fresh = await rereadOrders(); // somebody else may have opened that day already
+      const res = report(await startOrder({ ...f, title: f.title.trim() || 'Order of Worship' }, { programs: fresh.programs || savedPrograms, segments: fresh.segments || segments }));
+      if (res?.id) {
+        const now = await rereadOrders();
+        if (!res.opened && !now.programs?.some((p) => p.id === res.id)) setPrograms((list) => (list.some((p) => p.id === res.id) ? list : [{ ...f, id: res.id }, ...list]));
+        setSelectedId(res.id);
+        setOpenLines('all');
+      }
+      if (res?.opened) setNote(`That ${weekdayOf(f.serviceDate) || 'day'}’s order already exists, so it is open below. For a second service that day, give it its own start time.`);
       else if (res?.saved) setNote(`${res.from === 'last' ? 'Carried forward from the last order' : 'Started from Bishop Gwin’s order'}: ${res.lines} lines.${res.archived ? ` ${res.archived} earlier order${res.archived === 1 ? '' : 's'} archived.` : ''}`);
     }
     setBusy(false); setProgramForm(null);
   };
-  const onStartFirst = () => {
-    const posted = postedStartTimes('sunday', POSTED);
-    return onSaveProgram({
-      id: null, serviceDate: nextServiceDate('sunday'), serviceType: 'sunday', serviceSlot: '',
-      title: 'Order of Worship', theme: '', scriptureRef: '', startTime: posted[0] || '11:00',
-      targetMinutes: null, status: 'draft', notes: '',
-    });
+  // Editing a Sunday nobody has opened yet writes it down, then opens its lines.
+  const editLines = async (which = 'all') => {
+    if (ready) await onSaveProgram({ ...program, id: null });
+    else setOpenLines(which);
   };
   const onSaveSegment = async (f) => {
     if (!program) return;
     setBusy(true);
     report(await saveSegment(program.id, f));
+    await rereadOrders();
     setBusy(false); setSegmentForm(null);
   };
+  // One line, saved where it stands. The answer goes back to the line, which says so.
+  const saveLine = async (seg) => {
+    const res = report(await saveSegment(program.id, seg));
+    if (!res?.skipped) await rereadOrders();
+    return res;
+  };
+  const moveLine = async (id, dir) => {
+    const moved = movedLines(programSegments, id, dir);
+    setSegments((all) => all.map((s) => moved.find((m) => m.id === s.id) || s));
+    for (const s of moved) if (report(await saveSegment(program.id, s))?.skipped) break;
+    await rereadOrders();
+  };
+  const known = useMemo(() => [...new Set([...segments.flatMap((s) => peopleOf(s)), ...members.map((m) => m.displayName)].filter(Boolean))].sort(), [segments, members]);
+  const groups = useMemo(() => [...new Set([...AUXILIARIES, ...segments.map((s) => s.auxiliary)].filter(Boolean))], [segments]);
   const onSeed = async () => {
     if (!program) return;
     setBusy(true);
     report(await seedProgramSegments(program.id));
+    await rereadOrders();
     setBusy(false);
   };
   // Imported segments append after any existing ones (sortOrder offset by the
@@ -575,6 +616,7 @@ export default function ServiceProgram() {
     const rows = parsedSegments.map((s) => ({ ...s, sortOrder: s.sortOrder + maxSort }));
     setBusy(true);
     const res = report(await importSegmentsFromEmail(program.id, rows));
+    await rereadOrders();
     setBusy(false);
     if (res?.saved) setEmailImportOpen(false);
   };
@@ -585,9 +627,10 @@ export default function ServiceProgram() {
   };
   const onDeleteProgram = async () => {
     if (!program) return;
-    if (!window.confirm('Delete this whole order of service? Segments are removed too.')) return;
+    if (!window.confirm(`Delete the whole order for ${fmtDate(program.serviceDate)}? Every part in it goes too.`)) return;
     setBusy(true);
-    report(await deleteProgram(program.id));
+    report(await deleteProgram(program.id, { title: `${program.serviceDate} ${program.title}` }));
+    await rereadOrders();
     setSelectedId(null);
     setBusy(false);
   };
@@ -642,11 +685,13 @@ export default function ServiceProgram() {
 
   const lensButtons = [...(access.canEdit ? [STEWARD] : []), ...SECTORS.filter((s) => s.key !== 'general').map((s) => s.key)];
   const isStewardEditing = access.canEdit && lens === STEWARD;
+  const times = servicesByTime(programs);
+  const thisYear = String(new Date().getFullYear());
 
   return (
     <div>
       <SectionTitle eyebrow="Church · order of service">Order of Service</SectionTitle>
-      <p className="text-xs text-[#5A5751] mb-3" style={{ fontFamily: '"Fraunces", serif' }}>One master program per Sunday. Every section runs their part from the same source of truth — choose your sector below to see your cues, your songs, and when you're up.</p>
+      <p className="text-xs text-[#5A5751] mb-3" style={{ fontFamily: '"Fraunces", serif' }}>Every Sunday is already here, each one starting from the Sunday before it. Every section runs their part from the same source of truth — choose your sector below to see your cues, your songs, and when you're up.</p>
 
       {err && <div role="alert" className="bg-[#FAF8F4] border-2 border-[#B85838] p-2 mb-2 text-xs" style={{ fontFamily: '"Fraunces", serif' }}>{err}</div>}
       {note && <div role="status" data-testid="sp-note" className="bg-[#FAF8F4] border border-[#5A6E3D] p-2 mb-2 text-xs text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>{note}</div>}
@@ -656,30 +701,26 @@ export default function ServiceProgram() {
         {programs.length > 0 && (
           <div className="flex-1 min-w-[180px]">
             <label className={LABEL} htmlFor="sp-pick">Service</label>
-            <select id="sp-pick" className={FIELD} value={program?.id || ''} onChange={(e) => setSelectedId(e.target.value)}>
-              {programs.map((p) => <option key={p.id} value={p.id}>{fmtDate(p.serviceDate)} · {p.title}{p.status !== 'published' ? ` (${p.status})` : ''}</option>)}
+            <select id="sp-pick" className={FIELD} value={program?.id || ''} onChange={(e) => { setSelectedId(e.target.value); setOpenLines(null); setFullLine(null); setProgramForm(null); setNote(''); }}>
+              {[['Coming up', times.toCome], ['Before today', times.before]].map(([label, list]) => list.length > 0 && (
+                <optgroup key={label} label={label}>
+                  {list.map((p) => <option key={p.id} value={p.id}>{fmtDate(p.serviceDate)}{String(p.serviceDate).slice(0, 4) !== thisYear ? ` ${String(p.serviceDate).slice(0, 4)}` : ''} · {p.title}{isReadySunday(p) || p.status === 'published' ? '' : ` (${p.status})`}</option>)}
+                </optgroup>
+              ))}
             </select>
           </div>
         )}
         {access.canEdit && (
-          <button type="button" onClick={() => setProgramForm({ initial: null })} className={`${BTN} bg-[#1A1815] text-white font-semibold`}>＋ Next service</button>
+          <button type="button" onClick={() => setProgramForm({ initial: null })} className={`${BTN} bg-[#1A1815] text-white font-semibold`}>＋ Add a service</button>
         )}
       </div>
 
-      {programForm && access.canEdit && <ProgramForm initial={programForm.initial} busy={busy} onSave={onSaveProgram} onCancel={() => setProgramForm(null)} programs={programs} segments={segments} />}
+      {programForm && access.canEdit && <ProgramForm initial={programForm.initial} busy={busy} onSave={onSaveProgram} onCancel={() => setProgramForm(null)} programs={savedPrograms} segments={segments} />}
 
       {!program && !programForm && (
         <div className="bg-white border border-[#E8E4DC] p-6 text-center">
           <div className="text-2xl mb-1" aria-hidden="true">📋</div>
-          <p className="text-sm text-[#1A1815] font-semibold" style={{ fontFamily: '"Fraunces", serif' }}>No order of service yet.</p>
-          {access.canEdit
-            ? (
-              <>
-                <p className="text-xs text-[#5A5751] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>One tap makes {weekdayOf(nextServiceDate('sunday'))} {nextServiceDate('sunday')}’s order with every line of Bishop Gwin’s order in it. From then on each new service carries the last one forward.</p>
-                <button type="button" data-testid="sp-start-first" disabled={busy} onClick={onStartFirst} className={`${BTN} bg-[#1A1815] text-white font-semibold mt-3`}>Start Sunday’s order from Bishop Gwin’s order</button>
-              </>
-            )
-            : <p className="text-xs text-[#5A5751] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>A steward hasn't published this Sunday's order yet. Check back soon.</p>}
+          <p role="status" className="text-sm text-[#1A1815]">Getting the Sundays…</p>
         </div>
       )}
 
@@ -748,12 +789,19 @@ export default function ServiceProgram() {
           </div>
 
           {/* Steward editor controls */}
-          {isStewardEditing && (
+          {isStewardEditing && ready && (
+            <div className="flex gap-3 flex-wrap items-center mb-3">
+              <button type="button" disabled={busy} onClick={() => editLines()} className={`${BTN} min-h-[44px] bg-[#1A1815] text-white font-semibold`}>{busy ? 'Opening…' : 'Edit this Sunday'}</button>
+              <p className="text-sm text-[#5A5751]">Ready from the Sunday before it. Nobody has changed this one yet.</p>
+            </div>
+          )}
+          {isStewardEditing && !ready && (
             <div className="flex gap-2 flex-wrap mb-3">
               <button type="button" onClick={() => setSegmentForm({ initial: { sortOrder: (programSegments.length + 1) * 10 } })} className={`${BTN} bg-[#5A6E3D] text-white font-semibold`}>＋ Add segment</button>
-              <button type="button" onClick={() => setProgramForm({ initial: program })} className={`${BTN} text-[#5A5751] hover:text-[#1A1815] border border-[#E8E4DC]`}>Edit master</button>
+              <button type="button" aria-pressed={openLines === 'all'} onClick={() => setOpenLines(openLines === 'all' ? null : 'all')} className={`${BTN} bg-[#1A1815] text-white font-semibold`}>{openLines === 'all' ? 'Done editing' : 'Edit the order'}</button>
+              <button type="button" onClick={() => setProgramForm({ initial: program })} className={`${BTN} text-[#5A5751] hover:text-[#1A1815] border border-[#E8E4DC]`}>Date, time and title</button>
               <button type="button" onClick={() => setEmailImportOpen((o) => !o)} className={`${BTN} text-[#B85838] border border-[#B85838]`} aria-expanded={emailImportOpen}><UiIcon name="mail" /> From Team Docs or email</button>
-              {programSegments.length === 0 && <button type="button" onClick={onSeed} disabled={busy} className={`${BTN} text-[#B85838] border border-[#B85838] disabled:opacity-50`}>Start from Bishop Gwin\u2019s order ({seedDefaultOrder().length})</button>}
+              {programSegments.length === 0 && <button type="button" onClick={onSeed} disabled={busy} className={`${BTN} text-[#B85838] border border-[#B85838] disabled:opacity-50`}>Start from Bishop Gwin’s order ({seedDefaultOrder().length})</button>}
               {programSegments.length === 0 && blueprint && (
                 <button type="button" onClick={onSeedBlueprint} disabled={busy} className={`${BTN} bg-[#1A1815] text-white font-semibold disabled:opacity-50`}>
                   Start from last {program.serviceType === 'wednesday' ? 'Wednesday' : program.serviceType === 'sunday' ? 'Sunday' : program.serviceType}&apos;s actual ({blueprint.segments.length})
@@ -774,17 +822,35 @@ export default function ServiceProgram() {
               {!isStewardEditing && view.mineCount === 0 && (
                 <p className="text-xs text-[#5A5751] bg-[#FAF8F4] border border-[#E8E4DC] p-2 mb-1" style={{ fontFamily: '"Fraunces", serif' }}>You don't own a segment in this service — here's the full flow for context.</p>
               )}
-              {view.flow.map((item) => (
+              {view.flow.map((item, n) => {
+                const seg = programSegments.find((x) => x.id === item.id);
+                const open = isStewardEditing && seg && (openLines === 'all' || openLines === item.id);
+                if (open) {
+                  return (
+                    <OrderLine key={item.id} seg={seg} clock={item.startClock} known={known} groups={groups} first={n === 0} last={n === view.flow.length - 1}
+                      onSave={saveLine} onMove={(dir) => moveLine(item.id, dir)} onDelete={async () => { report(await deleteSegment(item.id, { programId: program.id, title: item.title })); await rereadOrders(); }}>
+                      {fullLine === item.id
+                        ? <SegmentForm initial={seg} programSongs={programSongs} programSermons={programSermons} busy={busy} onSave={async (f) => { await onSaveSegment(f); setFullLine(null); }} onCancel={() => setFullLine(null)} />
+                        : <button type="button" className={`${BTN} min-h-[44px] text-[#1A1815] border border-[#1A1815]`} onClick={() => setFullLine(item.id)}>Songs, sermon and every team’s cues</button>}
+                      {openLines === item.id && <button type="button" className={`${BTN} min-h-[44px] text-[#1A1815] border border-[#1A1815] ml-2`} onClick={() => setOpenLines(null)}>Done</button>}
+                    </OrderLine>
+                  );
+                }
+                return (
                 <div key={item.id} className="group">
                   <FlowRow item={item} adjustedMin={adjById.get(item.id)} isStewardLens={isStewardEditing} />
                   {isStewardEditing && (
-                    <div className="flex gap-2 ml-3 mb-1 opacity-70">
-                      <button type="button" onClick={() => setSegmentForm({ initial: item.__seg || programSegments.find((s) => s.id === item.id) })} className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] hover:text-[#1A1815]">Edit</button>
-                      <button type="button" onClick={async () => { report(await deleteSegment(item.id, { programId: program.id, title: item.title })); }} className="text-[0.625rem] uppercase tracking-wider text-[#991B1B] hover:underline">Delete</button>
+                    <div className="flex gap-2 ml-3 mb-1">
+                      <button type="button" aria-label={`Edit ${item.title}`} disabled={busy} onClick={() => editLines(item.id)} className="text-xs uppercase tracking-wider min-h-[44px] px-2 underline text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">Edit</button>
+                      {!ready && <button type="button" aria-label={`Delete ${item.title}`} disabled={busy} onClick={confirmThen(`Take "${item.title}" out of this service?`, async () => { report(await deleteSegment(item.id, { programId: program.id, title: item.title })); await rereadOrders(); })} className="text-xs uppercase tracking-wider min-h-[44px] px-2 text-[#5A5751] hover:underline focus:outline focus:outline-2 focus:outline-[#B85838]">Delete</button>}
                     </div>
                   )}
                 </div>
-              ))}
+                );
+              })}
+              {isStewardEditing && openLines === 'all' && (
+                <button type="button" onClick={async () => { setBusy(true); report(await saveSegment(program.id, { title: 'New part', sector: 'general', plannedMinutes: 5, sortOrder: Math.max(0, ...programSegments.map((x) => x.sortOrder || 0)) + 10 })); await rereadOrders(); setBusy(false); }} disabled={busy} className={`${BTN} min-h-[44px] bg-[#5A6E3D] text-white font-semibold`}>＋ Add a part at the end</button>
+              )}
             </div>
           )}
 
@@ -823,7 +889,7 @@ export default function ServiceProgram() {
                 id: 'actuals',
                 label: 'Actual times',
                 render: () => (
-                  <ServiceActuals program={program} plannedSegments={programSegments} actuals={actuals} songs={songs} sermons={sermons} canEdit={access.canEdit} />
+                  <ServiceActuals program={program} plannedSegments={programSegments} actuals={actuals} songs={songs} sermons={sermons} canEdit={access.canEdit && !ready} />
                 ),
               } : null,
               // The track record across every clocked service (DR-1029): how
@@ -831,7 +897,7 @@ export default function ServiceProgram() {
               {
                 id: 'record',
                 label: 'Track record',
-                render: () => <TrackRecord programs={programs} segments={segments} actuals={actuals} sermons={sermons} />,
+                render: () => <TrackRecord programs={savedPrograms} segments={segments} actuals={actuals} sermons={sermons} />,
               },
               // Steward-only (gated section — absent for sector lenses and any
               // non-editing viewer, so nothing leaks): the finalizer circle +

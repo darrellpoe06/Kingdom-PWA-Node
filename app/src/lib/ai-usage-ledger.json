@@ -11361,6 +11361,21 @@
       "notes": ""
     },
     {
+      "id": "every-sunday-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Every Sunday has its order, every line editable",
+      "drs": [
+        "DR-2558"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "poetech-plus-on-pricing",
       "date": "2026-11-12",
       "task": "PoeTech+ is bought from the pricing page's Checkout window",
