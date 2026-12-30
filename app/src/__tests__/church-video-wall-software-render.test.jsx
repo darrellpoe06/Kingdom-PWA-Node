@@ -53,8 +53,10 @@ describe('the VX1000 software card shows in the app', () => {
     const text = document.body.textContent;
     expect(text).toMatch(/Sanctuary LED Video Wall/);
     expect(container.querySelector('[role="tablist"]')).toBeTruthy();
-    // default section = the on-site working state
-    expect(text).toMatch(/On-site session/i);
+    // it opens on the controls (DR-2529), and the on-site working state is one tap away
+    expect(container.querySelector('[role="tab"][aria-selected="true"]').textContent).toMatch(/Run the wall/);
+    clickTab('On-site now');
+    expect(document.body.textContent).toMatch(/On-site session/i);
   });
   it('renders the NovaStar download link + all three programs', async () => {
     await mount();
