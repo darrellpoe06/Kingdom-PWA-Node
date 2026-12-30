@@ -1375,3 +1375,8 @@ html[data-reader-rails="sides"] header[data-read-skip] {
     opacity: 1;
   }
 }
+
+/* Nothing on the screen but the words: the app's bottom bar steps aside while a slide is up clean (DR-2541). */
+html[data-stage='clean'] .chrome-dock {
+  display: none;
+}
