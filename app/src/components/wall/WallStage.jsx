@@ -22,7 +22,7 @@ function Fitted({ watch, children, style }) {
   useLayoutEffect(() => {
     const el = box.current;
     if (el && el.scrollHeight > el.clientHeight + 1 && fit > 0.25) setFit((f) => f * 0.93);
-  });
+  }, [fit, watch]);
   return (
     <div
       ref={box}
