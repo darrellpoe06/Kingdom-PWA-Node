@@ -18,6 +18,7 @@
 // =============================================================================
 import RingMyPhone from './RingMyPhone.jsx'; import AcademyLink from './AcademyLink.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { recordView } from '../../lib/usage-events.js';
 import {
   resolveFace, buildHistory, newestFirst, forThisTenancy, tenancyHasTenant, buildJobDoc, buildTenancyNote, changeSummary,
   unseenByThisFace, unreadNote,
@@ -849,6 +850,8 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     || face.tabs.find((t) => t.id === 'doors' && !t.locked)?.id
     || face.tabs.find((t) => !t.locked)?.id
     || face.tabs[0]?.id || '';
+  // Which screen was opened, counted here as in every other app (DR-2534): this one never said, and read as 0.
+  useEffect(() => { if (surface === 'door' && !preview && activeTab) recordView(`properties/${activeTab}`); }, [surface, preview, activeTab]);
 
   // THE URL FOLLOWS THE PAGE (DR-0901). Every page in this module is now
   // addressable, which is what makes "linked to as the page with said issue"

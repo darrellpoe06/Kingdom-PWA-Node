@@ -4,7 +4,9 @@
 // Every line is a recorded visit. What somebody opened in the therapy app is never kept from the database to here: only that they came.
 import React, { useCallback, useEffect, useState } from 'react';
 import { restRpc, readSnapshotToken } from '../lib/access-metrics-sync.js';
-import { DOORS } from '../lib/app-doors.js';
+import { DOORS, currentDoor } from '../lib/app-doors.js';
+import SectionTabs from './SectionTabs.jsx';
+import { usedLabel } from '../lib/used-words.js';
 import { dayLabel } from '../lib/person-onboarding.js';
 import { formatPhone, isPhoneDoorEmail, phoneDoorDigits } from '../lib/member-contact.js';
 
@@ -28,7 +30,22 @@ export function byApp(data) {
   });
 }
 
-function Person({ p, label }) {
+/** Pure: how much they opened. A visit whose screens were never counted says so; it is not a zero (DR-2534). */
+export const openedLine = (p) => (p.opens > 0 ? `${plural(p.opens, 'screen')} opened` : 'which screens was not counted');
+
+/** Pure: the first day on record. The day counting began is not the day a person began. */
+export const firstLine = (p, since) => (since && dayLabel(p.first) === dayLabel(since) ? `here before we began counting on ${dayLabel(since)}` : `first ${dayLabel(p.first)}`);
+
+/** The tab this page opens on: the app it is read in. */
+const hereNow = () => {
+  try {
+    return currentDoor(window.location.pathname, window.location.search).key;
+  } catch {
+    return DOORS[0].key;
+  }
+};
+
+function Person({ p, label, since }) {
   return (
     <li className="border-t border-[#E8E4DC] py-2 text-sm text-[#1A1815]">
       <p>
@@ -36,14 +53,37 @@ function Person({ p, label }) {
         {p.role ? `, ${p.role}` : ''}
       </p>
       <p className={SMALL}>
-        Last {when(p.last)} · {plural(p.days, 'day')} · {plural(p.opens, 'screen')} opened · first {dayLabel(p.first)}
+        Last {when(p.last)} · {plural(p.days, 'day')} · {openedLine(p)} · {firstLine(p, since)}
       </p>
       {p.screens.length > 0 && <p className={SMALL}>Opened: {p.screens.map((s) => `${label(s.name)} (${s.n})`).join(', ')}</p>}
     </li>
   );
 }
 
-export default function OurApps({ label = (x) => x, ask = restRpc }) {
+function OneApp({ a, label, since }) {
+  return (
+    <section className="border border-[#E8E4DC] bg-white p-3 mb-3" data-testid={`app-${a.key}`}>
+      <h4 className="flex items-center gap-2 text-base font-semibold text-[#1A1815]">
+        <img src={a.icon} alt="" width="28" height="28" /> {a.label}
+      </h4>
+      <p className={SMALL}>{a.came.length ? `${plural(a.came.length, 'person', 'people')} came in` : 'Nobody came in'} during this time.</p>
+      <ul>
+        {a.came.map((p) => (
+          <Person key={p.user_id} p={p} label={label} since={since} />
+        ))}
+      </ul>
+      {a.key === 'tlc' && a.came.length > 0 && <p className={SMALL}>What someone opens in the therapy app is private, so it is not shown.</p>}
+      {a.before.length > 0 && <p className={`${SMALL} mt-1`}>Came before that: {a.before.map((p) => `${called(p)} (${dayLabel(p.last)})`).join(', ')}.</p>}
+      {a.notYet.length > 0 && (
+        <p className={`${SMALL} mt-1`} data-testid={`not-yet-${a.key}`}>
+          Has a place here, no visit since we began recording: {a.notYet.map((p) => `${called(p)}${p.role ? ` (${p.role})` : ''}`).join(', ')}.
+        </p>
+      )}
+    </section>
+  );
+}
+
+export default function OurApps({ label = usedLabel, ask = restRpc }) {
   const [days, setDays] = useState(30);
   const [got, setGot] = useState(null);
   const load = useCallback(async () => {
@@ -82,28 +122,18 @@ export default function OurApps({ label = (x) => x, ask = restRpc }) {
         <p className="text-sm text-[#8C2F2F]">This could not be read: {got.why}.</p>
       ) : (
         <>
-          {byApp(got).map((a) => (
-            <section key={a.key} className="border border-[#E8E4DC] bg-white p-3 mb-3" data-testid={`app-${a.key}`}>
-              <h4 className="flex items-center gap-2 text-base font-semibold text-[#1A1815]">
-                <img src={a.icon} alt="" width="28" height="28" /> {a.label}
-              </h4>
-              <p className={SMALL}>{a.came.length ? `${plural(a.came.length, 'person', 'people')} came in` : 'Nobody came in'} during this time.</p>
-              <ul>
-                {a.came.map((p) => (
-                  <Person key={p.user_id} p={p} label={label} />
-                ))}
-              </ul>
-              {a.key === 'tlc' && a.came.length > 0 && <p className={SMALL}>What someone opens in the therapy app is private, so it is not shown.</p>}
-              {a.before.length > 0 && (
-                <p className={`${SMALL} mt-1`}>Came before that: {a.before.map((p) => `${called(p)} (${dayLabel(p.last)})`).join(', ')}.</p>
-              )}
-              {a.notYet.length > 0 && (
-                <p className={`${SMALL} mt-1`} data-testid={`not-yet-${a.key}`}>
-                  Has a place here, no visit since we began recording: {a.notYet.map((p) => `${called(p)}${p.role ? ` (${p.role})` : ''}`).join(', ')}.
-                </p>
-              )}
-            </section>
-          ))}
+          {/* One app at a time, on the same sliding tabs as every other page: nothing to scroll past (DR-2534). */}
+          <SectionTabs
+            variant="sub"
+            ariaLabel="Our apps, one at a time"
+            idBase="our-app"
+            defaultId={hereNow()}
+            sections={byApp(got).map((a) => ({
+              id: a.key,
+              label: `${a.label} (${a.came.length})`,
+              render: () => <OneApp a={a} label={label} since={got.since} />,
+            }))}
+          />
           {got.since && (
             <p className={SMALL}>Which app a visit was in has been recorded since {dayLabel(got.since)}. Earlier visits count, without saying which app.</p>
           )}

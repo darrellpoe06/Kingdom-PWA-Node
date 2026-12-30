@@ -4,7 +4,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import OurApps, { byApp } from '../components/OurApps.jsx';
+import OurApps, { byApp, firstLine, openedLine } from '../components/OurApps.jsx';
+import { usedLabel } from '../lib/used-words.js';
+import { readFileSync } from 'node:fs';
 import { accountFacts, withFacts } from '../components/SamePerson.jsx';
 import { ORIGINATOR } from '../lib/admin-allowlist.js';
 import { signupRowView, sortSignups } from '../lib/signup-metrics.js';
@@ -47,12 +49,34 @@ describe('our apps', () => {
   it('who, when and what; and who has a place but has not come in', async () => {
     await show(async () => ({ data: { since: '2026-11-19T18:00:00Z', people } }));
     const at = (id) => box.querySelector(`[data-testid="${id}"]`).textContent;
+    const tab = (words) => act(async () => [...box.querySelectorAll('[role="tab"]')].find((t) => t.textContent.includes(words)).click());
+    expect(box.querySelectorAll('[role="tab"]')).toHaveLength(5);
+    expect(at('app-poetech')).toContain('Nobody came in');
+    await tab('Poe Properties (1)');
+    expect(box.querySelectorAll('[data-testid^="app-"]'), 'one app at a time, nothing to scroll past (DR-2534)').toHaveLength(1);
     expect(at('app-properties')).toContain('Amos Reed, 1099 worker');
     expect(at('app-properties')).toContain('Last Dec 28, 9:00 AM · 2 days · 4 screens opened');
     expect(at('app-properties')).toContain('Opened: WORK (4)');
+    await tab('Moore Divahs');
     expect(at('not-yet-moore')).toContain('Naomi (owner)');
+    await tab('TLC');
     expect(at('app-tlc')).toContain('is private, so it is not shown');
-    expect(at('app-poetech')).toContain('Nobody came in');
+  });
+  it('a count nobody kept is not a zero, the day counting began is not the day a person began, and code names are said in words (DR-2534)', () => {
+    expect(openedLine({ opens: 0 })).toBe('which screens was not counted');
+    expect(openedLine({ opens: 1 })).toBe('1 screen opened');
+    expect(firstLine({ first: '2026-11-19T20:00:00Z' }, '2026-11-19T18:00:00Z')).toMatch(/^here before we began counting on/);
+    expect(firstLine({ first: '2026-12-01T18:00:00Z' }, '2026-11-19T18:00:00Z')).toMatch(/^first Dec 1/);
+    expect(usedLabel('garage.header.press')).toBe('Pressed the garage button');
+    expect(usedLabel('properties/work-orders')).toBe('Work orders');
+    expect(usedLabel('books')).toBe('Books');
+  });
+  it('every app that keeps its own tabs counts them', () => {
+    for (const [f, app] of [
+      ['modules/properties/PropertiesApp.jsx', 'properties'],
+      ['components/MooreDoor.jsx', 'moore'],
+    ])
+      expect(readFileSync(`${process.cwd()}/src/${f}`, 'utf8')).toContain(`recordView(\`${app}/`);
   });
   it('asks again for the time chosen, and says when it cannot be read', async () => {
     const asked = [];

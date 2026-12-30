@@ -28,6 +28,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { KpiDot } from './KpiDot.jsx';
 import UiIcon from './UiIcon.jsx';
 import SectionTabs from './SectionTabs.jsx';
+import { usedLabel } from '../lib/used-words.js';
 import PeopleYouKnow from './PeopleYouKnow.jsx';
 import UsageCalendar from './UsageCalendar.jsx';
 import LessonsWalked from './LessonsWalked.jsx';
@@ -56,17 +57,8 @@ import { fetchPersonDoors, indexDoors, dayLabel, doorsView } from '../lib/person
 import { listMyAdminInstances, addUserToSpace, roleLabel as memberRoleLabel } from '../lib/member-roles.js';
 import { fetchUsageFlow, topViews, viewShare } from '../lib/usage-events.js';
 
-// Friendly names for the raw view ids the usage stream records.
-export const VIEW_LABELS = {
-  overview: 'Big Picture', books: 'Books', tvtime: 'TV Time', church: 'Church',
-  practice: 'Practice', library: 'Library', games: 'Games', voice: 'Voice',
-  create: 'Create', recipes: 'Recipes', markets: 'Markets', notes: 'Notes',
-  crm: 'CRM', relationships: 'Relationships', inventory: 'Inventory',
-  forecast: 'Forecast', rentals: 'Rentals', projects: 'Projects',
-  opportunities: 'Opportunities', about: 'Pricing', center: 'Command Center',
-  inbound: 'Inbound', admin: 'Admin',
-};
-const viewLabel = (id) => VIEW_LABELS[id] || (id ? id.charAt(0).toUpperCase() + id.slice(1) : 'Unknown');
+export { VIEW_LABELS } from '../lib/used-words.js';
+const viewLabel = usedLabel;
 
 const card = 'bg-white border border-[#1A1815] p-4 sm:p-5';
 const sectionH = 'text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751] font-semibold';
