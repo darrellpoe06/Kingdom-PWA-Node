@@ -9037,6 +9037,22 @@
       "notes": ""
     },
     {
+      "id": "ari-and-questions-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Ari finds the right lesson; questions match each level",
+      "drs": [
+        "DR-2561",
+        "DR-2562"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 30,
+      "notes": ""
+    },
+    {
       "id": "dr-1417-record-read-again",
       "date": "2026-11-10",
       "task": "The class record is read again on opening, save, focus and reconnect, keeps the screen on a failed read, and says when it was read",
