@@ -39,8 +39,14 @@ vi.mock('../lib/supabase.js', () => ({
   onAuthChange: vi.fn(() => () => {}),
 }));
 
+// This Sunday's order: the page opens on the service to come (DR-2558).
+function nextSunday() {
+  const d = new Date();
+  d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 const PROGRAM = {
-  id: 'p1', serviceDate: '2026-07-12', serviceType: 'sunday', serviceSlot: '',
+  id: 'p1', serviceDate: nextSunday(), serviceType: 'sunday', serviceSlot: '',
   title: 'Order of Worship', theme: '', scriptureRef: '', startTime: '11:00',
   targetMinutes: 90, status: 'published', notes: '',
 };

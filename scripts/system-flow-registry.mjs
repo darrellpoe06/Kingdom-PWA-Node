@@ -1494,6 +1494,11 @@ const NODES = [
     reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }, { res: 'db:priority_people', token: "'who_goes_first'" }, { res: 'db:person_names', token: "'who_goes_first'" }], writes: [{ res: 'db:priority_people', token: "'put_first'" }, { res: 'db:person_names', token: "'name_person'" }], seeds: [],
     ends: 'The owners read what waits and why, and answer it there; what an owner asked for goes back through by itself (DR-2339).',
   }),
+  app('app/src/components/SpeakerPlans.jsx', {
+    id: 'speaker-plans', name: 'A speaker brings their lesson (DR-2549)', purpose: 'Anyone who speaks writes or uploads a lesson, sees it as the room will, and sends it; the church opens it at the stage with its scriptures lined up.',
+    reads: [{ res: 'db:speaker_plans', token: "'speaker_plans_here'" }], writes: [{ res: 'db:speaker_plans', token: "'speaker_plan_keep'" }],
+    ends: 'The one who sent it, or those who run the wall, present it from the same page.',
+  }),
   app('app/src/components/RequestTalk.jsx', {
     id: 'request-talk', name: 'A request talked through, then built (DR-2548)', purpose: 'On one request the owners say do it right away, plan it, research it again, ask, and agree. Our own machine answers, marked not checked.',
     reads: [{ res: 'db:request_talk', token: "'request_talk_of'" }], writes: [{ res: 'db:request_talk', token: "'request_talk_add'" }],
@@ -3154,6 +3159,7 @@ const RESOURCES = {
   'device:family-key': { label: 'the family key on this device' },
   'code:lessons': { label: 'lessons written into the classes' },
   'db:lesson_versions': { label: 'every writer\u2019s version of a teaching, gated and kept (DR-0669)' },
+  'db:speaker_plans': { label: 'lessons speakers wrote or uploaded, theirs until they send them (DR-2549)' },
   'db:request_talk': { label: 'what was said about one request before it is built (DR-2548)' },
   'db:priority_people': { label: 'whose asking is the yes, chosen by the owners (DR-2343)' },
   'db:lesson_sources': { label: 'the words behind each lesson, kept as they came (DR-2341)' },

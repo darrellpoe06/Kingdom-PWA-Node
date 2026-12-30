@@ -52,6 +52,8 @@ import { fetchPointsData, fetchPublicPoints, fetchVideoStats, fetchTranscriptsFo
 import Presenter from './Presenter.jsx';
 import RecordsLog from './RecordsLog.jsx';
 import { withChannelRows } from '../lib/the-word-channel-rows.js';
+import SpeakerPlans from './SpeakerPlans.jsx';
+import { cameToSpeak } from '../lib/speaker-plan.js';
 import { wordLibrary, messagePresentable } from '../lib/presentable.js';
 import { useReadingResume } from '../lib/reading-position.js';
 import { aboutFor } from '../lib/surface-help.js';
@@ -539,6 +541,7 @@ function MessagePicker({ library, onPick, onClose }) {
 // Surface
 // -----------------------------------------------------------------------------
 export default function Pulpit() {
+  const [came] = useState(() => cameToSpeak()); // opened from a speaker's link
   const [signedIn, setSignedIn] = useState(false);
   const [email, setEmail] = useState(''); // namespaces reading-position per user
   const [canManage, setCanManage] = useState(false); // owner/admin = BG / Darrell / Christina
@@ -822,6 +825,7 @@ export default function Pulpit() {
           : 'The Church of the Living God — watch past messages, Sundays and Wednesday Bible Study, in the Bishop’s own words.'}
       </p>
 
+      {came && <SpeakerPlans signedIn={signedIn} />}
       {/* BISHOP GWIN'S LATEST, IN BIG (DR-1639): the tab opens on the message
           to watch at the tab's full width (CONSISTENCY-STANDARD rule 1, DR-0246),
           like the Church tab's Large player; the study tools and the library
@@ -887,6 +891,8 @@ export default function Pulpit() {
         </div>
       )}
 
+      {/* Whoever is speaking brings their own lesson, ready before they stand up (DR-2549). */}
+      {!came && <SpeakerPlans signedIn={signedIn} />}
       {tab === 'library' && (
         <LibraryPanel
           sermons={libraryItems} canEdit={canManage} busy={busy} speakers={speakers} userKey={email}

@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { setThemeScope, themeForSnapshot, mayApplySnapshotTheme, readThemePref, saveThemePref } from '../lib/theme-css.js';
+import { giveBackTheirLook, setThemeScope, themeForSnapshot, mayApplySnapshotTheme, readThemePref, saveThemePref } from '../lib/theme-css.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -16,6 +16,30 @@ describe('theme scope and the shared snapshot', () => {
   it('the main app carries and applies its own look', () => {
     expect(mayApplySnapshotTheme()).toBe(true);
     expect(themeForSnapshot('midnight')).toBe('midnight');
+  });
+  it('the look chosen on this device is never changed by the profile; a new device still takes it (DR-2557)', () => {
+    expect(mayApplySnapshotTheme()).toBe(true); // nothing chosen here yet
+    saveThemePref('night');
+    expect(mayApplySnapshotTheme()).toBe(false);
+  });
+  it('a device the TLC look was put on goes back to its own, once, and a later choice of it is kept', () => {
+    localStorage.setItem('poe-theme-pref', 'tlcblue');
+    localStorage.setItem('poe-theme-pref:church', 'night');
+    giveBackTheirLook();
+    expect(readThemePref()).toBe('night');
+    saveThemePref('tlcblue'); // chosen by hand afterwards
+    giveBackTheirLook();
+    expect(readThemePref()).toBe('tlcblue');
+  });
+  it('nobody else is moved: any other look stays, and with nothing to go back to it is left alone', () => {
+    localStorage.setItem('poe-theme-pref', 'rose');
+    localStorage.setItem('poe-theme-pref:church', 'night');
+    giveBackTheirLook();
+    expect(readThemePref()).toBe('rose');
+    localStorage.clear();
+    localStorage.setItem('poe-theme-pref', 'tlcblue');
+    giveBackTheirLook();
+    expect(readThemePref()).toBe('tlcblue');
   });
   it("a door writes the main app's saved look, never its own, and never applies a snapshot look", () => {
     saveThemePref('sapphire'); // the main app's explicit choice
