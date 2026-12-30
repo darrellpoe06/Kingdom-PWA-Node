@@ -12,6 +12,7 @@
 //   * a REROUTE is SAID, never silent (private + @claude -> local, with a note)
 //   * pending is an HONEST state (a cold local model loading is named)
 //   * a vendor without keys renders OFF-with-why and cannot be submitted to
+import { holdEnter } from '../lib/enter-sends.js';
 import React, { useEffect, useRef, useState } from 'react';
 import supabase from '../lib/supabase.js';
 import { getInstanceId } from '../lib/table-sync.js';
@@ -116,6 +117,7 @@ export default function ChatPane({ isPrivate = false, vendorKeysPresent = {} }) 
         <label className="sr-only" htmlFor="chat-pane-input">Message the models</label>
         <input
           id="chat-pane-input"
+          onKeyDown={holdEnter}
           className="flex-1 border rounded px-3"
           style={{ fontSize: '1.0625rem', minHeight: '2.75rem' }}
           value={draft}

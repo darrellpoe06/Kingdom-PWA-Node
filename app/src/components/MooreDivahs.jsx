@@ -9,6 +9,7 @@
 // Money is the owner's hand: the board RECORDS how Shay collected (Square /
 // Venmo / Apple Pay); it never processes payment.
 // =============================================================================
+import { holdEnter } from '../lib/enter-sends.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import MessageWords from './MessageWords.jsx';
 import {
@@ -718,7 +719,7 @@ function MessagesSection() {
               {openThread === t.customerUserId && (
                 <div className="mt-2">
                   <form onSubmit={reply} className="mb-2 flex gap-2">
-                    <input aria-label="Reply to customer" placeholder="Reply…" className="flex-1 rounded border border-[#E8E2D8] bg-white px-2 py-1.5 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} />
+                    <input aria-label="Reply to customer" onKeyDown={holdEnter} placeholder="Reply…" className="flex-1 rounded border border-[#E8E2D8] bg-white px-2 py-1.5 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} />
                     <button type="submit" className="rounded-lg bg-[#B85838] px-3 py-1.5 text-sm font-semibold text-white">Send</button>
                   </form>
                   <div className="max-h-56 space-y-1.5 overflow-y-auto rounded-lg border border-[#E8E2D8] bg-[#FAF8F4] p-2">

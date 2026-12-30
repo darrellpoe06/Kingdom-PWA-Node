@@ -16,6 +16,7 @@
 // inputs, and aria-live regions for the verdict + the live thread.
 // =============================================================================
 
+import { holdEnter } from '../lib/enter-sends.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import MessageWords from './MessageWords.jsx';
 import { SectionTitle } from './shared.jsx';
@@ -411,6 +412,7 @@ function MessageThread({ signedIn }) {
             </label>
             <input
               id="thread-input"
+              onKeyDown={holdEnter}
               type="text"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
