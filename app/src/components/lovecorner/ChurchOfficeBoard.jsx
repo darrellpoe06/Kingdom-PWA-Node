@@ -10,8 +10,7 @@ import { CardRow } from '../OpenRow.jsx';
 import { loadChurchSite, digestHasNews, siteIsTheChurchs } from '../../lib/church-site.js';
 import { currentFlyers } from '../../lib/church-flyers.js';
 import { upcomingEvents, longDate } from '../../lib/church-calendar.js';
-import { usePictureZoom, ZoomControls } from '../PictureZoom.jsx';
-import FullScreenPicture from '../WallPicture.jsx';
+import { PictureViewer } from '../WallPicture.jsx';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
 
@@ -62,34 +61,22 @@ function Picture({ item, alt, caption, onOpen, testid }) {
 }
 
 /**
- * The picture, full screen. It opens at the reader's own text-size step (a
- * picture's lettering cannot be re-set, so the picture itself is made bigger,
- * DR-1575), Larger and Smaller are on screen, and the box scrolls both ways.
+ * The picture, large. It opens in the window at the reader's own text-size step (a picture's lettering cannot be re-set, so the
+ * picture itself is made bigger, DR-1575), scrolls both ways, and carries every other way to fit it, full screen or not (DR-2527).
  */
 export function FullPicture({ open, onClose, closeRef }) {
-  const z = usePictureZoom();
   return (
-    <div
-      className="lc-office-full"
-      role="dialog"
-      aria-modal="true"
-      aria-label={open.alt}
-      data-testid="church-office-full"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') onClose();
-      }}
-    >
-      <div className="lc-office-bar">
-        <ZoomControls z={z} tone="dark" />
-        <FullScreenPicture src={open.src} alt={open.alt} className="lc-office-close" />
-        <button ref={closeRef} type="button" className={`lc-office-close ${FOCUS}`} onClick={onClose} data-testid="church-office-close">
-          Close ×
-        </button>
-      </div>
-      <div className="lc-office-scroll" data-testid="church-office-scroll" tabIndex={0} role="group" aria-label={`${open.alt}, at ${z.label}. Scroll to see all of it.`}>
-        <img src={open.src} alt={open.alt} style={{ width: `${Math.round(z.zoom * 100)}%` }} data-testid="church-office-full-img" />
-      </div>
-    </div>
+    <PictureViewer
+      src={open.src}
+      alt={open.alt}
+      onClose={onClose}
+      closeRef={closeRef}
+      testid="church-office-full"
+      close-testid="church-office-close"
+      scroll-testid="church-office-scroll"
+      img-testid="church-office-full-img"
+      full-aria-label={`${open.alt}, full screen`}
+    />
   );
 }
 

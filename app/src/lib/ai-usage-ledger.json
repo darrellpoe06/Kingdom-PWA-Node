@@ -12084,6 +12084,21 @@
       "notes": "Read ceiling + bounded retries; member device never wears the stranger church brand."
     },
     {
+      "id": "2026-12-29-wall-choices",
+      "date": "2026-12-29",
+      "task": "Every way to fit a picture on the wall",
+      "drs": [
+        "DR-2527"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 0.3,
+      "notes": ""
+    },
+    {
       "id": "dr-1777-ahab-end-on-the-truth",
       "date": "2026-12-01",
       "task": "Correct the Ahab passages in the Darby voice lessons: a deferral is not a pardon, and the end of the matter travels with the humbling",
