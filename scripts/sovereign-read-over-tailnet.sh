@@ -89,10 +89,10 @@ DEFAULT_FUNCTIONS='list_instance_members,my_church_instance_id,church_member_rec
 DEFAULT_TABLES='board_tasks,rentals,rental_tenancies,property_rooms,feedback'
 
 case "$MODE" in
-  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy) ;;
-  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy)"; exit 2 ;;
+  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked) ;;
+  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked)"; exit 2 ;;
 esac
-case "$MODE" in feedback|homes|church|accounts|reading|waiting|instances|dm_keys)
+case "$MODE" in feedback|asked|homes|church|accounts|reading|waiting|instances|dm_keys)
   [ -n "$SEAL" ] || { echo "::error::'$MODE' answers about people and these logs are public: ask with node scripts/sealed-read.mjs $MODE. Nothing was read."; exit 2; } ;;
 esac
 case "$DAYS" in
@@ -319,6 +319,12 @@ elif [ "$MODE" = "reading" ]; then
                  ||' governor='||bool_or(lower(u.email) = ANY (public.lesson_governor_emails()))
             FROM public.learner_lesson_records r JOIN auth.users u ON u.id = r.user_id
            GROUP BY r.user_id ORDER BY count(*) DESC LIMIT 40;"
+elif [ "$MODE" = "asked" ]; then
+  # WHAT THE OWNER SAID TO BUILD, AND THE WHOLE TALK (DR-2548). For the builder, always locked. First in line first.
+  echo "---ASKED---"
+  psql_q "SELECT w.key||' | '||w.id||' | '||f.triage_status||' | asked '||f.submitted_at::date||' | '||coalesce(f.which_tab,'')||chr(10)||f.feedback_text
+      ||coalesce((SELECT string_agg(chr(10)||'  '||t.who||' ('||t.kind||', '||to_char(t.at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||'): '||t.words, '' ORDER BY t.at) FROM public.request_talk t WHERE t.feedback_id = f.id), '')
+      FROM public.waiting_lines() w JOIN public.feedback f ON f.id = w.id WHERE w.key IN ('do-right-away','asked-not-answered','requests-approved-not-built') ORDER BY (w.key = 'do-right-away') DESC, (w.key = 'asked-not-answered') DESC, w.at"
 elif [ "$MODE" = "homes" ]; then
   # What happened between each home and us, in order (DR-2497). Always locked. Central time.
   echo "---HOMES---"

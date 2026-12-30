@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase.js';
 import { setFeedbackTriage } from '../lib/feedback-loop.js';
 import { formatPhoneDisplay } from '../lib/supabase.js';
 import { whyWaiting } from '../lib/research-lessons.js';
+import RequestTalk, { TALK } from './RequestTalk.jsx';
 
 export const loadGaps = async (client = supabase) => {
   try {
@@ -39,6 +40,8 @@ export const CLOUD = {
 /** What went wrong on each line, and what happens now without anybody asking. */
 export const REPORT = Object.freeze({
   'requests-not-started': ['These were filed and nobody was given them.', 'What somebody on your first-in-line list asks for is approved by the asking and moves to the build list by itself.'],
+  'do-right-away': ['Nothing. You gave the word on these.', 'They are first in line. The builder reads the whole talk before starting, and each one leaves this list when it is built.'],
+  'asked-not-answered': ['You asked something, and our machine did not answer.', 'Open one and ask the machine again, or write down what you want. Nothing you asked is lost.'],
   'requests-approved-not-built': ['Approved, and not built yet. Nothing used to watch this list, so a yes could be forgotten.', 'They stay on this line until each one is built or you say no. The work is ours.'],
   'feedback-not-read': ['Notes were kept, and nothing moved them on after they arrived.', 'What somebody on your first-in-line list asks to be fixed moves to the build list by itself. What is left here is a question, and it waits for an answer.'],
   'from-everyone-else': ['Nothing. These are for you to know.', 'They are kept here for the main administrators, with anything reported broken at the top. Put one on the build list, or answer it, if you want to.'],
@@ -117,6 +120,7 @@ function Item({ item, io, done, story = false }) {
       )}
       {said && <p className="text-sm text-[#1A1815]" role="status">{said}</p>}
       {undo && <button type="button" disabled={busy} className={BTN} onClick={() => run(() => io.say(item.id, 'undo'), 'Put back as it was.')}>Undo</button>}
+      {note && item.mine && !['fixed', 'declined'].includes(item.status) && <RequestTalk id={item.id} words={words} where={item.where || ''} io={io.talk || TALK} changed={done} />}
       {item.mine && !answered && (!story || item.status === 'new') && (
         <div className="flex flex-wrap gap-2">
           {note && (

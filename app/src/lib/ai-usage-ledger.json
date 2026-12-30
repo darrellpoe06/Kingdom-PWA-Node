@@ -15359,6 +15359,21 @@
       "notes": "Proven to catch: the new test and the new guard rule both fail on the old code."
     },
     {
+      "id": "dr-2548",
+      "date": "2026-12-30",
+      "task": "Talk a request through, then build it",
+      "drs": [
+        "DR-2548"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll431-nas-17408163",
       "date": "2026-12-16",
       "task": "L431 The Sovereignty of Yahweh in Current Events — Understanding His Judgment and Kingdom: a Living Lesson built on the NAS by the lesson builder from row(s) 6e2c27fb, written by tower-left",
