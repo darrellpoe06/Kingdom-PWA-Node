@@ -89,10 +89,10 @@ DEFAULT_FUNCTIONS='list_instance_members,my_church_instance_id,church_member_rec
 DEFAULT_TABLES='board_tasks,rentals,rental_tenancies,property_rooms,feedback'
 
 case "$MODE" in
-  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked) ;;
-  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked)"; exit 2 ;;
+  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked|open) ;;
+  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked|open)"; exit 2 ;;
 esac
-case "$MODE" in feedback|asked|homes|church|accounts|reading|waiting|instances|dm_keys)
+case "$MODE" in feedback|asked|open|homes|church|accounts|reading|waiting|instances|dm_keys)
   [ -n "$SEAL" ] || { echo "::error::'$MODE' answers about people and these logs are public: ask with node scripts/sealed-read.mjs $MODE. Nothing was read."; exit 2; } ;;
 esac
 case "$DAYS" in
@@ -327,6 +327,17 @@ elif [ "$MODE" = "asked" ]; then
   psql_q "SELECT w.key||' | '||w.id||' | '||f.triage_status||' | asked '||f.submitted_at::date||' | '||coalesce(f.which_tab,'')||chr(10)||f.feedback_text
       ||coalesce((SELECT string_agg(chr(10)||'  '||t.who||' ('||t.kind||', '||to_char(t.at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||'): '||t.words, '' ORDER BY t.at) FROM public.request_talk t WHERE t.feedback_id = f.id), '')
       FROM public.waiting_lines() w JOIN public.feedback f ON f.id = w.id WHERE w.key IN ('do-right-away','asked-not-answered','requests-approved-not-built') ORDER BY (w.key = 'do-right-away') DESC, (w.key = 'asked-not-answered') DESC, w.at"
+elif [ "$MODE" = "open" ]; then
+  # EVERY WORD A PERSON SENT THAT HAS NO OUTCOME YET (DR-0625), without the signals the app sends by itself. Always locked.
+  echo "---OPEN---"
+  psql_q "SELECT coalesce(f.triage_status,'-')||' | '||coalesce(f.intake_category,'-')||' | '||f.id||' | '||f.submitted_at::date||' | '||coalesce(f.which_tab,'')||' | '||coalesce(f.display_name,'')||' | '||coalesce(i.slug,'')||chr(10)
+      ||left(split_part(f.feedback_text,'THE RESEARCH (unverified)',1),1800)||coalesce(chr(10)||'  NOTES: '||left(f.triage_notes,400),'')||coalesce(chr(10)||'  OUTCOME: '||left(f.outcome_note,400),'')
+      FROM public.feedback f LEFT JOIN public.instances i ON i.id = f.instance_id
+      WHERE coalesce(f.triage_status,'new') NOT IN ('fixed','declined') AND f.feedback_text !~ '^\[(Learn engagement|[a-z-]+ signal)' AND coalesce(f.is_confidential,false) = false ORDER BY f.submitted_at"
+  echo "---BY-STATE---"
+  psql_q "SELECT coalesce(triage_status,'-')||' | '||coalesce(intake_category,'-')||' | '||(feedback_text ~ '^\[')::text||' | '||count(*) FROM public.feedback GROUP BY 1,triage_status,intake_category,(feedback_text ~ '^\[') ORDER BY 1"
+  echo "---LESSONS-ASKED---"
+  psql_q "SELECT w.key||' | '||w.id||' | '||w.at::date FROM public.waiting_lines() w WHERE w.key LIKE 'lesson%' OR w.key LIKE 'research%' ORDER BY w.at"
 elif [ "$MODE" = "homes" ]; then
   # What happened between each home and us, in order (DR-2497). Always locked. Central time.
   echo "---HOMES---"
