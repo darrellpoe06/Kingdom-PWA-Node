@@ -61,7 +61,7 @@ export default function ServiceReady({ up = '', onSay, church = findChurch, load
   const kept = (here?.ready || []).includes(up);
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="service-ready" role="group" aria-label="Ready for this part of the service">
-      <select value={part} aria-label="Part of the service" onChange={(e) => setPart(e.target.value)} className={`${TAP} max-w-full`}>
+      <select value={part} aria-label="Part of the service" onChange={(e) => setPart(e.target.value)} className={`${TAP}`}>
         {at.plan.parts.map((p, n) => (
           <option key={p.id} value={p.id}>
             {n + 1}. {p.title}

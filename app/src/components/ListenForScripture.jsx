@@ -66,11 +66,11 @@ export default function ListenForScripture({ onShow, able = hearingHere, get = f
     );
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="listen" role="group" aria-label="Listening for scriptures">
-      <button type="button" aria-pressed={on} className={on ? ON : OFF} onClick={toggle}>
+      <button type="button" aria-pressed={on} className={`${on ? ON : OFF} focus:outline focus:outline-2`} onClick={toggle}>
         {on ? '● Listening (tap to stop)' : 'Listen for scriptures'}
       </button>
       {on && (
-        <button type="button" aria-pressed={itself} className={itself ? ON : OFF} onClick={() => setItself(!itself)}>
+        <button type="button" aria-pressed={itself} className={`${itself ? ON : OFF} focus:outline focus:outline-2`} onClick={() => setItself(!itself)}>
           {itself ? '✓ Goes up by itself' : 'Put it up by itself'}
         </button>
       )}
