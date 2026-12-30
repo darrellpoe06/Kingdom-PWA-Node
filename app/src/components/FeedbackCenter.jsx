@@ -29,6 +29,7 @@ import { saveExtraction } from '../lib/use-discovery.js';
 // "~46" was already stale at 49 when the 2026-07-10 static-data hunt found it).
 import { OPPORTUNITY_LIBRARY } from '../lib/opportunity-capacity.js';
 import UiIcon from './UiIcon.jsx';
+import RequestTalk from './RequestTalk.jsx';
 import { setFeedbackTriage, triageLabel } from '../lib/feedback-loop.js';
 import { markArrivalsSeen, SCREEN_KINDS } from '../lib/arrivals.js';
 import supabase from '../lib/supabase.js';
@@ -776,7 +777,7 @@ export function categorizeBoard(feedback = [], ledger = decisionLedger()) {
   return byId;
 }
 
-export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, deleteFeedback, triageDeps = null, ledger: given = null, fetchImages = null }) {
+export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, deleteFeedback, triageDeps = null, ledger: given = null, fetchImages = null, talkIo = null }) {
   const ledger = useDecisionLedger(given);
   // THE LOOP CLOSES HERE (DR-0616): every move a steward makes is written to
   // the note's row, and the sender's receipt reads it. `triaged` shows the move
@@ -973,6 +974,7 @@ export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, d
               if (n === 0) return null;
               return <FeedbackScreenshots id={f.id} count={n} initial={imgs} {...(fetchImages ? { fetchImages } : {})} />;
             })()}
+            <RequestTalk key={f.id} quiet id={f.id} where={f.area || ''} words={[f.whatsWorking, f.whatsNot, f.whatsMissing].filter(Boolean).join('\n')} {...(talkIo ? { io: talkIo } : {})} />
           </div>
         )}
         renderCard={(f) => {
