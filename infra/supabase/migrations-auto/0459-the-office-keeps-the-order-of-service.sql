@@ -10,12 +10,14 @@ BEGIN
     EXECUTE replace(src, '''write:it'',', '''write:it'',''write:service'',');
   END IF;
   FOREACH t IN ARRAY ARRAY['church_service_programs', 'church_service_segments', 'church_service_segment_actuals'] LOOP
+    CONTINUE WHEN to_regclass('public.' || t) IS NULL;
     FOREACH c IN ARRAY ARRAY['insert', 'update', 'delete'] LOOP
       EXECUTE format('DROP POLICY IF EXISTS area_service_%s ON public.%I', c, t);
       EXECUTE format('CREATE POLICY area_service_%s ON public.%I FOR %s TO authenticated %s', c, t, upper(c),
         CASE c WHEN 'insert' THEN 'WITH CHECK ' || keeps WHEN 'update' THEN 'USING ' || keeps || ' WITH CHECK ' || keeps ELSE 'USING ' || keeps END);
     END LOOP;
   END LOOP;
+  IF to_regclass('public.church_service_program_changes') IS NULL THEN RETURN; END IF;
   -- The trail of who changed what: read by whoever keeps the order, and written only in their own name. Nobody given the area erases it.
   DROP POLICY IF EXISTS area_service_read ON public.church_service_program_changes;
   DROP POLICY IF EXISTS area_service_insert ON public.church_service_program_changes;
