@@ -39,12 +39,11 @@ import { helpFor } from '../lib/help-content.js';
 import { buildSurfaceDigest } from '../lib/surface-digest.js';
 import { talkAboutSurface } from '../lib/talk-about.js';
 import { useIdleReveal } from '../lib/use-idle-reveal.js';
-import { motionBehavior } from '../lib/gentle-motion.js';
 // THE BAR, NOT THE CORNER (DR-0716): when the app's bottom bar is mounted its
 // reader slot takes this control's button, mini-bar and pill (a portal); a
 // surface with no bar keeps the corner stack exactly as before.
 import { createPortal } from 'react-dom';
-import { useDockSlot, useScrolledDeep, DOCK_BTN, DOCK_BTN_ON, DOCK_LABEL, DOCK_ICON } from '../lib/chrome-dock.js';
+import { useDockSlot, useScrolledDeep, scrollPageToTop, DOCK_BTN, DOCK_BTN_ON, DOCK_LABEL, DOCK_ICON } from '../lib/chrome-dock.js';
 import { useScreenAwake, NO_WAKE_LOCK_HINT } from '../lib/screen-awake.js';
 import { mayTryLiteVoice } from '../lib/voice-service.js';
 import { standInWords } from '../lib/my-voice.js';
@@ -1151,7 +1150,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
   const scrollTopBtn = showTop && !isOpen && !docked ? (
     <button
       type="button"
-      onClick={() => { try { window.scrollTo({ top: 0, behavior: motionBehavior() }); } catch (_) { window.scrollTo(0, 0); } }}
+      onClick={scrollPageToTop}
       aria-label="Back to the top of the page"
       title="Back to top"
       className="ts-chrome-region bg-[#FAF8F4] text-[#1A1815] w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-lg border-2 border-[#1A1815] hover:bg-[#1A1815] hover:text-white flex items-center justify-center text-xl sm:text-2xl focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
@@ -1603,8 +1602,10 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
   const jumpTop = () => {
     const f = followRef.current;
     lastBackRef.current = null;
-    try { window.scrollTo({ top: 0, behavior: motionBehavior() }); } catch (_) { /* best-effort */ }
-    if (f && f.follow && isReading) jumpToSegment(0);
+    scrollPageToTop();
+    // A lesson reading in its own player starts again from its first line, or its follow-along pulls the page back (DR-2533).
+    if (target && target.playing && typeof target.top === 'function') target.top();
+    else if (f && f.follow && isReading) jumpToSegment(0);
   };
   // THE STEPS STAY ON SCREEN WHILE A STEP IS IN FLIGHT (2026-10-07). A jump
   // restarts the voice, and the NAS voice takes seconds to answer; isReading
@@ -2427,17 +2428,9 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
             </div>
           </div>
 
-          {/* THE SOUND OF THIS VOICE (DR-0801). Darrell 2026-10-07: "Can we
-              choose different male and female voices... different pitches...
-              to get a unique voice that has the right sound for each
-              individual?" The Web Speech API has no gender field - male and
-              female come only from which named voices a device offers, and a
-              TV browser offers almost none. Pitch is the lever we own, and
-              the engine has carried one all along (the Scripture cast tells
-              its characters apart with it); nothing ever exposed a control.
-              Kept PER VOICE, so picking a voice brings back the sound shaped
-              for it: one engine voice at five pitches is five readers a
-              listener can tell apart, with no studio and no 4070. */}
+          {/* THE SOUND OF THIS VOICE (DR-0801). Darrell 2026-10-07: "Can we choose different male and female voices...
+              different pitches... to get a unique voice that has the right sound for each individual?" Kept PER VOICE,
+              so picking a voice brings back the sound shaped for it. */}
           <div className="mb-[0.5em]" data-testid="reader-pitch">
             <div className="text-[0.5625em] uppercase tracking-wider text-[#5A5751] mb-[0.25em]">The sound of this voice{currentItem && currentItem.label ? ` — kept for ${currentItem.label}` : ''}</div>
             <div className="grid grid-cols-5 gap-[0.25em]" role="group" aria-label="The sound of this voice — how high or low it reads">
@@ -2583,7 +2576,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
         <div
           data-testid="reader-panel"
           data-layout="tall"
-          className="bg-white border-2 border-[#1A1815] p-[0.75em] shadow-lg w-[16.25em] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-7rem)] overflow-y-auto"
+          className="bg-white border-2 border-[#1A1815] p-[0.75em] shadow-lg w-[16.25em] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-8.5rem)] overflow-y-auto"
           style={{ fontSize: 'calc(1rem * var(--ts-chrome-scale, 1))' }}
         >
           {renderRailLeft()}

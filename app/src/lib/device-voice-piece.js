@@ -5,7 +5,7 @@
 // woman to it, so no list of ours can find a man there. Our own man and woman run inside the browser
 // (device-voice.js, DR-0656), need no key and no server, and any phone can keep them. The page reader used
 // them only as a backup and only at normal speed; the lesson player never asked. Both ask here now.
-import { synthesizeOnDevice, checkDeviceVoice, downloadDeviceVoice } from './device-voice.js';
+import { synthesizeOnDevice, checkDeviceVoice, downloadDeviceVoice, keepRunner } from './device-voice.js';
 import { keepsAhead, mayUseDeviceVoice, realtimeFactor } from './device-voice-fallback.js';
 
 const KEPT = 'poetech.device-voice.kept';
@@ -36,6 +36,7 @@ export function deviceVoiceKept(voice = 'male') {
 /** Is this voice's model really in this device's cache? Never throws; a no is asked again. */
 export async function deviceVoiceReady(voice = 'male', check = checkDeviceVoice) {
   if (session.ready[voice]) return true;
+  if (deviceVoiceKept(voice)) keepRunner(); // this release's own, while there is internet
   try {
     const v = await check({ voice });
     remember(voice, !!(v && v.state === 'ready'));
@@ -62,6 +63,7 @@ export async function keepDeviceVoice(voice = 'male', { onProgress, expectedByte
  */
 async function provesItself(voice) {
   if (typeof Worker === 'undefined') return '';
+  await keepRunner();
   const got = await synthesizeOnDevice({ text: 'Amen.', voice }).catch((e) => ({ error: (e && e.message) || 'threw' }));
   if (got && got.url) {
     try {

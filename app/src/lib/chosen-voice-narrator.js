@@ -34,7 +34,7 @@ import { createLessonTrip } from './lesson-trip.js';
 import { loadReadingVoiceId, isPersonVoiceId, isSystemVoiceId, personKeyOf } from './reading-voice.js';
 import { voiceKeyOfPick, phoneVoiceFor } from './whose-voice.js';
 import { hasBridgeToken } from './nas-photos.js';
-import { deviceVoiceKept } from './device-voice-piece.js';
+import { deviceVoiceKept, deviceVoiceReady } from './device-voice-piece.js';
 import { keepVoiceOnWifi } from './keep-voice-on-wifi.js';
 import { liteClipFor, deviceVoiceNote } from './lesson-audio-voice.js';
 import { myVoiceLine, myVoiceStatus, MY_VOICE } from './my-voice.js';
@@ -623,6 +623,7 @@ export function chosenVoiceNarrator({
       }
       onNote('');
       opts.onVoice('house');
+      if (kept(voiceKeyOfPick(id))) deviceVoiceReady(voiceKeyOfPick(id)); // all it needs is looked for before play is pressed
       return createCloneNarrator({
         onEvent: opts.onEvent,
         fetchClip: systemClipFor(voiceKeyOfPick(id)),

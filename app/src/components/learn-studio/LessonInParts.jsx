@@ -6,6 +6,7 @@ import LessonExperience from './LessonExperience.jsx';
 import { LessonPartsContext } from './lesson-parts-context.js';
 import { partLesson, sittings, wantsAll, keepLength } from '../../lib/lesson-people.js';
 import { lastLessonMode } from '../../lib/learn-last-mode.js';
+import { chosenVoiceNarrator } from '../../lib/chosen-voice-narrator.js';
 
 export default function LessonInParts({ lesson, initialLevel, initialMode, ...props }) {
   const [at, setAt] = useState(() => ({ part: 1, level: initialLevel, all: wantsAll() }));
@@ -32,10 +33,16 @@ export default function LessonInParts({ lesson, initialLevel, initialMode, ...pr
     }),
     [lesson, at.part, at.all]
   );
+  // THE VOICE IS GIVEN HERE, WHERE EVERY ROAD INTO A LESSON MEETS (DR-2533). Lessons opened from Learn named no voice, so
+  // they read in the phone's own whatever was picked, and stopped when the app left the screen; six fixes had gone
+  // to the other door. A caller may still bring its own (a test does).
+  const title = (lesson && lesson.title) || '';
+  const chosen = useMemo(() => chosenVoiceNarrator({ title }), [lesson && lesson.id]); // eslint-disable-line react-hooks/exhaustive-deps -- the name goes with the lesson
   const first = at.part === 1 && at.level === initialLevel;
   return (
     <LessonPartsContext.Provider value={value}>
       <LessonExperience
+        createNarrator={chosen}
         {...props}
         key={`${shown.id}:${at.all ? 'all' : 'parts'}`}
         lesson={shown}

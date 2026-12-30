@@ -38,6 +38,7 @@
 // on the phone by itself on an unmetered connection (DR-1494).
 // =============================================================================
 import ortWasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
+import workerUrl from './device-voice.worker.js?worker&url';
 import { forSynthesis } from './synthesis-text.js';
 
 export const DEVICE_VOICE_CACHE = 'poetech-keep-device-voice-v1';
@@ -292,6 +293,26 @@ export async function removeDeviceVoice({ voice = 'male', cachesImpl } = {}) {
   const cache = await cs.open(DEVICE_VOICE_CACHE);
   for (const f of deviceVoiceFiles(voice)) if (f.kind !== 'runtime') await cache.delete(f.key);
   return true;
+}
+
+/**
+ * The part of the app that RUNS a voice, kept beside the voice (DR-2533). Each release names it anew, so it is looked for
+ * whenever a kept voice is looked for, and fetched while there is internet. The service worker answers it from any cache.
+ */
+export async function keepRunner({ cachesImpl, fetchImpl, url = workerUrl } = {}) {
+  const cs = cachesApi(cachesImpl);
+  const f = fetchImpl || (typeof fetch === 'function' ? fetch : null);
+  if (!cs || !f || !url) return false;
+  try {
+    const full = new URL(url, globalThis.location ? globalThis.location.href : 'https://poetech.us/').href;
+    const cache = await cs.open(DEVICE_VOICE_CACHE);
+    if (await cache.match(full)) return true;
+    const res = await f(full);
+    if (!res || !res.ok || !/javascript/.test((res.headers && res.headers.get('Content-Type')) || '')) return false;
+    for (const k of await cache.keys()) if (/device-voice\.worker/.test(k.url)) await cache.delete(k);
+    await cache.put(full, res);
+    return true;
+  } catch (_) { return false; }
 }
 
 // --- the worker --------------------------------------------------------------
