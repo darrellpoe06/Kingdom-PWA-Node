@@ -48,7 +48,9 @@ jobs:
       - uses: actions/checkout@v7
         if: steps.gate.outputs.go == 'true'
         with:
-          sparse-checkout: infra/nas-voice-lite/fixtures
+          sparse-checkout: |
+            infra/nas-voice-lite/fixtures
+            .github/actions
       - name: Join the tailnet (ephemeral)
         if: steps.gate.outputs.go == 'true'
         uses: ./.github/actions/join-tailnet
