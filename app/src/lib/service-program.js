@@ -203,22 +203,34 @@ export function postedStartTimes(serviceType, services = []) {
 // its lines, people and minutes carried; the earlier orders are archived, never
 // deleted; and a date that already has an order opens that order instead.
 
-// The order a page opens on: the one chosen, else the newest that is not
-// archived, else the newest of all. `programs` arrive newest first.
-export function currentProgram(programs, selectedId = null) {
+// The order a page opens on: the one chosen, else the next service to come
+// (DR-2558: with New Year's Eve and Sunday both made, Sunday's opened first),
+// else the newest that is not archived, else the newest of all. `programs`
+// arrive newest first.
+export function currentProgram(programs, selectedId = null, today = localIsoDate()) {
   const list = programs || [];
-  return list.find((p) => p.id === selectedId) || list.find((p) => p.status !== 'archived') || list[0] || null;
+  const live = list.filter((p) => p.status !== 'archived');
+  const toCome = live.filter((p) => String(p.serviceDate || '') >= today).sort((a, b) => `${a.serviceDate}${a.startTime || ''}`.localeCompare(`${b.serviceDate}${b.startTime || ''}`));
+  return list.find((p) => p.id === selectedId) || toCome[0] || live[0] || list[0] || null;
 }
 
-// The order already holding this date and service, if one exists.
-export function existingOrderFor(programs, serviceDate, serviceType) {
-  return (programs || []).find((p) => p.serviceDate === serviceDate && p.serviceType === serviceType) || null;
+// The order already holding this date and service, if one exists. A second
+// service that day has its own start time or slot, and is its own order
+// (DR-2558); with neither given, the date and service decide.
+export function existingOrderFor(programs, serviceDate, serviceType, { startTime = null, serviceSlot = null } = {}) {
+  const hhmm = (t) => String(t || '').slice(0, 5);
+  return (programs || []).find((p) => p.serviceDate === serviceDate && p.serviceType === serviceType
+    && (!startTime || !p.startTime || hhmm(p.startTime) === hhmm(startTime))
+    && (!serviceSlot || !p.serviceSlot || same(p.serviceSlot, serviceSlot))) || null;
 }
+const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 
 // The last order of this service before the given date, any status.
 export function lastOrderOf(programs, serviceType, beforeDate) {
-  return (programs || [])
-    .filter((p) => p.serviceType === serviceType && (!beforeDate || String(p.serviceDate || '') < String(beforeDate)))
+  const all = (programs || []).filter((p) => p.serviceType === serviceType && (!beforeDate || String(p.serviceDate || '') < String(beforeDate)));
+  // A Sunday follows a Sunday: New Year's Eve filed as "Sunday" is used only when there is no other (DR-2558).
+  const onItsDay = all.filter((p) => !dayMismatch(p.serviceDate, serviceType));
+  return (onItsDay.length ? onItsDay : all)
     .sort((a, b) => String(b.serviceDate || '').localeCompare(String(a.serviceDate || '')))[0] || null;
 }
 
@@ -243,10 +255,11 @@ export function carryForwardSegments(segments) {
 }
 
 // The orders a new one dated `newDate` retires: every earlier one not already
-// archived, never the new one itself.
-export function ordersToArchive(programs, newDate, keepId = null) {
+// archived, never the new one itself, and never a service that has not been
+// held yet (DR-2558: Sunday's order put New Year's Eve's away).
+export function ordersToArchive(programs, newDate, keepId = null, today = localIsoDate()) {
   return (programs || [])
-    .filter((p) => p.id !== keepId && p.status !== 'archived' && String(p.serviceDate || '') < String(newDate || ''))
+    .filter((p) => p.id !== keepId && p.status !== 'archived' && String(p.serviceDate || '') < String(newDate || '') && String(p.serviceDate || '') < today)
     .map((p) => p.id);
 }
 
@@ -256,6 +269,40 @@ export function startsFromSay(programs, segments, serviceType, serviceDate) {
   const lines = last ? (segments || []).filter((s) => s.programId === last.id).length : 0;
   if (last && lines > 0) return { from: 'last', programId: last.id, lines, say: `Starts from the ${last.serviceDate} order, ${lines} lines carried forward.` };
   return { from: 'standard', programId: null, lines: seedDefaultOrder().length, say: `Starts from Bishop Gwin’s order, ${seedDefaultOrder().length} lines.` };
+}
+
+// --- Every Sunday has its order (DR-2558) -----------------------------------
+// Darrell 2026-12-30: "we know every Sunday we'll have one. That should not be
+// something I gotta go, okay, next Sunday we're going to put that in." A Sunday
+// nobody has opened yet is read from the Sunday before it, so a change made this
+// week is already in next week's. It is written down when somebody edits it.
+export const SUNDAYS_AHEAD = 52;
+const READY = 'sunday:';
+export const isReadySunday = (p) => String(p?.id || '').startsWith(READY);
+
+export function sundaysAhead(programs, { now = new Date(), count = SUNDAYS_AHEAD, startTime = '11:00' } = {}) {
+  const first = nextServiceDate('sunday', now);
+  const [y, m, d] = first.split('-').map(Number);
+  return Array.from({ length: count }, (_, i) => localIsoDate(new Date(y, m - 1, d + i * 7)))
+    .filter((date) => !existingOrderFor(programs, date, 'sunday'))
+    .map((date) => ({
+      id: `${READY}${date}`, serviceDate: date, serviceType: 'sunday', serviceSlot: '', title: 'Order of Worship', theme: '', scriptureRef: '',
+      startTime, targetMinutes: null, status: 'draft', notes: '',
+    }));
+}
+
+/** The lines a Sunday not opened yet will have: the last Sunday's, else Bishop Gwin's order. */
+export function readyLines(program, programs, segments) {
+  const last = lastOrderOf(programs, 'sunday', program.serviceDate);
+  const lines = last ? (segments || []).filter((s) => s.programId === last.id) : [];
+  return (lines.length ? carryForwardSegments(lines) : seedDefaultOrder()).map((s, i) => ({ ...s, id: `${program.id}:${i}`, programId: program.id }));
+}
+
+/** The picker: what is to come, soonest first; then what was, latest first. */
+export function servicesByTime(programs, today = localIsoDate()) {
+  const at = (p) => `${p.serviceDate || ''} ${p.startTime || ''}`;
+  const list = [...(programs || [])].sort((a, b) => at(a).localeCompare(at(b)));
+  return { toCome: list.filter((p) => String(p.serviceDate || '') >= today), before: list.filter((p) => String(p.serviceDate || '') < today).reverse() };
 }
 
 const bySortOrder = (a, b) => ((a.sortOrder ?? 0) - (b.sortOrder ?? 0)) || String(a.id ?? '').localeCompare(String(b.id ?? ''));
@@ -628,6 +675,14 @@ export function accessDiagnosis(a) {
 }
 
 // --- Realtime subscribe (mirrors choir-sync.makeSubscriber) ------------------
+// The page asks for the church's copy again after it saves; it does not wait to
+// be told (DR-2558: a new Sunday was saved and the page went on showing the old).
+const rereads = new Map();
+export async function rereadOrders() {
+  const [programs, segments] = await Promise.all(['church_service_programs', 'church_service_segments'].map((t) => rereads.get(t)?.() ?? null));
+  return { programs, segments };
+}
+
 function makeSubscriber(table, mapRow, orderBy) {
   return function subscribe(onChange) {
     let channel = null;
@@ -650,7 +705,9 @@ function makeSubscriber(table, mapRow, orderBy) {
         if (KEEPS.has(table)) keep(`rows:${table}`, rowsNow);
         return rowsNow;
       };
-      const show = () => fetchAll().then((rows) => { if (rows) paint(); }).catch(() => {});
+      const show = () => fetchAll().then((rows) => { if (rows) paint(); return rows; }).catch(() => null);
+      if (cancelled) return;
+      rereads.set(table, async () => ((await show()) ? shown(table, rowsNow, (r) => mapRow(r)) : null));
       unwatch = watchHeld(table, () => { paint(); show(); });
       if (KEEPS.has(table) && typeof window !== 'undefined') { back = show; window.addEventListener('online', back); }
       await show();
@@ -720,6 +777,7 @@ export function summarizeChange(action, title) {
     case 'seed-order':     return 'Started from the standard order';
     case 'import-email':   return `Imported the order from the church email${t}`;
     case 'carry-forward':  return `Carried the order forward from${t}`;
+    case 'delete-program': return `Deleted the order of service${t}`;
     case 'archive-program': return `Archived the earlier order${t}`;
     default:               return action;
   }
@@ -769,9 +827,12 @@ export async function saveProgram(program, displayName) {
   return { saved: true, id: data?.id };
 }
 
-export async function deleteProgram(id) {
+export async function deleteProgram(id, meta = {}) {
+  const ctx = await writeContext(meta.displayName);
   const { error } = await held.from('church_service_programs').delete().eq('id', id);
-  return error ? { skipped: 'delete-error', error } : { deleted: true };
+  if (error) return { skipped: 'delete-error', error };
+  if (!ctx.error) await logChange(ctx, null, null, 'delete-program', meta.title);
+  return { deleted: true };
 }
 
 export function segmentRow(seg) {
@@ -841,6 +902,16 @@ export async function seedProgramSegments(programId, displayName) {
   return insertTemplateSegments(programId, seedDefaultOrder(), 'seed-order', null, displayName);
 }
 
+// Two lines trade places. Only the ones whose place changed are written.
+export function movedLines(segments, id, dir) {
+  const list = [...(segments || [])].sort(bySortOrder);
+  const from = list.findIndex((s) => s.id === id);
+  const to = from + dir;
+  if (from < 0 || to < 0 || to >= list.length) return [];
+  [list[from], list[to]] = [list[to], list[from]];
+  return list.map((s, i) => ({ ...s, sortOrder: (i + 1) * 10 })).filter((s) => (segments.find((x) => x.id === s.id) || {}).sortOrder !== s.sortOrder);
+}
+
 // A new order takes the last order's lines (carryForwardSegments), recorded in
 // the change trail as carried forward from that date.
 export async function carryForwardOrder(programId, sourceSegments, fromDate, displayName) {
@@ -866,7 +937,7 @@ export async function archivePrograms(ids, displayName) {
 // from the last order of the same service (or Bishop Gwin's order when there is
 // none), and the earlier orders are archived.
 export async function startOrder(form, { programs = [], segments = [] } = {}, displayName) {
-  const dup = existingOrderFor(programs, form.serviceDate, form.serviceType);
+  const dup = existingOrderFor(programs, form.serviceDate, form.serviceType, form);
   if (dup) return { opened: true, id: dup.id };
   const made = await saveProgram({ ...form, id: null }, displayName);
   if (!made?.id) return made;
