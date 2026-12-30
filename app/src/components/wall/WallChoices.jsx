@@ -1,7 +1,8 @@
 // What may go on the wall, and how each is made (DR-2529): pictures, videos, words and a countdown.
 import React, { useRef, useState } from 'react';
 import { LOOKS } from './WallStage.jsx';
-import { BTN, FIELD, RING, cover } from './wall-look.js';
+import WordPicker from '../WordPicker.jsx';
+import { BTN, FIELD, ON, RING, cover } from './wall-look.js';
 import { extractYoutubeId } from '../../lib/youtube-title-parse.js';
 import { leftUntil } from '../../lib/church-wall.js';
 
@@ -198,5 +199,47 @@ export function Countdowns({ onPick }) {
       </button>
       {!ahead && <p className="text-sm text-[#7A1F1F]">Choose a time that has not come yet.</p>}
     </div>
+  );
+}
+
+const TABS = [
+  ['picture', 'Flyers and pictures'],
+  ['video', 'Videos and live'],
+  ['word', 'The Word'],
+  ['words', 'Your words'],
+  ['countdown', 'Countdown'],
+];
+
+/** Everything that can go on the wall, one tap apart. `things`: what RunTheWall holds for all of them. */
+export default function WallChoices({ things, onPick }) {
+  const [tab, setTab] = useState('picture');
+  const { pieces, flyers, sermons, adding, upload, remove, keepWords } = things;
+  return (
+    <>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="What to put on the wall">
+        {TABS.map(([k, name]) => (
+          <button key={k} type="button" aria-pressed={tab === k} className={`focus:outline focus:outline-2 ${tab === k ? ON : BTN}`} onClick={() => setTab(k)}>
+            {name}
+          </button>
+        ))}
+      </div>
+      {tab === 'picture' && (
+        <Pictures
+          pieces={pieces}
+          flyers={flyers}
+          busy={adding}
+          onPick={onPick}
+          onRemove={remove}
+          onUpload={async (files) => {
+            const scene = await upload(files);
+            if (scene) onPick(scene);
+          }}
+        />
+      )}
+      {tab === 'video' && <Videos sermons={sermons} onPick={onPick} />}
+      {tab === 'word' && <WordPicker onSlide={(slide) => onPick({ kind: 'word', slide })} />}
+      {tab === 'words' && <Words pieces={pieces} onPick={onPick} onRemove={remove} onKeep={keepWords} />}
+      {tab === 'countdown' && <Countdowns onPick={onPick} />}
+    </>
   );
 }
