@@ -17,11 +17,25 @@ export function readyCountdowns(services = [], now = new Date()) {
   const next = nextService(services, now);
   const list = [
     { key: 'five', name: 'We begin in 5 minutes', title: 'We begin in', done: 'Welcome!', look: 'dark', until: boxTime(now.getTime() + 5 * MIN + 59000) },
-    { key: 'back', name: 'Back in 10 minutes', title: 'We will be back in', done: 'Welcome back!', look: 'dark', until: boxTime(now.getTime() + 10 * MIN + 59000) },
+    {
+      key: 'back',
+      name: 'Back in 10 minutes',
+      title: 'We will be back in',
+      done: 'Welcome back!',
+      look: 'dark',
+      until: boxTime(now.getTime() + 10 * MIN + 59000),
+    },
   ];
   if (next) {
     const { label, time } = next.service;
-    list.unshift({ key: 'service', name: `${label}, ${next.today ? 'today' : next.dayName} ${time}`, title: `${label} begins in`, done: 'Welcome!', look: 'wine', until: boxTime(Math.floor(now.getTime() / MIN) * MIN + next.delta * MIN) });
+    list.unshift({
+      key: 'service',
+      name: `${label}, ${next.today ? 'today' : next.dayName} ${time}`,
+      title: `${label} begins in`,
+      done: 'Welcome!',
+      look: 'wine',
+      until: boxTime(Math.floor(now.getTime() / MIN) * MIN + next.delta * MIN),
+    });
   }
   const year = newYear(now);
   const ny = { key: 'year', name: 'New Year', title: 'Happy New Year in', done: 'Happy New Year!', look: 'night', until: boxTime(year) };
