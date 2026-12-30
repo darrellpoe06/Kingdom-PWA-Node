@@ -12193,6 +12193,21 @@
       "notes": ""
     },
     {
+      "id": "sov147-know-the-state-of-thy-flocks",
+      "date": "2026-12-30",
+      "task": "Lesson train 34: Sovereign A.I. week 147 from an app row (subscriptions against tools run at home)",
+      "drs": [
+        "DR-2555"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1636-store-price-wraps",
       "date": "2026-11-24",
       "task": "The Store's PoeTech+ course cards: a long price wraps below the title instead of squeezing it",
