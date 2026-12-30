@@ -124,7 +124,13 @@ export default function RoomCount({ rental, canRemove = false, io = LIVE_IO, con
                 <div key={c.id} data-testid={`room-count-${c.id}`}>
                   <span className={lbl}>{c.label}</span>
                   <div className="flex items-center gap-2">
-                    <button type="button" className={step} disabled={busy || n === 0 || !canRemove} onClick={() => change(c.id, -1)} aria-label={`One fewer: ${c.label}`}>
+                    <button
+                      type="button"
+                      className={step}
+                      disabled={busy || n === 0 || !canRemove}
+                      onClick={() => change(c.id, -1)}
+                      aria-label={`One fewer: ${c.label}`}
+                    >
                       −
                     </button>
                     <span className="min-w-[2ch] text-center text-[1rem] text-[#1A1815]" aria-live="polite" data-testid={`room-count-${c.id}-n`}>
