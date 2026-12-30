@@ -33,12 +33,34 @@ const Numbers = ({ count, now, to, label, onPick }) => (
   </div>
 );
 
-/** `range`: a first and a last verse are tapped, for a whole section. `at`: { book, chapter, from, to }, what is up now. */
-export default function VerseTaps({ at = null, range = false, folded = false, onPick }) {
+const PICK_KEY = 'poetech.verses.pick';
+const keptPick = () => {
+  try {
+    return window.localStorage.getItem(PICK_KEY) === 'one' ? 'one' : 'section';
+  } catch {
+    return 'section';
+  }
+};
+
+/** Two ways to pick, both in sight (DR-2575): a section, the first verse and then the last; or one tap, one verse. `at`: { book, chapter, from, to }, what is up now. */
+export default function VerseTaps({ at = null, folded = false, onPick }) {
   const [open, setOpen] = useState(at || folded ? '' : 'book');
   const [book, setBook] = useState(at?.book || '');
   const [chapter, setChapter] = useState(at?.chapter || 0);
   const [first, setFirst] = useState(0);
+  const [how, setHow] = useState(keptPick);
+  const [done, setDone] = useState(''); // the section just picked: the list stays, for the next one
+  const range = how === 'section';
+  const choose = (k) => {
+    setHow(k);
+    setFirst(0);
+    setDone('');
+    try {
+      window.localStorage.setItem(PICK_KEY, k);
+    } catch {
+      /* this time only */
+    }
+  };
   // What went up some other way (typed, or Next past the end of a chapter) is what the buttons say.
   const [seen, setSeen] = useState(at);
   if (at && at !== seen) {
@@ -50,12 +72,14 @@ export default function VerseTaps({ at = null, range = false, folded = false, on
   const here = at && at.book === book && at.chapter === chapter ? at : null;
   const verse = (n) => {
     if (range && !first) {
+      // Nothing goes up yet: the section is not picked until its last verse is.
       setFirst(n);
-      onPick({ book, chapter, from: n, to: n });
+      setDone('');
     } else if (range) {
-      onPick({ book, chapter, from: Math.min(first, n), to: Math.max(first, n) });
+      const [a, b] = [Math.min(first, n), Math.max(first, n)];
+      onPick({ book, chapter, from: a, to: b, section: true });
       setFirst(0);
-      setOpen('');
+      setDone(`${book} ${chapter}:${a}${b > a ? `-${b}` : ''}`);
     } else {
       onPick({ book, chapter, from: n, to: n });
       setOpen('');
@@ -100,6 +124,7 @@ export default function VerseTaps({ at = null, range = false, folded = false, on
                     onClick={() => {
                       setBook(b.name);
                       setFirst(0);
+                      setDone('');
                       const one = chapterCount(b.name) === 1;
                       setChapter(one ? 1 : 0);
                       setOpen(one ? 'verse' : 'chapter');
@@ -121,13 +146,49 @@ export default function VerseTaps({ at = null, range = false, folded = false, on
           onPick={(n) => {
             setChapter(n);
             setFirst(0);
+            setDone('');
             setOpen('verse');
           }}
         />
       )}
       {open === 'verse' && (
         <>
-          {range && <p className="mt-2 text-sm text-[#1A1815]">{first ? 'Now tap the last verse.' : 'Tap the first verse, then the last.'}</p>}
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="How to pick">
+            {[
+              ['section', 'A section: first, then last'],
+              ['one', 'One tap, one verse'],
+            ].map(([k, words]) => (
+              <button key={k} type="button" aria-pressed={how === k} className={`${how === k ? PICKED : PLAIN} ${RING}`} onClick={() => choose(k)}>
+                {words}
+              </button>
+            ))}
+          </div>
+          {range && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-base font-semibold text-[#1A1815]">
+              <span role="status">
+                {first
+                  ? `${book} ${chapter}:${first} to… Now tap the last verse.`
+                  : done
+                    ? `${done} is picked. Tap a first verse for another section.`
+                    : 'Tap the first verse.'}
+              </span>
+              {first > 0 && (
+                <>
+                  <button type="button" className={PLAIN} onClick={() => verse(first)}>
+                    Only verse {first}
+                  </button>
+                  <button type="button" className={PLAIN} onClick={() => setFirst(0)}>
+                    Start over
+                  </button>
+                </>
+              )}
+              {done && !first && (
+                <button type="button" className={PLAIN} onClick={() => setOpen('')}>
+                  Close the verses
+                </button>
+              )}
+            </div>
+          )}
           <button
             type="button"
             className={`${PLAIN} mt-2`}
@@ -142,7 +203,7 @@ export default function VerseTaps({ at = null, range = false, folded = false, on
           <Numbers
             count={verseCount(book, chapter)}
             now={first || here?.from || 0}
-            to={first || here?.to}
+            to={first ? first : here?.to}
             label={`Verses of ${book} ${chapter}`}
             onPick={verse}
           />

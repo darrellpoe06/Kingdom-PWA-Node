@@ -4,9 +4,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import LeaveTheWall from './LeaveTheWall.jsx';
 import WallStage from './WallStage.jsx';
 import WallVideo from './WallVideo.jsx';
-import { askTheWall, keepWallKey, nextAsk, pressedHere, readPicture, readPlan, wallBell, wallKey } from '../../lib/church-wall.js';
+import { askTheWall, keepWallKey, nextAsk, pressedHere, readPicture, readPlan, wallBell, wallKey, wordMoved } from '../../lib/church-wall.js';
 import { picturesOf, runTo, sceneAt, stepFrom } from '../../lib/church-wall-plan.js';
 import { asData, keepPlan, keptPlan, letGo, pictureFor } from '../../lib/church-wall-kept.js';
+import { stepSlide } from '../../lib/project-word.js';
 import { countdownFor, nextForWall } from '../../lib/service-clock.js';
 import { useScreenAwake } from '../../lib/screen-awake.js';
 
@@ -31,6 +32,8 @@ export default function WallScreen() {
   const [plan, setPlan] = useState(keptPlan);
   const [alone, setAlone] = useState(null); // the internet is away: where the service is by this computer's own count
   const pressed = useRef(null); // a key pressed here that the church has not heard of yet
+  const [moved, setMoved] = useState(null); // the Word was moved here: { scene, over }, shown until the church's own answer has it (DR-2575)
+  const moving = useRef(Promise.resolve());
   const ready = useRef([0, 0]);
   const changed = useRef(Date.now());
   const skew = useRef(0); // the church computer's clock may be wrong: the server's is used
@@ -68,6 +71,7 @@ export default function WallScreen() {
     }
     setGone(false);
     setAlone(null);
+    setMoved((m) => (m && got.data.version !== m.over && !m.sending ? null : m));
     skew.current = new Date(got.data.at).getTime() - Date.now();
     const load = got.data.run?.load;
     if (load && (load.id !== held?.id || load.version !== held?.version)) {
@@ -184,9 +188,32 @@ export default function WallScreen() {
     const id = setInterval(() => minute((n) => n + 1), 5000);
     return () => clearInterval(id);
   }, [waits]);
+  if (moved && scene?.kind === 'word') scene = moved.scene;
+  const shown = useRef(null);
+  shown.current = scene;
   scene = countdownFor(scene, service, now()) || scene;
   const at = useRef(null);
   at.current = here || (up.run?.plan ? up.run : null);
+
+  // One press at a time, in the order they were pressed, so a quick double press moves two.
+  const moveWord = useCallback(
+    (dir) => {
+      moving.current = moving.current.then(async () => {
+        const now1 = shown.current;
+        const slide = now1?.kind === 'word' ? await stepSlide(now1.slide, dir).catch(() => null) : null;
+        if (!slide) return;
+        const next = { ...now1, slide };
+        const over = state.current.up.version;
+        shown.current = next;
+        setMoved({ scene: next, over, sending: true }); // it shows now; the church hears of it next
+        changed.current = Date.now();
+        const got = await wordMoved(key, next);
+        setMoved((m) => (m?.scene === next ? { scene: next, over: got.ok && got.data ? got.data - 1 : over, sending: false } : m));
+        if (got.ok) ask();
+      });
+    },
+    [key, ask]
+  );
 
   // The booth's own keys: the arrows, the space bar and a clicker move the service along, with or without the internet.
   useEffect(() => {
@@ -194,7 +221,15 @@ export default function WallScreen() {
     const by = { ArrowRight: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, PageUp: -1 };
     const press = (e) => {
       const { plan: p, leaving: asked } = state.current;
-      if (!by[e.key] || !p || asked) return; // the space bar presses a button of the way out, and moves nothing
+      if (!by[e.key] || asked) return; // the space bar presses a button of the way out, and moves nothing
+      // A scripture somebody put up goes on, or back, verse by verse (DR-2575). While a plan runs it, the plan moves instead.
+      const up1 = state.current.up;
+      if (shown.current?.kind === 'word' && !shown.current.slide?.big && (!up1.run?.plan || up1.run.held)) {
+        e.preventDefault();
+        moveWord(by[e.key]);
+        return;
+      }
+      if (!p) return;
       const t = now();
       const run = at.current?.plan === p.id ? at.current : null;
       const near = Math.abs(t - new Date(p.starts_at).getTime()) < SOON;
@@ -208,7 +243,7 @@ export default function WallScreen() {
     };
     window.addEventListener('keydown', press);
     return () => window.removeEventListener('keydown', press);
-  }, [on, key, ask]);
+  }, [on, key, ask, moveWord]);
 
   useEffect(() => {
     let timer;

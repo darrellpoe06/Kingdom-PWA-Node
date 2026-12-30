@@ -11,7 +11,7 @@
 // own, verbatim, from the Bible the app carries: a passage that does not resolve
 // is refused, never guessed (DR-0076).
 // =============================================================================
-import { bookMeta, chapterVerses, parseRef } from './bible-kjv.js';
+import { bookMeta, chapterCount, chapterVerses, parseRef, verseCount } from './bible-kjv.js';
 import { loadVoiceBook, voiceSpansFor } from './scripture-voices.js';
 import { segmentsForVerse } from './scripture-highlights.js';
 
@@ -70,6 +70,8 @@ export function wordSlides({ book, chapter, verses = [], edition = 'kjv', voices
     title: refOf(book, chapter, page[0].v, page[page.length - 1].v),
     edition: edition.toUpperCase(),
     indexLabel: pages.length > 1 ? `${i + 1} of ${pages.length}` : '',
+    // Which run of verses this screen was cut from, so whoever holds the screen can go on or back from it (DR-2575).
+    set: { from: verses[0].v, to: verses.at(-1).v, letters, breakAt },
     verses: page.map(({ v, text }) => ({
       v,
       parts: segmentsForVerse(text, voices ? voiceSpansFor(`${book} ${chapter}:${v}`, text, edition) : []).map((s) => ({
@@ -90,4 +92,31 @@ export async function loadPassage(asked, { edition = 'kjv', voices = true, lette
   if (!verses.length) return { ok: false, reason: `${passage.book} ${passage.chapter} has ${all.length} verses.` };
   if (voices) await loadVoiceBook(passage.book, edition);
   return { ok: true, passage, slides: wordSlides({ ...passage, verses, edition, voices, letters, breakAt }) };
+}
+
+/**
+ * The screen after this one, or before it (DR-2575). First the rest of the section it was cut from; past its end, the verses that
+ * follow it, and then the next chapter. null at the two ends of a book. Used where only the screen itself is known: the wall.
+ */
+export async function stepSlide(slide, dir, load = loadPassage) {
+  const p = slide?.kind === 'word' && !slide.big ? parsePassage(slide.title) : null;
+  if (!p) return null;
+  const edition = String(slide.edition || 'kjv').toLowerCase();
+  const { from = 1, to = null, letters = LETTERS_PER_SLIDE, breakAt = 0 } = slide.set || { breakAt: p.from };
+  const cut = async (more, at = 0) => {
+    const got = await load({ book: p.book, chapter: p.chapter, ...more }, { edition, letters, breakAt: at });
+    return got.ok ? got.slides : [];
+  };
+  const mine = await cut({ from, to }, breakAt);
+  const here = mine.findIndex((s) => s.verses[0].v === p.from);
+  // One that does not say what it was cut from is trusted only where it ends the same way.
+  if (here >= 0 && mine[here].verses.at(-1).v === p.to && mine[here + dir]) return mine[here + dir];
+  if (here < 0 && !mine.length) return null;
+  const last = verseCount(p.book, p.chapter);
+  if (dir > 0 && p.to < last) return (await cut({ from: p.to + 1, to: null }))[0] || null;
+  if (dir < 0 && p.from > 1) return (await cut({ from: 1, to: p.from - 1 })).at(-1) || null;
+  const chapter = p.chapter + dir;
+  if (chapter < 1 || chapter > chapterCount(p.book)) return null;
+  const next = await cut({ chapter, from: 1, to: null });
+  return (dir > 0 ? next[0] : next.at(-1)) || null;
 }
