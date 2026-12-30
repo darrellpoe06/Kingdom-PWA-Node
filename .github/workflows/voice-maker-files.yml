@@ -1,0 +1,67 @@
+# The free voice maker's own files, kept with us (DR-2532). Darrell said yes to this on 2026-12-29, 9:49 PM CT.
+# ZONOS3-Mini by Zyphra, both parts at ONE fixed version (DR-2082): weights Apache-2.0, program MIT. Copied unchanged, licenses with it.
+# The outside program is built and tried in a job that can write nothing here. Only the second job, which runs none of it, keeps the files.
+# No person's voice is ever used or kept here.
+name: voice-maker-files
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/the-voice-maker']
+    paths: ['.github/workflows/voice-maker-files.yml']
+permissions: {}
+concurrency:
+  group: voice-maker-files
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      WEIGHTS: d2d142a86b1e6aeb4252679673c86ecd86177bf8
+      PROGRAM: 9d9dfaae33f8b8303f22966e7b047fb976f261b2
+    steps:
+      - name: The weights, at the fixed version
+        run: |
+          set -euo pipefail
+          HF="https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/$WEIGHTS"
+          mkdir -p out && cd out
+          curl -fsSL "https://huggingface.co/api/models/Zyphra/ZONOS3-Mini/tree/$WEIGHTS/gguf?recursive=true" | jq -r '.[] | select(.type=="file") | "\(.size) \(.path) \(.lfs.oid // "-")"' | tee ../tree.txt | head -90
+          for f in backbone-ptq.gguf zac-keep2.gguf spk-encoder.gguf steer.gguf; do
+            curl -fsSL --retry 4 -o "$f" "$HF/gguf/$f"
+            want=$(awk -v p="gguf/$f" '$2==p{print $3}' ../tree.txt); [ "$want" = "-" ] || echo "$want  $f" | sha256sum -c -
+          done
+          curl -fsSL -o MODEL-CARD.md "$HF/README.md"; sha256sum *.gguf > SHA256SUMS; cat SHA256SUMS
+      - name: The program, at the fixed version
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q ffmpeg >/dev/null
+          git init -q src && cd src && git remote add origin https://github.com/Zyphra/ZONOS3-Mini.git && git fetch -q --depth 1 origin "$PROGRAM" && git checkout -q FETCH_HEAD && git submodule update -q --init --recursive --depth 1
+          cp LICENSE ../out/PROGRAM-LICENSE; cp NOTICE ../out/NOTICE; tar -czf ../out/third-party-licenses.tgz third_party/licenses; printf 'weights %s\nprogram %s\n' "$WEIGHTS" "$PROGRAM" > ../out/VERSIONS
+          cd servers/ggml && cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF > cmake.txt || { tail -30 cmake.txt; exit 1; }
+          cmake --build build -j4 --target zonos3-cli zonos3-server 2>&1 | tail -5
+          ldd build/zonos3-cli; ./build/zonos3-cli --help 2>&1 | head -120 || true
+          cp build/zonos3-cli build/zonos3-server ../../../out/
+          find build -name '*.so*' -type f -exec cp {} ../../../out/ \;
+      - name: One sentence in a voice its makers ship, to know it works
+        run: |
+          cd out && LD_LIBRARY_PATH=. timeout 600 ./zonos3-cli backbone-ptq.gguf --tts 'Grace and peace to you. In the beginning was the Word.' hello.wav --clone ../src/assets/default_voices/AmericanFemale.mp3 --seed 1 2>&1 | tail -20
+          ls -l; ffprobe -v error -show_entries format=duration hello.wav; rm hello.wav
+      - uses: actions/upload-artifact@v4
+        with: { name: voice-maker, path: out, retention-days: 3 }
+  keep:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: voice-maker-zonos3-mini-1
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: voice-maker, path: out }
+      - name: Keep them with us
+        run: |
+          cd out && ls -l && sha256sum -c SHA256SUMS
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --latest=false --title 'Voice maker (ZONOS3-Mini by Zyphra)' --notes 'The free voice maker for the readers. ZONOS3-Mini by Zyphra: weights Apache-2.0, program MIT, copied unchanged at the versions in VERSIONS. See MODEL-CARD.md, PROGRAM-LICENSE, NOTICE and SHA256SUMS.'
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber ./*
