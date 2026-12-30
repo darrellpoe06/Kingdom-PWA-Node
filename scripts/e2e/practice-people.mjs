@@ -837,10 +837,49 @@ export const PEOPLE = {
         await wall.waitForTimeout(1500);
         await wall.screenshot({ path: join(SHOTS, 'wall-picture.png') });
       });
+      await step('he plans the next service ahead: his words on the first part, a second part that follows by itself', async () => {
+        await tap(page, /^Plan ahead$/);
+        await tap(page, /^Start a blank one$/);
+        await page.getByTestId('plan-ahead').waitFor({ timeout: 15000 });
+        await page.getByLabel('Name', { exact: true }).fill('Watch Night practice');
+        await tap(page, /^Add a part$/);
+        await page.getByLabel(/^Minutes/).last().fill('1');
+        await tap(page, /^Your words$/);
+        await page.getByLabel('Big line').fill('Praise Him');
+        await tap(page, /^Use these words$/);
+        await sees(page, /On the wall: /);
+        await shot('plan-part');
+        await until(() => sql(`SELECT name FROM church_wall_plans`), 'Watch Night practice');
+      });
+      await step('he presses Play and watches it before the day, and nothing goes on the wall', async () => {
+        const was = sql(`SELECT showing->>'kind' FROM church_walls`);
+        await tap(page, /^Play it and watch$/);
+        await page.getByTestId('watch-stage').waitFor({ timeout: 10000 });
+        await tap(page, /^60 times faster$/);
+        await page.waitForTimeout(2500);
+        await shot('plan-watch');
+        if (sql(`SELECT showing->>'kind' FROM church_walls`) !== was) throw new Error('watching it changed the wall');
+        await page.getByRole('region', { name: 'Watch it before the day' }).getByRole('button', { name: 'Close' }).click();
+      });
+      await step('he starts it, moves it along with one button, and the wall follows; with the internet gone the wall keeps what it has', async () => {
+        await tap(page, /^Start it on the wall now$/);
+        await page.getByRole('region', { name: 'The service on the wall' }).waitFor({ timeout: 15000 });
+        await sees(page, /Now: Welcome \(1 of 2\)/);
+        await shot('plan-running');
+        await wall.waitForTimeout(4000);
+        await wall.context().setOffline(true);
+        await wall.waitForTimeout(5000);
+        await wall.getByTestId('wall-screen').waitFor({ timeout: 5000 });
+        await wall.screenshot({ path: join(SHOTS, 'wall-no-internet.png') });
+        await wall.context().setOffline(false);
+        await page.getByRole('button', { name: /^Next: / }).click();
+        await sees(page, /\(2 of 2\)/);
+        await tap(page, /^End the plan, leave this up$/);
+      });
       await step('the wall is opened again after a restart, and has what was on it', async () => {
         await wall.reload({ waitUntil: 'domcontentloaded' });
         await tap(wall, /^Start the wall$/);
-        await wall.locator('[data-testid=wall-screen] img').first().waitFor({ timeout: 15000 });
+        await sees(wall, /Praise Him/); // the last part of the plan he ran
       });
       await step('a plain member is not shown the controls, and the database refuses them', async () => {
         const id = staff('3', 'plain@practice.test', 'Ira Moss', 'colg', 'church', 'member');
