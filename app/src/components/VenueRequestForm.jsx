@@ -66,7 +66,7 @@ export default function VenueRequestForm({ source = 'public-request', onDone = n
 
   if (state === 'sent') {
     return (
-      <div className="max-w-md" aria-live="polite">
+      <div aria-live="polite">
         <h3 className="text-lg font-semibold text-[#1A1815] mb-1" style={{ fontFamily: '"Fraunces", serif' }}>Request received 🙏</h3>
         <p className="text-sm text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
           Thank you{form.requesterName ? `, ${form.requesterName.trim().split(/\s+/)[0]}` : ''} — we’ve got your request to use the church’s space. A church leader will review it and reach out to confirm availability and details. Nothing is booked until a leader confirms with you.
@@ -88,7 +88,7 @@ export default function VenueRequestForm({ source = 'public-request', onDone = n
   const spaces = spacesForCampus(form.campus);
 
   return (
-    <form onSubmit={submit} noValidate className="max-w-md">
+    <form onSubmit={submit} noValidate>
       <div className="mb-3">
         <label htmlFor="vr-name" className={labelCls}>Your name</label>
         <input id="vr-name" type="text" value={form.requesterName} onChange={set('requesterName')} className={inputCls} autoComplete="name" aria-invalid={!!errors.requesterName} aria-describedby={errors.requesterName ? 'vr-name-err' : undefined} />

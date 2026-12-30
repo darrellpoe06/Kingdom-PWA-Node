@@ -261,7 +261,7 @@ function MessageRow({ sermon, canEdit, onEdit, onDelete, onReuse, points = null,
       </div>
       {showPoints && <SermonPoints bundle={points} />}
       {playing && embed && (
-        <div className="mt-2 aspect-video">
+        <div className="mt-2 video-fill aspect-video">
           <iframe src={embed} title={`${sermon.title} — service video`} className="w-full h-full border border-[#1A1815]" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
         </div>
       )}
@@ -516,7 +516,7 @@ function MessagePicker({ library, onPick, onClose }) {
         <strong style={{ fontFamily: '"Fraunces", serif', fontSize: '0.9375rem' }}>Pick one to put on the screen</strong>
         <button type="button" onClick={onClose} style={{ marginLeft: 'auto', cursor: 'pointer', fontFamily: '"JetBrains Mono", monospace', textTransform: 'uppercase', letterSpacing: '0.08em', minHeight: 40, padding: '8px 16px', border: '1px solid #B85838', background: 'transparent', color: '#FAF8F4', fontSize: '0.75rem' }}>Close ✕</button>
       </div>
-      <div style={{ maxWidth: 760, margin: '0 auto', padding: 'clamp(16px, 3vw, 28px)' }}>
+      <div style={{ padding: 'clamp(16px, 3vw, 28px)' }}>
         <p style={{ fontSize: '0.8125rem', color: '#5A5751', margin: '0 0 14px' }}>
           Each message is its own presentation — newest first. {items.length} message{items.length === 1 ? '' : 's'}.
         </p>
@@ -828,7 +828,7 @@ export default function Pulpit() {
           follow in their reading column. */}
       <WordLatestMessage feed={channelFresh.length ? channelFresh : fromOurRecords(canManage ? sermons.filter((x) => x.status !== 'draft') : publicSermons)} channelId={(COLG_DEFAULT_CHURCH.youtubeChannelId || '').trim()} />
 
-      <div className="max-w-2xl">
+      <div>
       {/* Nehemiah 8 epigraph — the migdal (Neh 8:4, the wooden platform Ezra read
           from) names this space; 8:8 names its purpose: read the Word, give the
           sense, cause understanding. KJV (public domain); translation-flexible. */}

@@ -594,7 +594,7 @@ export default function ServiceProgram() {
 
   if (!signedIn) {
     return (
-      <div className="max-w-2xl">
+      <div>
         <SectionTitle eyebrow="Church · order of service">Order of Service</SectionTitle>
         <p className="text-sm text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>Sign in to see Sunday's order of worship and your part in it.</p>
       </div>
@@ -624,7 +624,7 @@ export default function ServiceProgram() {
   }
   if (!access.canSee) {
     return (
-      <div className="max-w-2xl">
+      <div>
         <SectionTitle eyebrow="Church · order of service">Order of Service</SectionTitle>
         <div className="bg-white border border-[#E8E4DC] p-6 text-center" data-testid="order-access-refused">
           <div className="text-2xl mb-1" aria-hidden="true">📋</div>
@@ -644,7 +644,7 @@ export default function ServiceProgram() {
   const isStewardEditing = access.canEdit && lens === STEWARD;
 
   return (
-    <div className="max-w-2xl">
+    <div>
       <SectionTitle eyebrow="Church · order of service">Order of Service</SectionTitle>
       <p className="text-xs text-[#5A5751] mb-3" style={{ fontFamily: '"Fraunces", serif' }}>One master program per Sunday. Every section runs their part from the same source of truth — choose your sector below to see your cues, your songs, and when you're up.</p>
 

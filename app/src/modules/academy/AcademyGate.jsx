@@ -16,7 +16,7 @@ export function HoldingPage({ checking, signedIn }) {
   return (
     <div className="pa" style={{ display: 'grid', placeItems: 'center', padding: '2rem' }}>
       <style>{ACADEMY_CSS}</style>
-      <main className="pa-center" style={{ maxWidth: '34rem' }}>
+      <main className="pa-center">
         <div className="pa-logo" style={{ justifyContent: 'center' }}>
           <Wordmark />
         </div>

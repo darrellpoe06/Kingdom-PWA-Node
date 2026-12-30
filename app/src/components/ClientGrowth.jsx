@@ -273,7 +273,7 @@ function ClientGrowth({ leads = [], addLead, updateLead, deleteLead }) {
       <section className="bg-white border-2 border-[#1A1815] p-5 sm:p-6">
         <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-1">Client Growth · Revenue Agent Team</div>
         <h2 className="text-2xl mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>A 4-stage team that runs itself</h2>
-        <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>
+        <p className="text-sm text-[#5A5751] leading-relaxed" style={{ fontFamily: '"Fraunces", serif' }}>
           One trigger runs all four stages; the team produces research, offers, content, and sequences, and lands leads in the CRM.
           <strong> You approve anything outbound</strong> — nothing is sent automatically.
         </p>
@@ -413,7 +413,7 @@ function ClientGrowth({ leads = [], addLead, updateLead, deleteLead }) {
       {/* Supporting lessons (lead magnets + retention) */}
       <section>
         <SectionTitle eyebrow="Supporting lessons">Learning that backs this side</SectionTitle>
-        <p className="text-sm text-[#5A5751] mb-3 max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>
+        <p className="text-sm text-[#5A5751] mb-3" style={{ fontFamily: '"Fraunces", serif' }}>
           Online lessons (built on the Learn engine — age-adaptive, reading-support-ready) are both a <strong>lead magnet</strong> and a <strong>retention / outcomes engine</strong>: they draw {config.leadNounPlural} in and reinforce the care.
         </p>
         <div className="space-y-2">

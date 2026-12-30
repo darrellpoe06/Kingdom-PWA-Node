@@ -267,7 +267,7 @@ function LegacyFinish({ def, state, onPlayAgain, onExit }) {
       <div className={`${BG_CREAM} border ${BORDER} rounded-lg p-5 text-center`}>
         <Eyebrow>Legacy</Eyebrow>
         <h2 className={`text-2xl font-semibold ${T_INK} mt-1`} style={{ fontFamily: 'Fraunces, serif' }}>{legacy.tier}</h2>
-        <p className={`text-sm leading-relaxed ${T_INK} mt-2 max-w-prose mx-auto`}>{legacy.headline}</p>
+        <p className={`text-sm leading-relaxed ${T_INK} mt-2`}>{legacy.headline}</p>
         <FamilyPortrait className="mt-4 border border-[#E8E4DC] max-w-sm mx-auto" />
         <p className={`text-[0.625rem] ${T_MUTE} mt-2`}>The generation you walked for &mdash; and the one you hand it to.</p>
       </div>

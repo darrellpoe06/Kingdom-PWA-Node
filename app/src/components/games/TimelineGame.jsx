@@ -52,7 +52,7 @@ export default function TimelineGame({ onExit }) {
   const firstTry = order.length - misses; // a soft score; misses never below-zero the win
 
   return (
-    <div className="max-w-2xl mx-auto px-1">
+    <div className="mx-auto px-1">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold">A game of timelines</p>

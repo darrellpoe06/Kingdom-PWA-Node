@@ -943,7 +943,7 @@ export default function Presenter({
         )}
       </div>
 
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: 'clamp(16px, 3vw, 32px)' }}>
+      <div style={{ padding: 'clamp(16px, 3vw, 32px)' }}>
         {/* audience-screen controls + "through the church" framing */}
         <div style={{ ...card, background: '#fff', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           {/* The no-setup path: present on THIS device (tablet held up / cast to a TV) —

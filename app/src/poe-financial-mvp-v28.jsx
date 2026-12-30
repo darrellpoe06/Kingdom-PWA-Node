@@ -661,7 +661,7 @@ function UpgradePrompt({ viewLabel, requiredTier, currentTier, setView, setUserT
   const label = TIER_LABEL[requiredTier] || requiredTier;
   const isLogged = effectiveTier(currentTier);
   return (
-    <div className="bg-white border-2 border-[#B85838] p-6 sm:p-8 max-w-2xl mx-auto">
+    <div className="bg-white border-2 border-[#B85838] p-6 sm:p-8 mx-auto">
       <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold mb-2">Unlock {viewLabel}</div>
       <h2 className="text-2xl sm:text-3xl mb-3" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>This view unlocks at <span className="text-[#B85838]">{label}</span>.</h2>
       <p className="text-sm leading-relaxed text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
@@ -4742,7 +4742,7 @@ ${THEME_CSS}
         {view === 'study' && (isStudyCircle
           ? <Study email={authSession?.user?.email} />
           : (
-            <div className="max-w-2xl">
+            <div>
               <SectionTitle eyebrow="Private">Darrell's Study</SectionTitle>
               <div className="bg-white border border-[#E8E4DC] p-6 text-center">
                 <div className="text-2xl mb-1" aria-hidden="true">📓</div>
@@ -4805,7 +4805,7 @@ ${THEME_CSS}
         {view === 'crm' && (isFamilyMember
           ? <CRM inquiries={data.inquiries || []} practiceLeads={data.practiceLeads || []} currentUserId={authSession?.user?.id || null} />
           : (
-            <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
+            <div className="mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
               <div className="text-2xl mb-1" aria-hidden="true">🔒</div>
               <p className="text-sm text-[#1A1815] font-semibold">CRM is a stewardship space.</p>
               <p className="text-xs text-[#5A5751] mt-1.5 leading-relaxed">The shared acquisition backbone is steward-only. Sign in with a family/governor account to manage the pipelines.</p>
@@ -4842,7 +4842,7 @@ ${THEME_CSS}
             </SectionBoundary>
           )
           : (
-            <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
+            <div className="mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
               <div className="mb-1 flex justify-center" aria-hidden="true"><UiIcon name="lock" /></div>
               <p className="text-sm text-[#1A1815] font-semibold">Inventory is a stewardship space.</p>
               <p className="text-xs text-[#5A5751] mt-1.5 leading-relaxed">The inventory system of record is steward-only. Sign in with a family/governor account to manage items and stock.</p>
@@ -4860,7 +4860,7 @@ ${THEME_CSS}
             </SectionBoundary>
           )
           : (
-            <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
+            <div className="mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
               <div className="mb-1 flex justify-center" aria-hidden="true"><UiIcon name="lock" /></div>
               <p className="text-sm text-[#1A1815] font-semibold">Moore Divahs is a stewardship space.</p>
               <p className="text-xs text-[#5A5751] mt-1.5 leading-relaxed">The order board is steward-only. Sign in with a family/governor account to run the business.</p>
@@ -4899,7 +4899,7 @@ ${THEME_CSS}
             </SectionBoundary>
           )
           : (
-            <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center">
+            <div className="mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center">
               <div className="mb-1 flex justify-center" aria-hidden="true"><UiIcon name="lock" /></div>
               <p className="text-sm text-[#1A1815] font-semibold">The Assistant workspace is an operations space.</p>
               <p className="text-xs text-[#5A5751] mt-1.5 leading-relaxed">The TLC referral database and outreach system is for a family/governor or business-tier account.</p>
@@ -4930,7 +4930,7 @@ ${THEME_CSS}
             </TlcSurface></SectionBoundary>
           )
           : (
-            <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center">
+            <div className="mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center">
               <div className="mb-1 flex justify-center" aria-hidden="true"><UiIcon name="lock" /></div>
               <p className="text-sm text-[#1A1815] font-semibold">The TLC workspace is an operations space.</p>
               <p className="text-xs text-[#5A5751] mt-1.5 leading-relaxed">The TLC Therapy Solutions office — intake, practice operations, and outreach — is for a family/governor or business-tier account.</p>

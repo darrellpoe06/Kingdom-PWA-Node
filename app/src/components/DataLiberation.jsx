@@ -73,11 +73,11 @@ function ChooseService({ onPick, progressById }) {
       <h2 className="ts-chrome-region text-3xl sm:text-4xl mb-3 leading-tight text-[#1A1815]" style={{ ...serif, fontWeight: 500 }}>
         Bring your things home
       </h2>
-      <p className="mb-2 leading-relaxed text-[#1A1815]" style={{ ...serif,  fontSize: '1.1875rem', maxWidth: '34rem' }}>
+      <p className="mb-2 leading-relaxed text-[#1A1815]" style={{ ...serif, fontSize: '1.1875rem' }}>
         Your photos, your mail and your files belong to you. This helps you get
         your own copy of them, one step at a time.
       </p>
-      <p className="mb-7 leading-relaxed text-[#1A1815]" style={{ ...serif,  fontSize: '1.1875rem', maxWidth: '34rem' }}>
+      <p className="mb-7 leading-relaxed text-[#1A1815]" style={{ ...serif, fontSize: '1.1875rem' }}>
         Take as long as you like. Nothing is deleted anywhere until you have your
         copy and we have checked that everything arrived.
       </p>
@@ -432,7 +432,7 @@ function TakeItWithYou({ progressById }) {
 
   return (
     <div className="mt-7 pt-5" style={{ borderTop: `1px solid ${RULE}` }}>
-      <p className="mb-3 leading-relaxed text-[#1A1815]" style={{ ...serif,  fontSize: '1.0625rem', maxWidth: '34rem' }}>
+      <p className="mb-3 leading-relaxed text-[#1A1815]" style={{ ...serif, fontSize: '1.0625rem' }}>
         This list is yours too. You can take a copy of it with you at any time,
         the same way you are taking your photos back from them.
       </p>

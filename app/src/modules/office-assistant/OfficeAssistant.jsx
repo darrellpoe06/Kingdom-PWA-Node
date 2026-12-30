@@ -74,7 +74,7 @@ export default function OfficeAssistant({ config, store, model: modelProp = null
 
   const eyebrow = [config.brand, config.brandTagline].filter(Boolean).join(' · ');
   return (
-    <div className="max-w-5xl">
+    <div>
       <SectionTitle eyebrow={eyebrow}>Assistant</SectionTitle>
       <div className="mb-3 text-[0.6875rem] text-[#8A857C] leading-relaxed">{config.noPhiNote}</div>
       <SectionTabs sections={sections} ariaLabel={`${config.brand} assistant sections`} idBase={`office-${config.id}`} defaultId="today" />

@@ -1099,6 +1099,8 @@ html[data-reader-rails="sides"] header[data-read-skip] {
 .lc-office-scroll img{display:block;height:auto;max-width:none;margin:0 auto;background:#fff}
 .lc-office-close{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:#fff;color:#1A1815;font-weight:700;font-size:16px;cursor:pointer}
 /* Larger / Smaller for a picture or a page (components/PictureZoom.jsx). Fixed px: the control is chrome and never grows with the text it is there to help. */
+/* A video takes the whole width and is never taller than the screen it plays on. */
+.video-fill{width:100%;max-height:min(78vh,78dvh);background:#000}
 .pz-bar{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pz-btn{min-height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:2px solid #1A1815;background:#fff;color:#1A1815;font-weight:700;font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .pz-btn:disabled{opacity:.45;cursor:default}

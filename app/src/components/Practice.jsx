@@ -193,7 +193,7 @@ function Practice({ inquiries, contractors, addInquiry, updateInquiry, deleteInq
       render: () => (<div className="space-y-5">
       <section>
         <SectionTitle eyebrow="Practice Operations">Pre-Intake Inquiry Tracking</SectionTitle>
-        <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>
+        <p className="text-sm text-[#5A5751] leading-relaxed" style={{ fontFamily: '"Fraunces", serif' }}>
           Capture and track inquiries from prospective clients before they enter Acuity. <strong>No clinical detail. No PHI.</strong> Once an inquiry becomes a scheduled intake, the relationship moves to Acuity — the record of the inquiry stays here for marketing and source tracking only.
         </p>
       </section>

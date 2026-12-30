@@ -250,7 +250,7 @@ export function Lesson() {
   };
   return (
     <section className="pa-sec">
-      <div className="pa-wrap" style={{ maxWidth: '48rem' }}>
+      <div className="pa-wrap">
         <p className="pa-row">
           <Go to="dashboard">Back to my courses</Go>
         </p>

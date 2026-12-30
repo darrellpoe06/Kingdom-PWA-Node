@@ -432,7 +432,7 @@ export default function Forecast({ data, currentDate, isOwner = false }) {
 
   if (!standing.canSeeBooks) {
     return (
-      <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
+      <div className="mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
         <div className="text-2xl mb-1" aria-hidden="true">🔒</div>
         <p className="text-sm text-[#1A1815] font-semibold">Forecast is a stewardship space.</p>
         <p className="text-xs text-[#5A5751] mt-1.5 leading-relaxed">The financial-engineering views model the family’s real money.</p>

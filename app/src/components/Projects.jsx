@@ -1780,7 +1780,7 @@ function Scope({ scopes, projects = [], entities, addScope, deleteScope }) {
     <div className="space-y-6">
       <section>
         <SectionTitle eyebrow="Scope of Work">Contractor &amp; Client Agreements</SectionTitle>
-        <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>Before work begins, write the scope. Both sides agree. Reviews anchor to the scope, not evolving wishes. Each scope can stand alone OR link to an internal project so the work is tracked in the right timeline. The PoeTech Build Client agreement derives its numbers from the recorded terms — the same source the door prices from.</p>
+        <p className="text-sm text-[#5A5751] leading-relaxed" style={{ fontFamily: '"Fraunces", serif' }}>Before work begins, write the scope. Both sides agree. Reviews anchor to the scope, not evolving wishes. Each scope can stand alone OR link to an internal project so the work is tracked in the right timeline. The PoeTech Build Client agreement derives its numbers from the recorded terms — the same source the door prices from.</p>
       </section>
       <section>
         <h3 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751] mb-3 pb-2 border-b border-[#1A1815]">Start from a template</h3>

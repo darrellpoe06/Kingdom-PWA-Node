@@ -119,7 +119,7 @@ export default function Inventory({
     <div className="w-full">
       <SectionTitle eyebrow="System of record · derived on-hand · immutable ledger">Inventory</SectionTitle>
 
-      <p className="text-sm text-[#5A5751] mb-4 max-w-3xl">
+      <p className="text-sm text-[#5A5751] mb-4">
         Every quantity here is <strong>derived</strong> from the stock ledger below — never typed in. Post a
         movement (received, issued, counted, transferred) and the on-hand recomputes. The ledger is
         append-only: a posted movement can't be edited, only corrected by a new one. That's the difference

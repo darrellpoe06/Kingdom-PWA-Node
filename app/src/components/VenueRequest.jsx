@@ -13,7 +13,7 @@ import { CAMPUSES } from '../lib/venue-rental.js';
 export default function VenueRequest() {
   return (
     <div className="min-h-screen bg-[#FAF8F4] p-4 sm:p-8">
-      <div className="max-w-md mx-auto">
+      <div>
         {/* Header + form share ONE white card so the terracotta eyebrow meets
             WCAG AA (4.56:1 on white; it falls to 4.41 on the cream page bg). */}
         <div className="bg-white border border-[#1A1815] p-5 sm:p-6">

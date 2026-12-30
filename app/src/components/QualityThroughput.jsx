@@ -67,7 +67,7 @@ function WhyStrip({ metric }) {
               <summary className="cursor-pointer list-none inline-flex items-center gap-1 text-[0.5625rem] uppercase tracking-wider px-1.5 py-0.5 border border-[#5A5751] text-[#5A5751] hover:border-[#B85838] hover:text-[#B85838]" style={{ fontFamily: '"JetBrains Mono", monospace' }}>
                 <UiIcon name={r.kind === 'dr' ? 'check' : 'book'} className="w-3 h-3" /> {r.id}
               </summary>
-              <p className="text-[0.6875rem] text-[#1A1815] mt-1 max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>
+              <p className="text-[0.6875rem] text-[#1A1815] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>
                 <strong>{r.id}</strong>{r.date ? ` (${r.date})` : ''} — {r.title}
               </p>
             </details>

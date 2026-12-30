@@ -260,7 +260,7 @@ function PracticeLearn({ email = '', isStaff = false, deepLink = null, guest = f
   const outcomesArea = (
     <section className="bg-white border-2 border-[#5A6E3D] rounded-2xl p-4 sm:p-5">
       <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A6E3D] font-semibold mb-2">What you’ll gain</div>
-      <p className="text-sm text-[#1A1815] mb-3 max-w-prose" style={SERIF}><strong>Understand:</strong> {outcomes.understand}</p>
+      <p className="text-sm text-[#1A1815] mb-3" style={SERIF}><strong>Understand:</strong> {outcomes.understand}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <div className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] font-semibold mb-1">Skills you’ll build</div>
@@ -405,7 +405,7 @@ function PracticeLearn({ email = '', isStaff = false, deepLink = null, guest = f
         {guest ? (
           <p className="text-sm text-[#5A5751] leading-relaxed" style={SERIF}>Lessons that walk beside the work you do with your therapist. Educational support, not treatment.</p>
         ) : (
-        <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose" style={SERIF}>
+        <p className="text-sm text-[#5A5751] leading-relaxed" style={SERIF}>
           Learning that actually helps — psychoeducation and coping skills for clients and families, clinical growth for therapists, and a real record of the work. Built on the same paced, age-adaptive, read-aloud-ready Learn engine the rest of the app uses.
         </p>
         )}
@@ -569,7 +569,7 @@ function TrackCard({ track, level, progress, quizState, openModuleId, setOpenMod
           />
         </span>
       </div>
-      <p className="text-xs text-[#5A5751] mb-2 max-w-prose" style={SERIF}>{track.purpose}</p>
+      <p className="text-xs text-[#5A5751] mb-2" style={SERIF}>{track.purpose}</p>
       <div className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] mb-3">
         {track.modules.length} lessons · {completion.done}/{completion.total} done · {completion.progressPct}%{ce > 0 ? ` · ~${ce} training hours` : ''}
       </div>
@@ -1122,7 +1122,7 @@ function CeuTracker({ entries, cfg, setCfg, onLog, onRemove }) {
         <SectionTitle eyebrow={`Continuing education · renewal · ${ruleset.stateName}`}>CEU renewal tracker</SectionTitle>
         <button type="button" onClick={() => setShow(!show)} className="text-[0.625rem] uppercase tracking-wider text-[#B85838] hover:text-[#1A1815] min-h-[32px]">{show ? '× Cancel' : '+ Log CE activity'}</button>
       </div>
-      <p className="text-[0.6875rem] text-[#5A5751] mb-3 max-w-prose" style={SERIF}>
+      <p className="text-[0.6875rem] text-[#5A5751] mb-3" style={SERIF}>
         Post-license CE toward your renewal — separate from the pre-licensure supervised hours above. Pick your state and credential; the requirement comes from that state’s law.
       </p>
 
@@ -1264,7 +1264,7 @@ function CertCatalogPanel({ catalog, setCatalog }) {
   return (
     <section className="bg-white border border-[#E8E4DC] rounded-2xl p-4 sm:p-5">
       <SectionTitle eyebrow="Staff · certificates">Certificate catalog</SectionTitle>
-      <p className="text-xs text-[#5A5751] mb-3 max-w-prose" style={SERIF}>
+      <p className="text-xs text-[#5A5751] mb-3" style={SERIF}>
         Certificates affirm completion and the training hours earned. CE-provider fields are optional — fill them only when a course carries continuing-education-provider info.
       </p>
       <div className="space-y-3">
@@ -1365,12 +1365,12 @@ function CourseLibrary({
         <SectionTitle eyebrow="Training · the ten clinical fields">Course library</SectionTitle>
         <span className="text-[0.625rem] uppercase tracking-wider text-[#5A5751]">{totals.courseCount} courses · {totals.totalHours} training hours</span>
       </div>
-      <p className="text-[0.6875rem] text-[#5A5751] mb-2 max-w-prose" style={SERIF}>{LIBRARY_VALIDATION_NOTE}</p>
+      <p className="text-[0.6875rem] text-[#5A5751] mb-2" style={SERIF}>{LIBRARY_VALIDATION_NOTE}</p>
 
       {/* The four-strand design spine — Yahweh's perspective & Will at the centre */}
       <div className="border border-[#5A6E3D] bg-[#5A6E3D]/[0.05] p-3 mb-3">
         <div className="text-[0.625rem] uppercase tracking-[0.2em] text-[#5A6E3D] font-semibold mb-1">The four-strand spine</div>
-        <p className="text-[0.6875rem] text-[#1A1815] max-w-prose" style={SERIF}>{STRAND_SPINE_NOTE}</p>
+        <p className="text-[0.6875rem] text-[#1A1815]" style={SERIF}>{STRAND_SPINE_NOTE}</p>
       </div>
 
       {/* Review status — Christina's gate, at a glance */}
@@ -1756,7 +1756,7 @@ function TracksPanel({ libraryHours }) {
   return (
     <section className="bg-white border border-[#E8E4DC] rounded-2xl p-4 sm:p-5">
       <SectionTitle eyebrow="One backbone · many audiences">Who this serves — tracks &amp; hours</SectionTitle>
-      <p className="text-[0.6875rem] text-[#5A5751] mb-3 max-w-prose" style={SERIF}>
+      <p className="text-[0.6875rem] text-[#5A5751] mb-3" style={SERIF}>
         The course library, certificate catalog, and hours ledger serve several audiences, each on its own track. Hour requirements below are grounded in the cited standards and are {confirmed ? 'confirmed' : 'pending Christina (LCSW) confirmation'} — never guessed.
       </p>
 

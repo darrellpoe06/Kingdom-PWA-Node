@@ -140,7 +140,7 @@ export default function AdminScreen() {
     return <Frame title="Academy administration" lead={check.ok ? 'This account is not an Academy administrator.' : check.message} />;
   return (
     <section className="pa-sec">
-      <div className="pa-wrap" style={{ maxWidth: '52rem' }}>
+      <div className="pa-wrap">
         <h1 className="pa-h2">Academy administration</h1>
         <div className="pa-rule" />
         <People />

@@ -216,7 +216,7 @@ function Opportunities({ opportunities, totals, skillProfiles = [], addSkillProf
                 );
               })}
             </div>
-            <p className="text-[0.625rem] text-[#5A5751] italic mt-4 max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>
+            <p className="text-[0.625rem] text-[#5A5751] italic mt-4" style={{ fontFamily: '"Fraunces", serif' }}>
               Examples are composites drawn from public reporting and industry surveys, not specific individuals. Earnings ranges reflect typical solo / small-team operators in the US; your mileage will vary by region, hours, and time invested.
             </p>
           </section>
@@ -236,11 +236,11 @@ function Opportunities({ opportunities, totals, skillProfiles = [], addSkillProf
               painted list. They now carry the sample banner until real rows exist. */}
           <section aria-labelledby="pipeline-h">
             <SectionTitle eyebrow="Pipeline">My Active Pipeline · Near-term opportunities</SectionTitle>
-            <p id="pipeline-h" className="text-sm text-[#5A5751] leading-relaxed max-w-prose mb-3" style={{ fontFamily: '"Fraunces", serif' }}>
+            <p id="pipeline-h" className="text-sm text-[#5A5751] leading-relaxed mb-3" style={{ fontFamily: '"Fraunces", serif' }}>
               What's actively in motion this year. Each row compounds into the household projection. Active conversations get priority.
             </p>
             {opportunities.length > 0 && opportunities.every((o) => /^o\d+$/.test(String(o.id))) && (
-              <p className="text-xs text-[#B85838] border border-[#B85838] bg-[#FAF8F4] px-3 py-2 mb-3 max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>
+              <p className="text-xs text-[#B85838] border border-[#B85838] bg-[#FAF8F4] px-3 py-2 mb-3" style={{ fontFamily: '"Fraunces", serif' }}>
                 <strong>Sample pipeline.</strong> These rows are the starter picture of what a working pipeline looks like — not your live deals. They&apos;re replaced as your real opportunities land.
               </p>
             )}
@@ -322,7 +322,7 @@ function Opportunities({ opportunities, totals, skillProfiles = [], addSkillProf
       <section className="bg-white border border-[#1A1815] p-5 sm:p-6">
         <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] mb-1 font-medium">Dev/Ops · Your Entrepreneurial Options</div>
         <h2 className="text-2xl sm:text-3xl" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Your skills · what's working for people like you · how PoeTech wraps it.</h2>
-        <p className="text-sm leading-relaxed mt-2 text-[#5A5751] max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>
+        <p className="text-sm leading-relaxed mt-2 text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>
           Add the skills, hours, and situation of each person in your household. We match them against curated entrepreneurial paths that real people run today, with what PoeTech can build to wrap that path in tech. <strong>You're seeing {optionsPerProfile} option{optionsPerProfile === 1 ? '' : 's'} per person at your tier.</strong>
         </p>
       </section>
@@ -417,7 +417,7 @@ function PoeTechDifferentiation() {
   return (
     <section>
       <SectionTitle eyebrow="Differentiation">Why $249 Holds · The Moats</SectionTitle>
-      <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
+      <p className="text-sm text-[#5A5751] leading-relaxed mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
         The honest answer to "why wouldn't a bigger competitor undercut us?" — they can't, structurally. The moats below are not marketing claims; they're architectural and economic facts that competitors would have to fundamentally rebuild to match. Some take years and capital changes that VC-backed companies can't make.
       </p>
 
@@ -544,7 +544,7 @@ function LowHangingFruit() {
   return (
     <section>
       <SectionTitle eyebrow="Low-Hanging Fruit">Revenue Not Yet On The Radar</SectionTitle>
-      <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
+      <p className="text-sm text-[#5A5751] leading-relaxed mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
         Eight near-term revenue streams using existing assets — TLC clinical practice, COLG teaching access, scope templates, content. Most require setup once and produce recurring revenue. Conservative aggregate: <strong>~${(totalLow/1000).toFixed(0)}K-${(totalLow * 2 / 1000).toFixed(0)}K Year 1</strong> beyond the subscription business.
       </p>
       <div className="space-y-2">
@@ -610,7 +610,7 @@ function PoeTechServicesPortfolio() {
   return (
     <section>
       <SectionTitle eyebrow="PoeTech Services">Four Ways to Work Together</SectionTitle>
-      <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
+      <p className="text-sm text-[#5A5751] leading-relaxed mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
         PoeTech-the-product (Family OS app) compounds over years. PoeTech-the-services pays the bills this month and the next, and seeds business systems for organizations and individuals who have ideas but need a trained team to bring them to life. <strong>You see us. You talk to us. The personal touch is the point.</strong>
       </p>
 
@@ -772,7 +772,7 @@ function PoeTechProjections() {
   return (
     <section>
       <SectionTitle eyebrow="PoeTech Business">Projections · The Invisible View</SectionTitle>
-      <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
+      <p className="text-sm text-[#5A5751] leading-relaxed mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
         What's currently invisible: the revenue PoeTech generates as it reaches more families. Below: customer milestone projections with realistic time horizons, and what they unlock for the Poe family and every family using the platform. <strong>This is for all families who own their own data — multiple paths to succeed, multiple ways to be fruitful.</strong>
       </p>
 

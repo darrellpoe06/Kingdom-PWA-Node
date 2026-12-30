@@ -47,7 +47,7 @@ export default function WordSlide({ slide }) {
   const box = useRef(null);
   const fit = useFit(box, `${slide.title}|${slide.edition}|${slide.slideScale || ''}`);
   return (
-    <div ref={box} data-testid="word-slide" style={{ maxWidth: 1500, margin: '0 auto', width: '100%', '--fit': fit, ...DARK_VOICES }}>
+    <div ref={box} data-testid="word-slide" style={{ maxWidth: 'max(1500px, 94vw)', margin: '0 auto', width: '100%', '--fit': fit, ...DARK_VOICES }}>
       <div
         style={{
           display: 'flex',

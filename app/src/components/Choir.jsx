@@ -142,7 +142,7 @@ function SongRow({ song, canEdit, onEdit, onDelete, onReuse, onDraftWords }) {
         </div>
       )}
       {open && embed && (
-        <div className="mt-2 aspect-video">
+        <div className="mt-2 video-fill aspect-video">
           <iframe src={embed} title={`${song.title} — rehearsal video`} className="w-full h-full border border-[#1A1815]" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
         </div>
       )}
@@ -1028,7 +1028,7 @@ export default function Choir() {
 
   if (!signedIn) {
     return (
-      <div className="max-w-2xl">
+      <div>
         <SectionTitle eyebrow="Church · choir">Choir</SectionTitle>
         <p className="text-sm text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>Sign in to see the choir's music, schedule, and messages.</p>
       </div>
@@ -1066,7 +1066,7 @@ export default function Choir() {
   }
   if (!access.canSee) {
     return (
-      <div className="max-w-2xl">
+      <div>
         <SectionTitle eyebrow="Church · choir">Choir</SectionTitle>
         <div className="bg-white border border-[#E8E4DC] p-6 text-center">
           <div className="text-2xl mb-1" aria-hidden="true">🎵</div>
@@ -1162,7 +1162,7 @@ export default function Choir() {
   const sections = TABS.map(([id, label]) => ({ id, label, render: PANELS[id] }));
 
   return (
-    <div className="max-w-2xl">
+    <div>
       <SectionTitle eyebrow="Church · choir">Choir</SectionTitle>
 
       {err && <div role="alert" className="bg-[#FAF8F4] border-2 border-[#B85838] p-2 mb-2 text-xs" style={{ fontFamily: '"Fraunces", serif' }}>{err}</div>}

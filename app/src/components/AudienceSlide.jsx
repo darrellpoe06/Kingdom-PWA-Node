@@ -113,7 +113,7 @@ export default function AudienceSlide({ slide = null, hold = null, invite = null
     );
   }
   return (
-    <div style={{ maxWidth: 1400, margin: '0 auto', width: '100%', display: 'flex', gap: 'clamp(20px, 3vw, 52px)', alignItems: 'flex-start' }}>
+    <div style={{ maxWidth: 'max(1400px, 94vw)', margin: '0 auto', width: '100%', display: 'flex', gap: 'clamp(20px, 3vw, 52px)', alignItems: 'flex-start' }}>
       <InviteCorner invite={invite} />
       <div style={{ flex: '1 1 auto', minWidth: 0 }}>
       {/* THE LESSON'S TITLE STAYS AT THE TOP, ON EVERY SLIDE (Darrell
