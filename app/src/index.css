@@ -1113,8 +1113,10 @@ html[data-reader-rails="sides"] header[data-read-skip] {
 .wall-pic-close{margin-left:auto}
 .wall-pic-over .wall-pic-top{position:absolute;z-index:1;inset:0 0 auto;padding:12px;background:linear-gradient(rgba(0,0,0,.8),transparent);transition:opacity .2s}
 .wall-pic-btn{min-height:44px;padding:0 14px;border-radius:12px;border:0;background:#fff;color:#1A1815;font-weight:700;font-size:16px;cursor:pointer}
-.wall-pic-bar{display:flex;align-items:center;gap:8px;padding:8px;overflow-x:auto}
-.wall-pic-over .wall-pic-bar{position:absolute;z-index:1;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center;border-radius:16px;background:rgba(0,0,0,.75);transition:opacity .2s}
+.wall-pic-bar{display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch;gap:6px;padding:8px}
+.wall-pic-docked .wall-pic-fit{padding:4px 6px;font-size:14px;line-height:1.2}
+.wall-pic-docked .wall-pic-slide{grid-column:1/-1;justify-content:center}
+.wall-pic-over .wall-pic-bar{display:flex;align-items:center;gap:8px;position:absolute;z-index:1;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center;border-radius:16px;background:rgba(0,0,0,.75);transition:opacity .2s}
 .wall-pic-fit{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
 .wall-pic-fit[aria-pressed=true]{background:#fff;color:#1A1815}
 .wall-pic-slide{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#fff;font-weight:700;font-size:16px}
