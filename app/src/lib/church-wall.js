@@ -44,6 +44,12 @@ export const readControls = (instance) => call('wall_now', { p_instance: instanc
 export const connectThisComputer = (instance, name) => call('wall_connect', { p_instance: instance, p_name: name });
 export const takeScreenOff = (id) => call('wall_disconnect', { p_screen: id });
 export const askTheWall = (key, says) => call('wall_asks', { p_key: key, p_says: says });
+export const readPlan = (key, plan) => call('wall_plan', { p_key: key, p_plan: plan });
+/** A key pressed on the wall computer itself. `at` is when, for one pressed while the internet was away. */
+export const pressedHere = (key, plan, part, at) => call('wall_pressed', { p_key: key, p_plan: plan, p_part: part, p_at: new Date(at).toISOString() });
+export const goTo = (instance, plan, part) => call('wall_go', { p_instance: instance, p_plan: plan, p_part: part });
+export const holdPlan = (instance, held) => call('wall_hold', { p_instance: instance, p_held: held });
+export const endPlan = (instance) => call('wall_plan_ends', { p_instance: instance });
 export const readPicture = (key, piece) => call('wall_picture', { p_key: key, p_piece: piece });
 
 /** Put it up, then ring the bell so the wall asks now and not at its next turn. The bell says nothing but "ask again". */

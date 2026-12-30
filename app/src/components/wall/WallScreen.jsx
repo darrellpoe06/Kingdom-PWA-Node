@@ -3,10 +3,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import WallStage from './WallStage.jsx';
 import WallVideo from './WallVideo.jsx';
-import { askTheWall, keepWallKey, nextAsk, readPicture, wallBell, wallKey } from '../../lib/church-wall.js';
+import { askTheWall, keepWallKey, nextAsk, pressedHere, readPicture, readPlan, wallBell, wallKey } from '../../lib/church-wall.js';
+import { picturesOf, runTo, sceneAt, stepFrom } from '../../lib/church-wall-plan.js';
+import { asData, keepPlan, keptPlan, letGo, pictureFor } from '../../lib/church-wall-kept.js';
 import { useScreenAwake } from '../../lib/screen-awake.js';
 
 const LAST = 'church-wall-last';
+const SOON = 6 * 3600000;
 const last = () => {
   try {
     return JSON.parse(window.localStorage.getItem(LAST) || 'null');
@@ -22,32 +25,57 @@ export default function WallScreen() {
   const [up, setUp] = useState(() => last() || { version: 0, showing: { kind: 'welcome' } });
   const [pictures, setPictures] = useState({});
   const [still, setStill] = useState(false);
+  const [plan, setPlan] = useState(keptPlan);
+  const [alone, setAlone] = useState(null); // the internet is away: where the service is by this computer's own count
+  const pressed = useRef(null); // a key pressed here that the church has not heard of yet
+  const ready = useRef([0, 0]);
   const changed = useRef(Date.now());
   const skew = useRef(0); // the church computer's clock may be wrong: the server's is used
   const said = useRef({});
   const state = useRef({});
-  state.current = { up, on };
+  state.current = { up, on, plan, alone };
   useScreenAwake(on, 'church-wall');
 
+  const now = () => Date.now() + skew.current;
   const ask = useCallback(async () => {
-    const { up: was, on: started } = state.current;
+    const { up: was, on: started, plan: held } = state.current;
+    if (pressed.current) {
+      const p = pressed.current;
+      if (!(await pressedHere(key, p.plan, p.part, p.at)).ok) return;
+      if (pressed.current === p) pressed.current = null;
+    }
     const got = await askTheWall(key, {
       version: was.version,
       sound: started,
       full: !!document.fullscreenElement,
       w: Math.round(window.innerWidth * (window.devicePixelRatio || 1)),
       h: Math.round(window.innerHeight * (window.devicePixelRatio || 1)),
+      ready: ready.current[0],
+      of: ready.current[1],
       ...(was.showing?.kind === 'video' ? said.current : {}),
     });
-    if (!got.ok) return; // no answer: what is up stays up
+    if (!got.ok) {
+      // No answer: what is up stays up, and a service that is running goes on by the plan kept here.
+      setAlone((a) => a || { part: was.run?.part, since: new Date(was.run?.since || 0).getTime(), held: was.run?.held, plan: was.run?.plan });
+      return;
+    }
     if (!got.data) {
       setGone(true);
       return;
     }
     setGone(false);
+    setAlone(null);
     skew.current = new Date(got.data.at).getTime() - Date.now();
-    if (got.data.version !== was.version || got.data.bell !== was.bell) {
-      changed.current = Date.now();
+    const load = got.data.run?.load;
+    if (load && (load.id !== held?.id || load.version !== held?.version)) {
+      const more = await readPlan(key, load.id);
+      if (more.ok && more.data) {
+        keepPlan(more.data);
+        setPlan(more.data);
+      }
+    }
+    if (got.data.version !== was.version || got.data.bell !== was.bell) changed.current = Date.now();
+    if (JSON.stringify([got.data.version, got.data.bell, got.data.run]) !== JSON.stringify([was.version, was.bell, was.run])) {
       setUp(got.data);
       try {
         window.localStorage.setItem(LAST, JSON.stringify(got.data));
@@ -63,7 +91,11 @@ export default function WallScreen() {
     let over = false;
     const turn = async () => {
       await ask();
-      if (!over) timer = setTimeout(turn, nextAsk(Date.now() - changed.current));
+      if (over) return;
+      const { run } = state.current.up;
+      const running = run?.plan && now() - new Date(run.since).getTime() < SOON;
+      const due = run?.due ? new Date(run.due.at).getTime() - now() : Infinity;
+      timer = setTimeout(turn, Math.max(250, Math.min(nextAsk(running ? 0 : Date.now() - changed.current), due + 50)));
     };
     turn();
     return () => {
@@ -80,24 +112,83 @@ export default function WallScreen() {
     return () => bell.close();
   }, [up.bell, ask]);
 
-  // A kept picture is asked for once and held.
-  const piece = up.showing?.kind === 'picture' ? up.showing.piece : '';
+  // The next service's pictures are loaded before the day; the one that is up now goes first.
+  const showing = up.showing;
   useEffect(() => {
-    if (!piece || pictures[piece]) return undefined;
     let over = false;
     let timer;
+    const first = showing?.kind === 'picture' && showing.piece ? [`piece:${showing.piece}`] : [];
+    const planned = picturesOf(plan);
+    const all = [...new Set([...first, ...planned])];
     const get = async () => {
-      const got = await readPicture(key, piece);
-      if (over) return;
-      if (got.ok && got.data) setPictures((p) => ({ ...p, [piece]: got.data }));
-      else timer = setTimeout(get, 3000);
+      let missing = 0;
+      let n = 0;
+      for (const k of all) {
+        const got = await pictureFor(k, async () => (k.startsWith('piece:') ? (await readPicture(key, k.slice(6))).data : asData(k.slice(4))));
+        if (over) return;
+        if (got) {
+          setPictures((p) => (p[k] ? p : { ...p, [k]: got }));
+          if (planned.includes(k)) n += 1;
+        } else missing += 1;
+        ready.current = [n, planned.length];
+      }
+      if (missing) timer = setTimeout(get, 5000);
+      else letGo(all);
     };
-    get();
+    if (key) get();
     return () => {
       over = true;
       clearTimeout(timer);
     };
-  }, [piece, key, pictures]);
+  }, [key, plan, showing?.kind, showing?.piece]);
+
+  // With the internet away, parts that go up by themselves still do, by the plan kept here.
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!alone) return undefined;
+    const id = setInterval(() => tick((n) => n + 1), 500);
+    return () => clearInterval(id);
+  }, [alone]);
+  const starts = plan ? new Date(plan.starts_at).getTime() : 0;
+  let scene = showing;
+  let here = null;
+  if (alone && plan) {
+    const t = now();
+    here =
+      alone.plan === plan.id && alone.part
+        ? alone
+        : plan.by_itself && plan.parts[0] && t >= starts && t < starts + SOON / 2
+          ? { plan: plan.id, part: plan.parts[0].id, since: starts }
+          : null;
+    if (here) {
+      here = runTo(plan, here, t);
+      if (here.part !== up.run?.part || up.run?.plan !== plan.id) scene = sceneAt(plan, here);
+    }
+  }
+  const at = useRef(null);
+  at.current = here || (up.run?.plan ? up.run : null);
+
+  // The booth's own keys: the arrows, the space bar and a clicker move the service along, with or without the internet.
+  useEffect(() => {
+    if (!on || !key) return undefined;
+    const by = { ArrowRight: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, PageUp: -1 };
+    const press = (e) => {
+      const { plan: p } = state.current;
+      if (!by[e.key] || !p) return;
+      const t = now();
+      const run = at.current?.plan === p.id ? at.current : null;
+      const near = Math.abs(t - new Date(p.starts_at).getTime()) < SOON;
+      const part = run?.part ? stepFrom(p, run.part, by[e.key]) : by[e.key] > 0 && near ? p.parts[0]?.id : null;
+      if (!part) return;
+      e.preventDefault();
+      pressed.current = { plan: p.id, part, at: t };
+      changed.current = Date.now();
+      setAlone({ plan: p.id, part, since: t }); // it shows now; the church hears of it next
+      ask();
+    };
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  }, [on, key, ask]);
 
   useEffect(() => {
     let timer;
@@ -177,17 +268,18 @@ export default function WallScreen() {
       </div>
     );
   }
-  const s = up.showing;
+  const s = scene;
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#000', cursor: still ? 'none' : 'default' }} data-testid="wall-screen" data-version={up.version}>
       <WallStage
         scene={s}
-        picture={s.kind === 'picture' ? pictures[s.piece] || s.src || '' : ''}
+        picture={s.kind === 'picture' ? pictures[s.piece ? `piece:${s.piece}` : `src:${s.src}`] || s.src || '' : ''}
+        clock={now}
         video={
           s.kind === 'video' && (
             <WallVideo
               scene={s}
-              clock={() => Date.now() + skew.current}
+              clock={now}
               onSays={(i) =>
                 (said.current = {
                   t: Math.round(i.currentTime ?? said.current.t ?? 0),

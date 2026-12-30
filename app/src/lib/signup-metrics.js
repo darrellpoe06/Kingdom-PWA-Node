@@ -224,7 +224,10 @@ export function signupRowView(row, nowMs, mask = false, doors = null) {
   const reach = reachOf(r.email, mask);
   // An email account's own cells, beside the email (DR-2377, 0403). A phone account already says its number.
   const cells = reach.phoneDoor ? [] : (Array.isArray(r.phones) ? r.phones : []).map((p) => (mask ? `phone ending ${String(p).slice(-4)}` : formatPhone(p)));
+  // Every email that is theirs: a phone account's own, and any other they joined (DR-2536).
+  const emails = [...new Set([reach.phoneDoor ? r.told_email : null, ...(Array.isArray(r.other_emails) ? r.other_emails : [])].filter((e) => e && !isPhoneDoorEmail(e)).map((e) => reachOf(e, mask).text))];
   return {
+    emails,
     userId: r.user_id || null,
     name: ownNameOf(r.display_name, r.email),
     email: reach.text,

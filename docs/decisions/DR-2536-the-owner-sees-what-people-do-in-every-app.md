@@ -24,7 +24,8 @@ He owns Poe Properties and was told his manager's usage was hers alone. He asked
 4. Each app shows one kind of person at a time: opened most, busiest day and hours (never on fewer than 10 visits), where it broke, and the Poe Properties pages none of them opened.
 5. An error is counted by the screen it happened on, once each time the app is opened. Its words stay on the device.
 6. A new account keeps the app it was made in. An older one says it where the first day shows it or only one app existed; otherwise the row says it was not recorded.
-7. A robot that cannot sign in ends its run red. Its row says when it has stopped.
+7. A person is shown by their name, email and cell. The front of an email is not a name; one we do not have is said. (14 rows hid a name we held.)
+8. A robot that cannot sign in ends its run red. Its row says when it has stopped.
 
 ## Impact
 

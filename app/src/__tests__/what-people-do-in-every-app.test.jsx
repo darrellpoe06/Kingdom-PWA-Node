@@ -9,7 +9,8 @@ import PersonVisits from '../components/PersonVisits.jsx';
 import { busyLine, notOpened, whereItIs } from '../lib/app-patterns.js';
 import { recordedLessonTitle } from '../lib/recorded-lesson-title.js';
 import { signupApp } from '../lib/app-doors.js';
-import { badgeOf, whatItIs } from '../lib/signup-metrics.js';
+import { withFacts } from '../components/SamePerson.jsx';
+import { badgeOf, signupRowView, whatItIs } from '../lib/signup-metrics.js';
 import { forgetTroubleForTests, noteTrouble, recordView } from '../lib/usage-events.js';
 import { MANAGER_TABS } from '../modules/properties/model.js';
 
@@ -124,6 +125,21 @@ describe('which app they signed up in', () => {
   it('is on the badge', () => {
     expect(badgeOf({ category: 'self-serve', signed_up_in: 'lovecorner' })).toBe('The Love Corner signup');
     expect(badgeOf({ category: 'self-serve' })).toBe('Public signup');
+  });
+});
+
+describe('a joined person is shown whole', () => {
+  const facts = { u: { name: 'Naomi Reed', other_emails: ['naomi@work.local'] } };
+  it('by their name, not the front of their email', () => {
+    expect(withFacts({ user_id: 'u', email: 'nreed77@mail.local', display_name: 'nreed77' }, facts).display_name).toBe('Naomi Reed');
+    expect(withFacts({ user_id: 'u', email: 'nreed77@mail.local', display_name: 'Sister Reed' }, facts).display_name).toBe('Sister Reed');
+    expect(withFacts({ user_id: 'x', email: 'nreed77@mail.local', display_name: 'nreed77' }, facts).display_name).toBe('nreed77');
+  });
+  it('with every email and cell they have, and the end of each when hidden', () => {
+    const row = withFacts({ user_id: 'u', email: '15550100321@phone.poetech.us', told: 1 }, { u: { name: 'Naomi Reed', told_email: 'naomi@home.local' } });
+    expect(signupRowView(row, Date.now()).emails).toEqual(['naomi@home.local']);
+    expect(signupRowView(row, Date.now(), true).emails[0]).toMatch(/^n…?\.*…?@home\.local$/);
+    expect(signupRowView(withFacts({ user_id: 'u', email: 'nreed77@mail.local', phones: ['5550100321'] }, facts), Date.now())).toMatchObject({ cells: ['(555) 010-0321'], emails: ['naomi@work.local'] });
   });
 });
 

@@ -210,8 +210,8 @@ describe('the Signups list says which apps each person opened, and loses nothing
     await mount();
     const lines = Array.from(container.querySelectorAll('[data-testid="signup-doors"]')).map((n) => n.textContent);
     expect(lines).toHaveLength(2);
-    expect(lines.find((l) => l.includes('Poe Properties: first 3d ago'))).toContain('PoeTech: never');
-    expect(lines.some((l) => l.includes('Poe Properties: never'))).toBe(true);
+    expect(lines.find((l) => l.includes('Poe Properties: first 3d ago'))).toMatch(/Not opened: PoeTech, The Love Corner/);
+    expect(lines.some((l) => /^Not opened: .*Poe Properties/.test(l))).toBe(true);
     expect(container.querySelector('[data-testid="signup-doors-note"]').textContent).toContain('not since door tracking began on');
   });
 

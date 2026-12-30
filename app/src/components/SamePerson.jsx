@@ -216,5 +216,9 @@ export function withFacts(row, facts = {}) {
   if (String(row.email || '').toLowerCase() === ORIGINATOR.email) Object.assign(rest, { since: ORIGINATOR.began, began_it: true });
   // Since the first thing on record of them, when a sign-in was made again later.
   if (rest.since && Date.parse(rest.since) < Date.parse(row.created_at)) rest.created_at = rest.since;
-  return { ...row, ...rest, display_name: ownNameOf(row.display_name, row.email) || name || row.display_name };
+  // A seat made with no name was given the front of the email, "darrellpoejr". That is not a name: theirs is shown over it (DR-2536).
+  const seat = ownNameOf(row.display_name, row.email);
+  const stem = String(row.email || '').split('@')[0].toLowerCase();
+  const chosen = seat && seat.toLowerCase() !== stem ? seat : null;
+  return { ...row, ...rest, display_name: chosen || name || row.display_name };
 }
