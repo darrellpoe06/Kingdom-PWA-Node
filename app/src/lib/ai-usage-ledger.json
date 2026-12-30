@@ -11766,6 +11766,21 @@
       "notes": ""
     },
     {
+      "id": "every-word-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Every word of a family voice is heard",
+      "drs": [
+        "DR-2569"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "a-timeout-does-not-kill-the-witness",
       "date": "2026-12-15",
       "task": "The site probe crashed on a curl timeout and filed 'the probe crashed before reporting' instead of the six-day-old sign-in outage it had already measured. Guarded both unguarded captures and gated the class.",
