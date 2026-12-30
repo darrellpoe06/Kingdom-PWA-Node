@@ -20,5 +20,9 @@ export function bigScreenScale({ width = 0, height = 0, church = false } = {}) {
 /** This screen's number. 1 wherever there is no window to measure. */
 export function screenScaleHere(win = typeof window === 'undefined' ? null : window) {
   if (!win || !win.location) return 1;
-  return bigScreenScale({ width: win.innerWidth, height: win.innerHeight, church: isChurchDoorContext(win.location.search || '', { pathname: String(win.location.pathname || '') }) });
+  return bigScreenScale({
+    width: win.innerWidth,
+    height: win.innerHeight,
+    church: isChurchDoorContext(win.location.search || '', { pathname: String(win.location.pathname || '') }),
+  });
 }

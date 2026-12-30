@@ -12,7 +12,14 @@ describe('how big the words are', () => {
     expect(at(2560, 1300, '/lovecorner/app/')).toBe(BIG_SCALE); // the browser's own bars take some of the height
   });
   it('moves no phone, laptop or everyday desktop screen', () => {
-    for (const [w, h] of [[412, 915], [820, 1180], [1280, 720], [1920, 1080], [2560, 1000]]) expect(at(w, h, '/lovecorner/app/')).toBe(1);
+    for (const [w, h] of [
+      [412, 915],
+      [820, 1180],
+      [1280, 720],
+      [1920, 1080],
+      [2560, 1000],
+    ])
+      expect(at(w, h, '/lovecorner/app/')).toBe(1);
   });
   it('moves no other app, on any screen', () => {
     for (const p of ['/poetech-app/', '/properties/app/', '/moore/app/', '/tlc/app/']) expect(at(2560, 1440, p)).toBe(1);
