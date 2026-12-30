@@ -35,7 +35,11 @@ function Names({ list, role, door }) {
         })}
       </ol>
       {list.length > 6 && (
-        <button type="button" onClick={() => setAll(!all)} className="min-h-[44px] text-sm underline text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">
+        <button
+          type="button"
+          onClick={() => setAll(!all)}
+          className="min-h-[44px] text-sm underline text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
+        >
           {all ? 'Show the first 6' : `Show all ${list.length}`}
         </button>
       )}
@@ -57,7 +61,11 @@ function Group({ g, door, since }) {
           <h5 className="text-sm font-semibold text-[#1A1815] mt-2">Opened most</h5>
           {g.opened.length ? <Names list={g.opened} role={g.role} door={door} /> : <p className={SMALL}>Which pages was not counted in this time.</p>}
           <h5 className="text-sm font-semibold text-[#1A1815] mt-2">Where it broke for them</h5>
-          {g.trouble.length ? <Names list={g.trouble} role={g.role} door={door} /> : <p className={SMALL}>{since ? `No error since ${dayLabel(since)}, when counting began.` : 'Errors have only just begun to be counted.'}</p>}
+          {g.trouble.length ? (
+            <Names list={g.trouble} role={g.role} door={door} />
+          ) : (
+            <p className={SMALL}>{since ? `No error since ${dayLabel(since)}, when counting began.` : 'Errors have only just begun to be counted.'}</p>
+          )}
           {unused.length > 0 && (
             <p className={`${SMALL} mt-2`} data-testid="nobody-opened">
               Nobody here opened: {unused.join(', ')}.
@@ -91,7 +99,11 @@ export default function AppPattern({ door, days, ask, token }) {
         ariaLabel="One kind of person at a time"
         idBase={`kind-${door}`}
         defaultId={(got.groups.find((g) => !['owner', 'admin'].includes(g.role)) || got.groups[0]).role}
-        sections={got.groups.map((g) => ({ id: g.role, label: `${roleWords(g.role)} (${g.people})`, render: () => <Group g={g} door={door} since={got.trouble_since} /> }))}
+        sections={got.groups.map((g) => ({
+          id: g.role,
+          label: `${roleWords(g.role)} (${g.people})`,
+          render: () => <Group g={g} door={door} since={got.trouble_since} />,
+        }))}
       />
     </div>
   );

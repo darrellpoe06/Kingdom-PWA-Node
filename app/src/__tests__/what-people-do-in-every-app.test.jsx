@@ -83,10 +83,19 @@ describe('the visits behind a count', () => {
 describe('one app, one kind of person at a time', () => {
   const groups = [
     { role: 'owner', people: 1, visits: 40, hours: [], opened: [{ name: 'properties/doors', n: 30, people: 1 }], trouble: [] },
-    { role: 'manager', people: 2, visits: 5, hours: [{ dow: 1, hour: 9, n: 5 }], opened: [{ name: 'properties/board', n: 4, people: 2 }], trouble: [{ name: 'properties/rent', n: 1, people: 1 }] },
+    {
+      role: 'manager',
+      people: 2,
+      visits: 5,
+      hours: [{ dow: 1, hour: 9, n: 5 }],
+      opened: [{ name: 'properties/board', n: 4, people: 2 }],
+      trouble: [{ name: 'properties/rent', n: 1, people: 1 }],
+    },
   ];
   it('opens on the people who are not the owner, with what they open and where it broke', async () => {
-    await show(createElement(AppPattern, { door: 'properties', days: 30, token: 't', ask: async () => ({ data: { groups, trouble_since: '2026-12-30T12:00:00Z' } }) }));
+    await show(
+      createElement(AppPattern, { door: 'properties', days: 30, token: 't', ask: async () => ({ data: { groups, trouble_since: '2026-12-30T12:00:00Z' } }) })
+    );
     const said = box.querySelector('[data-testid="group-manager"]').textContent;
     expect(said).toContain('Work board, 4 times by 2 people');
     expect(said).toMatch(/Where it broke for them.*Rent, 1 time by 1 person/);
@@ -139,7 +148,10 @@ describe('a joined person is shown whole', () => {
     const row = withFacts({ user_id: 'u', email: '15550100321@phone.poetech.us', told: 1 }, { u: { name: 'Naomi Reed', told_email: 'naomi@home.local' } });
     expect(signupRowView(row, Date.now()).emails).toEqual(['naomi@home.local']);
     expect(signupRowView(row, Date.now(), true).emails[0]).toMatch(/^n…?\.*…?@home\.local$/);
-    expect(signupRowView(withFacts({ user_id: 'u', email: 'nreed77@mail.local', phones: ['5550100321'] }, facts), Date.now())).toMatchObject({ cells: ['(555) 010-0321'], emails: ['naomi@work.local'] });
+    expect(signupRowView(withFacts({ user_id: 'u', email: 'nreed77@mail.local', phones: ['5550100321'] }, facts), Date.now())).toMatchObject({
+      cells: ['(555) 010-0321'],
+      emails: ['naomi@work.local'],
+    });
   });
 });
 

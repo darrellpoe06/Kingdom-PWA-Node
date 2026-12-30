@@ -12,7 +12,8 @@ export const saidOf = (v) => {
   const lesson = lessonIn(v.name);
   return lesson ? recordedLessonTitle(lesson.lessonId, lesson.courseKey) : usedLabel(v.name);
 };
-const when = (at) => new Date(at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' });
+const when = (at) =>
+  new Date(at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' });
 
 export default function PersonVisits({ userId, name = null, ask = fetchVisits }) {
   const [got, setGot] = useState(null);
@@ -33,9 +34,7 @@ export default function PersonVisits({ userId, name = null, ask = fetchVisits })
     );
   return (
     <div data-testid="person-visits">
-      <p className={SMALL}>
-        {got.visits.length < got.total ? `The latest ${got.visits.length} of ${got.total}` : `${got.total}`}, newest first, last 30 days
-      </p>
+      <p className={SMALL}>{got.visits.length < got.total ? `The latest ${got.visits.length} of ${got.total}` : `${got.total}`}, newest first, last 30 days</p>
       <ul>
         {got.visits.map((v, i) => {
           const to = whereItIs(v);
@@ -58,7 +57,11 @@ export default function PersonVisits({ userId, name = null, ask = fetchVisits })
         })}
       </ul>
       {got.visits.length < got.total && most < 500 && (
-        <button type="button" onClick={() => setMost(500)} className="min-h-[44px] text-[0.8125rem] underline text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">
+        <button
+          type="button"
+          onClick={() => setMost(500)}
+          className="min-h-[44px] text-[0.8125rem] underline text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
+        >
           Show more
         </button>
       )}
