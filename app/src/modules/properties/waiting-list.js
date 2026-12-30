@@ -94,11 +94,15 @@ export function planOffer(app = {}, rental = null, from = '') {
   return { rental_id: rental.id, decision_reason: `Still approved. Moved from ${from || 'the home they applied for'} to ${doorLabel(rental)}.` };
 }
 
-const first = (app) => String(app.applicant_name || '').trim().split(/\s+/)[0];
+const first = (app) =>
+  String(app.applicant_name || '')
+    .trim()
+    .split(/\s+/)[0];
 /** The words texted to somebody on the list. The same rule, in the same words, to everybody. */
 export function waitingText(app = {}, { gone = false, link = '' } = {}) {
   const hi = `Hi${first(app) ? ` ${first(app)}` : ''}, this is Poe Properties.`;
-  if (gone) return `${hi} The home you applied for has gone to another approved person. You are still approved, and we will reach out about another home. Your page: ${link}`;
+  if (gone)
+    return `${hi} The home you applied for has gone to another approved person. You are still approved, and we will reach out about another home. Your page: ${link}`;
   const d = dayWords(app.money_on);
   return `${hi} You are approved, and you are on the waiting list for the home. ${THE_RULE} ${d ? `You told us ${d}.` : 'Tell us the day you will have both.'} If you have it sooner, or the day changes, tell us here: ${link}`;
 }

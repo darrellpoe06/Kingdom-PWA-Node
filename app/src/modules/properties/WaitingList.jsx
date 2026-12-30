@@ -14,7 +14,14 @@ const field = 'border border-[#E8E4DC] bg-white text-[#1A1815] px-2 py-2 min-h-[
 export function MoneyAsk({ app, has = null, how, setHow, day, setDay }) {
   const pick = (id, words, more) => (
     <label className="flex items-start gap-2 min-h-[44px] py-2 text-[0.9375rem] text-[#1A1815]">
-      <input type="radio" name={`money-${app.id}`} className="mt-1 w-5 h-5 shrink-0" checked={how === id} onChange={() => setHow(id)} data-testid={`money-${id}`} />
+      <input
+        type="radio"
+        name={`money-${app.id}`}
+        className="mt-1 w-5 h-5 shrink-0"
+        checked={how === id}
+        onChange={() => setHow(id)}
+        data-testid={`money-${id}`}
+      />
       <span>
         <strong>{words}</strong>
         <span className="block text-[0.8125rem] text-[#5A5751]">{more}</span>
@@ -34,7 +41,14 @@ export function MoneyAsk({ app, has = null, how, setHow, day, setDay }) {
       {how === 'later' && (
         <label className="block pl-7 text-[0.8125rem] text-[#5A5751]">
           The day they will have both
-          <input type="date" className={`${field} block w-full mt-1`} min={today()} value={day} onChange={(e) => setDay(e.target.value)} data-testid="money-day" />
+          <input
+            type="date"
+            className={`${field} block w-full mt-1`}
+            min={today()}
+            value={day}
+            onChange={(e) => setDay(e.target.value)}
+            data-testid="money-day"
+          />
           <span className="block">You can leave it empty and add it later.</span>
         </label>
       )}
@@ -79,15 +93,33 @@ function OnTheList({ row, has, place, rentals, busy, onPaid, onPatch }) {
             They have paid
           </button>
         )}
-        <button type="button" className={ghost} disabled={busy} aria-expanded={doing === 'day'} onClick={() => toggle('day')} data-testid={`waiting-day-${app.id}`}>
+        <button
+          type="button"
+          className={ghost}
+          disabled={busy}
+          aria-expanded={doing === 'day'}
+          onClick={() => toggle('day')}
+          data-testid={`waiting-day-${app.id}`}
+        >
           {app.money_on ? 'Change the day' : 'Add the day'}
         </button>
         {app.applicant_phone && (
-          <a className={ghost} href={smsHref(app.applicant_phone, waitingText(app, { gone: Boolean(has), link: statusUrl(app.id) }))} data-testid={`waiting-text-${app.id}`}>
+          <a
+            className={ghost}
+            href={smsHref(app.applicant_phone, waitingText(app, { gone: Boolean(has), link: statusUrl(app.id) }))}
+            data-testid={`waiting-text-${app.id}`}
+          >
             Text them
           </a>
         )}
-        <button type="button" className={has ? primary : ghost} disabled={busy} aria-expanded={doing === 'home'} onClick={() => toggle('home')} data-testid={`waiting-home-${app.id}`}>
+        <button
+          type="button"
+          className={has ? primary : ghost}
+          disabled={busy}
+          aria-expanded={doing === 'home'}
+          onClick={() => toggle('home')}
+          data-testid={`waiting-home-${app.id}`}
+        >
           Offer another home
         </button>
       </div>
@@ -170,7 +202,8 @@ export default function WaitingList({ applications = [], rentals = [], busy = fa
           <h5 className="text-[0.9375rem] font-semibold text-[#2F5D50]">{l.place}</h5>
           {l.has && (
             <p className="text-[0.875rem] text-[#1A1815]" data-testid={`waiting-gone-${l.key}`}>
-              This home went to {l.has.applicant_name}. {l.rows.length === 1 ? 'This person is' : 'These people are'} still approved: text them, or offer another home.
+              This home went to {l.has.applicant_name}. {l.rows.length === 1 ? 'This person is' : 'These people are'} still approved: text them, or offer
+              another home.
             </p>
           )}
           <ol>

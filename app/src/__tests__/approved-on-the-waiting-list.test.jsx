@@ -15,7 +15,10 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let root;
 const all = (q) => [...document.querySelectorAll(q)];
 const byId = (id) => document.querySelector(`[data-testid="${id}"]`);
-const rest = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+const rest = () =>
+  act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+  });
 const draw = async (el) => {
   const box = document.body.appendChild(document.createElement('div'));
   root = createRoot(box);
@@ -34,15 +37,35 @@ const put = async (el, value) => {
     el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
   });
 };
-const labelled = (words) => all('label').find((l) => l.textContent.includes(words)).querySelector('input,select,textarea');
+const labelled = (words) =>
+  all('label')
+    .find((l) => l.textContent.includes(words))
+    .querySelector('input,select,textarea');
 
 const HOME = { id: 'h1', slug: 'h1', display_name: 'Practice House', address: '1 Practice Way', status: 'vacant', listed_at: '2026-12-01', instance_id: 'i' };
 const OTHER = { id: 'h2', slug: 'h2', display_name: 'Second House', address: '2 Practice Way', status: 'vacant', instance_id: 'i' };
 const person = (id, name, more = {}) => ({
-  id, applicant_name: name, applicant_phone: '2175550100', rental_id: 'h1', status: 'reviewing', answers: {}, created_at: '2026-12-29T12:00:00Z', ...more,
+  id,
+  applicant_name: name,
+  applicant_phone: '2175550100',
+  rental_id: 'h1',
+  status: 'reviewing',
+  answers: {},
+  created_at: '2026-12-29T12:00:00Z',
+  ...more,
 });
-const later = person('a', 'Ada Later', { status: 'waitlisted', money_on: '2099-01-08', decided_at: '2026-12-30T12:00:00Z', decision_reason: 'Meets our standard.' });
-const sooner = person('b', 'Ben Sooner', { status: 'waitlisted', money_on: '2099-01-02', decided_at: '2026-12-30T13:00:00Z', decision_reason: 'Meets our standard.' });
+const later = person('a', 'Ada Later', {
+  status: 'waitlisted',
+  money_on: '2099-01-08',
+  decided_at: '2026-12-30T12:00:00Z',
+  decision_reason: 'Meets our standard.',
+});
+const sooner = person('b', 'Ben Sooner', {
+  status: 'waitlisted',
+  money_on: '2099-01-02',
+  decided_at: '2026-12-30T13:00:00Z',
+  decision_reason: 'Meets our standard.',
+});
 
 async function shown(rows, extra = {}) {
   let held = rows.map((r) => ({ ...r }));
@@ -73,7 +96,7 @@ describe('approving somebody who does not have it yet', () => {
     await press(button('Record it'));
     expect(io.patchApplication).toHaveBeenCalled();
     expect(io.patchApplication.mock.calls[0][1]).toMatchObject({ status: 'waitlisted', money_on: '2099-01-08', money_in_on: null });
-    expect((byId('waiting-a')).textContent).toMatch(/Thursday, January 8/);
+    expect(byId('waiting-a').textContent).toMatch(/Thursday, January 8/);
     expect(button(/set up the home/)).toBeFalsy();
   });
   it('a plain approval still works, and never says money came when nobody said so', async () => {
@@ -103,7 +126,7 @@ describe('the first to bring it gets the home', () => {
     expect(io.patchApplication).not.toHaveBeenCalled(); // asked once more first
     await press(byId('waiting-yes-b'));
     expect(io.patchApplication.mock.calls[0]).toMatchObject(['b', { status: 'approved', money_in_on: expect.stringMatching(/^\d{4}-/) }]);
-    expect((byId('waiting-gone-h1')).textContent).toMatch(/went to Ben Sooner/);
+    expect(byId('waiting-gone-h1').textContent).toMatch(/went to Ben Sooner/);
     expect(byId('waiting-paid-a')).toBeFalsy();
     expect(byId('applications-said').textContent).toMatch(/text the other person/);
     expect(button(/set up the home/)).toBeTruthy();
@@ -148,15 +171,24 @@ describe('the rules', () => {
 
 describe('the one who is waiting', () => {
   const io = (more = {}) => ({
-    iLooked: vi.fn(), tellThisPhone: vi.fn(),
-    myApplicationStatus: vi.fn(async () => ({ ok: true, status: 'waitlisted', sentAt: '2026-12-29', decidedAt: '2026-12-30', moneyOn: '2099-01-08', homeGone: false, ...more })),
+    iLooked: vi.fn(),
+    tellThisPhone: vi.fn(),
+    myApplicationStatus: vi.fn(async () => ({
+      ok: true,
+      status: 'waitlisted',
+      sentAt: '2026-12-29',
+      decidedAt: '2026-12-30',
+      moneyOn: '2099-01-08',
+      homeGone: false,
+      ...more,
+    })),
     myApplicationAnswered: vi.fn(async () => ({ ok: false })),
     myMoneyDay: vi.fn(async () => ({ ok: true })),
   });
   it('reads the rule and their day, and can change it', async () => {
     const it1 = io();
     await draw(<ApplicationStatus id="a" io={it1} />);
-    expect((byId('application-status')).textContent).toBeTruthy();
+    expect(byId('application-status').textContent).toBeTruthy();
     const box = byId('my-money-day');
     expect(box.textContent).toMatch(/January 8/);
     await put(labelled('Has the day changed?'), '2099-01-03');
