@@ -58,17 +58,23 @@ export default function WordPicker({ start = '', onSlide, stepRef = null, lineup
     [onSlide, edition, much]
   );
   // One tap on a verse brings its whole chapter behind it, so Next and Back go on from there.
-  const tapped = ({ book, chapter, from: v1, to: v2, start: all }) => {
-    if (much === 'all' || all) show({ book, chapter, from: v1, to: v2 });
+  const tapped = ({ book, chapter, from: v1, to: v2, start: all, section }) => {
+    if (much === 'all' || all || (section && v2 > v1)) show({ book, chapter, from: v1, to: v2 });
     else show({ book, chapter, from: 1, to: null }, { verse: v1, goesOn: true });
   };
   const beyond = (dir) => (run && from && from.chapter + dir >= 1 && from.chapter + dir <= chapterCount(from.book) ? from.chapter + dir : 0);
+  /** Past a section he picked: the verses that follow it, or the ones before it (DR-2575). */
+  const rest = (dir) => {
+    if (!from || run || inLesson) return null;
+    if (dir > 0) return from.to < verseCount(from.book, from.chapter) ? { from: from.to + 1, to: null } : null;
+    return from.from > 1 ? { from: 1, to: from.from - 1 } : null;
+  };
   const nextOf = (dir) => {
     const n = inLesson ? mine.findIndex((x) => nameOf(x) === nameOf(inLesson)) : -1;
     return n < 0 ? null : mine[n + dir] || null;
   };
   const ofLesson = (x, more = {}) => show({ book: x.book, chapter: x.chapter, from: x.from, to: x.to }, { of: x, ...more });
-  const canStep = (dir) => deck.length > 0 && ((at + dir >= 0 && at + dir < deck.length) || !!nextOf(dir) || !!beyond(dir));
+  const canStep = (dir) => deck.length > 0 && ((at + dir >= 0 && at + dir < deck.length) || !!nextOf(dir) || !!rest(dir) || !!beyond(dir));
   const step = useCallback(
     (dir) => {
       if (!canStep(dir)) return;
@@ -76,6 +82,10 @@ export default function WordPicker({ start = '', onSlide, stepRef = null, lineup
       if (to < 0 || to >= deck.length) {
         if (nextOf(dir)) {
           ofLesson(nextOf(dir), { last: dir < 0 });
+          return;
+        }
+        if (rest(dir)) {
+          show({ book: from.book, chapter: from.chapter, ...rest(dir) }, { last: dir < 0, goesOn: dir > 0 });
           return;
         }
         const chapter = beyond(dir);
@@ -157,7 +167,7 @@ export default function WordPicker({ start = '', onSlide, stepRef = null, lineup
           onReset={() => edit({ out: [], add: [], swap: {} })}
         />
       )}
-      <VerseTaps at={up} range={much === 'all'} onPick={tapped} />
+      <VerseTaps at={up} onPick={tapped} />
       <form
         className="mt-2 flex flex-wrap gap-2"
         onSubmit={(e) => {

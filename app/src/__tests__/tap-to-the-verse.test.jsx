@@ -36,6 +36,7 @@ const go = async (book, chapter, verse) => {
 };
 beforeEach(() => {
   localStorage.clear();
+  localStorage.setItem('poetech.verses.pick', 'one'); // one tap, one verse; picking a section is DR-2575's own test and the two below
   __setBibleFetcher(async (url) => {
     const body = readFileSync(`public/${String(url).replace(/^.*?bible\//, 'bible/')}`, 'utf8');
     return { ok: true, json: async () => JSON.parse(body), text: async () => body };
@@ -80,6 +81,7 @@ it('one verse at a time, and the whole section on one screen', async () => {
   expect(verses()).toEqual([2]);
   await much('Whole section');
   await press(box.querySelectorAll('[data-testid="verse-taps"] button')[2].textContent.trim());
+  await press('A section: first, then last');
   await press(1, group('Verses of Psalms 23'));
   expect(box.textContent).toContain('Now tap the last verse');
   await press(4, group('Verses of Psalms 23'));
@@ -129,7 +131,9 @@ it('changing the Bible changes the words on the very verse that is up, and Next 
 
 it('scriptures are lined up in their places, kept, and one tap puts one up', async () => {
   await much('Whole section');
-  await go('John', 3, 16);
+  await go('John', 3);
+  await press('A section: first, then last');
+  await press(16, group('Verses of John 3'));
   await press(18, group('Verses of John 3'));
   await press('+ Line this up');
   await go('Jude', 1);
@@ -169,4 +173,20 @@ it('any words that are typed can go up as they are', async () => {
   expect(up.at(-1)).toMatchObject({ big: true, title: 'Offering Time' });
   await press('KJV');
   expect(up).toHaveLength(1);
+});
+
+it('past a section he picked, Next goes on to the verses that follow it, and Back to the ones before', async () => {
+  await much('Whole section');
+  await go('Genesis', 10);
+  await press('A section: first, then last');
+  await press(10, group('Verses of Genesis 10'));
+  expect(up).toEqual([]); // nothing goes up on the first of the two
+  await press(18, group('Verses of Genesis 10'));
+  expect(verses()).toEqual([10, 11, 12, 13, 14, 15, 16, 17, 18]);
+  await press('Next →');
+  expect(verses()[0]).toBe(19);
+  await press(10, group('Verses of Genesis 10'));
+  await press(12, group('Verses of Genesis 10'));
+  await press('← Back');
+  expect(verses().at(-1)).toBe(9);
 });

@@ -11,6 +11,7 @@ import { compressImageFile } from '../../lib/image.js';
 import { loadChurchSite } from '../../lib/church-site.js';
 import { fetchPublicSermons } from '../../lib/choir-sync.js';
 import { BTN, CARD, MAIN, ON, RING } from './wall-look.js';
+import { stepSlide } from '../../lib/project-word.js';
 import * as wall from '../../lib/church-wall.js';
 
 const clock = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '');
@@ -65,6 +66,43 @@ function VideoOnTheWall({ video, there, time, steer }) {
         />
         <span className="tabular-nums">{video.volume ?? 100}</span>
       </label>
+    </div>
+  );
+}
+
+/** The scripture on the wall goes on, or back, from here too (DR-2575): two wide buttons, and the arrow keys when nobody is typing. */
+function WordOnTheWall({ scene, busy, steer }) {
+  const [end, setEnd] = useState('');
+  const step = useRef(null);
+  step.current = async (dir) => {
+    if (busy) return;
+    const slide = await stepSlide(scene.slide, dir).catch(() => null);
+    setEnd(slide ? '' : dir > 0 ? 'That is the end of the book.' : 'That is the beginning of the book.');
+    if (slide) await steer({ slide });
+  };
+  useEffect(() => {
+    const by = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 };
+    const press = (e) => {
+      if (!by[e.key] || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName || '')) return;
+      e.preventDefault();
+      step.current(by[e.key]);
+    };
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  }, []);
+  return (
+    <div className="mt-2" role="group" aria-label="The scripture on the wall">
+      <div className="flex justify-between gap-2">
+        <button type="button" className={`${BTN} min-h-[56px] w-[48%]`} disabled={busy} onClick={() => step.current(-1)}>
+          ← Back on the wall
+        </button>
+        <button type="button" className={`${BTN} min-h-[56px] w-[48%]`} disabled={busy} onClick={() => step.current(1)}>
+          Next on the wall →
+        </button>
+      </div>
+      <p role="status" className="text-sm text-[#5A5751]">
+        {end}
+      </p>
     </div>
   );
 }
@@ -368,6 +406,7 @@ export default function RunTheWall() {
                 Put up by {now.put_by}, {hour(now.put_at)}
               </p>
             )}
+            {showing?.kind === 'word' && !showing.slide?.big && <WordOnTheWall scene={showing} busy={busy === 'put'} steer={(more) => put({ ...showing, ...more })} />}
             {showing?.kind === 'video' && <VideoOnTheWall video={showing} there={there} time={time} steer={(more) => put({ ...showing, ...more })} />}
           </WallPreview>
           <WallPreview

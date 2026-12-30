@@ -915,6 +915,21 @@
       "notes": ""
     },
     {
+      "id": "word-moves-on-wall-2026-12-30",
+      "date": "2026-12-30",
+      "task": "The Word moves on the wall",
+      "drs": [
+        "DR-2575"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "d8-ai-usage-ledger",
       "date": "2026-11-05",
       "task": "Per-task AI usage ledger with a guard, the slide's results table kept by the build, Admin panel",

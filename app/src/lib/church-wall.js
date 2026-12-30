@@ -50,6 +50,8 @@ export const pressedHere = (key, plan, part, at) => call('wall_pressed', { p_key
 export const goTo = (instance, plan, part) => call('wall_go', { p_instance: instance, p_plan: plan, p_part: part });
 export const holdPlan = (instance, held) => call('wall_hold', { p_instance: instance, p_held: held });
 export const endPlan = (instance) => call('wall_plan_ends', { p_instance: instance });
+/** A key pressed on the wall computer while a scripture is up: the screen after it, or before it. Only the Word moves this way. */
+export const wordMoved = (key, scene) => call('wall_word_moves', { p_key: key, p_scene: scene });
 export const readPicture = (key, piece) => call('wall_picture', { p_key: key, p_piece: piece });
 
 /** Put it up, then ring the bell so the wall asks now and not at its next turn. The bell says nothing but "ask again". */
