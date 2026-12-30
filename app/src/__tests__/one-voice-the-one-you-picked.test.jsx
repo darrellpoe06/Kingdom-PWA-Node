@@ -44,7 +44,7 @@ describe('whose voice', () => {
     for (const f of ['use-read-aloud.js', 'chosen-voice-narrator.js']) {
       const src = readFileSync(resolve(process.cwd(), 'src/lib', f), 'utf8');
       expect(src).not.toMatch(/SYSTEM_VOICE\.gender/);
-      expect(src).toContain('genderOfPick(');
+      expect(src).toMatch(/(genderOfPick|voiceKeyOfPick)\(/);
     }
     for (const f of ['tts.js', 'use-cast-read.js']) expect(readFileSync(resolve(process.cwd(), 'src/lib', f), 'utf8')).toContain('myPhoneVoice(');
   });

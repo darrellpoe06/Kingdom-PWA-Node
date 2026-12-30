@@ -108,7 +108,7 @@ fi
 
 echo "== voice-lite install: voices (at most one large file per cycle) =="
 BIG_DONE=0
-for V in ryan amy; do
+for V in ryan amy john norman bryce kristin; do
   NAME="en_US-$V-medium"
   for EXT in onnx.json onnx; do
     F="$HOME_DIR/voices/$NAME.$EXT"

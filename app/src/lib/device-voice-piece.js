@@ -46,10 +46,32 @@ export async function deviceVoiceReady(voice = 'male', check = checkDeviceVoice)
 }
 
 /** Keep a voice on this device, and say so to every reader. Resolves the download's own answer. */
-export async function keepDeviceVoice(voice = 'male', { onProgress, expectedBytes, download = downloadDeviceVoice } = {}) {
+export async function keepDeviceVoice(voice = 'male', { onProgress, expectedBytes, download = downloadDeviceVoice, prove = provesItself } = {}) {
   const r = await download({ voice, onProgress, expectedBytes }).catch((e) => ({ error: (e && e.message) || 'threw' }));
-  if (r && r.ok) remember(voice, true);
-  return r || { error: 'no-answer' };
+  if (!r || !r.ok) return r || { error: 'no-answer' };
+  const bad = await prove(voice);
+  if (bad) return { error: bad };
+  remember(voice, true);
+  return r;
+}
+
+/**
+ * A voice is kept when it has SPOKEN here (DR-2533). The part of the app that runs it is its own file, fetched the first
+ * time a voice speaks; a person who downloaded a voice and then lost the internet had the voice and nothing to run it.
+ * One word, while the internet is still here, brings that part in and proves the voice works on this phone.
+ */
+async function provesItself(voice) {
+  if (typeof Worker === 'undefined') return '';
+  const got = await synthesizeOnDevice({ text: 'Amen.', voice }).catch((e) => ({ error: (e && e.message) || 'threw' }));
+  if (got && got.url) {
+    try {
+      URL.revokeObjectURL(got.url);
+    } catch {
+      /* nothing to free */
+    }
+    return '';
+  }
+  return (got && got.error) || 'would-not-speak';
 }
 
 /** The voice was taken off this device: every reader is told. */

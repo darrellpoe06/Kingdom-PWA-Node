@@ -48,9 +48,18 @@ export const DEFAULT_VOICE_BASE = 'https://huggingface.co/rhasspy/piper-voices/r
 // Stable logical cache keys: the host can change without a re-download.
 const KEY_BASE = 'https://device-voice.poetech.invalid/v1/';
 
+// THE VOICES A PERSON MAY KEEP (DR-2533). Darrell 2026-12-29: "give us an option to download a voice that's permanent...
+// you could pick whatever and it's like there because you put it on your phone." `person` and `kind` are what the
+// pickers say. John, Norman, Bryce and Kristin were made by Bryce Beattie from public domain recordings (their own
+// cards, read 2026-12-29), so they may be used in anything, paid or free.
+const piper = (name, label, person, kind) => Object.freeze({ id: `en_US-${name}-medium`, path: `en/en_US/${name}/medium/en_US-${name}-medium`, label, person, kind });
 export const DEVICE_VOICES = Object.freeze({
-  male: Object.freeze({ id: 'en_US-ryan-medium', path: 'en/en_US/ryan/medium/en_US-ryan-medium', label: 'Ryan (male)' }),
-  female: Object.freeze({ id: 'en_US-amy-medium', path: 'en/en_US/amy/medium/en_US-amy-medium', label: 'Amy (female)' }),
+  male: piper('ryan', 'Ryan (male)', 'Ryan', 'male'),
+  female: piper('amy', 'Amy (female)', 'Amy', 'female'),
+  john: piper('john', 'John (male)', 'John', 'male'),
+  norman: piper('norman', 'Norman (male)', 'Norman', 'male'),
+  bryce: piper('bryce', 'Bryce (male)', 'Bryce', 'male'),
+  kristin: piper('kristin', 'Kristin (female)', 'Kristin', 'female'),
 });
 
 function voiceBase() {
@@ -180,6 +189,11 @@ export async function downloadDeviceVoice({ voice = 'male', onProgress, fetchImp
   const list = files || deviceVoiceFiles(voice);
   let cache;
   try { cache = await cs.open(DEVICE_VOICE_CACHE); } catch (e) { return { error: 'cache-open-failed' }; }
+  // KEPT MEANS KEPT (DR-2533): the browser is asked not to clear this app's storage when the phone runs low.
+  try {
+    const store = globalThis.navigator && globalThis.navigator.storage;
+    if (store && typeof store.persist === 'function') await store.persist();
+  } catch (_) { /* a browser that will not promise still keeps the file */ }
   let loaded = 0;
   let total = 0;
   let fetched = 0;
@@ -307,6 +321,13 @@ async function workerFor(voice, { cachesImpl, workerFactory } = {}) {
     const hit = await cache.match(f.key);
     if (!hit) return { error: 'device-voice-not-downloaded' };
     got[f.kind] = f.kind === 'config' ? await hit.json() : await hit.arrayBuffer();
+  }
+  // Two voices at once at most (a reading with a man and a woman in it): each one holds about 100 MB.
+  for (const old of [...workers.keys()].slice(0, Math.max(0, workers.size - 1))) {
+    const e = workers.get(old);
+    if (e.pending.size) continue;
+    try { e.worker.terminate(); } catch (_) { /* gone */ }
+    workers.delete(old);
   }
   const worker = (workerFactory || defaultWorkerFactory)();
   const entry = { worker, seq: 0, pending: new Map() };
