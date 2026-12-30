@@ -346,12 +346,12 @@ function PlatformSignups() {
                       <div className="text-[0.8125rem] text-[#1A1815] truncate" data-testid="signup-row-who">
                         {who.shown || r.email}
                         {who.shown ? <span className="text-[#5A5751]"> · {r.email}</span> : null}
-                        {/* The name, the email and the cell, always; one we do not have says so (DR-2536). */}
-                        {!r.isOurs && <span className="block text-[#5A5751]" data-testid="signup-row-phone">{[...r.cells, ...r.emails].join(' · ') || (r.phoneDoor ? 'No email yet' : 'No cell number yet')}</span>}
                         {who.note ? (
                           <span className="text-[0.625rem] text-[#5A6E3D] ml-1" data-testid="signup-contact-note">{who.note}</span>
                         ) : null}
                       </div>
+                      {/* The name, the email and the cell, always; one we do not have says so (DR-2536). */}
+                      {!r.isOurs && <div className="text-[0.8125rem] text-[#5A5751]" data-testid="signup-row-phone">{[...r.cells, ...r.emails].join(' · ') || (r.phoneDoor ? 'No email yet' : 'No cell number yet')}</div>}
                       {/* Two different clocks, named plainly (DR-0100): "account
                           created" is when the account was provisioned — family
                           accounts are allowlisted ahead of first use, so this is

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-29
 - **Declared by:** Darrell
-- **Extends:** DR-2534 (one app at a time), DR-2489 (our apps), DR-1591 (which app), DR-0840 (what one person uses), DR-1334 (the health robot's PIN), DR-0092 (errors kept on the device)
+- **Extends:** DR-2534 (one app at a time), DR-2489 (our apps), DR-1591 (which app), DR-0840 (what one person uses), DR-1334 (the health robot's PIN), DR-0092 (errors kept on the device), DR-0094 (whoever is responsible decides)
 
 ## Context
 
@@ -29,7 +29,7 @@ He owns Poe Properties and was told his manager's usage was hers alone. He asked
 
 ## Impact
 
-Owners and admins of any space, on Users and usage. Nothing a person could see is taken away.
+Owners and admins of any space, on Users and usage. Nothing a person could see is taken away. Kept from 0145 and DR-0094: the people responsible for a space see its use, a stranger never does, and each person still owns and can delete their own record. What changes is who counts as in the space.
 
 ## Gaps
 
