@@ -25,7 +25,8 @@ export function scripturesIn(words) {
       const book = bookMeta(m[1]);
       const verses = book ? verseCount(book.name, Number(m[2])) : 0;
       // "Acts 2 people" is not a scripture; only what stands by itself, ends the line, or is followed by a stop is one.
-      if (verses && /^\s*($|[.,;)!?\u2013\u2014-])/.test(line.slice(m.index + m[0].length)) && !some.some((r) => r.startsWith(`${book.name} ${m[2]}:`))) some.push(`${book.name} ${m[2]}:1-${verses}`);
+      if (verses && /^\s*($|[.,;)!?\u2013\u2014-])/.test(line.slice(m.index + m[0].length)) && !some.some((r) => r.startsWith(`${book.name} ${m[2]}:`)))
+        some.push(`${book.name} ${m[2]}:1-${verses}`);
     }
     found.push(...some);
   }
@@ -84,7 +85,14 @@ export function planPresentable({ id = 'new', title = '', speaker = '', words = 
   const { theme, parts } = lessonOf(words);
   const name = title.trim() || theme || 'My lesson';
   const all = scripturesIn(words);
-  const scenes = [{ id: 'open', indexLabel: 'Opening', audience: { title: name, lead: theme.toLowerCase() === name.toLowerCase() ? '' : theme, anchorTheme: speaker.trim() || null }, notes: [] }];
+  const scenes = [
+    {
+      id: 'open',
+      indexLabel: 'Opening',
+      audience: { title: name, lead: theme.toLowerCase() === name.toLowerCase() ? '' : theme, anchorTheme: speaker.trim() || null },
+      notes: [],
+    },
+  ];
   parts.forEach((p, i) => {
     const refs = scripturesIn([p.title, ...p.lines].join('\n'));
     const { lead, points } = forTheRoom(p.lines);
@@ -107,7 +115,14 @@ export async function readPptx(buffer, Parser = typeof DOMParser === 'function' 
   return slides
     .map((n) => {
       const doc = new Parser().parseFromString(files[n], 'application/xml');
-      const lines = [...doc.getElementsByTagNameNS('*', 'p')].map((p) => [...p.getElementsByTagNameNS('*', 't')].map((t) => t.textContent).join('').trim()).filter(Boolean);
+      const lines = [...doc.getElementsByTagNameNS('*', 'p')]
+        .map((p) =>
+          [...p.getElementsByTagNameNS('*', 't')]
+            .map((t) => t.textContent)
+            .join('')
+            .trim()
+        )
+        .filter(Boolean);
       return lines.length ? [`# ${lines[0]}`, ...lines.slice(1).map((l) => (extractRefs(l).length ? l : `- ${l}`))].join('\n') : '';
     })
     .filter(Boolean)
@@ -116,17 +131,31 @@ export async function readPptx(buffer, Parser = typeof DOMParser === 'function' 
 
 /** A lesson plan somebody was sent or wrote elsewhere → its words. Never a guess: a file with no words in it says so. */
 export async function readPlanFile(file, { docx = readDocx, pdf = readPdf, pptx = readPptx } = {}) {
-  const kind = /\.pptx$/i.test(file.name || '') ? 'pptx' : /\.(txt|md)$/i.test(file.name || '') ? 'text' : documentKind({ contentType: file.type || '', name: file.name || '' });
+  const kind = /\.pptx$/i.test(file.name || '')
+    ? 'pptx'
+    : /\.(txt|md)$/i.test(file.name || '')
+      ? 'text'
+      : documentKind({ contentType: file.type || '', name: file.name || '' });
   try {
     let words = '';
     if (kind === 'pptx') words = await pptx(await file.arrayBuffer());
-    else if (kind === 'docx') words = (await docx(await file.arrayBuffer())).map((b) => (b.kind === 'h' && b.text.trim() ? `# ${b.text.trim()}` : b.text)).join('\n');
+    else if (kind === 'docx')
+      words = (await docx(await file.arrayBuffer())).map((b) => (b.kind === 'h' && b.text.trim() ? `# ${b.text.trim()}` : b.text)).join('\n');
     else if (kind === 'pdf') words = (await pdf(file)).text;
     else if (kind === 'text') words = await file.text();
     else return { ok: false, reason: 'The app reads Word (.docx), PowerPoint (.pptx), PDF and plain text. Save it as one of those, or paste the words in.' };
     if (!words.trim()) return { ok: false, reason: 'No words were found in that file. Paste them in instead.' };
     if (words.length > MAX_WORDS) return { ok: false, reason: 'That file is too long for one lesson. Paste in the part you will teach.' };
-    return { ok: true, words: words.trim(), title: lessonOf(words).theme || (file.name || '').replace(/\.[a-z]+$/i, '').replace(/[_-]+/g, ' ').trim() };
+    return {
+      ok: true,
+      words: words.trim(),
+      title:
+        lessonOf(words).theme ||
+        (file.name || '')
+          .replace(/\.[a-z]+$/i, '')
+          .replace(/[_-]+/g, ' ')
+          .trim(),
+    };
   } catch {
     return { ok: false, reason: 'That file did not open. Paste the words in instead.' };
   }

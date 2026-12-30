@@ -10,7 +10,8 @@ import { lessonLineup } from '../lib/lesson-lineup.js';
 import { nameOf } from '../lib/word-lineup.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-const TYPED = '# Stand\nWe stand because He stood. Then we go.\nEphesians 6:13-14\n- Put it on\n- Stay\n\n# Walk\nPsalm 23 is where we go. In Acts 2 people heard.\nI Samuel 17:45';
+const TYPED =
+  '# Stand\nWe stand because He stood. Then we go.\nEphesians 6:13-14\n- Put it on\n- Stay\n\n# Walk\nPsalm 23 is where we go. In Acts 2 people heard.\nI Samuel 17:45';
 const PREACHED = 'YOU WERE BUILT TO WIN\n\n1. Know who sent you\nThe Bible says in Exodus 3:14.\n\n2. Go anyway\nJoshua 1:9';
 
 describe('the words become slides', () => {
@@ -18,7 +19,12 @@ describe('the words become slides', () => {
     expect(partsOf(TYPED).map((p) => p.title)).toEqual(['Stand', 'Walk']);
     expect(partsOf(PREACHED).map((p) => p.title)).toEqual(['YOU WERE BUILT TO WIN', 'Know who sent you', 'Go anyway']);
     expect(lessonOf(PREACHED)).toMatchObject({ theme: 'YOU WERE BUILT TO WIN', parts: [{ title: 'Know who sent you' }, { title: 'Go anyway' }] });
-    expect(planPresentable({ words: PREACHED }).scenes.map((x) => x.audience.title)).toEqual(['YOU WERE BUILT TO WIN', 'Know who sent you', 'Go anyway', 'The Word we stood on']);
+    expect(planPresentable({ words: PREACHED }).scenes.map((x) => x.audience.title)).toEqual([
+      'YOU WERE BUILT TO WIN',
+      'Know who sent you',
+      'Go anyway',
+      'The Word we stood on',
+    ]);
     expect(partsOf('Just one thought about grace. It is enough for today.').length).toBe(1);
     expect(partsOf('')).toEqual([]);
   });
@@ -42,13 +48,32 @@ describe('the words become slides', () => {
 describe('a file somebody sent', () => {
   const file = (name, text = 'x') => ({ name, type: '', text: async () => text, arrayBuffer: async () => new ArrayBuffer(4) });
   it('Word, PowerPoint, PDF and text, with headings kept', async () => {
-    expect(await readPlanFile(file('My_plan.docx'), { docx: async () => [{ kind: 'h', text: 'Stand' }, { kind: 'p', text: 'John 3:16' }] })).toEqual({ ok: true, words: '# Stand\nJohn 3:16', title: 'My plan' });
+    expect(
+      await readPlanFile(file('My_plan.docx'), {
+        docx: async () => [
+          { kind: 'h', text: 'Stand' },
+          { kind: 'p', text: 'John 3:16' },
+        ],
+      })
+    ).toEqual({ ok: true, words: '# Stand\nJohn 3:16', title: 'My plan' });
     expect((await readPlanFile(file('a.pptx'), { pptx: async () => '# One' })).words).toBe('# One');
     expect((await readPlanFile(file('a.pdf'), { pdf: async () => ({ text: 'One' }) })).words).toBe('One');
     expect((await readPlanFile(file('a.txt', 'Hello'))).words).toBe('Hello');
   });
   it('says so when it cannot be read', async () => {
-    for (const [f, deps] of [[file('a.key'), {}], [file('a.pdf'), { pdf: async () => ({ text: ' ' }) }], [file('a.pdf'), { pdf: async () => { throw new Error('x'); } }], [file('a.txt', 'x'.repeat(80001)), {}]]) {
+    for (const [f, deps] of [
+      [file('a.key'), {}],
+      [file('a.pdf'), { pdf: async () => ({ text: ' ' }) }],
+      [
+        file('a.pdf'),
+        {
+          pdf: async () => {
+            throw new Error('x');
+          },
+        },
+      ],
+      [file('a.txt', 'x'.repeat(80001)), {}],
+    ]) {
       const r = await readPlanFile(f, deps);
       expect(r.ok).toBe(false);
       expect(r.reason).toMatch(/paste/i);
@@ -144,7 +169,10 @@ describe('on the page', () => {
   });
 
   it('the wall’s people see what was sent and can send the link; others do not', async () => {
-    io.here = async () => ({ ok: true, data: { runs: true, mine: [], sent: [{ id: 's1', title: 'Built to win', speaker: 'Guest', day: '2027-01-03', words: PREACHED, sent: 'x' }] } });
+    io.here = async () => ({
+      ok: true,
+      data: { runs: true, mine: [], sent: [{ id: 's1', title: 'Built to win', speaker: 'Guest', day: '2027-01-03', words: PREACHED, sent: 'x' }] },
+    });
     await show({ signedIn: true });
     expect(el.textContent).toContain('Sent by speakers: 1');
     expect(button('Send a speaker the link')).toBeTruthy();
