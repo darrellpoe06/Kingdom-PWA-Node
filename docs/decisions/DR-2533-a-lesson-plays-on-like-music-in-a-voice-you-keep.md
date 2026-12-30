@@ -26,7 +26,7 @@ Reading a lesson in the installed app on his phone, he said that no matter what,
 4. Six voices can be kept: Ryan, Amy, John, Norman, Bryce and Kristin. They are in the voice list of both pickers, with a shelf to hear, download, read in, or take each one off. No account is needed.
 5. A voice counts as kept only when it has said a word on that device. The browser is asked never to clear it.
 6. The voice is given where every road into a lesson meets. A check fails the build if a road opens a lesson any other way.
-7. **A Way, from tonight.** Before a fix: walk in the way the person does and see it break; list every road to the thing; fix it where they meet. After: walk the same way and see it work. A record that says done is not proof.
+7. **A Way, from tonight.** Before a fix: walk in the way the person does and see it break; list every road to the thing; fix it where they meet. After: walk the same way and see it work. A record that says done is not proof. What works may always be made better, but an idea is tried for real before it replaces what works, and the gaps are looked for along the way, not at the end (his words, the same night).
 8. Top on the reader reaches the top even when the page moves under it, and starts a playing lesson over.
 9. A voice the house has not got yet is refused by name, so nobody hears one man under another's name. Its own kind reads meanwhile.
 
