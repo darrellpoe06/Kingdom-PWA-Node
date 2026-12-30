@@ -112,6 +112,7 @@ jobs:
     runs-on: house
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v7
       - name: Which doors open from inside the house (TCP only, 4 s each)
         run: |
           knock() { if timeout 4 bash -c "</dev/tcp/$2/$3" 2>/dev/null; then echo "open  $1 $2:$3"; else echo "shut  $1 $2:$3"; fi; }
@@ -145,7 +146,10 @@ jobs:
             C=/volume1/PoeTech/lesson-builder/repo; GG="git -c safe.directory=* -C $C"
             echo "clone main: $($GG log -1 --format=%h_%cI refs/remotes/origin/main 2>&1 | head -1)"
             s=$(date +%s); out=$(timeout 300 $GG grep -l -F -e f6992c5c-1ffa-4ad8-aeca-bae50cf8f32b -e 82ad1de4-dc5d-4733-a1af-b04075a8b2f4 refs/remotes/origin/main -- app/src/lib/living-lessons/ app/src/lib/sovereign-ai-lessons/ "scripts/*-fill.mjs" 2>&1); rc=$?
-            echo "grep rc=$rc seconds=$(( $(date +%s) - s )) hits=$(printf "%s" "$out" | grep -c "origin/main:") first=$(printf "%s" "$out" | head -2 | cut -c1-160 | tr "\n" " ")"' || true
+            echo "grep rc=$rc seconds=$(( $(date +%s) - s )) hits=$(printf "%s" "$out" | grep -c "origin/main:") first=$(printf "%s" "$out" | head -2 | cut -c1-160 | tr "\n" " ")"
+            echo "== journal readable? (raw newest 6 lines, cut)"; (journalctl -u poetech-lesson-builder -n 6 --no-pager 2>&1; echo "--- sudo:"; sudo -n journalctl -u poetech-lesson-builder -n 6 --no-pager 2>&1) | cut -c1-260' || true
+          # The marking function and two rows' TAGS (never a body), read-only, by the census's own road.
+          printf '%s' "SELECT 'fn', coalesce(to_regprocedure('public.lesson_is_built(uuid,text,date)')::text,'MISSING'); SELECT left(id::text,8), tags::text FROM public.agent_inbox WHERE id IN ('f6992c5c-1ffa-4ad8-aeca-bae50cf8f32b','82ad1de4-dc5d-4733-a1af-b04075a8b2f4');" | bash scripts/live-sql.sh '|' 2>&1 | cut -c1-600 || echo "live-sql did not answer ($?)"
           # The lesson queue census the NAS wrote itself (counts and reasons, no row text).
           ssh -i "$k" -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 \
             'f=$(ls -t /volume1/PoeTech/lesson-queue-census/*.json 2>/dev/null | head -1); echo "census-file=$f"; head -c 6000 "$f"; echo' || true
