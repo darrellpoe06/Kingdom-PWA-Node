@@ -285,6 +285,10 @@ export const REVIEWED = Object.freeze({
   // L589 black capitalism 1968: the wall built together, the borrower (DR-2242)
   // 2026-12-25, train 24: the Chitlin' Circuit, clean hands, and holding the door open.
   history: [
+    // L684 Raye Montague: the gift He gives, honor and wages due, a wrong answered without bitterness (DR-2553)
+    'll684-',
+    // L683 Redoshi and the Clotilda: the stealing of a man, the cry He hears, telling the next generation (DR-2552)
+    'll683-',
     // L672 who named the Middle East; Africa in the Word from the beginning (DR-2437)
     'll672-',
     // L669 the faith of a people once enslaved, told with its sources (DR-2431)
