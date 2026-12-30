@@ -8,7 +8,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { TEACH_CHANNEL } from '../lib/teach-present.js';
 import { holdingSlide } from '../lib/presentable.js';
-import { useSlideSize, SLIDE_SIZE_STEPS } from '../lib/slide-size.js';
+import { useSlideSize, sizeSays, SLIDE_SIZE_STEPS } from '../lib/slide-size.js';
 import WordPicker from './WordPicker.jsx';
 import ScreenSides, { CleanControls, leaveWholeScreen, sideTapped, wholeScreen } from './ScreenSides.jsx';
 import WordSlide from './WordSlide.jsx';
@@ -33,6 +33,7 @@ function Panel({ passage, onClose }) {
   const [screen, setScreen] = useState('none'); // none | open | live | blocked
   const [here, setHere] = useState(false);
   const [clean, setClean] = useState(false);
+  const stage = useRef(null);
   const room = useSlideSize();
   const channel = useRef(null);
   const win = useRef(null);
@@ -110,7 +111,7 @@ function Panel({ passage, onClose }) {
         <button
           key={d}
           type="button"
-          onClick={() => room.bump(d)}
+          onClick={() => room.bump(d, stage.current)}
           disabled={d < 0 ? sizeAt === 0 : sizeAt === SLIDE_SIZE_STEPS.length - 1}
           aria-label={d < 0 ? 'Smaller words for the room' : 'Bigger words for the room'}
           className={`${BTN} disabled:opacity-40 ${dark ? 'border-[#CFC9BD] text-[#FAF8F4]' : 'border-[#1A1815] text-[#1A1815] bg-white'}`}
@@ -118,6 +119,9 @@ function Panel({ passage, onClose }) {
           {d < 0 ? 'A−' : 'A+'}
         </button>
       ))}
+      <span aria-live="polite" className="text-sm tabular-nums">
+        {sizeSays(room.scale)}
+      </span>
     </span>
   );
   const says = {
@@ -165,10 +169,10 @@ function Panel({ passage, onClose }) {
           data-reading="true"
           data-testid="word-here"
         >
-          <div className="relative flex-1 min-h-0 flex">
+          <div ref={stage} data-stage-box className="relative flex-1 min-h-0 flex">
             <div
               className="flex-1 overflow-y-auto"
-              data-wall
+              data-wall={clean ? '' : undefined}
               style={{ padding: 'clamp(20px, 5vw, 72px)', fontFamily: '"Fraunces", Georgia, serif', ...room.style }}
               onClick={(e) => step.current?.(sideTapped(e))}
             >
@@ -176,6 +180,8 @@ function Panel({ passage, onClose }) {
             </div>
             {clean ? (
               <CleanControls
+                onSize={(d) => room.bump(d, stage.current)}
+                size={sizeSays(room.scale)}
                 onStep={(d) => step.current?.(d)}
                 onShow={() => {
                   setClean(false);

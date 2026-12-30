@@ -38,10 +38,12 @@ export default function ScreenSides() {
  * not show so much stuff", on a computer whose screen the wall may be copying. The three buttons go away after a few seconds of
  * nobody touching anything and come back at a touch; the sides, the arrow keys and a clicker work the whole time.
  */
-export function CleanControls({ onStep, onShow, quiet = 3500 }) {
+export function CleanControls({ onStep, onShow, onSize = null, size = '', quiet = 3500 }) {
   const [awake, setAwake] = useState(true);
   const show = useRef(onShow);
   show.current = onShow;
+  const resize = useRef(onSize);
+  resize.current = onSize;
   useEffect(() => {
     let id;
     const wake = () => {
@@ -49,17 +51,23 @@ export function CleanControls({ onStep, onShow, quiet = 3500 }) {
       clearTimeout(id);
       id = setTimeout(() => setAwake(false), quiet);
     };
-    const escape = (e) => e.key === 'Escape' && show.current();
+    const keys = (e) => {
+      if (e.key === 'Escape') show.current();
+      else if (e.key === '+' || e.key === '=') resize.current?.(1);
+      else if (e.key === '-') resize.current?.(-1);
+      else return;
+      wake();
+    };
     const left = () => !document.fullscreenElement && show.current(); // Esc in full screen is the browser's own, and is not told to the page
     wake();
     for (const e of ['pointermove', 'pointerdown', 'focusin']) window.addEventListener(e, wake);
-    window.addEventListener('keydown', escape);
+    window.addEventListener('keydown', keys);
     document.addEventListener('fullscreenchange', left);
     document.documentElement.setAttribute('data-stage', 'clean'); // the app's own bottom bar steps aside (index.css)
     return () => {
       clearTimeout(id);
       for (const e of ['pointermove', 'pointerdown', 'focusin']) window.removeEventListener(e, wake);
-      window.removeEventListener('keydown', escape);
+      window.removeEventListener('keydown', keys);
       document.removeEventListener('fullscreenchange', left);
       document.documentElement.removeAttribute('data-stage');
     };
@@ -69,10 +77,10 @@ export function CleanControls({ onStep, onShow, quiet = 3500 }) {
     color: '#FAF8F4',
     border: '1px solid #6B645A',
     minHeight: 52,
-    minWidth: 110,
-    padding: '8px 18px',
+    padding: '8px 10px',
     fontSize: '1rem',
     cursor: 'pointer',
+    whiteSpace: 'nowrap',
   };
   return (
     <div
@@ -80,24 +88,40 @@ export function CleanControls({ onStep, onShow, quiet = 3500 }) {
       style={{
         position: 'absolute',
         inset: 'auto 0 0 0',
-        padding: 'max(10px, env(safe-area-inset-bottom)) 14px',
+        padding: 'max(10px, env(safe-area-inset-bottom)) 8px',
         display: 'flex',
         justifyContent: 'space-between',
+        gap: 6,
         opacity: awake ? 1 : 0,
         pointerEvents: awake ? 'auto' : 'none',
         transition: 'opacity 400ms',
       }}
       onClick={(e) => e.stopPropagation()}
     >
-      <button type="button" style={look} onClick={() => onStep(-1)}>
+      <button type="button" style={{ ...look, flex: '1 1 0', maxWidth: 180 }} onClick={() => onStep(-1)}>
         ← Back
       </button>
-      <button type="button" style={look} onClick={onShow}>
-        Show controls
-      </button>
-      <button type="button" style={look} onClick={() => onStep(1)}>
+      <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        {onSize && (
+          <button type="button" style={look} aria-label="Smaller words" onClick={() => onSize(-1)}>
+            A−
+          </button>
+        )}
+        <button type="button" style={look} onClick={onShow}>
+          Controls
+        </button>
+        {onSize && (
+          <button type="button" style={look} aria-label="Bigger words" onClick={() => onSize(1)}>
+            A+
+          </button>
+        )}
+      </span>
+      <button type="button" style={{ ...look, flex: '1 1 0', maxWidth: 180 }} onClick={() => onStep(1)}>
         Next →
       </button>
+      <span role="status" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)' }}>
+        {size}
+      </span>
     </div>
   );
 }

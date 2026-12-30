@@ -7,3 +7,25 @@ export const MAIN = `min-h-[52px] px-5 text-base font-bold border-2 border-[#1A1
 export const FIELD = `w-full min-h-[44px] px-3 border border-[#5A5751] bg-white text-[#1A1815] text-base ${RING}`;
 export const CARD = 'bg-white border border-[#1A1815] p-4';
 export const cover = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
+/** How the last verse stood on the wall: its size, and the top half or the whole. Kept on this device (DR-2547). */
+const LOOK_KEY = 'poetech.wall.word';
+export function keepWordLook(scene) {
+  if (scene?.kind !== 'word') return;
+  try {
+    window.localStorage.setItem(LOOK_KEY, JSON.stringify({ size: scene.size || 1, whole: !!scene.whole }));
+  } catch {
+    /* the next verse is the normal size */
+  }
+}
+/** What a slide from the scripture picker is on the wall. */
+export function sceneOfSlide(slide) {
+  if (slide.big) return { kind: 'words', title: slide.title, body: '' };
+  let look = {};
+  try {
+    look = JSON.parse(window.localStorage.getItem(LOOK_KEY) || '{}') || {};
+  } catch {
+    /* the normal size */
+  }
+  return { kind: 'word', slide, ...(look.size > 0 && look.size !== 1 ? { size: look.size } : {}), ...(look.whole ? { whole: true } : {}) };
+}

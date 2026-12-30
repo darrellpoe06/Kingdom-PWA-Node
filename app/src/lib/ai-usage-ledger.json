@@ -3107,6 +3107,22 @@
       "notes": ""
     },
     {
+      "id": "share-and-new-look-2542",
+      "date": "2026-12-30",
+      "task": "Share into PoeTech; the new reader comes back",
+      "drs": [
+        "DR-2542",
+        "DR-2543"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": ""
+    },
+    {
       "id": "ll672-neither-in-this-mountain",
       "date": "2026-12-27",
       "task": "L672 Neither in This Mountain, research Darrell asked for",
@@ -4011,6 +4027,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 10,
       "notes": "Official hosts did not resolve from the sandbox; read as search-indexed text; tiers are in the record."
+    },
+    {
+      "id": "smaller-words-2547",
+      "date": "2026-12-30",
+      "task": "Smaller words, changed on the screen itself",
+      "drs": [
+        "DR-2547"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
+      "notes": ""
     },
     {
       "id": "sov125-a-workman-that-needeth-not-to-be-ashamed",
@@ -9542,6 +9573,21 @@
       "notes": "Darrell: the name of the reader, in their name; parents, households vs individuals"
     },
     {
+      "id": "dr-2550",
+      "date": "2026-12-30",
+      "task": "The lesson lines up its own scriptures",
+      "drs": [
+        "DR-2550"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "builder-budget-cannot-hang",
       "date": "2026-12-01",
       "task": "The lesson builder's budget kill can no longer hold a build slot forever",
@@ -11732,6 +11778,23 @@
       "costUsd": null,
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 7,
+      "notes": ""
+    },
+    {
+      "id": "in-their-places-2544",
+      "date": "2026-12-30",
+      "task": "Scriptures in their places, hearing a scripture, the church office",
+      "drs": [
+        "DR-2544",
+        "DR-2545",
+        "DR-2546"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
       "notes": ""
     },
     {

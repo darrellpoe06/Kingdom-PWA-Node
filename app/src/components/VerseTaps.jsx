@@ -34,8 +34,8 @@ const Numbers = ({ count, now, to, label, onPick }) => (
 );
 
 /** `range`: a first and a last verse are tapped, for a whole section. `at`: { book, chapter, from, to }, what is up now. */
-export default function VerseTaps({ at = null, range = false, onPick }) {
-  const [open, setOpen] = useState(at ? '' : 'book');
+export default function VerseTaps({ at = null, range = false, folded = false, onPick }) {
+  const [open, setOpen] = useState(at || folded ? '' : 'book');
   const [book, setBook] = useState(at?.book || '');
   const [chapter, setChapter] = useState(at?.chapter || 0);
   const [first, setFirst] = useState(0);
@@ -43,6 +43,7 @@ export default function VerseTaps({ at = null, range = false, onPick }) {
   const [seen, setSeen] = useState(at);
   if (at && at !== seen) {
     setSeen(at);
+    if (at.book !== book || at.chapter !== chapter) setOpen(''); // it came up another way: the list is not in front of it
     setBook(at.book);
     setChapter(at.chapter);
   }

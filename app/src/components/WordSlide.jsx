@@ -38,8 +38,15 @@ function useFit(box, key) {
   useLayoutEffect(() => {
     const again = () => setTick((t) => t + 1);
     window.addEventListener('resize', again);
-    return () => window.removeEventListener('resize', again);
-  }, []);
+    // The room it has changes when the controls go away or come back, with no word from the window.
+    const stage = box.current?.closest('[data-stage-box]');
+    const watch = stage && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(again) : null;
+    if (watch) watch.observe(stage);
+    return () => {
+      window.removeEventListener('resize', again);
+      watch?.disconnect();
+    };
+  }, [box]);
   return fit;
 }
 

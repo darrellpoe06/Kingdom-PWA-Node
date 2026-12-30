@@ -48,6 +48,7 @@ export const REHOMED_ROUTES = Object.freeze([
   '/openers/',
   '/photo-backup/',
   '/poetech/lesson/',
+  '/poetech-app/share',
   '/poetech-app/taxes/',
   '/research/',
   '/reviews/',

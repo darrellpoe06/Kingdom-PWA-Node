@@ -2,9 +2,10 @@
 import React, { useEffect, useState } from 'react';
 import { loadPlans, stepFrom } from '../../lib/church-wall-plan.js';
 import { leftUntil, sceneName } from '../../lib/church-wall.js';
-import { BTN, CARD, MAIN } from './wall-look.js';
+import WordPicker from '../WordPicker.jsx';
+import { BTN, CARD, MAIN, sceneOfSlide } from './wall-look.js';
 
-export default function RunningPlan({ church, run, time, busy, onGo, onHold, onEnd }) {
+export default function RunningPlan({ church, run, time, busy, onGo, onHold, onEnd, onPut }) {
   const [plan, setPlan] = useState(null);
   const [, tick] = useState(0);
   const version = run.load?.id === run.plan ? run.load.version : 0;
@@ -41,6 +42,14 @@ export default function RunningPlan({ church, run, time, busy, onGo, onHold, onE
       <button type="button" className={`${MAIN} w-full`} disabled={!next || busy} onClick={() => onGo(run.plan, next.id)}>
         {next ? `Next: ${next.title}` : 'Nothing after this'}
       </button>
+      {onPut && name(run.part) && (
+        <details open={!!name(run.part).ready?.length} key={run.part}>
+          <summary className="min-h-[44px] cursor-pointer text-base font-semibold text-[#1A1815] focus:outline focus:outline-2">
+            Scriptures and words for this part
+          </summary>
+          <WordPicker lineup={false} part={name(run.part)} onSlide={(slide) => onPut(sceneOfSlide(slide))} />
+        </details>
+      )}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={BTN} disabled={!back || busy} onClick={() => onGo(run.plan, back.id)}>
           Back

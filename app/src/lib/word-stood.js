@@ -33,6 +33,7 @@ export function withStood(slide, stood) {
     ...slide,
     scripturesSoFar: [...own, ...more],
     scripturesTotal: (slide.scripturesTotal || own.length) + more.length,
+    scripturesAll: [...(slide.scripturesAll || own), ...more],
     ...(last && more.length ? { refList: [...(slide.refList || []), ...more] } : {}),
   };
 }

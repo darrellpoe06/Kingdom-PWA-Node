@@ -1,8 +1,9 @@
 // The wall, small, for the person at the controls (DR-2529), and how a picture fits it.
-import React from 'react';
+import React, { useRef } from 'react';
 import WallStage from './WallStage.jsx';
 import { WALL_FITS } from '../WallPicture.jsx';
-import { BTN, ON, cover } from './wall-look.js';
+import { fitSeen, pressSize, sizeSays } from '../../lib/slide-size.js';
+import { BTN, ON, cover, keepWordLook } from './wall-look.js';
 
 const FITS = WALL_FITS.filter((f) => f.key !== 'scroll');
 
@@ -48,10 +49,38 @@ function WhereItStands({ scene, onFit }) {
   );
 }
 
+/** Every kind of words can be made smaller or bigger, and the small picture shows it at once (DR-2547). */
+const SIZES = [0.3, 0.4, 0.5, 0.65, 0.8, 1, 1.25, 1.5, 1.8];
+function HowBig({ scene, onFit }) {
+  const here = useRef(null);
+  if (!WORDS.includes(scene?.kind)) return null;
+  const now = Number(scene.size) || 1;
+  const press = (dir) => onFit({ ...scene, size: pressSize(SIZES, now, fitSeen(here.current?.parentElement), dir) });
+  return (
+    <div ref={here} className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="How big the words are">
+      <button type="button" className={`focus:outline focus:outline-2 ${BTN}`} onClick={() => press(-1)}>
+        Smaller words
+      </button>
+      <span role="status" className="text-sm tabular-nums text-[#1A1815]">
+        {sizeSays(now)}
+      </span>
+      <button type="button" className={`focus:outline focus:outline-2 ${BTN}`} onClick={() => press(1)}>
+        Bigger words
+      </button>
+    </div>
+  );
+}
+
 export function PictureFit({ scene, onFit, onSlide }) {
+  // The next verse stands where this one did, as big as this one was.
+  const fitted = (s) => {
+    keepWordLook(s);
+    onFit(s);
+  };
   return (
     <>
-      <WhereItStands scene={scene} onFit={onFit} />
+      <WhereItStands scene={scene} onFit={fitted} />
+      <HowBig scene={scene} onFit={fitted} />
       {!scene?.high && <HowItFits scene={scene} onFit={onFit} onSlide={onSlide} />}
     </>
   );
