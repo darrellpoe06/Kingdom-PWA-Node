@@ -27,7 +27,7 @@
 
 ## Impact
 
-What is kept and what changes, by record: `waiting_lines` and `waiting_items` (DR-2339, DR-2548) keep every line and gain one; `0108` ran under DR-0011's rule of new files and is replaced by one, not rewritten. Nothing a person could do before is taken away. An assistant can be invited again.
+What is kept and what changes, by record: `waiting_lines` and `waiting_items` (DR-2339, DR-2548) keep every line and gain one; `invite_to_instance` is the text `0130` already gave it, unchanged (DR-0061: a page reads real state); `0108` ran under DR-0011's rule of new files and is replaced by one, not rewritten. Nothing a person could do before is taken away. An assistant can be invited again.
 
 ## Gaps
 
