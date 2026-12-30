@@ -198,9 +198,11 @@ export async function findTwoAccounts(ask = restRpc) {
 export async function accountFacts(ask = restRpc) {
   try {
     const token = readSnapshotToken();
-    const [facts, where] = await Promise.all([ask('admin_account_facts', {}, token), Promise.resolve(ask('admin_where_and_since', {}, token)).catch(() => ({}))]);
+    const also = (fn) => Promise.resolve(ask(fn, {}, token)).catch(() => ({}));
+    const [facts, where, came] = await Promise.all([ask('admin_account_facts', {}, token), also('admin_where_and_since'), also('admin_signed_up_in')]);
     const all = !facts.error && facts.data && typeof facts.data === 'object' ? { ...facts.data } : {};
     for (const [id, w] of Object.entries((where && !where.error && where.data) || {})) all[id] = { ...all[id], ...w };
+    for (const [id, c] of Object.entries((came && !came.error && came.data) || {})) all[id] = { ...all[id], ...c };
     return all;
   } catch {
     return {};

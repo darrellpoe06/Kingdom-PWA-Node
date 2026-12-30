@@ -17,6 +17,7 @@
 // status the UI renders as-is. Pure helpers are isolated + unit-tested so the
 // shaping logic is verified independent of the network.
 // =============================================================================
+import { DOORS } from './app-doors.js';
 import { relativeTime } from './access-metrics.js';
 import { restRpc, readSnapshotToken } from './access-metrics-sync.js';
 import { isPhoneDoorEmail, phoneDoorDigits, formatPhone } from './member-contact.js';
@@ -100,9 +101,12 @@ const CATEGORY_META = {
  * What a row IS, in one sentence, for the rows a person cannot identify by
  * looking. Empty for an ordinary account — a real person needs no explaining.
  */
-export function whatItIs(category) {
+export function whatItIs(category, { lastAt = null, nowMs = 0 } = {}) {
   if (category !== 'our-probe') return '';
-  return 'Not a person — the site-health check. It signs up and signs in every 6 hours to prove a real person still can (.github/workflows/nas-health.yml). Counted in none of the totals above.';
+  const said = 'Not a person. It is our own check, with no AI in it: it signs in a few times a day to prove a real person still can. Not counted in the totals above.';
+  // The row said it signed in every 6 hours under a sign-in two months old (DR-2536). It says what the date says.
+  const quiet = lastAt && nowMs - Date.parse(lastAt) > 36 * 3600 * 1000;
+  return quiet ? `${said} It has stopped signing in, so this is not being proved. That needs fixing.` : said;
 }
 
 export function categoryLabel(cat) {
@@ -207,6 +211,7 @@ export const placesOf = (row) => (Array.isArray(row && row.places) ? row.places 
 export const badgeOf = (r) => {
   const rentals = rentalRoles(r);
   if (rentals.length && ['unprovisioned', 'self-serve'].includes(r.category)) return rentals.join(', ');
+  if (r.category === 'self-serve' && r.signed_up_in) return `${DOORS.find((d) => d.key === r.signed_up_in)?.label || r.signed_up_in} signup`; // which app, not only that it was public (DR-2536)
   return (r.category === 'other' && placesOf(r)[0]) || (r.category === 'unprovisioned' && r.known_as) || categoryLabel(r.category);
 };
 
@@ -234,7 +239,7 @@ export function signupRowView(row, nowMs, mask = false, doors = null) {
     places: placesOf(r),
     categoryTone: categoryTone(r.category),
     // Says on the row what it is, when a person could not otherwise tell.
-    whatItIs: whatItIs(r.category),
+    whatItIs: whatItIs(r.category, { lastAt: activeIso, nowMs }),
     isOurs: r.category === 'our-probe',
     instanceType: r.instance_type || null,
     role: r.role || null,

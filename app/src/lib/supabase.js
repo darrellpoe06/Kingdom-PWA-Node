@@ -30,6 +30,7 @@ import { resolveAuthSession, isPossibleLogout } from './auth-session-guard.js';
 import { recordSignOut } from './sign-out-record.js';
 import { resolveSupabaseConfig, currentHostname, purgePreviewForeignState } from './preview-isolation.js';
 import { normalizePhone, formatPhoneDisplay } from './phone-number.js';
+import { signupApp } from './app-doors.js';
 
 export { formatPhoneDisplay };
 import { eitherWaySignIn, phoneSignIn } from './one-account.js';
@@ -174,7 +175,7 @@ export async function sendRoyaltyLink(email, { name } = {}) {
   // your way), so the passwordless path is never a nameless profile.
   const options = { emailRedirectTo: redirectTo };
   const cleanName = (name || '').trim();
-  if (cleanName) options.data = { full_name: cleanName };
+  options.data = { ...(cleanName ? { full_name: cleanName } : {}), ...signupApp() };
   const { data, error } = await supabase.auth.signInWithOtp({
     email: trimmed,
     options,
@@ -239,7 +240,7 @@ export async function signUpWithPassword(email, password, displayName) {
   return supabase.auth.signUp({
     email: v.email,
     password,
-    options: { data: { name: (displayName || '').trim() || null } },
+    options: { data: { name: (displayName || '').trim() || null, ...signupApp() } },
   });
 }
 
@@ -335,6 +336,7 @@ export async function signUpWithPhonePin(rawPhone, pin, displayName) {
       name: (displayName || '').trim() || null,
       phone: normalizePhone(rawPhone),
       login_method: 'phone-pin',
+      ...signupApp(),
     } },
   });
   // The number is already on an account that also has an email (DR-2377): open that one

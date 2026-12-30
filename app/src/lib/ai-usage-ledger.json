@@ -7177,6 +7177,21 @@
       "notes": ""
     },
     {
+      "id": "what-people-do-in-every-app",
+      "date": "2026-12-29",
+      "task": "What people do in every app, tap to open, which app they signed up in, and the health robot",
+      "drs": [
+        "DR-2536"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 0.4,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll409-nas-2f0d35d4",
       "date": "2026-12-15",
       "task": "L409 The Faith and Community of Black Men — Part 1: Belief and Practice: a Living Lesson built on the NAS by the lesson builder from row(s) 825019ca, written by tower-left",

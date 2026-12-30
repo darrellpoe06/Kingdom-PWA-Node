@@ -54,7 +54,7 @@ describe('the fold, rendered', () => {
     const rows = Array.from(container.querySelectorAll('[data-testid="lessons-walked-row"]'));
     expect(rows.map((r) => r.getAttribute('data-band'))).toEqual(['mastered', 'passing', 'not-yet']);
     expect(rows[0].textContent).toContain('L197 Think Soberly · living-lessons · adult · completed · Mastered (92%, 2 attempts) · 2026-10-08');
-    expect(container.textContent).toContain('opens are not recorded per lesson');
+    expect(container.textContent).toContain('Each opening is under Everything they opened');
     await act(async () => root.unmount()); root = null; container.remove();
     await mount({ userId: 'u-me', compact: true });
     expect(container.querySelectorAll('[data-testid="lessons-walked-row"]').length).toBe(0);

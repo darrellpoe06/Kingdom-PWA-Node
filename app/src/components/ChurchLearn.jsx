@@ -132,7 +132,7 @@ import { isNumberedCourse, ownNumber, inNumberOrder, numberLabel, lessonCountLab
 import { subscribeTextSize } from '../lib/text-size.js';
 import { plainWordsFor, plainWordLine } from '../lib/learn-plain-words.js';
 import { recordUse, recentUsed } from '../lib/ux-signals.js';
-import { noteUse } from '../lib/usage-events.js';
+import { noteUse, recordLesson } from '../lib/usage-events.js';
 import { getPlace, getPlaceFor, listPlaces, placesToShow, placeInProgress, placeWhere, recordPlace, finishPlace, clearPlace, getTimeFit, recordTimeFit, refreshPlace, placeIsFinished, placeFinishes, versionsRead, PLACE_FINISHED_EVENT, readingIsFresh } from '../lib/learn-resume.js';
 import { versionRead, deckVersion, bandVersion } from '../lib/lesson-read-mark.js';
 import { studioRecord, studioMarkFor, scrollToStudioTools, studioSavePlace } from '../lib/learn-studio-bridge.js';
@@ -2274,6 +2274,7 @@ function CourseView({
     savePlace({ lessonId: id });
     recordUse(id);
     noteUse('lesson.open');
+    recordLesson(course.key, id);
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { /* no-op */ }
   };
   // THE SPEAKER READS THE LESSON YOU ARE IN (DR-0702). Darrell 2026-09-30, on
