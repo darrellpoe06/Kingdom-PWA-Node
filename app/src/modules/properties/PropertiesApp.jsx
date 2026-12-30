@@ -1796,8 +1796,8 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               door={{ id: rentalId, instance_id: activeRental?.instance_id || activeDoor?.instance_id }}
               rooms={doorData.rooms} photos={doorData.photos}
               canManage={role === 'owner' || role === 'manager'} canRemove={role === 'owner'}
-              onAdd={async (row) => { await addRoom(row); loadDoorData(); }}
-              onPatch={async (id, patch) => { await patchRoom(id, patch); loadDoorData(); }}
+              onAdd={async (row) => { const r = await addRoom(row); loadDoorData(); return r; }}
+              onPatch={async (id, patch) => { const r = await patchRoom(id, patch); loadDoorData(); return r; }}
             />
           );
           case 'overview': return <PortfolioTab rentals={role === 'owner' ? rentals : rentals.filter((r) => !isOwnHome(r))} tenancies={doors} strict={Boolean(preview)} onOpen={(id, to) => { setActiveId(id); setTab(face.tabs.some((t) => t.id === to && !t.locked) ? to : 'history'); }} />; // every door at once (DR-1530)
@@ -1806,7 +1806,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               <DoorsBoard
                 rentals={rentals} tenancies={doors}
                 knownBuildings={rentals} archives={archives.channels}
-                canManage={role === 'owner' || role === 'manager'}
+                canManage={role === 'owner' || role === 'manager'} canRemove={role === 'owner'}
                 money={role === 'owner' || role === 'manager' ? money : null}
                 loadThumb={oneThumb}
                 loadImage={oneImage}
