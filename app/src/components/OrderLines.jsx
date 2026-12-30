@@ -5,7 +5,8 @@ import React, { useId, useState } from 'react';
 import { peopleOf, sectorShort } from '../lib/service-program.js';
 import { confirmThen } from '../lib/confirm-action.js';
 
-const BTN = 'text-xs px-3 py-2 min-h-[44px] border border-[#1A1815] bg-white text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838] disabled:opacity-40';
+const BTN =
+  'text-xs px-3 py-2 min-h-[44px] border border-[#1A1815] bg-white text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838] disabled:opacity-40';
 const FIELD = 'mt-1 w-full p-2 min-h-[44px] border border-[#8A857C] text-base bg-white text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]';
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -26,7 +27,12 @@ function People({ names, known, onChange, line }) {
         {names.map((n) => (
           <span key={n} className="inline-flex items-center border border-[#1A1815] bg-white">
             <span className="text-sm text-[#1A1815] px-2">{n}</span>
-            <button type="button" aria-label={`Take ${n} off ${line}`} className="min-h-[44px] min-w-[44px] text-sm bg-white text-[#1A1815] border-l border-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" onClick={() => onChange(names.filter((x) => x !== n))}>
+            <button
+              type="button"
+              aria-label={`Take ${n} off ${line}`}
+              className="min-h-[44px] min-w-[44px] text-sm bg-white text-[#1A1815] border-l border-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
+              onClick={() => onChange(names.filter((x) => x !== n))}
+            >
               ✕
             </button>
           </span>
@@ -52,7 +58,13 @@ function People({ names, known, onChange, line }) {
             }}
             onBlur={() => add(text)}
           />
-          <datalist id={list}>{known.filter((k) => !names.some((n) => same(n, k))).map((k) => <option key={k} value={k} />)}</datalist>
+          <datalist id={list}>
+            {known
+              .filter((k) => !names.some((n) => same(n, k)))
+              .map((k) => (
+                <option key={k} value={k} />
+              ))}
+          </datalist>
         </span>
       </div>
     </div>
@@ -100,26 +112,60 @@ export function OrderLine({ seg, clock = '', known = [], groups = [], onSave, on
   return (
     <div className="border-l-4 border-[#B85838] bg-[#FAF8F4] p-3 mb-2 space-y-3" data-testid="order-line">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <p className="text-sm font-semibold text-[#1A1815]">{clock ? `${clock} · ` : ''}{now.title}</p>
+        <p className="text-sm font-semibold text-[#1A1815]">
+          {clock ? `${clock} · ` : ''}
+          {now.title}
+        </p>
         <span className="flex gap-2">
-          <button type="button" aria-label={`Move ${now.title} up`} disabled={first} className={BTN} onClick={() => onMove(-1)}>↑</button>
-          <button type="button" aria-label={`Move ${now.title} down`} disabled={last} className={BTN} onClick={() => onMove(1)}>↓</button>
+          <button type="button" aria-label={`Move ${now.title} up`} disabled={first} className={BTN} onClick={() => onMove(-1)}>
+            ↑
+          </button>
+          <button type="button" aria-label={`Move ${now.title} down`} disabled={last} className={BTN} onClick={() => onMove(1)}>
+            ↓
+          </button>
         </span>
       </div>
       <People names={peopleOf(now)} known={known} line={now.title} onChange={(names) => keep({ personnel: names, ownerName: names[0] || '' })} />
       <div className="grid gap-3 sm:grid-cols-2">
         <Words label="This part is called" value={now.title || ''} onKeep={(v) => v.trim() && keep({ title: v.trim() })} />
-        <Words label="Minutes" type="number" min="0" inputMode="numeric" value={String(now.plannedMinutes ?? '')} onKeep={(v) => v !== '' && Number(v) >= 0 && keep({ plannedMinutes: Number(v) })} />
+        <Words
+          label="Minutes"
+          type="number"
+          min="0"
+          inputMode="numeric"
+          value={String(now.plannedMinutes ?? '')}
+          onKeep={(v) => v !== '' && Number(v) >= 0 && keep({ plannedMinutes: Number(v) })}
+        />
         <Words label={`Group (${sectorShort(now.sector)})`} list={aux} value={now.auxiliary || ''} onKeep={(v) => keep({ auxiliary: v.trim() || null })} />
-        <datalist id={aux}>{groups.map((g) => <option key={g} value={g} />)}</datalist>
+        <datalist id={aux}>
+          {groups.map((g) => (
+            <option key={g} value={g} />
+          ))}
+        </datalist>
         <Words label="Scripture" value={now.scriptureRef || ''} placeholder="John 3:16-18" onKeep={(v) => keep({ scriptureRef: v.trim() })} />
       </div>
-      <Words label="What they are doing" rows={2} value={now.notes || ''} placeholder="Song, topic, who they will introduce" onKeep={(v) => keep({ notes: v.trim() })} />
-      <Words label="Media: what goes on the wall, and what to watch" rows={2} value={cue} placeholder="Slides, video, words on the wall, which mics" onKeep={(v) => keep({ cues: { ...(now.cues || {}), media: v.trim() } })} />
+      <Words
+        label="What they are doing"
+        rows={2}
+        value={now.notes || ''}
+        placeholder="Song, topic, who they will introduce"
+        onKeep={(v) => keep({ notes: v.trim() })}
+      />
+      <Words
+        label="Media: what goes on the wall, and what to watch"
+        rows={2}
+        value={cue}
+        placeholder="Slides, video, words on the wall, which mics"
+        onKeep={(v) => keep({ cues: { ...(now.cues || {}), media: v.trim() } })}
+      />
       {children}
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <p role="status" className="text-sm text-[#1A1815]">{state}</p>
-        <button type="button" className={BTN} onClick={confirmThen(`Take "${now.title}" out of this service?`, onDelete)}>Take this part out</button>
+        <p role="status" className="text-sm text-[#1A1815]">
+          {state}
+        </p>
+        <button type="button" className={BTN} onClick={confirmThen(`Take "${now.title}" out of this service?`, onDelete)}>
+          Take this part out
+        </button>
       </div>
     </div>
   );

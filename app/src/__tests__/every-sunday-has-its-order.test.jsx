@@ -44,7 +44,14 @@ vi.mock('../lib/supabase.js', () => ({
     rpc: async () => ({ data: null, error: null }),
     auth: { getSession: async () => ({ data: { session: { user: { id: 'u1', email: 'x@test.local', user_metadata: { name: 'Steward' } } } } }) },
     // No word ever comes from the database that something changed: the page must ask.
-    channel: () => ({ on() { return this; }, subscribe() { return this; } }),
+    channel: () => ({
+      on() {
+        return this;
+      },
+      subscribe() {
+        return this;
+      },
+    }),
     removeChannel: () => {},
   },
   onAuthChange: () => () => {},
@@ -58,12 +65,37 @@ vi.mock('../lib/service-program.js', async (orig) => ({
 const { default: ServiceProgram } = await import('../components/ServiceProgram.jsx');
 const sp = await import('../lib/service-program.js');
 const NOW = new Date(2026, 11, 30, 9, 20);
-const NYE = { id: 'nye', instance_id: 'church', service_date: '2026-12-31', service_type: 'sunday', title: 'Order of Worship', theme: "New Year's Eve Service", start_time: '22:30', status: 'draft' };
-const line = (id, program_id, sort_order, title, who, extra = {}) => ({ id, program_id, sort_order, title, sector: 'welcome', owner_name: who[0] || null, personnel: who, planned_minutes: 5, flexible: true, cues: {}, song_ids: [], ...extra });
+const NYE = {
+  id: 'nye',
+  instance_id: 'church',
+  service_date: '2026-12-31',
+  service_type: 'sunday',
+  title: 'Order of Worship',
+  theme: "New Year's Eve Service",
+  start_time: '22:30',
+  status: 'draft',
+};
+const line = (id, program_id, sort_order, title, who, extra = {}) => ({
+  id,
+  program_id,
+  sort_order,
+  title,
+  sector: 'welcome',
+  owner_name: who[0] || null,
+  personnel: who,
+  planned_minutes: 5,
+  flexible: true,
+  cues: {},
+  song_ids: [],
+  ...extra,
+});
 
 let root;
 let box;
-const settle = () => act(async () => { for (let i = 0; i < 40; i += 1) await Promise.resolve(); });
+const settle = () =>
+  act(async () => {
+    for (let i = 0; i < 40; i += 1) await Promise.resolve();
+  });
 const mount = async () => {
   box = document.createElement('div');
   document.body.appendChild(box);
@@ -97,7 +129,11 @@ beforeEach(() => {
   down = false;
   db.church_service_programs = [{ ...NYE }];
   db.church_service_program_changes = [];
-  db.church_service_segments = [line('a', 'nye', 10, 'Call to Worship', ['Brother One']), line('b', 'nye', 20, 'Announcements', ['Sister Two']), line('c', 'nye', 30, 'Selection', [], { auxiliary: 'Choir' })];
+  db.church_service_segments = [
+    line('a', 'nye', 10, 'Call to Worship', ['Brother One']),
+    line('b', 'nye', 20, 'Announcements', ['Sister Two']),
+    line('c', 'nye', 30, 'Selection', [], { auxiliary: 'Choir' }),
+  ];
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 });
 afterEach(async () => {
@@ -117,7 +153,13 @@ describe('every line of the order is changed where it stands', () => {
     await type(field('Announcements', 'What they are doing'), 'The fish fry and the new members class');
     await type(field('Announcements', 'Media'), 'Slides 1 to 4 on the wall');
     await type(field('Announcements', 'Minutes'), '8');
-    expect(seg('Announcements', 'nye')).toMatchObject({ personnel: ['Sister Three'], owner_name: 'Sister Three', notes: 'The fish fry and the new members class', cues: { media: 'Slides 1 to 4 on the wall' }, planned_minutes: 8 });
+    expect(seg('Announcements', 'nye')).toMatchObject({
+      personnel: ['Sister Three'],
+      owner_name: 'Sister Three',
+      notes: 'The fish fry and the new members class',
+      cues: { media: 'Slides 1 to 4 on the wall' },
+      planned_minutes: 8,
+    });
     expect(lineBox('Announcements').textContent).toContain('Saved');
     await act(async () => root.unmount());
     box.remove();
@@ -177,11 +219,17 @@ describe('every Sunday has its order', () => {
     const programs = [{ id: 'j3', serviceDate: '2027-01-03', serviceType: 'sunday' }];
     const [next] = sp.sundaysAhead(programs, { now: NOW });
     expect(next.serviceDate).toBe('2027-01-10');
-    expect(sp.readyLines(next, programs, [{ id: 'x', programId: 'j3', title: 'Announcements', personnel: ['Sister Three'], sortOrder: 10 }])[0]).toMatchObject({ title: 'Announcements', personnel: ['Sister Three'] });
+    expect(sp.readyLines(next, programs, [{ id: 'x', programId: 'j3', title: 'Announcements', personnel: ['Sister Three'], sortOrder: 10 }])[0]).toMatchObject({
+      title: 'Announcements',
+      personnel: ['Sister Three'],
+    });
   });
   it('past services stay to look back on, latest first', () => {
     const at = (id, serviceDate) => ({ id, serviceDate, status: 'archived' });
-    expect(sp.servicesByTime([at('b', '2026-10-18'), at('c', '2027-01-03'), at('a', '2026-10-11')], '2026-12-30')).toMatchObject({ toCome: [{ id: 'c' }], before: [{ id: 'b' }, { id: 'a' }] });
+    expect(sp.servicesByTime([at('b', '2026-10-18'), at('c', '2027-01-03'), at('a', '2026-10-11')], '2026-12-30')).toMatchObject({
+      toCome: [{ id: 'c' }],
+      before: [{ id: 'b' }, { id: 'a' }],
+    });
   });
   it('two services can be held the same day, by their start times', () => {
     const programs = [{ id: 'm', serviceDate: '2027-01-03', serviceType: 'special', startTime: '11:00:00' }];
