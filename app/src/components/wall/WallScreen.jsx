@@ -237,7 +237,7 @@ export default function WallScreen() {
     border: 0,
     background: '#fff',
     color: '#1A1815',
-    fontSize: 24,
+    fontSize: '1.5rem',
     fontWeight: 700,
     cursor: 'pointer',
     display: 'inline-flex',
@@ -247,8 +247,8 @@ export default function WallScreen() {
   if (!key || gone) {
     return (
       <div style={box} data-testid="wall-not-connected">
-        <h1 style={{ fontSize: 40, margin: 0 }}>{gone ? 'This computer was taken off the wall' : 'This computer is not the wall yet'}</h1>
-        <p style={{ fontSize: 22, margin: 0 }}>Open Video Wall in the church app on this computer, then press Make this computer the wall.</p>
+        <h1 style={{ fontSize: '2.5rem', margin: 0 }}>{gone ? 'This computer was taken off the wall' : 'This computer is not the wall yet'}</h1>
+        <p style={{ fontSize: '1.375rem', margin: 0 }}>Open Video Wall in the church app on this computer, then press Make this computer the wall.</p>
         <a href={home} style={btn} onClick={() => gone && keepWallKey('')}>
           Open Video Wall
         </a>
@@ -258,8 +258,8 @@ export default function WallScreen() {
   if (!on) {
     return (
       <div style={box} data-testid="wall-start">
-        <h1 style={{ fontSize: 48, margin: 0 }}>The wall is ready</h1>
-        <p style={{ fontSize: 22, margin: 0 }}>
+        <h1 style={{ fontSize: '3rem', margin: 0 }}>The wall is ready</h1>
+        <p style={{ fontSize: '1.375rem', margin: 0 }}>
           Drag this window to the wall if it is on another screen. Then press Start once, so the picture can fill it and the sound can play.
         </p>
         <button type="button" style={btn} onClick={start} autoFocus>
@@ -292,7 +292,7 @@ export default function WallScreen() {
         }
       />
       {!still && !document.fullscreenElement && (
-        <button type="button" onClick={start} style={{ ...btn, minHeight: 44, fontSize: 16, padding: '0 16px', position: 'fixed', right: 16, bottom: 16 }}>
+        <button type="button" onClick={start} style={{ ...btn, minHeight: 44, fontSize: '1rem', padding: '0 16px', position: 'fixed', right: 16, bottom: 16 }}>
           Full screen
         </button>
       )}

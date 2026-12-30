@@ -116,7 +116,7 @@ export default function RunTheWall() {
   const [straight, setStraight] = useState(false);
   const [pieces, setPieces] = useState([]);
   const [flyers, setFlyers] = useState([]);
-  const [messages, setMessages] = useState([]);
+  const [sermons, setSermons] = useState([]);
   const [pictures, setPictures] = useState({});
   const [said, setSaid] = useState('');
   const [busy, setBusy] = useState('');
@@ -163,7 +163,7 @@ export default function RunTheWall() {
       .catch(() => {});
     fetchPublicSermons()
       .then((all) =>
-        setMessages(
+        setSermons(
           all
             .map((s) => ({ id: s.id, title: s.title || 'Message', day: s.serviceDate || '', video: s.videoId || extractYoutubeId(s.youtubeUrl || '') }))
             .filter((s) => s.video)
@@ -213,25 +213,30 @@ export default function RunTheWall() {
     else if (await wall.removePiece(p.id)) setPieces((all) => all.filter((x) => x.id !== p.id));
     else setSaid('That could not be removed. Try again.');
   };
-  const upload = async (file) => {
+  // Each one is kept, in the order chosen; the last one waits in Next.
+  const upload = async (files) => {
     setBusy('add');
     setSaid('');
-    const picture = await Promise.resolve(compressImageFile(file, 2560, 0.86)).catch(() => null);
-    const name = file.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 100) || 'Picture';
-    const made = picture ? await keep(name, { kind: 'picture', fit: 'soft' }, picture) : null;
-    setBusy('');
-    if (!made) {
-      setSaid('That picture could not be added. Try a JPG or a PNG.');
-      return null;
+    let last = null;
+    const missed = [];
+    for (const file of files) {
+      const picture = await Promise.resolve(compressImageFile(file, 2560, 0.86)).catch(() => null);
+      const name = file.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 100) || 'Picture';
+      const made = picture ? await keep(name, { kind: 'picture', fit: 'soft' }, picture) : null;
+      if (made) {
+        asked.current.add(made.id);
+        setPictures((p) => ({ ...p, [made.id]: picture }));
+        last = { kind: 'picture', piece: made.id, title: name, fit: 'soft' };
+      } else missed.push(file.name);
     }
-    asked.current.add(made.id);
-    setPictures((p) => ({ ...p, [made.id]: picture }));
-    return { kind: 'picture', piece: made.id, title: name, fit: 'soft' };
+    setBusy('');
+    if (missed.length) setSaid(`Not added: ${missed.join(', ')}. Try a JPG or a PNG.`);
+    return last;
   };
   const things = {
     pieces,
     flyers,
-    messages,
+    sermons,
     pictureOf,
     need,
     adding: busy === 'add',
