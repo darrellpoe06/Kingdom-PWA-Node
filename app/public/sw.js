@@ -170,6 +170,23 @@ self.addEventListener('activate', (event) => {
 // three seconds. After that the copy on the phone opens, and the app looks for
 // the newer one behind.
 var PATIENCE = 3000;
+// SHARED INTO THE APP (DR-2543). The phone's own Share sheet posts a link, words or pictures to /poetech-app/share. They are kept on
+// this phone, in SHARED, until the app has opened and taken them (lib/shared-here.js). Nothing is sent anywhere here.
+var SHARED = 'poetech-shared';
+function takeShare(request) {
+  return request.formData().then(function (form) {
+    var pictures = form.getAll('pictures').filter(function (f) { return f && f.size; }).slice(0, 10);
+    var word = function (k) { return String(form.get(k) || '').slice(0, 4000); };
+    var item = { title: word('title'), text: word('text'), url: word('url'), pictures: pictures.length, at: Date.now() };
+    return caches.delete(SHARED).then(function () { return caches.open(SHARED); }).then(function (c) {
+      return Promise.all(pictures.map(function (f, i) {
+        return c.put(BASE + '/shared/' + i, new Response(f, { headers: { 'content-type': f.type || 'image/jpeg' } }));
+      })).then(function () { return c.put(BASE + '/shared/item', new Response(JSON.stringify(item), { headers: { 'content-type': 'application/json' } })); });
+    });
+  }).then(function () { return Response.redirect(self.location.origin + BASE + '/?view=research&shared=1', 303); },
+    function () { return Response.redirect(self.location.origin + BASE + '/?view=research&shared=0', 303); });
+}
+
 function openTheApp(rawUrl) {
   var shell = shellPathFor(rawUrl);
   return new Promise(function (done) {
@@ -266,7 +283,7 @@ function tidy() {
   }).then(function (all) {
     if (all.some(function (x) { return !x; })) return undefined;
     return caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf(KEEP_PREFIX) !== 0; }).map(function (k) { return caches.delete(k); }));
+      return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf(KEEP_PREFIX) !== 0 && k !== SHARED; }).map(function (k) { return caches.delete(k); }));
     });
   });
 }
@@ -303,6 +320,10 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.method === 'POST' && new URL(event.request.url).pathname === BASE + '/share') {
+    event.respondWith(takeShare(event.request));
+    return;
+  }
   if (event.request.mode === 'navigate') {
     // App shell: network-first AND cache-bypassing. The old handler used a
     // plain fetch(event.request), which honors the HTTP cache — so after a new

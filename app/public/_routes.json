@@ -16,6 +16,7 @@
     "/openers/*",
     "/photo-backup/*",
     "/poetech-app/assets/*",
+    "/poetech-app/share",
     "/poetech-app/taxes/*",
     "/poetech/lesson/*",
     "/property-history",

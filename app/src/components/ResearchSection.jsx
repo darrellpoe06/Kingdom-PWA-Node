@@ -28,6 +28,8 @@
 // FAILS says it failed; it never draws an empty list that reads like "you have
 // sent nothing" (DR-0076 — unknown is not a no).
 // =============================================================================
+import { takeShared } from '../lib/shared-here.js';
+import SharedPictures from './SharedPictures.jsx';
 import React, { useCallback, useEffect, useState } from 'react';
 import { fetchMyResearch, UNVERIFIED_NOTE, LANDS } from '../lib/research-items.js';
 // WHAT IT IS FOR, CHOSEN WHEN IT IS SENT (DR-1202).
@@ -274,6 +276,16 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(null);
   const [forWhat, setForWhat] = useState({ lesson: false, build: false });
+  // What the phone's Share sheet handed over (DR-2543) is in the box, ready for one tap.
+  const [shared, setShared] = useState(null);
+  useEffect(() => {
+    takeShared().then((s) => {
+      if (!s) return;
+      setShared(s);
+      if (s.words) setDraft(s.words);
+      if (/https?:\/\//.test(s.words)) setForWhat((f) => ({ ...f, lesson: true }));
+    });
+  }, []);
 
   const load = useCallback(async () => {
     if (lens) { setRead({ state: 'ok', items: [], reason: '' }); return; }
@@ -378,6 +390,7 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
           question is searched and answered on the research road. Either way it lands here as an
           item you can come back to. Every link is researched and then filed to become a lesson, Word first; the count above says how many have.
         </p>
+        {shared && <SharedPictures shared={shared} />}
         <form onSubmit={onSend} className="mt-2">
           <label htmlFor="research-send" className={labelCls}>A link, or a question</label>
           <textarea
