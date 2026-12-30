@@ -29,7 +29,10 @@ export function held(live, written) {
 }
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const r = held(readFileSync(process.argv[2], 'utf8'), readFileSync(process.argv[3], 'utf8'));
-  console.log(`${r.same} rules are live exactly as written. Missing: ${r.missing.length}. Different: ${r.different.length}. Live and written nowhere: ${r.unwritten.length}.`);
-  for (const [name, list] of Object.entries({ Missing: r.missing, Different: r.different, 'Written nowhere': r.unwritten })) for (const k of list) console.log(`${name}: ${k}`);
+  console.log(
+    `${r.same} rules are live exactly as written. Missing: ${r.missing.length}. Different: ${r.different.length}. Live and written nowhere: ${r.unwritten.length}.`
+  );
+  for (const [name, list] of Object.entries({ Missing: r.missing, Different: r.different, 'Written nowhere': r.unwritten }))
+    for (const k of list) console.log(`${name}: ${k}`);
   process.exitCode = r.missing.length || r.different.length ? 1 : 0;
 }
