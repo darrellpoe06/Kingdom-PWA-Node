@@ -95,6 +95,6 @@ describe('the reader is wired to it', () => {
     expect(src).toMatch(/const mode = settleRef\.current \? 'reveal' : 'place';\s*\n\s*const moved = followRange\(r, \{ place: prefsRef\.current\.place, mode \}\);\s*\n\s*if \(settleRef\.current && moved\) settleRef\.current = false;/);
     expect(src).toMatch(/if \(!jumpingRef\.current\) settleRef\.current = false;/);
     // Top is still Top: an explicit scroll home, not a reveal.
-    expect(src).toMatch(/const jumpTop = \(\) => \{[\s\S]{0,200}window\.scrollTo\(\{ top: 0/);
+    expect(src).toMatch(/const jumpTop = \(\) => \{[\s\S]{0,200}scrollPageToTop\(\);/); // the page's own Top, which also works where the page scrolls inside a box (DR-2533)
   });
 });
