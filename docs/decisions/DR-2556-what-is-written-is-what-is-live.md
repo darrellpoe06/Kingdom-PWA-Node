@@ -33,10 +33,11 @@ What is kept and what changes, by record: `waiting_lines` and `waiting_items` (D
 
 | Where | What | Next |
 | --- | --- | --- |
-| The live database | Rules, policies and triggers | done |
-| The live database | Columns and saved data are not compared | open; re-review: 2027-01-06 |
-| Written nowhere | 59 live rules from an older lesson store | open: kept, named; re-review: 2027-01-13 |
-| On a clock | The comparison is run by hand | open; re-review: 2027-01-06 |
+| Every surface | Every rule, policy and trigger on the live database | done |
+| Not in the app yet | Columns and saved data are not compared | open; re-review: 2027-01-06 |
+| What could be lost | 59 live rules written nowhere, from an older lesson store | open: kept, named; re-review: 2027-01-13 |
+| Every road in | By hand now; not on a clock | open; re-review: 2027-01-06 |
+| When it fails | It names the rule that differs and changes nothing | done |
 | Every person | Owner, admin, member, another house | done |
 | What was already there | Every line, button and rule | kept |
 | Who watches it | `0458-what-is-written-is-live-smoke.sql`, `the-database-is-as-written.test.js`, the matrix guard | done |
