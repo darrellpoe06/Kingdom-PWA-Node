@@ -3494,6 +3494,21 @@
       "notes": ""
     },
     {
+      "id": "sov146-prove-all-things",
+      "date": "2026-12-30",
+      "task": "Lesson train 34: Sovereign A.I. week 146 from an app row (languages built to prove code correct)",
+      "drs": [
+        "DR-2554"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "newest-first-2026-12-25",
       "date": "2026-12-25",
       "task": "Every message list latest first",
@@ -4377,6 +4392,21 @@
       "costUsd": null,
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
+      "id": "l684-he-shall-stand-before-kings",
+      "date": "2026-12-30",
+      "task": "Lesson train 34: L684 from an app row (Raye Montague)",
+      "drs": [
+        "DR-2553"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -10337,6 +10367,21 @@
       "notes": ""
     },
     {
+      "id": "l683-he-that-stealeth-a-man",
+      "date": "2026-12-30",
+      "task": "Lesson train 34: L683 from an app row (Redoshi and the Clotilda)",
+      "drs": [
+        "DR-2552"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1429-nas-keeps-dating",
       "date": "2026-11-11",
       "task": "choir-dates DONE marker rests the NAS dater 6h instead of stopping it forever; The Word reads all 15 feed videos, so a dateless service never falls out of its month",
@@ -12156,6 +12201,21 @@
       ],
       "prs": [],
       "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "sov147-know-the-state-of-thy-flocks",
+      "date": "2026-12-30",
+      "task": "Lesson train 34: Sovereign A.I. week 147 from an app row (subscriptions against tools run at home)",
+      "drs": [
+        "DR-2555"
+      ],
+      "prs": [],
+      "model": "unrecorded",
       "tokens": null,
       "costUsd": null,
       "wallClockHours": 1,
