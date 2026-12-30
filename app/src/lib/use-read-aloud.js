@@ -25,7 +25,7 @@ import { buildStandInAssignments, resolveVoiceURIForId, standInPitch } from './v
 // A VOICE KEEPS ITS OWN PITCH (DR-0801): picking a voice brings back the
 // sound shaped for it, so one engine voice can be several readers.
 import { loadVoiceShapes, saveVoiceShape, shapeFor, clampPitch, nextPitch } from './voice-shape.js';
-import { needsShape, shapeBlob, shapeGot } from './voice-pitch-clip.js'; // the same pitch on a recorded voice (DR-2568)
+import { needsShape, shapeBlob, shapeGot, swapOnElement } from './voice-pitch-clip.js'; // the same pitch on a recorded voice (DR-2568)
 import { loadPersonaVoiceMap } from './persona-voice-prefs.js';
 import { NO_SUCH_VOICE, isVoiceServiceReady, synthesizeSpeech, activeVoiceEndpoint, builtInVoiceSupport, voiceServiceHealth, voiceServiceEngine, probeVoiceService, speakTimeoutFor, mayAttemptStudio, isStudioRoadProblem, synthesizeLite, mayTryLiteVoice, markLiteVoiceMiss, isPlayRefusal, liteVoiceReasonText, firstTimeoutFor, SPEAK_TIMEOUT_MS, voiceSpeedFor, residualRate } from './voice-service.js';
 import { chunkForClips, createClipQueue, speakPieceOnPhone } from './clip-queue.js';
@@ -1249,16 +1249,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
         }
         try {
           const a = new Audio(url); audioRef.current = a;
-          studioClipRef.current = async () => {
-            if (audioRef.current !== a) return;
-            const next = await shapeGot(clip, pitchRef.current);
-            if (audioRef.current !== a || next.url === clip.url) return;
-            clip = next;
-            const at = a.currentTime; const paused = a.paused;
-            a.defaultPlaybackRate = a.playbackRate; // the speed it has, kept across the change
-            a.src = next.url; a.currentTime = at;
-            if (!paused) await a.play();
-          };
+          studioClipRef.current = async () => { if (audioRef.current === a) clip = await swapOnElement(a, clip, pitchRef.current); };
           audioSpeedRef.current = clipSpeed; setCloudPlaying(true); setCloudProgress(0); markVoice('audio');
           // The chosen speed applies to the clip from its first second — the
           // voice spoke at clipSpeed, the element takes the remainder — and a

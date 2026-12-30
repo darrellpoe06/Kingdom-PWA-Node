@@ -174,3 +174,16 @@ export async function shapeGot(got, pitch, { makeUrl = (b) => URL.createObjectUR
   }
   return { ...got, url, blob, raw };
 }
+
+/** One long clip already on its element: the same word goes on at another pitch, at the speed it had. */
+export async function swapOnElement(audio, clip, pitch) {
+  const next = await shapeGot(clip, pitch);
+  if (next.url === clip.url || audio.src !== clip.url) return next;
+  const at = audio.currentTime;
+  const { paused } = audio;
+  audio.defaultPlaybackRate = audio.playbackRate;
+  audio.src = next.url;
+  audio.currentTime = at;
+  if (!paused) await audio.play();
+  return next;
+}
