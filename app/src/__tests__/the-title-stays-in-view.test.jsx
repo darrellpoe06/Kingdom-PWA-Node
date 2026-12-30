@@ -97,7 +97,9 @@ describe('the lesson title reaches every slide, from the real record', () => {
     // render); one of them omitting lessonTitle would drop the title on exactly
     // one surface, which is the kind of gap a single rendered test never sees.
     const calls = presenterSrc.match(/buildSlideForScene\([^)]*\)/g) || [];
-    expect(calls.length, 'Presenter should build slides in several places').toBeGreaterThanOrEqual(4);
+    // One place builds it now (roomSlide, DR-2541), and all four surfaces ask that one, so none can leave the title out.
+    expect(calls.length).toBeGreaterThanOrEqual(1);
+    expect((presenterSrc.match(/roomSlide(Ref\.current)?\(\{/g) || []).length, 'every surface asks the one builder').toBeGreaterThanOrEqual(4);
     const missing = calls.filter((c) => !c.includes('lessonTitle'));
     expect(missing, `buildSlideForScene call sites without lessonTitle:\n${missing.join('\n')}`).toEqual([]);
   });

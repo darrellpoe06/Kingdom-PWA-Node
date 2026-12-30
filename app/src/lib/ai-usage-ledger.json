@@ -3478,6 +3478,21 @@
       "notes": ""
     },
     {
+      "id": "words-above-the-people",
+      "date": "2026-12-30",
+      "task": "Wall words kept above the people in front of it",
+      "drs": [
+        "DR-2537"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
+      "notes": ""
+    },
+    {
       "id": "l467-rebuild",
       "date": "2026-12-22",
       "task": "L467 rebuilt in place: sold by his own brethren",
@@ -8250,6 +8265,22 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 7,
       "notes": "Built on Darrell's relayed words of 2026-11-18 ~12:28Z, that a step waiting on his hand is itself the defect. Reverses DR-1537's deferral while keeping DR-1526's order (the direct read was built first). Proven to catch a person's name in place of an exception class, a marker in body/prompt/fault reaching the census, and a vocabulary dropped from the SQL. Nothing measured live yet."
+    },
+    {
+      "id": "tap-to-the-verse-2540",
+      "date": "2026-12-30",
+      "task": "Tap to any verse, the room's slides from the teaching, a clean screen",
+      "drs": [
+        "DR-2540",
+        "DR-2541"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 0.6,
+      "notes": ""
     },
     {
       "id": "the-rare-word-cap-is-re-read",
@@ -13437,6 +13468,21 @@
       "costUsd": null,
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
+      "id": "wall-words-ready",
+      "date": "2026-12-30",
+      "task": "Ready words and countdowns for the wall",
+      "drs": [
+        "DR-2538"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
       "notes": ""
     },
     {

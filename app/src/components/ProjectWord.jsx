@@ -10,6 +10,7 @@ import { TEACH_CHANNEL } from '../lib/teach-present.js';
 import { holdingSlide } from '../lib/presentable.js';
 import { useSlideSize, SLIDE_SIZE_STEPS } from '../lib/slide-size.js';
 import WordPicker from './WordPicker.jsx';
+import ScreenSides, { CleanControls, leaveWholeScreen, sideTapped, wholeScreen } from './ScreenSides.jsx';
 import WordSlide from './WordSlide.jsx';
 
 const BTN = 'min-h-[44px] px-3 text-sm font-semibold border focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
@@ -31,6 +32,7 @@ function Panel({ passage, onClose }) {
   const [blank, setBlank] = useState(false);
   const [screen, setScreen] = useState('none'); // none | open | live | blocked
   const [here, setHere] = useState(false);
+  const [clean, setClean] = useState(false);
   const room = useSlideSize();
   const channel = useRef(null);
   const win = useRef(null);
@@ -87,8 +89,9 @@ function Panel({ passage, onClose }) {
       if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName || '')) return;
       if (e.key === 'ArrowRight' || e.key === 'PageDown') step.current?.(1);
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') step.current?.(-1);
-      else if (e.key === 'Escape') setHere(false);
-      else return;
+      else if (e.key === 'Escape') {
+        if (document.documentElement.getAttribute('data-stage') !== 'clean') setHere(false);
+      } else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', key);
@@ -156,28 +159,51 @@ function Panel({ passage, onClose }) {
       {here && slide && (
         <div
           className="fixed inset-0 z-[70] flex flex-col bg-[#14110E] text-[#FAF8F4]"
+          style={{ bottom: clean ? 0 : 'var(--chrome-dock-h, 0px)' }}
           role="dialog"
           aria-label="The Word, on this screen"
           data-reading="true"
           data-testid="word-here"
         >
-          <div
-            className="flex-1 overflow-y-auto"
-            data-wall
-            style={{ padding: 'clamp(20px, 5vw, 72px)', fontFamily: '"Fraunces", Georgia, serif', ...room.style }}
-            onClick={() => step.current?.(1)}
-          >
-            <WordSlide slide={{ ...slide, slideScale: room.scale }} />
+          <div className="relative flex-1 min-h-0 flex">
+            <div
+              className="flex-1 overflow-y-auto"
+              data-wall
+              style={{ padding: 'clamp(20px, 5vw, 72px)', fontFamily: '"Fraunces", Georgia, serif', ...room.style }}
+              onClick={(e) => step.current?.(sideTapped(e))}
+            >
+              <WordSlide slide={{ ...slide, slideScale: room.scale }} />
+            </div>
+            {clean ? (
+              <CleanControls
+                onStep={(d) => step.current?.(d)}
+                onShow={() => {
+                  setClean(false);
+                  leaveWholeScreen();
+                }}
+              />
+            ) : (
+              <ScreenSides />
+            )}
           </div>
-          <div className="ts-chrome-region flex flex-wrap items-center gap-2 p-2 border-t border-[#4A453D]">
-            <button type="button" onClick={() => step.current?.(-1)} className={`${BTN} border-[#CFC9BD]`}>
-              ← Back
-            </button>
-            <button type="button" onClick={() => step.current?.(1)} className={`${BTN} border-[#CFC9BD]`}>
-              Next →
-            </button>
+          <div className={`ts-chrome-region ${clean ? 'hidden' : 'flex'} flex-wrap items-center gap-2 p-2 border-t border-[#4A453D]`}>
+            <div className="basis-full flex justify-between gap-2">
+              <button type="button" onClick={() => step.current?.(-1)} className={`${BTN} border-[#CFC9BD] min-h-[56px] w-[40%]`}>
+                ← Back
+              </button>
+              <button type="button" onClick={() => step.current?.(1)} className={`${BTN} border-[#CFC9BD] min-h-[56px] w-[40%]`}>
+                Next →
+              </button>
+            </div>
             {sizes(true)}
-            <button type="button" onClick={() => document.documentElement.requestFullscreen?.()} className={`${BTN} border-[#CFC9BD]`}>
+            <button
+              type="button"
+              onClick={() => {
+                setClean(true);
+                wholeScreen();
+              }}
+              className={`${BTN} border-[#CFC9BD]`}
+            >
               Full screen
             </button>
             <button type="button" onClick={() => setHere(false)} className={`${BTN} border-[#CFC9BD] ml-auto`}>
