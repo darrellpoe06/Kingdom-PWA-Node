@@ -9,11 +9,11 @@ import { pathToFileURL } from 'node:url';
 export const newKey = () =>
   generateKeyPairSync('rsa', { modulusLength: 3072, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
 
-/** The two SEALED lines of a log, opened. Throws when they are missing or were locked to another key. */
+/** The SEALED lines of a log, opened: one key, and the text in as many lines as it took. Throws when they are missing or were locked to another key. */
 export function open(log, privateKey) {
   const at = (k) => (new RegExp(`${k}:([A-Za-z0-9+/=]+)`).exec(log) || [])[1];
   const key = at('SEALED-KEY');
-  const body = at('SEALED-BODY');
+  const body = [...log.matchAll(/SEALED-BODY:([A-Za-z0-9+/=]+)/g)].map((m) => m[1]).join('');
   if (!key || !body) throw new Error('no locked answer in that log');
   const pass = privateDecrypt({ key: privateKey, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' }, Buffer.from(key, 'base64')).toString().trim();
   // The log hides anything that happens to look like one of its own secrets, now and then inside the locked text too.
