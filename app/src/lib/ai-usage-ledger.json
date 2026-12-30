@@ -8509,6 +8509,21 @@
       "notes": "Measured in Chromium: 307 to 255 px at 901 wide, 328 to 276 at 412."
     },
     {
+      "id": "service-clock-2026-12-30",
+      "date": "2026-12-30",
+      "task": "A clock for every service",
+      "drs": [
+        "DR-2570"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 18,
+      "notes": ""
+    },
+    {
       "id": "dr-1412-record-figures-fit",
       "date": "2026-11-10",
       "task": "The learner record's figure rows are sized by their text, so Big Print wraps them instead of running them together; measured in Chromium",

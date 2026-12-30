@@ -7,6 +7,7 @@ import WallVideo from './WallVideo.jsx';
 import { askTheWall, keepWallKey, nextAsk, pressedHere, readPicture, readPlan, wallBell, wallKey } from '../../lib/church-wall.js';
 import { picturesOf, runTo, sceneAt, stepFrom } from '../../lib/church-wall-plan.js';
 import { asData, keepPlan, keptPlan, letGo, pictureFor } from '../../lib/church-wall-kept.js';
+import { countdownFor, nextForWall } from '../../lib/service-clock.js';
 import { useScreenAwake } from '../../lib/screen-awake.js';
 
 const LAST = 'church-wall-last';
@@ -167,6 +168,23 @@ export default function WallScreen() {
       if (here.part !== up.run?.part || up.run?.plan !== plan.id) scene = sceneAt(plan, here);
     }
   }
+  // Before every service the welcome screen counts down to it by itself (DR-2570). Whatever somebody put up is left alone.
+  const [service, setService] = useState(null);
+  useEffect(() => {
+    if (!key) return undefined;
+    const get = () => nextForWall(key).then((g) => g.ok && setService(g.data));
+    get();
+    const id = setInterval(get, 2 * 60000);
+    return () => clearInterval(id);
+  }, [key]);
+  const [, minute] = useState(0);
+  const waits = scene?.kind === 'welcome' && !!service;
+  useEffect(() => {
+    if (!waits) return undefined;
+    const id = setInterval(() => minute((n) => n + 1), 5000);
+    return () => clearInterval(id);
+  }, [waits]);
+  scene = countdownFor(scene, service, now()) || scene;
   const at = useRef(null);
   at.current = here || (up.run?.plan ? up.run : null);
 
