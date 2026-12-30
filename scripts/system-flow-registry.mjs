@@ -1471,6 +1471,12 @@ const NODES = [
     writes: [{ res: 'db:dm_cut_offs', token: "call('cut_off'" }, { res: 'db:with_grace', token: "call('with_grace_say'" }, { res: 'db:dm_help', token: "'ask_for_help'" }],
     seeds: [], ends: 'The office answers in Messages and the person who asked reads it there; the bell rings both.',
   }),
+  app('app/src/lib/church-wall.js', {
+    id: 'church-wall', name: 'The church\u2019s LED wall, run from the app (DR-2529)', purpose: 'IT, AI, media and the office put a picture, a video, the Word, words or a countdown on the wall from anywhere; the wall computer asks for it with its own key.',
+    reads: [{ res: 'db:church_walls', token: "'wall_now'" }, { res: 'db:church_wall_screens', token: "'wall_asks'" }, { res: 'db:church_wall_pieces', token: "from('church_wall_pieces')" }],
+    writes: [{ res: 'db:church_walls', token: "'wall_put'" }, { res: 'db:church_wall_screens', token: "'wall_connect'" }, { res: 'db:church_wall_pieces', token: '.insert({ instance_id' }],
+    seeds: [], ends: 'The congregation sees it on the wall.',
+  }),
   app('app/src/lib/use-church-projects.js', {
     id: 'church-projects', name: 'The church\u2019s one project board (DR-2327)', purpose: 'Everybody in the church reads one board; the office changes it; what a steward\u2019s phone held before comes in once.',
     reads: [{ res: 'db:church_projects', token: "rpc('church_board'" }],

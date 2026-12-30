@@ -4,7 +4,7 @@
     "functions": 41,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 417,
+    "tables": 420,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1386,6 +1386,24 @@
       "definedIn": "infra/supabase/migrations-auto/0442-the-church-office-is-told-who-came.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "church_wall_pieces",
+      "definedIn": "infra/supabase/migrations-auto/0451-the-app-runs-the-wall.sql",
+      "rls": true,
+      "policies": 2
+    },
+    {
+      "table": "church_wall_screens",
+      "definedIn": "infra/supabase/migrations-auto/0451-the-app-runs-the-wall.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_walls",
+      "definedIn": "infra/supabase/migrations-auto/0451-the-app-runs-the-wall.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "class_sessions",
