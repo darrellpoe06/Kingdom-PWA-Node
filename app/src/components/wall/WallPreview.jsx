@@ -1,6 +1,6 @@
 // The wall, small, for the person at the controls (DR-2529), and how a picture fits it.
-import React, { useRef } from 'react';
-import WallStage from './WallStage.jsx';
+import React, { useEffect, useRef, useState } from 'react';
+import WallStage, { goesPast } from './WallStage.jsx';
 import { WALL_FITS } from '../WallPicture.jsx';
 import { fitSeen, pressSize, sizeSays } from '../../lib/slide-size.js';
 import { BTN, ON, cover, keepWordLook } from './wall-look.js';
@@ -34,7 +34,7 @@ function WhereItStands({ scene, onFit }) {
   const picture = scene?.kind === 'picture';
   if (!picture && !WORDS.includes(scene?.kind)) return null;
   const top = picture ? Boolean(scene.high) : !scene.whole;
-  const pick = (t) => onFit(picture ? { ...scene, high: t } : { ...scene, whole: !t });
+  const pick = (t) => onFit(picture ? { ...scene, high: t } : { ...scene, whole: !t, past: false });
   return (
     <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Where it stands on the wall">
       {[
@@ -50,23 +50,47 @@ function WhereItStands({ scene, onFit }) {
 }
 
 /** Every kind of words can be made smaller or bigger, and the small picture shows it at once (DR-2547). */
-const SIZES = [0.3, 0.4, 0.5, 0.65, 0.8, 1, 1.25, 1.5, 1.8];
+const SIZES = [0.3, 0.4, 0.5, 0.65, 0.8, 1, 1.25, 1.5, 1.8, 2.2, 2.7, 3.3, 4];
 function HowBig({ scene, onFit }) {
   const here = useRef(null);
+  const [full, setFull] = useState(null); // the screen that already fills the wall
+  const [seen, setSeen] = useState(1);
+  // The percent is the size seen, so it follows the drawing as it settles.
+  useEffect(() => {
+    const wall = here.current?.parentElement;
+    if (!wall) return undefined;
+    const read = () => setSeen(fitSeen(wall));
+    read();
+    const eye = new MutationObserver(read);
+    eye.observe(wall, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
+    return () => eye.disconnect();
+  }, [scene?.kind]);
   if (!WORDS.includes(scene?.kind)) return null;
   const now = Number(scene.size) || 1;
-  const press = (dir) => onFit({ ...scene, size: pressSize(SIZES, now, fitSeen(here.current?.parentElement), dir) });
+  // Bigger may go past the top half (DR-2559). Only the edges of the wall itself stop it, because past them words would be lost.
+  const press = (dir) => {
+    const fit = fitSeen(here.current?.parentElement);
+    const held = dir > 0 && fit < 0.99;
+    if (held && (scene.whole || goesPast(scene))) return setFull(scene);
+    if (dir < 0) return onFit({ ...scene, size: pressSize(SIZES, now, fit, -1) });
+    return onFit({ ...scene, past: true, size: SIZES.find((x) => x > now * fit * 1.04) ?? now });
+  };
   return (
     <div ref={here} className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="How big the words are">
       <button type="button" className={`focus:outline focus:outline-2 ${BTN}`} onClick={() => press(-1)}>
         Smaller words
       </button>
       <span role="status" className="text-sm tabular-nums text-[#1A1815]">
-        {sizeSays(now)}
+        {sizeSays(now * seen)}
       </span>
       <button type="button" className={`focus:outline focus:outline-2 ${BTN}`} onClick={() => press(1)}>
         Bigger words
       </button>
+      {full === scene && (
+        <span role="status" className="text-sm text-[#1A1815]">
+          That fills the wall. Any bigger would lose words.
+        </span>
+      )}
     </div>
   );
 }

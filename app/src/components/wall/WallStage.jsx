@@ -39,37 +39,55 @@ function Seal({ tall }) {
   );
 }
 
-/** As large as asked, and drawn smaller until all of it shows, in the top half. */
-function Fitted({ watch, whole, children, style }) {
+/**
+ * Words start in the top half and are drawn smaller until all of them show there. Asked for bigger, they may run down past that line,
+ * to the bottom of the wall, and are never cut (DR-2559). Darrell 2026-12-30: "we're actually trying to stay in the top half... But that
+ * does not mean I want you to cut off the bottom... Allow us to go past those lines. However, keep that as a standard."
+ */
+export const goesPast = (s) => !s.whole && (s.past ?? Number(s.size) > 1);
+const TOP = 5;
+function Fitted({ s, watch, seal = 0, children, style }) {
   const box = useRef(null);
   const [fit, setFit] = useState(1);
-  useEffect(() => setFit(1), [watch, whole]);
+  const [low, setLow] = useState(false); // the words have reached where the seal stands
+  const past = goesPast(s);
+  const ask = Number(s.size) || 1;
+  const key = `${watch}|${ask}|${past}|${s.whole ? 1 : 0}`;
+  useEffect(() => setFit(1), [key]);
   useLayoutEffect(() => {
     const el = box.current;
-    if (el && el.scrollHeight > el.clientHeight + 1 && fit > 0.25) setFit((f) => f * 0.93);
-  }, [fit, watch, whole]);
+    if (!el) return;
+    const over = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+    if (over && fit * ask > 0.2) setFit((f) => f * 0.93);
+    else setLow(seal > 0 && el.offsetTop + el.firstChild.offsetHeight > (el.offsetParent?.clientHeight || Infinity) * (0.93 - seal / 100));
+  }, [fit, key, ask, seal]);
   return (
-    <div
-      ref={box}
-      data-testid="wall-words"
-      style={{
-        position: 'absolute',
-        inset: whole ? '6cqh 6cqw' : `5cqh 5cqw ${100 - WORDS_END}cqh`,
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'safe center',
-        overflow: 'hidden',
-        '--fit': fit,
-        ...style,
-      }}
-    >
-      {children}
-    </div>
+    <>
+      {seal > 0 && !low && <Seal tall={seal} />}
+      <div
+        ref={box}
+        data-testid="wall-words"
+        data-past={past || undefined}
+        style={{ position: 'absolute', inset: s.whole ? '6cqh 6cqw' : `${TOP}cqh 5cqw ${past ? TOP : 100 - WORDS_END}cqh`, '--fit': fit }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            minHeight: s.whole ? '100%' : `${WORDS_END - TOP}cqh`,
+            ...style,
+          }}
+        >
+          {children}
+        </div>
+      </div>
+    </>
   );
 }
 const size = (share) => `calc(${share}cqh * var(--fit, 1) * var(--ask, 1))`;
 
-function Countdown({ s, look, clock }) {
+function Countdown({ s, look, clock, seal }) {
   const [now, setNow] = useState(clock);
   const read = useRef(clock);
   read.current = clock;
@@ -78,20 +96,27 @@ function Countdown({ s, look, clock }) {
     return () => clearInterval(id);
   }, []);
   const left = leftUntil(s.until, now);
+  const [time, ...days] = left.split(' ').reverse(); // "1 day 13:06:55": the days may take their own line, the time stays in one piece
   return (
-    <Fitted whole={s.whole} watch={`${s.title}${s.done}`} style={{ alignItems: 'center', textAlign: 'center' }}>
+    <Fitted s={s} seal={seal} watch={`${s.title}${s.done}${left.length}`} style={{ alignItems: 'center', textAlign: 'center' }}>
       {s.title && <div style={{ fontSize: size(9), color: look.second, fontWeight: 600 }}>{s.title}</div>}
       <div
         role="timer"
         style={{
           fontSize: size(!left ? 20 : left.length > 8 ? 17 : 34),
           fontWeight: 700,
-          whiteSpace: left ? 'nowrap' : undefined,
           lineHeight: 1.1,
           fontVariantNumeric: 'tabular-nums',
         }}
       >
-        {left || s.done || 'Now'}
+        {left ? (
+          <>
+            {days.length > 0 && `${days.reverse().join(' ')} `}
+            <span style={{ whiteSpace: 'nowrap' }}>{time}</span>
+          </>
+        ) : (
+          s.done || 'Now'
+        )}
       </div>
     </Fitted>
   );
@@ -101,6 +126,7 @@ function Countdown({ s, look, clock }) {
 export default function WallStage({ scene, picture = '', video = null, style, clock = Date.now }) {
   const s = scene || { kind: 'welcome' };
   const look = LOOKS[s.look] || LOOKS.dark;
+  const seal = s.whole ? 0 : { welcome: 40, words: 26, countdown: 26, word: 20 }[s.kind];
   let body;
   if (s.kind === 'picture') {
     const fit = FIT[s.fit] ? s.fit : 'soft';
@@ -144,7 +170,7 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
   } else if (s.kind === 'word') {
     const slide = s.slide || {};
     body = (
-      <Fitted whole={s.whole} watch={`${JSON.stringify(slide)}${s.size || 1}`} style={DARK_VOICES}>
+      <Fitted s={s} seal={seal} watch={JSON.stringify(slide)} style={DARK_VOICES}>
         <div style={{ fontSize: size(6.5), color: '#C9D9A6', fontWeight: 600, marginBottom: '2cqh' }}>
           {slide.title} <span style={{ fontSize: '0.5em', color: '#CFC9BD' }}>{[slide.edition, slide.indexLabel].filter(Boolean).join(' · ')}</span>
         </div>
@@ -164,7 +190,7 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
     );
   } else if (s.kind === 'words') {
     body = (
-      <Fitted whole={s.whole} watch={`${s.title}${s.body}${s.size}`} style={{ alignItems: 'center', textAlign: 'center' }}>
+      <Fitted s={s} seal={seal} watch={`${s.title}${s.body}`} style={{ alignItems: 'center', textAlign: 'center' }}>
         {s.title && <div style={{ fontSize: size(s.body ? 13 : 18), fontWeight: 700, lineHeight: 1.1, color: s.body ? look.second : look.ink }}>{s.title}</div>}
         {s.body && (
           <p
@@ -183,10 +209,10 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
       </Fitted>
     );
   } else if (s.kind === 'countdown') {
-    body = <Countdown s={s} look={look} clock={clock} />;
+    body = <Countdown s={s} look={look} clock={clock} seal={seal} />;
   } else if (s.kind === 'welcome') {
     body = (
-      <Fitted whole={s.whole} watch="welcome" style={{ alignItems: 'center', textAlign: 'center' }}>
+      <Fitted s={s} seal={seal} watch="welcome" style={{ alignItems: 'center', textAlign: 'center' }}>
         {s.whole && (
           <img src="/lovecorner-seal.svg" alt="" style={{ height: '34cqh', width: '34cqh', objectFit: 'cover', borderRadius: '50%', marginBottom: '4cqh' }} />
         )}
@@ -195,7 +221,6 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
       </Fitted>
     );
   }
-  const seal = !s.whole && { welcome: 40, words: 26, countdown: 26, word: 20 }[s.kind];
   const plain = s.kind === 'words' || s.kind === 'countdown';
   return (
     <div
@@ -215,7 +240,6 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
       }}
     >
       {body}
-      {seal && <Seal tall={seal} />}
     </div>
   );
 }

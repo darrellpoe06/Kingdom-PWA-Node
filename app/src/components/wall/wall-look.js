@@ -13,7 +13,7 @@ const LOOK_KEY = 'poetech.wall.word';
 export function keepWordLook(scene) {
   if (scene?.kind !== 'word') return;
   try {
-    window.localStorage.setItem(LOOK_KEY, JSON.stringify({ size: scene.size || 1, whole: !!scene.whole }));
+    window.localStorage.setItem(LOOK_KEY, JSON.stringify({ size: scene.size || 1, whole: !!scene.whole, ...(scene.past === undefined ? {} : { past: scene.past }) }));
   } catch {
     /* the next verse is the normal size */
   }
@@ -27,5 +27,5 @@ export function sceneOfSlide(slide) {
   } catch {
     /* the normal size */
   }
-  return { kind: 'word', slide, ...(look.size > 0 && look.size !== 1 ? { size: look.size } : {}), ...(look.whole ? { whole: true } : {}) };
+  return { kind: 'word', slide, ...(look.size > 0 && look.size !== 1 ? { size: look.size } : {}), ...(look.whole ? { whole: true } : {}), ...(typeof look.past === 'boolean' ? { past: look.past } : {}) };
 }
