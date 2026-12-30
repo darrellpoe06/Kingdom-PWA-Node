@@ -11,14 +11,14 @@
 
 ## What was measured
 
-- The live database was held rule by rule beside one built only from the files: 4,155 rules the same, 7 different, 13 not there yet. Of the 7, one was a stale practice copy here; five are deletion rules where the live one is stricter; one was wrong: the live invitation was a version behind, so nobody could invite an assistant by link.
+- The live database was held rule by rule beside one built only from the files: 4,155 rules the same, 7 different, 13 not there yet. Of the 7, one was a stale practice copy here; five are who may delete a money row or a project; one was wrong: the live invitation was a version behind, so nobody could invite an assistant by link.
 - The walls check put old copies of two functions back on the backup database on every run, and one migration had failed there every hour since.
 - 82 notes from people were open. Ari's list showed 11 requests and 16 notes. More than 40 approved notes stood on no list.
 - A long locked answer came back empty, so nobody could have read them all.
 
 ## Decision
 
-1. The live invitation is the newest again. The five deletion rules are written as they are live: an owner or an admin.
+1. The live invitation is the newest again. The five deletion rules stay as they are live, an owner or an admin: `0108` (July) let every writer delete, and Darrell's later word is that only he, Christina or an admin deletes information for good (DR-2396). Nobody's access changes today.
 2. `sovereign-read prints` and `scripts/database-as-written.mjs` answer "is it all there, and is it the newest?" on the live database.
 3. A check that would leave an older copy behind it fails before it merges (`staleLegs`).
 4. Approved notes have their own line until each is done.
@@ -27,7 +27,7 @@
 
 ## Impact
 
-Nothing a person could do before is taken away. An assistant can be invited again.
+What is kept and what changes, by record: `waiting_lines` and `waiting_items` (DR-2339, DR-2548) keep every line and gain one; `0108` ran under DR-0011's rule of new files and is replaced by one, not rewritten. Nothing a person could do before is taken away. An assistant can be invited again.
 
 ## Gaps
 

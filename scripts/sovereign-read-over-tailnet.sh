@@ -89,10 +89,10 @@ DEFAULT_FUNCTIONS='list_instance_members,my_church_instance_id,church_member_rec
 DEFAULT_TABLES='board_tasks,rentals,rental_tenancies,property_rooms,feedback'
 
 case "$MODE" in
-  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked|open|prints) ;;
-  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked|open|prints)"; exit 2 ;;
+  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked|open|prints|orders) ;;
+  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked|open|prints|orders)"; exit 2 ;;
 esac
-case "$MODE" in feedback|asked|open|homes|church|accounts|reading|waiting|instances|dm_keys)
+case "$MODE" in feedback|asked|open|orders|homes|church|accounts|reading|waiting|instances|dm_keys)
   [ -n "$SEAL" ] || { echo "::error::'$MODE' answers about people and these logs are public: ask with node scripts/sealed-read.mjs $MODE. Nothing was read."; exit 2; } ;;
 esac
 case "$DAYS" in
@@ -327,6 +327,13 @@ elif [ "$MODE" = "asked" ]; then
   psql_q "SELECT w.key||' | '||w.id||' | '||f.triage_status||' | asked '||f.submitted_at::date||' | '||coalesce(f.which_tab,'')||chr(10)||f.feedback_text
       ||coalesce((SELECT string_agg(chr(10)||'  '||t.who||' ('||t.kind||', '||to_char(t.at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||'): '||t.words, '' ORDER BY t.at) FROM public.request_talk t WHERE t.feedback_id = f.id), '')
       FROM public.waiting_lines() w JOIN public.feedback f ON f.id = w.id WHERE w.key IN ('do-right-away','asked-not-answered','requests-approved-not-built') ORDER BY (w.key = 'do-right-away') DESC, (w.key = 'asked-not-answered') DESC, w.at"
+elif [ "$MODE" = "orders" ]; then
+  # The church's orders of service and what was done to them, newest first. Always locked: people are named in them.
+  echo "---ORDERS---"
+  psql_q "SELECT p.id||' | '||p.service_date||' | '||p.service_type||' | slot='||coalesce(p.service_slot,'')||' | '||coalesce(p.start_time,'')||' | '||p.status||' | '||p.title||' | lines='||(SELECT count(*) FROM public.church_service_segments g WHERE g.program_id=p.id)||' | made='||to_char(p.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' changed='||to_char(p.updated_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' | '||i.slug
+      FROM public.church_service_programs p JOIN public.instances i ON i.id=p.instance_id ORDER BY p.service_date DESC"
+  echo "---CHANGES---"
+  psql_q "SELECT to_char(c.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS')||' | '||coalesce(c.actor_name,'')||' | '||coalesce(c.action,'')||' | '||coalesce(c.summary,'')||' | '||coalesce(c.program_id::text,'') FROM public.church_service_program_changes c ORDER BY c.created_at DESC LIMIT 60"
 elif [ "$MODE" = "prints" ]; then
   # A FINGERPRINT OF EVERY RULE IN THE DATABASE THE APP READS (names and marks only, nobody's words), so it can be held beside what
   # the files say it should be: scripts/database-as-written.mjs. On 2026-12-30 nothing could answer "is it all there, and is it the newest?"

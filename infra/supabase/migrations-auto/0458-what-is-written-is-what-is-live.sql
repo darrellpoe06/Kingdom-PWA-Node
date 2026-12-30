@@ -80,7 +80,8 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.invite_to_instance(text, text, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.invite_to_instance(text, text, uuid) TO authenticated;
--- 2. The live database lets only an owner or an admin delete a money row or a project. That is the stricter rule and it stays; now it is written.
+-- 2. The live database lets only an owner or an admin delete a money row or a project. 0108 (July) had let every writer; on 2026-12-25 Darrell said
+--    only he, Christina or an admin deletes information for good (0405, DR-2396). So the live rule stays, and now it is written.
 DO $$
 DECLARE t text;
 BEGIN
