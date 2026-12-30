@@ -26,7 +26,7 @@ import { buildStandInAssignments, resolveVoiceURIForId, standInPitch } from './v
 // sound shaped for it, so one engine voice can be several readers.
 import { loadVoiceShapes, saveVoiceShape, shapeFor, clampPitch, nextPitch } from './voice-shape.js';
 import { loadPersonaVoiceMap } from './persona-voice-prefs.js';
-import { NO_SUCH_VOICE, isVoiceServiceReady, synthesizeSpeech, activeVoiceEndpoint, builtInVoiceSupport, voiceServiceHealth, voiceServiceEngine, probeVoiceService, speakTimeoutFor, mayAttemptStudio, isStudioRoadProblem, synthesizeLite, mayTryLiteVoice, markLiteVoiceMiss, isPlayRefusal, liteVoiceReasonText, LITE_FIRST_TIMEOUT_MS, SPEAK_TIMEOUT_MS, voiceSpeedFor, residualRate } from './voice-service.js';
+import { NO_SUCH_VOICE, isVoiceServiceReady, synthesizeSpeech, activeVoiceEndpoint, builtInVoiceSupport, voiceServiceHealth, voiceServiceEngine, probeVoiceService, speakTimeoutFor, mayAttemptStudio, isStudioRoadProblem, synthesizeLite, mayTryLiteVoice, markLiteVoiceMiss, isPlayRefusal, liteVoiceReasonText, firstTimeoutFor, SPEAK_TIMEOUT_MS, voiceSpeedFor, residualRate } from './voice-service.js';
 import { chunkForClips, createClipQueue, speakPieceOnPhone } from './clip-queue.js';
 import { clipKey, createClipSource, deviceClipCache, AHEAD_CONCURRENCY } from './clip-cache.js';
 import { joinClipBlobs } from './joined-clip.js';
@@ -53,7 +53,8 @@ import { hasBridgeToken } from './nas-photos.js';
 import { provisionBridgeToken } from './bridge-provision.js';
 import { setDownloadVoice } from './lesson-downloads.js';
 import { genderOfPick, voiceKeyOfPick, houseVoiceURI, readingPitch } from './whose-voice.js';
-import { DEVICE_VOICES } from './our-voices.js';
+import { DEVICE_VOICES, FAMILY_VOICES } from './our-voices.js';
+import { familyVoicesHere } from './family-voices-here.js';
 import { newReadingPin, deviceVoiceForPin, genderOfDeviceVoice } from './reading-voice-pin.js';
 import { createTripLog } from './reader-trip.js';
 import { useReadingHold } from './update-while-reading.js';
@@ -323,10 +324,13 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
 
   // The merged catalog every picker renders: System (free) + personal (cloned) +
   // browser voices/accents. Each item is { id, label, group, ai, entitled, usable }.
+  const [familyHere, setFamilyHere] = useState([]);
+  useEffect(() => { let on = true; familyVoicesHere().then((l) => { if (on && l.length) setFamilyHere(l); }); return () => { on = false; }; }, []);
   const catalog = useMemo(() => {
     const sysDev = assignments[SYSTEM_VOICE.id];
     const out = [{ id: SYSTEM_VOICE_ID, label: 'System voice', group: 'Default', ai: false, entitled: true, usable: true, deviceVoice: sysDev ? sysDev.name : null }];
     for (const [id, label] of [[HOUSE_MAN_ID, 'Man’s voice'], [HOUSE_WOMAN_ID, 'Woman’s voice']]) out.push({ id, label, group: 'Default', ai: false, entitled: true, usable: true });
+    for (const key of familyHere) out.push({ id: houseVoiceId(key), label: `${FAMILY_VOICES[key].person} (${FAMILY_VOICES[key].kind === 'female' ? 'woman' : 'man'})`, group: 'Our family', ai: false, entitled: true, usable: true });
     for (const [key, v] of Object.entries(DEVICE_VOICES)) if (key !== 'male' && key !== 'female') out.push({ id: houseVoiceId(key), label: `${v.person} (${v.kind === 'female' ? 'woman' : 'man'})`, group: 'Default', ai: false, entitled: true, usable: true });
     for (const v of personalVoices) {
       const mine = samplesHere.has(v.personKey);
@@ -349,7 +353,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     }
     return out;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [personalVoices, tts.voices, isOwner, sovereignVoiceReady, assignments, samplesHere]);
+  }, [personalVoices, tts.voices, isOwner, sovereignVoiceReady, assignments, samplesHere, familyHere]);
 
   const currentItem = useMemo(() => catalog.find((c) => c.id === voiceId) || catalog[0], [catalog, voiceId]);
 
@@ -644,7 +648,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
         const d = await deviceVoicePiece(forVoice(t), sp, voice);
         if (d) { trip().note('device-voice', { ms: d.ms, audioSeconds: d.audioSeconds }); got = d; }
         // The house has not got this named voice yet: its man or woman reads, and is not kept under this name (DR-2533).
-        else if (got.error === NO_SUCH_VOICE) got = { ...(await synthesizeLite({ text: forVoice(t), voice: genderOfPick(voiceId), speed: sp, timeoutMs })), keep: false };
+        else if (got.error === NO_SUCH_VOICE || FAMILY_VOICES[voice]) got = { ...(await synthesizeLite({ text: forVoice(t), voice: genderOfPick(voiceId), speed: sp, timeoutMs })), keep: false };
       }
       // The source keeps the blob and makes its own URL for the player.
       if (got.url) { try { URL.revokeObjectURL(got.url); } catch (_) { /* ignore */ } }
@@ -708,7 +712,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     // The first piece decides: if the NAS voice cannot answer it in time, the
     // device voice speaks instead and the road is not asked again for a while.
     // From the device if it is kept there, else from the NAS (and then kept).
-    let first = whole ? null : await sourceFor(pinned).clip(0, LITE_FIRST_TIMEOUT_MS);
+    let first = whole ? null : await sourceFor(pinned).clip(0, firstTimeoutFor(voice));
     if (!currentGen(gen)) {
       for (const u of [whole && whole.url, first && first.url]) { if (u) { try { URL.revokeObjectURL(u); } catch (_) { /* ignore */ } } }
       return false;

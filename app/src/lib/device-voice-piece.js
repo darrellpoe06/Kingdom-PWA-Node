@@ -5,7 +5,7 @@
 // woman to it, so no list of ours can find a man there. Our own man and woman run inside the browser
 // (device-voice.js, DR-0656), need no key and no server, and any phone can keep them. The page reader used
 // them only as a backup and only at normal speed; the lesson player never asked. Both ask here now.
-import { synthesizeOnDevice, checkDeviceVoice, downloadDeviceVoice, keepRunner } from './device-voice.js';
+import { DEVICE_VOICES, synthesizeOnDevice, checkDeviceVoice, downloadDeviceVoice, keepRunner } from './device-voice.js';
 import { keepsAhead, mayUseDeviceVoice, realtimeFactor } from './device-voice-fallback.js';
 
 const KEPT = 'poetech.device-voice.kept';
@@ -24,6 +24,7 @@ function remember(voice, kept) {
 
 /** Was this voice kept here when last asked? At once, for a decision made inside the tap. */
 export function deviceVoiceKept(voice = 'male') {
+  if (!DEVICE_VOICES[voice]) return false; // a family voice is spoken at the house, never by another voice under its name
   if (session.stoodDown) return false;
   if (session.ready[voice]) return true;
   try {
@@ -35,6 +36,7 @@ export function deviceVoiceKept(voice = 'male') {
 
 /** Is this voice's model really in this device's cache? Never throws; a no is asked again. */
 export async function deviceVoiceReady(voice = 'male', check = checkDeviceVoice) {
+  if (!DEVICE_VOICES[voice]) return false;
   if (session.ready[voice]) return true;
   if (deviceVoiceKept(voice)) keepRunner(); // this release's own, while there is internet
   try {
