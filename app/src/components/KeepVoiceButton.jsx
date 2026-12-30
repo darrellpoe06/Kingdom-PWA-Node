@@ -32,7 +32,7 @@ export function keepVoiceWords({ gender, state, size, progress, error }) {
 export default function KeepVoiceButton({ voiceId, className = '', check = checkDeviceVoice, measure = measureDownloadSize, keep = keepDeviceVoice }) {
   const pick = voiceId === undefined ? loadReadingVoiceId() : voiceId;
   const gender = voiceKeyOfPick(pick);
-  const ours = isSystemVoiceId(pick);
+  const ours = isSystemVoiceId(pick) && !!DEVICE_VOICES[gender]; // a family voice is spoken at the house and cannot be kept yet
   const [state, setState] = useState('');
   const [size, setSize] = useState(null);
   const [progress, setProgress] = useState(null);

@@ -26,6 +26,7 @@
 // caller can fall back to the browser stand-in and NEVER fail silently.
 
 import { bridgeToken } from './nas-photos.js';
+import { FAMILY_VOICES } from './our-voices.js';
 import { preferredClipFormat, formatOfType } from './clip-format.js';
 
 const BRIDGE_PATH = '/api/voice-speak';
@@ -409,6 +410,9 @@ export function mayAttemptStudio() {
 // so a dark road is paid for once, not on every paragraph.
 export const LITE_VOICE_PATH = '/voice-lite/speak';
 export const LITE_FIRST_TIMEOUT_MS = 15000;   // the first, short piece on a NAS CPU
+// A family voice takes about as long to make as to hear (measured at the house 2026-12-30), and may wait for another reader first.
+export const FAMILY_FIRST_TIMEOUT_MS = 45000;
+export const firstTimeoutFor = (voice) => (FAMILY_VOICES[voice] ? FAMILY_FIRST_TIMEOUT_MS : LITE_FIRST_TIMEOUT_MS);
 export const LITE_TIMEOUT_MS = 60000;         // later pieces are prefetched while one plays
 export const LITE_DOWN_MS = 2 * 60 * 1000;
 let liteDownUntil = 0;
