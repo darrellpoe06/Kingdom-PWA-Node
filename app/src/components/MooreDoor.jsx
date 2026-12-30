@@ -18,6 +18,7 @@ import { publicRpc } from '../lib/public-rpc.js';
 import { THEME_CSS, THEMES, useThemePref } from '../lib/theme-css.js';
 import { useTextSize } from '../lib/text-size.js';
 import PasswordAuth from './PasswordAuth.jsx';
+import { recordView } from '../lib/usage-events.js';
 
 // The steward board renders IN-DOOR for an owner/admin (Darrell 2026-07-07:
 // "she as an admin login on her front screen of her app, others say user
@@ -709,6 +710,7 @@ export default function MooreDoor({ business = null }) {
   // Bind the registry row FIRST so every section below reads this business.
   BIZ = business || getBusiness('moore-divahs');
   const [tab, setTab] = useState('moore'); // Moore Divahs first, always
+  useEffect(() => { recordView(`moore/${tab}`); }, [tab]); // counted as in every other app (DR-2534)
   // The chooser now lives at the BOTTOM, so a tap must carry the reader up to
   // the business they just picked — otherwise they land mid-page on a section
   // they never scrolled to.

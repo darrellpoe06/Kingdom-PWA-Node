@@ -1477,6 +1477,12 @@ const NODES = [
     writes: [{ res: 'db:church_walls', token: "'wall_put'" }, { res: 'db:church_wall_screens', token: "'wall_connect'" }, { res: 'db:church_wall_pieces', token: '.insert({ instance_id' }],
     seeds: [], ends: 'The congregation sees it on the wall.',
   }),
+  app('app/src/lib/church-wall-plan.js', {
+    id: 'church-wall-plan', name: 'A service planned ahead for the wall (DR-2530)', purpose: 'The media team plans what the wall shows for each part of a service, watches it before the day, and it goes up on time.',
+    reads: [{ res: 'db:church_wall_plans', token: "from('church_wall_plans')" }],
+    writes: [{ res: 'db:church_wall_plans', token: '.insert({ ...row' }],
+    seeds: [], ends: 'The service runs on the wall, one button at a time or by itself.',
+  }),
   app('app/src/lib/use-church-projects.js', {
     id: 'church-projects', name: 'The church\u2019s one project board (DR-2327)', purpose: 'Everybody in the church reads one board; the office changes it; what a steward\u2019s phone held before comes in once.',
     reads: [{ res: 'db:church_projects', token: "rpc('church_board'" }],

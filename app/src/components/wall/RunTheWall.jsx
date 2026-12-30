@@ -1,40 +1,19 @@
 // The controls of the church's LED wall (DR-2529): what is on it now, what is next, and one button that puts it up.
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import WallStage from './WallStage.jsx';
-import { Countdowns, Pictures, Videos, Words } from './WallChoices.jsx';
-import WordPicker from '../WordPicker.jsx';
-import { WALL_FITS } from '../WallPicture.jsx';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import WallPreview, { PictureFit } from './WallPreview.jsx';
+import PlanAhead from './PlanAhead.jsx';
+import RunningPlan from './RunningPlan.jsx';
+import WallChoices from './WallChoices.jsx';
 import { churchInstanceId } from '../../lib/church-instance.js';
 import { extractYoutubeId } from '../../lib/youtube-title-parse.js';
 import { compressImageFile } from '../../lib/image.js';
 import { loadChurchSite } from '../../lib/church-site.js';
 import { fetchPublicSermons } from '../../lib/choir-sync.js';
-import { BTN, CARD, MAIN, ON, RING, cover } from './wall-look.js';
+import { BTN, CARD, MAIN, ON, RING } from './wall-look.js';
 import * as wall from '../../lib/church-wall.js';
 
-const FITS = WALL_FITS.filter((f) => f.key !== 'scroll');
 const clock = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '');
 const hour = (iso) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-
-function Small({ scene, picture, label, children }) {
-  return (
-    <div>
-      <div className="text-sm font-semibold text-[#1A1815] mb-1">{label}</div>
-      <div className="w-full border-2 border-[#1A1815]" style={{ aspectRatio: '16 / 9' }}>
-        <WallStage
-          scene={scene}
-          picture={picture}
-          video={
-            scene?.kind === 'video' && (
-              <img src={cover(scene.video)} alt={scene.title || 'The video'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            )
-          }
-        />
-      </div>
-      {children}
-    </div>
-  );
-}
 
 function VideoOnTheWall({ video, there, time, steer }) {
   const [, tick] = useState(0);
@@ -128,20 +107,12 @@ function TheComputer({ screens, time, busy, onConnect, onTakeOff }) {
   );
 }
 
-const TABS = [
-  ['picture', 'Flyers and pictures'],
-  ['video', 'Videos and live'],
-  ['word', 'The Word'],
-  ['words', 'Your words'],
-  ['countdown', 'Countdown'],
-];
-
 export default function RunTheWall() {
   const [church, setChurch] = useState(undefined);
   const [now, setNow] = useState(undefined); // undefined: asking. null: not theirs to run.
   const [failed, setFailed] = useState(false);
   const [next, setNext] = useState(null);
-  const [tab, setTab] = useState('picture');
+  const [page, setPage] = useState('now');
   const [straight, setStraight] = useState(false);
   const [pieces, setPieces] = useState([]);
   const [flyers, setFlyers] = useState([]);
@@ -204,16 +175,16 @@ export default function RunTheWall() {
   }, [mayRun, church]);
 
   const showing = now?.showing || null;
-  const wanted = useMemo(() => [showing, next].filter((s) => s?.kind === 'picture' && s.piece).map((s) => s.piece), [showing, next]);
   const asked = useRef(new Set());
-  useEffect(() => {
-    wanted
-      .filter((id) => !asked.current.has(id))
-      .forEach((id) => {
-        asked.current.add(id);
-        wall.pieceForStaff(id).then((data) => setPictures((p) => ({ ...p, [id]: p[id] || data })));
+  const need = useCallback((scenes) => {
+    scenes
+      .filter((s) => s?.kind === 'picture' && s.piece && !asked.current.has(s.piece))
+      .forEach(({ piece }) => {
+        asked.current.add(piece);
+        wall.pieceForStaff(piece).then((data) => setPictures((p) => ({ ...p, [piece]: p[piece] || data })));
       });
-  }, [wanted]);
+  }, []);
+  useEffect(() => need([showing, next]), [need, showing, next]);
   const pictureOf = (s) => (s?.kind === 'picture' ? s.src || pictures[s.piece] || '' : '');
 
   const time = () => Date.now() + skew.current;
@@ -259,8 +230,31 @@ export default function RunTheWall() {
       } else missed.push(file.name);
     }
     setBusy('');
-    if (last) choose(last);
     if (missed.length) setSaid(`Not added: ${missed.join(', ')}. Try a JPG or a PNG.`);
+    return last;
+  };
+  const things = {
+    pieces,
+    flyers,
+    sermons,
+    pictureOf,
+    need,
+    adding: busy === 'add',
+    upload,
+    remove,
+    keepWords: async (name, scene) => {
+      if (!(await keep(name, scene))) setSaid('Those words could not be kept. Try again.');
+    },
+  };
+  const move = async (what) => {
+    setBusy('plan');
+    setSaid('');
+    const got = await what();
+    setBusy('');
+    if (!got.ok) setSaid('That did not go through. What was on the wall is still there. Try again.');
+    else bell.current?.ring();
+    await read();
+    return got.ok;
   };
   const connect = async () => {
     setBusy('connect');
@@ -291,12 +285,17 @@ export default function RunTheWall() {
     );
   }
   const screens = now.screens || [];
+  const run = now.run || {};
   const there = screens.find((s) => wall.isThere(s, time()));
   return (
     <div className="space-y-4" data-testid="run-the-wall">
       <div className={`${CARD} ${there ? '' : 'border-2 !border-[#B85838]'}`} role="status">
         <p className="text-base font-semibold text-[#1A1815]">
-          {there ? `The wall is connected: ${there.name}.` : screens.length ? 'The wall computer is not answering.' : 'No computer is the wall yet.'}
+          {there
+            ? `The wall is connected: ${there.name}.${there.says?.of ? ` It has ${there.says.ready} of ${there.says.of} pictures loaded for the next service.` : ''}`
+            : screens.length
+              ? 'The wall computer is not answering.'
+              : 'No computer is the wall yet.'}
         </p>
         {there && there.says?.sound === false && (
           <p className="text-base text-[#7A1F1F]">Somebody needs to press Start the wall on it once, for the full picture and the sound.</p>
@@ -310,90 +309,87 @@ export default function RunTheWall() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Small scene={showing} picture={pictureOf(showing)} label={`On the wall now: ${wall.sceneName(showing)}`}>
-          {now.put_by && (
-            <p className="text-sm text-[#5A5751] mt-1">
-              Put up by {now.put_by}, {hour(now.put_at)}
-            </p>
-          )}
-          {showing?.kind === 'video' && <VideoOnTheWall video={showing} there={there} time={time} steer={(more) => put({ ...showing, ...more })} />}
-        </Small>
-        <Small scene={next || { kind: 'black' }} picture={pictureOf(next)} label={next ? `Next: ${wall.sceneName(next)}` : 'Next: choose something below'}>
-          {next?.kind === 'picture' && (
-            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="How the picture fits the wall">
-              {FITS.map((f) => (
-                <button
-                  key={f.key}
-                  type="button"
-                  title={f.note}
-                  aria-pressed={(next.fit || 'soft') === f.key}
-                  className={`focus:outline focus:outline-2 ${(next.fit || 'soft') === f.key ? ON : BTN}`}
-                  onClick={() => choose({ ...next, fit: f.key })}
-                >
-                  {f.name}
-                </button>
-              ))}
-              {next.fit === 'fill' && (
-                <label className="flex items-center gap-2 text-sm font-semibold text-[#1A1815]">
-                  Slide
-                  <input type="range" min="0" max="100" value={next.at || 0} onChange={(e) => setNext({ ...next, at: Number(e.target.value) })} />
-                </label>
-              )}
-            </div>
-          )}
-          <button type="button" className={`${MAIN} w-full mt-2`} disabled={!next || busy === 'put'} onClick={() => put(next)}>
-            {busy === 'put' ? 'Putting it up…' : 'Put it on the wall'}
+      {run.plan && (
+        <RunningPlan
+          church={church}
+          run={run}
+          time={time}
+          busy={busy === 'plan'}
+          onGo={(plan, part) => move(() => wall.goTo(church, plan, part))}
+          onHold={(held) => move(() => wall.holdPlan(church, held))}
+          onEnd={() => move(() => wall.endPlan(church))}
+        />
+      )}
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Now or ahead">
+        {[
+          ['now', 'On the wall now'],
+          ['ahead', 'Plan ahead'],
+        ].map(([k, name]) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={page === k}
+            className={`focus:outline focus:outline-2 ${page === k ? ON : BTN}`}
+            onClick={() => setPage(k)}
+          >
+            {name}
           </button>
-        </Small>
+        ))}
       </div>
+      {page === 'ahead' && (
+        <PlanAhead
+          church={church}
+          things={things}
+          run={run}
+          onStart={async (plan, part) => (await move(() => wall.goTo(church, plan, part))) && setPage('now')}
+        />
+      )}
+
+      {page === 'now' && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <WallPreview scene={showing} picture={pictureOf(showing)} label={`On the wall now: ${wall.sceneName(showing)}`}>
+            {now.put_by && (
+              <p className="text-sm text-[#5A5751] mt-1">
+                Put up by {now.put_by}, {hour(now.put_at)}
+              </p>
+            )}
+            {showing?.kind === 'video' && <VideoOnTheWall video={showing} there={there} time={time} steer={(more) => put({ ...showing, ...more })} />}
+          </WallPreview>
+          <WallPreview
+            scene={next || { kind: 'black' }}
+            picture={pictureOf(next)}
+            label={next ? `Next: ${wall.sceneName(next)}` : 'Next: choose something below'}
+          >
+            <PictureFit scene={next} onFit={choose} onSlide={setNext} />
+            <button type="button" className={`${MAIN} w-full mt-2`} disabled={!next || busy === 'put'} onClick={() => put(next)}>
+              {busy === 'put' ? 'Putting it up…' : 'Put it on the wall'}
+            </button>
+          </WallPreview>
+        </div>
+      )}
       {said && (
         <p className="text-base text-[#7A1F1F] font-semibold" role="alert">
           {said}
         </p>
       )}
 
-      <div className={`${CARD} space-y-3`}>
-        <div className="flex flex-wrap gap-2 items-center">
-          <button type="button" className={BTN} onClick={() => put({ kind: 'welcome' })}>
-            Welcome screen now
-          </button>
-          <button type="button" className={BTN} onClick={() => put({ kind: 'black' })}>
-            Black now
-          </button>
-          <label className="flex items-center gap-2 min-h-[44px] text-base text-[#1A1815]">
-            <input type="checkbox" className="w-5 h-5" checked={straight} onChange={(e) => setStraight(e.target.checked)} /> Send each choice straight to the
-            wall
-          </label>
-        </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="What to put on the wall">
-          {TABS.map(([k, name]) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={tab === k}
-              className={`focus:outline focus:outline-2 ${tab === k ? ON : BTN}`}
-              onClick={() => setTab(k)}
-            >
-              {name}
+      {page === 'now' && (
+        <div className={`${CARD} space-y-3`}>
+          <div className="flex flex-wrap gap-2 items-center">
+            <button type="button" className={BTN} onClick={() => put({ kind: 'welcome' })}>
+              Welcome screen now
             </button>
-          ))}
+            <button type="button" className={BTN} onClick={() => put({ kind: 'black' })}>
+              Black now
+            </button>
+            <label className="flex items-center gap-2 min-h-[44px] text-base text-[#1A1815]">
+              <input type="checkbox" className="w-5 h-5" checked={straight} onChange={(e) => setStraight(e.target.checked)} /> Send each choice straight to the
+              wall
+            </label>
+          </div>
+          <WallChoices things={things} onPick={choose} />
         </div>
-        {tab === 'picture' && <Pictures pieces={pieces} flyers={flyers} busy={busy === 'add'} onPick={choose} onUpload={upload} onRemove={remove} />}
-        {tab === 'video' && <Videos sermons={sermons} onPick={choose} />}
-        {tab === 'word' && <WordPicker onSlide={(slide) => choose({ kind: 'word', slide })} />}
-        {tab === 'words' && (
-          <Words
-            pieces={pieces}
-            onPick={choose}
-            onRemove={remove}
-            onKeep={async (name, scene) => {
-              if (!(await keep(name, scene))) setSaid('Those words could not be kept. Try again.');
-            }}
-          />
-        )}
-        {tab === 'countdown' && <Countdowns onPick={choose} />}
-      </div>
+      )}
 
       <TheComputer
         screens={screens}

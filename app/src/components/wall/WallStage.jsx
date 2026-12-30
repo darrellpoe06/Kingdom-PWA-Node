@@ -43,10 +43,12 @@ function Fitted({ watch, children, style }) {
 }
 const size = (share) => `calc(${share}cqh * var(--fit, 1) * var(--ask, 1))`;
 
-function Countdown({ s, look }) {
-  const [now, setNow] = useState(() => Date.now());
+function Countdown({ s, look, clock }) {
+  const [now, setNow] = useState(clock);
+  const read = useRef(clock);
+  read.current = clock;
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 250);
+    const id = setInterval(() => setNow(read.current()), 250);
     return () => clearInterval(id);
   }, []);
   const left = leftUntil(s.until, now);
@@ -61,7 +63,7 @@ function Countdown({ s, look }) {
 }
 
 /** `picture`: the address of the picture to draw. `video`: what to draw where a video goes (the wall gives the player; a preview its cover). */
-export default function WallStage({ scene, picture = '', video = null, style }) {
+export default function WallStage({ scene, picture = '', video = null, style, clock = Date.now }) {
   const s = scene || { kind: 'welcome' };
   const look = LOOKS[s.look] || LOOKS.dark;
   let body;
@@ -146,7 +148,7 @@ export default function WallStage({ scene, picture = '', video = null, style }) 
       </Fitted>
     );
   } else if (s.kind === 'countdown') {
-    body = <Countdown s={s} look={look} />;
+    body = <Countdown s={s} look={look} clock={clock} />;
   } else if (s.kind === 'welcome') {
     body = (
       <Fitted watch="welcome" style={{ alignItems: 'center', textAlign: 'center' }}>

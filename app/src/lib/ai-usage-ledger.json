@@ -2908,6 +2908,21 @@
       "notes": "Measured from main's previous push (3bae4cac1, pm14, 22:16:10Z) to this lesson's commit (22:44:55Z) = 0.48 h. THAT NUMBER SUBSTANTIALLY UNDERSTATES THE REAL WORK and the reason is on the record rather than smoothed over: everything before the first commit is not in it - reading the 8,924-character send, the duplicate scan across every course and class module, the 38-reference census over app/src and docs/decisions, three refused attempts at the maintainers' primary documentation, the repo-wide systemic measurement of 96 workflows and 6 NAS loops, four passes to settle the reading ladder, a hand rewrite of the senior band after a scripted substitution damaged it, and TWO container restarts that stopped the run mid-build. No per-task tokens or price are exposed by this harness, so tokens and cost stay null rather than being filled with a guess. Estimate is this session's own, for a 69th course lesson carrying five reader versions (child 1584, youth 2290, teen 2356, senior 2814, adult 2967 prose words), two authored parables, 38 references fetched verbatim from the KJV corpus and pinned in 39 spans, a 35-case gate proven to catch, a decision record, a session note, a trust-but-verify audit whose three primary roads were all refused, and a systemic architecture finding traced to named files."
     },
     {
+      "id": "a-service-is-planned-ahead",
+      "date": "2026-12-29",
+      "task": "Services planned ahead for the LED wall",
+      "drs": [
+        "DR-2530"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2,
+      "estimateWithoutAiHours": 20,
+      "notes": ""
+    },
+    {
       "id": "dr-1877-lesson-train",
       "date": "2026-12-15",
       "task": "Carry 18 waiting lessons on one tested branch",
@@ -15409,6 +15424,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 14,
       "notes": "Row 65241324-4953-4336-a2cf-df3d9965add1. Personal work story taught generically; the other person's realization taught as a reading."
+    },
+    {
+      "id": "one-app-at-a-time",
+      "date": "2026-12-29",
+      "task": "Our apps on sliding tabs with honest counts",
+      "drs": [
+        "DR-2534"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "no-outside-system-is-the-only-door",
