@@ -270,7 +270,7 @@ export const MORE_QUESTIONS = [
     '',
   ],
   [
-    /^why are (some )?(people|kids|families|we) (rich|poor)|^why (is|are) .*poor/,
+    /^why are (some )?(people|kids|families|we) (rich|poor)|^why (is|are) .*\bpoor\b/,
     `There are many reasons. Some people work and save, some were given a lot, and some had things taken from them or were never paid fairly. Being rich does not make someone better. "The rich and poor meet together: the LORD is the maker of them all." (Proverbs 22:2) He made us both, and He tells the ones who have more to share and to be fair.`,
     'll322-why-should-he-take-away-thy-bed',
   ],
