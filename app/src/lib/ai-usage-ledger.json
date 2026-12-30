@@ -13577,6 +13577,21 @@
       "notes": ""
     },
     {
+      "id": "l688-she-openeth-her-mouth-with-wisdom",
+      "date": "2026-12-30",
+      "task": "Lesson train 36: L688 from an app row (a wife's voice and the comments)",
+      "drs": [
+        "DR-2572"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "matrix-0319-renter-seat-2026-11-13",
       "date": "2026-11-13",
       "task": "The matrix's one-person-one-house leg red on two runs: the 0319 smoke seated a renter role instance_members never had; the smoke now seats viewer and the withdraw CI bootstrap carries the live eight-role wall, proven to catch locally",
@@ -14095,6 +14110,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 7,
       "notes": "The release moved into the database (0347) so no process state stands between a dead claim and its release; 90 min is twice the longest honest build, 3 retries, then held-and-never-finished on the row. Proven to catch: removing the wake call leaves the ask empty. A real-PostgreSQL smoke walks 11 fixture rows."
+    },
+    {
+      "id": "l687-honor-to-whom-honor",
+      "date": "2026-12-30",
+      "task": "Lesson train 36: L687 from an app row (a couple judged online)",
+      "drs": [
+        "DR-2571"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "lesson-pipeline-2026-11-13",
