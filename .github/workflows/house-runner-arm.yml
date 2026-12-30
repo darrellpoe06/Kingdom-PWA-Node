@@ -140,7 +140,12 @@ jobs:
             echo "newest version records:"; ls -lt --time-style=+%FT%T $D/versions 2>/dev/null | head -14 | cut -c30-120; echo "records today: $(find $D/versions -name "*.json" -newermt "$(date +%F)" | wc -l)"
             python3 $R/why_the_builds_failed.py 2>&1 | tail -n 70 | cut -c1-400
             echo "== builder journal, marking lines (DR-2343 mark_shipped; ids and errors only, never a body)"
-            (journalctl -u poetech-lesson-builder --since "-12h" --no-pager 2>/dev/null || sudo -n journalctl -u poetech-lesson-builder --since "-12h" --no-pager 2>/dev/null || echo "(no journal this user can read)") | grep -E "could not be marked|left the line|connection lost|listening on" | tail -n 15 | cut -c1-400' || true
+            (journalctl -u poetech-lesson-builder --since "-12h" --no-pager 2>/dev/null || sudo -n journalctl -u poetech-lesson-builder --since "-12h" --no-pager 2>/dev/null || echo "(no journal this user can read)") | grep -E "could not be marked|left the line|connection lost|listening on" | tail -n 15 | cut -c1-400
+            echo "== the builder clone: its main, and the mark_shipped search timed (read-only)"
+            C=/volume1/PoeTech/lesson-builder/repo; GG="git -c safe.directory=* -C $C"
+            echo "clone main: $($GG log -1 --format=%h_%cI refs/remotes/origin/main 2>&1 | head -1)"
+            s=$(date +%s); out=$(timeout 300 $GG grep -l -F -e f6992c5c-1ffa-4ad8-aeca-bae50cf8f32b -e 82ad1de4-dc5d-4733-a1af-b04075a8b2f4 refs/remotes/origin/main -- app/src/lib/living-lessons/ app/src/lib/sovereign-ai-lessons/ "scripts/*-fill.mjs" 2>&1); rc=$?
+            echo "grep rc=$rc seconds=$(( $(date +%s) - s )) hits=$(printf "%s" "$out" | grep -c "origin/main:") first=$(printf "%s" "$out" | head -2 | cut -c1-160 | tr "\n" " ")"' || true
           # The lesson queue census the NAS wrote itself (counts and reasons, no row text).
           ssh -i "$k" -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 \
             'f=$(ls -t /volume1/PoeTech/lesson-queue-census/*.json 2>/dev/null | head -1); echo "census-file=$f"; head -c 6000 "$f"; echo' || true
