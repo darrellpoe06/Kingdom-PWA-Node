@@ -151,6 +151,18 @@ jobs:
           ls -l "$K" | cut -c1-10; ssh-keygen -y -f "$K"; ssh-keygen -lf "$K.pub"
           EOS
 
+      # THE HOUSE SIGNS IN AS ITSELF (DR-2338). From the NAS, with its own key, as the account that belongs to no person.
+      # This log is public, so it says yes, no and how many, and names nobody.
+      - name: The house signs in to the tower as itself
+        if: matrix.side == 'LEFT'
+        run: |
+          ssh -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 dpoe@100.70.190.47 'sh -s' <<'EOS' || echo "::warning::the house could not sign in to the LEFT tower as poetech-svc"
+          T="ssh -i $HOME/.ssh/poetech-towers -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new poetech-svc@100.69.19.13"
+          $T hostname || exit 1
+          PS='$ProgressPreference="SilentlyContinue"; $a=([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); "administrator=$a"; "church account=" + [bool](Get-LocalUser lovecorner -ErrorAction SilentlyContinue); "stays up by itself=" + [bool](Get-ScheduledTask PoeTech-StayUp -ErrorAction SilentlyContinue); foreach ($s in "sshd","Tailscale","RustDesk") { $x=Get-Service $s -ErrorAction SilentlyContinue; "$s=" + $x.Status + "/" + $x.StartType }; foreach ($p in "obs64","claude","ollama","chrome","ATEM Software Control") { "$p running=" + [bool](Get-Process $p -ErrorAction SilentlyContinue) }; "free GB on C=" + [int]((Get-PSDrive C).Free/1GB)'
+          $T powershell -NoProfile -EncodedCommand "$(printf %s "$PS" | iconv -t UTF-16LE | base64 | tr -d '\n')"
+          EOS
+
       # WHAT ANSWERS NEEDS NO KEY (DR-1931). A TCP probe asks the box whether it
       # is there; it does not ask to be let in. So both ports are measured FIRST
       # and UNCONDITIONALLY, before any key is offered and whatever the key then
