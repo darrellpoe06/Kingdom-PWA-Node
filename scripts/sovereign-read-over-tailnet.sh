@@ -336,6 +336,11 @@ elif [ "$MODE" = "homes" ]; then
       ||' forms='||(SELECT count(*) FROM public.tenant_portal_requests q WHERE q.requested_by=u.id)
       ||' doors='||coalesce((SELECT string_agg(DISTINCT coalesce(e.door,'?'),',') FROM public.usage_events e WHERE e.owner=u.id AND e.at>now()-interval '7 days'),'none')
       FROM auth.users u WHERE u.created_at>now()-interval '7 days' OR u.last_sign_in_at>now()-interval '3 days' ORDER BY u.created_at"
+  echo "---VOICES---"
+  psql_q "SELECT 'enrollment | '||coalesce(e.label,'')||' | '||coalesce(e.display_name,'')||' | status='||coalesce(e.status,'')||' | consented='||coalesce(e.consented_at::date::text,'no')||' | path='||coalesce(e.sample_path,'none')||' | sent='||coalesce(e.sample_sent_at::text,'never')||' | why='||coalesce(e.reason,'') FROM voice_enrollments e"
+  psql_q "SELECT 'profile | '||v.person_key||' | '||coalesce(v.display_name,'')||' | consent='||coalesce(v.consent_state,'')||' | '||coalesce(v.provider_hint,'')||' | meta keys='||coalesce((SELECT string_agg(k,',') FROM jsonb_object_keys(v.meta) k),'')||' | bytes='||length(v.meta::text)||' | '||v.updated_at::date FROM voice_profiles v"
+  psql_q "SELECT 'file | '||o.bucket_id||' | '||o.name||' | '||coalesce(o.metadata->>'size','?')||' | '||coalesce(o.metadata->>'mimetype','')||' | '||o.created_at::date FROM storage.objects o WHERE o.name ILIKE '%voice%' OR o.name ILIKE '%enroll%' OR o.name ILIKE '%sample%' ORDER BY o.created_at DESC LIMIT 30"
+  psql_q "SELECT 'bucket | '||bucket_id||' | '||count(*) FROM storage.objects GROUP BY 1"
 elif [ "$MODE" = "church" ]; then
   # Who belongs to the church app, what each one was given, and what they asked for (DR-2523). Always locked. Central time.
   echo "---CHURCH-PEOPLE---"
