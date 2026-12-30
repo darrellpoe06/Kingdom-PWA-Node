@@ -126,7 +126,7 @@ export const STALL_MS = 30000;
 // resolves false: no voice of the same kind, the screen off) hands the rest
 // on, as before, so DR-1482's hold still decides there. A piece with no word
 // in it is never asked for: its highlight passes and nothing is said.
-export function createClipQueue({ chunks, fetchClip, fetchFresh = null, standIn = null, audio, rate = 1, onProgress, onWithin = null, onPiece, onEnd, onFallback, onPosition, onPace, paceFor, revoke, now = () => Date.now(), schedule = null, unschedule = null }) {
+export function createClipQueue({ chunks, fetchClip, fetchFresh = null, standIn = null, audio, rate = 1, onProgress, onWithin = null, onPiece, onEnd, onFallback, onPosition, onPace, paceFor, shape = null, revoke, now = () => Date.now(), schedule = null, unschedule = null }) {
   const urls = new Map();       // index -> Promise<{url}|{error}>
   // THE VOICE IS ASKED AGAIN AT THE NEW PACE (2026-10-07, DR-0794; Darrell:
   // "Why does the male voice sound like it's slowing down while it's
@@ -138,6 +138,13 @@ export function createClipQueue({ chunks, fetchClip, fetchFresh = null, standIn 
   // again at that pace, and the element stretches only the piece already on
   // it. `fetchClip(text, i, pace)` receives the pace to ask for.
   let pace = typeof paceFor === 'function' ? paceFor(rate) : null;
+  // THE PITCH REACHES THE RECORDING (DR-2568): every piece passes through `shape`
+  // before it is handed to the element, so Deepest to Highest is heard.
+  const shaped = (got) => {
+    if (typeof shape !== 'function' || !got || !got.url) return got;
+    const next = shape(got);
+    return next && typeof next.then === 'function' ? next.catch(() => got) : next; // nothing to change: no wait at all
+  };
   // THE PAUSE IS MEASURED (2026-10-07, DR-0786; Darrell: "longer pauses...
   // over time... why?"). From the moment one piece ends (or play is asked)
   // to the moment the next is on the element: that is the silence the
@@ -225,7 +232,8 @@ export function createClipQueue({ chunks, fetchClip, fetchFresh = null, standIn 
       const p = Promise.resolve().then(() => fetchFresh(chunks[i].text, i, pace))
         .catch((e) => ({ error: (e && e.message) || 'fetch-failed' }));
       urls.set(i, p);
-      return p.then((got) => { if (urls.get(i) === p) ready.set(i, got); if (stopped) return false; return startPiece(i, got, false); });
+      const go = (got) => { if (urls.get(i) === p) ready.set(i, got); if (stopped) return false; return startPiece(i, got, false); };
+      return p.then((r) => { const next = shaped(r); return next && typeof next.then === 'function' ? next.then(go) : go(next); });
     }
     // Two pieces in a row is the voice gone, not one bad piece: the rest is
     // handed on, as before, rather than asking the road twice per sentence.
@@ -264,7 +272,11 @@ export function createClipQueue({ chunks, fetchClip, fetchFresh = null, standIn 
     if (!urls.has(i)) {
       const p = Promise.resolve().then(() => fetchClip(chunks[i].text, i, pace))
         .catch((e) => ({ error: (e && e.message) || 'fetch-failed' }))
-        .then((r) => { if (urls.get(i) === p) ready.set(i, r); return r; });
+        .then((r) => {
+          const keep = (x) => { if (urls.get(i) === p) ready.set(i, x); return x; };
+          const next = shaped(r);
+          return next && typeof next.then === 'function' ? next.then(keep) : keep(next);
+        });
       urls.set(i, p);
     }
     return urls.get(i);
@@ -462,6 +474,42 @@ export function createClipQueue({ chunks, fetchClip, fetchFresh = null, standIn 
         if (index >= 0) { for (let k = 1; k <= PREFETCH_AHEAD; k++) want(index + k); }
       }
       applyRate();
+    },
+    /**
+     * The pitch was changed (DR-2568): the sentence being heard goes on from the
+     * same word at the new pitch, and every piece in hand is made again from its
+     * own recording. Nothing is asked of the voice twice. A paused reading stays
+     * paused. A joined file is let go; the caller joins again at the new pitch.
+     */
+    async reshape() {
+      if (stopped || index < 0 || typeof shape !== 'function') return false;
+      const i = index;
+      const from = joined ? joined.offsets[i] || 0 : 0;
+      const old = joined;
+      const held = [...urls.entries()];
+      releaseJoin(pendingJoin); pendingJoin = null;
+      for (const [k, p] of held) {
+        ready.delete(k);
+        const again = p.then(shaped).then((r) => { if (urls.get(k) === again) ready.set(k, r); return r; });
+        urls.set(k, again);
+      }
+      const got = await want(i);
+      if (stopped || index !== i || joined !== old || !got || !got.url) return false;
+      const at = Math.max(0, timeNow() - from);
+      const paused = audio.paused === true;
+      joined = null; releaseJoin(old);
+      pieceSpeed = Number(got.speed) > 0 ? Number(got.speed) : 1;
+      try { audio.src = got.url; } catch (_) { /* fake */ }
+      const seek = () => { try { if (index === i && !joined && at > 0.05) audio.currentTime = at; } catch (_) { /* before metadata */ } };
+      seek();
+      try {
+        const once = () => { try { audio.removeEventListener('loadedmetadata', once); } catch (_) { /* ignore */ } if (Number(audio.currentTime) + 0.25 < at) seek(); };
+        audio.addEventListener('loadedmetadata', once);
+      } catch (_) { /* a fake */ }
+      applyRate();
+      for (let k = 1; k <= PREFETCH_AHEAD; k++) want(i + k);
+      if (paused) return true;
+      return playNow(i);
     },
     /** The pace the voice is asked for now (null when the caller gave no paceFor). */
     get pace() { return pace; },

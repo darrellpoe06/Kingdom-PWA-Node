@@ -33,6 +33,7 @@
 // every read falls back, every write is best-effort.
 
 export const VOICE_SHAPE_KEY = 'poetech.voice.shape.v1';
+export const VOICE_SHAPE_EVENT = 'poetech-voice-shape';
 export const DEFAULT_PITCH = 1.0;
 export const MIN_PITCH = 0.5;
 export const MAX_PITCH = 1.8;
@@ -123,6 +124,8 @@ export function saveVoiceShape(voiceId, shape, storage) {
       else s.setItem(VOICE_SHAPE_KEY, JSON.stringify(all));
     }
   } catch { /* best-effort */ }
+  // Whatever is reading aloud right now hears it at once, this panel's reader or the lesson's own player (DR-2568).
+  try { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(VOICE_SHAPE_EVENT, { detail: { voiceId, pitch } })); } catch { /* best-effort */ }
   return all;
 }
 

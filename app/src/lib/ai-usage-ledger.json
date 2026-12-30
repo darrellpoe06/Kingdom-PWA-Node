@@ -4059,6 +4059,21 @@
       "notes": "Official hosts did not resolve from the sandbox; read as search-indexed text; tiers are in the record."
     },
     {
+      "id": "voice-pitch-2026-12-30",
+      "date": "2026-12-30",
+      "task": "The pitch changes a recorded voice",
+      "drs": [
+        "DR-2568"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
       "id": "smaller-words-2547",
       "date": "2026-12-30",
       "task": "Smaller words, changed on the screen itself",
@@ -5987,6 +6002,21 @@
       "wallClockHours": 1.4,
       "estimateWithoutAiHours": 6,
       "notes": "The two ratchet files conflict on every landing and were resolved by hand twice the same day, which is quadratic in open branches. The resolver unions raises, re-bases our entries keeping each delta, and defers the ceiling to each guard's own down-only --generate and check so it never invents a measurement. 11 new checks on the real 2026-11-06 numbers; one expected-refusal check proved the code wrong rather than the test."
+    },
+    {
+      "id": "l686-doers-of-the-word",
+      "date": "2026-12-30",
+      "task": "Lesson train 35: L686 from an app row (a testimony of believing without obeying)",
+      "drs": [
+        "DR-2565"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-2010-credit-and-say-it-once",

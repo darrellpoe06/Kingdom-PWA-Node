@@ -25,6 +25,7 @@ import { buildStandInAssignments, resolveVoiceURIForId, standInPitch } from './v
 // A VOICE KEEPS ITS OWN PITCH (DR-0801): picking a voice brings back the
 // sound shaped for it, so one engine voice can be several readers.
 import { loadVoiceShapes, saveVoiceShape, shapeFor, clampPitch, nextPitch } from './voice-shape.js';
+import { needsShape, shapeBlob, shapeGot, swapOnElement } from './voice-pitch-clip.js'; // the same pitch on a recorded voice (DR-2568)
 import { loadPersonaVoiceMap } from './persona-voice-prefs.js';
 import { NO_SUCH_VOICE, isVoiceServiceReady, synthesizeSpeech, activeVoiceEndpoint, builtInVoiceSupport, voiceServiceHealth, voiceServiceEngine, probeVoiceService, speakTimeoutFor, mayAttemptStudio, isStudioRoadProblem, synthesizeLite, mayTryLiteVoice, markLiteVoiceMiss, isPlayRefusal, liteVoiceReasonText, firstTimeoutFor, SPEAK_TIMEOUT_MS, voiceSpeedFor, residualRate } from './voice-service.js';
 import { chunkForClips, createClipQueue, speakPieceOnPhone } from './clip-queue.js';
@@ -236,17 +237,27 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
   // carries it per piece (lib/clip-queue.js). A reading saved on the device is
   // 1x pieces and is stretched exactly as before.
   const audioSpeedRef = useRef(1);
+  const studioClipRef = useRef(null); // the one long studio clip, made again at a new pitch
 
   // THE SHAPE KEPT FOR EACH VOICE (DR-0801). Pitch belongs to the VOICE, not
   // to the device: pick a voice and the pitch shaped onto it comes back, so a
   // device that offers one engine voice still offers several readers.
   const [voiceShapes, setVoiceShapes] = useState(() => loadVoiceShapes());
   const pitch = shapeFor(voiceId, voiceShapes).pitch;
+  const pitchRef = useRef(pitch);
+  pitchRef.current = pitch;
+  const rejoinRef = useRef(null); // the reading playing now, joined into one file again after its pitch moved
   /** Shape the voice being used now; kept on this device, applied at once. */
   const setPitch = useCallback((p) => {
     const next = clampPitch(p);
     setVoiceShapes(saveVoiceShape(voiceId, { pitch: next }));
     if (typeof tts.setPitch === 'function') tts.setPitch(next);
+    pitchRef.current = next;
+    // A recorded voice is changed too, from the word it is on (DR-2568).
+    const q = queueRef.current;
+    if (q && typeof q.reshape === 'function') {
+      Promise.resolve(q.reshape()).then((ok) => { if (ok && queueRef.current === q && rejoinRef.current) rejoinRef.current(); }).catch(() => { /* the piece playing goes on */ });
+    } else if (studioClipRef.current) studioClipRef.current();
     return next;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voiceId]);
@@ -700,7 +711,11 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
       const blobs = [head, ...await Promise.all(ks.slice(1).map((k) => cache.get(k).catch(() => null)))];
       const missing = blobs.findIndex((b) => !b);
       if (missing >= 0) { trip().note('join-missed', { reason: 'missing-piece', i: missing, of: ks.length, speed: sp }); return null; }
-      const j = await joinClipBlobs(blobs);
+      // Joined at the pitch that was picked (DR-2568), a piece at a time so the page stays quick.
+      const at = pitchRef.current;
+      let voiced = blobs;
+      if (needsShape({ url: '1' }, at)) { voiced = []; for (const b of blobs) voiced.push(await shapeBlob(b, at)); }
+      const j = pitchRef.current === at ? await joinClipBlobs(voiced) : null;
       if (!j) { trip().note('join-missed', { reason: 'not-joinable', of: ks.length, bytes: blobs.reduce((n, b) => n + (b.size || 0), 0), speed: sp }); return null; }
       trip().note('join', { pieces: ks.length, bytes: j.blob.size, seconds: Math.round(j.duration || 0), speed: sp, stretched, buildMs: Date.now() - t0 });
       return { url: URL.createObjectURL(j.blob), offsets: j.offsets, duration: j.duration, speed: sp };
@@ -755,6 +770,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
       standIn: (t, i, why) => { trip().note('stand-in', { i, reason: why }); return speakPieceOnPhone({ text: t, pin: readingPinRef.current, rate: rateRef.current, hidden: pageHidden(), say: setNotice }); }, // one piece, then the NAS voice again (DR-1498)
       // The pace of every piece, measured (DR-0794): the trip says it in one line.
       onPace: (d) => { if (queueRef.current === q) trip().note('pace', d); },
+      shape: (got) => (needsShape(got, pitchRef.current) ? shapeGot(got, pitchRef.current) : got),
       revoke: (u) => { try { URL.revokeObjectURL(u); } catch (_) { /* ignore */ } },
       onProgress: (f) => setCloudProgress(f),
       onWithin: (i, f) => setCloudWithin({ piece: i, f }),
@@ -810,6 +826,15 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     setCloudPlaying(true); setCloudPaused(false); setCloudProgress(0);
     markVoice('audio');
     if (whole) q.join(whole);
+    // The whole reading as one file at the pitch and pace of now; let go of if either moved while it was made.
+    const joinNow = async () => {
+      const at = pitchRef.current;
+      if (q.pace !== pinned) return;
+      const j = await joinFromDevice(pinned);
+      if (!j) return;
+      if (queueRef.current !== q || pitchRef.current !== at || q.pace !== pinned || !q.join(j)) { try { URL.revokeObjectURL(j.url); } catch (_) { /* ignore */ } }
+    };
+    rejoinRef.current = joinNow;
     const ok = await q.start();
     // CACHE-AHEAD: with the first piece playing, the rest of the reading comes
     // down two at a time — the NAS voice's own cap, so no request of ours is
@@ -829,9 +854,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
           // joined file at the old pace would be stretched. The reading stays
           // piece by piece at the pace it is asking for now.
           if (q.pace !== pinned) return;
-          const j = await joinFromDevice(pinned);
-          if (!j) return;
-          if (queueRef.current !== q || !q.join(j)) { try { URL.revokeObjectURL(j.url); } catch (_) { /* ignore */ } }
+          await joinNow();
         })
         .catch(() => { /* a piece not kept is fetched when it is reached */ });
     }
@@ -1056,6 +1079,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
         if (i === 0 && !served && at === pinned) { served = true; return Promise.resolve(first); }
         return speakPiece(t, SPEAK_TIMEOUT_MS, at);
       },
+      shape: (got) => (needsShape(got, pitchRef.current) ? shapeGot(got, pitchRef.current) : got),
       revoke: (u) => { try { URL.revokeObjectURL(u); } catch (_) { /* ignore */ } },
       onProgress: (f) => setCloudProgress(f),
       onWithin: (i, f) => setCloudWithin({ piece: i, f }),
@@ -1080,6 +1104,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     audioRef.current = a;
     setCloudPlaying(true); setCloudPaused(false); setCloudProgress(0);
     markVoice('audio');
+    rejoinRef.current = null;
     const ok = await q.start();
     return ok || queueRef.current === null ? { ok: true } : { error: 'play-refused' };
   }, [studioHealth, setNotice, playLiteVoice, markVoice]);
@@ -1210,9 +1235,12 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     // a refusal is remembered so the round trip is paid once.
     if (isSystemVoiceId(voiceId) && sovereignVoiceReady && builtInVoiceSupport() !== 'no') {
       const clipSpeed = voiceSpeedFor(rateRef.current);
-      const { url, error } = await synthesizeSpeech({
+      const { url: made, error } = await synthesizeSpeech({
         text: toSpokenForm(clean), voiceId: SYSTEM_VOICE.id, allowBuiltIn: true, speed: clipSpeed,
       });
+      let clip = { url: made };
+      if (!error && needsShape(clip, pitchRef.current)) clip = await shapeGot(clip, pitchRef.current);
+      const url = clip.url;
       if (!currentGen(gen)) { if (url) { try { URL.revokeObjectURL(url); } catch (_) { /* ignore */ } } return; }
       if (!error && url) {
         const ep = activeVoiceEndpoint();
@@ -1220,7 +1248,9 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
           setNotice('Read via the vendor bridge — a recorded gap; arming the church’s own voice studio closes it.');
         }
         try {
-          const a = new Audio(url); audioRef.current = a; audioSpeedRef.current = clipSpeed; setCloudPlaying(true); setCloudProgress(0); markVoice('audio');
+          const a = new Audio(url); audioRef.current = a;
+          studioClipRef.current = async () => { if (audioRef.current === a) clip = await swapOnElement(a, clip, pitchRef.current); };
+          audioSpeedRef.current = clipSpeed; setCloudPlaying(true); setCloudProgress(0); markVoice('audio');
           // The chosen speed applies to the clip from its first second — the
           // voice spoke at clipSpeed, the element takes the remainder — and a
           // device that refuses the rate says so instead of quietly reading slow.
@@ -1245,7 +1275,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
             });
             if (f != null) setCloudProgress(f);
           };
-          a.onended = () => { setCloudPlaying(false); setCloudProgress(0); try { URL.revokeObjectURL(url); } catch (_) {} trip().end('ended'); };
+          a.onended = () => { setCloudPlaying(false); setCloudProgress(0); try { URL.revokeObjectURL(clip.url); } catch (_) {} studioClipRef.current = null; trip().end('ended'); };
           // A mid-clip failure is NOT silence: hand the same text to the device
           // engine so the reader keeps hearing the lesson.
           a.onerror = () => {
