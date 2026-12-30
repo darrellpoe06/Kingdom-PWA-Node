@@ -190,11 +190,22 @@ describe('voices downloaded once', () => {
     expect((await get('One.', 0, 1)).url).toBe('blob:w');
     await get('Two.', 1, 1);
     expect(asked).toEqual(['kristin', 'female', 'female']);
-    const same = liteClipFor('female', { synth: async () => ({ url: 'b', blob: { size: 4 } }), cache: () => ({ get: async () => null, put: async (k) => kept.push(k) }), kept: () => false, mayAsk: () => true });
+    const same = liteClipFor('female', {
+      synth: async () => ({ url: 'b', blob: { size: 4 } }),
+      cache: () => ({ get: async () => null, put: async (k) => kept.push(k) }),
+      kept: () => false,
+      mayAsk: () => true,
+    });
     await same('One.', 0, 1);
     expect(kept[2], 'kept under the woman’s own name').toBe(kept[0]);
     const put = vi.fn();
-    await createClipSource({ keys: ['k'], cache: { get: async () => null, put }, fetchBlob: async () => ({ blob: { size: 4 }, keep: false }), makeUrl: () => 'u', isAudio: async () => true }).clip(0);
+    await createClipSource({
+      keys: ['k'],
+      cache: { get: async () => null, put },
+      fetchBlob: async () => ({ blob: { size: 4 }, keep: false }),
+      makeUrl: () => 'u',
+      isAudio: async () => true,
+    }).clip(0);
     expect(put).not.toHaveBeenCalled();
   });
 
