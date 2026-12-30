@@ -55,3 +55,32 @@ it('a picture is lifted above the people, whole, and goes back', () => {
   act(() => root.render(createElement(WallStage, { scene: picks.at(-1), picture: 'x.jpg' })));
   expect(box.querySelector('[data-testid="wall-stage-picture"]').style).toMatchObject({ height: `${WORDS_END + 6}%`, objectFit: 'contain' });
 });
+
+it('bigger words may run past the top half and are never cut there; a tap brings them back to it (DR-2559)', () => {
+  let scene = { kind: 'word', slide: scenes.word.slide };
+  const draw = () => {
+    const el = createElement('div', null, createElement(WallStage, { scene }), createElement(PictureFit, { scene, onFit: (s) => (scene = s), onSlide: () => {} }));
+    if (box?.isConnected) act(() => root.render(el));
+    else show(el);
+  };
+  const press = (t) => act(() => [...box.querySelectorAll('button')].find((b) => b.textContent.includes(t)).click());
+  const room = () => words().getAttribute('style');
+  draw();
+  expect(room()).toContain(`${100 - WORDS_END}cqh`);
+  press('Bigger words');
+  draw();
+  expect(scene).toMatchObject({ past: true, size: 1.25 });
+  expect(room()).not.toContain(`${100 - WORDS_END}cqh`);
+  expect(words().style.overflow).toBe('');
+  expect(words().firstChild.style.minHeight).toBe(`${WORDS_END - 5}cqh`); // small enough, they still stand in the top half
+  press('Top half');
+  draw();
+  expect(room()).toContain(`${100 - WORDS_END}cqh`);
+});
+it('a countdown of days keeps its time in one piece and lets the days take their own line', () => {
+  show(createElement(WallStage, { clock: () => 0, scene: { kind: 'countdown', title: 'Happy New Year in', size: 1.8, until: new Date(133615000).toISOString() } }));
+  const timer = box.querySelector('[role="timer"]');
+  expect(timer.textContent).toBe('1 day 13:06:55');
+  expect(timer.style.whiteSpace).toBe('');
+  expect(timer.querySelector('span')).toMatchObject({ textContent: '13:06:55', style: { whiteSpace: 'nowrap' } });
+});
