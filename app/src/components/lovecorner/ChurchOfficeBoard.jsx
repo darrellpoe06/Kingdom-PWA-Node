@@ -11,6 +11,7 @@ import { loadChurchSite, digestHasNews, siteIsTheChurchs } from '../../lib/churc
 import { currentFlyers } from '../../lib/church-flyers.js';
 import { upcomingEvents, longDate } from '../../lib/church-calendar.js';
 import { usePictureZoom, ZoomControls } from '../PictureZoom.jsx';
+import FullScreenPicture from '../WallPicture.jsx';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
 
@@ -80,6 +81,7 @@ export function FullPicture({ open, onClose, closeRef }) {
     >
       <div className="lc-office-bar">
         <ZoomControls z={z} tone="dark" />
+        <FullScreenPicture src={open.src} alt={open.alt} className="lc-office-close" />
         <button ref={closeRef} type="button" className={`lc-office-close ${FOCUS}`} onClick={onClose} data-testid="church-office-close">
           Close ×
         </button>

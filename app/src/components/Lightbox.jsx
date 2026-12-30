@@ -27,6 +27,7 @@
 // UNBREAKABLE: a photo that fails to load shows an honest "couldn't load" tile —
 // the overlay still navigates and still closes; a broken image never traps you.
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import FullScreenPicture from './WallPicture.jsx';
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 6;
@@ -219,6 +220,7 @@ export default function Lightbox({ items, index = 0, src, alt = 'Photo', onClose
         <button type="button" aria-label="Zoom out" onClick={() => zoomBy(-0.5)} className="w-11 h-11 min-h-[44px] rounded-full bg-white/15 hover:bg-white/30 text-white text-2xl leading-none focus:outline focus:outline-2 focus:outline-white">−</button>
         <span className="text-white/80 text-xs w-12 text-center" style={{ fontFamily: '"JetBrains Mono", monospace' }}>{Math.round(scale * 100)}%</span>
         <button type="button" aria-label="Zoom in" onClick={() => zoomBy(0.5)} className="w-11 h-11 min-h-[44px] rounded-full bg-white/15 hover:bg-white/30 text-white text-2xl leading-none focus:outline focus:outline-2 focus:outline-white">+</button>
+        {!broken && <FullScreenPicture src={curSrc} alt={photo.alt || photo.caption || 'Photo'} className="ml-2 px-4 min-h-[44px] rounded-full bg-white/15 hover:bg-white/30 text-white text-sm font-semibold" />}
         {stampState === 'failed' ? (
           <span className="ml-3 text-white/60 text-[0.625rem]" data-testid="lightbox-save-unavailable">This picture could not be prepared for saving.</span>
         ) : saveSrc ? (
