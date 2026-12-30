@@ -4365,6 +4365,21 @@
       "notes": ""
     },
     {
+      "id": "l684-he-shall-stand-before-kings",
+      "date": "2026-12-30",
+      "task": "Lesson train 34: L684 from an app row (Raye Montague)",
+      "drs": [
+        "DR-2553"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll397-fold-l426",
       "date": "2026-12-20",
       "task": "Fold L426 into L397 (DR-2110)",
