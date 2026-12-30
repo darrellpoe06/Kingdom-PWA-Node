@@ -31,8 +31,8 @@
 // lesson; that is said plainly in every band, and the scale is kept even. No
 // project, company, language or coding tool is named in a reader place.
 //
-// ONE TEACHING, ONE LESSON (DR-0610). Named, not re-taught: weeks 9, 36, 141, 37 and
-// 143. NEW HERE: a test checks the cases you chose, a property checks a rule over
+// ONE TEACHING, ONE LESSON (DR-0610). Named, not re-taught: weeks 77, 9, 36, 141, 37
+// and 143. NEW HERE: a test checks the cases you chose, a property checks a rule over
 // every case, a proof holds only under what was stated.
 //
 // re-review: 2027-03-30.
@@ -50,8 +50,8 @@ const KJV = join(ROOT, 'app', 'public', 'bible', 'kjv');
 const WEEK = 146;
 const ADDED = '2026-12-30';
 const HELD = [];
-const ID = 'sov146-prove-all-things';
-const TITLE = 'Prove all things - a test, a rule over every case, and a proof that holds only under what was stated';
+const ID = 'sov146-at-the-mouth-of-two-witnesses';
+const TITLE = 'At the mouth of two witnesses - a test, a rule over every case, and a proof that holds only under what was stated';
 // -----------------------------------------------------------------------------
 // The corpus: one verse per token, read from the KJV files on disk
 // -----------------------------------------------------------------------------
@@ -123,7 +123,7 @@ const LESSON = [
   `A JUST WEIGHT FOR EVERY INPUT. A program that treats 10 as a number in one place and as text in another is a measure that changes with what is put in. Yahweh asked for one measure: {{kjv:Proverbs 11:1}} {{kjv:Proverbs 20:10}} {{kjv:Deuteronomy 25:13}} {{kjv:Leviticus 19:35}} A property, checked over every generated case, is a way of asking whether the weight is just for all of them, not only the few we thought of: {{kjv:Ecclesiastes 7:27|counting one by one, to find out the account}}`,
   `A PROMISE BEFORE AND AFTER. A precondition and a postcondition are a promise written down: given this, I will do that. The Word takes promises seriously: {{kjv:Numbers 30:2|he shall not break his word, he shall do according to all that proceedeth out of his mouth}} {{kjv:Ecclesiastes 5:5}} {{kjv:Psalms 15:4|He that sweareth to his own hurt, and changeth not}} So promise only what you can keep, and prove what you promise.`,
   `ONLY AS GOOD AS WHAT WAS STATED. The speaker says the key phrase is under assumptions: a proof is only as good as what was specified, the checker that was trusted, and the world matching what was assumed. The Word draws the same line between what is revealed and what is not: {{kjv:Deuteronomy 29:29}} Our own work always looks right to us: {{kjv:Proverbs 21:2}} {{kjv:Proverbs 16:2}} So ask, of every proof, what exactly was proved.`,
-  `NAMED, NOT RE-TAUGHT. Taught already: why verification matters when machines write (week 9), what a proof assistant settles (week 36), a rival judge and a plain check (week 141), a just weight that answers the same every time (week 37), and counting the cost before building (week 143). New here: a test checks the cases you chose, a property checks a rule over every case, and a proof holds only under what was stated.`,
+  `NAMED, NOT RE-TAUGHT. Taught already: proving the words we hear (week 77), why verification matters when machines write (week 9), what a proof assistant settles (week 36), a rival judge and a plain check (week 141), a just weight that answers the same every time (week 37), and counting the cost before building (week 143). New here: a test checks the cases you chose, a property checks a rule over every case, and a proof holds only under what was stated.`,
   `WHY HE ALLOWS IT. Why does Yahweh allow faults that no one sees until they break? He made searching part of our calling: {{kjv:Proverbs 25:2}} The hidden fault is not hidden from Him: {{kjv:Proverbs 16:2|the LORD weigheth the spirits}} And He builds patience into His people, who must dig before they build: {{kjv:Luke 6:48|digged deep, and laid the foundation on a rock}}`,
   `WEIGHED BY THE WORD. The speaker is near His Ways in refusing to oversell: saying what is not proved, warning against production use, and asking what exactly has been proved (Ecclesiastes 5:5; Proverbs 14:15). The speaker's call for more than code that looks plausible is near the house on the rock (Matthew 7:24). The two projects are weighed only by what the speaker reports their makers released: both labeled their work experimental and named their gaps, which is near honest dealing (Proverbs 11:1). Whether either proves what it claims is not shown here.`,
   `THE CLOSE. Every foundation we test rests on One already laid: {{kjv:1 Corinthians 3:11}} Jesus, the Lamb of Yahweh, {{kjv:John 1:29}} is the rock His sayings build on.`,
@@ -156,7 +156,7 @@ A FAIR MEASURE. One well-known language turns the number 10 plus the text 10 int
 WITNESSES. Tests and proofs are like witnesses. {{kjv:Deuteronomy 19:15|at the mouth of two witnesses, or at the mouth of three witnesses, shall the matter be established}} {{kjv:Proverbs 14:15|The simple believeth every word: but the prudent man looketh well to his going}} {{kjv:1 Thessalonians 5:21|Prove all things; hold fast that which is good}}
 PROMISES. A postcondition is a promise. {{kjv:Ecclesiastes 5:5|Better is it that thou shouldest not vow, than that thou shouldest vow and not pay}}
 WHAT WAS PROVED? The speaker says a proof only covers what was specified. Our work always looks right to us: {{kjv:Proverbs 21:2|Every way of a man is right in his own eyes}} So always ask what exactly was proved.
-OTHER WEEKS. Weeks 9, 36, 141, 37 and 143 already covered why checking matters, proof tools, plain checks, fair measures and counting the cost.
+OTHER WEEKS. Weeks 77, 9, 36, 141, 37 and 143 already covered proving words, why checking matters, proof tools, plain checks, fair measures and counting the cost.
 WHY HE ALLOWS IT. Why does Yahweh let hidden mistakes stay hidden until they break? He made searching part of our calling, and He sees every fault. He teaches us to dig deep before we build.
 WEIGHED BY THE WORD. The speaker is near His Ways: honest about what is not proved, warning that neither project is ready for real use, and asking what was really proved (Proverbs 14:15). The projects are weighed only by what the speaker reports: both are labeled experimental, which is honest (Proverbs 11:1).
 JESUS. Jesus, the Lamb of Yahweh {{kjv:John 1:29}}, is the foundation.
@@ -173,7 +173,7 @@ A JUST WEIGHT FOR EVERY INPUT. One language turns the number 10 plus the text 10
 WITNESSES. {{kjv:Deuteronomy 19:15|at the mouth of two witnesses, or at the mouth of three witnesses, shall the matter be established}} {{kjv:Proverbs 18:17|He that is first in his own cause seemeth just; but his neighbour cometh and searcheth him}} {{kjv:Proverbs 14:15|the prudent man looketh well to his going}} {{kjv:1 Thessalonians 5:21|Prove all things; hold fast that which is good}}
 PROMISES. {{kjv:Numbers 30:2|he shall not break his word}} {{kjv:Ecclesiastes 5:5}} Only state what you can prove, and then prove what you state.
 UNDER ASSUMPTIONS. A proof holds only for what was stated. {{kjv:Deuteronomy 29:29|The secret things belong unto the LORD our God: but those things which are revealed belong unto us}} {{kjv:Proverbs 16:2|All the ways of a man are clean in his own eyes}} So ask what was proved.
-EARLIER WEEKS. Weeks 9, 36, 141, 37 and 143 cover checks, proof tools, a plain test, a just weight and the cost.
+EARLIER WEEKS. Weeks 77, 9, 36, 141, 37 and 143 cover proving words, checks, proof tools, a plain test, a just weight and the cost.
 WHY HE ALLOWS IT. Why does Yahweh let faults hide until they fail? Searching is part of our calling (Proverbs 25:2), He sees each fault, and the wise builder digs deep before building (Luke 6:48).
 WEIGHED BY THE WORD. The speaker is near His Ways: they do not oversell, they name what is not proved, and they warn that neither tool is ready for real use (Ecclesiastes 5:5; Proverbs 14:15). The makers are weighed by what the speaker says; both called their work early and named its gaps, which is near fair dealing (Proverbs 11:1).
 JESUS. Jesus, the Lamb of Yahweh, {{kjv:John 1:29}} is the base already laid.
@@ -190,7 +190,7 @@ MORE THAN ONE WITNESS. These checks are different witnesses, and the Word wants 
 ONE HONEST SCALE. One familiar language will join the number 10 and the text 10 into 1020, like a grocer's scale that reads differently depending on what is laid on it. {{kjv:Proverbs 11:1}} {{kjv:Proverbs 20:10}} {{kjv:Leviticus 19:35|Ye shall do no unrighteousness in judgment, in meteyard, in weight, or in measure}}
 A WORD KEPT. A precondition and postcondition are a written promise, and the Word asks that promises be kept: {{kjv:Numbers 30:2|he shall not break his word, he shall do according to all that proceedeth out of his mouth}} {{kjv:Ecclesiastes 5:5}} {{kjv:Psalms 15:4|He that sweareth to his own hurt, and changeth not}}
 WHAT WAS ASSUMED. The engineer's calculation is only as good as the soil report. A proof likewise holds only under what was written down, the checker trusted, and a world that matches. {{kjv:Deuteronomy 29:29}} {{kjv:Proverbs 21:2}} Ask, every time, what exactly was proved.
-EARLIER WEEKS. Weeks 9, 36, 141, 37 and 143 taught why checking matters, what a proof assistant settles, a plain check, a just weight and counting the cost.
+EARLIER WEEKS. Weeks 77, 9, 36, 141, 37 and 143 taught proving the words we hear, why checking matters, what a proof assistant settles, a plain check, a just weight and counting the cost.
 WHY HE ALLOWS IT. Why does Yahweh let faults lie hidden until the day they break? {{kjv:Proverbs 25:2}} Nothing is hidden from Him, and the wise builder {{kjv:Luke 6:48|digged deep, and laid the foundation on a rock}}
 WEIGHED BY THE WORD. The speaker is near His Ways in refusing to oversell, in saying what is not proved, in warning against real use, and in asking what exactly was proved (Ecclesiastes 5:5; Proverbs 14:15). The two projects are weighed only by what the speaker reports: both are labeled experiments with their gaps named, which is near honest dealing (Proverbs 11:1); whether either proves what it claims is not shown here.
 THE CLOSE. {{kjv:1 Corinthians 3:11}} Jesus, the Lamb of Yahweh, {{kjv:John 1:29}} is that foundation.
@@ -240,7 +240,7 @@ Measure the growth the Word's way - by the fruit, by the occasions, and by the d
     `Faithful in the least. {{kjv:Luke 16:10|faithful in that which is least}}`,
     `Promise only what you will keep. {{kjv:Ecclesiastes 5:5|Better is it that thou shouldest not vow}}`,
     `Ask what was really proved. {{kjv:Deuteronomy 29:29|those things which are revealed belong unto us}}`,
-    `Weeks 9, 36, 141, 37 and 143 named, not re-taught.`,
+    `Weeks 77, 9, 36, 141, 37 and 143 named, not re-taught.`,
     `Jesus confessed as the Lamb of Yahweh, the foundation already laid.`,
   ],
   stories: [
@@ -325,7 +325,7 @@ Measure the growth the Word's way - by the fruit, by the occasions, and by the d
   },
   facilitator: {
     howToRun: `SIXTY MINUTES, AND THE WORD OPENS IT. Read Matthew 7:24-27 aloud before you say a word about code. Then ask the room: what do you rely on that a machine made?
-MINUTES 0 TO 10 - THE ISSUE AND WHAT KING JESUS SAYS. Matthew 7:24-26; Luke 16:10; Matthew 5:37. Name weeks 9, 36, 141, 37 and 143.
+MINUTES 0 TO 10 - THE ISSUE AND WHAT KING JESUS SAYS. Matthew 7:24-26; Luke 16:10; Matthew 5:37. Name weeks 77, 9, 36, 141, 37 and 143.
 MINUTES 10 TO 20 - WHAT WAS REPORTED. Keep every feature as the speaker's report; name no project, company or tool. Define compiler, test, property, proof, garbage collector, precondition and postcondition.
 MINUTES 20 TO 30 - THE ARITHMETIC AND THE WITNESSES. Work 535 rows at 25 a page aloud. Deuteronomy 19:15; Proverbs 18:17; Acts 17:11.
 MINUTES 30 TO 40 - A JUST WEIGHT AND A KEPT PROMISE. Proverbs 11:1; 20:10; Numbers 30:2; Ecclesiastes 5:5.

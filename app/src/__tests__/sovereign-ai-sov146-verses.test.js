@@ -6,7 +6,7 @@
 // stays reported; no project, company, language or coding tool is named; every
 // band is weighed by the Word and answers why He allows it (DR-2554)
 // =============================================================================
-// Sovereign A.I. week 146, "Prove all things", is built from a video on two
+// Sovereign A.I. week 146, "At the mouth of two witnesses", is built from a video on two
 // experimental programming languages built to help prove code correct, which
 // Darrell sent through the app's lesson door (app row
 // 3f089b09-65ef-4c97-a56a-648b71c625ed). Built by scripts/sov146-fill.mjs, every
@@ -17,7 +17,7 @@
 // what either project does; that is taught as the speaker's report.
 import { describe, it, expect } from 'vitest';
 import { SOVEREIGN_AI_MODULES } from '../lib/sovereign-ai-class.js';
-import * as WEEK_FILE from '../lib/sovereign-ai-lessons/sov146-prove-all-things.js';
+import * as WEEK_FILE from '../lib/sovereign-ai-lessons/sov146-at-the-mouth-of-two-witnesses.js';
 import { fourBandFaults, FOUR_BANDS } from './fixtures/four-band-ladder.js';
 import {
   lessonGateFaults,
@@ -30,7 +30,7 @@ import {
   bareQuoteFaults,
 } from './helpers/living-lesson-gate.js';
 
-const ID = 'sov146-prove-all-things';
+const ID = 'sov146-at-the-mouth-of-two-witnesses';
 const MODULE = SOVEREIGN_AI_MODULES.find((m) => m.id === ID);
 const clone = () => JSON.parse(JSON.stringify(MODULE));
 const READER_PLACES = ['bigIdea', 'inApp', 'lesson', 'child', 'youth', 'teen', 'senior'];
@@ -166,6 +166,6 @@ describe('the report stays reported, the scale stays even, and evasion is never 
     const counts = {};
     for (const m of String(MODULE.lesson).matchAll(/\(((?:[1-3] )?[A-Z][a-z]+ \d+:\d+)\)/g)) counts[m[1]] = (counts[m[1]] || 0) + 1;
     expect(Object.entries(counts).filter(([, n]) => n > 3)).toEqual([]);
-    expect(MODULE.lesson).toMatch(/week 9\).*week 36\).*week 141\).*week 37\).*week 143\)/);
+    expect(MODULE.lesson).toMatch(/week 77\).*week 9\).*week 36\).*week 141\).*week 37\).*week 143\)/);
   });
 });
