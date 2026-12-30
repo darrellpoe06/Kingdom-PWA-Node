@@ -41,7 +41,7 @@ export default function WordLatestMessage({ feed, channelId }) {
       <p className="text-xs text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>
         {when ? `${when} · ` : ''}Come and hear the Word. Every earlier message is in the library below.
       </p>
-      <div className="mt-3 aspect-video w-full bg-[#1A1815]">
+      <div className="mt-3 video-fill aspect-video w-full bg-[#1A1815]">
         <iframe
           ref={frameRef}
           key={src}

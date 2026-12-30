@@ -595,7 +595,7 @@ export default function Engagement() {
   ];
 
   return (
-    <div className="max-w-2xl">
+    <div>
       <SectionTitle eyebrow="Church · daily">Engagement</SectionTitle>
       <SectionTabs sections={sections} ariaLabel="Engagement sections" idBase="engage" defaultId="direct" />
     </div>

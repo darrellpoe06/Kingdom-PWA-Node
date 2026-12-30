@@ -449,7 +449,7 @@ export default function Messages({
 
   if (!session) {
     return (
-      <div className="max-w-2xl mx-auto p-4">
+      <div className="mx-auto p-4">
         <h2 className="text-xl font-medium text-[#1A1815] mb-2">Messages</h2>
         <p className="text-sm text-[#5A5751]">Sign in to send and receive messages.</p>
       </div>
@@ -457,7 +457,7 @@ export default function Messages({
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-4 space-y-4">
+    <div className="mx-auto p-4 space-y-4">
       <div>
         <h2 className="text-xl font-medium text-[#1A1815]">Messages</h2>
         <p className="text-xs text-[#5A5751] mt-1">

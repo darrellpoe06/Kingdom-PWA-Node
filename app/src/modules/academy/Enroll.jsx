@@ -45,7 +45,7 @@ export default function Enroll() {
               : 'No payment is taken and no account is created on this page.'
           }
         />
-        <div className="pa-card pa-center" style={{ maxWidth: '34rem', margin: '0 auto' }}>
+        <div className="pa-card pa-center">
           {what && (
             <>
               <p className="pa-eyebrow">You were looking at</p>

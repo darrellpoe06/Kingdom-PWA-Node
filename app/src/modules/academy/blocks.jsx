@@ -116,7 +116,7 @@ export function BookCards() {
 
 export function Faq({ items }) {
   return (
-    <div style={{ maxWidth: '52rem', margin: '2rem auto 0' }}>
+    <div style={{ margin: '2rem 0 0' }}>
       {items.map((f) => (
         <details key={f.q}>
           <summary>{f.q}</summary>

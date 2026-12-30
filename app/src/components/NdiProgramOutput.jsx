@@ -150,7 +150,7 @@ export default function NdiProgramOutput() {
         </button>
       )}
 
-      <div style={{ maxWidth: 1500, margin: '0 auto', width: '100%' }}>
+      <div style={{ maxWidth: 'max(1500px, 94vw)', margin: '0 auto', width: '100%' }}>
         {p.kind === 'scripture' && (
           <>
             {p.ref && (

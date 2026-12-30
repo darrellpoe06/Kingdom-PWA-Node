@@ -195,7 +195,7 @@ function Inbound({ voiceOps = {}, setVoiceOpsConfig, addIncident, addInquiry, ad
           )}
         </div>
         <h2 className="text-2xl" style={{ fontFamily: '"Fraunces", serif', fontWeight: 500 }}>What came in while you were busy.</h2>
-        <p className="text-sm leading-relaxed mt-2 text-[#5A5751] max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>
+        <p className="text-sm leading-relaxed mt-2 text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>
           Phase 1 routing for Steward Real Estate + Cornerstone Tech business lines. Each voicemail is auto-transcribed by Twilio, stored in your own Cloudflare Worker (free tier), and shown here for triage. Convert each one into an Incident, Practice Inquiry, or Project — the original recording stays archived. <strong>The clinical practice is not routed here</strong> — that line keeps its current setup until the Phase 3 HIPAA-clean stack ships. <a href="https://github.com/darrellpoe06/Kingdom-PWA-Node/blob/main/backend/voice-worker/README.md" target="_blank" rel="noopener noreferrer" className="underline text-[#B85838]">Setup runbook →</a>
         </p>
       </section>
@@ -354,7 +354,7 @@ function Inbound({ voiceOps = {}, setVoiceOpsConfig, addIncident, addInquiry, ad
               })}
             </div>
           )}
-          <p className="text-[0.625rem] text-[#5A5751] italic mt-3 max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>
+          <p className="text-[0.625rem] text-[#5A5751] italic mt-3" style={{ fontFamily: '"Fraunces", serif' }}>
             Auto-refreshes every 5 minutes when this tab is open. Raw recording + transcript stay in your Cloudflare D1 database after conversion — searchable for audit. TLC voicemails are never routed through this Worker; the Studio flow on the TLC line should post to a separate HIPAA-clean endpoint when Phase 3 ships.
           </p>
         </section>

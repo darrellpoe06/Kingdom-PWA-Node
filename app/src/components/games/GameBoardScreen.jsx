@@ -146,7 +146,7 @@ function Title({ children, className = '' }) {
 function Lobby({ def, match, code, joinUrl, onStart }) {
   return (
     <Shell>
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto">
         <div className="text-center mb-6">
           <div className="text-sm uppercase tracking-[0.35em]" style={{ color: '#f4b740' }}>Game Night</div>
           <Title className="text-4xl sm:text-6xl mt-2">{def.title}</Title>
@@ -258,7 +258,7 @@ function Playing({ def, match, code, joinUrl, track }) {
 
   return (
     <Shell>
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto">
         {/* header */}
         <div className="flex items-center justify-between gap-4 mb-4">
           <Title className="text-2xl sm:text-3xl">{def.title}</Title>
@@ -436,7 +436,7 @@ function Finish({ def, match, onAgain }) {
   const ranks = standings(def, match);
   return (
     <Shell>
-      <div className="mx-auto max-w-5xl text-center">
+      <div className="mx-auto text-center">
         <div className="text-sm uppercase tracking-[0.35em]" style={{ color: '#f4b740' }}>The journeys are finished</div>
         <Title className="text-4xl sm:text-6xl mt-2">A Legacy, measured by Yahweh</Title>
         <p className="text-lg mt-3" style={{ color: MUTE }}>Not by what was kept — by what was walked in and passed on (Matthew 25:21).</p>

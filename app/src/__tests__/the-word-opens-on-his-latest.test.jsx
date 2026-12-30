@@ -92,15 +92,15 @@ describe('the message stays on top when YouTube is quiet', () => {
   });
 });
 
-describe('The Word tab carries the hero first, at full width, above its reading column', () => {
+describe('The Word tab carries the hero first, at full width, and the library under it is as wide', () => {
   const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'components', 'Pulpit.jsx'), 'utf8');
   it('mounts the hero on the feed the tab already reads, before the epigraph and the library', () => {
     const hero = src.indexOf('<WordLatestMessage feed={channelFresh.length ? channelFresh : fromOurRecords(');
     expect(hero).toBeGreaterThan(0);
     expect(hero).toBeLessThan(src.indexOf('Nehemiah 8 epigraph'));
     expect(hero).toBeLessThan(src.indexOf('<LibraryPanel'));
-    // The tab wrapper is full width (DR-0246); the reading column is inside it.
+    // The whole tab is full width (DR-0246, DR-2526): nothing in it is held to a column.
     expect(src).toContain('<div>\n      <SectionTitle eyebrow="Church · The Word — Migdal">');
-    expect(src.indexOf('<div className="max-w-2xl">')).toBeGreaterThan(hero);
+    expect(src).not.toMatch(/className="[^"]*max-w-(xl|[2-7]xl|prose)/);
   });
 });

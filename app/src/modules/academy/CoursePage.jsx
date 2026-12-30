@@ -65,7 +65,7 @@ export default function CoursePage({ course: c }) {
             title="Chapter and lesson breakdown"
             lead="Chapter titles and lesson headings are taken from the book. The lessons themselves are not published yet."
           />
-          <div style={{ maxWidth: '52rem', margin: '2rem auto 0' }}>
+          <div style={{ margin: '2rem 0 0' }}>
             {c.chapters.map((ch, i) => (
               <details key={ch.n} open={i === 0}>
                 <summary>

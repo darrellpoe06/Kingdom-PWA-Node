@@ -81,7 +81,7 @@ export default function AppInterestCapture({ onClose = null, source = 'app' }) {
 
   if (state === 'sent') {
     return (
-      <div className="max-w-md" aria-live="polite">
+      <div aria-live="polite">
         <h3 className="text-lg font-semibold text-[#1A1815] mb-1" style={{ fontFamily: '"Fraunces", serif' }}>You’re on the list 🎉</h3>
         <p className="text-sm text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
           Darrell or Christina will reach out with your invite and help you get PoeTech set up. In the meantime, the steps for your device are below.
@@ -96,7 +96,7 @@ export default function AppInterestCapture({ onClose = null, source = 'app' }) {
   }
 
   return (
-    <div className="max-w-md">
+    <div>
       <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">Get the PoeTech app</div>
       <h3 className="text-lg font-semibold text-[#1A1815] mt-1 mb-1" style={{ fontFamily: '"Fraunces", serif' }}>
         {isStandalone() ? 'You’re already running the app' : 'Want it on your phone, or stuck installing?'}

@@ -41,7 +41,7 @@ export default function ConferenceRegister() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F4] p-4 sm:p-8">
-      <div className="max-w-md mx-auto">
+      <div>
         {/* Large-print FIRST, before anything to read (WCAG 1.4.4). This is the
             page seniors open from a texted link — give them the "make it bigger"
             control up top. The boot already applied any saved choice; this lets

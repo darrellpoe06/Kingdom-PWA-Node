@@ -219,7 +219,7 @@ export default function Bookstore({ email = '', isFamilyMember = false, onReadPr
   }, [overrides]);
 
   return (
-    <div className="max-w-4xl">
+    <div>
       <SectionTitle eyebrow="Books · Store">The Bookstore</SectionTitle>
       <p className="text-sm mb-3 text-[#5A5751]" >
         Full books from Darrell's teaching — yours to read, with a conversation space for everyone who has the book.

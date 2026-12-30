@@ -446,7 +446,7 @@ export function Relationships({ isGovernor = false, currentUserId = null }) {
 
   if (!isGovernor) {
     return (
-      <div className="max-w-2xl mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
+      <div className="mx-auto bg-white border border-[#1A1815] p-6 mt-6 text-center" style={{ fontFamily: '"Fraunces", serif' }}>
         <div className="mb-2 text-[#1A1815]"><UiIcon name="lock" /></div>
         <p className="text-sm font-semibold text-[#1A1815]">Relationships is a stewardship space.</p>
         <p className="text-xs mt-1.5 leading-relaxed text-[#5A5751]">

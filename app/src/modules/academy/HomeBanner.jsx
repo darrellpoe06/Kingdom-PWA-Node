@@ -6,7 +6,7 @@ import { ACADEMY_CSS } from './theme.js';
 
 export default function HomeBanner() {
   return (
-    <div className="pa" style={{ minHeight: 0, background: 'transparent', maxWidth: '72rem', margin: '1.5rem auto', padding: '0 1rem' }}>
+    <div className="pa" style={{ minHeight: 0, background: 'transparent', margin: '1.5rem 0', padding: '0 1rem' }}>
       <style>{ACADEMY_CSS}</style>
       <AcademyBanner />
     </div>

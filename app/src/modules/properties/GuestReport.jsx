@@ -136,7 +136,7 @@ export function GuestReportPage({ token }) {
   const where = door ? [door.label, door.unit].filter(Boolean).join(' · ') : '';
   const field = 'w-full text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]';
   return (
-    <div className="bg-white border border-[#E8E4DC] p-4 max-w-xl" data-testid="guest-report-page">
+    <div className="bg-white border border-[#E8E4DC] p-4" data-testid="guest-report-page">
       {door === undefined && <p className="text-xs text-[#5A5751]" style={serif}>Opening the report form…</p>}
       {door === null && (
         <>

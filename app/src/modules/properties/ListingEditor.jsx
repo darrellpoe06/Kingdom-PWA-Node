@@ -277,7 +277,7 @@ export default function ListingEditor({ rental, onSaved, onClose, ops = ROAD }) 
         )}
       </div>
       <h4 className="text-[0.75rem] text-[#5A5751] mt-4 mb-1">What people see{dirty ? ' once you save' : ''}</h4>
-      <ul className="list-none max-w-md" data-testid="listing-preview">
+      <ul className="list-none" data-testid="listing-preview">
         <VacancyCard unit={preview} />
       </ul>
     </div>

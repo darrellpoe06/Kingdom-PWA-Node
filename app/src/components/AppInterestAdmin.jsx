@@ -113,7 +113,7 @@ export default function AppInterestAdmin() {
 
 function Shell({ children }) {
   return (
-    <section className="max-w-2xl mx-auto p-4 sm:p-6">
+    <section className="mx-auto p-4 sm:p-6">
       <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">PoeTech · Admin</div>
       <h2 className="text-2xl mt-1 mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Who wants the app</h2>
       <p className="text-xs text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>People who asked for an invite or help installing. Private to Darrell &amp; Christina.</p>

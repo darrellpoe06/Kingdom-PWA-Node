@@ -50,7 +50,7 @@ export default function ConferenceRegisterForm({ conferenceName = '', source = '
 
   if (state === 'sent') {
     return (
-      <div className="max-w-md" aria-live="polite">
+      <div aria-live="polite">
         <h3 className="text-lg font-semibold text-[#1A1815] mb-1" style={{ fontFamily: '"Fraunces", serif' }}>You’re registered 🎉</h3>
         <p className="text-sm text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
           Thank you{form.name ? `, ${form.name.trim().split(/\s+/)[0]}` : ''} — we’ve got your registration{conferenceName ? ` for ${conferenceName}` : ''}. We look forward to seeing you. If anything changes, just register again or let a leader know.
@@ -72,7 +72,7 @@ export default function ConferenceRegisterForm({ conferenceName = '', source = '
   }
 
   return (
-    <form onSubmit={submit} noValidate className="max-w-md">
+    <form onSubmit={submit} noValidate>
       <div className="mb-3">
         <label htmlFor="cr-name" className={labelCls}>Your name</label>
         <input id="cr-name" type="text" maxLength={FIELD_CAPS.name} value={form.name} onChange={set('name')} className={inputCls} autoComplete="name" aria-invalid={!!errors.name} aria-describedby={errors.name ? 'cr-name-err' : undefined} />

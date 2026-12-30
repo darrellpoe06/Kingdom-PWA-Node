@@ -86,7 +86,7 @@ export default function BiblicalTimeline() {
   const phases = epochsByPhase();
 
   return (
-    <div className="max-w-3xl mx-auto px-1">
+    <div className="mx-auto px-1">
       <p className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold">Church · The Word</p>
       <h1 className="text-3xl sm:text-4xl font-bold text-[#1A1815] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>
         The Whole Story

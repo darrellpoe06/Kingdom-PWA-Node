@@ -252,7 +252,7 @@ function SongCard({ entry, rows, renditionLoves, sermons, canEdit, today, onLove
       {open === 'add' && <AddToService entry={entry} onAdd={onAdd} onClose={() => setOpen(null)} />}
       {open === 'meta' && <MetaEditor entry={entry} sermons={sermons} busy={busy} onSave={(e, fields) => { onSaveMeta(e, fields); setOpen(null); }} onClose={() => setOpen(null)} />}
       {open === 'video' && embed && (
-        <div className="mt-2 aspect-video"><iframe src={embed} title={`${entry.title} — video`} className="w-full h-full border border-[#1A1815]" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" /></div>
+        <div className="mt-2 video-fill aspect-video"><iframe src={embed} title={`${entry.title} — video`} className="w-full h-full border border-[#1A1815]" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" /></div>
       )}
     </div>
   );

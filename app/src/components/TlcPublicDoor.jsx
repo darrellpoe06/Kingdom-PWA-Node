@@ -549,7 +549,7 @@ export default function TlcPublicDoor() {
               {/* The QR share card — encodes the TLC public door URL so anyone can
                   scan it to open the TLC app (no long address to type). */}
               {showShare && (
-                <div className="mt-4 max-w-xl">
+                <div className="mt-4">
                   <AppShareQR
                     url={TLC_SHARE_URL}
                     shown="poetech.us/tlc"

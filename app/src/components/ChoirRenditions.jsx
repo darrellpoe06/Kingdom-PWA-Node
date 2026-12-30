@@ -222,7 +222,7 @@ function RenditionCard({ rendition, isMostLoved, canEdit, busy, onLove, onSaveDe
         </div>
       )}
       {open === 'video' && embed && (
-        <div className="mt-2 aspect-video">
+        <div className="mt-2 video-fill aspect-video">
           <iframe src={rendition.startSeconds ? `${embed}?start=${Math.floor(rendition.startSeconds)}` : embed} title={`${rendition.title} — ${fmtDate(rendition.serviceDate)}`} className="w-full h-full border border-[#1A1815]" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
         </div>
       )}

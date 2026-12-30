@@ -64,7 +64,7 @@ function Player({ idea }) {
         <button type="button" onClick={() => setOpen(false)} aria-expanded={true} className={`${BTN} mb-1 border border-[#5A5751] text-[#5A5751] hover:border-[#1A1815] hover:text-[#1A1815]`}>
           ▾ Close player
         </button>
-        <div className="relative w-full" style={{ aspectRatio: '16 / 9' }}>
+        <div className="relative video-fill" style={{ aspectRatio: '16 / 9' }}>
           <iframe
             className="absolute inset-0 w-full h-full border border-[#1A1815]"
             src={embed}

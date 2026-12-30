@@ -93,7 +93,7 @@ export function WorkflowScribe({ isSteward = false }) {
   // seam stays minimal; the nav spread already hides the tab for non-stewards.
   if (!standing.canWrite) {
     return (
-      <div className={`${box} max-w-2xl mx-auto mt-6 text-center`}>
+      <div className={`${box} mt-6 text-center`}>
         <p className="text-sm text-[#1A1815] font-semibold">Scribe is a stewardship space.</p>
         <p className="text-xs text-[#5A5751] mt-1.5 leading-relaxed">Recording a workflow or a meeting creates a record of real people, so it stays with those who may write the household&apos;s records.</p>
         <StandingNote fallback="Sign in with a family/governor account." />
@@ -102,7 +102,7 @@ export function WorkflowScribe({ isSteward = false }) {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
+    <div className="mx-auto space-y-4">
       <div className={box}>
         <h2 className="text-lg font-bold text-[#1A1815]">Scribe</h2>
         <p className="text-sm text-[#5A5751] mt-1">
