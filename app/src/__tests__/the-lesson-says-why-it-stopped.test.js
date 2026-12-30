@@ -149,11 +149,13 @@ describe('the lesson player keeps a record of why it stopped', () => {
   });
 
   it('a house voice that never came back is told with its reason, after the fifteen minutes', async () => {
+    // The whole lesson is asked for ahead now (DR-2533), so the road drops at the twelfth sentence.
+    const had = answer;
+    answer = (i) => (i < 12 ? had(i) : { error: 'voice-lite-timeout' });
     const n = open();
     n.play();
     await tick(9000);
     see(false);
-    answer = () => ({ error: 'voice-lite-timeout' });
     await tick(20 * 60 * 1000);
     if (last().end === 'held') {
       see(true);

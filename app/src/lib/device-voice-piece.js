@@ -5,7 +5,7 @@
 // woman to it, so no list of ours can find a man there. Our own man and woman run inside the browser
 // (device-voice.js, DR-0656), need no key and no server, and any phone can keep them. The page reader used
 // them only as a backup and only at normal speed; the lesson player never asked. Both ask here now.
-import { synthesizeOnDevice, checkDeviceVoice, downloadDeviceVoice } from './device-voice.js';
+import { synthesizeOnDevice, checkDeviceVoice, downloadDeviceVoice, keepRunner } from './device-voice.js';
 import { keepsAhead, mayUseDeviceVoice, realtimeFactor } from './device-voice-fallback.js';
 
 const KEPT = 'poetech.device-voice.kept';
@@ -36,6 +36,7 @@ export function deviceVoiceKept(voice = 'male') {
 /** Is this voice's model really in this device's cache? Never throws; a no is asked again. */
 export async function deviceVoiceReady(voice = 'male', check = checkDeviceVoice) {
   if (session.ready[voice]) return true;
+  if (deviceVoiceKept(voice)) keepRunner(); // this release's own, while there is internet
   try {
     const v = await check({ voice });
     remember(voice, !!(v && v.state === 'ready'));
@@ -46,10 +47,33 @@ export async function deviceVoiceReady(voice = 'male', check = checkDeviceVoice)
 }
 
 /** Keep a voice on this device, and say so to every reader. Resolves the download's own answer. */
-export async function keepDeviceVoice(voice = 'male', { onProgress, expectedBytes, download = downloadDeviceVoice } = {}) {
+export async function keepDeviceVoice(voice = 'male', { onProgress, expectedBytes, download = downloadDeviceVoice, prove = provesItself } = {}) {
   const r = await download({ voice, onProgress, expectedBytes }).catch((e) => ({ error: (e && e.message) || 'threw' }));
-  if (r && r.ok) remember(voice, true);
-  return r || { error: 'no-answer' };
+  if (!r || !r.ok) return r || { error: 'no-answer' };
+  const bad = await prove(voice);
+  if (bad) return { error: bad };
+  remember(voice, true);
+  return r;
+}
+
+/**
+ * A voice is kept when it has SPOKEN here (DR-2533). The part of the app that runs it is its own file, fetched the first
+ * time a voice speaks; a person who downloaded a voice and then lost the internet had the voice and nothing to run it.
+ * One word, while the internet is still here, brings that part in and proves the voice works on this phone.
+ */
+async function provesItself(voice) {
+  if (typeof Worker === 'undefined') return '';
+  await keepRunner();
+  const got = await synthesizeOnDevice({ text: 'Amen.', voice }).catch((e) => ({ error: (e && e.message) || 'threw' }));
+  if (got && got.url) {
+    try {
+      URL.revokeObjectURL(got.url);
+    } catch {
+      /* nothing to free */
+    }
+    return '';
+  }
+  return (got && got.error) || 'would-not-speak';
 }
 
 /** The voice was taken off this device: every reader is told. */

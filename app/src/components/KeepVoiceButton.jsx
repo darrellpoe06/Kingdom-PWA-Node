@@ -5,24 +5,24 @@
 // it be easy? One button, beside the voice they picked, that says its size before it spends anyone's data. When the
 // voice is kept it says so. A phone that cannot keep one is told nothing, and reads as it did before.
 import React, { useEffect, useRef, useState } from 'react';
-import { checkDeviceVoice, measureDownloadSize, mb } from '../lib/device-voice.js';
+import { DEVICE_VOICES, checkDeviceVoice, measureDownloadSize, mb } from '../lib/device-voice.js';
 import { deviceVoiceReady, keepDeviceVoice } from '../lib/device-voice-piece.js';
-import { genderOfPick } from '../lib/whose-voice.js';
+import { voiceKeyOfPick } from '../lib/whose-voice.js';
 import { loadReadingVoiceId, isSystemVoiceId } from '../lib/reading-voice.js';
 
 const WHO = { male: 'man’s', female: 'woman’s' };
 
 /** What the button says. Pure. */
 export function keepVoiceWords({ gender, state, size, progress, error }) {
-  const who = WHO[gender] || WHO.male;
-  if (state === 'ready') return { line: `The ${who} voice is kept on this device. It reads with no internet.` };
+  const who = WHO[gender] || (DEVICE_VOICES[gender] ? `${DEVICE_VOICES[gender].person}’s` : WHO.male);
+  if (state === 'ready') return { line: `${WHO[gender] || !DEVICE_VOICES[gender] ? 'The ' : ''}${who} voice is kept on this device. It reads with no internet.` };
   if (progress) {
     // A percentage only against a size the hosts gave (device-voice.js: a total still growing is not a total).
     const pct = size ? Math.min(100, Math.floor((progress.loaded / size) * 100)) : null;
-    return { line: `Keeping the ${who} voice${pct === null ? '…' : `: ${pct}%`} You can go on reading while it finishes.` };
+    return { line: `Keeping ${WHO[gender] ? 'the ' : ''}${who} voice${pct === null ? '…' : `: ${pct}%`} You can go on reading while it finishes.` };
   }
   return {
-    button: `Keep the ${who} voice on this device`,
+    button: `Keep ${WHO[gender] ? 'the ' : ''}${who} voice on this device`,
     line: error
       ? 'It did not finish, and nothing half-kept was left behind. Try again when the connection is good.'
       : `${size ? mb(size) : 'About 80 MB'}, one time. After that it reads with no internet. Wi-Fi is best.`,
@@ -31,7 +31,7 @@ export function keepVoiceWords({ gender, state, size, progress, error }) {
 
 export default function KeepVoiceButton({ voiceId, className = '', check = checkDeviceVoice, measure = measureDownloadSize, keep = keepDeviceVoice }) {
   const pick = voiceId === undefined ? loadReadingVoiceId() : voiceId;
-  const gender = genderOfPick(pick) === 'female' ? 'female' : 'male';
+  const gender = voiceKeyOfPick(pick);
   const ours = isSystemVoiceId(pick);
   const [state, setState] = useState('');
   const [size, setSize] = useState(null);

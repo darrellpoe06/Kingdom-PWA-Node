@@ -324,7 +324,7 @@
 
 /* A laptop, a TV or the church wall: the banner and its words grow with the screen, so the page fills it (DR-2519). */
 @media (min-width: 1101px) {
-  .ld-hero { min-height: max(250px, min(17vw, 38vh)); }
+  .ld-hero { min-height: max(250px, min(22vw, 42vh)); }
   .ld-h1-a, .ld-h1-b { font-size: clamp(3rem, 4.2vw, 7rem); }
   .ld-tag { font-size: clamp(1.02rem, 1.5vw, 2.4rem); }
   .ld-stat { font-size: clamp(.7rem, 1vw, 1.6rem); }

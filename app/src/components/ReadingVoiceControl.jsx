@@ -16,6 +16,7 @@ import { useReadAloud } from '../lib/use-read-aloud.js';
 import { isSystemVoiceId, HOUSE_MAN_ID, HOUSE_WOMAN_ID } from '../lib/reading-voice.js';
 import { genderOfPick } from '../lib/whose-voice.js';
 import KeepVoiceButton from './KeepVoiceButton.jsx';
+import VoiceShelf from './VoiceShelf.jsx';
 
 const SAMPLE = 'This is your reading voice. The Lord is my shepherd; I shall not want.';
 
@@ -113,6 +114,7 @@ export default function ReadingVoiceControl({ variant = 'header', isOwner = fals
         )}
         {ra.currentItem && ra.currentItem.ai && <span className="text-[0.625rem] text-[#5A5751]">AI-generated voice{ra.currentItem.standIn ? ' — stand-in until the studio is live' : ''}</span>}
       </div>
+      <VoiceShelf voiceId={ra.voiceId} onPick={ra.setVoiceId} className="mt-4" />
       {ra.notice && <p className="text-[0.6875rem] text-[#5A5751] mt-2">{ra.notice}</p>}
     </div>
   );

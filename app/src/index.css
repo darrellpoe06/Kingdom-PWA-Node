@@ -844,7 +844,7 @@ button.lc-tile{cursor:pointer}
 .lc-adv-h{margin:0;font-family:var(--lc-display);font-weight:700;font-size:1.15rem;line-height:1.15;color:var(--lc-gold)}
 .lc-adv-p{margin:0;font-size:.84rem;line-height:1.4;color:var(--lc-white);opacity:.92}
 .lc-adv-go{margin-top:.25rem;width:100%;font-size:1rem;min-height:52px}
-@media (min-width:720px){.lc-adv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:center}.lc-adv-go{width:auto}}
+@media (min-width:720px){.lc-adv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:center}.lc-adv-go{width:auto}.lc-adv-art{max-height:58vh}.lc-cta .lc-btn-gold{max-width:24rem}}
 
 .lc-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
 .lc-trio-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:.15rem;min-height:118px;padding:.625rem;border-radius:.875rem;background:var(--lc-paper);border:1px solid var(--lc-line);color:var(--lc-ink);text-align:left;cursor:pointer}
@@ -1329,6 +1329,22 @@ html[data-reader-rails="sides"] header[data-read-skip] {
   .is-leader{max-width:none;justify-self:stretch}
   .is-leader-ph{aspect-ratio:4/5}
 }
+/* ON A BIG SCREEN THE WHOLE PICTURE SHOWS (DR-2535). The church's wall is 2560 by 1440: the picture took 42% of the width
+   whatever the height, so only his face was on the wall and his name fell off the bottom. It is sized by the height
+   now, and the words grow with the screen. */
+@container inst (min-width:54rem){
+  .is-hero{grid-template-columns:minmax(0,1fr) auto;gap:1.5rem}
+  .is-leader{justify-self:end;width:auto}
+  .is-leader-ph{width:auto;height:clamp(17rem,calc(100vh - 17rem),56rem);height:clamp(17rem,calc(100svh - 17rem),56rem);object-position:50% 0}
+  .is-title{font-size:clamp(2.6rem,4cqi,6rem)}
+  .is-tagline{font-size:clamp(1.05rem,1.5cqi,2.25rem)}
+  .is-lede{font-size:clamp(.95rem,1.15cqi,1.75rem)}
+  .is-crest{width:clamp(5rem,7cqi,11rem)}
+  .is-hero .is-btn{font-size:clamp(.9rem,1cqi,1.5rem)}
+  .is-root .is-leader-cap b{font-size:clamp(1.1rem,1.3cqi,2rem)}
+  .is-root .is-leader-cap i{font-size:clamp(1rem,1.1cqi,1.6rem)}
+  .is-root .is-leader-cap span{font-size:clamp(.85rem,.9cqi,1.25rem)}
+}
 .is-feats{grid-template-columns:repeat(auto-fit,minmax(min(100%,6.25em),1fr))}
 .is-rec-nums,.is-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5em),1fr))}
 .is-hero,.is-feats,.is-leader-cap,.is-rec-nums,.is-stats{overflow-wrap:break-word;word-break:normal;hyphens:manual}
@@ -1358,4 +1374,9 @@ html[data-reader-rails="sides"] header[data-read-skip] {
     transform: scale(1);
     opacity: 1;
   }
+}
+
+/* Nothing on the screen but the words: the app's bottom bar steps aside while a slide is up clean (DR-2541). */
+html[data-stage='clean'] .chrome-dock {
+  display: none;
 }

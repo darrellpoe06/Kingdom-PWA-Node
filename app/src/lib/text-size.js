@@ -48,6 +48,7 @@ import { useCallback, useEffect, useState } from 'react';
 // The shared scroll-anchor mechanism (also powers reading-position resume). One-
 // way dependency: reading-position.js never imports this, so no cycle.
 import { captureAnchor, applyAnchor } from './reading-position.js';
+import { screenScaleHere } from './big-screen.js';
 
 const STORAGE_KEY = 'poe-text-size';
 
@@ -176,7 +177,7 @@ export function applyTextSize(key, doc = (typeof document !== 'undefined' ? docu
   const step = stepFor(key);
   const root = doc && doc.documentElement;
   if (root) {
-    root.style.fontSize = `${step.mult * 100}%`;
+    root.style.fontSize = `${step.mult * screenScaleHere() * 100}%`; // the church's wall reads from the back of the room (DR-2535)
     root.setAttribute('data-text-size', step.key);
     // Variables for the content-vs-chrome scope split. style.setProperty is the
     // standards API; guard it so the lightweight test DOM stand-in (plain object
@@ -215,6 +216,16 @@ export function saveTextSize(key, store = (typeof localStorage !== 'undefined' ?
 export function initTextSize() {
   const key = loadTextSize();
   applyTextSize(key);
+  // A window carried from the desk to the wall is measured again (DR-2535).
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    let was = screenScaleHere();
+    window.addEventListener('resize', () => {
+      const now = screenScaleHere();
+      if (now === was) return;
+      was = now;
+      applyTextSize(loadTextSize());
+    });
+  }
   return key;
 }
 

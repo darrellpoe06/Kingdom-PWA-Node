@@ -89,6 +89,11 @@ CACHE_MAX_BYTES = int(os.environ.get("VOICE_LITE_CACHE_BYTES", str(400 * 1024 * 
 VOICES = {
     "male": "en_US-ryan-medium",
     "female": "en_US-amy-medium",
+    # DR-2533: voices a person may keep on the phone, spoken by the house too.
+    "john": "en_US-john-medium",
+    "norman": "en_US-norman-medium",
+    "bryce": "en_US-bryce-medium",
+    "kristin": "en_US-kristin-medium",
 }
 DEFAULT_VOICE = "male"
 
@@ -339,7 +344,7 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
                 self.send_header("Access-Control-Allow-Origin", o)
                 self.send_header("Vary", "Origin")
                 self.send_header("Access-Control-Expose-Headers",
-                                 "Content-Length, Content-Type, Accept-Ranges")
+                                 "Content-Length, Content-Type, Accept-Ranges, X-Voice-Lite-Voice")
             BaseHTTPRequestHandler.end_headers(self)
 
         def do_OPTIONS(self):
@@ -364,6 +369,8 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
             self.end_headers()
             self.wfile.write(data)
 
+        speaking = ""  # whose voice this answer is in, said in its header
+
         def _audio(self, path, fmt="wav", keep=True):
             with open(path, "rb") as fh:
                 data = fh.read()
@@ -374,6 +381,7 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
             # browser either: the next play asks again and may get a good one.
             self.send_header("Cache-Control", "private, max-age=86400" if keep else "no-store")
             self.send_header("X-Voice-Lite-Clip", "kept" if keep else "suspect")
+            self.send_header("X-Voice-Lite-Voice", self.speaking)
             self.end_headers()
             self.wfile.write(data)
 
@@ -445,6 +453,10 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
                 return self._json(413, {"error": "text-too-long", "max": MAX_CHARS})
             if not engine.available_voices():
                 return self._json(503, {"ok": False, "error": "piper-not-installed", "reason": "piper or its voices are not on this box yet; the installer downloads them one file per cycle"})
+            # A voice this box has not downloaded yet is refused, never read in another's (DR-2533).
+            if voice not in ("male", "female") and voice not in engine.available_voices():
+                return self._json(409, {"error": "no-such-voice"})
+            self.speaking = voice
             key = cache_key(voice, text, speed)
             out = os.path.join(cache_dir, key + ".wav")
             # fresh: true (DR-1131, measured 2026-10-20): re-synthesize and
@@ -617,6 +629,16 @@ def _selftest():
     calls = eng.calls
     s, _, b = req("POST", "/voice-lite/speak", {"text": "In the beginning  was the Word.", "voice": "female"})
     check(s == 200 and eng.calls == calls, "the same paragraph is served from the cache, not re-synthesized")
+    c = HTTPConnection("127.0.0.1", port, timeout=10)
+    c.request("POST", "/speak", body=json.dumps({"text": "John here.", "voice": "john"}), headers={"Authorization": "Bearer sekret"})
+    r = c.getresponse(); r.read()
+    check(r.status == 200 and r.getheader("X-Voice-Lite-Voice") == "john" and eng.voices_seen[-1] == "john", "a voice picked by name reads, and the answer says whose it is")
+    c.close()
+    have = eng.available_voices
+    eng.available_voices = lambda: ["male", "female"]
+    s, _, b = req("POST", "/speak", {"text": "Not here yet.", "voice": "john"})
+    check(s == 409 and b"no-such-voice" in b, "a voice not downloaded here is refused, never read in another man's")
+    eng.available_voices = have
     req("POST", "/speak", {"text": "Unknown voice.", "voice": "robot"})
     check(eng.voices_seen[-1] == DEFAULT_VOICE, "an unknown voice falls back to the default")
     # A CAPITAL AFTER EVERY SENTENCE END, BEFORE PIPER (2026-10-20): the exact

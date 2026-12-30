@@ -32,20 +32,23 @@
 import { createBrowserTTS, segmentText } from './tts.js';
 import { createLessonTrip } from './lesson-trip.js';
 import { loadReadingVoiceId, isPersonVoiceId, isSystemVoiceId, personKeyOf } from './reading-voice.js';
-import { genderOfPick, phoneVoiceFor } from './whose-voice.js';
+import { voiceKeyOfPick, phoneVoiceFor } from './whose-voice.js';
 import { hasBridgeToken } from './nas-photos.js';
-import { deviceVoiceKept } from './device-voice-piece.js';
+import { deviceVoiceKept, deviceVoiceReady } from './device-voice-piece.js';
 import { keepVoiceOnWifi } from './keep-voice-on-wifi.js';
 import { liteClipFor, deviceVoiceNote } from './lesson-audio-voice.js';
 import { myVoiceLine, myVoiceStatus, MY_VOICE } from './my-voice.js';
 import { silentWavDataUri } from './background-audio.js';
+import { joinClipBlobs, pieceAt } from './joined-clip.js';
 import { probeVoiceService, synthesizeSpeech, speakTimeoutFor, voiceServiceHealth, voiceServiceEngine } from './voice-service.js';
 import { cloneStateLine, fetchCloneState, lastCloneState } from './voice-clone-state.js';
 
 const UNLOCK_WAV = silentWavDataUri(0.05);
 
-/** Sentences kept ready ahead of the one playing: about a minute, so a road that dips is never heard (DR-2435). */
-export const HOUSE_AHEAD = 10;
+/** Sentences kept ready ahead of the one playing: the rest of the lesson, so nothing has to arrive once the app is left (DR-2533). */
+export const HOUSE_AHEAD = 600;
+/** Sentences in one joined recording at most: about ten minutes, so a phone's memory is never asked for a whole book. */
+export const JOIN_MOST = 80;
 /** With the app off the screen, a missing sentence is asked for again this often, this long, before the reading rests. */
 export const BACKGROUND_RETRY_MS = 5000;
 export const BACKGROUND_PATIENCE_MS = 15 * 60 * 1000;
@@ -102,6 +105,8 @@ export function createCloneNarrator({
   noteFor = (error) => error,
   readyNote = '',
   ahead = 1, // sentences made ready beyond the one playing, asked for one at a time
+  join = null, // (blobs) => one recording of them all, with where each sentence starts (joined-clip.js)
+  makeUrl = (blob) => URL.createObjectURL(blob),
   like = null, // () => the phone voice of the picked kind: { voice, pitch, matched, gender }
   AudioCtor = typeof Audio !== 'undefined' ? Audio : null,
   revoke = (u) => {
@@ -124,6 +129,11 @@ export function createCloneNarrator({
   let anyVoice = false; // the listener was told, and pressed play
   let clips = new Map(); // index -> Promise<{url}|{error}>
   const urls = new Set();
+  let here = new Map(); // index -> { url, blob }, the ones that have arrived
+  let block = null; // the joined recording waiting its turn: { from, count, url, offsets, pace }
+  let joining = null; // the one being joined
+  let noJoin = false; // this phone could not play a joined one
+  let cut = false; // the speed changed: go over to the new pieces at the next sentence
 
   const engine = {
     onBoundary: null,
@@ -153,12 +163,60 @@ export function createCloneNarrator({
         .then(() => fetchClip(segments[i], i, clonePace(rate)))
         .then((r) => {
           if (r && r.url) urls.add(r.url);
+          if (r && r.url && clips.get(i) === p) {
+            here.set(i, r);
+            joinAhead();
+          }
           return r || { error: 'voice-service-empty' };
         })
         .catch((e) => ({ error: (e && e.message) || 'voice-service-error' }));
       clips.set(i, p);
     }
     return clips.get(i);
+  }
+
+  // ONE LONG RECORDING, LIKE MUSIC (DR-2533). Darrell 2026-12-29: "no matter what, anytime I go outside the app, it
+  // stops reading." The page reader has joined its sentences into one file since DR-0718; this player still handed
+  // the phone a new little file every few seconds, and needed the page awake to do it. While one part plays, the
+  // sentences that have arrived after it are joined, and joined again as the run doubles, so the part that follows
+  // is as long as it can be and nothing is left to do between sentences.
+  let partEnd = 0; // the first sentence after the part that is playing
+  function joinAhead() {
+    if (!join || noJoin || joining) return;
+    const from = partEnd;
+    const pace = clonePace(rate);
+    const blobs = [];
+    for (let k = from; k < segments.length && blobs.length < JOIN_MOST; k += 1) {
+      const h = here.get(k);
+      if (!h || !h.blob) break;
+      blobs.push(h.blob);
+    }
+    const whole = from + blobs.length >= segments.length || blobs.length >= JOIN_MOST;
+    const had = block && block.from === from ? block.count : 0;
+    if (blobs.length < 2 || blobs.length <= had || (!whole && blobs.length < had * 2)) return;
+    const mine = { from };
+    const g = gen;
+    joining = mine;
+    Promise.resolve()
+      .then(() => join(blobs))
+      .catch(() => null)
+      .then((j) => {
+        joining = null;
+        if (g !== gen) return;
+        if (!j || !j.blob) {
+          noJoin = true;
+          onEvent('join-missed', { reason: 'not-joinable', of: blobs.length });
+          return;
+        }
+        if (from !== partEnd || pace !== clonePace(rate)) {
+          joinAhead();
+          return;
+        }
+        if (block) revoke(block.url);
+        block = { from, count: blobs.length, url: makeUrl(j.blob), offsets: j.offsets, pace };
+        onEvent('join', { pieces: blobs.length, bytes: j.blob.size, seconds: Math.round(j.duration || 0), speed: pace });
+        joinAhead(); // more may have arrived meanwhile
+      });
   }
 
   // THE NEXT MINUTE IS ALREADY HERE (DR-2435). One sentence ahead meant any dip in the road was heard as a stop.
@@ -191,6 +249,11 @@ export function createCloneNarrator({
     for (const u of urls) revoke(u);
     urls.clear();
     clips = new Map();
+    here = new Map();
+    if (block) revoke(block.url);
+    block = null;
+    cut = false;
+    partEnd = 0;
   }
 
   function load(text) {
@@ -232,10 +295,24 @@ export function createCloneNarrator({
     stand.play();
   }
 
+  let spokenAt = 1; // the pace the part on the element was spoken at
+  function stretch() {
+    try {
+      audio.preservesPitch = true;
+      audio.playbackRate = Math.round((rate / spokenAt) * 1000) / 1000 || 1;
+    } catch {
+      /* an element without rate control plays at the voice's own pace */
+    }
+  }
+
   async function run(myGen) {
     while (at < segments.length) {
       const i = at;
-      let r = await clip(i);
+      const part = block && block.from === i && block.pace === clonePace(rate) ? block : null;
+      if (block && !part) revoke(block.url);
+      block = null;
+      for (const k of [...here.keys()]) if (k < i) here.delete(k); // said already
+      let r = part ? { url: part.url } : await clip(i);
       if (myGen !== gen) return;
       // One sentence that did not come is asked for once more before anything changes (DR-1498).
       if ((!r || !r.url) && engine._spoke) {
@@ -263,23 +340,42 @@ export function createCloneNarrator({
         const line = typeof readyNote === 'function' ? readyNote() : readyNote;
         if (line) onNote(line);
       }
+      const pace = part ? part.pace : clonePace(rate);
+      cut = false;
+      partEnd = i + (part ? part.count : 1);
       fillAhead(myGen); // the next pieces are made while this one plays
+      joinAhead();
       report('playing', i);
       const ended = await new Promise((resolve) => {
         audio.onended = () => resolve(true);
         audio.onerror = () => resolve(false);
         // The phone itself paused the sound (a call, another player): say so, so Play on the lock screen goes on.
         audio.onpause = () => {
-          if (myGen === gen && status === 'playing' && !audio.ended && audio.src && !audio.error) report('paused', i);
+          if (myGen === gen && status === 'playing' && !audio.ended && audio.src && !audio.error) report('paused', at);
+        };
+        // And when the phone gives the sound back, the player says it is playing again.
+        audio.onplay = () => {
+          if (myGen === gen && status === 'paused' && !held) report('playing', at);
+        };
+        audio.ontimeupdate = () => {
+          if (myGen !== gen || !part || status !== 'playing') return;
+          const k = i + pieceAt(part.offsets, audio.currentTime);
+          if (k <= at) return;
+          at = k;
+          if (cut) {
+            if (here.has(k)) {
+              resolve('cut');
+              return;
+            }
+            partEnd = k + 1; // the new speed's first piece is not here yet: what is playing goes on
+          }
+          fillAhead(myGen);
+          report('playing', k);
         };
         audio.src = r.url;
-        // The voice SPEAKS at clonePace(rate); the element stretches only what is left (above 2x).
-        try {
-          audio.preservesPitch = true;
-          audio.playbackRate = Math.round((rate / clonePace(rate)) * 1000) / 1000 || 1;
-        } catch {
-          /* an element without rate control plays at the voice's own pace */
-        }
+        // The voice SPEAKS at its pace; the element stretches only what is left (above 2x, or till a new speed's pieces come).
+        spokenAt = pace;
+        stretch();
         try {
           const p = audio.play();
           if (p && typeof p.catch === 'function') p.catch(() => resolve(false));
@@ -288,11 +384,20 @@ export function createCloneNarrator({
         }
       });
       if (myGen !== gen) return;
+      audio.ontimeupdate = null;
+      if (part) revoke(part.url);
+      if (ended === 'cut') continue; // the same place, at the new speed
+      if (!ended && part) {
+        // A joined recording this phone will not play: the sentences themselves, from the one it was on.
+        noJoin = true;
+        onEvent('join-missed', { reason: 'would-not-play', of: part.count });
+        continue;
+      }
       if (!ended) {
         handOver(i, 'voice-play-refused');
         return;
       }
-      at = i + 1;
+      at = i + (part ? part.count : 1);
     }
     gen += 1; // finished: nothing more is made ahead for this reading
     at = 0;
@@ -322,6 +427,7 @@ export function createCloneNarrator({
     } catch {
       /* the piece's own play() will say */
     }
+    partEnd = at;
     report('playing', at);
     run(gen);
   }
@@ -370,6 +476,8 @@ export function createCloneNarrator({
         audio.onended = null;
         audio.onerror = null;
         audio.onpause = null;
+        audio.onplay = null;
+        audio.ontimeupdate = null;
         audio.pause();
       }
     } catch {
@@ -385,8 +493,21 @@ export function createCloneNarrator({
   function setRate(r) {
     rate = Number(r) > 0 ? Number(r) : 1;
     if (stand && typeof stand.setRate === 'function') stand.setRate(rate);
-    // Pieces not yet made are asked at the new pace; the one playing finishes.
-    for (const k of [...clips.keys()]) if (k > at) clips.delete(k);
+    // Pieces not yet made are asked at the new pace. What is playing is stretched to it until the first of them is here.
+    for (const k of [...clips.keys()])
+      if (k > at) {
+        clips.delete(k);
+        here.delete(k);
+      }
+    if (block) revoke(block.url);
+    block = null;
+    if (status !== 'playing' && status !== 'paused') return;
+    if (!stand && audio) stretch();
+    if (partEnd > at + 1) {
+      cut = true;
+      partEnd = at + 1;
+    }
+    fillAhead(gen);
   }
 
   return engine;
@@ -491,7 +612,7 @@ export function chosenVoiceNarrator({
     if (isSystemVoiceId(id)) {
       let road;
       try {
-        road = !!audioRoad() || kept(genderOfPick(id)); // our own voice on this phone needs no road at all
+        road = !!audioRoad() || kept(voiceKeyOfPick(id)); // our own voice on this phone needs no road at all
       } catch {
         road = false;
       }
@@ -502,10 +623,12 @@ export function chosenVoiceNarrator({
       }
       onNote('');
       opts.onVoice('house');
+      if (kept(voiceKeyOfPick(id))) deviceVoiceReady(voiceKeyOfPick(id)); // all it needs is looked for before play is pressed
       return createCloneNarrator({
         onEvent: opts.onEvent,
-        fetchClip: systemClipFor(genderOfPick(id)),
+        fetchClip: systemClipFor(voiceKeyOfPick(id)),
         ahead: HOUSE_AHEAD,
+        join: joinClipBlobs,
         fallback: base,
         fallbackOpts: opts,
         like,
@@ -535,7 +658,34 @@ export function chosenVoiceNarrator({
       handedFor = miss;
       const st = miss === 'no-voice-sample' ? MY_VOICE.SAMPLE_MISSING : myVoiceStatus({ hasSample: true, miss });
       const house = miss === 'no-voice-sample' ? '' : cloneStateLine(clone);
-      return `${myVoiceLine({ name, status: st, miss })}${house ? ` ${house}` : ''} The phone’s own voice reads from here.`;
+      return `${myVoiceLine({ name, status: st, miss })}${house ? ` ${house}` : ''} ${standsIn ? 'Our house voice' : 'The phone’s own voice'} reads from here.`;
+    };
+    // OUR HOUSE VOICE STANDS IN, NOT THE PHONE'S (DR-2533). The phone's own voice goes silent when the app leaves the
+    // screen; the house voice is real sound and goes on. The phone's voice is what is left when there is neither.
+    const mine = clipFor(personKey);
+    const houseClip = systemClipFor(voiceKeyOfPick(id));
+    let standsIn = false;
+    let goneFor = '';
+    const mineOrHouse = async (text, index, pace) => {
+      if (!goneFor) {
+        const r = await mine(text, index, pace);
+        if (r && r.url) return r;
+        goneFor = (r && r.error) || 'voice-service-empty';
+      }
+      let road = false;
+      try {
+        road = !!audioRoad() || kept(voiceKeyOfPick(id));
+      } catch {
+        /* no road */
+      }
+      const h = road ? await houseClip(text, index, pace) : null;
+      if (!h || !h.url) return { error: goneFor };
+      if (!standsIn) {
+        standsIn = true;
+        onNote(noteFor(goneFor));
+        opts.onVoice('house');
+      }
+      return h;
     };
     Promise.resolve()
       .then(() => readCloneState())
@@ -548,14 +698,16 @@ export function chosenVoiceNarrator({
     opts.onVoice('clone');
     return createCloneNarrator({
       onEvent: opts.onEvent,
-      fetchClip: clipFor(personKey),
+      fetchClip: mineOrHouse,
+      ahead: 10,
+      join: joinClipBlobs,
       fallback: base,
       fallbackOpts: opts,
       like,
       onState: opts.onState,
       onNote,
       noteFor,
-      readyNote: () => myVoiceLine({ name, status: MY_VOICE.READY, engine: engineName() }),
+      readyNote: () => (standsIn ? '' : myVoiceLine({ name, status: MY_VOICE.READY, engine: engineName() })),
       ...(AudioCtor !== undefined ? { AudioCtor } : {}),
     });
   }
@@ -584,7 +736,7 @@ export function chosenVoiceNarrator({
       if (!isSystemVoiceId(id)) return String(id);
       let road = false;
       try {
-        road = !!audioRoad() || kept(genderOfPick(id));
+        road = !!audioRoad() || kept(voiceKeyOfPick(id));
       } catch {
         /* no road */
       }
@@ -611,7 +763,7 @@ export function chosenVoiceNarrator({
       } catch {
         /* no store */
       }
-      if (isSystemVoiceId(id)) Promise.resolve(keep({ voice: genderOfPick(id) })).catch(() => {});
+      if (isSystemVoiceId(id)) Promise.resolve(keep({ voice: voiceKeyOfPick(id) })).catch(() => {});
     };
     let ownNote = ''; // the voice's own line, put back when the record's line has been read
     const trip = tripFor({ title: typeof title === 'function' ? title() : title, say: (line) => typeof opts.onNote === 'function' && opts.onNote([line, ownNote].filter(Boolean).join(' ')) });

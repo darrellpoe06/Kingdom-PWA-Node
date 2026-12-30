@@ -870,6 +870,21 @@
       "notes": "Wall-clock is the session's own reading, no token meter."
     },
     {
+      "id": "voices-you-keep",
+      "date": "2026-12-29",
+      "task": "One joined recording for the lesson player and voices kept on the device",
+      "drs": [
+        "DR-2533"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "ll496-he-that-is-higher-than-the-highest-regardeth-the-process",
       "date": "2026-12-19",
       "task": "L496 He That Is Higher Than the Highest Regardeth: a Living Lesson from an app lesson row on an HR consultant's workplace reading of the bar exam case, whole-Word retrieval first",
@@ -3460,6 +3475,21 @@
       "costUsd": null,
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
+      "id": "words-above-the-people",
+      "date": "2026-12-30",
+      "task": "Wall words kept above the people in front of it",
+      "drs": [
+        "DR-2537"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
       "notes": ""
     },
     {
@@ -8237,6 +8267,22 @@
       "notes": "Built on Darrell's relayed words of 2026-11-18 ~12:28Z, that a step waiting on his hand is itself the defect. Reverses DR-1537's deferral while keeping DR-1526's order (the direct read was built first). Proven to catch a person's name in place of an exception class, a marker in body/prompt/fault reaching the census, and a vocabulary dropped from the SQL. Nothing measured live yet."
     },
     {
+      "id": "tap-to-the-verse-2540",
+      "date": "2026-12-30",
+      "task": "Tap to any verse, the room's slides from the teaching, a clean screen",
+      "drs": [
+        "DR-2540",
+        "DR-2541"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 0.6,
+      "notes": ""
+    },
+    {
       "id": "the-rare-word-cap-is-re-read",
       "date": "2026-11-24",
       "task": "DR-1028's overdue re-review: loop crossed the rare-word cap and the kill-switch note answered the wrong record; window re-measured, cap 80",
@@ -8463,6 +8509,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 24,
       "notes": "Reserved L329 and DR-1566 on origin with new-lesson.mjs. 104 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. Placed in Living Lessons (devotional teaching); names L248 for the manna. Recap timeline reported, adaptation established; re-review 2026-12-02. Found sov94's clock drift while building; DR-1564 landed the same pin first, so main's copy was taken."
+    },
+    {
+      "id": "the-app-fits-the-wall",
+      "date": "2026-12-29",
+      "task": "The church app sized for the video wall",
+      "drs": [
+        "DR-2535"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": ""
     },
     {
       "id": "dr-1414-put-not-your-trust-in-princes",
@@ -13407,6 +13468,21 @@
       "costUsd": null,
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
+      "id": "wall-words-ready",
+      "date": "2026-12-30",
+      "task": "Ready words and countdowns for the wall",
+      "drs": [
+        "DR-2538"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
       "notes": ""
     },
     {
