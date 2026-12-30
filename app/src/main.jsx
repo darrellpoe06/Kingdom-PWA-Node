@@ -192,7 +192,7 @@ const __isAcademyDoor = onAcademyPath(window.location.pathname);
 const __standalone = __params.get('join') === '1' || __params.get('invites') === '1'
   || !!__linkCode
   || __params.get('register') === '1' || __params.get('audience') === '1'
-  || __params.get('output') === '1'
+  || __params.get('output') === '1' || __params.get('wall') === '1'
   || __params.get('teach') === '1' || __params.get('login') === '1'
   || __params.get('request-space') === '1'
   || __params.get('share') === '1' || __params.get('share') === 'church'
@@ -253,6 +253,11 @@ if (__params.get('oauth_popup') === '1') {
   import('./components/FollowAlong.jsx').then(({ default: FollowAlong }) => {
     __root.render(<React.StrictMode><ErrorBoundary><FollowAlong /></ErrorBoundary></React.StrictMode>);
   });
+} else if (__params.get('wall') === '1') {
+  // The church's LED wall (DR-2529): this computer shows what the app tells it. It holds its own key and needs no sign-in.
+  import('./components/wall/WallScreen.jsx').then(({ default: WallScreen }) => {
+    __root.render(<React.StrictMode><ErrorBoundary><WallScreen /></ErrorBoundary></React.StrictMode>);
+  }).catch((err) => { console.warn('wall boot failed:', err); showBootFallback(document.getElementById('root'), { error: err }); });
 } else if (__params.get('output') === '1') {
   // NDI-ready program output: OBS ingests this as a Browser Source; DistroAV
   // republishes it as an NDI source on the church LAN. Lazy-imported like every

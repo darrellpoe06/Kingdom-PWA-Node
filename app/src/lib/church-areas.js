@@ -18,9 +18,10 @@ export const CHURCH_JOBS = Object.freeze([
     key: 'it',
     name: 'IT department',
     areas: ['write:it', 'write:projects'],
-    note: 'The network plan, Devices, Projects, the Video Wall with what it costs, and the media team’s Order of Service.',
+    note: 'The network plan, Devices, Projects, running the Video Wall and what it costs, and the media team’s Order of Service.',
   },
-  { key: 'ai', name: 'AI department', areas: ['write:ai', 'write:projects'], note: 'The plan for the church’s own AI, and Projects.' },
+  { key: 'ai', name: 'AI department', areas: ['write:ai', 'write:projects'], note: 'The plan for the church’s own AI, Projects, and running the Video Wall.' },
+  { key: 'media', name: 'Media department', areas: ['write:media'], note: 'Running the Video Wall, the recordings, Devices, and the media team’s Order of Service.' },
 ]);
 /** The jobs this person holds: every area of it is open. */
 export const jobsOf = (grants = [], userId) => CHURCH_JOBS.filter((j) => j.areas.every((k) => grants.some((g) => g.userId === userId && g.capability === k)));
@@ -36,7 +37,7 @@ export const NEVER_IN_AN_AREA = 'Giving, the books, people’s records, sermon p
 
 const has = (caps, area) => Array.isArray(caps) && caps.includes(`write:${area}`);
 /** The tabs that were only for staff, and the areas that open each. */
-const OPENED_BY = { videowall: ['projects'], harvest: ['media'], devices: ['media', 'it'], 'infra-plan': ['it', 'ai'] };
+const OPENED_BY = { videowall: ['projects', 'it', 'ai', 'media'], harvest: ['media'], devices: ['media', 'it'], 'infra-plan': ['it', 'ai'] };
 export const areaOpensTab = (tab, caps) => (OPENED_BY[tab] || []).some((a) => has(caps, a));
 /** The parts of the Infra Plan this person opens: IT and AI are two departments. The office opens both. */
 export const planParts = (office, caps) => ['it', 'ai'].filter((a) => office || has(caps, a));

@@ -786,6 +786,81 @@ export const PEOPLE = {
       });
     },
   },
+  wall: {
+    who: 'the church\u2019s wall, the technician who runs it from a phone, the office, and a plain member',
+    walk: async (x) => {
+      const { page, step, shot, device } = x;
+      const desk = staff('6', 'desk@practice.test', 'Lena Ford', 'colg', 'church', 'admin');
+      const tech = staff('7', 'tech@practice.test', 'Cal Reed', 'colg', 'church', 'member');
+      sql(`INSERT INTO member_capabilities (instance_id, user_id, capability) SELECT id, '${tech}'::uuid, 'write:it' FROM instances WHERE slug = 'colg' UNION ALL SELECT id, '${desk}', 'see:church-staff' FROM instances WHERE slug = 'colg'`);
+      const wall = await device(await x.wide());
+      const on = (kind) => until(() => sql(`SELECT showing->>'kind' FROM church_walls`), kind);
+      await step('the church computer becomes the wall in two taps, and shows the welcome screen', async () => {
+        await intoChurch(wall, '/lovecorner/app/?view=church&sub=videowall', 'desk@practice.test');
+        await tap(wall, /^Make this computer the wall$/);
+        await tap(wall, /^Start the wall$/);
+        await wall.getByTestId('wall-screen').waitFor({ timeout: 15000 });
+        await wall.waitForTimeout(1500);
+        await wall.screenshot({ path: join(SHOTS, 'wall-welcome.png') });
+      });
+      await step('from his phone he puts words on it, and the wall shows them', async () => {
+        await intoChurch(page, '/lovecorner/app/?view=church&sub=videowall', 'tech@practice.test');
+        await sees(page, /The wall is connected/);
+        await tap(page, /^Your words$/);
+        await page.getByLabel('Big line').fill('Welcome to Watch Night');
+        await page.getByLabel('The rest').fill('We are glad you are here');
+        await tap(page, /^Use these words$/);
+        await shot('wall-next');
+        if ((await wall.getByText(/Watch Night/).count()) > 0) throw new Error('choosing it put it on the wall before he said so');
+        await tap(page, /^Put it on the wall$/);
+        await on('words');
+        await sees(wall, /Welcome to Watch Night/);
+        await wall.waitForTimeout(3000);
+        await wall.screenshot({ path: join(SHOTS, 'wall-words.png') });
+        await shot('wall-now');
+      });
+      await step('he counts down, puts up the Word and a picture of his own, and each is on the wall', async () => {
+        await tap(page, /^Countdown$/);
+        await page.getByLabel('Line above it').fill('Happy New Year in');
+        await tap(page, /^Use this countdown$/);
+        await tap(page, /^Put it on the wall$/);
+        await sees(wall, /Happy New Year in/);
+        await wall.screenshot({ path: join(SHOTS, 'wall-countdown.png') });
+        await tap(page, /^The Word$/);
+        await shot('wall-word');
+        await tap(page, /^Flyers and pictures$/);
+        await page.getByLabel('A picture from this device').setInputFiles(join(SHOTS, 'wall-welcome.png'));
+        await sees(page, /Next: wall-welcome/);
+        await tap(page, /^Put it on the wall$/);
+        await on('picture');
+        await wall.locator('[data-testid=wall-screen] img').first().waitFor({ timeout: 15000 });
+        await wall.waitForTimeout(1500);
+        await wall.screenshot({ path: join(SHOTS, 'wall-picture.png') });
+      });
+      await step('the wall is opened again after a restart, and has what was on it', async () => {
+        await wall.reload({ waitUntil: 'domcontentloaded' });
+        await tap(wall, /^Start the wall$/);
+        await wall.locator('[data-testid=wall-screen] img').first().waitFor({ timeout: 15000 });
+      });
+      await step('a plain member is not shown the controls, and the database refuses them', async () => {
+        const id = staff('8', 'plain@practice.test', 'Ira Moss', 'colg', 'church', 'member');
+        const got = sql(`SELECT set_config('request.jwt.claims', '{"sub":"${id}","role":"authenticated"}', false); SELECT runs_the_wall((SELECT id FROM instances WHERE slug = 'colg'))`);
+        if (!/f$/.test(String(got).trim())) throw new Error(`a plain member may run the wall: ${got}`);
+        const plain = await device();
+        await intoChurch(plain, '/lovecorner/app/?view=church&sub=videowall', 'plain@practice.test');
+        await plain.waitForTimeout(3000);
+        if (await plain.getByText(/Put it on the wall/).count()) throw new Error('a plain member is shown the controls');
+      });
+      await step('the office takes the computer off, and it shows nothing more', async () => {
+        const theirs = await device();
+        await intoChurch(theirs, '/lovecorner/app/?view=church&sub=videowall', 'desk@practice.test');
+        await theirs.getByText('The computer that feeds the wall').click();
+        await tap(theirs, /^Take .* off the wall$/);
+        await until(() => sql(`SELECT count(*) FROM church_wall_screens`), '0');
+        await wall.getByTestId('wall-not-connected').waitFor({ timeout: 40000 });
+      });
+    },
+  },
   teacher: {
     who: 'a class teacher at the church, a second teacher, and a plain member',
     walk: async (x) => {
@@ -1010,6 +1085,7 @@ async function main() {
         await c.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
         return c.newPage();
       };
+      const wide = () => browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 }); // the church's LED wall
       const page = await device(ctx);
       const noise = [];
       page.on('pageerror', (e) => noise.push(`${e.message} ${String(e.stack).split('\n').slice(1, 5).join(' ')}`));
@@ -1022,7 +1098,7 @@ async function main() {
         console.log(`  ok  ${words}`);
       };
       try {
-        await person.walk({ page, step, shot, device });
+        await person.walk({ page, step, shot, device, wide });
       } catch (e) {
         failed.push(`${key}: ${at}`);
         console.log(
@@ -1035,6 +1111,7 @@ async function main() {
             .replace(/\s+/g, ' ')
             .slice(0, 700)}\n    ${noise.slice(-6).join('\n    ')}`
         );
+        for (const c of browser.contexts()) for (const [n, p] of c.pages().entries()) if (p !== page) await p.screenshot({ path: join(SHOTS, `${key}-stopped-${browser.contexts().indexOf(c)}-${n}.png`) }).catch(() => {});
         await shot('stopped').catch(() => {});
       }
       await ctx.close();

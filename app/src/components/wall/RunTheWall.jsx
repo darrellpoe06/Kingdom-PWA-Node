@@ -1,0 +1,369 @@
+// The controls of the church's LED wall (DR-2529): what is on it now, what is next, and one button that puts it up.
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import WallStage from './WallStage.jsx';
+import { Countdowns, Pictures, Videos, Words } from './WallChoices.jsx';
+import WordPicker from '../WordPicker.jsx';
+import { WALL_FITS } from '../WallPicture.jsx';
+import { churchInstanceId } from '../../lib/church-instance.js';
+import { extractYoutubeId } from '../../lib/youtube-title-parse.js';
+import { compressImageFile } from '../../lib/image.js';
+import { loadChurchSite } from '../../lib/church-site.js';
+import { fetchPublicSermons } from '../../lib/choir-sync.js';
+import { BTN, CARD, MAIN, ON, RING, cover } from './wall-look.js';
+import * as wall from '../../lib/church-wall.js';
+
+const FITS = WALL_FITS.filter((f) => f.key !== 'scroll');
+const clock = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '');
+const hour = (iso) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+function Small({ scene, picture, label, children }) {
+  return (
+    <div>
+      <div className="text-sm font-semibold text-[#1A1815] mb-1">{label}</div>
+      <div className="w-full border-2 border-[#1A1815]" style={{ aspectRatio: '16 / 9' }}>
+        <WallStage
+          scene={scene}
+          picture={picture}
+          video={scene?.kind === 'video' && <img src={cover(scene.video)} alt={scene.title || 'The video'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+        />
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function VideoOnTheWall({ video, there, time, steer }) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const place = wall.videoAt(video, time());
+  const long = there?.says?.long;
+  const go = (more) => steer({ from: Math.max(0, place), ...more });
+  const loud = (e) => go({ volume: Number(e.currentTarget.value) });
+  return (
+    <div className="mt-2 space-y-2" role="group" aria-label="The video on the wall">
+      <div className="flex flex-wrap gap-2 items-center">
+        <button type="button" className={BTN} onClick={() => go({ playing: video.playing === false })}>
+          {video.playing === false ? 'Play' : 'Pause'}
+        </button>
+        {!video.live && (
+          <>
+            <button type="button" className={BTN} onClick={() => go({ from: Math.max(0, place - 10) })}>
+              Back 10
+            </button>
+            <button type="button" className={BTN} onClick={() => go({ from: place + 30 })}>
+              Ahead 30
+            </button>
+            <button type="button" className={BTN} onClick={() => go({ from: 0 })}>
+              From the start
+            </button>
+            <span className="text-sm text-[#1A1815] tabular-nums">
+              {clock(long ? Math.min(place, long) : place)}
+              {long ? ` of ${clock(long)}` : ''}
+            </span>
+          </>
+        )}
+      </div>
+      <label className="flex items-center gap-3 text-sm font-semibold text-[#1A1815] min-h-[44px]">
+        Sound
+        <input key={video.volume} type="range" min="0" max="100" step="5" defaultValue={video.volume ?? 100} className="flex-1" onPointerUp={loud} onKeyUp={loud} />
+        <span className="tabular-nums">{video.volume ?? 100}</span>
+      </label>
+    </div>
+  );
+}
+
+function TheComputer({ screens, time, busy, onConnect, onTakeOff }) {
+  return (
+    <details className={CARD} open={!screens.length}>
+      <summary className={`text-base font-semibold text-[#1A1815] cursor-pointer min-h-[44px] ${RING}`}>The computer that feeds the wall</summary>
+      <div className="space-y-3 mt-2">
+        {wall.wallKey() ? (
+          <a href={wall.wallAddress()} className={`${MAIN} inline-flex items-center`}>
+            Open the wall on this computer
+          </a>
+        ) : (
+          <>
+            <p className="text-base text-[#1A1815]">Do this once, on the computer whose picture goes to the wall and whose sound goes to the board.</p>
+            <button type="button" className={MAIN} disabled={busy} onClick={onConnect}>
+              Make this computer the wall
+            </button>
+          </>
+        )}
+        <ul className="space-y-2">
+          {screens.map((s) => (
+            <li key={s.id} className="flex flex-wrap items-center gap-2 text-base text-[#1A1815]">
+              <span className="flex-1">
+                {s.name}:{' '}
+                {wall.isThere(s, time())
+                  ? `connected${s.says?.w ? `, ${s.says.w} by ${s.says.h}` : ''}`
+                  : s.seen_at
+                    ? `last here ${new Date(s.seen_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`
+                    : 'not opened yet'}
+              </span>
+              <button type="button" className={BTN} aria-label={`Take ${s.name} off the wall`} onClick={() => onTakeOff(s)}>
+                Take off
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </details>
+  );
+}
+
+const TABS = [
+  ['picture', 'Flyers and pictures'],
+  ['video', 'Videos and live'],
+  ['word', 'The Word'],
+  ['words', 'Your words'],
+  ['countdown', 'Countdown'],
+];
+
+export default function RunTheWall() {
+  const [church, setChurch] = useState(undefined);
+  const [now, setNow] = useState(undefined); // undefined: asking. null: not theirs to run.
+  const [failed, setFailed] = useState(false);
+  const [next, setNext] = useState(null);
+  const [tab, setTab] = useState('picture');
+  const [straight, setStraight] = useState(false);
+  const [pieces, setPieces] = useState([]);
+  const [flyers, setFlyers] = useState([]);
+  const [messages, setMessages] = useState([]);
+  const [pictures, setPictures] = useState({});
+  const [said, setSaid] = useState('');
+  const [busy, setBusy] = useState('');
+  const skew = useRef(0);
+  const bell = useRef(null);
+
+  useEffect(() => {
+    let alive = true;
+    churchInstanceId()
+      .catch(() => null)
+      .then((id) => alive && setChurch(id || null));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const read = useCallback(async () => {
+    if (!church) return;
+    const got = await wall.readControls(church);
+    setFailed(!got.ok);
+    if (!got.ok) return;
+    if (got.data) skew.current = new Date(got.data.at).getTime() - Date.now();
+    setNow(got.data || null);
+  }, [church]);
+  useEffect(() => {
+    if (church === null) setNow(null);
+    if (!church) return undefined;
+    read();
+    const id = setInterval(() => document.visibilityState !== 'hidden' && read(), 4000);
+    return () => clearInterval(id);
+  }, [church, read]);
+  useEffect(() => {
+    if (!now?.bell) return undefined;
+    bell.current = wall.wallBell(now.bell, read);
+    return () => bell.current?.close();
+  }, [now?.bell, read]);
+  const mayRun = !!now;
+  useEffect(() => {
+    if (!mayRun) return;
+    wall.loadPieces(church).then((p) => p && setPieces(p));
+    loadChurchSite()
+      .then((d) => setFlyers([...(d.calendar ? [{ src: d.calendar.src, name: `${d.calendar.label} calendar` }] : []), ...(d.events?.flyers || [])].slice(0, 12)))
+      .catch(() => {});
+    fetchPublicSermons()
+      .then((all) =>
+        setMessages(
+          all
+            .map((s) => ({ id: s.id, title: s.title || 'Message', day: s.serviceDate || '', video: s.videoId || extractYoutubeId(s.youtubeUrl || '') }))
+            .filter((s) => s.video)
+            .sort((a, b) => b.day.localeCompare(a.day))
+            .slice(0, 10)
+        )
+      )
+      .catch(() => {});
+  }, [mayRun, church]);
+
+  const showing = now?.showing || null;
+  const wanted = useMemo(() => [showing, next].filter((s) => s?.kind === 'picture' && s.piece).map((s) => s.piece), [showing, next]);
+  const asked = useRef(new Set());
+  useEffect(() => {
+    wanted
+      .filter((id) => !asked.current.has(id))
+      .forEach((id) => {
+        asked.current.add(id);
+        wall.pieceForStaff(id).then((data) => setPictures((p) => ({ ...p, [id]: p[id] || data })));
+      });
+  }, [wanted]);
+  const pictureOf = (s) => (s?.kind === 'picture' ? s.src || pictures[s.piece] || '' : '');
+
+  const time = () => Date.now() + skew.current;
+  const put = async (scene) => {
+    const s = scene.kind === 'video' ? { ...scene, since: scene.playing === false ? null : time() } : scene;
+    setBusy('put');
+    const got = await wall.putOnWall(church, s, () => bell.current?.ring());
+    setBusy('');
+    setSaid(got.ok ? '' : got.code === '42501' ? 'The office has not opened the wall to you.' : 'That did not go up. What was on the wall is still there. Try again.');
+    if (got.ok) await read();
+  };
+  const choose = (scene) => {
+    setSaid('');
+    setNext(scene);
+    if (straight) put(scene);
+  };
+  const keep = async (name, scene, picture) => {
+    const made = await wall.keepPiece(church, name, scene, picture);
+    if (made) setPieces((p) => [made, ...p]);
+    return made;
+  };
+  const remove = async (p) => {
+    if (showing?.piece === p.id) setSaid('That one is on the wall now. Put something else up first.');
+    else if (await wall.removePiece(p.id)) setPieces((all) => all.filter((x) => x.id !== p.id));
+    else setSaid('That could not be removed. Try again.');
+  };
+  const upload = async (file) => {
+    setBusy('add');
+    setSaid('');
+    const picture = await Promise.resolve(compressImageFile(file, 2560, 0.86)).catch(() => null);
+    const name = file.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 100) || 'Picture';
+    const made = picture ? await keep(name, { kind: 'picture', fit: 'soft' }, picture) : null;
+    setBusy('');
+    if (!made) {
+      setSaid('That picture could not be added. Try a JPG or a PNG.');
+      return;
+    }
+    asked.current.add(made.id);
+    setPictures((p) => ({ ...p, [made.id]: picture }));
+    choose({ kind: 'picture', piece: made.id, title: name, fit: 'soft' });
+  };
+  const connect = async () => {
+    setBusy('connect');
+    const got = await wall.connectThisComputer(church, /mac/i.test(navigator.platform || '') ? 'The iMac' : 'The wall computer');
+    setBusy('');
+    if (!got.ok) {
+      setSaid('This computer could not be connected. Try again.');
+      return;
+    }
+    wall.keepWallKey(got.data);
+    window.location.assign(wall.wallAddress());
+  };
+
+  if (church === undefined || (church && now === undefined && !failed)) {
+    return (
+      <p className={CARD} role="status">
+        Opening the wall…
+      </p>
+    );
+  }
+  if (!now) {
+    return (
+      <div className={CARD} role={failed ? 'alert' : undefined} data-testid="wall-not-yours">
+        {failed
+          ? 'The wall could not be read just now. What is on it stays up. Trying again.'
+          : 'The wall is run by the IT, AI and media departments and the church office. Ask the office to put you in one of them.'}
+      </div>
+    );
+  }
+  const screens = now.screens || [];
+  const there = screens.find((s) => wall.isThere(s, time()));
+  return (
+    <div className="space-y-4" data-testid="run-the-wall">
+      <div className={`${CARD} ${there ? '' : 'border-2 !border-[#B85838]'}`} role="status">
+        <p className="text-base font-semibold text-[#1A1815]">
+          {there ? `The wall is connected: ${there.name}.` : screens.length ? 'The wall computer is not answering.' : 'No computer is the wall yet.'}
+        </p>
+        {there && there.says?.sound === false && <p className="text-base text-[#7A1F1F]">Somebody needs to press Start the wall on it once, for the full picture and the sound.</p>}
+        {!there && (
+          <p className="text-base text-[#1A1815]">
+            {screens.length
+              ? 'On it, open the church app, go to Video Wall, and open the wall. What you put up now goes on when it is back.'
+              : 'On the computer that feeds the wall, open this page and press the button at the bottom.'}
+          </p>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Small scene={showing} picture={pictureOf(showing)} label={`On the wall now: ${wall.sceneName(showing)}`}>
+          {now.put_by && (
+            <p className="text-sm text-[#5A5751] mt-1">
+              Put up by {now.put_by}, {hour(now.put_at)}
+            </p>
+          )}
+          {showing?.kind === 'video' && <VideoOnTheWall video={showing} there={there} time={time} steer={(more) => put({ ...showing, ...more })} />}
+        </Small>
+        <Small scene={next || { kind: 'black' }} picture={pictureOf(next)} label={next ? `Next: ${wall.sceneName(next)}` : 'Next: choose something below'}>
+          {next?.kind === 'picture' && (
+            <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="How the picture fits the wall">
+              {FITS.map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  title={f.note}
+                  aria-pressed={(next.fit || 'soft') === f.key}
+                  className={(next.fit || 'soft') === f.key ? ON : BTN}
+                  onClick={() => choose({ ...next, fit: f.key })}
+                >
+                  {f.name}
+                </button>
+              ))}
+              {next.fit === 'fill' && (
+                <label className="flex items-center gap-2 text-sm font-semibold text-[#1A1815]">
+                  Slide
+                  <input type="range" min="0" max="100" value={next.at || 0} onChange={(e) => setNext({ ...next, at: Number(e.target.value) })} />
+                </label>
+              )}
+            </div>
+          )}
+          <button type="button" className={`${MAIN} w-full mt-2`} disabled={!next || busy === 'put'} onClick={() => put(next)}>
+            {busy === 'put' ? 'Putting it up…' : 'Put it on the wall'}
+          </button>
+        </Small>
+      </div>
+      {said && (
+        <p className="text-base text-[#7A1F1F] font-semibold" role="alert">
+          {said}
+        </p>
+      )}
+
+      <div className={`${CARD} space-y-3`}>
+        <div className="flex flex-wrap gap-2 items-center">
+          <button type="button" className={BTN} onClick={() => put({ kind: 'welcome' })}>
+            Welcome screen now
+          </button>
+          <button type="button" className={BTN} onClick={() => put({ kind: 'black' })}>
+            Black now
+          </button>
+          <label className="flex items-center gap-2 min-h-[44px] text-base text-[#1A1815]">
+            <input type="checkbox" className="w-5 h-5" checked={straight} onChange={(e) => setStraight(e.target.checked)} /> Send each choice straight to the wall
+          </label>
+        </div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="What to put on the wall">
+          {TABS.map(([k, name]) => (
+            <button key={k} type="button" aria-pressed={tab === k} className={tab === k ? ON : BTN} onClick={() => setTab(k)}>
+              {name}
+            </button>
+          ))}
+        </div>
+        {tab === 'picture' && <Pictures pieces={pieces} flyers={flyers} busy={busy === 'add'} onPick={choose} onUpload={upload} onRemove={remove} />}
+        {tab === 'video' && <Videos messages={messages} onPick={choose} />}
+        {tab === 'word' && <WordPicker onSlide={(slide) => choose({ kind: 'word', slide })} />}
+        {tab === 'words' && (
+          <Words
+            pieces={pieces}
+            onPick={choose}
+            onRemove={remove}
+            onKeep={async (name, scene) => {
+              if (!(await keep(name, scene))) setSaid('Those words could not be kept. Try again.');
+            }}
+          />
+        )}
+        {tab === 'countdown' && <Countdowns onPick={choose} />}
+      </div>
+
+      <TheComputer screens={screens} time={time} busy={busy === 'connect'} onConnect={connect} onTakeOff={async (s) => (await wall.takeScreenOff(s.id)).ok && read()} />
+    </div>
+  );
+}
