@@ -1061,8 +1061,25 @@ export function themeForSnapshot(theme) {
     return v && THEME_KEYS.has(v) ? v : undefined;
   } catch { return undefined; }
 }
-/** Only the main app applies the profile's look; a door keeps the look it was left in. */
-export const mayApplySnapshotTheme = () => !themeScope;
+/**
+ * Only the main app takes the profile's look, and only on a device where no look was ever chosen (DR-2557). Darrell, 2026-12-30, his
+ * red, black and gold replaced by the TLC office's blue from an old copy in his profile: "it's supposed to be default to the last state."
+ */
+export const mayApplySnapshotTheme = () => {
+  if (themeScope) return false;
+  try {
+    return !THEME_KEYS.has(localStorage.getItem(THEME_PREF_KEY));
+  } catch { return false; }
+};
+/** Once: a device the TLC look was put on by that old copy goes back to the look the church app carried from here (DR-2297). */
+export function giveBackTheirLook() {
+  try {
+    if (themeScope || localStorage.getItem('poe-theme-given-back')) return;
+    localStorage.setItem('poe-theme-given-back', '1');
+    const was = localStorage.getItem(`${THEME_PREF_KEY}:church`);
+    if (TLC_LOOKS.includes(localStorage.getItem(THEME_PREF_KEY)) && THEME_KEYS.has(was) && !TLC_LOOKS.includes(was)) localStorage.setItem(THEME_PREF_KEY, was);
+  } catch { /* private mode */ }
+}
 export function saveThemePref(theme) {
   try {
     if (typeof localStorage !== 'undefined' && THEME_KEYS.has(theme)) localStorage.setItem(themePrefKey(), theme);
@@ -1104,7 +1121,10 @@ export function setThemePref(theme) {
  * carried, so every existing setTheme(...) call site is unchanged.
  */
 export function useThemePref(fallback = DEFAULT_THEME) {
-  const [theme, setTheme] = useState(() => readThemePref(fallback));
+  const [theme, setTheme] = useState(() => {
+    giveBackTheirLook();
+    return readThemePref(fallback);
+  });
   useEffect(() => subscribeThemePref(setTheme), []);
   // VALUE ONLY, deliberately. A functional updater would have to run
   // setThemePref inside React's updater, which is a side effect React may

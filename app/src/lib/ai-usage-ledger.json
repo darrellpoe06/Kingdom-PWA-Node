@@ -10874,6 +10874,21 @@
       "notes": "Measured on the channel feed: aRYQsQ7zyGY (0 views) and xjzBSUYEYzc (270 views)."
     },
     {
+      "id": "color-stays-2026-12-30",
+      "date": "2026-12-30",
+      "task": "The color you chose stays",
+      "drs": [
+        "DR-2557"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "properties-respect",
       "date": "2026-12-24",
       "task": "Messages can be marked; the owner sees how each person talks and how long tenants wait",
