@@ -202,7 +202,8 @@ describe('the sign-ups list', () => {
     expect(withFacts(other, facts).display_name).toBe('Someone Else');
   });
   it('says the rental role instead of "No space yet"', () => {
-    expect(signupRowView({ ...mailRow, rental_roles: ['manager'] }, now).categoryLabel).toBe('Property manager');
+    expect(signupRowView({ ...mailRow, rental_roles: ['manager'] }, now).categoryLabel).toBe('Poe Properties manager');
+    expect(signupRowView({ ...mailRow, known_as: 'Poe Properties tenant' }, now).categoryLabel).toBe('Poe Properties tenant');
     expect(signupRowView(mailRow, now).categoryLabel).toBe('No space yet');
   });
   it('counts an app opened today as active today', () => {

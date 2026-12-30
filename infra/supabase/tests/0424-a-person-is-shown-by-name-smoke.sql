@@ -68,7 +68,9 @@ BEGIN
   PERFORM pg_temp.want((made IS NOT NULL)::text, 'true', 'the owner makes them one');
   PERFORM pg_temp.want(pg_temp.name_of('7'), 'Naomi Reed', 'her name reaches the one given to her phone');
   PERFORM pg_temp.want(public.phone_sign_in_check('15550500424', '111222', 'x') ->> 'user_id', pg_temp.u('6')::text, 'her phone and PIN open the one account');
-  PERFORM pg_temp.want(pg_temp.as_('6', 'SELECT public.claim_property_access() ->> ''claimed'''), '2', 'and it holds what both were given');
+  -- Taken up when the two are made one (0454), or the next time she comes in: either way she holds both.
+  PERFORM pg_temp.as_('6', 'SELECT public.claim_property_access() ->> ''claimed''');
+  PERFORM pg_temp.want((SELECT count(*)::text FROM property_access_invites WHERE claimed_by = pg_temp.u('6') AND claimed_at >= now()), '2', 'and it holds what both were given');
   PERFORM pg_temp.want(pg_temp.as_('b', format('SELECT public.admin_not_same_person(%L)::text', made)), 'refused', 'nobody else takes it apart');
   PERFORM pg_temp.want(pg_temp.as_('a', format('SELECT public.admin_not_same_person(%L)::text', made)), 'true', 'the owner can take it apart');
   PERFORM pg_temp.want((SELECT email FROM auth.users WHERE id = pg_temp.u('5')), '15550500424@phone.poetech.us', 'and each is as it was');
