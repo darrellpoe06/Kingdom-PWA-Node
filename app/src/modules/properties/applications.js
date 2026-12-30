@@ -18,12 +18,13 @@
 import { APPLICATION_SECTIONS, screenDecisionReason } from './intake.js';
 import { doorLabel } from './showcase.js';
 
-export const APPLICATION_STATUSES = Object.freeze(['submitted', 'reviewing', 'approved', 'declined', 'withdrawn']);
+export const APPLICATION_STATUSES = Object.freeze(['submitted', 'reviewing', 'approved', 'waitlisted', 'declined', 'withdrawn']);
 
 export const STATUS_LABEL = Object.freeze({
   submitted: 'New',
   reviewing: 'Being reviewed',
   approved: 'Approved',
+  waitlisted: 'Approved, waiting list',
   declined: 'Declined',
   withdrawn: 'Withdrawn',
 });
@@ -129,12 +130,12 @@ export function answerSections(app = {}, sections = APPLICATION_SECTIONS) {
  * database holds the same two rules (0152 `rental_applications_decision_has_reason`),
  * so this refusal is said here, in words, before the write is tried.
  */
-export function planDecision(app = {}, { status, reason = '' } = {}, { at = null } = {}) {
+export function planDecision(app = {}, { status, reason = '', moneyOn = '', moneyIn = '' } = {}, { at = null } = {}) {
   if (!app.id) throw new Error('Which application? A decision needs the row.');
   if (!APPLICATION_STATUSES.includes(status)) throw new Error(`"${status}" is not a status an application can hold.`);
   if (status === app.status) throw new Error(`This application is already marked ${STATUS_LABEL[status].toLowerCase()}.`);
   const clean = String(reason || '').trim();
-  const decides = status === 'approved' || status === 'declined';
+  const decides = status === 'approved' || status === 'waitlisted' || status === 'declined';
   if (decides) {
     const check = screenDecisionReason(clean);
     if (!check.ok) throw new Error(check.message);
@@ -143,6 +144,10 @@ export function planDecision(app = {}, { status, reason = '' } = {}, { at = null
   if (decides) {
     patch.decision_reason = clean;
     patch.decided_at = at || new Date().toISOString();
+    // The day they will have the first month's rent and the deposit, and the day it came (DR-2566).
+    if (status === 'waitlisted') patch.money_on = moneyOn || null;
+    if (status === 'waitlisted') patch.money_in_on = null;
+    if (status === 'approved' && moneyIn) patch.money_in_on = moneyIn;
   } else if (clean) {
     patch.decision_reason = clean;
   }

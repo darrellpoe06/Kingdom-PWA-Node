@@ -56,7 +56,7 @@ export async function patchApplication(id, patch = {}, client = supabase) {
   if (!id) return no('no-application');
   try {
     const row = { ...patch };
-    if (row.status === 'approved' || row.status === 'declined') row.decided_by = await userId(client);
+    if (['approved', 'waitlisted', 'declined'].includes(row.status)) row.decided_by = await userId(client);
     const { data, error } = await client.from('rental_applications').update(row).eq('id', id).select('id, status, decision_reason, decided_at').single();
     if (error) return no('update-failed', error);
     return ok({ application: data });
@@ -102,7 +102,22 @@ export async function myApplicationStatus(id, client = supabase) {
     const { data, error } = await client.rpc('my_application_status', { p_application: id });
     if (error) return no('read-failed', error);
     const row = Array.isArray(data) ? data[0] : data;
-    return ok({ status: row?.status || 'none', sentAt: row?.sent_at || null, decidedAt: row?.decided_at || null });
+    const said = { status: row?.status || 'none', sentAt: row?.sent_at || null, decidedAt: row?.decided_at || null };
+    if (said.status !== 'waitlisted') return ok(said);
+    // On the list: their own day, and whether the home has gone. Never to whom (0460).
+    const w = await client.rpc('my_waiting_list', { p_application: id });
+    const on = Array.isArray(w.data) ? w.data[0] : w.data;
+    return ok({ ...said, moneyOn: on?.money_on || '', homeGone: Boolean(on?.home_gone) });
+  } catch (e) {
+    return no('unexpected', e);
+  }
+}
+
+/** The applicant says the day they will have the first month's rent and the deposit (0460). */
+export async function myMoneyDay(id, day, client = supabase) {
+  try {
+    const { data, error } = await client.rpc('my_money_day', { p_application: id, p_day: day });
+    return error ? no('write-failed', error) : ok({ day: data });
   } catch (e) {
     return no('unexpected', e);
   }

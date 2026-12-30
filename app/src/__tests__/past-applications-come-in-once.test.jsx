@@ -174,7 +174,7 @@ describe('where an application stands, for the one who sent it', () => {
   });
 
   it('every mark the landlord can make says something to them', async () => {
-    expect(Object.keys(STANDS_AS).sort()).toEqual(['approved', 'declined', 'reviewing', 'submitted', 'withdrawn']);
+    expect(Object.keys(STANDS_AS).sort()).toEqual(['approved', 'declined', 'reviewing', 'submitted', 'waitlisted', 'withdrawn']);
     await show(<ApplicationStatus id={ID} io={{ myApplicationStatus: async () => ({ ok: true, status: 'reviewing', sentAt: '2026-12-23T15:00:00Z' }) }} />);
     expect(host.textContent).toMatch(/Being reviewed/);
   });
