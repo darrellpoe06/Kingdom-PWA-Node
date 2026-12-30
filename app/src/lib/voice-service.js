@@ -446,7 +446,8 @@ export function isPlayRefusal(reason) {
 /** How long the NAS voice rests after a miss with this reason, in ms. Pure. */
 export function liteRestFor(reason) {
   const r = String(reason || '');
-  if (!r || isPlayRefusal(r) || r === 'voice-lite-503' || r === 'empty-text' || r === NO_SUCH_VOICE) return 0;
+  if (!r || isPlayRefusal(r) || r === 'voice-lite-503' || r === 'empty-text') return 0;
+  if (r === NO_SUCH_VOICE) return 0; // it answered; that voice is not in the house
   if (r === 'voice-lite-timeout') return LITE_REST_MS.timeout;
   if (/^voice-lite-(401|403|404|not-audio)$/.test(r)) return LITE_REST_MS.locked;
   return LITE_REST_MS.road;
