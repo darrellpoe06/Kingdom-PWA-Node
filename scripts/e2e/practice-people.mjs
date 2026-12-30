@@ -1122,7 +1122,7 @@ async function main() {
       const device = async (on = null) => {
         const c = on || (await browser.newContext(PHONE));
         await c.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-        // While the church is really live (Wednesday 1 PM) its small player stands over the page; it is put away, as a person would (DR-2566).
+        // While the church is really live (Wednesday 1 PM) its small player stands over the page; it is put away, as a person would (DR-2529).
         await c.addInitScript(() => sessionStorage.setItem('poe.liveWorshipBar.collapsedSession', '1'));
         return c.newPage();
       };
