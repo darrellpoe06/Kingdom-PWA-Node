@@ -101,6 +101,13 @@ export function homeNamed(text, rentals = []) {
   return exact.length === 1 ? exact[0] : null;
 }
 
+/** Somebody who used the old link in the last weeks is waiting to hear; they are not history (DR-2566). */
+export const FRESH_DAYS = 45;
+export const isFresh = (iso, now = Date.now()) => {
+  const t = Date.parse(iso || '');
+  return Number.isFinite(t) && now - t < FRESH_DAYS * 86400000;
+};
+
 /** The old answers as rows to file, or why the file cannot be read. */
 export function readPastApplications(text, rentals = []) {
   const { headers = [], rows = [] } = parseCsv(text);
@@ -131,7 +138,7 @@ export function readPastApplications(text, rentals = []) {
     if (seen.has(key)) continue;
     seen.add(key);
     const home = asked ? homeNamed(row[asked], rentals) : null;
-    out.push({ key, name, phone, email: answers['applicant.email'] || '', sent_at: at?.iso || '', rental_id: home?.id || '', answers });
+    out.push({ key, name, phone, email: answers['applicant.email'] || '', sent_at: at?.iso || '', rental_id: home?.id || '', fresh: isFresh(at?.iso), answers });
   }
   if (!out.length) return { ok: false, reason: 'That file has the questions and no answers in it.', rows: [] };
   return { ok: true, rows: out, dropped, placed: out.filter((r) => r.rental_id).length };

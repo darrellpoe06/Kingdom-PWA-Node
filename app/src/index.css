@@ -858,6 +858,8 @@ button.lc-tile{cursor:pointer}
 /* PoeTech's bar with Learn and the Institute (2026-11-26) shares the church bar's compact buttons so it stays one row at 360px. */
 .poe-dock-church,.poe-dock-compact{min-width:2.5rem!important;padding-left:.125rem!important;padding-right:.125rem!important}
 .poe-dock-church .poe-dock-label,.poe-dock-church span:last-child,.poe-dock-compact .poe-dock-label,.poe-dock-compact span:last-child{font-size:.5rem!important;letter-spacing:0!important}
+/* A- and A+ in the bar's left corner (DR-2567): narrow on a phone, so every tab and Read keep their places. */
+@media (max-width:639px){.dock-size-corner{gap:1px}.dock-size-corner .poe-dock-btn{min-width:2.25rem!important;padding-left:0!important;padding-right:0!important}}
 .chrome-dock-row:has(.poe-dock-church),.chrome-dock-row:has(.poe-dock-compact){flex-wrap:nowrap}
 .chrome-dock-row:has(.poe-dock-church) [data-testid="dock-tabs"],.chrome-dock-row:has(.poe-dock-compact) [data-testid="dock-tabs"]{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chrome-dock-row:has(.poe-dock-church) [data-testid="dock-tabs"]::-webkit-scrollbar,.chrome-dock-row:has(.poe-dock-compact) [data-testid="dock-tabs"]::-webkit-scrollbar{display:none}

@@ -57,6 +57,7 @@
 # Installed + kept running by infra/nas-voice-lite/install.sh via services-sync.
 # =============================================================================
 import argparse
+import array
 import hashlib
 import hmac
 import json
@@ -162,6 +163,41 @@ FAMILY_CACHE_MAX_BYTES = int(os.environ.get("VOICE_FAMILY_CACHE_BYTES", str(60 *
 FAMILY_FILES = ("zonos3-cli", "backbone-ptq.gguf", "zac-keep2.gguf", "spk-encoder.gguf", "steer.gguf")
 
 
+# EVERY WORD IS HEARD (DR-2569). Darrell 2026-12-30: "some of these voices don't enunciate the words appropriately to comprehend what
+# exactly is being discussed." Measured the same day with a listening program, six hard sentences in each of the twelve: at the pace
+# they are made, 99 to 100 of every 100 words came back; at 2x only 77 to 95 did, and it was the small words that were gone ("for us",
+# "a curse"). The voice maker runs some sentences at 240 words a minute and others at 135, and a sentence already hurried has nothing
+# left to give when a listener speeds it up. The slowest voice was the clearest. So each sentence is brought to one steady pace, only
+# ever slowed, and the sounds that tell words apart (s, t, f, th, k) are lifted out of the low hum. After: 97 of 100 at 2x.
+FAMILY_SOUND = "2"  # part of a clip's name: a clip made before this is never handed out as this sound
+STEADY_WPM = 165.0
+SLOWEST = 0.72
+CLEAR = ("highpass=f=85,equalizer=f=280:t=q:w=1:g=-2.5,equalizer=f=3000:t=q:w=0.9:g=4.5,equalizer=f=6000:t=q:w=1.2:g=3,"
+         "acompressor=threshold=-24dB:ratio=3:attack=4:release=90:makeup=4")
+
+
+def spoken_seconds(path):
+    """How long somebody is really speaking in a 16-bit WAV: from the first sound to the last. None when it cannot be read."""
+    try:
+        with wave.open(path, "rb") as w:
+            if w.getsampwidth() != 2 or not w.getframerate():
+                return None
+            a = array.array("h", w.readframes(w.getnframes()))
+            step = max(1, w.getnchannels())
+            loud = [i for i in range(0, len(a), 32 * step) if abs(a[i]) > 330]
+            return (loud[-1] - loud[0]) / float(step * w.getframerate()) if loud else None
+    except (wave.Error, EOFError, OSError, ValueError):
+        return None
+
+
+def steady_pace(seconds, text):
+    """What to slow a sentence to, so every sentence comes at the same pace: 1.0 leaves it alone. Never hurries one. Pure."""
+    words = len(str(text or "").split())
+    if not seconds or words < 4:
+        return 1.0
+    return round(min(1.0, max(SLOWEST, STEADY_WPM / (words / seconds * 60.0))), 3)
+
+
 class Family:
     """One sentence in one of the family's voices, through the voice maker on this box."""
 
@@ -190,14 +226,16 @@ class Family:
                     "--speaker-embedding", os.path.join(self.home, "voices", voice + ".npy"), "--seed", str(seed)],
                 check=True, timeout=SYNTH_TIMEOUT, cwd=self.home, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             )
-            sp = clamp_speed(speed)
+            raw = wav_seconds(made)
             if self.ffmpeg:
-                # One loudness for all twelve, and the pace, with the words left whole.
-                tune = "loudnorm=I=-16:TP=-1.5:LRA=11" + ("" if sp == 1.0 else ",atempo=%s" % sp)
+                # Clear, steady, one loudness for all twelve, and the pace that was asked for, with the words left whole.
+                pace = round(max(0.5, clamp_speed(speed) * steady_pace(spoken_seconds(made), text)), 3)
+                tune = CLEAR + ",loudnorm=I=-16:TP=-1.5:LRA=11" + ("" if pace == 1.0 else ",atempo=%s" % pace)
                 subprocess.run([self.ffmpeg, "-y", "-loglevel", "error", "-i", made, "-af", tune, "-ar", "44100", "-ac", "1", out_path],
                                check=True, timeout=SYNTH_TIMEOUT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             else:
                 shutil.copyfile(made, out_path)
+            return raw  # how long it was as it was made: what tells babble from words, before anything is slowed
         finally:
             try:
                 os.remove(made)
@@ -450,7 +488,7 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
             if voice not in family.available_voices():
                 return self._json(409, {"error": "no-such-voice"})
             self.speaking = voice
-            key = cache_key(voice, text, speed)
+            key = cache_key("%s~%s" % (voice, FAMILY_SOUND), text, speed)
             out = os.path.join(family_cache, key + ".wav")
             opus = os.path.join(family_cache, key + ".opus")
             if not fresh:
@@ -469,8 +507,9 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
                     os.close(fd)
                     try:
                         for seed in (7, 1, 3):  # words lost or added show in the length: made again, differently
-                            family.synthesize(text, voice, tmp, speed, seed)
-                            if os.path.getsize(tmp) > 44 and not too_short_for_words(wav_seconds(tmp), text, speed):
+                            raw = family.synthesize(text, voice, tmp, speed, seed)
+                            short = too_short_for_words(wav_seconds(tmp), text, speed) if raw is None else too_short_for_words(raw, text)
+                            if os.path.getsize(tmp) > 44 and not short:
                                 break
                         if os.path.getsize(tmp) <= 44:
                             raise RuntimeError("empty clip")
@@ -973,6 +1012,9 @@ def _selftest():
 
     check(ask("anice") == 200 and fam.calls == [("anice", 1.0, 7)], "a family voice is made by the voice maker")
     check(ask("anice") == 200 and len(fam.calls) == 1, "and kept: the second reader waits for nothing")
+    check(steady_pace(3.0, "one two three four five six seven eight nine ten eleven twelve") == 0.72, "a sentence that races is slowed, no further than plain speech")
+    check(steady_pace(6.0, "one two three four five six seven eight nine ten eleven twelve") == 1.0, "a sentence already steady is left alone, and none is ever hurried")
+    check(steady_pace(None, "a b c d e") == 1.0 and steady_pace(1.0, "Amen.") == 1.0, "a clip that cannot be read, or a word or two, is left alone")
     check(ask("bo") == 409, "a family voice not on this box is refused, never read in another's")
     check(len(os.listdir(os.path.join(tmpdir3, "family"))) == 1, "in a cache of its own")
     fam.short = 2

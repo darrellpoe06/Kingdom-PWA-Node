@@ -1015,7 +1015,7 @@ export default function LessonExperience({
                 {mode === 'study' && (
                   <>
                     <ModePills mode={mode} setMode={setMode} onPresent={presentThis} likeId={likeId} />
-                    <StudyMode
+                    <StudyMode key={level} level={level}
                       lesson={lesson}
                       record={record}
                       number={number}

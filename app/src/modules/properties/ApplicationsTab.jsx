@@ -20,6 +20,8 @@ import { applicationBoard, answerSections, planDecision, STATUS_LABEL } from './
 // the whole lesson library into the properties app (DR-1597).
 import { SEEN_EVENT } from '../../lib/assigned-work.js';
 import { loadApplications, patchApplication } from './applications-cloud.js';
+import WaitingList, { MoneyAsk } from './WaitingList.jsx';
+import { PAID_REASON, WAIT_REASON, moneyDay, today, whoHasIt } from './waiting-list.js';
 import { finishText, statusText, someoneElseChosen } from './application-status.js';
 import TheirSide from './TheirSide.jsx';
 import { tellTheApplicant } from './tell-the-landlord.js';
@@ -67,6 +69,8 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
   const [open, setOpen] = useState(null);
   const [deciding, setDeciding] = useState(null); // { id, status }
   const [reason, setReason] = useState('');
+  const [how, setHow] = useState(''); // 'now': the home is theirs. 'later': the waiting list. Unpicked is a plain approval, as before.
+  const [day, setDay] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [said, setSaid] = useState('');
@@ -92,27 +96,51 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
 
   const board = useMemo(() => applicationBoard(state.applications, rentals), [state.applications, rentals]);
 
-  const write = async (app, status, why = '') => {
+  const write = async (app, status, why = '', money = {}) => {
     setError('');
     setSaid('');
     let plan;
     try {
-      plan = planDecision(app, { status, reason: why });
+      plan = planDecision(app, { status, reason: why, ...money });
     } catch (e) {
       setError(e.message);
-      return;
+      return false;
     }
     setBusy(true);
     try {
       const r = await within(io.patchApplication(app.id, plan.patch), 'The save');
       if (!r?.ok) throw new Error(`That was not saved: ${r?.error || r?.reason || 'the database refused it'}.`);
-      if (['reviewing', 'approved', 'declined'].includes(status)) tellTheApplicant(app.id);
+      if (['reviewing', 'approved', 'waitlisted', 'declined'].includes(status)) tellTheApplicant(app.id);
       setSaid(status === 'declined' || status === 'withdrawn' ? `${plan.statement} It is under Past applications now.` : plan.statement);
       setDeciding(null);
       setReason('');
       await read();
+      return true;
     } catch (e) {
       setError(e?.message || 'That was not saved.');
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** They brought it: the home is theirs, and whoever else is on that list is told next. */
+  const paid = async (app) => {
+    if (!(await write(app, 'approved', PAID_REASON, { moneyIn: today() }))) return;
+    const others = state.applications.filter((o) => o.id !== app.id && o.status === 'waitlisted' && o.rental_id === app.rental_id).length;
+    setSaid(
+      `The home is ${app.applicant_name}’s. Next: They are moving in, below.${others ? ` Then text the ${others === 1 ? 'other person' : `${others} other people`} on that list.` : ''}`
+    );
+    setOpen(app.id);
+  };
+  const patchOne = async (app, patch, words) => {
+    setSaid('');
+    setBusy(true);
+    try {
+      const r = await within(io.patchApplication(app.id, patch), 'The save');
+      if (!r?.ok) throw new Error(`That was not saved: ${r?.error || r?.reason || 'the database refused it'}.`);
+      setSaid(words);
+      await read();
     } finally {
       setBusy(false);
     }
@@ -284,7 +312,9 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
                   disabled={busy}
                   onClick={() => {
                     setDeciding({ id: app.id, status: 'approved' });
-                    setReason('');
+                    setReason(app.status === 'waitlisted' ? PAID_REASON : '');
+                    setHow(app.status === 'waitlisted' ? 'now' : '');
+                    setDay(moneyDay(app));
                     setError('');
                   }}
                 >
@@ -300,6 +330,11 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
                     They are moving in: set up the home
                   </button>
                 )}
+              {app.status === 'approved' && !came.got && !app.imported_from && (
+                <button type="button" className={ghost} disabled={busy} onClick={() => write(app, 'waitlisted', WAIT_REASON, { moneyOn: moneyDay(app) })} data-testid={`to-waiting-${app.id}`}>
+                  Put them on the waiting list
+                </button>
+              )}
               {app.status !== 'declined' && (
                 <button
                   type="button"
@@ -314,7 +349,7 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
                   Decline
                 </button>
               )}
-              {app.waiting && (
+              {(app.waiting || app.status === 'waitlisted') && (
                 <button type="button" className={ghost} disabled={busy} onClick={() => write(app, 'withdrawn')}>
                   They withdrew
                 </button>
@@ -332,6 +367,20 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
 
             {deciding?.id === app.id && (
               <div className="mt-2" data-testid="application-decide">
+                {deciding.status === 'approved' && app.status !== 'waitlisted' && (
+                  <MoneyAsk
+                    app={app}
+                    has={whoHasIt(app, state.applications)}
+                    how={how}
+                    setHow={(v) => {
+                      setHow(v);
+                      if (v === 'later' && !reason.trim()) setReason(WAIT_REASON);
+                      if (v === 'now' && reason === WAIT_REASON) setReason('');
+                    }}
+                    day={day}
+                    setDay={setDay}
+                  />
+                )}
                 <label className="block">
                   <span className="block text-[0.625rem] uppercase tracking-wider text-[#5A5751] mb-1">
                     For our own record. The applicant is never shown or told this.
@@ -346,7 +395,7 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
                   />
                 </label>
                 <div className="flex flex-wrap gap-2 mt-2">
-                  <button type="button" className={primary} disabled={busy} onClick={() => write(app, deciding.status, reason)}>
+                  <button type="button" className={primary} disabled={busy} onClick={() => (deciding.status === 'approved' && how === 'later' && app.status !== 'waitlisted' ? write(app, 'waitlisted', reason, { moneyOn: day }) : write(app, deciding.status, reason, deciding.status === 'approved' && how === 'now' ? { moneyIn: today() } : {}))}>
                     Record it
                   </button>
                   <button
@@ -414,6 +463,12 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
           {said && (
             <p role="status" className="text-[0.8125rem] text-[#2F5D50] mb-2" data-testid="applications-said">
               {said}
+            </p>
+          )}
+          <WaitingList applications={state.applications} rentals={rentals} busy={busy} onPaid={paid} onPatch={patchOne} />
+          {error && !open && (
+            <p role="alert" className="text-[0.8125rem] text-[#8C2F2F] mb-2">
+              {error}
             </p>
           )}
           <ul className="space-y-2">{board.rows.filter((a) => !a.done).map(one)}</ul>

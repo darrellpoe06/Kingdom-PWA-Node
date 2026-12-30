@@ -309,9 +309,30 @@ export function tenantFormArrivals(rows, homes = {}) {
     }));
 }
 
+/** Approved and on the waiting list, and the day they said they would have the money is here (DR-2566). */
+const moneyDayIsHere = (r, rows) =>
+  r.status === 'waitlisted' &&
+  r.money_on &&
+  r.money_on <= new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date()) &&
+  !rows.some((o) => o && o.id !== r.id && o.rental_id && o.rental_id === r.rental_id && o.status === 'approved' && !o.imported_from);
+
 /** Applications to rent still marked New, for the landlord who may read them (loadApplications rows). */
 export function applicationArrivals(rows, homes = {}) {
-  return (Array.isArray(rows) ? rows : [])
+  const all = Array.isArray(rows) ? rows : [];
+  const due = all
+    .filter((r) => r && r.id && moneyDayIsHere(r, all))
+    .map((r) => ({
+      kind: 'application-new',
+      id: `application-money:${r.id}:${r.money_on}`,
+      at: iso(`${r.money_on}T14:00:00Z`),
+      title: 'The day they said they would have the money is here',
+      detail: `${String(r.applicant_name || '').trim() || 'No name given'}${placeOf(r, homes) ? `, ${placeOf(r, homes)}` : ''}. Opens in Applications.`,
+      waiting: true, // until they have paid, or the day is changed
+      who: String(r.applicant_name || '').trim() || 'No name given',
+      place: placeOf(r, homes),
+      screen: 'properties-applications',
+    }));
+  const came = all
     .filter((r) => r && r.id && r.status === 'submitted' && !r.imported_from) // history does not ring (0359)
     .map((r) => ({
       kind: 'application-new',
@@ -324,6 +345,7 @@ export function applicationArrivals(rows, homes = {}) {
       place: placeOf(r, homes),
       screen: 'properties-applications',
     }));
+  return [...due, ...came];
 }
 
 /** Help with a conversation (dm_help rows this person may read), for the office and for who asked. */

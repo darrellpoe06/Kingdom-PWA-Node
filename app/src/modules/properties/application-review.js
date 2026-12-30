@@ -396,6 +396,7 @@ export const THE_WAY = Object.freeze([
   'Write down what each person says as they say it, and mark whether it matches the application.',
   'Read it all together. Ask the applicant about anything that does not match before deciding.',
   'Compare everyone who applied for the home, by the same measures, and choose the least risky: can they afford it, did they tell the truth, and how did they leave the last places.',
+  'When somebody meets the standard, ask if they have the first month\u2019s rent and the deposit. If not yet, approve them onto the waiting list with the day. The home goes to the first approved person who brings both, the same for everyone.',
   'Tell the rest one thing: another applicant was selected. Never give a reason, in writing or on the phone. The reason stays in our own record.',
 ]);
 
