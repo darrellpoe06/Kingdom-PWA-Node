@@ -89,10 +89,10 @@ DEFAULT_FUNCTIONS='list_instance_members,my_church_instance_id,church_member_rec
 DEFAULT_TABLES='board_tasks,rentals,rental_tenancies,property_rooms,feedback'
 
 case "$MODE" in
-  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked) ;;
-  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked)"; exit 2 ;;
+  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked|open|prints|orders) ;;
+  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes|church|academy|asked|open|prints|orders)"; exit 2 ;;
 esac
-case "$MODE" in feedback|asked|homes|church|accounts|reading|waiting|instances|dm_keys)
+case "$MODE" in feedback|asked|open|orders|homes|church|accounts|reading|waiting|instances|dm_keys)
   [ -n "$SEAL" ] || { echo "::error::'$MODE' answers about people and these logs are public: ask with node scripts/sealed-read.mjs $MODE. Nothing was read."; exit 2; } ;;
 esac
 case "$DAYS" in
@@ -128,13 +128,15 @@ say() {
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then echo "$1" >> "$GITHUB_STEP_SUMMARY"; fi
 }
 
-# Locked to the asker's public key: a one-time AES key, itself locked with RSA. Only the base64 is printed.
+# Locked to the asker's public key: a one-time AES key, itself locked with RSA. Only the base64 is printed,
+# in short lines: a log drops a line that is very long, and on 2026-12-30 the whole backlog came back empty for it.
+# A dot stands after every two letters, so nothing in it can look like one of the project's secrets and be starred out.
 sealed() {
   local d; d="$(mktemp -d)"
   printf '%s' "$SEAL" | base64 -d > "$d/pub.pem" && openssl rand -hex 32 > "$d/k" \
     && openssl pkeyutl -encrypt -pubin -inkey "$d/pub.pem" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in "$d/k" -out "$d/k.enc" \
     && printf '%s' "$1" | openssl enc -aes-256-cbc -pbkdf2 -salt -pass "file:$d/k" -out "$d/body.enc" \
-    && { echo "SEALED-KEY:$(base64 -w0 < "$d/k.enc")"; echo "SEALED-BODY:$(base64 -w0 < "$d/body.enc")"; }
+    && { echo "SEALED-KEY:$(base64 -w0 < "$d/k.enc")"; base64 -w 4000 < "$d/body.enc" | sed 's/../&./g; s/^/SEALED-BODY:/'; }
   local rc=$?; rm -rf "$d"
   [ $rc -eq 0 ] || echo "::error::the answer could not be locked, so it is not shown"
   return $rc
@@ -325,6 +327,31 @@ elif [ "$MODE" = "asked" ]; then
   psql_q "SELECT w.key||' | '||w.id||' | '||f.triage_status||' | asked '||f.submitted_at::date||' | '||coalesce(f.which_tab,'')||chr(10)||f.feedback_text
       ||coalesce((SELECT string_agg(chr(10)||'  '||t.who||' ('||t.kind||', '||to_char(t.at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||'): '||t.words, '' ORDER BY t.at) FROM public.request_talk t WHERE t.feedback_id = f.id), '')
       FROM public.waiting_lines() w JOIN public.feedback f ON f.id = w.id WHERE w.key IN ('do-right-away','asked-not-answered','requests-approved-not-built') ORDER BY (w.key = 'do-right-away') DESC, (w.key = 'asked-not-answered') DESC, w.at"
+elif [ "$MODE" = "orders" ]; then
+  # The church's orders of service and what was done to them, newest first. Always locked: people are named in them.
+  echo "---ORDERS---"
+  psql_q "SELECT p.id||' | '||p.service_date||' | '||p.service_type||' | slot='||coalesce(p.service_slot,'')||' | '||coalesce(p.start_time,'')||' | '||p.status||' | '||p.title||' | lines='||(SELECT count(*) FROM public.church_service_segments g WHERE g.program_id=p.id)||' | made='||to_char(p.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' changed='||to_char(p.updated_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' | '||i.slug
+      FROM public.church_service_programs p JOIN public.instances i ON i.id=p.instance_id ORDER BY p.service_date DESC"
+  echo "---CHANGES---"
+  psql_q "SELECT to_char(c.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS')||' | '||coalesce(c.actor_name,'')||' | '||coalesce(c.action,'')||' | '||coalesce(c.summary,'')||' | '||coalesce(c.program_id::text,'') FROM public.church_service_program_changes c ORDER BY c.created_at DESC LIMIT 60"
+elif [ "$MODE" = "prints" ]; then
+  # A FINGERPRINT OF EVERY RULE IN THE DATABASE THE APP READS (names and marks only, nobody's words), so it can be held beside what
+  # the files say it should be: scripts/database-as-written.mjs. On 2026-12-30 nothing could answer "is it all there, and is it the newest?"
+  echo "---PRINTS---"
+  psql_q "SELECT p.proname||'/'||p.pronargs||'='||left(md5(p.prosrc),7) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_language l ON l.oid=p.prolang WHERE n.nspname='public' AND l.lanname IN ('sql','plpgsql') ORDER BY 1"
+  psql_q "SELECT 'policy:'||tablename||'.'||policyname||'='||left(md5(coalesce(qual,'')||'~'||coalesce(with_check,'')||cmd||array_to_string(roles,',')),7) FROM pg_policies WHERE schemaname='public' ORDER BY 1"
+  psql_q "SELECT 'trigger:'||c.relname||'.'||t.tgname||'='||left(md5(pg_get_triggerdef(t.oid)),7) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE NOT t.tgisinternal AND n.nspname='public' ORDER BY 1"
+elif [ "$MODE" = "open" ]; then
+  # EVERY WORD A PERSON SENT THAT HAS NO OUTCOME YET (DR-0625), without the signals the app sends by itself. Always locked.
+  echo "---OPEN---"
+  psql_q "SELECT coalesce(f.triage_status,'-')||' | '||coalesce(f.intake_category,'-')||' | '||f.id||' | '||f.submitted_at::date||' | '||coalesce(f.which_tab,'')||' | '||coalesce(f.display_name,'')||' | '||coalesce(i.slug,'')||chr(10)
+      ||left(split_part(f.feedback_text,'THE RESEARCH (unverified)',1),1800)||coalesce(chr(10)||'  NOTES: '||left(f.triage_notes,400),'')||coalesce(chr(10)||'  OUTCOME: '||left(f.outcome_note,400),'')
+      FROM public.feedback f LEFT JOIN public.instances i ON i.id = f.instance_id
+      WHERE coalesce(f.triage_status,'new') NOT IN ('fixed','declined') AND f.feedback_text !~ '^\[(Learn engagement|[a-z-]+ signal)' AND coalesce(f.is_confidential,false) = false ORDER BY f.submitted_at"
+  echo "---BY-STATE---"
+  psql_q "SELECT coalesce(triage_status,'-')||' | '||coalesce(intake_category,'-')||' | '||(feedback_text ~ '^\[')::text||' | '||count(*) FROM public.feedback GROUP BY 1,triage_status,intake_category,(feedback_text ~ '^\[') ORDER BY 1"
+  echo "---LESSONS-ASKED---"
+  psql_q "SELECT w.key||' | '||w.id||' | '||w.at::date FROM public.waiting_lines() w WHERE w.key LIKE 'lesson%' OR w.key LIKE 'research%' ORDER BY w.at"
 elif [ "$MODE" = "homes" ]; then
   # What happened between each home and us, in order (DR-2497). Always locked. Central time.
   echo "---HOMES---"
