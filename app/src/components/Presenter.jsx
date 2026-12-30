@@ -34,7 +34,7 @@
 // #5A6E3D + #7A1F1F + #B85838 accents (>=4.5:1), focus ring #B85838, controls >=36px.
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
-  formatClock, TEACH_CHANNEL, buildSlideForScene, holdingSlide, resolveAudienceLead, resolveAudiencePoints,
+  formatClock, TEACH_CHANNEL, buildSlideForScene, sceneScriptureRefs, holdingSlide, resolveAudienceLead, resolveAudiencePoints,
   PRESENT_AGE_BANDS, DEFAULT_PRESENT_AGE, ageHint,
   PRIORITY, fitToBudget, makeScene, humanMinutes,
   loadOverlay, saveOverlay, applyOverlay, EMPTY_OVERLAY,
@@ -436,6 +436,9 @@ export default function Presenter({
   };
   const roomSlideRef = useRef(roomSlide);
   roomSlideRef.current = roomSlide;
+  // The lesson's own scriptures are lined up in The Word from the beginning (DR-2550).
+  const lessonRefs = useMemo(() => scenes.map(sceneScriptureRefs), [scenes]);
+  const lessonWords = useMemo(() => ({ id: presentableId || title || '', refs: lessonRefs, part: idx }), [presentableId, title, lessonRefs, idx]);
   const [clean, setClean] = useState(false);
   const stageRef = useRef(null);
   // The single broadcast path. Honors "blank": while blanked it sends the holding
@@ -772,7 +775,7 @@ export default function Presenter({
   // Kept mounted while the deck is up, so the passage is where it was left.
   const wordPicker = (
     <div style={{ display: wordMode ? 'block' : 'none', flexBasis: '100%', width: '100%' }}>
-      <WordPicker onSlide={setWord} stepRef={wordStepRef} running={wordMode} />
+      <WordPicker onSlide={setWord} stepRef={wordStepRef} running={wordMode} lesson={lessonWords} />
       {wordUp && (
         <button
           type="button"

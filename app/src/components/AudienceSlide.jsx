@@ -23,6 +23,7 @@ import React, { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import WordSlide from './WordSlide.jsx';
 import ScriptureRail from './ScriptureRail.jsx';
+import { refLines } from '../lib/ref-lines.js';
 import { verseText } from '../lib/bible-kjv.js';
 
 // Invite-the-room corner card (Darrell 2026-07-24): while the congregation
@@ -217,7 +218,7 @@ export default function AudienceSlide({ slide = null, hold = null, invite = null
       {/* Everything we stood on, to write down: references in columns, whoever put them up (DR-2541). */}
       {slide.refList && (
         <ul data-testid="slide-ref-list" style={{ listStyle: 'none', margin: 'clamp(20px, 3vw, 40px) 0 0', padding: 0, columnWidth: '11em', columnGap: '1.6em', fontSize: SLIDE_FS(slide.refList.length > 36 ? 'clamp(15px, 1.5vw, 26px)' : 'clamp(16px, 1.9vw, 30px)'), lineHeight: 1.45, color: '#C9D9A6' }}>
-          {slide.refList.map((r) => <li key={r} style={{ breakInside: 'avoid' }}>{r}</li>)}
+          {refLines(slide.refList).map(({ text }) => <li key={text} style={{ breakInside: 'avoid' }}>{text}</li>)}
         </ul>
       )}
 

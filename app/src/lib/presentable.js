@@ -73,7 +73,7 @@ export function resolveAudienceLead(audience, age) {
 
 // Every Scripture reference a scene puts before the room — its anchor (split on ';')
 // plus any references it cites. Used to build the running "Scriptures so far" rail.
-function sceneScriptureRefs(scene) {
+export function sceneScriptureRefs(scene) {
   const a = (scene && scene.audience) || {};
   const out = [];
   if (a.anchorRef) String(a.anchorRef).split(';').forEach((r) => { const t = r.trim(); if (t) out.push(t); });
@@ -147,6 +147,7 @@ export function buildSlideForScene(scenes, index, opts = {}) {
     // the lesson's total — the side-rail index the room follows to the end.
     scripturesSoFar: soFar.length ? soFar : null,
     scripturesTotal: allRefs.size,
+    scripturesAll: allRefs.size ? [...allRefs] : null,
     detail: a.detail || null,
     inApp: a.detail || null,
     detailLabel: a.detailLabel || 'In the app',

@@ -180,8 +180,8 @@ function takeShare(request) {
     var item = { title: word('title'), text: word('text'), url: word('url'), pictures: pictures.length, at: Date.now() };
     return caches.delete(SHARED).then(function () { return caches.open(SHARED); }).then(function (c) {
       return Promise.all(pictures.map(function (f, i) {
-        return c.put(BASE + '/shared/' + i, new Response(f, { headers: { 'content-type': f.type || 'image/jpeg' } }));
-      })).then(function () { return c.put(BASE + '/shared/item', new Response(JSON.stringify(item), { headers: { 'content-type': 'application/json' } })); });
+        return c.put(BASE + '/share/kept/' + i, new Response(f, { headers: { 'content-type': f.type || 'image/jpeg' } }));
+      })).then(function () { return c.put(BASE + '/share/kept/item', new Response(JSON.stringify(item), { headers: { 'content-type': 'application/json' } })); });
     });
   }).then(function () { return Response.redirect(self.location.origin + BASE + '/?view=research&shared=1', 303); },
     function () { return Response.redirect(self.location.origin + BASE + '/?view=research&shared=0', 303); });

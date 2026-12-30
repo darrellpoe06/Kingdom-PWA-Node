@@ -9573,6 +9573,21 @@
       "notes": "Darrell: the name of the reader, in their name; parents, households vs individuals"
     },
     {
+      "id": "dr-2550",
+      "date": "2026-12-30",
+      "task": "The lesson lines up its own scriptures",
+      "drs": [
+        "DR-2550"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "builder-budget-cannot-hang",
       "date": "2026-12-01",
       "task": "The lesson builder's budget kill can no longer hold a build slot forever",

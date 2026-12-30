@@ -12,13 +12,15 @@ import ListenForScripture from './ListenForScripture.jsx';
 import WordLineup from './WordLineup.jsx';
 import ServiceReady, { ReadyChips } from './ServiceReady.jsx';
 import { nameOf } from '../lib/word-lineup.js';
+import LessonLineup from './LessonLineup.jsx';
+import { addTo, changesIn, changeTo, keepEdits, lessonLineup, readEdits, takeOut } from '../lib/lesson-lineup.js';
 
 const BTN =
   'min-h-[44px] px-3 text-sm font-semibold border border-[#1A1815] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838] disabled:opacity-40';
 // Back is at the left edge and Next at the right, wide enough for a thumb.
 const SIDE = 'min-h-[56px] w-[32%] shrink-0';
 
-export default function WordPicker({ start = '', onSlide, stepRef = null, lineup = true, running = true, part = null }) {
+export default function WordPicker({ start = '', onSlide, stepRef = null, lineup = true, running = true, part = null, lesson = null }) {
   const [text, setText] = useState(start);
   const [edition, setEdition] = useState(() => readerEdition());
   const [much, setMuch] = useState('some');
@@ -28,21 +30,27 @@ export default function WordPicker({ start = '', onSlide, stepRef = null, lineup
   const [from, setFrom] = useState(null); // the passage the deck was cut from
   const [run, setRun] = useState(false); // a verse was tapped: the rest of its chapter follows it, and the chapters after
   const asked = useRef(0);
+  // THE LESSON'S OWN SCRIPTURES (DR-2550): lined up from the beginning, and Next goes from one to the one after it.
+  const [edits, setEdits] = useState(() => (lesson ? readEdits(lesson.id) : null));
+  const mine = useMemo(() => (lesson ? lessonLineup(lesson.refs, edits || {}) : []), [lesson, edits]);
+  const [inLesson, setInLesson] = useState(null); // the one of them that is up
+  const edit = (next) => setEdits(keepEdits(lesson.id, next));
 
   /** Load what was asked and put it up. `verse`: open the deck at the slide that holds it. */
   const show = useCallback(
-    async (what, { ed = edition, size = much, verse = 0, goesOn = false } = {}) => {
-      const mine = (asked.current += 1);
+    async (what, { ed = edition, size = much, verse = 0, goesOn = false, of = null, last = false } = {}) => {
+      const ask = (asked.current += 1);
       const got = await loadPassage(what, { edition: ed, letters: HOW_MUCH.find((m) => m.key === size).letters, breakAt: verse });
-      if (mine !== asked.current) return; // a later passage was asked for while this one loaded
+      if (ask !== asked.current) return; // a later passage was asked for while this one loaded
       if (!got.ok) {
         setSaid(got.reason); // what is on the screen stays there
         return;
       }
-      const to = Math.max(0, verse ? got.slides.findIndex((s) => s.verses.some((x) => x.v === verse)) : 0);
+      const to = last ? got.slides.length - 1 : Math.max(0, verse ? got.slides.findIndex((s) => s.verses.some((x) => x.v === verse)) : 0);
       setSaid('');
       setFrom({ ...got.passage, to: got.passage.to || got.slides.at(-1).verses.at(-1).v });
       setRun(goesOn);
+      setInLesson(of);
       setDeck(got.slides);
       setAt(to);
       onSlide(got.slides[to]);
@@ -55,12 +63,21 @@ export default function WordPicker({ start = '', onSlide, stepRef = null, lineup
     else show({ book, chapter, from: 1, to: null }, { verse: v1, goesOn: true });
   };
   const beyond = (dir) => (run && from && from.chapter + dir >= 1 && from.chapter + dir <= chapterCount(from.book) ? from.chapter + dir : 0);
-  const canStep = (dir) => deck.length > 0 && ((at + dir >= 0 && at + dir < deck.length) || !!beyond(dir));
+  const nextOf = (dir) => {
+    const n = inLesson ? mine.findIndex((x) => nameOf(x) === nameOf(inLesson)) : -1;
+    return n < 0 ? null : mine[n + dir] || null;
+  };
+  const ofLesson = (x, more = {}) => show({ book: x.book, chapter: x.chapter, from: x.from, to: x.to }, { of: x, ...more });
+  const canStep = (dir) => deck.length > 0 && ((at + dir >= 0 && at + dir < deck.length) || !!nextOf(dir) || !!beyond(dir));
   const step = useCallback(
     (dir) => {
       if (!canStep(dir)) return;
       const to = at + dir;
       if (to < 0 || to >= deck.length) {
+        if (nextOf(dir)) {
+          ofLesson(nextOf(dir), { last: dir < 0 });
+          return;
+        }
         const chapter = beyond(dir);
         show({ book: from.book, chapter, from: 1, to: null }, { verse: dir < 0 ? verseCount(from.book, chapter) : 1, goesOn: true });
         return;
@@ -69,7 +86,7 @@ export default function WordPicker({ start = '', onSlide, stepRef = null, lineup
       onSlide(deck[to]);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [deck, at, onSlide, run, from, show]
+    [deck, at, onSlide, run, from, show, mine, inLesson]
   );
   /** A title, a name, anything: what was typed goes up as it is. */
   const asTyped = (words = text) => {
@@ -78,6 +95,7 @@ export default function WordPicker({ start = '', onSlide, stepRef = null, lineup
     setSaid('');
     setFrom(null);
     setRun(false);
+    setInLesson(null);
     setDeck([slide]);
     setAt(0);
     onSlide(slide);
@@ -91,7 +109,7 @@ export default function WordPicker({ start = '', onSlide, stepRef = null, lineup
     else asTyped(words);
   };
   const again = (more) => {
-    if (from && deck.length) show(from, { verse: deck[at].verses[0].v, goesOn: run, ...more });
+    if (from && deck.length) show(from, { verse: deck[at].verses[0].v, goesOn: run, of: inLesson, ...more });
   };
   const up = useMemo(
     () => (deck[at] && from ? { book: from.book, chapter: from.chapter, from: deck[at].verses[0].v, to: deck[at].verses.at(-1).v } : null),
@@ -107,12 +125,37 @@ export default function WordPicker({ start = '', onSlide, stepRef = null, lineup
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The Word is opened: this part's first scripture is already up. It moves with the lesson, and never over something else he put up.
+  const partOf = lesson ? lesson.part : null;
+  const opened = useRef(null);
+  useEffect(() => {
+    if (!lesson || !running || opened.current === partOf || (deck.length && !inLesson)) return;
+    opened.current = partOf;
+    if (inLesson && inLesson.part === partOf) return;
+    const first = mine.find((x) => x.part === partOf) || (deck.length ? null : mine.find((x) => x.part > partOf) || mine[0]);
+    if (first) ofLesson(first);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, partOf]);
+
   return (
     <div className="bg-white text-[#1A1815] border border-[#1A1815] p-3 w-full" data-testid="word-picker" onClick={(e) => e.stopPropagation()}>
       {part && (
         <div className="mb-2 flex flex-wrap items-center gap-2" role="group" aria-label={`Ready for ${part.title}`}>
           <ReadyChips part={part} onSay={say} />
         </div>
+      )}
+      {lesson && (mine.length > 0 || changesIn(edits) > 0 || up) && (
+        <LessonLineup
+          list={mine}
+          up={up}
+          part={partOf}
+          changes={changesIn(edits)}
+          onShow={(x) => ofLesson(x)}
+          onOut={(x) => edit(takeOut(edits, x))}
+          onAdd={(x) => edit(addTo(edits, x === up && !run ? from : x, partOf))}
+          onChange={(x, p) => edit(changeTo(edits, x, p))}
+          onReset={() => edit({ out: [], add: [], swap: {} })}
+        />
       )}
       <VerseTaps at={up} range={much === 'all'} onPick={tapped} />
       <form
