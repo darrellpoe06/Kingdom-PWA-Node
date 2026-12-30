@@ -61,11 +61,11 @@ describe('deriving what to check, from the migrations themselves', () => {
   it('fingerprints claim_property_access with the newest over 0150', () => {
     const exp = deriveExpectations(dir).find((e) => e.name === 'claim_property_access');
     expect(exp).toBeTruthy();
-    expect(exp.definedBy).toMatch(/^0433-/);
+    expect(exp.definedBy).toMatch(/^0454-/);
     expect(exp.supersedes.some((f) => f.startsWith('0150-'))).toBe(true);
     expect(exp.supersedes.some((f) => f.startsWith('0151-'))).toBe(true);
     // An invitation holds the number and the email: 0425's whole purpose (DR-2473).
-    expect(exp.markers).toContain('come_home');
+    expect(exp.markers).toContain('claim_property_access_for');
   });
 
   it('fingerprints set_member_role with 0144 over its three predecessors', () => {
@@ -115,8 +115,8 @@ $function$`;
     const failures = findReverted(expectations, { claim_property_access: reverted });
     expect(failures).toHaveLength(1);
     expect(failures[0].name).toBe('claim_property_access');
-    expect(failures[0].missing).toContain('come_home');
-    expect(failures[0].definedBy).toMatch(/^0433-/);
+    expect(failures[0].missing).toContain('claim_property_access_for');
+    expect(failures[0].definedBy).toMatch(/^0454-/);
   });
 
   it('CATCHES set_member_role reverted to the pre-0144 definition', () => {
@@ -268,7 +268,7 @@ describe('the CLI, as the lane invokes it', () => {
     const { code, out } = run(['--check'], JSON.stringify(rows));
     expect(code).toBe(1);                       // 1 = the database is behind the repo
     expect(out).toMatch(/claim_property_access/);
-    expect(out).toMatch(/come_home/);
+    expect(out).toMatch(/claim_property_access_for/);
     expect(out).toMatch(/heal: delete from public\._schema_migrations/);
   });
 
