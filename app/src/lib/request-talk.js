@@ -10,7 +10,14 @@ import { askResearch, MAX_QUERY_CHARS } from './research.js';
 export const HOUSE_MODEL = 'qwen2.5';
 export const houseEndpoint = () => '/llm/chat';
 export const HOUSE_WAIT_MS = 100000; // the house stops at 90 seconds
-export const KINDS = Object.freeze({ say: 'Said', ask: 'Asked', plan: 'Asked for a plan', research: 'Asked to look into it', go: 'Gave the word', hold: 'Said to wait' });
+export const KINDS = Object.freeze({
+  say: 'Said',
+  ask: 'Asked',
+  plan: 'Asked for a plan',
+  research: 'Asked to look into it',
+  go: 'Gave the word',
+  hold: 'Said to wait',
+});
 
 /** What was already decided about this, closest first. The words must share at least two uncommon ones with the record. */
 export function relatedRecords(text, ledger, max = 4) {
@@ -28,7 +35,10 @@ export function relatedRecords(text, ledger, max = 4) {
     }
     if (rare >= 2) out.push({ id: d.id, title: d.title, decision: d.decision, score: score / Math.sqrt(20 + d.tokens.size) });
   }
-  return out.sort((a, b) => b.score - a.score).slice(0, max).map(({ score: _s, ...r }) => r);
+  return out
+    .sort((a, b) => b.score - a.score)
+    .slice(0, max)
+    .map(({ score: _s, ...r }) => r);
 }
 
 const RULES = [
@@ -62,7 +72,11 @@ export function houseMessages({ words = '', where = '', talk = [], records = [],
     room -= c.length;
     lines.unshift({ role: t.who === 'owner' ? 'user' : 'assistant', content: c });
   }
-  return { model: HOUSE_MODEL, system: `${RULES}\n${ASKS[kind] || ASKS.ask}\n\n${about}`, messages: lines.length ? lines : [{ role: 'user', content: ASKS[kind] || ASKS.ask }] };
+  return {
+    model: HOUSE_MODEL,
+    system: `${RULES}\n${ASKS[kind] || ASKS.ask}\n\n${about}`,
+    messages: lines.length ? lines : [{ role: 'user', content: ASKS[kind] || ASKS.ask }],
+  };
 }
 
 /** A record the machine named that it was not given is not shown as a record. */
@@ -101,7 +115,11 @@ export async function lookAgain(question, token, opts = {}) {
   if (!r.ok) return { ok: false, reason: `${r.error} What you asked is kept, and it waits on Ari’s list until it is answered.` };
   const words = r.answer.trim();
   if (!words) return { ok: false, reason: NO_ANSWER };
-  return { ok: true, words: words.slice(0, 12000), sources: r.sources.slice(0, 8).map((s) => ({ title: String(s.title || s.url).slice(0, 200), url: String(s.url).slice(0, 1000) })) };
+  return {
+    ok: true,
+    words: words.slice(0, 12000),
+    sources: r.sources.slice(0, 8).map((s) => ({ title: String(s.title || s.url).slice(0, 200), url: String(s.url).slice(0, 1000) })),
+  };
 }
 
 /** Whether the last thing asked is still waiting for an answer, and what it was. */

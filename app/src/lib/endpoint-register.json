@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 421,
+    "tables": 422,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -2754,6 +2754,12 @@
       "definedIn": "infra/supabase/migrations-auto/0075-delegated-property-management.sql",
       "rls": true,
       "policies": 10
+    },
+    {
+      "table": "request_talk",
+      "definedIn": "infra/supabase/migrations-auto/0456-talk-it-through-then-build-it.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "review_cadences",
