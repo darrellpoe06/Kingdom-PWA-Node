@@ -3,22 +3,84 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { churchInstanceId } from '../lib/church-instance.js';
 import { clockFace, pastClocks, readClock, setClock, speakersPart, startClock, stopClock } from '../lib/service-clock.js';
+import { endPlan, goTo, readControls } from '../lib/church-wall.js';
+import { loadPlans, stepFrom } from '../lib/church-wall-plan.js';
 import { useScreenAwake } from '../lib/screen-awake.js';
 import { BTN, CARD, FIELD, MAIN } from './wall/wall-look.js';
 
-const LIVE = { readClock, setClock, startClock, stopClock, pastClocks, church: churchInstanceId };
+const LIVE = { readClock, setClock, startClock, stopClock, pastClocks, church: churchInstanceId, readControls, loadPlans, goTo, endPlan };
 const TONE = { last: '#E8C66A', over: '#F0A58F' };
 
-/** The whole screen, for the one who is speaking: the time left in the middle, the time it is above it. */
-function ForTheSpeaker({ face, onClose }) {
+const BIG_BTN =
+  'min-h-[56px] px-5 border border-[#CFC9BD] bg-[#14110E] text-[#FAF8F4] text-lg font-semibold disabled:opacity-40 focus:outline focus:outline-2 focus:outline-[#E8C66A]';
+/** Really the whole screen, with no window around it, where the browser allows it. */
+const fill = (el) => {
+  try {
+    el?.requestFullscreen?.()?.catch?.(() => {});
+  } catch {
+    /* it still fills the window */
+  }
+};
+const unfill = () => {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen?.()?.catch?.(() => {});
+  } catch {
+    /* already back */
+  }
+};
+
+/**
+ * The whole screen, for the one who is speaking: the time left in the middle, the time it is above it. The buttons show when the mouse
+ * moves or the screen is touched, and go away again. `along`: { back, next, go } while the wall runs a planned service.
+ */
+function ForTheSpeaker({ face, onClose, along, more, busy }) {
   useScreenAwake(true);
   const box = useRef(null);
+  const [still, setStill] = useState(false);
+  const live = useRef({});
+  live.current = { onClose, along, busy };
   useEffect(() => {
-    box.current?.focus();
-    const key = (e) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [onClose]);
+    const el = box.current;
+    el?.focus();
+    fill(el);
+    let was = false;
+    const key = (e) => {
+      const { along: a, busy: b, onClose: close } = live.current;
+      const to = { ArrowRight: 'next', PageDown: 'next', ArrowLeft: 'back', PageUp: 'back' }[e.key];
+      if (e.key !== 'Escape' && !to) return;
+      e.preventDefault();
+      e.stopImmediatePropagation(); // what is under this screen does not move too
+      if (e.key === 'Escape') close();
+      else if (a?.[to] && !b) a.go(a[to].id);
+    };
+    // Leaving full screen by the browser's own way closes it too.
+    const changed = () => {
+      if (document.fullscreenElement) was = true;
+      else if (was) live.current.onClose();
+    };
+    window.addEventListener('keydown', key, true);
+    document.addEventListener('fullscreenchange', changed);
+    return () => {
+      window.removeEventListener('keydown', key, true);
+      document.removeEventListener('fullscreenchange', changed);
+      unfill();
+    };
+  }, []);
+  useEffect(() => {
+    let timer;
+    const wake = () => {
+      setStill(false);
+      clearTimeout(timer);
+      timer = setTimeout(() => setStill(true), 5000);
+    };
+    wake();
+    const on = ['pointermove', 'pointerdown', 'keydown'];
+    on.forEach((k) => window.addEventListener(k, wake, true));
+    return () => {
+      clearTimeout(timer);
+      on.forEach((k) => window.removeEventListener(k, wake, true));
+    };
+  }, []);
   return (
     <div
       ref={box}
@@ -27,29 +89,50 @@ function ForTheSpeaker({ face, onClose }) {
       aria-label="The speaker’s clock"
       data-testid="speaker-clock"
       className="fixed inset-0 z-[95] flex flex-col items-center justify-center text-center"
-      style={{ background: '#14110E', color: '#FAF8F4', containerType: 'size', outline: 'none' }}
+      style={{ background: '#14110E', color: '#FAF8F4', containerType: 'size', outline: 'none', cursor: still ? 'none' : 'default' }}
     >
-      <div style={{ fontSize: 'min(9cqw, 12cqh)', color: '#CFC9BD' }}>{face.time}</div>
-      <div
-        role="timer"
-        style={{
-          fontSize: `min(${face.left.length > 5 ? 20 : 30}cqw, 46cqh)`,
-          fontWeight: 700,
-          lineHeight: 1.1,
-          fontVariantNumeric: 'tabular-nums',
-          color: TONE[face.state] || '#FAF8F4',
-        }}
-      >
-        {face.left || face.time}
+      <div style={{ fontSize: face.left ? 'min(9cqw, 12cqh)' : 'min(24cqw, 40cqh)', color: face.left ? '#CFC9BD' : '#FAF8F4', fontWeight: face.left ? 400 : 700 }}>
+        {face.time}
       </div>
+      {face.left && (
+        <div
+          role="timer"
+          style={{
+            fontSize: `min(${face.left.length > 5 ? 20 : 30}cqw, 46cqh)`,
+            fontWeight: 700,
+            lineHeight: 1.1,
+            fontVariantNumeric: 'tabular-nums',
+            color: TONE[face.state] || '#FAF8F4',
+          }}
+        >
+          {face.left}
+        </div>
+      )}
       <div style={{ fontSize: 'min(5cqw, 7cqh)', color: '#CFC9BD' }}>{face.note || 'Nothing is being timed'}</div>
-      <button
-        type="button"
-        onClick={onClose}
-        className="absolute right-3 top-3 min-h-[44px] px-4 border border-[#CFC9BD] bg-transparent text-[#FAF8F4] text-base focus:outline focus:outline-2 focus:outline-[#E8C66A]"
+      <div
+        data-testid="speaker-clock-buttons"
+        className="absolute inset-x-0 bottom-0 p-3 flex flex-wrap justify-center gap-3"
+        style={{ opacity: still ? 0 : 1, pointerEvents: still ? 'none' : 'auto' }}
       >
-        Close
-      </button>
+        {along && (
+          <>
+            <button type="button" className={BIG_BTN} disabled={busy || !along.back} onClick={() => along.go(along.back.id)}>
+              ← Back{along.back ? `: ${along.back.title}` : ''}
+            </button>
+            <button type="button" className={BIG_BTN} disabled={busy || !along.next} onClick={() => along.go(along.next.id)}>
+              {along.next ? `Next: ${along.next.title}` : 'This is the last part'} →
+            </button>
+          </>
+        )}
+        {more.map(([name, act, off]) => (
+          <button key={name} type="button" className={BIG_BTN} disabled={busy || off} onClick={act}>
+            {name}
+          </button>
+        ))}
+        <button type="button" onClick={onClose} className={BIG_BTN}>
+          Close
+        </button>
+      </div>
     </div>
   );
 }
@@ -96,6 +179,7 @@ export default function ServiceClock({ segments = [], io = LIVE }) {
   const part = speakersPart(segments);
   const [minutes, setMinutes] = useState('');
   const skew = useRef(0);
+  const closeBig = useCallback(() => setBig(false), []);
 
   useEffect(() => {
     let on = true;
@@ -125,6 +209,20 @@ export default function ServiceClock({ segments = [], io = LIVE }) {
   }, [read]);
   const may = !!clock?.may;
   const running = clock?.running;
+  // While the wall runs a planned service, the clock can move it along, for whoever runs the wall.
+  const [wall, setWall] = useState(null); // { run, plan }
+  const byPlan = may && running?.by === 'plan';
+  const readWall = useCallback(async () => {
+    if (!byPlan || !io.readControls) return setWall(null);
+    const got = await io.readControls(church);
+    const run = got.ok ? got.data?.run : null;
+    if (!run?.plan) return got.ok ? setWall(null) : undefined;
+    const plan = (await io.loadPlans(church))?.find((p) => p.id === run.plan);
+    return plan ? setWall({ run, plan }) : undefined;
+  }, [byPlan, church, io]);
+  useEffect(() => {
+    readWall();
+  }, [readWall, clock]);
   useEffect(() => {
     if (may && church) Promise.resolve(io.pastClocks(church)).then(setPast);
   }, [may, church, io, running?.id]);
@@ -137,9 +235,21 @@ export default function ServiceClock({ segments = [], io = LIVE }) {
       setSaid(got.code === '42501' ? 'The office has not opened the clock to you.' : 'That did not go through. The clock is as it was. Press it again.');
     await read();
   };
+  const at = (dir) => wall && wall.plan.parts.find((p) => p.id === stepFrom(wall.plan, wall.run.part, dir));
+  const along = wall && { back: at(-1), next: at(1), go: (part) => go(() => io.goTo(church, wall.run.plan, part)) };
   if (!clock) return null;
-  const face = clockFace(clock, now);
   const given = Number(minutes) > 0 ? Number(minutes) : part.minutes;
+  const face = clockFace(clock, now);
+  const more =
+    may && running?.by === 'hand'
+      ? [
+          ['5 more minutes', () => go(() => io.setClock(church, Math.min(300, Number(running.minutes) + 5)))],
+          ['5 fewer', () => go(() => io.setClock(church, Number(running.minutes) - 5)), Number(running.minutes) <= 5],
+          ['They are done', () => go(() => io.stopClock(church))],
+        ]
+      : may && !running
+        ? [[`Start: ${part.title}`, () => go(() => io.startClock(church, part.title, Math.min(300, given)))]]
+        : [];
   return (
     <section className={`${CARD} mb-3 space-y-2`} aria-label="Clock and timer" data-testid="service-clock">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -192,14 +302,31 @@ export default function ServiceClock({ segments = [], io = LIVE }) {
           </button>
         </div>
       )}
-      {may && running?.by === 'plan' && <p className="text-sm text-[#5A5751]">This follows the service on the wall by itself.</p>}
+      {byPlan && (
+        <>
+          <p className="text-sm text-[#5A5751]">This follows the service on the wall by itself.</p>
+          {along && (
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={BTN} disabled={busy || !along.back} onClick={() => along.go(along.back.id)}>
+                ← Back
+              </button>
+              <button type="button" className={BTN} disabled={busy || !along.next} onClick={() => along.go(along.next.id)}>
+                {along.next ? `Next: ${along.next.title}` : 'This is the last part'} →
+              </button>
+              <button type="button" className={BTN} disabled={busy} onClick={() => go(() => io.endPlan(church))}>
+                End the service on the wall
+              </button>
+            </div>
+          )}
+        </>
+      )}
       {said && (
         <p role="alert" className="text-sm text-[#7A1F1F]">
           {said}
         </p>
       )}
       {may && <HowItWent rows={past} />}
-      {big && <ForTheSpeaker face={face} onClose={() => setBig(false)} />}
+      {big && <ForTheSpeaker face={face} onClose={closeBig} along={along} more={more} busy={busy} />}
     </section>
   );
 }

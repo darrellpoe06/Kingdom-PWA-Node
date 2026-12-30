@@ -742,7 +742,7 @@ export default function ServiceProgram() {
             ))}
           </TabScroll>
 
-          <ServiceClock segments={segments} />
+          <ServiceClock segments={programSegments} />
           {/* Program header */}
           <div className="bg-white border border-[#1A1815] p-3 mb-3">
             <div className="flex items-baseline justify-between gap-2 flex-wrap">
