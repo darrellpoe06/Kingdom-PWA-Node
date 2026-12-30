@@ -790,13 +790,13 @@ export const PEOPLE = {
     who: 'the church\u2019s wall, the technician who runs it from a phone, the office, and a plain member',
     walk: async (x) => {
       const { page, step, shot, device } = x;
-      const desk = staff('6', 'desk@practice.test', 'Lena Ford', 'colg', 'church', 'admin');
-      const tech = staff('7', 'tech@practice.test', 'Cal Reed', 'colg', 'church', 'member');
+      const desk = staff('1', 'wall.desk@practice.test', 'Vera Lane', 'colg', 'church', 'admin');
+      const tech = staff('2', 'wall.tech@practice.test', 'Ned Hale', 'colg', 'church', 'member');
       sql(`INSERT INTO member_capabilities (instance_id, user_id, capability) SELECT id, '${tech}'::uuid, 'write:it' FROM instances WHERE slug = 'colg' UNION ALL SELECT id, '${desk}', 'see:church-staff' FROM instances WHERE slug = 'colg'`);
       const wall = await device(await x.wide());
       const on = (kind) => until(() => sql(`SELECT showing->>'kind' FROM church_walls`), kind);
       await step('the church computer becomes the wall in two taps, and shows the welcome screen', async () => {
-        await intoChurch(wall, '/lovecorner/app/?view=church&sub=videowall', 'desk@practice.test');
+        await intoChurch(wall, '/lovecorner/app/?view=church&sub=videowall', 'wall.desk@practice.test');
         await tap(wall, /^Make this computer the wall$/);
         await tap(wall, /^Start the wall$/);
         await wall.getByTestId('wall-screen').waitFor({ timeout: 15000 });
@@ -804,7 +804,7 @@ export const PEOPLE = {
         await wall.screenshot({ path: join(SHOTS, 'wall-welcome.png') });
       });
       await step('from his phone he puts words on it, and the wall shows them', async () => {
-        await intoChurch(page, '/lovecorner/app/?view=church&sub=videowall', 'tech@practice.test');
+        await intoChurch(page, '/lovecorner/app/?view=church&sub=videowall', 'wall.tech@practice.test');
         await sees(page, /The wall is connected/);
         await tap(page, /^Your words$/);
         await page.getByLabel('Big line').fill('Welcome to Watch Night');
@@ -843,7 +843,7 @@ export const PEOPLE = {
         await wall.locator('[data-testid=wall-screen] img').first().waitFor({ timeout: 15000 });
       });
       await step('a plain member is not shown the controls, and the database refuses them', async () => {
-        const id = staff('8', 'plain@practice.test', 'Ira Moss', 'colg', 'church', 'member');
+        const id = staff('3', 'plain@practice.test', 'Ira Moss', 'colg', 'church', 'member');
         const got = sql(`SELECT set_config('request.jwt.claims', '{"sub":"${id}","role":"authenticated"}', false); SELECT runs_the_wall((SELECT id FROM instances WHERE slug = 'colg'))`);
         if (!/f$/.test(String(got).trim())) throw new Error(`a plain member may run the wall: ${got}`);
         const plain = await device();
@@ -853,7 +853,7 @@ export const PEOPLE = {
       });
       await step('the office takes the computer off, and it shows nothing more', async () => {
         const theirs = await device();
-        await intoChurch(theirs, '/lovecorner/app/?view=church&sub=videowall', 'desk@practice.test');
+        await intoChurch(theirs, '/lovecorner/app/?view=church&sub=videowall', 'wall.desk@practice.test');
         await theirs.getByText('The computer that feeds the wall').click();
         await tap(theirs, /^Take .* off the wall$/);
         await until(() => sql(`SELECT count(*) FROM church_wall_screens`), '0');
