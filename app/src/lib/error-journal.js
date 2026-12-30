@@ -64,9 +64,14 @@ export function appendError(entries, entry, cap = ERROR_JOURNAL_CAP) {
   return list.slice(0, cap);
 }
 
+// Who else is told that something broke (DR-2536). main.jsx hands in the one that counts the SCREEN; the words stay on this device.
+let told = null;
+export function onRecordedError(fn) { told = fn; }
+
 // Record one error. Never throws; a failure to record is silently dropped
 // (the journal is best-effort memory, not a gate).
 export function recordError({ source = 'app', kind = 'runtime', message = '' } = {}, win, at) {
+  try { if (told) told({ kind, message: String(message || '') }); } catch { /* the watcher never causes a failure */ }
   try {
     const ls = safeStorage(win);
     if (!ls) return false;

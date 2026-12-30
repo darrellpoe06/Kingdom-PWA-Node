@@ -140,7 +140,7 @@ export default function InstituteStudio({
           </div>
         </div>
         <figure className="is-leader" data-testid="institute-studio-leader">
-          <img className="is-leader-ph" src={BISHOP.src} srcSet={BISHOP.srcSet} sizes="(min-width: 768px) 320px, 46vw" alt={`${BISHOP.name}, ${BISHOP.role}`} />
+          <img className="is-leader-ph" src={BISHOP.src} srcSet={BISHOP.srcSet} sizes="(min-width: 1800px) 900px, (min-width: 768px) 420px, 46vw" alt={`${BISHOP.name}, ${BISHOP.role}`} />
           <figcaption className="is-leader-cap">
             <b>{BISHOP.name}</b>
             <i>{BISHOP.role}</i>

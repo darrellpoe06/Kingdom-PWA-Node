@@ -7207,6 +7207,21 @@
       "notes": ""
     },
     {
+      "id": "what-people-do-in-every-app",
+      "date": "2026-12-29",
+      "task": "What people do in every app, tap to open, which app they signed up in, and the health robot",
+      "drs": [
+        "DR-2536"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 0.4,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll409-nas-2f0d35d4",
       "date": "2026-12-15",
       "task": "L409 The Faith and Community of Black Men — Part 1: Belief and Practice: a Living Lesson built on the NAS by the lesson builder from row(s) 825019ca, written by tower-left",
@@ -8463,6 +8478,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 24,
       "notes": "Reserved L329 and DR-1566 on origin with new-lesson.mjs. 104 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. Placed in Living Lessons (devotional teaching); names L248 for the manna. Recap timeline reported, adaptation established; re-review 2026-12-02. Found sov94's clock drift while building; DR-1564 landed the same pin first, so main's copy was taken."
+    },
+    {
+      "id": "the-app-fits-the-wall",
+      "date": "2026-12-29",
+      "task": "The church app sized for the video wall",
+      "drs": [
+        "DR-2535"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": ""
     },
     {
       "id": "dr-1414-put-not-your-trust-in-princes",

@@ -312,3 +312,12 @@ export function resetDeepLinkForTests() {
   snapshot = null;
   snapshotTaken = false;
 }
+
+/** Which app a new account is being made in, kept on the account from its first moment (DR-2536). */
+export function signupApp(loc = typeof window === 'undefined' ? null : window.location) {
+  try {
+    return loc ? { signup_door: currentDoor(loc.pathname, loc.search).key } : {};
+  } catch {
+    return {};
+  }
+}

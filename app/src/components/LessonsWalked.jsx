@@ -9,7 +9,8 @@
 // never the goal; it is how far along the way a person has walked.
 import React, { useEffect, useMemo, useState } from 'react';
 import { fetchLearnerRecords } from '../lib/learner-records-sync.js';
-import { findLessonInCatalog } from '../lib/lesson-pipeline.js';
+import { recordedLessonTitle } from '../lib/recorded-lesson-title.js';
+import { lessonHere } from '../lib/lesson-here.js';
 import { lessonsWalked, walkedLine } from '../lib/lessons-walked.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
@@ -53,8 +54,7 @@ export default function LessonsWalked({ userId, compact = false }) {
     window.addEventListener('online', online);
     return () => { alive = false; clearTimeout(timer); window.removeEventListener('online', online); };
   }, [userId, round]);
-  const titleOf = (id, course) => { const hit = findLessonInCatalog(course ? `${course}/${id}` : id) || findLessonInCatalog(id); return hit ? `${hit.number ? `${hit.number} ` : ''}${hit.title}` : null; };
-  const w = useMemo(() => (st.phase === 'ready' ? lessonsWalked(st.records, userId, { titleOf }) : null), [st, userId]);
+  const w = useMemo(() => (st.phase === 'ready' ? lessonsWalked(st.records, userId, { titleOf: recordedLessonTitle }) : null), [st, userId]);
   return (
     <div className="mt-1 border-l-2 border-[#E8E4DC] pl-2" data-testid="lessons-walked">
       <div className="text-[0.5625rem] uppercase tracking-wider font-semibold text-[#5A5751]">Lessons walked</div>
@@ -76,7 +76,7 @@ export default function LessonsWalked({ userId, compact = false }) {
             <ul className="mt-0.5 space-y-0.5">
               {(all ? w.lessons : w.lessons.slice(0, FIRST)).map((l) => (
                 <li key={`${l.courseKey}/${l.lessonId}`} className="text-[0.625rem] text-[#1A1815]" data-testid="lessons-walked-row" data-band={l.band}>
-                  <b>{l.title}</b> <span className="text-[#5A5751]">· {l.courseKey}{l.ageBand ? ` · ${l.ageBand}` : ''} · {l.completed ? 'completed' : 'open'} · {l.attempts > 0 ? `${l.bandLabel} (${l.quizPct}%, ${l.attempts} ${l.attempts === 1 ? 'attempt' : 'attempts'})` : 'not yet tested'}{l.lastAt ? ` · ${l.lastAt}` : ''}</span>
+                  <a href={lessonHere({ courseKey: l.courseKey, lessonId: l.lessonId })} className="font-bold underline focus:outline focus:outline-2 focus:outline-[#B85838]">{l.title}</a> <span className="text-[#5A5751]">· {l.courseKey}{l.ageBand ? ` · ${l.ageBand}` : ''} · {l.completed ? 'completed' : 'open'} · {l.attempts > 0 ? `${l.bandLabel} (${l.quizPct}%, ${l.attempts} ${l.attempts === 1 ? 'attempt' : 'attempts'})` : 'not yet tested'}{l.lastAt ? ` · ${l.lastAt}` : ''}</span>
                 </li>
               ))}
               {w.lessons.length > FIRST ? (
@@ -94,7 +94,7 @@ export default function LessonsWalked({ userId, compact = false }) {
               ) : null}
             </ul>
           ) : null}
-          <p className="text-[0.5625rem] text-[#6B665E] mt-0.5">Times here are times tested and completed; a lesson&rsquo;s opens are not recorded per lesson, only the Learn tab&rsquo;s, under Usage.</p>
+          {w.counts.lessons > 0 ? <p className="text-[0.625rem] text-[#5A5751] mt-0.5">Times here are times tested and completed. Each opening is under Everything they opened.</p> : null}
         </>
       ) : null}
     </div>

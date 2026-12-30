@@ -24,7 +24,9 @@
 .kz-logo{display:block;width:min(210px,60%);height:auto;margin:.125rem 0 .25rem}
 .kz-h1{font-size:1.75rem;line-height:1;margin:.125rem 0 .25rem;font-weight:900;text-wrap:balance}
 .kz-top p{margin:0;font-size:.9rem;font-weight:700;opacity:.96}
-.kz-heroimg{display:block;width:100%;height:150px;object-fit:cover;object-position:50% 30%;border-radius:1rem;margin-top:.625rem;border:3px solid rgba(255,255,255,.7)}
+.kz-heroimg{display:block;width:100%;height:150px;object-fit:cover;object-position:50% 18%;border-radius:1rem;margin-top:.625rem;border:3px solid rgba(255,255,255,.7)}
+/* Wider than a phone, a strip that tall showed the children's eyes and nothing else (DR-2535): the whole picture, sized by the screen's height. */
+@media (min-width:720px){.kz-heroimg{width:auto;max-width:100%;height:clamp(240px,48vh,44rem);aspect-ratio:1400/776;margin-inline:auto}}
 .kz-prog{margin:.625rem 0 0;background:rgba(255,255,255,.22);border-radius:.875rem;padding:.5625rem .75rem}
 .kz-prog small{font-size:.74rem;font-weight:800}
 .kz-bar{height:12px;border-radius:6px;background:rgba(255,255,255,.35);overflow:hidden;margin-top:.375rem}
