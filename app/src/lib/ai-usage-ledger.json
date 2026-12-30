@@ -14006,6 +14006,21 @@
       "notes": "The release moved into the database (0347) so no process state stands between a dead claim and its release; 90 min is twice the longest honest build, 3 retries, then held-and-never-finished on the row. Proven to catch: removing the wake call leaves the ask empty. A real-PostgreSQL smoke walks 11 fixture rows."
     },
     {
+      "id": "l687-honor-to-whom-honor",
+      "date": "2026-12-30",
+      "task": "Lesson train 36: L687 from an app row (a couple judged online)",
+      "drs": [
+        "DR-2571"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-pipeline-2026-11-13",
       "date": "2026-11-13",
       "task": "The parallel-lesson pipeline: one file per new Living Lesson appended by glob and read by every path-listing guard, decision and lesson numbers reserved on origin with an empty lease and swept once main passes them, verse.mjs and fill-verses.mjs so the author never types a verse, a guard on unfilled tokens, and the new-lesson scaffold",
