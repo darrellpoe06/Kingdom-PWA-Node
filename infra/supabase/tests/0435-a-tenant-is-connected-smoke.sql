@@ -7,6 +7,8 @@ SELECT '00000000-0000-0000-0000-000000000000', pg_temp.u(k), 'authenticated', 'a
 INSERT INTO instances (id, slug, display_name, instance_type) VALUES (pg_temp.u('0'), 'conn-0435', 'Rentals', 'landlord'), (pg_temp.u('8'), 'far-0435', 'Elsewhere', 'landlord');
 INSERT INTO instance_members (instance_id, user_id, role, display_name) VALUES (pg_temp.u('0'), pg_temp.u('a'), 'owner', 'Amos Field'), (pg_temp.u('8'), pg_temp.u('e'), 'owner', 'Far Away');
 INSERT INTO rentals (id, instance_id, slug, display_name, created_by, address) VALUES (pg_temp.u('7'), pg_temp.u('0'), 'one-0435', 'One', pg_temp.u('a'), '1 Practice');
+-- These wait for a sign-in; being connected at once is tried in 0454's own smoke.
+DO $$ BEGIN ALTER TABLE rental_tenancies DISABLE TRIGGER home_finds_its_tenant_t; EXCEPTION WHEN undefined_object THEN NULL; END $$;
 INSERT INTO rental_tenancies (id, instance_id, rental_ref, property_label, tenant_name, tenant_phone, status, created_at) VALUES (pg_temp.u('6'), pg_temp.u('0'), 'one-0435', 'One', 'Ruth Cole', '(555) 010-0435', 'active', now() - interval '60 days');
 INSERT INTO property_access_invites (instance_id, email, role_label, scope_ref, capabilities, display_name, claimed_by, claimed_at) VALUES (pg_temp.u('0'), 'mgr0435@test.local', 'manager', '*', ARRAY['message.tenant'], 'Naomi Reed', pg_temp.u('b'), now());
 INSERT INTO tenant_messages (instance_id, tenancy_id, sender_user_id, from_role, body, sent_at) VALUES (pg_temp.u('0'), pg_temp.u('6'), pg_temp.u('a'), 'landlord', 'are you there', now() - interval '1 day');

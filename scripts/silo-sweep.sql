@@ -13,11 +13,13 @@ INSERT INTO instances (id, slug, display_name, instance_type) VALUES ('00000000-
 CREATE TEMP TABLE who (name text, id uuid, home text);
 INSERT INTO who VALUES ('signed out', NULL, NULL), ('a new account', gen_random_uuid(), 'far-family'), ('another landlord', gen_random_uuid(), 'far-landlord'),
   ('a church member', gen_random_uuid(), 'church-of-the-living-god'), ('a church viewer', gen_random_uuid(), 'church-of-the-living-god'), ('a TLC member', gen_random_uuid(), 'tlc-therapy-solutions'),
-  ('the Moore owner', gen_random_uuid(), 'moore-divahs'), ('a church admin', gen_random_uuid(), 'church-of-the-living-god'), ('a Poe tenant', gen_random_uuid(), NULL), ('a Poe manager', gen_random_uuid(), NULL);
+  ('the Moore owner', gen_random_uuid(), 'moore-divahs'), ('a church admin', gen_random_uuid(), 'church-of-the-living-god'), ('a church IT member', gen_random_uuid(), 'church-of-the-living-god'), ('a Poe tenant', gen_random_uuid(), NULL), ('a Poe manager', gen_random_uuid(), NULL);
 INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, raw_user_meta_data, created_at, updated_at)
   SELECT '00000000-0000-0000-0000-000000000000', id, 'authenticated', 'authenticated', replace(name, ' ', '-') || '@silo.test', '', '{}', now(), now() FROM who WHERE id IS NOT NULL;
 INSERT INTO instance_members (instance_id, user_id, role, display_name)
   SELECT i.id, w.id, CASE WHEN w.name ~ 'admin' THEN 'admin' WHEN w.name ~ 'viewer' THEN 'viewer' WHEN w.name ~ 'member' THEN 'member' ELSE 'owner' END, w.name FROM who w JOIN instances i ON i.slug = w.home;
+-- Everything a technician can be given at the church, all at once (DR-2523, DR-2531): it opens the church's own work and no other app.
+INSERT INTO member_capabilities (instance_id, user_id, capability) SELECT i.id, w.id, c FROM who w JOIN instances i ON i.slug = w.home, unnest(ARRAY['write:it', 'write:ai', 'write:media', 'write:projects', 'see:church-staff']) c WHERE w.name = 'a church IT member';
 CREATE TEMP TABLE planted (tbl text, space text, tid tid);
 CREATE TEMP TABLE unplanted (tbl text, why text);
 CREATE FUNCTION pg_temp.val(typ oid, col text, n int) RETURNS text LANGUAGE sql AS $$
