@@ -3463,6 +3463,21 @@
       "notes": ""
     },
     {
+      "id": "words-above-the-people",
+      "date": "2026-12-30",
+      "task": "Wall words kept above the people in front of it",
+      "drs": [
+        "DR-2537"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
+      "notes": ""
+    },
+    {
       "id": "l467-rebuild",
       "date": "2026-12-22",
       "task": "L467 rebuilt in place: sold by his own brethren",

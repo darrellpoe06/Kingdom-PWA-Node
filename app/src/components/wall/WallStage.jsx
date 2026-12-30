@@ -14,21 +14,38 @@ export const LOOKS = Object.freeze({
   light: { name: 'White', back: '#FFFFFF', ink: '#1A1815', second: '#7A1F1F' },
 });
 
-/** As large as asked, and drawn smaller until all of it shows. */
-function Fitted({ watch, children, style }) {
+// WORDS STAND ABOVE THE PEOPLE (DR-2537). Darrell 2026-12-30: "a human's going to be walking in front of the screen and they're going to
+// walk through the words... The top half of the screen needs to be the content. The bottom half could be the logos." So whatever has to
+// be read is kept in the top half, and the church's seal stands below, where somebody walking past it takes nothing away.
+export const WORDS_END = 52; // the share of the wall's height, from the top, that words may use
+
+function Seal({ tall }) {
+  return (
+    <img
+      src="/lovecorner-seal.svg"
+      alt=""
+      data-testid="wall-seal"
+      style={{ position: 'absolute', left: '50%', bottom: '4cqh', transform: 'translateX(-50%)', height: `${tall}cqh`, width: `${tall}cqh`, objectFit: 'cover', borderRadius: '50%' }}
+    />
+  );
+}
+
+/** As large as asked, and drawn smaller until all of it shows, in the top half. */
+function Fitted({ watch, whole, children, style }) {
   const box = useRef(null);
   const [fit, setFit] = useState(1);
-  useEffect(() => setFit(1), [watch]);
+  useEffect(() => setFit(1), [watch, whole]);
   useLayoutEffect(() => {
     const el = box.current;
     if (el && el.scrollHeight > el.clientHeight + 1 && fit > 0.25) setFit((f) => f * 0.93);
-  }, [fit, watch]);
+  }, [fit, watch, whole]);
   return (
     <div
       ref={box}
+      data-testid="wall-words"
       style={{
         position: 'absolute',
-        inset: '6cqh 6cqw',
+        inset: whole ? '6cqh 6cqw' : `5cqh 5cqw ${100 - WORDS_END}cqh`,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'safe center',
@@ -53,7 +70,7 @@ function Countdown({ s, look, clock }) {
   }, []);
   const left = leftUntil(s.until, now);
   return (
-    <Fitted watch={`${s.title}${s.done}`} style={{ alignItems: 'center', textAlign: 'center' }}>
+    <Fitted whole={s.whole} watch={`${s.title}${s.done}`} style={{ alignItems: 'center', textAlign: 'center' }}>
       {s.title && <div style={{ fontSize: size(9), color: look.second, fontWeight: 600 }}>{s.title}</div>}
       <div role="timer" style={{ fontSize: left ? size(34) : size(20), fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
         {left || s.done || 'Now'}
@@ -71,7 +88,7 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
     const fit = FIT[s.fit] ? s.fit : 'soft';
     body = picture && (
       <>
-        {fit === 'soft' && (
+        {(fit === 'soft' || s.high) && (
           <img
             src={picture}
             alt=""
@@ -95,11 +112,11 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
             position: 'absolute',
             inset: 0,
             width: '100%',
-            height: '100%',
+            height: s.high ? `${WORDS_END + 6}%` : '100%',
             maxWidth: 'none',
-            objectFit: FIT[fit],
+            objectFit: s.high ? 'contain' : FIT[fit],
             objectPosition: fit === 'fill' ? `${s.at ?? 0}% ${s.at ?? 0}%` : '50% 50%',
-            animation: fit === 'move' ? 'wall-pic-move 40s ease-in-out infinite alternate' : undefined,
+            animation: fit === 'move' && !s.high ? 'wall-pic-move 40s ease-in-out infinite alternate' : undefined,
           }}
         />
       </>
@@ -109,7 +126,7 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
   } else if (s.kind === 'word') {
     const slide = s.slide || {};
     body = (
-      <Fitted watch={JSON.stringify(slide)} style={DARK_VOICES}>
+      <Fitted whole={s.whole} watch={JSON.stringify(slide)} style={DARK_VOICES}>
         <div style={{ fontSize: size(6.5), color: '#C9D9A6', fontWeight: 600, marginBottom: '2cqh' }}>
           {slide.title} <span style={{ fontSize: '0.5em', color: '#CFC9BD' }}>{[slide.edition, slide.indexLabel].filter(Boolean).join(' · ')}</span>
         </div>
@@ -129,7 +146,7 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
     );
   } else if (s.kind === 'words') {
     body = (
-      <Fitted watch={`${s.title}${s.body}${s.size}`} style={{ alignItems: 'center', textAlign: 'center' }}>
+      <Fitted whole={s.whole} watch={`${s.title}${s.body}${s.size}`} style={{ alignItems: 'center', textAlign: 'center' }}>
         {s.title && <div style={{ fontSize: size(s.body ? 13 : 18), fontWeight: 700, lineHeight: 1.1, color: s.body ? look.second : look.ink }}>{s.title}</div>}
         {s.body && (
           <p
@@ -151,13 +168,14 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
     body = <Countdown s={s} look={look} clock={clock} />;
   } else if (s.kind === 'welcome') {
     body = (
-      <Fitted watch="welcome" style={{ alignItems: 'center', textAlign: 'center' }}>
-        <img src="/lovecorner-seal.svg" alt="" style={{ height: '34cqh', width: '34cqh', objectFit: 'cover', borderRadius: '50%', marginBottom: '4cqh' }} />
-        <div style={{ fontSize: size(11), fontWeight: 700, lineHeight: 1.1 }}>The Church of the Living God</div>
-        <div style={{ fontSize: size(7.5), color: LOOKS.dark.second, fontStyle: 'italic' }}>The Love Corner</div>
+      <Fitted whole={s.whole} watch="welcome" style={{ alignItems: 'center', textAlign: 'center' }}>
+        {s.whole && <img src="/lovecorner-seal.svg" alt="" style={{ height: '34cqh', width: '34cqh', objectFit: 'cover', borderRadius: '50%', marginBottom: '4cqh' }} />}
+        <div style={{ fontSize: size(11), fontWeight: 700, lineHeight: 1.1, textWrap: 'balance' }}>The Church of the Living God</div>
+        <div style={{ fontSize: size(9), color: LOOKS.dark.second, fontStyle: 'italic' }}>The Love Corner</div>
       </Fitted>
     );
   }
+  const seal = !s.whole && { welcome: 40, words: 26, countdown: 26, word: 20 }[s.kind];
   const plain = s.kind === 'words' || s.kind === 'countdown';
   return (
     <div
@@ -177,6 +195,7 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
       }}
     >
       {body}
+      {seal && <Seal tall={seal} />}
     </div>
   );
 }
