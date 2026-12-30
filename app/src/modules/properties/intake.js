@@ -80,6 +80,11 @@ export const APPLICATION_SECTIONS = Object.freeze([
         help: 'The listing shows what each comes to in a month; monthly is usually the better deal.',
       }),
       F('startDate', 'Date you want to move in', 'date', { required: true }),
+      // Darrell, 2026-12-30: who gets a home can turn on the day it is in hand (DR-2566).
+      F('moneyOn', 'The day you will have the first month’s rent and the deposit', 'date', {
+        required: true,
+        help: 'If you have it now, choose today. When more than one person is approved, the home goes to the first who brings both.',
+      }),
       F('referredBy', 'Agent / referred by', 'text'),
     ],
   }),
