@@ -72,7 +72,7 @@ function Countdown({ s, look, clock }) {
   return (
     <Fitted whole={s.whole} watch={`${s.title}${s.done}`} style={{ alignItems: 'center', textAlign: 'center' }}>
       {s.title && <div style={{ fontSize: size(9), color: look.second, fontWeight: 600 }}>{s.title}</div>}
-      <div role="timer" style={{ fontSize: left ? size(34) : size(20), fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
+      <div role="timer" style={{ fontSize: size(!left ? 20 : left.length > 8 ? 17 : 34), fontWeight: 700, whiteSpace: left ? 'nowrap' : undefined, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
         {left || s.done || 'Now'}
       </div>
     </Fitted>

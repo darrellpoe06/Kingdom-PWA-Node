@@ -13425,6 +13425,21 @@
       "notes": ""
     },
     {
+      "id": "wall-words-ready",
+      "date": "2026-12-30",
+      "task": "Ready words and countdowns for the wall",
+      "drs": [
+        "DR-2538"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
+      "notes": ""
+    },
+    {
       "id": "dr-1627-app-map",
       "date": "2026-11-24",
       "task": "A map of where you can go in every app: one searchable sheet mounted in PoeTech, Poe Properties, Moore Divahs and TLC",
