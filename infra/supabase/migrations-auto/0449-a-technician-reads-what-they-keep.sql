@@ -17,6 +17,10 @@ DECLARE src text := pg_get_functiondef('public.set_member_capability(uuid,uuid,t
   keeps text := '(public.church_area(instance_id, ''it'') OR public.church_area(instance_id, ''media''))';
 BEGIN
   IF position('''write:it''' IN src) = 0 THEN
+    -- 0211 brought in again after 0416 leaves 0416's areas off the list: they are put back first (2026-12-30).
+    IF position('''write:media'',' IN src) = 0 THEN
+      src := replace(src, '''write:events''', '''write:calendar'',''write:classes'',''write:ministries'',''write:projects'',''write:media'',''write:events''');
+    END IF;
     IF position('''write:media'',' IN src) = 0 THEN RAISE EXCEPTION '0449: set_member_capability is not the one this knows'; END IF;
     EXECUTE replace(src, '''write:media'',', '''write:media'',''write:it'',''write:ai'',');
   END IF;

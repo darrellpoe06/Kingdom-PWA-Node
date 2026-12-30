@@ -159,10 +159,34 @@ export function checkAtomicApply(workflowText) {
   return problems;
 }
 
+// staleLegs(workflowText, { file: sql }) -> string[]. A leg applies its files again, so one that ends on an old definition
+// puts the old copy back for good (2026-12-30: set_member_capability and church_board, DR-2556). A file defines a function by
+// writing it, or by reading it back and changing it (pg_get_functiondef).
+const definesIn = (sql) => {
+  const code = String(sql).replace(/--.*$/gm, '');
+  return new Set([...code.matchAll(/CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+public\.([a-z_0-9]+)\s*\(/gi), ...code.matchAll(/pg_get_functiondef\('public\.([a-z_0-9]+)/g)].map((m) => m[1]));
+};
+export function staleLegs(workflowText, sqlByFile) {
+  const files = Object.keys(sqlByFile).sort();
+  const defs = new Map(files.map((f) => [f, definesIn(sqlByFile[f])]));
+  const newest = new Map();
+  for (const f of files) for (const d of defs.get(f)) newest.set(d, f);
+  const problems = [];
+  for (const leg of parseLegs(workflowText)) {
+    const left = new Map();
+    for (const f of leg.migrations) for (const d of defs.get(f) || []) left.set(d, f);
+    for (const [d, f] of left) {
+      if (f !== newest.get(d)) problems.push(`${leg.feature}: ${d} is left as ${f} wrote it; ${newest.get(d)} is the newest. Add it to the end of the leg.`);
+    }
+  }
+  return problems;
+}
+
 // Run as CLI (skip when imported by the test).
 if (process.argv[1] && process.argv[1].endsWith('rls-isolation-matrix-guard.mjs')) {
   const wfText = readFileSync(WORKFLOW, 'utf8');
-  const problems = [...checkMatrix(wfText), ...checkAtomicApply(wfText)];
+  const sql = Object.fromEntries(readdirSync(MIG_DIR).filter((f) => f.endsWith('.sql')).map((f) => [f, readFileSync(join(MIG_DIR, f), 'utf8')]));
+  const problems = [...checkMatrix(wfText), ...checkAtomicApply(wfText), ...staleLegs(wfText, sql)];
   if (problems.length) {
     console.error('rls-isolation matrix guard FAILED:');
     for (const p of problems) console.error(`  - ${p}`);

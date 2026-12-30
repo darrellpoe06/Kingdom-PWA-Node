@@ -6474,6 +6474,21 @@
       "notes": "Proven to catch: a mismatch envelope reads redirect_uri_mismatch, not ok. Live: an unknown client ID read invalid_client."
     },
     {
+      "id": "dr-2556",
+      "date": "2026-12-30",
+      "task": "What is written is what is live",
+      "drs": [
+        "DR-2556"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "l595-iron-sharpeneth-2251",
       "date": "2026-12-23",
       "task": "L595 Iron Sharpeneth Iron",

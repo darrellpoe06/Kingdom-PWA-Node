@@ -42,6 +42,7 @@ export const REPORT = Object.freeze({
   'requests-not-started': ['These were filed and nobody was given them.', 'What somebody on your first-in-line list asks for is approved by the asking and moves to the build list by itself.'],
   'do-right-away': ['Nothing. You gave the word on these.', 'They are first in line. The builder reads the whole talk before starting, and each one leaves this list when it is built.'],
   'asked-not-answered': ['You asked something, and our machine did not answer.', 'Open one and ask the machine again, or write down what you want. Nothing you asked is lost.'],
+  'notes-approved-not-done': ['Ours to finish. You approved these.', 'Open one to see it. If it already works for you, press Already done. To move one up, press Do it right away.'],
   'requests-approved-not-built': ['Approved, and not built yet. Nothing used to watch this list, so a yes could be forgotten.', 'They stay on this line until each one is built or you say no. The work is ours.'],
   'feedback-not-read': ['Notes were kept, and nothing moved them on after they arrived.', 'What somebody on your first-in-line list asks to be fixed moves to the build list by itself. What is left here is a question, and it waits for an answer.'],
   'from-everyone-else': ['Nothing. These are for you to know.', 'They are kept here for the main administrators, with anything reported broken at the top. Put one on the build list, or answer it, if you want to.'],

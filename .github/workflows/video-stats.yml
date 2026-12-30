@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           URL=$(node -e "import('./scripts/video-stats-feed.mjs').then((m) => console.log(m.FEED_URL))")
-          curl -fsSL --max-time 30 "$URL" -o feed.xml
+          curl -fsSL --max-time 30 --retry 5 --retry-delay 20 --retry-all-errors "$URL" -o feed.xml
           echo "feed: $(wc -c < feed.xml) bytes, $(grep -c '<entry' feed.xml) entries"
           node scripts/video-stats-feed.mjs sql < feed.xml > stats.sql
       - name: Upsert the reach onto the live service record
