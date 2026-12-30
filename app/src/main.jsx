@@ -7,7 +7,8 @@ import { wireUpdates, startUpdateChecks, watchLiveBuild } from './lib/sw-update.
 import { adoptGrantFromUrl } from './lib/cameras.js';
 import { wireChunkHeal } from './lib/chunk-reload-heal.js';
 import { showBootFallback } from './lib/boot-fallback.js';
-import { installGlobalErrorCapture } from './lib/error-journal.js';
+import { installGlobalErrorCapture, onRecordedError } from './lib/error-journal.js';
+import { noteTrouble } from './lib/usage-events.js';
 import { initTextSize } from './lib/text-size.js';
 import { wireDatePickerTap } from './lib/date-picker-tap.js';
 import { captureInstallPrompt } from './lib/install-app.js';
@@ -90,6 +91,7 @@ watchUse(document, { win: window });
 // Throughput board instead of dying as one console line. Watching only; the
 // handlers can never throw. Wired first so boot-time failures are captured too.
 installGlobalErrorCapture(window);
+onRecordedError(noteTrouble); // which screen it broke on, for whoever runs the app (DR-2536)
 
 // Large-print accessibility (WCAG 1.4.4): apply the per-device text-size choice
 // BEFORE React paints, so there is no flash of default text that then jumps.

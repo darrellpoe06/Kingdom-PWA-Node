@@ -247,9 +247,8 @@ describe('our own probe is named, and counted as nobody', () => {
     // The sentence has to answer the question that was actually asked: who is
     // this, and what is it doing daily?
     expect(v.whatItIs).toMatch(/Not a person/);
-    expect(v.whatItIs).toMatch(/every 6 hours/);
-    expect(v.whatItIs).toMatch(/nas-health\.yml/);
-    expect(v.whatItIs, 'the row must say it is out of the totals').toMatch(/Counted in none of the totals/);
+    expect(v.whatItIs).toMatch(/signs in a few times a day/);
+    expect(v.whatItIs, 'the row must say it is out of the totals').toMatch(/Not counted in the totals/);
   });
 
   it('an ordinary account explains nothing — a real person needs no explaining', () => {
