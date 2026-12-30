@@ -2,7 +2,7 @@
 //
 // Darrell 2026-12-30: "I want to be able to push these links directly to the research tab." The worker keeps what was shared on this
 // phone (public/sw.js, takeShare) and opens the app at ?shared=1. Nothing is sent until he presses Send.
-const STORE = 'poetech-shared';
+const STORE = 'poetech-keep-shared';
 const AT = '/poetech-app/shared/';
 
 /** Apps repeat themselves: YouTube sends the link inside `text`, a browser sends title and url. Each is said once, the link last. */

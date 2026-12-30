@@ -172,7 +172,7 @@ self.addEventListener('activate', (event) => {
 var PATIENCE = 3000;
 // SHARED INTO THE APP (DR-2543). The phone's own Share sheet posts a link, words or pictures to /poetech-app/share. They are kept on
 // this phone, in SHARED, until the app has opened and taken them (lib/shared-here.js). Nothing is sent anywhere here.
-var SHARED = 'poetech-shared';
+var SHARED = 'poetech-keep-shared';
 function takeShare(request) {
   return request.formData().then(function (form) {
     var pictures = form.getAll('pictures').filter(function (f) { return f && f.size; }).slice(0, 10);
@@ -283,7 +283,7 @@ function tidy() {
   }).then(function (all) {
     if (all.some(function (x) { return !x; })) return undefined;
     return caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf(KEEP_PREFIX) !== 0 && k !== SHARED; }).map(function (k) { return caches.delete(k); }));
+      return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf(KEEP_PREFIX) !== 0; }).map(function (k) { return caches.delete(k); }));
     });
   });
 }
