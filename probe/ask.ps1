@@ -5,6 +5,7 @@ H 'who'; $me=[Security.Principal.WindowsPrincipal][Security.Principal.WindowsIde
 $c=Get-CimInstance Win32_ComputerSystem; "ram GB=" + [int]($c.TotalPhysicalMemory/1GB) + " cpu=" + (Get-CimInstance Win32_Processor).Name
 Get-PSDrive -PSProvider FileSystem | % { "drive $($_.Name) free=$([int]($_.Free/1GB)) used=$([int]($_.Used/1GB))" }
 & nvidia-smi --query-gpu=name,driver_version,memory.used,memory.total,utilization.gpu --format=csv,noheader
+H 'the key this computer uses for the others in the booth'; $kf="$env:USERPROFILE\.ssh\church-hands"; if(-not(Test-Path $kf)){ New-Item -ItemType Directory -Force "$env:USERPROFILE\.ssh"|Out-Null; cmd /c "ssh-keygen -q -t ed25519 -N """" -C church-hands -f ""$kf""" }; Get-Content "$kf.pub"
 H 'programs'; (Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*,HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* | ? DisplayName | % { "$($_.DisplayName) $($_.DisplayVersion)" } | Sort-Object -Unique) -join '; '
 H 'store apps'; (Get-AppxPackage -AllUsers | ? Name -match 'Claude|Python|Terminal|WSL|Ollama' | % Name | Sort-Object -Unique) -join '; '
 H 'who has a folder'; (Get-ChildItem C:\Users -Directory | % Name) -join ', '
