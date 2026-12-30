@@ -17,7 +17,7 @@ const intakeQuery = code.slice(code.indexOf('---INTAKE-JSON-BEGIN---'), code.ind
 
 describe('what intake mode asks for', () => {
   it('is a mode the workflow offers and the script accepts', () => {
-    expect(readFileSync(join(ROOT, '.github/workflows/sovereign-read.yml'), 'utf8')).toMatch(/options: \[feedback, definitions, tables, instances, intake, dm_keys, waiting, accounts, reading, homes, church, academy\]/);
+    expect(readFileSync(join(ROOT, '.github/workflows/sovereign-read.yml'), 'utf8')).toMatch(/options: \[feedback, definitions, tables, instances, intake, dm_keys, waiting, accounts, reading, homes, church, academy, asked\]/);
     expect(code).toMatch(/feedback\|definitions\|tables\|instances\|intake\|dm_keys\|waiting\|accounts\|reading\|homes\|church\|academy\) ;;/);
   });
   it('never selects the screenshot bytes, and withholds confidential rows in the query', () => {

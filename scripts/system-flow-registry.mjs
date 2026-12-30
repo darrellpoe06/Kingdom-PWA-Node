@@ -1494,6 +1494,11 @@ const NODES = [
     reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }, { res: 'db:priority_people', token: "'who_goes_first'" }, { res: 'db:person_names', token: "'who_goes_first'" }], writes: [{ res: 'db:priority_people', token: "'put_first'" }, { res: 'db:person_names', token: "'name_person'" }], seeds: [],
     ends: 'The owners read what waits and why, and answer it there; what an owner asked for goes back through by itself (DR-2339).',
   }),
+  app('app/src/components/RequestTalk.jsx', {
+    id: 'request-talk', name: 'A request talked through, then built (DR-2548)', purpose: 'On one request the owners say do it right away, plan it, research it again, ask, and agree. Our own machine answers, marked not checked.',
+    reads: [{ res: 'db:request_talk', token: "'request_talk_of'" }], writes: [{ res: 'db:request_talk', token: "'request_talk_add'" }],
+    ends: 'What gets the word stands first on the build list, and the builder reads the whole talk by the locked read before starting (sovereign-read, asked).',
+  }),
   wf('law-watch.yml', {
     id: 'law-watch', name: 'The laws behind our papers, read weekly (DR-2277)',
     purpose: 'Every week and on dispatch: opens each law page the rental papers rest on and says same, changed or unread. It edits no paper; a person reads the change.',
@@ -3149,6 +3154,7 @@ const RESOURCES = {
   'device:family-key': { label: 'the family key on this device' },
   'code:lessons': { label: 'lessons written into the classes' },
   'db:lesson_versions': { label: 'every writer\u2019s version of a teaching, gated and kept (DR-0669)' },
+  'db:request_talk': { label: 'what was said about one request before it is built (DR-2548)' },
   'db:priority_people': { label: 'whose asking is the yes, chosen by the owners (DR-2343)' },
   'db:lesson_sources': { label: 'the words behind each lesson, kept as they came (DR-2341)' },
   'db:lesson_older_versions': { label: 'every earlier version of a redone lesson (DR-2341)', sink: 'Kept for going back and for reading how a lesson was; written by the database when a redo replaces a version.' },
