@@ -2474,7 +2474,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
               {/* Every voice of ours, downloaded once and kept (DR-2533). */}
               <details className="mt-[0.5em]" data-testid="reader-voices">
                 <summary className="min-h-[44px] flex items-center cursor-pointer text-[0.6875em] font-semibold underline text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">Download voices to this phone</summary>
-                <VoiceShelf voiceId={voiceId} onPick={setVoiceId} className="mt-[0.25em]" />
+                <VoiceShelf inPanel voiceId={voiceId} onPick={setVoiceId} className="mt-[0.25em]" />
               </details>
               {/* MY VOICE, SAID BEFORE PLAY (DR-0721; Darrell 2026-10-01: "my
                   recorded voice still will not work as my reader voice… why?").

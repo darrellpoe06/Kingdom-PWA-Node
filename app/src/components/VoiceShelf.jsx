@@ -13,8 +13,13 @@ import { voiceKeyOfPick } from '../lib/whose-voice.js';
 /** Measured 2026-12-29: each voice is 63 MB, and the first one brings the 14 MB that every one of them runs on. */
 export const VOICE_BYTES = 63.2e6;
 export const ENGINE_BYTES = 14.2e6;
+// The side reader is sized in em, so large print never bursts it; a page is sized in rem.
+const SIZES = {
+  page: { name: 'text-[0.9375rem]', small: 'text-[0.8125rem]' },
+  panel: { name: 'text-[0.8125em]', small: 'text-[0.6875em]' },
+};
 const BTN =
-  'min-h-[44px] px-3 rounded-full border-2 text-[0.8125rem] font-semibold focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[#B85838] disabled:opacity-60';
+  'min-h-[44px] px-3 rounded-full border-2 font-semibold focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[#B85838] disabled:opacity-60';
 
 /** The pick that means this voice. The first man and woman keep the ids they have always had. Pure. */
 export const pickFor = (key) => (key === 'male' ? HOUSE_MAN_ID : key === 'female' ? HOUSE_WOMAN_ID : houseVoiceId(key));
@@ -29,6 +34,7 @@ export function shelfLine({ state, pct, error, engineHere }) {
 }
 
 export default function VoiceShelf({
+  inPanel = false,
   voiceId,
   onPick,
   className = '',
@@ -37,6 +43,7 @@ export default function VoiceShelf({
   remove = removeDeviceVoice,
   AudioCtor,
 }) {
+  const { name, small } = SIZES[inPanel ? 'panel' : 'page'];
   const [states, setStates] = useState({});
   const [engineHere, setEngineHere] = useState(false);
   const [progress, setProgress] = useState({});
@@ -102,10 +109,8 @@ export default function VoiceShelf({
 
   return (
     <section className={`text-[#1A1815] ${className}`} aria-label="Voices to keep on this phone" data-testid="voice-shelf">
-      <h3 className="text-[0.9375rem] font-bold">Voices to keep on this phone</h3>
-      <p className="text-[0.8125rem] leading-snug mb-2">
-        Download a voice once and it stays. It reads with no internet, and goes on reading when you leave the app.
-      </p>
+      <h3 className={`${name} font-bold`}>Voices to keep on this phone</h3>
+      <p className={`${small} leading-snug mb-2`}>Download a voice once and it stays. It reads with no internet, and goes on reading when you leave the app.</p>
       <ul className="grid gap-2">
         {Object.entries(DEVICE_VOICES).map(([key, v]) => {
           const state = states[key];
@@ -114,18 +119,18 @@ export default function VoiceShelf({
           return (
             <li key={key} className="border border-[#E8E4DC] bg-white rounded-xl p-3" data-testid={`shelf-${key}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <span className="text-[0.9375rem] font-semibold">
+                <span className={`${name} font-semibold`}>
                   {v.person} <span className="font-normal">({v.kind === 'female' ? 'woman' : 'man'})</span>
                 </span>
-                {inUse && <span className="text-[0.8125rem] font-semibold">✓ Reading in this voice</span>}
+                {inUse && <span className={`${small} font-semibold`}>✓ Reading in this voice</span>}
               </div>
-              <p className="text-[0.8125rem] leading-snug" role="status">
+              <p className={`${small} leading-snug`} role="status">
                 {state ? shelfLine({ state, pct, error: errors[key], engineHere }) : 'Looking…'}
               </p>
               <div className="flex flex-wrap gap-2 mt-2">
                 <button
                   type="button"
-                  className={`${BTN} border-[#1A1815] bg-white text-[#1A1815]`}
+                  className={`${BTN} ${small} border-[#1A1815] bg-white text-[#1A1815]`}
                   onClick={() => hear(key)}
                   aria-pressed={hearing === key}
                   aria-label={`${hearing === key ? 'Stop' : 'Hear'} ${v.person}`}
@@ -135,7 +140,7 @@ export default function VoiceShelf({
                 {state === 'downloadable' && (
                   <button
                     type="button"
-                    className={`${BTN} border-[#1A1815] bg-[#1A1815] text-white`}
+                    className={`${BTN} ${small} border-[#1A1815] bg-[#1A1815] text-white`}
                     onClick={() => download(key)}
                     disabled={pct != null}
                     aria-label={`Download ${v.person}`}
@@ -146,7 +151,7 @@ export default function VoiceShelf({
                 {!inUse && (
                   <button
                     type="button"
-                    className={`${BTN} border-[#1A1815] ${state === 'ready' ? 'bg-[#1A1815] text-white' : 'bg-white text-[#1A1815]'}`}
+                    className={`${BTN} ${small} border-[#1A1815] ${state === 'ready' ? 'bg-[#1A1815] text-white' : 'bg-white text-[#1A1815]'}`}
                     onClick={() => onPick(pickFor(key))}
                     aria-label={`Read in ${v.person}`}
                   >
@@ -156,7 +161,7 @@ export default function VoiceShelf({
                 {state === 'ready' && (
                   <button
                     type="button"
-                    className={`${BTN} border-[#E8E4DC] bg-white text-[#1A1815]`}
+                    className={`${BTN} ${small} border-[#E8E4DC] bg-white text-[#1A1815]`}
                     onClick={() => takeOff(key)}
                     aria-label={`Take ${v.person} off this phone`}
                   >
