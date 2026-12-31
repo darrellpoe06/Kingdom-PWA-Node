@@ -146,6 +146,8 @@ live-kids-walk/
 live-still/
 .house-gates/
 
+# Today's trivia, taken from the lessons the same way (DR-2598).
+app/src/lib/trivia-questions.json
 # Derived from the lesson sources wherever the app is built, tested or run;
 # never committed (DR-1889, scripts/ensure-learn-discover-index.mjs).
 app/src/lib/learn-discover-index.json

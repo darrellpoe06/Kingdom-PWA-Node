@@ -21,6 +21,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import MessageWords from './MessageWords.jsx';
 import { SectionTitle } from './shared.jsx';
 import SectionTabs from './SectionTabs.jsx';
+import TriviaToday from './TriviaToday.jsx';
 import { onAuthChange } from '../lib/supabase.js';
 import DirectMessages from './DirectMessages.jsx';
 import MyProfile from './MyProfile.jsx';
@@ -38,7 +39,7 @@ import { newestFirst } from '../lib/newest-first.js';
 // FALLBACK trivia + sermon anchor. This is a FIXED anchor set from a specific
 // message (John 18 / I Peter 5), NOT freshly-generated daily content — so the UI
 // shows its real date and does not claim "today" (Darrell 2026-06-15: reports must
-// be real, never painted freshness). It renders ONLY when no live trivia_questions
+// be real, never painted freshness). It renders ONLY when today's set (TriviaToday, DR-2598) cannot load and no live
 // row exists for the church instance: TriviaCard fetches the live source first
 // (engagement-sync.getActiveQuestion — BG's OWN questions, live by default, no
 // human-approval gate; the deterministic chooseTriviaSource/checkQuestionFidelity
@@ -117,10 +118,13 @@ export function TriviaCard({ signedIn }) {
   }, [signedIn]);
 
   const source = chooseTriviaSource(liveQuestion);
-  if (source.mode === 'live') {
-    return <LiveTriviaCard question={source.question} recent={recentQuestions} />;
-  }
-  return <AnchorTriviaCard signedIn={signedIn} />;
+  // The Bishop's own question first when there is one, then today's set from our lessons (DR-2598).
+  return (
+    <>
+      {source.mode === 'live' ? <LiveTriviaCard question={source.question} recent={recentQuestions} /> : null}
+      <TriviaToday signedIn={signedIn} backup={source.mode === 'live' ? null : <AnchorTriviaCard signedIn={signedIn} />} />
+    </>
+  );
 }
 
 // -----------------------------------------------------------------------------
@@ -276,8 +280,7 @@ function AnchorTriviaCard({ signedIn }) {
         Two questions from the garden arrest &mdash; John 18. Answer below.
       </p>
       <p className="text-[0.6875rem] text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
-        From the message of {fmtAnchor(ANCHOR_ISO)}. Fresh questions will follow the
-        pastor&rsquo;s weekly message once the church inbox is connected.
+        From the message of {fmtAnchor(ANCHOR_ISO)}. Today&rsquo;s questions did not load; open this page again for them.
       </p>
 
       <ol className="space-y-5">
