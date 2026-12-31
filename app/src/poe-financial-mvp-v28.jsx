@@ -4607,7 +4607,7 @@ ${THEME_CSS}
             <ChurchProjects isChurchStaff={isChurchStaff || (!reviewerMode && churchAccess.capabilities.includes('write:projects'))} />
           </SectionBoundary>
         )}
-        {view === 'church' && churchView === 'ministries' && <ChurchMinistriesTab onOpen={(s) => s && s.sub && setChurchView(s.sub)} onFeedback={(k) => setFeedbackOpen(k)} />}
+        {view === 'church' && churchView === 'ministries' && <ChurchMinistriesTab tabs={navForDock.churchTabs.map(([id]) => id)} onOpen={(s) => s && s.sub && setChurchView(s.sub)} onFeedback={(k) => setFeedbackOpen(k)} />}
         {view === 'church' && churchView === 'bus' && <BusMinistry church={data.church} />}{view === 'church' && churchView === 'classes' && <ChurchClasses />}
         {view === 'church' && churchView === 'institute' && <ChurchInstitute church={data.church} setChurchView={setChurchView} instanceId={churchAccess.instanceId} myUserId={authSession?.user?.id || null} isOffice={!reviewerMode && ['owner','admin'].includes(churchAccess.role)} studioDefaultOn /* the new Institute for every member (DR-1664) */ studentName={personaName(personaOf(authSession?.user?.email)) || authSession?.user?.user_metadata?.full_name || null} learnerRecords={learnerRecords} quizState={data.classQuiz || {}} progress={data.classProgress || {}} />}
         {view === 'church' && churchView === 'youth' && <YouthZone church={data.church} signedIn={!!authSession} setChurchView={setChurchView} />}

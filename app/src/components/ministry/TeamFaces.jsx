@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { ProfileAvatar } from '../ProfileCard.jsx';
 import { howManyLead, jobWords } from '../../lib/ministry-roster.js';
-import { teamTree } from '../../lib/ministry-join.js';
+import { arrangeTeam, readSlid, slid, slideRows, teamTree } from '../../lib/ministry-join.js';
+import SlideToOrder from './SlideToOrder.jsx';
 
 const FEW = 8;
 
@@ -37,13 +38,54 @@ function Faces({ people, label }) {
   );
 }
 
-export default function TeamFaces({ rows = [], title = '' }) {
+/** Who each row now stands under, read from where it is. */
+const lay = (list) => {
+  const { ids, under } = readSlid(list);
+  return list.map((r) => (r.fixed ? r : { ...r, depth: under[ids.indexOf(r.id)] ? 1 : 0 }));
+};
+
+export default function TeamFaces({ rows = [], title = '', name = '', ministry = '', mayMove = false, onMoved = null }) {
+  const [moving, setMoving] = useState(false);
   if (!rows.length) return null;
-  const { led, rest } = teamTree(rows);
+  const { top, led, rest } = teamTree(rows);
+  const move = mayMove && rows.length > 1 && (
+    <button
+      type="button"
+      aria-expanded={moving}
+      onClick={() => setMoving((x) => !x)}
+      className="min-h-[44px] px-3 text-sm border border-[#1A1815] text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
+    >
+      {moving ? 'Done moving' : 'Move people'}
+    </button>
+  );
+  if (moving)
+    return (
+      <div className="space-y-2" data-testid="team-faces">
+        {title && <h4 className="text-base font-semibold text-[#1A1815]">{title}</h4>}
+        <SlideToOrder
+          label={`Where everybody on ${title || name} stands`}
+          hint={`Hold the dots and slide anybody anywhere. ${
+            led.length > 1
+              ? 'The leader at the top is in the lead right now, and every leader is still a leader. Whoever is right beneath a leader serves with that leader, and goes along when that leader moves.'
+              : ''
+          }`.trim()}
+          rows={slideRows(rows)}
+          lay={lay}
+          move={slid}
+          onOrder={async (list) => {
+            const ok = await arrangeTeam(ministry, list);
+            if (ok) onMoved?.();
+            return ok;
+          }}
+        />
+        {move}
+      </div>
+    );
   const n = howManyLead(rows);
   return (
     <div className="space-y-3" data-testid="team-faces">
       {title && <h4 className="text-base font-semibold text-[#1A1815]">{title}</h4>}
+      {top.length > 0 && <Faces people={top} label="First on the team" />}
       {led.map(({ leader, people }) => (
         <div key={leader.id} className="space-y-2">
           <div className="flex items-start gap-3">
@@ -68,6 +110,7 @@ export default function TeamFaces({ rows = [], title = '' }) {
           <Faces people={rest} label="On the team" />
         </div>
       )}
+      {move}
     </div>
   );
 }

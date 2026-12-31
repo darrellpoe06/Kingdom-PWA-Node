@@ -1530,6 +1530,21 @@
       "notes": ""
     },
     {
+      "id": "give-clothes-2026-12-31",
+      "date": "2026-12-31",
+      "task": "People give clothes from the app and the ministry says they came",
+      "drs": [
+        "DR-2608"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "a-lesson-opens-at-its-top",
       "date": "2026-12-22",
       "task": "A lesson opens at its top with the reading controls in reach, walked in a real browser",
@@ -3778,6 +3793,21 @@
       "costUsd": null,
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 0.3,
+      "notes": ""
+    },
+    {
+      "id": "ministries-real-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The Ministries page says where each ministry really works",
+      "drs": [
+        "DR-2604"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
       "notes": ""
     },
     {
@@ -6184,6 +6214,21 @@
       "notes": ""
     },
     {
+      "id": "ministry-spaces-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Every ministry has its own space, and people are told",
+      "drs": [
+        "DR-2607"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "main-was-red-four-days",
       "date": "2026-11-30",
       "task": "main had been red four days with its tip unmoved, so every branch inherited the failure; one squash shipped the DR-1689 process-language gate together with 18 lessons it refuses, and the pv-price title-answer quoted words the sourced lesson never holds",
@@ -6697,6 +6742,21 @@
       "wallClockHours": 0.75,
       "estimateWithoutAiHours": 8,
       "notes": "Spoken the same day; built the same session."
+    },
+    {
+      "id": "move-everybody-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Move everybody on every team and put them under a leader",
+      "drs": [
+        "DR-2603"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "l586-lying-lips-2239",
@@ -9157,6 +9217,21 @@
       "notes": "Darrell: I don't see any mortgage in the list... fix it; how assets are paid down; keep using our subtab procedures"
     },
     {
+      "id": "who-serves-when-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Who serves when, across every ministry",
+      "drs": [
+        "DR-2606"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "ll517",
       "date": "2026-12-20",
       "task": "L517 As It Was in the Days of Noe (DR-2107)",
@@ -9994,6 +10069,21 @@
       "notes": ""
     },
     {
+      "id": "l690-he-that-answereth-a-matter",
+      "date": "2026-12-31",
+      "task": "Lesson train 37: L690 from an app row (a word turned into a label)",
+      "drs": [
+        "DR-2602"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1420-record-in-readers-name",
       "date": "2026-11-10",
       "task": "The learner record is headed by the reader's name with who they are in the household beneath it; an exam average is no longer badged Mastered",
@@ -10313,6 +10403,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "church-ministries-site-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The church's own ministries from its website, with their flyers",
+      "drs": [
+        "DR-2605"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
       "notes": ""
     },
     {

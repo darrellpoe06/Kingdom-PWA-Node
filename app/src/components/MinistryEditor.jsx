@@ -95,7 +95,6 @@ export default function MinistryEditor({ displayName }) {
           <li key={m.id} className="flex items-center justify-between gap-2 py-1 border-b border-[#F0EDE7]">
             <span className="text-[0.8125rem] text-[#1A1815]">
               {m.name}
-              {!m.surface && <span className="text-[#5A5751]"> · no page yet</span>}
             </span>
             <span className="flex gap-1">
               <button

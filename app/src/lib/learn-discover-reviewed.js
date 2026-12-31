@@ -156,6 +156,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // L690 hear before answering: a word turned into a label, and a family that tests what it hears (DR-2602)
+    'll690-',
     'll674-',
     'll673-',
     // L672 who named the Middle East; Africa in the Word from the beginning (DR-2437)

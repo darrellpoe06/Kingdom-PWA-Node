@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 441,
+    "tables": 445,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1310,6 +1310,12 @@
       "policies": 1
     },
     {
+      "table": "church_clothes_gifts",
+      "definedIn": "infra/supabase/migrations-auto/0477-people-give-clothes-from-the-app.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
       "table": "church_clothes_in",
       "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
       "rls": true,
@@ -1464,6 +1470,18 @@
       "definedIn": "infra/supabase/migrations-auto/0042-service-program.sql",
       "rls": true,
       "policies": 8
+    },
+    {
+      "table": "church_shift_people",
+      "definedIn": "infra/supabase/migrations-auto/0475-who-serves-when.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_shifts",
+      "definedIn": "infra/supabase/migrations-auto/0475-who-serves-when.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "church_site_archive",
@@ -2430,6 +2448,12 @@
       "definedIn": "infra/supabase/migrations-auto/0296-every-team-has-a-roster-not-just-the-choir.sql",
       "rls": true,
       "policies": 7
+    },
+    {
+      "table": "ministry_notes",
+      "definedIn": "infra/supabase/migrations-auto/0476-a-ministry-has-its-own-space.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "ministry_ops",

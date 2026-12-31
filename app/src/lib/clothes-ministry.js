@@ -50,9 +50,14 @@ async function every(table, church) {
 export async function readClothes() {
   const church = await churchInstanceId().catch(() => null);
   if (!church) return { ok: false, why: 'offline' };
-  const [came, people, given] = await Promise.all([every('church_clothes_in', church), every('church_neighbors', church), every('church_clothes_out', church)]);
+  const [came, people, given, gifts] = await Promise.all([
+    every('church_clothes_in', church),
+    every('church_neighbors', church),
+    every('church_clothes_out', church),
+    work(() => supabase.rpc('clothes_gifts', { p_instance: church })), // what people say they are giving (0477)
+  ]);
   const bad = [came, people, given].find((r) => !r.ok);
-  return bad || { ok: true, church, came: came.data, people: people.data, given: given.data };
+  return bad || { ok: true, church, came: came.data, people: people.data, given: given.data, gifts: gifts.data || [] };
 }
 export const addPerson = (church, p) =>
   work(() =>
@@ -96,7 +101,9 @@ export async function addThing(church, thing, files = []) {
 export async function dropThing(t) {
   const r = await work(() => supabase.from('church_clothes_in').delete().eq('id', t.id).select('id'));
   if (!r.ok || !r.data?.length) return { ok: false, why: r.why || 'offline' };
-  if (t.pictures?.length) await work(() => shelf().remove(t.pictures));
+  // A picture its giver sent stays with their gift, which waits for an answer again (0477).
+  const ours = (t.pictures || []).filter((p) => !p.includes('/gifts/'));
+  if (ours.length) await work(() => shelf().remove(ours));
   return r;
 }
 /** An hour's look at each picture, by its path. One that cannot be read is left out. */

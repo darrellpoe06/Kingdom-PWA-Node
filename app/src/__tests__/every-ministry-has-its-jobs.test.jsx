@@ -4,7 +4,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 
-const db = vi.hoisted(() => ({ role: 'member', lead: false, rows: [], guide: '', did: [], people: [], refuse: false }));
+const db = vi.hoisted(() => ({ role: 'member', lead: false, rows: [], guide: '', did: [], people: [] }));
 vi.mock('../lib/ministry-roster.js', async (real) => ({
   ...(await real()),
   myChurchRole: async () => db.role,
@@ -15,7 +15,6 @@ vi.mock('../lib/ministry-roster.js', async (real) => ({
   loadGuidelines: async () => db.guide,
   saveGuidelines: async (m, w) => (db.did.push(['guide', m, w]), true),
   peopleOfTheChurch: async () => db.people,
-  putInOrder: async (m, ids) => (db.did.push(['order', m, ids]), !db.refuse),
 }));
 const { MinistryRoster } = await import('../components/MinistryRoster.jsx');
 const { MinistryLeaders } = await import('../components/MinistryLeads.jsx');
@@ -47,7 +46,6 @@ beforeEach(() =>
     guide: '',
     did: [],
     people: [],
-    refuse: false,
   })
 );
 afterEach(() => act(() => root.unmount()));
@@ -110,28 +108,6 @@ it('two who lead are each just Leader, with no number, and nobody is an assistan
   expect(box.textContent).not.toMatch(/Assistant|Leader \d/);
 });
 describe('the order', () => {
-  const names = () => [...box.querySelectorAll('[data-testid="slide-to-order"] li')].map((li) => li.querySelector('span').textContent);
-  const three = () => [row('u1', 'Ann', 'leader'), row('u2', 'Bo', 'leader'), row('u3', 'Cy', 'member')];
-  it('is whatever the office or the leader makes it, and is saved whole', async () => {
-    Object.assign(db, { rows: three(), lead: true });
-    await draw(team());
-    expect(names()).toEqual(['Ann · Leader', 'Bo · Leader', 'Cy']);
-    await act(async () => box.querySelector('[aria-label="Move Cy up"]').click());
-    expect(db.did).toEqual([['order', 'ushers', ['u1', 'u3', 'u2']]]);
-    expect(box.querySelector('[role=status]').textContent).toContain('Saved');
-  });
-  it('goes back, and says so, when it did not save', async () => {
-    Object.assign(db, { rows: three(), role: 'owner', refuse: true });
-    await draw(team());
-    await act(async () => box.querySelector('[aria-label="Move Ann down"]').click());
-    expect(names()).toEqual(['Ann · Leader', 'Bo · Leader', 'Cy']);
-    expect(box.querySelector('[role=status]').textContent).toContain('did not save');
-  });
-  it('is not offered to someone who only serves', async () => {
-    db.rows = three();
-    await draw(team());
-    expect(box.querySelector('[data-testid="slide-to-order"]')).toBeNull();
-  });
   it('puts whoever has no place yet after those who do, leaders first, then by name', () => {
     const r = (displayName, job, place) => ({ displayName, job, place });
     const got = inOrder([r('Zed', 'member'), r('Ann', 'assistant'), r('Bo', 'leader'), r('Cy', 'member', 2), r('Di', 'leader', 1)]);

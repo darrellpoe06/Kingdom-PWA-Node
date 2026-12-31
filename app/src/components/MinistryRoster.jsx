@@ -26,11 +26,10 @@
 import React, { useEffect, useState } from 'react';
 import {
   listMinistryMembers, addMinistryMember, removeMinistryMember,
-  myChurchRole, canEditRoster, iLead, MINISTRY_JOBS, howManyLead, jobWords, changeMinistryMember, peopleOfTheChurch, putInOrder,
+  myChurchRole, canEditRoster, iLead, MINISTRY_JOBS, howManyLead, jobWords, changeMinistryMember, peopleOfTheChurch,
 } from '../lib/ministry-roster.js';
 import { sentenceFor } from '../lib/church-access.js';
 import { MinistryGuidelines } from './MinistryLeads.jsx';
-import SlideToOrder from './ministry/SlideToOrder.jsx';
 
 const FIELD = 'w-full p-2 border border-[#E8E4DC] text-sm bg-white focus:outline focus:outline-2 focus:outline-[#B85838]';
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
@@ -139,15 +138,6 @@ export function MinistryRoster({ ministry, ministryName, onChanged }) {
             : `Nobody is listed for ${ministryName} that you can see. A team's roster is read by that team and by the directors, so if you are on it and it is empty here, ask a director to add you.`}
         </p>
       ) : (
-        <>
-        {mayEdit && members.length > 1 && (
-          <SlideToOrder label={`The order of ${ministryName}`} rows={members.map((m) => ({ id: m.id, name: m.displayName, note: m.job === 'member' ? '' : jobWords(m.job)[1] }))}
-            onOrder={async (ids) => {
-              const ok = await putInOrder(ministry, ids);
-              if (ok) changed();
-              return ok;
-            }} />
-        )}
         <ul className="space-y-1">
           {members.map((m) => (
             <li key={m.id} className="flex items-baseline justify-between gap-2 flex-wrap">
@@ -200,7 +190,6 @@ export function MinistryRoster({ ministry, ministryName, onChanged }) {
             </li>
           ))}
         </ul>
-        </>
       )}
 
       {mayEdit && (

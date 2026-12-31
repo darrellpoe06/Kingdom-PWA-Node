@@ -1099,6 +1099,7 @@ const NODES = [
     purpose: 'Riders ask for a ride, and the coordinator answers with a driver, a van and a time.',
     writes: [
       { res: 'db:bus_drivers', file: 'app/src/lib/bus-ministry-sync.js', token: "from('bus_drivers').insert" },
+      { res: 'db:bus_schedule', file: 'app/src/lib/bus-ministry-sync.js', token: "from('bus_schedule')" },
       { res: 'db:bus_ride_requests', file: 'app/src/lib/bus-ministry-sync.js', token: "from('bus_ride_requests').insert" },
     ],
     reads: [
@@ -1489,16 +1490,28 @@ const NODES = [
     writes: [{ res: 'db:church_clocks', token: "'church_clock_start'" }],
     seeds: [], ends: 'The speaker, the booth and the office read the same time left, and the last twelve are listed.',
   }),
+  app('app/src/lib/clothes-giving.js', {
+    id: 'clothes-giving', name: 'Giving clothes from the app (DR-2608)', purpose: 'Anybody signed in sends a picture of what they are giving; whoever runs the clothes ministry says it came, and it goes on the shelf with who gave it.',
+    reads: [{ res: 'db:church_clothes_gifts', token: "'clothes_i_gave'" }],
+    writes: [{ res: 'db:church_clothes_gifts', token: "'clothes_offer'" }, { res: 'db:church_clothes_in', token: "'clothes_gift_answer'" }],
+    seeds: [], ends: 'The clothes are on the shelf, and the giver knows they came.',
+  }),
   app('app/src/lib/clothes-ministry.js', {
     id: 'clothes-ministry', name: 'The clothes ministry (DR-2586)', purpose: 'Whoever runs the clothes ministry writes down what came in and who it went to, and sees how it is spread.',
     reads: [{ res: 'db:church_clothes_in', token: "every('church_clothes_in'" }, { res: 'db:church_neighbors', token: "every('church_neighbors'" }, { res: 'db:church_clothes_out', token: "every('church_clothes_out'" }],
     writes: [{ res: 'db:church_clothes_in', token: '.insert({ ...thing' }, { res: 'db:church_neighbors', token: '.insert({ ...p' }, { res: 'db:church_clothes_out', token: "'clothes_give'" }],
     seeds: [], ends: 'People have clothes, and the office sees how it is spread.',
   }),
+  app('app/src/lib/serving.js', {
+    id: 'who-serves-when', name: 'Who serves when, across every ministry (DR-2606)', purpose: 'Whoever leads a team plans when it needs people; each person sees their own day across every ministry, the bus included, and takes the open places that fit.',
+    reads: [{ res: 'db:church_shifts', token: "'serving_board'" }, { res: 'db:church_shift_people', token: "'serving_board'" }, { res: 'db:bus_schedule', token: "'serving_board'" }],
+    writes: [{ res: 'db:church_shifts', token: "'shift_make'" }, { res: 'db:church_shift_people', token: "'shift_put'" }],
+    seeds: [], ends: 'Every place is covered, and nobody is asked to be in two places at once.',
+  }),
   app('app/src/lib/ministry-join.js', {
     id: 'ministry-join', name: 'Who is on each team, and asking to join one (DR-2593)', purpose: 'People of the church see each team by name and picture under whoever leads it, and anybody with an account asks to join; the team, its leaders and the office write back.',
-    reads: [{ res: 'db:ministry_members', token: "'ministry_teams'" }, { res: 'db:church_join_asks', token: "'join_asks'" }, { res: 'db:church_join_words', token: "'join_asks'" }],
-    writes: [{ res: 'db:church_join_asks', token: "'join_ask'" }, { res: 'db:church_join_words', token: "'join_say'" }, { res: 'db:ministry_members', token: "'join_answer'" }],
+    reads: [{ res: 'db:ministry_members', token: "'ministry_teams'" }, { res: 'db:choir_members', token: "'ministry_teams'" }, { res: 'db:ministry_notes', token: "'team_space'" }, { res: 'db:church_join_asks', token: "'join_asks'" }, { res: 'db:church_join_words', token: "'join_asks'" }],
+    writes: [{ res: 'db:church_join_asks', token: "'join_ask'" }, { res: 'db:church_join_words', token: "'join_say'" }, { res: 'db:ministry_members', token: "'join_answer'" }, { res: 'db:choir_members', token: "'ministry_arrange'" }, { res: 'db:bus_drivers', token: "'ministry_arrange'" }, { res: 'db:ministry_notes', token: "'team_say'" }],
     seeds: [], ends: 'Whoever leads the team puts the person on it, or says not right now, and the person is told.',
   }),
   app('app/src/lib/movie-vote.js', {

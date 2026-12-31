@@ -42,7 +42,7 @@
 // Pure: no React, no network, no clock of its own (pass `today`).
 // =============================================================================
 import { CHURCH_MEMBER_SECTIONS, normalizeMemberRecord, memberProgress } from './church-member-intake.js';
-import { CHURCH_MINISTRIES, ministryById } from './church-ministries.js';
+import { CHURCH_MINISTRIES, ministryById, worksInTheApp } from './church-ministries.js';
 import { serviceSlots } from './bus-ministry.js';
 
 const isEmpty = (v) => (Array.isArray(v) ? v.length === 0 : v === null || v === undefined || String(v).trim() === '');
@@ -148,7 +148,7 @@ export function churchInsights({ records = [], church = null } = {}) {
       weight: 3,
     }));
 
-    const noPage = realMinistryOffers.filter(([id]) => !ministryById(id).surface);
+    const noPage = realMinistryOffers.filter(([id]) => !worksInTheApp(ministryById(id)));
     if (noPage.length) {
       const total = noPage.reduce((n, [, c]) => n + c, 0);
       findings.push(finding('serving-no-page', 'Ministries people volunteered for that have no page yet', {
@@ -245,7 +245,7 @@ export function ministriesAwaitingASurface(records = [], church = null) {
   for (const r of rows) {
     for (const id of (Array.isArray(r.servingInterest) ? r.servingInterest : [])) {
       const m = ministryById(id);
-      if (m && !m.surface) counts.set(id, (counts.get(id) || 0) + 1);
+      if (m && !worksInTheApp(m)) counts.set(id, (counts.get(id) || 0) + 1);
     }
   }
   return [...counts.entries()]

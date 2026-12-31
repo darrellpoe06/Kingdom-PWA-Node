@@ -49,6 +49,7 @@ const FLYER = 'the Love Corner Experience volunteer flyer, published by the chur
 // lists. The gate that caught this reads from the FLYER, so it fails whenever
 // the app drifts from what the church published — the only direction that
 // matters.
+const WEBSITE = 'the church website, thechurchofthelivinggod.com';
 export const CHURCH_MINISTRIES = [
   {
     id: 'bus',
@@ -86,7 +87,7 @@ export const CHURCH_MINISTRIES = [
     id: 'media',
     name: 'Media / Broadcast',
     blurb: 'Cameras, sound, the stream, and the video wall.',
-    surface: { view: 'church', sub: 'videowall' },
+    surface: null, // it works in several tabs, and none of them is the whole team: WORKS_IN names each
     feedbackKey: 'church-videowall',
     join: 'Ask about serving on a station — every operator is taught one.',
     source: 'live surfaces + the broadcast team course (Deacon Wright founded)',
@@ -302,6 +303,73 @@ export const CHURCH_MINISTRIES = [
     join: 'Ask about counseling support.',
     source: FLYER,
   },
+  // -------------------------------------------------------------------------
+  // THE CHURCH'S OWN WEBSITE, read 2026-12-31 (DR-2605). Darrell: "We have all those ministries in the church. They're literally on the
+  // website." Four of these have a page that is not in the site's menu, and three post their own flyers.
+  // -------------------------------------------------------------------------
+  {
+    id: 'griefshare',
+    name: 'GriefShare',
+    blurb: 'A ministry of healing: help and encouragement after the death of a loved one. A 13-week group, on Wednesday evenings when a class is running.',
+    surface: null,
+    feedbackKey: 'church-ministries',
+    join: 'Ask when the next class begins.',
+    source: `${WEBSITE}: flyers on Current Events`,
+  },
+  {
+    id: 'men',
+    name: "Men's Fellowship",
+    blurb: 'Iron sharpens iron. All men are welcome.',
+    surface: null,
+    feedbackKey: 'church-ministries',
+    join: 'Ask about the next gathering of the men.',
+    source: `${WEBSITE}: flyer on Current Events`,
+  },
+  {
+    id: 'women',
+    name: "Women's Fellowship",
+    blurb: 'Women coming together to encourage, uplift, and grow in the Word and in purpose.',
+    surface: null,
+    feedbackKey: 'church-ministries',
+    join: 'Ask about the next gathering of the women.',
+    source: `${WEBSITE}: flyer on Current Events`,
+  },
+  {
+    id: 'single-mothers',
+    name: "Single Mothers' Ministry",
+    blurb: 'Mothers and their children, with the house around them.',
+    surface: null,
+    feedbackKey: 'church-ministries',
+    join: 'Ask about joining, or about helping.',
+    source: `${WEBSITE}: /single-mothers-ministry.html`,
+  },
+  {
+    id: 'sista-circle',
+    name: 'Sista Circle',
+    blurb: 'The sisters of the house, together across the ages.',
+    surface: null,
+    feedbackKey: 'church-ministries',
+    join: 'Ask about the circle.',
+    source: `${WEBSITE}: /sista-circle.html`,
+  },
+  {
+    id: 'tlc-kings',
+    name: 'TLC Kings',
+    blurb: 'The boys of the house, with the men who walk beside them.',
+    surface: null,
+    feedbackKey: 'church-ministries',
+    join: 'Ask about the Kings, or about walking beside them.',
+    source: `${WEBSITE}: /tlc-kings.html`,
+  },
+  {
+    id: 'praise-dance',
+    name: 'Youth Praise Dancers',
+    blurb: 'Three groups: ages 4 to 7, 8 to 12, and 12 to 18. Rehearsal is on Tuesdays from 6:00 to 7:00 PM.',
+    surface: null,
+    feedbackKey: 'church-ministries',
+    join: 'Ask about dancing, or about helping at rehearsal.',
+    source: `${WEBSITE}: /youth-praise-dancers.html`,
+  },
 ];
 
 // CONFIRMED 2026-09-20 against the church's OWN published flyer. The hedge
@@ -311,7 +379,7 @@ export const CHURCH_MINISTRIES = [
 // what we know is as much a failure of truth as overstating it (DR-0100).
 export const MINISTRY_ROSTER_IS_CONFIRMED = true;
 export const MINISTRY_ROSTER_NOTE =
-  'These are the ministries the church names on its own volunteer flyer. If your gift is not on the list, there is still a place for you — say so and the office will point you to it.';
+  'These are the ministries the church names on its own volunteer flyer and website. If your gift is not on the list, there is still a place for you — say so and the office will point you to it.';
 
 export const ministryById = (id) => CHURCH_MINISTRIES.find((m) => m.id === id) || null;
 export const ministryName = (id) => ministryById(id)?.name || id;
@@ -320,11 +388,77 @@ export const ministryName = (id) => ministryById(id)?.name || id;
 // member can only ask about today. Keeping the difference visible is the point:
 // a directory that implies a surface exists when it doesn't is the painted
 // number this project refuses (DR-0061 reality-trace).
+/**
+ * WHERE EACH MINISTRY ALREADY WORKS IN THE APP (DR-2604). `surface` is a page of a ministry's own; these are the tabs its people really use,
+ * by tab, then the section to open and the words for it when it is one part of a tab, or an address when it is another of our apps. Darrell 2026-12-31: "The IT and media team actually
+ * do have ministries, and they actually have the last like 5 tabs... this should reflect the reality that we're actually in."
+ * Only a tab that is doing that ministry's work today is named. A ministry with none is still a ministry: it has its team and its leaders.
+ */
+export const WORKS_IN = Object.freeze({
+  media: [['videowall'], ['program'], ['harvest'], ['devices']],
+  it: [['devices'], ['infra-plan'], ['observe'], ['videowall']],
+  music: [['choir'], ['program']],
+  security: [['observe']],
+  ushers: [['program']],
+  hospitality: [['program']],
+  prayer: [['home', 'prayer', 'Prayer requests'], ['program']],
+  outreach: [['clothes'], ['projects']],
+  'new-members': [['my-record'], ['members']],
+  administration: [['members'], ['access'], ['posts'], ['projects'], ['giving-book']],
+  events: [['home', 'times', 'Church calendar'], ['movies'], ['conference'], ['events']],
+  children: [['classes'], ['youth']],
+  youth: [['youth'], ['classes']],
+  'school-outreach': [['learn'], ['classes']],
+  // Darrell 2026-12-31: "Is that the same thing, same ministry? Sure. Yes, it is... take them to that as well."
+  counseling: [['', null, 'TLC Therapy Solutions', '/tlc/app/']],
+  care: [['clothes']],
+});
+/** Every door a ministry has: its own page first, then the tabs its people use. [{ sub, section, words, href }] */
+export function doorsOf(m) {
+  const listed = (WORKS_IN[m.id] || []).map(([sub, section = null, words = '', href = '']) => ({ sub, section, words, href }));
+  const own = m.surface && !listed.some((d) => d.sub === m.surface.sub) ? [{ sub: m.surface.sub, section: null, words: '', href: '' }] : [];
+  return [...own, ...listed];
+}
+
 /** The ministries as the page shows them: a group inside another ministry is on that ministry's card, not on one of its own. */
 export const shownMinistries = (list = CHURCH_MINISTRIES) => list.filter((m) => !m.partOf);
 
-export const ministriesWithSurface = () => CHURCH_MINISTRIES.filter((m) => m.surface);
-export const ministriesWithoutSurface = () => CHURCH_MINISTRIES.filter((m) => !m.surface);
+/**
+ * WHAT THE OFFICE POSTS FOR EACH MINISTRY (DR-2605): a flyer on the church's website finds its ministry by the name of its picture, so a new
+ * one lands on the right card the day the office puts it up. A flyer that names nobody's ministry stays with Events & Special Programs.
+ */
+const POSTED = [
+  ['griefshare', /grief/],
+  ['men', /\bmen s?\b|father/],
+  ['women', /\bwomen s?\b|ladies|mother/],
+  ['praise-dance', /dance/],
+  ['youth', /\byouth\b|teen/],
+  ['children', /child|kids|vacation bible/],
+  ['school-outreach', /school|reading|unit 4/],
+  ['care', /haircut|health|cancer|pantry|clothes/],
+  ['outreach', /community|homecoming|haircut|paint the church/],
+  ['music', /choir|concert|le andria/],
+];
+/** Pure. { ministry id: [the flyers posted for it, newest first] } from the website's own list. */
+export function flyersByMinistry(flyers = []) {
+  const out = {};
+  for (const f of flyers) {
+    const words = String(f?.path || '')
+      .split('/')
+      .pop()
+      .toLowerCase()
+      .replace(/\.[a-z]+$/, '')
+      .replace(/[-_]+/g, ' ');
+    const for_ = POSTED.filter(([, re]) => re.test(words)).map(([id]) => id);
+    for (const id of for_.length ? for_ : ['events']) (out[id] ||= []).push(f);
+  }
+  return out;
+}
+
+/** Does this ministry already work somewhere in the app? */
+export const worksInTheApp = (m) => Boolean(m && doorsOf(m).length);
+export const ministriesWithSurface = () => CHURCH_MINISTRIES.filter(worksInTheApp);
+export const ministriesWithoutSurface = () => CHURCH_MINISTRIES.filter((m) => !worksInTheApp(m));
 
 // The ops picker's shape ([key, label] pairs), derived so the internal staff
 // list and the member-facing directory can never drift apart again.
@@ -395,10 +529,13 @@ export function ministryFromRow(row) {
 export function mergeMinistries(rows) {
   const list = Array.isArray(rows) ? rows.map(ministryFromRow).filter(Boolean) : [];
   const bySlug = new Map(list.map((m) => [m.id, m]));
-  const merged = CHURCH_MINISTRIES.map((seed) => bySlug.get(seed.id) || seed);
+  // What the office wrote wins. What it has no box for (the groups inside a ministry, its own page) stays as it was.
+  const over = (seed, row) => ({ ...seed, ...row, surface: row.surface || seed.surface, feedbackKey: row.feedbackKey || seed.feedbackKey });
+  const retired = new Set((Array.isArray(rows) ? rows : []).filter((r) => r?.is_active === false).map((r) => String(r.slug)));
+  const merged = CHURCH_MINISTRIES.map((seed) => (bySlug.has(seed.id) ? over(seed, bySlug.get(seed.id)) : seed));
   const seeded = new Set(CHURCH_MINISTRIES.map((m) => m.id));
   const added = list.filter((m) => !seeded.has(m.id)).sort((a, b) => a.sortOrder - b.sortOrder || String(a.name).localeCompare(String(b.name)));
-  return [...merged, ...added];
+  return [...merged, ...added].filter((m) => !retired.has(m.id));
 }
 
 /** What the office is editing, for an editor that needs the DB shape back. */

@@ -15,6 +15,11 @@
       "name": "sp-start-first",
       "why": "DR-2558: every Sunday is already there, so there is no empty page to start from.",
       "now": "Edit this Sunday, on the same page, starts it from Bishop Gwin's order when there is no earlier one."
+    },
+    {
+      "name": "ministry-named-…",
+      "why": "It said a ministry had no page yet, and that was not so (DR-2604).",
+      "now": "ministry-door-… : every ministry's name opens its own page or goes to its card."
     }
   ]
 }

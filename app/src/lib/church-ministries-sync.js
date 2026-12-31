@@ -55,7 +55,6 @@ export async function loadMinistries(displayName) {
       .from('church_ministries')
       .select('slug,name,blurb,join_note,view,sub,feedback_key,sort_order,is_active')
       .eq('instance_id', tenantId)
-      .eq('is_active', true)
       .order('sort_order', { ascending: true });
     if (error || !Array.isArray(data)) return { list: CHURCH_MINISTRIES, fromOffice: false };
     return { list: mergeMinistries(data), fromOffice: data.length > 0 };

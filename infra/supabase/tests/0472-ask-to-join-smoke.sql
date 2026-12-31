@@ -39,7 +39,7 @@ DO $$ DECLARE inst uuid := '00000000-0000-4000-b000-000000000472'; a uuid; r jso
   PERFORM pg_temp.must(join_answer(a, 'not-now') ->> 'why' = 'answered', 'once');
   PERFORM pg_temp.must((SELECT count(*) FROM ministry_teams(inst) WHERE ministry = 'media') = 3, 'they are on the team');
   PERFORM pg_temp.be('e'); PERFORM pg_temp.must(join_ask(inst, 'media', '') ->> 'why' = 'on-it', 'already on it');
-  PERFORM pg_temp.must((SELECT count(*) FROM ministry_teams(inst)) = 0, 'a yes opens nothing else of the church');
+  PERFORM pg_temp.must((SELECT count(*) FROM ministry_teams(inst) WHERE ministry <> 'media') = 0, 'a yes opens their own team (0476) and nothing else of the church');
   BEGIN PERFORM 1 FROM church_join_words; RAISE EXCEPTION '0472: the words were read directly'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   BEGIN PERFORM join_to_ring(a); RAISE EXCEPTION '0472: a person asked who hears it'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
