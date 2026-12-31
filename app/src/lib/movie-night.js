@@ -105,13 +105,14 @@ export const COUNTED = Object.freeze({
   'north-sanctuary': {
     words:
       'Counted from photos of December 31, 2026: 513 chairs in rows, 453 downstairs and 60 in the balcony. Chairs can be added or taken out below, row by row.',
+    look: 'sanctuary', // drawn as it is: lib/room-plan.js
     sections: [
-      { name: 'Left side', rows: [7, 6, ...same(7, 10), 6, 6, 6] },
-      { name: 'Left middle', rows: same(9, 14) },
-      { name: 'Right middle', rows: [...same(9, 12), 8, 8] },
-      { name: 'Right side', rows: [...same(7, 12), 6, 6, 6] },
-      { name: 'Balcony left', rows: [10, 10, 11], up: true },
-      { name: 'Balcony right', rows: [10, 10, 9], up: true },
+      { name: 'Left side', rows: [7, 6, ...same(7, 10), 6, 6, 6], at: [-16.4, 1.6], turn: 9, cross: 13 },
+      { name: 'Left middle', rows: same(9, 14), at: [-6.3, 0], turn: 3 },
+      { name: 'Right middle', rows: [...same(9, 12), 8, 8], at: [6.3, 0], turn: -3 },
+      { name: 'Right side', rows: [...same(7, 12), 6, 6, 6], at: [16.4, 1.6], turn: -9, cross: 13 },
+      { name: 'Balcony left', rows: [10, 10, 11], at: [-6.6, 26.2], up: true },
+      { name: 'Balcony right', rows: [10, 10, 9], at: [6.6, 26.2], up: true },
     ],
   },
 });

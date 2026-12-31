@@ -2,6 +2,8 @@
 // with every seat of a row on a phone's screen (DR-2588).
 import React, { useEffect, useRef, useState } from 'react';
 import { drawRoom } from '../../lib/movie-night.js';
+import { planOf } from '../../lib/room-plan.js';
+import RoomPicture, { RoomLarge } from './RoomPicture.jsx';
 import { BTN, RING } from '../wall/wall-look.js';
 
 const LOOK = {
@@ -13,6 +15,8 @@ const LOOK = {
 const SAYS = { open: 'open', mine: 'yours', taken: 'taken', off: 'not used' };
 const partsOf = (room, taken) => drawRoom(room, taken).filter((p) => p.rows.length); // a part not counted yet is not shown
 const seatsIn = (p) => p.rows.flatMap((r) => r.seats);
+/** Which part of the room it is, counting the ones with no rows yet. */
+const numberOf = (p) => Number(seatsIn(p)[0]?.id.split('-')[0]) - 1;
 const Screen = () => <div className="text-center text-sm font-bold tracking-widest bg-[#1A1815] text-white py-1 mb-2">SCREEN</div>;
 
 /** One part of the room, every seat a small square. */
@@ -50,6 +54,7 @@ function useWidth() {
   return [box, width];
 }
 const WIDE = 600; // from here the whole room is shown with every seat ready to tap
+const WIDE_PLAN = 1000; // and from here when it is drawn as it looks, which takes more room
 
 function Seat({ part, row, s, picked, office, onTap, className, style }) {
   const state = s.state === 'open' && picked.includes(s.id) ? 'mine' : s.state;
@@ -70,12 +75,12 @@ function Seat({ part, row, s, picked, office, onTap, className, style }) {
 }
 
 /** Every seat in the house at once, larger or smaller. */
-function WholeRoom({ parts, picked, office, onTap, width }) {
+function WholeRoom({ parts, plan, picked, office, onTap, width }) {
   const [more, setMore] = useState(0);
   // The balcony is drawn behind the main floor, as it is.
   const floors = [parts.filter((p) => !p.up), parts.filter((p) => p.up)].filter((f) => f.length);
   const fit = Math.min(...floors.map((f) => Math.floor((width - f.length * 44) / f.reduce((n, p) => n + Math.max(...p.rows.map((r) => r.seats.length)), 0)) - 2));
-  const size = Math.max(18, Math.min(36, fit)) + more * 8;
+  const size = Math.max(18, Math.min(36, plan ? Math.floor(width / plan.wide) - 2 : fit)) + more * 8;
   return (
     <div data-testid="whole-room">
       <div className="flex justify-end gap-2 mb-2">
@@ -87,6 +92,15 @@ function WholeRoom({ parts, picked, office, onTap, width }) {
         </button>
       </div>
       <div className="overflow-x-auto pb-2">
+        {plan ? (
+          <RoomLarge
+            plan={plan}
+            u={size + 2}
+            seat={(p, s, style) => (
+              <Seat part={p} row={s} s={s} picked={picked} office={office} onTap={onTap} className="p-0 leading-none" style={style} />
+            )}
+          />
+        ) : (
         <div className="min-w-max">
           <Screen />
           {floors.map((floor, f) => (
@@ -111,6 +125,7 @@ function WholeRoom({ parts, picked, office, onTap, width }) {
           </div>
           ))}
         </div>
+        )}
       </div>
     </div>
   );
@@ -119,7 +134,16 @@ function WholeRoom({ parts, picked, office, onTap, width }) {
 /** Where somebody sits, on the whole room, for the ticket. */
 export function WhereYouSit({ room, seats }) {
   const parts = partsOf(room);
+  const plan = planOf(room);
   if (!seats.length || !parts.length) return null;
+  if (plan) {
+    return (
+      <div data-testid="where-you-sit">
+        <RoomPicture plan={plan} picked={seats} at={plan.parts.find((p) => p.seats.some((s) => seats.includes(s.id)))?.i} />
+        <p className="text-sm mt-1">Your seats are the black ones, as you face the platform. Row A is nearest the platform, or the rail in the balcony.</p>
+      </div>
+    );
+  }
   return (
     <div data-testid="where-you-sit">
       <Screen />
@@ -138,6 +162,7 @@ export function WhereYouSit({ room, seats }) {
 
 export default function SeatMap({ room, taken = [], picked = [], onTap, office = false }) {
   const parts = partsOf(room, taken);
+  const plan = planOf(room, taken);
   // It opens on the largest part, which is where most people look first.
   const [part, setPart] = useState(() => Math.max(0, parts.findIndex((p) => seatsIn(p).length === Math.max(...parts.map((x) => seatsIn(x).length)))));
   const [box, width] = useWidth();
@@ -163,14 +188,18 @@ export default function SeatMap({ room, taken = [], picked = [], onTap, office =
             </li>
           ))}
       </ul>
-      {width >= WIDE && parts.length > 1 ? (
-        <WholeRoom parts={parts} picked={picked} office={office} onTap={onTap} width={width} />
+      {width >= (plan ? WIDE_PLAN : WIDE) && parts.length > 1 ? (
+        <WholeRoom parts={parts} plan={plan} picked={picked} office={office} onTap={onTap} width={width} />
       ) : (
         <>
       {parts.length > 1 && (
         <>
-          <Screen />
-          <div className="grid gap-2 mb-4" style={across(parts)} role="group" aria-label="Which part of the room">
+          {plan ? (
+            <RoomPicture plan={plan} picked={picked} at={numberOf(at)} onPart={(i) => setPart(Math.max(0, parts.findIndex((p) => numberOf(p) === i)))} />
+          ) : (
+            <Screen />
+          )}
+          <div className="grid gap-2 mb-4" style={plan ? { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' } : across(parts)} role="group" aria-label="Which part of the room">
             {parts.map((p, i) => {
               const mine = seatsIn(p).filter((s) => picked.includes(s.id)).length;
               return (
@@ -178,10 +207,10 @@ export default function SeatMap({ room, taken = [], picked = [], onTap, office =
                   key={i}
                   type="button"
                   aria-pressed={at === p}
-                  className={`min-h-[44px] p-1 border-2 bg-white text-[#1A1815] text-xs font-semibold flex flex-col justify-between focus:outline ${RING} ${at === p ? 'border-[#1A1815]' : 'border-[#CFC9BD]'}`}
+                  className={`min-h-[44px] p-1 border-2 bg-white text-[#1A1815] text-xs font-semibold flex flex-col ${plan ? 'justify-center' : 'justify-between'} focus:outline ${RING} ${at === p ? 'border-[#1A1815]' : 'border-[#CFC9BD]'}`}
                   onClick={() => setPart(i)}
                 >
-                  <Dots part={p} picked={picked} />
+                  {!plan && <Dots part={p} picked={picked} />}
                   <span className="block w-full text-center">
                     {p.name} · {seatsIn(p).filter((s) => s.state === 'open').length} open{mine ? ` · ${mine} yours` : ''}
                   </span>

@@ -86,7 +86,7 @@ function RoomRows({ room, onRoom, counted, most }) {
             className={`${BTN} focus:outline`}
             onClick={() => {
               setText(counted.sections.map((s) => s.rows.join(', ')));
-              onRoom({ ...room, sections: counted.sections.map((s) => ({ ...s, rows: [...s.rows] })) });
+              onRoom({ ...room, look: counted.look, sections: counted.sections.map((s) => ({ ...s, rows: [...s.rows] })) });
             }}
           >
             Start with those rows

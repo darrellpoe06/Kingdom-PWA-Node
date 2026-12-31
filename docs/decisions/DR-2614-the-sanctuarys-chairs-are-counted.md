@@ -27,7 +27,8 @@ Thirteen photos he took on December 31, 2026. The sign reads "Sanctuary and mezz
 1. Movie Night starts the sanctuary with these 513 chairs. The balcony is drawn behind the main floor.
 2. The office adds or takes out chairs row by row, as before.
 3. The room says the sign allows 903 people, balcony included. A night with more seats than that does not open, and the list of who is coming says how many of the 903 it has.
-4. The loose chairs by the doors, on the platform and at the ends of the balcony are not seats people pick.
+4. "Make the room look like it does... make sense so people know where they are": the sanctuary is drawn with its three screens, the platform, pulpit and band, the front doors, the four parts turned toward the platform, the walkways, the sound booth, and the balcony behind its rail. The office, the person picking and the ticket see the same picture. Another room is drawn as before.
+5. The loose chairs by the doors, on the platform and at the ends of the balcony are not seats people pick.
 
 ## Impact
 
@@ -40,6 +41,7 @@ Nobody has to count the room before the first movie night.
 | Every surface | The office's room, the seat map on a phone and a computer, who is coming | done |
 | Every person | Whoever runs the night sees the limit; a visitor sees the seats | done |
 | Not in the app yet | People coming for any open seat are counted against 903 on the list, and not stopped | open: we turn nobody away in the app; re-review: 2027-01-08 |
+| Not in the app yet | The way in at the back is not drawn: the photos do not show which corner it is | open: Darrell; re-review: 2027-01-08 |
 | What was already there | Typing rows, closing a seat, wheelchair spaces | kept |
 | What could be lost | A seat somebody holds: no night was saved yet | none |
 | Every road in | A new night | done |

@@ -4,8 +4,11 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MovieNight from '../components/movie/MovieNight.jsx';
 import MovieOffice from '../components/movie/MovieOffice.jsx';
+import SeatMap, { WhereYouSit } from '../components/movie/SeatMap.jsx';
+import { planOf } from '../lib/room-plan.js';
 import { bookingConflicts } from '../lib/venue-rental.js';
 import {
+  COUNTED,
   dayBeside,
   heldAsBookings,
   nightsAsEvents,
@@ -356,5 +359,35 @@ describe('running it', () => {
     expect(button('Mark it received')).toBeUndefined();
     expect(button('They are here')).toBeTruthy();
     expect(box.querySelector('[data-testid="who-is-coming"]').textContent).not.toContain('$');
+  });
+});
+
+describe('the sanctuary is drawn as it looks (DR-2614)', () => {
+  const room = COUNTED['north-sanctuary'];
+  it('every chair has its own place, none on another, and the parts stand where they do in the room', () => {
+    const plan = planOf(room);
+    const seats = plan.parts.flatMap((p) => p.seats);
+    expect(seats).toHaveLength(513);
+    let near = Infinity;
+    seats.forEach((a, i) => seats.slice(i + 1).forEach((b) => (near = Math.min(near, Math.hypot(a.x - b.x, a.y - b.y)))));
+    expect(near).toBeGreaterThan(0.99);
+    const x = plan.parts.map((p) => p.box.x);
+    expect(x[0] < x[1] && x[1] < x[2] && x[2] < x[3]).toBe(true);
+    const lowest = Math.max(...plan.parts.slice(0, 4).flatMap((p) => p.seats.map((s) => s.y)));
+    expect(plan.parts[4].seats[0].y).toBeGreaterThan(lowest);
+  });
+  it('a part the office adds still shows, and a room nobody described is drawn as before', () => {
+    const more = planOf({ ...room, sections: [...room.sections, { name: 'Folding chairs', rows: [8] }] });
+    expect(more.parts[6].seats).toHaveLength(8);
+    expect(more.top + more.high).toBeGreaterThan(more.parts[6].seats[0].y);
+    expect(planOf({ sections: [{ name: 'Left', rows: [4] }] })).toBeNull();
+  });
+  it('a tap on a part of the picture opens its rows, and the ticket shows the same room', async () => {
+    await show(<SeatMap room={room} />);
+    await act(async () => box.querySelector('[data-part="4"]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    expect(seat('5-1-1')).toBeTruthy();
+    await show(<WhereYouSit room={room} seats={['4-2-3']} />);
+    expect(box.querySelector('[data-testid="room-picture"]')).toBeTruthy();
+    expect(box.querySelectorAll('[data-around]').length).toBeGreaterThan(8);
   });
 });
