@@ -52,7 +52,7 @@ describe('the house does not answer for a ticket', () => {
     vi.stubGlobal('fetch', fetched);
     await show();
     expect(fetched).toHaveBeenCalledTimes(1);
-    await pass(24000);
+    for (let s = 0; s < 24; s += 1) await pass(1000);
     expect(fetched.mock.calls.length).toBeGreaterThan(1);
   });
 });
