@@ -71,8 +71,8 @@ jobs:
             migrations: "0344-downloads-open-only-on-darrells-word.sql"
             smokes: "0344-downloads-switch-smoke.sql"
           - feature: church-site-archive
-            migrations: "0342-what-the-church-office-posts-is-kept.sql"
-            smokes: "0342-church-site-archive-smoke.sql"
+            migrations: "0342-what-the-church-office-posts-is-kept.sql 0468-each-weeks-class-points-are-kept.sql"
+            smokes: "0342-church-site-archive-smoke.sql 0468-each-weeks-class-points-are-kept-smoke.sql"
           - feature: calendar-days
             migrations: "0342-what-the-church-office-posts-is-kept.sql 0343-every-event-lives-on-its-day.sql 0416-the-owner-chooses-what-each-person-opens.sql 0417-a-title-a-first-and-a-last-name.sql 0418-every-ministry-has-its-jobs.sql 0422-an-event-is-added-once.sql 0449-a-technician-reads-what-they-keep.sql 0459-the-office-keeps-the-order-of-service.sql"
             smokes: "0343-every-event-lives-on-its-day-smoke.sql 0422-an-event-is-added-once-smoke.sql"

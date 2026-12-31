@@ -13,7 +13,7 @@ const SAYS = { open: 'open', mine: 'yours', taken: 'taken', off: 'not used' };
 
 export default function SeatMap({ room, taken = [], picked = [], onTap, office = false }) {
   const [part, setPart] = useState(0);
-  const parts = drawRoom(room, taken);
+  const parts = drawRoom(room, taken).filter((p) => p.rows.length); // a part not counted yet is not shown
   const at = parts[Math.min(part, parts.length - 1)];
   if (!at) return null;
   return (

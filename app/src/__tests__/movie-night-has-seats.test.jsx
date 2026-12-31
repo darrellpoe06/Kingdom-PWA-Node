@@ -247,6 +247,18 @@ describe('running it', () => {
     expect(sent[1]).toMatchObject({ starts_at: '2027-01-13T01:00:00.000Z', min_cents: 500, status: 'open', room: { wheel: ['1-1-1', '1-1-2'] } });
     expect(sent[1].room.sections[2]).toEqual({ name: 'Middle', rows: [4, 4] });
   });
+  it('starts the sanctuary with the rows counted from the picture, and leaves the right side to be counted', async () => {
+    await show(<MovieOffice api={office({ nightsWeKeep: async () => ({ ok: true, data: [] }) })} isOffice />);
+    await press(button('Plan a movie night'));
+    await press(button('Start with those rows'));
+    expect(box.textContent).toContain('The room: 356 seats');
+    expect(button('Start with those rows')).toBeUndefined();
+    expect([...box.querySelectorAll('[aria-label="Which part of the room"] button')].map((b) => b.textContent)).toEqual(['Left side · 105 open', 'Left middle · 126 open', 'Right middle · 125 open']);
+    const sides = [...box.querySelectorAll('input')].filter((i) => i.placeholder === '10, 10, 12' && i.value === '');
+    expect(sides).toHaveLength(1);
+    await type(sides[0], '7, 7');
+    expect(box.textContent).toContain('The room: 370 seats');
+  });
   it('shows the day, says when a room is taken, and picks another day', async () => {
     const church = { services: [{ id: 'w', day: 'Wednesday', time: '6:00 PM', label: 'Bible Study' }] };
     await show(<MovieOffice api={office()} church={church} isOffice />);

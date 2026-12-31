@@ -237,6 +237,7 @@ export const FEEDBACK_AREAS = [
     ['church-conference', '└ Conference · the COLG National Assembly, the event itself (identity · registration · schedule · meals)'],
     ['church-event-center', '└ Conference · Rooms & Sessions — the rooms, capacity and registration roll inside the E-MEG Christian Center (South Campus) (staff panel within Conference)'],
     ['church-events', '└ Campus Rentals · community use of the two campuses — North (the church) and South (the Event Center) (requests · calendar · responsibilities · revenue)'],
+    ['church-posts', 'Church · From the Office (class points · Bible trivia · Bible reading · calendar, letter and flyers)'],
     ['church-movies', 'Church · Movie Night (pick a seat · gifts toward a cause · who is coming)'],
     ['church-projects', 'Church · Projects (the Love Corner project board — video wall · ministries · Assembly · infra · door · outreach)'],
     ['church-engagement', 'Church · Engagement (trivia + messages)'],

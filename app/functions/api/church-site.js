@@ -13,7 +13,7 @@
 // no API. A browser cannot read the site cross-origin, so this same-origin
 // relay does, the proven shape of /api/church-recent: fetch, trim, return.
 //
-//   ?page=calendar|current-events|previous-events|letters-from-bg|home
+//   ?page=<a name in PAGES>[&older=2]  (older: an earlier page of the trivia or the Bible reading)
 //       → JSON { page, url, fetchedAt, html, images }: the page's content
 //         region (from the Weebly content div to its footer) and every
 //         picture the page names under its own /uploads/, in the order found.
@@ -35,7 +35,17 @@ export const PAGES = Object.freeze({
   'current-events': '/current-events.html',
   'previous-events': '/previous-events.html',
   'letters-from-bg': '/letters-from-bg.html',
+  // What the office keeps putting up that the app never read (DR-2587).
+  'class-points': '/bible-study-class-points1.html',
+  trivia: '/trivia',
+  'bible-reading': '/bible-reading-challenge-2026',
+  broadcasts: '/broadcast.html',
+  serve: '/ministry-opportunities.html',
+  openings: '/employment-opportunities.html',
+  creed: '/givers-creed.html',
 });
+/** The pages that are kept as posts, newest first, with older ones on pages of their own. */
+export const POST_PAGES = Object.freeze({ trivia: '/trivia', 'bible-reading': '/bible-reading-challenge-2026' });
 export const PAGE_TTL_S = 3600;
 export const ASSET_TTL_S = 86400;
 export const TIMEOUT_MS = 8000;
@@ -46,8 +56,11 @@ const UPLOADS_RE = /\/uploads\/[0-9]\/[0-9]\/[0-9]\/[0-9]\/[0-9]+\/[A-Za-z0-9._\
 const err = (obj, status) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json' } });
 
 /** The upstream URL for a listed page, or null for anything else. */
-export function pageUrl(page) {
-  const path = PAGES[String(page || '')];
+export function pageUrl(page, older = null) {
+  const name = String(page || '');
+  const back = older === null ? 0 : /^\d{1,3}$/.test(String(older)) ? Number(older) : -1;
+  if (back) return back > 1 && Object.hasOwn(POST_PAGES, name) ? `https://${SITE_HOST}${POST_PAGES[name]}/previous/${back}` : null;
+  const path = Object.hasOwn(PAGES, name) ? PAGES[name] : null;
   return path ? `https://${SITE_HOST}${path}` : null;
 }
 
@@ -152,11 +165,12 @@ export async function onRequestGet(context) {
       ASSET_TTL_S
     );
   }
-  const target = pageUrl(page);
+  const older = url.searchParams.get('older');
+  const target = pageUrl(page, older);
   if (!target) return err({ error: 'bad-page' }, 400);
   return cached(
     context,
-    `${url.origin}/api/church-site?page=${encodeURIComponent(page)}&shape=2`,
+    `${url.origin}/api/church-site?page=${encodeURIComponent(page)}&older=${older || ''}&shape=2`,
     async () => {
       let up;
       try {

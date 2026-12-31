@@ -63,6 +63,7 @@ export function churchSubTabs({ signedIn = false, reviewerMode = false, officeRo
         <UiIcon name="bookOpen" /> Order of Service
       </>,
     ],
+    ['posts', 'From the Office'],
     ['learn', 'Learn'],
     [
       'institute',
@@ -163,6 +164,7 @@ export const CHURCH_TAB_WORDS = Object.freeze({
   choir: 'Choir',
   bus: 'Bus Ministry',
   program: 'Order of Service',
+  posts: 'From the Office',
   learn: 'Learn',
   institute: 'TLC Theological Institute',
   youth: 'Youth Zone',
@@ -193,6 +195,7 @@ export const CHURCH_TAB_ICONS = Object.freeze({
   choir: 'volume',
   bus: 'users',
   program: 'bookOpen',
+  posts: 'pencil',
   learn: 'pencil',
   institute: 'landmark',
   youth: 'sparkle',
@@ -219,7 +222,7 @@ export const CHURCH_TAB_ICONS = Object.freeze({
  * does not know lands in the first group so a tab added later is never hidden.
  */
 export const CHURCH_TAB_GROUPS = Object.freeze([
-  { key: 'worship', label: 'Worship & the Word', ids: ['home', 'pulpit', 'scripture', 'program', 'engagement'] },
+  { key: 'worship', label: 'Worship & the Word', ids: ['home', 'pulpit', 'scripture', 'program', 'posts', 'engagement'] },
   { key: 'ministries', label: 'Ministries', ids: ['ministries', 'choir', 'bus', 'youth', 'classes'] },
   { key: 'learning', label: 'Learning', ids: ['learn', 'institute', 'eternal-algorithms'] },
   { key: 'campus', label: 'Events & the campus', ids: ['movies', 'conference', 'events', 'projects'] },

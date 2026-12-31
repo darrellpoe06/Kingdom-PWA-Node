@@ -34,7 +34,7 @@ The community has a reason to come on a weeknight, and can see what its gifts ar
 | --- | --- | --- |
 | Every surface | Its own church tab; an open night is on the church calendar and the front page's events | done |
 | Every person | A visitor with no account, a helper, the office, another church | done |
-| Not in the app yet | The sanctuary's real rows; the community voting on a cause; a gift matched from a statement by its code | open: re-review: 2027-01-15 |
+| Not in the app yet | The sanctuary's right side and balcony (the rest is counted, DR-2587); the community voting on a cause; a gift matched from a statement by its code | open: re-review: 2027-01-15 |
 | What was already there | Campus Rentals, Conference and Give | unchanged |
 | What could be lost | A held seat when the room changes; a room given twice | both refused |
 | Every road in | The church tabs, All Features, a code on any phone | done |

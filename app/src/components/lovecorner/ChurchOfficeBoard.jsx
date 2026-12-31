@@ -10,6 +10,7 @@ import { CardRow } from '../OpenRow.jsx';
 import { loadChurchSite, digestHasNews, siteIsTheChurchs } from '../../lib/church-site.js';
 import { currentFlyers } from '../../lib/church-flyers.js';
 import { upcomingEvents, longDate } from '../../lib/church-calendar.js';
+import { BTN } from '../wall/wall-look.js';
 import { PictureViewer } from '../WallPicture.jsx';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
@@ -80,7 +81,7 @@ export function FullPicture({ open, onClose, closeRef }) {
   );
 }
 
-export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', heading = 'From the church office' }) {
+export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', heading = 'From the church office', onMore = null }) {
   const [open, setOpen] = useState(null);
   const closeRef = useRef(null);
   useEffect(() => {
@@ -111,6 +112,11 @@ export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', 
           </small>
         )}
       </div>
+      {onMore && (
+        <button type="button" className={`${BTN} focus:outline mb-3`} onClick={onMore} data-testid="church-office-more">
+          Class points, Bible trivia and more
+        </button>
+      )}
       <div className="lc-office-grid">
         {digest.calendar && (
           <Picture

@@ -14763,6 +14763,21 @@
       "notes": "Measured on built bundles: 901px A+ header 181 to 118px; probe sweep passes; proven to catch: text size behind More fails 2."
     },
     {
+      "id": "office-posts-2026-12-31",
+      "date": "2026-12-31",
+      "task": "What the office posts has a place",
+      "drs": [
+        "DR-2587"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 30,
+      "notes": ""
+    },
+    {
       "id": "the-reason-is-read-at-parse",
       "date": "2026-12-16",
       "task": "DR-1935's reader was dead on arrival -- safeTags runs inside parseWaiting, one layer earlier -- so the reason is now kept from the raw array at parse, with an end-to-end test from a real psql line",
