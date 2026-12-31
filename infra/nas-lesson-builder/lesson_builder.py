@@ -2545,38 +2545,50 @@ class Git:
         self.remote, self.token_file, self.data_dir = remote, token_file, data_dir
 
     def g(self, *args, cwd=None, timeout=600, env=None):
-        return _run(["git", "-C", cwd or self.clone] + list(args), env=self.trusted_env(env, cwd), timeout=timeout)
+        return _run(self.as_owner(["git", "-C", cwd or self.clone] + list(args), env), env=env, timeout=timeout)
 
-    def trusted_env(self, env=None, cwd=None):
-        """The trust below, carried as git's command-scope config in the environment
-        (GIT_CONFIG_COUNT/KEY/VALUE, git 2.31+; the NAS has 2.39), so every argv keeps
-        its shape. A count the caller already set is extended, never replaced."""
-        e = dict(os.environ if env is None else env)
-        n = int(e.get("GIT_CONFIG_COUNT") or 0)
-        pairs = self.trust(cwd)
-        for i in range(0, len(pairs), 2):
-            e[f"GIT_CONFIG_KEY_{n}"], e[f"GIT_CONFIG_VALUE_{n}"] = pairs[i + 1].split("=", 1)
-            n += 1
-        e["GIT_CONFIG_COUNT"] = str(n)
-        return e
+    def as_owner(self, argv, env=None):
+        """THE CLONE IS WORKED BY ITS OWNER, NEVER BY ROOT (DR-2581, mending DR-2579). systemd runs the
+        listener as root; the clone at DATA/repo belongs to the user the builds run
+        as. git refuses a repository another user owns ("fatal: detected dubious
+        ownership", measured on the NAS 2026-12-31), and shipped_rows read that
+        refusal as "nothing shipped": a lesson on main never left the line, its
+        phone message never went out, and the tower wrote it again (L631, attempt
+        115). Trusting the clone as root would mend that and leave root-owned
+        objects and refs the builds then cannot update, so the listener does what
+        _spawn_child already does: it drops to the owner (`sudo -n -u <owner> -H`).
+        Only a root process working a clone someone else owns is changed; every
+        other call keeps its argv. GIT_* values the caller set ride across sudo's
+        reset by /usr/bin/env, as LESSON_* do for a build."""
+        owner = self.owner_name()
+        if not owner:
+            return argv
+        carry = [f"{k}={v}" for k, v in (env or {}).items() if k.startswith("GIT_")]
+        return ["sudo", "-n", "-u", owner, "-H", "--", "/usr/bin/env"] + carry + argv
 
-    def trust(self, cwd=None):
-        """THE LISTENER IS ROOT AND THE CLONE IS NOT (DR-2579). systemd runs the
-        listener as root with no SUDO_UID, the clone at DATA/repo belongs to the
-        user the builds run as, and git 2.35.2+ refuses a repository another user
-        owns: "fatal: detected dubious ownership", measured on the NAS 2026-12-31.
-        Every git call the listener makes failed that way, and shipped_rows read
-        the refusal as "nothing shipped" -- so a lesson on main never left the
-        line, its phone message never went out, and the tower wrote it again
-        (L631, attempt 115). Trust is named per path, the builder's own clone and
-        the worktree in hand, never "*"."""
-        paths = [self.clone] + ([cwd] if cwd and cwd != self.clone else [])
-        return [x for p in paths for x in ("-c", "safe.directory=" + p)]
+    def owner_name(self, euid=None, owner_uid=None):
+        """The clone owner's name when this process is root and someone else owns it; else None."""
+        euid = (os.geteuid() if hasattr(os, "geteuid") else -1) if euid is None else euid
+        if euid != 0:
+            return None
+        if owner_uid is None:
+            here = self.clone if os.path.exists(self.clone) else self.data_dir
+            try:
+                owner_uid = os.stat(here).st_uid
+            except OSError:
+                return None
+        if owner_uid == 0:
+            return None
+        try:
+            import pwd
+            return pwd.getpwuid(owner_uid).pw_name
+        except (ImportError, KeyError):
+            return f"#{owner_uid}"
 
     def ensure(self):
         if not os.path.isdir(os.path.join(self.clone, ".git")):
             os.makedirs(self.data_dir, exist_ok=True)
-            _run(["git", "clone", "--no-tags", self.remote, self.clone], timeout=1800)
+            _run(self.as_owner(["git", "clone", "--no-tags", self.remote, self.clone]), timeout=1800)
         try:
             self._identity()
         except RuntimeError as e:
