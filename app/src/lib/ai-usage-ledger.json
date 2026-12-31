@@ -11218,6 +11218,21 @@
       "notes": "Row b103e4e2. Khazar study, race essay and Arch of Titus read through search results; four claims held with no record shown; re-review 2027-01-20."
     },
     {
+      "id": "every-bell-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Every bell the app asks for rings",
+      "drs": [
+        "DR-2611"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.1,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "dr-1431-queue-readable-without-the-key",
       "date": "2026-11-12",
       "task": "The lesson lane's second road: migration 0320 turns the NAS's own lesson-queue census outward as a public receipt, the lane reads it when the tailnet is shut, and a green run must mean the queue was read",
