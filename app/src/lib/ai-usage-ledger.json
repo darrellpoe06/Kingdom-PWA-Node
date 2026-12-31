@@ -820,6 +820,21 @@
       "notes": ""
     },
     {
+      "id": "the-app-always-opens-from-the-phone",
+      "date": "2026-12-30",
+      "task": "Apps on a phone showed You are offline after a release; the worker's cleanup deleted the version waiting its turn",
+      "drs": [
+        "DR-2580"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 10,
+      "notes": "Reproduced in real Chrome before the change; five tests fail on the old file."
+    },
+    {
       "id": "l373-the-wages-of-a-counsel",
       "date": "2026-12-08",
       "task": "L373 The Wages of a Counsel: a forwarded A.I. newsletter affiliate pitch built into a Word-first Living Lesson on declared interest",

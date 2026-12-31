@@ -99,18 +99,21 @@ function shellPathFor(rawUrl) {
 // a dead error page.
 function offlineHtmlResponse() {
   return new Response(
-    '<!doctype html><meta charset="utf-8">'
+    '<!doctype html><html lang="en"><meta charset="utf-8">'
     + '<meta name="viewport" content="width=device-width,initial-scale=1">'
-    + '<title>Offline</title>'
+    + '<title>You are offline</title>'
     + '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;'
     + 'font-family:Georgia,\'Times New Roman\',serif;background:#FAF8F4;color:#1A1815;text-align:center;">'
     + '<div style="max-width:26rem;">'
-    + '<div style="font-size:.625rem;letter-spacing:.25em;text-transform:uppercase;color:#B85838;'
-    + 'font-weight:600;margin-bottom:.75rem;">PoeTech</div>'
-    + '<h1 style="font-size:1.25rem;margin:0 0 .5rem;font-weight:600;">You are offline</h1>'
-    + '<p style="font-size:.9375rem;line-height:1.5;color:#5A5751;margin:0;">'
-    + 'The connection dropped before this page could load. Reopen it once you are back online.</p>'
-    + '</div></div>',
+    + '<h1 style="font-size:1.25rem;margin:0 0 .5rem;font-weight:600;">Waiting for a signal</h1>'
+    + '<p role="status" style="font-size:1rem;line-height:1.5;color:#5A5751;margin:0 0 1rem;">'
+    + 'The app could not be reached just now. It opens by itself as soon as it can.</p>'
+    + '<button type="button" onclick="location.reload()" style="min-height:44px;padding:0 1.25rem;font:inherit;background:#1A1815;color:#FAF8F4;border:0;">Try again</button>'
+    + '</div></div>'
+    // Asked again every five seconds while it is on the screen, and at once when the phone says it is back (DR-2580).
+    + '<script>(function(){var go=function(){location.reload()};addEventListener("online",go);'
+    + 'setInterval(function(){if(document.visibilityState==="hidden")return;'
+    + 'fetch("/poetech-app/build.json?back="+Date.now(),{cache:"no-store"}).then(function(r){if(r.ok)go()}).catch(function(){})},5000)})()</script>',
     { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
   );
 }
@@ -118,14 +121,34 @@ function offlineHtmlResponse() {
 // This face's shell -> the PoeTech shell -> a real offline page. Never undefined.
 function offlineShellFor(rawUrl) {
   var shell = shellPathFor(rawUrl);
-  return Promise.resolve(caches.match(shell))
-    .catch(function () { return undefined; })
+  return keptShell(shell)
     .then(function (hit) {
       if (hit) return hit;
       if (shell === BASE + '/index.html') return undefined;
-      return Promise.resolve(caches.match(BASE + '/index.html')).catch(function () { return undefined; });
+      return keptShell(BASE + '/index.html');
     })
     .then(function (hit) { return hit || offlineHtmlResponse(); });
+}
+
+// The copy of a page on this phone that can really start: this version's own first, then any other whose starting files
+// are all here. A page without its files is a blank screen, so one like that is only used when there is nothing better.
+function keptShell(shell) {
+  var spare;
+  return Promise.resolve(caches.keys()).then(function (names) {
+    var order = names.filter(function (n) { return n === CACHE; }).concat(names.filter(function (n) { return n !== CACHE; }));
+    return order.reduce(function (before, name) {
+      return before.then(function (found) {
+        if (found) return found;
+        return Promise.resolve(caches.open(name)).then(function (c) { return c.match(shell); }).then(function (hit) {
+          if (!hit) return undefined;
+          spare = spare || hit;
+          return startsWith(hit).then(function (files) {
+            return Promise.all(files.map(function (f) { return caches.match(f); }));
+          }).then(function (all) { return all.every(Boolean) ? hit : undefined; });
+        });
+      });
+    }, Promise.resolve(undefined));
+  }).catch(function () { return caches.match(shell); }).then(function (hit) { return hit || spare; }, function () { return spare; });
 }
 
 self.addEventListener('install', (event) => {
@@ -134,7 +157,12 @@ self.addEventListener('install', (event) => {
   // the HTTP cache. (A stale precached index.html would point the offline
   // fallback at an old asset bundle.)
   event.waitUntil(
-    caches.open(CACHE).then((cache) =>
+    fillCache()
+        .then(() => caches.open(PICTURES)).then((c) => c.add(BASE + '/lovecorner/love-corner-experience-logo-160.png').catch(() => {}))
+  );
+});
+function fillCache() {
+  return caches.open(CACHE).then((cache) =>
       Promise.all(PRECACHE.map((url) => cache.add(new Request(url, { cache: 'reload' }))))
         // Each installable face's OWN shell, BEST-EFFORT: a face that 404s must
         // never reject install, because a failed install leaves the device with
@@ -146,10 +174,8 @@ self.addEventListener('install', (event) => {
         // The files that start the app, beside the shell that asks for them.
         // Tolerant too: a weak signal must never leave a phone with no worker.
         .then(() => bootFiles(CACHE)).then((files) => addAll(files))
-        .then(() => caches.open(PICTURES)).then((c) => c.add(BASE + '/lovecorner/love-corner-experience-logo-160.png').catch(() => {}))
-    )
-  );
-});
+    );
+}
 
 // KEPT ACROSS DEPLOYS (DR-0656). A cache whose name starts with KEEP_PREFIX
 // holds what the person chose to put on the device -- the on-device reading
@@ -159,8 +185,9 @@ self.addEventListener('install', (event) => {
 // dropped on activate, exactly as before.
 var KEEP_PREFIX = 'poetech-keep-';
 
+// Emptied while it waited its turn (by a version from before DR-2580): it fills itself again before anything old is let go.
 self.addEventListener('activate', (event) => {
-  event.waitUntil(tidy().then(() => self.clients.claim()));
+  event.waitUntil(tidy().then(() => bootFiles(CACHE)).then((files) => (files.length ? undefined : fillCache().then(tidy))).catch(() => {}).then(() => self.clients.claim()));
 });
 
 // ── THE APP OPENS FROM THE PHONE (DR-2452) ──────────────────────────────────
@@ -193,24 +220,75 @@ function openTheApp(rawUrl) {
     var given = false;
     var give = function (res) { if (!given && res) { given = true; clearTimeout(timer); done(res); } };
     var timer = setTimeout(function () {
-      Promise.resolve(caches.match(shell)).then(give, function () { /* keep waiting on the network */ });
+      keptShell(shell).then(give, function () { /* keep waiting on the network */ });
     }, PATIENCE);
-    fetch(rawUrl, { cache: 'no-store' })
-      .then(function (res) { return res.redirected ? Response.redirect(res.url, 301) : res; })
-      .then(give, function () { offlineShellFor(rawUrl).then(give); });
+    var ask = function () {
+      return fetch(rawUrl, { cache: 'no-store' }).then(function (res) { return res.redirected ? Response.redirect(res.url, 301) : res; });
+    };
+    ask().then(function (res) {
+      // The site itself in trouble: the copy on the phone, when there is one, and not the error (DR-2580).
+      return res.status >= 500 ? keptShell(shell).then(function (hit) { return hit || res; }) : res;
+    }).then(give, function () {
+      // A blink is not an outage. With nothing on the phone, the network is asked twice more before saying so.
+      return keptShell(shell).then(function (hit) {
+        return hit || pause(700).then(ask).catch(function () { return pause(1800).then(ask); });
+      }).then(give, function () { return offlineShellFor(rawUrl).then(give); });
+    });
   });
+}
+function pause(ms) { return new Promise(function (go) { setTimeout(go, ms); }); }
+
+// WHAT STARTS THE APPS IS NEVER THROWN AWAY (DR-2580). Darrell 2026-12-30, one bar of signal, a page saying offline: "Why
+// don't our Apps load!??" Every app on the phone shares one storage and each has its own worker. A worker still on the last
+// version found its own copy gone, took "nothing to check" for "all is well", and threw away the new one. Those workers are
+// on phones now and will do it once more, so the pages and their starting files are also kept under KEEP_PREFIX, which every
+// version leaves alone.
+var START = KEEP_PREFIX + 'start';
+function keepStart() {
+  return caches.keys().then(function (names) {
+    if (names.indexOf(CACHE) < 0) return undefined;
+    return bootFiles(CACHE).then(function (files) {
+      if (!files.length) return undefined;
+      return Promise.all([caches.open(CACHE), caches.open(START)]).then(function (two) {
+        return Promise.all(files.map(function (f) { return caches.match(f); })).then(function (have) {
+          if (!have.every(Boolean)) return undefined;
+          return Promise.all(files.map(function (f, i) { return isLessonFile(f) ? undefined : two[1].put(f, have[i].clone()); })).then(function () {
+            return Promise.all([BASE + '/'].concat(FACE_SHELLS).map(function (d) {
+              return two[0].match(d + 'index.html').then(function (page) { return page ? two[1].put(d + 'index.html', page.clone()) : undefined; });
+            }));
+          }).then(function () { return two[1].keys(); }).then(function (keys) {
+            // Only this version's starting files stay, so it never grows.
+            return Promise.all(keys.filter(function (r) {
+              var at = new URL(r.url).pathname;
+              return at.indexOf('/assets/') > 0 && files.indexOf(at) < 0;
+            }).map(function (r) { return two[1].delete(r); }));
+          });
+        });
+      });
+    });
+  }).catch(function () { /* a full phone keeps what it has */ });
+}
+// A phone an older version emptied is filled again the next time an app opens with a signal.
+function fillAgain(rawUrl) {
+  var shell = shellPathFor(rawUrl);
+  return caches.match(shell).then(function (have) {
+    if (have) return undefined;
+    return fillCache().then(keepStart);
+  }).catch(function () { /* the next opening tries again */ });
 }
 
 // The script and style files a kept shell starts with.
 function bootFiles(name) {
   return Promise.resolve(caches.open(name))
     .then(function (c) { return c.match(BASE + '/index.html'); })
-    .then(function (res) { return res && res.text ? res.text() : ''; })
-    .then(function (html) {
-      var found = String(html).match(/\/poetech-app\/assets\/[A-Za-z0-9_.-]+\.(?:js|css)/g) || [];
-      return found.filter(function (f, i) { return found.indexOf(f) === i; });
-    })
+    .then(startsWith)
     .catch(function () { return []; });
+}
+function startsWith(res) {
+  return Promise.resolve(res && res.text ? (res.clone ? res.clone() : res).text() : '').then(function (html) {
+    var found = String(html).match(/\/poetech-app\/assets\/[A-Za-z0-9_.-]+\.(?:js|css)/g) || [];
+    return found.filter(function (f, i) { return found.indexOf(f) === i; });
+  }).catch(function () { return []; });
 }
 // THE LESSON BOOKS (DR-2459). Their names last between releases, so the phone keeps them between releases too. They were
 // dropped and fetched again, 20 MB, with every one. A book this version no longer names is let go.
@@ -275,15 +353,19 @@ function addAll(files) {
 // An older version's copy is let go only once this one can start by itself.
 // Before this, a new version threw the old one away first, and a phone that
 // then lost its signal had neither.
+//
+// ONLY OLDER ONES, AND ONLY BY ONE THAT IS WHOLE (DR-2580). No page of its own is not a pass: this worker has nothing, so it
+// throws away nothing. The names come back in the order they were made, so one made after this one is newer, and is left.
 function tidy() {
   return bootFiles(CACHE).then(function (files) {
+    if (!files.length) return [undefined];
     return caches.open(CACHE).then(function (c) {
       return Promise.all(files.map(function (f) { return isLessonFile(f) ? caches.match(f) : c.match(f); }));
     });
   }).then(function (all) {
     if (all.some(function (x) { return !x; })) return undefined;
-    return caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf(KEEP_PREFIX) !== 0; }).map(function (k) { return caches.delete(k); }));
+    return keepStart().then(function () { return caches.keys(); }).then(function (keys) {
+      return Promise.all(keys.slice(0, keys.indexOf(CACHE)).filter(function (k) { return k !== CACHE && k.indexOf(KEEP_PREFIX) !== 0; }).map(function (k) { return caches.delete(k); }));
     });
   });
 }
@@ -341,6 +423,7 @@ self.addEventListener('fetch', (event) => {
     // response is redirected, hand the browser a real redirect to the final
     // URL and let IT navigate; the second hop returns a direct 200.
     event.respondWith(openTheApp(event.request.url));
+    hold(event, fillAgain(event.request.url));
     return;
   }
   // Hashed build assets (JS chunks / CSS / fonts) are IMMUTABLE per content hash.
