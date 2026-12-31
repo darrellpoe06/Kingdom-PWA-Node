@@ -8,7 +8,7 @@ import { BTN, CARD, FIELD, MAIN } from '../wall/wall-look.js';
 import ClothesPictures from './ClothesPictures.jsx';
 import { LABEL } from './PersonForm.jsx';
 
-const EMPTY = { what: '', who_for: 'anyone', size: '', how_many: '1', how: 'dropped_off', note: '' };
+const EMPTY = { what: '', who_for: 'anyone', size: '', how_many: '1', how: 'dropped_off', note: '', shown: 'church-first' };
 const pick = (all) =>
   Object.entries(all).map(([k, w]) => (
     <option key={k} value={k}>
@@ -51,7 +51,7 @@ export default function GiveClothes({ io = giving, signedIn, onSignIn }) {
     const r = await io.offerClothes({ ...t, what: t.what.trim(), size: t.size.trim(), note: t.note.trim(), how_many: many }, files);
     setBusy(false);
     if (!r.ok) return setSaid(giving.whyNot(r.why));
-    setT((x) => ({ ...EMPTY, how: x.how }));
+    setT((x) => ({ ...EMPTY, how: x.how, shown: x.shown }));
     setFiles([]);
     setSaid('Thank you. The clothes ministry has it. You will be told when it comes.');
     return read();
@@ -97,6 +97,16 @@ export default function GiveClothes({ io = giving, signedIn, onSignIn }) {
             onChange={set('note')}
           />
         </label>
+        <fieldset className="space-y-1">
+          <legend className={LABEL}>Who may choose it?</legend>
+          {Object.entries(giving.SHOWN).map(([k, w]) => (
+            <label key={k} className="flex items-center gap-2 min-h-[44px] text-base">
+              <input type="radio" name="clothes-shown" className="w-5 h-5 focus:outline" value={k} checked={t.shown === k} onChange={set('shown')} />
+              {w}
+            </label>
+          ))}
+          <p className="text-sm">In the store people see the pictures and what it is. They do not see your name or what you write to us.</p>
+        </fieldset>
         <button type="submit" className={`${MAIN} focus:outline`} disabled={busy || !t.what.trim() || many < 1 || many > 500}>
           {busy ? 'Sending…' : 'I am giving this'}
         </button>

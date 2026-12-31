@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 445,
+    "tables": 446,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1324,6 +1324,12 @@
     {
       "table": "church_clothes_out",
       "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_clothes_takes",
+      "definedIn": "infra/supabase/migrations-auto/0479-the-church-shops-first.sql",
       "rls": true,
       "policies": 0
     },

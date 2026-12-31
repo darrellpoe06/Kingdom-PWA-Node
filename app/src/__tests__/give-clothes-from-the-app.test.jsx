@@ -77,7 +77,10 @@ describe('sending it', () => {
   it('an answer rings the giver, and a lock screen says no name', async () => {
     await answerGift('g1', 'received', 2, 'Thanks');
     await tick();
-    expect(rang).toEqual([{ kind: 'clothes', key: 'g1' }]);
+    expect(rang).toEqual([
+      { kind: 'clothes', key: 'g1' },
+      { kind: 'clothes-chosen', key: 'g1' },
+    ]);
     expect(messageWords({ side: 'clothes' }).url).toContain('sub=clothes');
     expect(messageWords({ side: 'clothescame' }).url).toContain('sub=ministries');
   });
@@ -109,7 +112,10 @@ describe('what the giver is told', () => {
     await type(field('What is it?'), ' Winter coat ');
     await type(field('How many?'), '2');
     await press(button(/I am giving this/));
-    expect(io.offerClothes).toHaveBeenCalledWith({ what: 'Winter coat', who_for: 'anyone', size: '', how_many: 2, how: 'dropped_off', note: '' }, []);
+    expect(io.offerClothes).toHaveBeenCalledWith(
+      { what: 'Winter coat', who_for: 'anyone', size: '', how_many: 2, how: 'dropped_off', note: '', shown: 'church-first' },
+      []
+    );
     expect(box.querySelector('[role=status]').textContent).toContain('Thank you');
     await press(button(/Take it back/));
     expect(io.takeGiftBack).toHaveBeenCalled();
