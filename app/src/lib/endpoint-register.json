@@ -5,7 +5,7 @@
     "nasServices": 7,
     "nasRoutes": 35,
     "tables": 437,
-    "tablesWithoutRls": 7
+    "tablesWithoutRls": 4
   },
   "functions": [
     {
@@ -782,24 +782,6 @@
       "policies": 0
     },
     {
-      "table": "church_clothes_in",
-      "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
-      "rls": false,
-      "policies": 0
-    },
-    {
-      "table": "church_clothes_out",
-      "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
-      "rls": false,
-      "policies": 0
-    },
-    {
-      "table": "church_neighbors",
-      "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
-      "rls": false,
-      "policies": 0
-    },
-    {
       "table": "phone_sign_in_misses",
       "definedIn": "infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql",
       "rls": false,
@@ -1328,6 +1310,18 @@
       "policies": 1
     },
     {
+      "table": "church_clothes_in",
+      "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_clothes_out",
+      "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
       "table": "church_devices",
       "definedIn": "infra/supabase/migrations-auto/0056-church-device-inventory.sql",
       "rls": true,
@@ -1404,6 +1398,12 @@
       "definedIn": "infra/supabase/migrations-auto/0465-movie-night-has-seats.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "church_neighbors",
+      "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "church_profiles",
