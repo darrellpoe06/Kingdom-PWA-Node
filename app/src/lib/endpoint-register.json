@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 443,
+    "tables": 444,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -2442,6 +2442,12 @@
       "definedIn": "infra/supabase/migrations-auto/0296-every-team-has-a-roster-not-just-the-choir.sql",
       "rls": true,
       "policies": 7
+    },
+    {
+      "table": "ministry_notes",
+      "definedIn": "infra/supabase/migrations-auto/0476-a-ministry-has-its-own-space.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "ministry_ops",
