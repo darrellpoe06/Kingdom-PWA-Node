@@ -1530,6 +1530,21 @@
       "notes": ""
     },
     {
+      "id": "give-clothes-2026-12-31",
+      "date": "2026-12-31",
+      "task": "People give clothes from the app and the ministry says they came",
+      "drs": [
+        "DR-2608"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "a-lesson-opens-at-its-top",
       "date": "2026-12-22",
       "task": "A lesson opens at its top with the reading controls in reach, walked in a real browser",

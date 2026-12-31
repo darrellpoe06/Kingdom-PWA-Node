@@ -1490,6 +1490,12 @@ const NODES = [
     writes: [{ res: 'db:church_clocks', token: "'church_clock_start'" }],
     seeds: [], ends: 'The speaker, the booth and the office read the same time left, and the last twelve are listed.',
   }),
+  app('app/src/lib/clothes-giving.js', {
+    id: 'clothes-giving', name: 'Giving clothes from the app (DR-2608)', purpose: 'Anybody signed in sends a picture of what they are giving; whoever runs the clothes ministry says it came, and it goes on the shelf with who gave it.',
+    reads: [{ res: 'db:church_clothes_gifts', token: "'clothes_i_gave'" }],
+    writes: [{ res: 'db:church_clothes_gifts', token: "'clothes_offer'" }, { res: 'db:church_clothes_in', token: "'clothes_gift_answer'" }],
+    seeds: [], ends: 'The clothes are on the shelf, and the giver knows they came.',
+  }),
   app('app/src/lib/clothes-ministry.js', {
     id: 'clothes-ministry', name: 'The clothes ministry (DR-2586)', purpose: 'Whoever runs the clothes ministry writes down what came in and who it went to, and sees how it is spread.',
     reads: [{ res: 'db:church_clothes_in', token: "every('church_clothes_in'" }, { res: 'db:church_neighbors', token: "every('church_neighbors'" }, { res: 'db:church_clothes_out', token: "every('church_clothes_out'" }],

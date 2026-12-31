@@ -35,6 +35,7 @@ import { loadMinistryLeaders } from '../lib/ministry-roster.js';
 import { loadArranges, loadAsks, loadTeams, signedInNow } from '../lib/ministry-join.js';
 import MinistryFlyers from './ministry/MinistryFlyers.jsx';
 import { loadChurchSite } from '../lib/church-site.js';
+import GiveClothes from './clothes/GiveClothes.jsx';
 import MinistrySpace from './ministry/MinistrySpace.jsx';
 import { useHistoryValue } from '../lib/nav-history.js';
 import ServingBoard from './ministry/ServingBoard.jsx';
@@ -181,6 +182,11 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
             Ask to join
           </button>
         )}
+        {m.id === 'clothes' && space !== m.id && (
+          <button type="button" onClick={() => enter(m.id)} className={`${BTN} bg-[#1A1815] text-white hover:bg-[#B85838]`}>
+            Give clothes
+          </button>
+        )}
         {space !== m.id && (
           <button
             type="button"
@@ -272,6 +278,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
         >
           {here.length > 0 && <JoinBoard asks={here} read={readAsks} />}
           {tile(inIt)}
+          {inIt.id === 'clothes' && <GiveClothes signedIn={signedIn} onSignIn={() => setLoginOpen(true)} />}
         </MinistrySpace>
       </div>
     );

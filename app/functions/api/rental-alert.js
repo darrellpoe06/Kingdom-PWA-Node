@@ -69,6 +69,8 @@ const NOTE = {
   servenot: { title: 'Somebody cannot serve', body: 'Tap to see which time needs a person.', to: '/lovecorner/app/?view=church&sub=ministries' },
   servesoon: { title: 'You are serving soon', body: 'Tap to see when and where.', to: '/lovecorner/app/?view=church&sub=ministries' },
   teamnote: { title: 'Your ministry team wrote', body: 'Tap to read it.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  clothes: { title: 'Somebody is giving clothes', body: 'Tap to see it, and say when it comes.', to: '/lovecorner/app/?view=church&sub=clothes' },
+  clothescame: { title: 'News about what you gave', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=ministries' },
   rider: { title: 'News about your ride', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=bus' },
 };
 /** What a message says on a lock screen: that there is one. Never a word of it, a name or a home (DR-2400). */
@@ -184,6 +186,7 @@ export async function onRequestPost({ request, env = {} }) {
     if (ask.kind === 'join') return await ringForMessages({ id: ask.key, ask: 'join_to_ring', call, vapid });
     // Somebody was asked to serve, or cannot; or a team wrote to one another (0476).
     if (ask.kind === 'serve') return await ringForMessages({ id: ask.key, ask: 'serve_to_ring', call, vapid });
+    if (ask.kind === 'clothes') return await ringForMessages({ id: ask.key, ask: 'clothes_to_ring', call, vapid }); // given from the app, or answered (0477)
     if (ask.kind === 'team-note') return await ringForMessages({ id: ask.key, ask: 'notes_to_ring', call, vapid });
     // Somebody not matched to a home wrote, or was answered (0435).
     if (ask.kind === 'home-ask') return await ringForMessages({ id: ask.key, ask: 'asks_to_ring', call, vapid });

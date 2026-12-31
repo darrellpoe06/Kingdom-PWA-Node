@@ -1,20 +1,25 @@
 // The clothes ministry (DR-2586): give something to a person, write down what came in, know the people, and see how it is spread.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import * as clothes from '../../lib/clothes-ministry.js';
+import { answerGift, whyNot } from '../../lib/clothes-giving.js';
 import { CARD, BTN, ON } from '../wall/wall-look.js';
 import GiveOut from './GiveOut.jsx';
+import BeingGiven from './BeingGiven.jsx';
 import CameIn from './CameIn.jsx';
 import People from './People.jsx';
 import HowItIsSpread from './HowItIsSpread.jsx';
 
 const PARTS = [
   ['give', 'Give something'],
+  ['gifts', 'Being given'],
   ['in', 'What came in'],
   ['people', 'People'],
   ['spread', 'How it is spread'],
 ];
 
-export default function ClothesMinistry({ io = clothes, now = clothes.today() }) {
+const ROADS = { ...clothes, answerGift };
+
+export default function ClothesMinistry({ io = ROADS, now = clothes.today() }) {
   const [part, setPart] = useState('give');
   const [had, setHad] = useState(null);
   const [said, setSaid] = useState('');
@@ -28,6 +33,7 @@ export default function ClothesMinistry({ io = clothes, now = clothes.today() })
   useEffect(() => {
     read();
   }, [read]);
+  const gifts = had?.gifts || [];
   const shelf = useMemo(() => (had ? clothes.onTheShelf(had.came, had.given) : []), [had]);
   const people = useMemo(() => (had ? clothes.withHistory(had.people, had.given, now) : []), [had, now]);
   /** Do one thing, say how it went, and read the list again so the counts are right. */
@@ -35,7 +41,7 @@ export default function ClothesMinistry({ io = clothes, now = clothes.today() })
     setSaid('');
     const r = await go();
     await read();
-    setSaid(r.ok ? done : clothes.plainWhy(r.why));
+    setSaid(r.ok ? done : r.why === 'answered' ? whyNot(r.why) : clothes.plainWhy(r.why));
     return r;
   };
   const open = (id, where) => {
@@ -53,6 +59,7 @@ export default function ClothesMinistry({ io = clothes, now = clothes.today() })
           {PARTS.map(([key, words]) => (
             <button key={key} type="button" aria-pressed={part === key} className={`${part === key ? ON : BTN} focus:outline`} onClick={() => open(null, key)}>
               {words}
+              {key === 'gifts' && gifts.length > 0 ? ` (${gifts.length})` : ''}
             </button>
           ))}
         </div>
@@ -71,7 +78,8 @@ export default function ClothesMinistry({ io = clothes, now = clothes.today() })
         </div>
       )}
       {had && part === 'give' && <GiveOut key={person || 'any'} {...all} start={person} onPerson={(id) => open(id, 'people')} />}
-      {had && part === 'in' && <CameIn {...all} />}
+      {had && part === 'gifts' && <BeingGiven gifts={gifts} io={io} run={run} />}
+      {had && part === 'in' && <CameIn {...all} given={had.given} />}
       {had && part === 'people' && <People {...all} start={person} onGive={(id) => open(id, 'give')} />}
       {had && part === 'spread' && <HowItIsSpread {...had} now={now} withPeople={people} onPerson={(id) => open(id, 'people')} />}
     </section>

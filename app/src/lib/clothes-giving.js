@@ -1,0 +1,81 @@
+// Give clothes from the app (DR-2608, 0477): a person says what they are giving, with pictures; whoever runs the clothes ministry says it
+// came; and only then is it on the shelf. The giver sees how many of theirs have gone to somebody, and never who.
+import { supabase } from './supabase.js';
+import { churchInstanceId } from './church-instance.js';
+import { compressImageToFile } from './image.js';
+import { BUCKET, lookAt } from './clothes-ministry.js';
+import { ringFor } from './ministry-join.js';
+
+export { lookAt };
+export const HOW = Object.freeze({ dropped_off: 'I will bring it', picked_up: 'Please pick it up' });
+const ask = async (fn, args) => {
+  try {
+    const { data, error } = await supabase.rpc(fn, args);
+    return error ? { ok: false, why: error.message || '' } : { ok: true, data };
+  } catch {
+    return { ok: false, why: 'offline' };
+  }
+};
+/** Pictures go up first, made small, with the place and time a phone writes in them left out. If one does not go, nothing is offered. */
+export async function offerClothes(gift, files = []) {
+  const church = await churchInstanceId().catch(() => null);
+  const who = (await supabase.auth.getSession().catch(() => null))?.data?.session?.user?.id;
+  if (!church || !who) return { ok: false, why: who ? 'offline' : 'signed-out' };
+  const shelf = supabase.storage.from(BUCKET);
+  const pictures = [];
+  const clear = () => (pictures.length ? shelf.remove(pictures).catch(() => null) : null);
+  for (const f of files) {
+    const path = `${church}/gifts/${who}/${crypto.randomUUID()}.jpg`;
+    try {
+      const { error } = await shelf.upload(path, await compressImageToFile(f, 1280, 0.75), { contentType: 'image/jpeg' });
+      if (error) throw error;
+    } catch {
+      await clear();
+      return { ok: false, why: 'picture' };
+    }
+    pictures.push(path);
+  }
+  const r = await ask('clothes_offer', { p_instance: church, p_gift: { ...gift, pictures } });
+  if (r.ok && r.data) ringFor('clothes', r.data);
+  else await clear();
+  return r;
+}
+/** What I have given, newest first; null when it could not be read. */
+export async function myGifts() {
+  const church = await churchInstanceId().catch(() => null);
+  const r = church ? await ask('clothes_i_gave', { p_instance: church }) : { ok: false };
+  return r.ok && Array.isArray(r.data) ? r.data : null;
+}
+export async function takeGiftBack(g) {
+  const r = await ask('clothes_gift_back', { p_gift: g.id });
+  if (r.data !== true) return false;
+  if (g.pictures?.length)
+    await supabase.storage
+      .from(BUCKET)
+      .remove(g.pictures)
+      .catch(() => null);
+  return true;
+}
+/** It came, and this many; or the ministry cannot use it. The giver is told. */
+export async function answerGift(id, answer, many, note) {
+  const r = await ask('clothes_gift_answer', { p_gift: id, p_answer: answer, p_many: many, p_note: note });
+  if (r.ok && r.data === true) ringFor('clothes', id);
+  return r.ok && r.data !== true ? { ok: false, why: 'answered' } : r;
+}
+/** Pure. Where a gift stands, in words for the person who gave it. */
+export function whereItIs(g) {
+  if (g.status === 'offered') return 'Waiting for the clothes ministry to say it came.';
+  if (g.status === 'not-this') return 'The clothes ministry could not use this one.';
+  if (g.came === null || g.came === undefined) return 'It came. Thank you.';
+  const came = g.came === g.how_many ? 'It came. Thank you.' : `${g.came} of ${g.how_many} came. Thank you.`;
+  return g.went > 0
+    ? `${came} ${g.went === g.came ? 'All of it' : g.went} ${g.went === 1 && g.came > 1 ? 'has' : g.went === g.came ? 'has' : 'have'} gone to somebody who needed it.`
+    : came;
+}
+export const whyNot = (why = '') =>
+  ({
+    picture: 'The picture did not go through, so nothing was sent. Try again, or send it without the picture.',
+    'signed-out': 'Sign in first, so the clothes ministry can thank you.',
+    answered: 'Somebody already answered this one.',
+    many: 'That is a lot for one day. Send the rest tomorrow, or call the church office.',
+  })[why] || 'That did not go through. Nothing was lost on this screen. Please try again.';
