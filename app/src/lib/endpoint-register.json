@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 424,
+    "tables": 426,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -992,8 +992,20 @@
       "policies": 1
     },
     {
+      "table": "application_messages",
+      "definedIn": "infra/supabase/migrations-auto/0463-an-applicant-and-us-can-talk.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "application_phones",
       "definedIn": "infra/supabase/migrations-auto/0380-an-applicant-is-told-and-we-see-what-they-see.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "application_tries",
+      "definedIn": "infra/supabase/migrations-auto/0463-an-applicant-and-us-can-talk.sql",
       "rls": true,
       "policies": 0
     },
