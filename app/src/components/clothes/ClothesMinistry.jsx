@@ -2,7 +2,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import * as clothes from '../../lib/clothes-ministry.js';
 import { answerGift, setPickup, whyNot } from '../../lib/clothes-giving.js';
+import * as store from '../../lib/clothes-store.js';
 import { CARD, BTN, ON } from '../wall/wall-look.js';
+import Chosen from './Chosen.jsx';
 import GiveOut from './GiveOut.jsx';
 import BeingGiven from './BeingGiven.jsx';
 import CameIn from './CameIn.jsx';
@@ -12,12 +14,13 @@ import HowItIsSpread from './HowItIsSpread.jsx';
 const PARTS = [
   ['give', 'Give something'],
   ['gifts', 'Being given'],
+  ['chosen', 'Chosen'],
   ['in', 'What came in'],
   ['people', 'People'],
   ['spread', 'How it is spread'],
 ];
 
-const ROADS = { ...clothes, answerGift, setPickup };
+const ROADS = { ...clothes, answerGift, setPickup, handed: store.handed, letGo: store.letGo, openNow: store.openNow };
 
 export default function ClothesMinistry({ io = ROADS, now = clothes.today() }) {
   const [part, setPart] = useState('give');
@@ -34,14 +37,16 @@ export default function ClothesMinistry({ io = ROADS, now = clothes.today() }) {
     read();
   }, [read]);
   const gifts = had?.gifts || [];
-  const shelf = useMemo(() => (had ? clothes.onTheShelf(had.came, had.given) : []), [had]);
+  const takes = had?.takes || [];
+  const waiting = { gifts: gifts.length, chosen: takes.filter((k) => k.status === 'wants').length };
+  const shelf = useMemo(() => (had ? clothes.onTheShelf(had.came, had.given, had.takes) : []), [had]);
   const people = useMemo(() => (had ? clothes.withHistory(had.people, had.given, now) : []), [had, now]);
   /** Do one thing, say how it went, and read the list again so the counts are right. */
   const run = async (go, done) => {
     setSaid('');
     const r = await go();
     await read();
-    setSaid(r.ok ? done : r.why === 'answered' || r.why === 'pickup' ? whyNot(r.why) : clothes.plainWhy(r.why));
+    setSaid(r.ok ? done : r.why === 'moved' ? store.WHY.moved : r.why === 'answered' || r.why === 'pickup' ? whyNot(r.why) : clothes.plainWhy(r.why));
     return r;
   };
   const open = (id, where) => {
@@ -59,7 +64,7 @@ export default function ClothesMinistry({ io = ROADS, now = clothes.today() }) {
           {PARTS.map(([key, words]) => (
             <button key={key} type="button" aria-pressed={part === key} className={`${part === key ? ON : BTN} focus:outline`} onClick={() => open(null, key)}>
               {words}
-              {key === 'gifts' && gifts.length > 0 ? ` (${gifts.length})` : ''}
+              {waiting[key] > 0 ? ` (${waiting[key]})` : ''}
             </button>
           ))}
         </div>
@@ -79,7 +84,8 @@ export default function ClothesMinistry({ io = ROADS, now = clothes.today() }) {
       )}
       {had && part === 'give' && <GiveOut key={person || 'any'} {...all} start={person} onPerson={(id) => open(id, 'people')} />}
       {had && part === 'gifts' && <BeingGiven gifts={gifts} io={io} run={run} />}
-      {had && part === 'in' && <CameIn {...all} given={had.given} />}
+      {had && part === 'chosen' && <Chosen takes={takes} io={io} run={run} />}
+      {had && part === 'in' && <CameIn {...all} given={had.given} takes={takes} firsts={had.firsts} />}
       {had && part === 'people' && <People {...all} start={person} onGive={(id) => open(id, 'give')} />}
       {had && part === 'spread' && <HowItIsSpread {...had} now={now} withPeople={people} onPerson={(id) => open(id, 'people')} />}
     </section>

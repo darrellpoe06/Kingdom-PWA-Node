@@ -70,6 +70,17 @@ const NOTE = {
   servesoon: { title: 'You are serving soon', body: 'Tap to see when and where.', to: '/lovecorner/app/?view=church&sub=ministries' },
   serveoff: { title: 'A time you were serving is called off', body: 'Tap to see your day.', to: '/lovecorner/app/?view=church&sub=ministries' },
   clothespickup: { title: 'We have a time to pick up what you are giving', body: 'Tap to see when.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  clotheschosen: {
+    title: 'Somebody chose clothes in the store',
+    body: 'Tap to see what to keep, and for whom.',
+    to: '/lovecorner/app/?view=church&sub=clothes',
+  },
+  clothesbring: {
+    title: 'Somebody would like what you are giving',
+    body: 'Please bring it to the church. Tap to see it.',
+    to: '/lovecorner/app/?view=church&sub=ministries',
+  },
+  clothesgone: { title: 'News about clothes you chose', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=ministries' },
   teamnote: { title: 'Your ministry team wrote', body: 'Tap to read it.', to: '/lovecorner/app/?view=church&sub=ministries' },
   clothes: { title: 'Somebody is giving clothes', body: 'Tap to see it, and say when it comes.', to: '/lovecorner/app/?view=church&sub=clothes' },
   clothescame: { title: 'News about what you gave', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=ministries' },
@@ -145,6 +156,7 @@ export const RINGS = Object.freeze({
   serve: 'serve_to_ring', // asked to serve, cannot, or a time called off (0476, 0478)
   'team-note': 'notes_to_ring', // a team wrote to one another (0476)
   clothes: 'clothes_to_ring', // given from the app, answered, or a pickup set (0477, 0478)
+  'clothes-chosen': 'clothes_chosen_to_ring', // chosen in the store, or not there after all (0479)
   'home-ask': 'asks_to_ring', // somebody not matched to a home wrote, or was answered (0435)
 });
 const OTHERS = ['application', 'tenant-form', 'application-moved', 'application-message', 'home-question'];
