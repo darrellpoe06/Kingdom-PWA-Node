@@ -7946,6 +7946,21 @@
       "notes": "Darrell: Why don't Christina see the same page on the Big Picture"
     },
     {
+      "id": "ll691-household-of-faith",
+      "date": "2026-12-31",
+      "task": "Lesson L691: give to each other first, then to the community",
+      "drs": [
+        "DR-2612"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll408-nas-13d56e83",
       "date": "2026-12-15",
       "task": "L408 Ezekiel's Valley of Dry Bones — Overcoming Despair Through Yahweh’s Power: a Living Lesson built on the NAS by the lesson builder from row(s) 82b63cfc, written by tower-left",
