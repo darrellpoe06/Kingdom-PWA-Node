@@ -10,7 +10,11 @@ import { SPECIALTIES, POPULATIONS, applicantName, normalizePacket } from './tlc-
 export const ROSTER_ROLE_DEFAULT = 'Specialist';
 export const ROSTER_FALLBACK_URL = 'https://tlctherapysolutions.me/find-your-therapist-flexible-career-opportunities-african-american-women-men-multicultural-illinois-communities';
 
-const norm = (s) => String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const flat = (s) => String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// One person is one card, with or without the title before the name or the letters after it (DR-2616).
+const norm = (s) => flat(String(s || '').split(',')[0].replace(/^\s*dr\.?\s+/i, ''));
+/** The letters after a name: 'Ann Lee, LCSW' -> 'LCSW'. */
+export const lettersOf = (name) => String(name || '').split(',').slice(1).join(',').trim();
 
 // Pure: a live row → the card shape TLC_TEAM uses. No photo → no card image
 // (the surfaces already render an empty frame gracefully).
@@ -36,7 +40,7 @@ export function mergeRoster(seed, live) {
   const used = new Set();
   for (const s of Array.isArray(seed) ? seed : []) {
     const hit = byName.get(norm(s.name));
-    if (hit) { out.push({ ...s, ...hit }); used.add(norm(s.name)); } else out.push({ ...s, live: false });
+    if (hit) { out.push({ ...s, ...hit, name: lettersOf(hit.name) ? hit.name : s.name }); used.add(norm(s.name)); } else out.push({ ...s, live: false });
   }
   for (const c of liveCards) if (!used.has(norm(c.name))) out.push(c);
   return out;
