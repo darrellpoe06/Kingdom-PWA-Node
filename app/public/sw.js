@@ -365,7 +365,7 @@ function tidy() {
   }).then(function (all) {
     if (all.some(function (x) { return !x; })) return undefined;
     return keepStart().then(function () { return caches.keys(); }).then(function (keys) {
-      return Promise.all(keys.slice(0, keys.indexOf(CACHE)).filter(function (k) { return k.indexOf(KEEP_PREFIX) !== 0; }).map(function (k) { return caches.delete(k); }));
+      return Promise.all(keys.slice(0, keys.indexOf(CACHE)).filter(function (k) { return k !== CACHE && k.indexOf(KEEP_PREFIX) !== 0; }).map(function (k) { return caches.delete(k); }));
     });
   });
 }
