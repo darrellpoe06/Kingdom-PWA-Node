@@ -14,10 +14,10 @@ const serif = { fontFamily: '"Fraunces", serif' };
 export function ProfileAvatar({ profile, size = 48 }) {
   const px = `${size}px`;
   if (profile?.photoThumb) {
-    return <img src={profile.photoThumb} alt="" width={size} height={size} className="rounded-full object-cover border border-[#E8E4DC]" style={{ width: px, height: px }} />;
+    return <img src={profile.photoThumb} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover border border-[#E8E4DC]" style={{ width: px, height: px }} />;
   }
   return (
-    <span aria-hidden="true" className="inline-flex items-center justify-center rounded-full bg-[#F2F4EC] border border-[#E8E4DC] text-[#5A6E3D] font-semibold" style={{ width: px, height: px, fontSize: `${Math.round(size * 0.38)}px` }}>
+    <span aria-hidden="true" className="shrink-0 inline-flex items-center justify-center rounded-full bg-[#F2F4EC] border border-[#E8E4DC] text-[#5A6E3D] font-semibold" style={{ width: px, height: px, fontSize: `${Math.round(size * 0.38)}px` }}>
       {initialsOf(profile?.displayName)}
     </span>
   );

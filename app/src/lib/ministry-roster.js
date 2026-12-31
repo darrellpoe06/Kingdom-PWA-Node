@@ -161,11 +161,24 @@ export async function removeMinistryMember(id) {
 
 /** The jobs every ministry has. What a person does on the team (camera, door, meals) is typed beside it. */
 export const MINISTRY_JOBS = Object.freeze([
-  ['leader', 'Leader', 'Runs this ministry: keeps the team, sets the plan, and answers for the work.'],
-  ['assistant', 'Assistant', 'Helps the leader run it, and covers when the leader is away.'],
+  ['leader', 'Leader', 'Leads this ministry with the team. More than one person can lead.'],
+  ['assistant', 'Assistant', 'Learns from the leader, and covers when the leader is away.'],
   ['member', 'On the team', 'Serves when scheduled, and tells the leader early if they cannot.'],
 ]);
-export const jobWords = (job) => MINISTRY_JOBS.find(([k]) => k === job) || MINISTRY_JOBS[2];
+/** Two or more who lead are counted, Leader 1, Leader 2: a count, not a rank. Each is gone to directly (DR-2591). */
+const TOGETHER = {
+  leader: 'Leads side by side with the others. Go to them directly.',
+  assistant: 'Learns from those who lead, and covers when they are away.',
+  member: 'Serves when scheduled, and tells one of those who lead early if they cannot.',
+};
+export const jobWords = (job, leaders = 1, nth = 0) => {
+  const [key, name, what] = MINISTRY_JOBS.find(([k]) => k === job) || MINISTRY_JOBS[2];
+  return leaders > 1 ? [key, key === 'leader' && nth ? `${name} ${nth}` : name, TOGETHER[key]] : [key, name, what];
+};
+/** Pure. Which leader a row is, counted in the order shown; 0 for anyone who does not lead. */
+export const whichLeader = (rows, row) => (rows || []).filter((r) => r.job === 'leader').indexOf(row) + 1;
+/** Pure. How many lead, from rows that carry a job. */
+export const howManyLead = (rows) => (rows || []).filter((r) => r.job === 'leader').length;
 
 const here = () => churchInstanceId();
 /** { media: [{ name, job, duties, picture, mine }] } for people in the church; {} when it could not be read. */

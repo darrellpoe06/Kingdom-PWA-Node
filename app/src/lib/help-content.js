@@ -731,6 +731,18 @@ export const HELP = {
     why: 'The buildings are a gift to the community and a real resource. Booking them cleanly serves the neighborhood without chaos or collisions.',
     section: 'church',
   },
+  'church:posts': {
+    title: 'From the Office',
+    tag: 'What the church office puts up each week.',
+    what: 'The Bible study class points, the Bible trivia with every week behind it, the Bible reading, the calendar, the letter and the flyers, read from the church’s own website.',
+    how: [
+      'Tap a picture to make it larger.',
+      'Read the trivia question, then tap Show the answer.',
+      'Tap Show older weeks to go back.',
+    ],
+    why: 'What the office works on each week is easy to find, without leaving the app.',
+    section: 'church',
+  },
   'church:movies': {
     title: 'Movie Night',
     tag: 'Pick the exact seat you want.',

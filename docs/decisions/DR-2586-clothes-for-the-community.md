@@ -33,7 +33,7 @@ One person with a phone can run the table, and the office can see how the people
 
 | Where | What | Next |
 | --- | --- | --- |
-| Every surface | The tab, the phone's sheet, Access, help, Ministries, what each area opens | done |
+| Every surface | The tab, the phone's sheet, Access, help, what each area opens; the Ministries page said "no page yet" on the first day and now opens it (Darrell, 2026-12-31) | done |
 | Every person | Whoever runs it, the office, a member, staff, another church | done |
 | Not in the app yet | Writing it down with no signal, at a shelter or on the street | open; re-review: 2027-01-07 |
 | Not in the app yet | A list the community sees of what is needed most | open: the deacon says whether he wants it; re-review: 2027-01-14 |

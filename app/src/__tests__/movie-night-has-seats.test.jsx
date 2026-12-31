@@ -18,8 +18,10 @@ import {
   readRows,
   rowLetter,
   seatWords,
+  seatsWords,
 } from '../lib/movie-night.js';
 
+vi.mock('../lib/movie-vote.js', async (real) => ({ ...(await real()), picks: async () => ({ ok: true, data: [] }), allPicks: async () => ({ ok: true, data: [] }) }));
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const room = {
   sections: [
@@ -113,6 +115,10 @@ describe('picking a seat', () => {
     await press(button('Right · 2 open'));
     await press(seat('2-1-1'));
     await press(seat('2-1-1'));
+    expect(box.querySelector('[data-testid="seat-cart"]').textContent).toContain('2 seats: Left, row A, seats 1 and 2');
+    expect(button('Left · 3 open · 2 yours')).toBeTruthy();
+    expect(button('Hold my seats')).toBeUndefined();
+    await press(button('Continue'));
     await type(field('Your name'), 'Ann');
     await type(field('Your cell'), '2175550101');
     await press(button('Hold my seats'));
@@ -120,14 +126,22 @@ describe('picking a seat', () => {
     expect(box.querySelector('[data-testid="held"]').textContent).toContain('ABCD2345');
     expect(keptCodes()).toEqual(['ABCD2345']);
     const mine = box.querySelector('[data-testid="my-seats"]').textContent;
-    expect(mine).toContain('Left, row A, seat 1; Left, row A, seat 2');
+    expect(mine).toContain('Left, row A, seats 1 and 2');
     expect(mine).toContain('Give $10');
+    expect(box.querySelector('[data-testid="ticket"]').textContent).toContain('ABCD2345Show this at the door.');
+    const where = box.querySelector('[data-testid="where-you-sit"]');
+    expect([...where.querySelectorAll('[data-dot]')].filter((d) => d.className.includes('bg-[#1A1815]')).map((d) => d.dataset.dot)).toEqual(['1-1-1', '1-1-2']);
     expect([...box.querySelectorAll('[data-testid="how-to-give"] a')].map((a) => a.textContent)).toEqual(['Zelle', 'Cash App', 'Givelify', 'PayPal']);
   });
   it('does not send less than the gift, and lets a person give more', async () => {
     const api = make();
     await show(<MovieNight api={api} />);
+    expect(button('Continue').disabled).toBe(true);
     await press(seat('1-1-1'));
+    await press(button('Continue'));
+    await press(button('Change my seats'));
+    expect(seat('1-1-1').getAttribute('aria-pressed')).toBe('true');
+    await press(button('Continue'));
     await type(field('Your gift'), '4');
     await press(button('Hold my seats'));
     expect(api.askForSeats).not.toHaveBeenCalled();
@@ -141,11 +155,51 @@ describe('picking a seat', () => {
     await show(<MovieNight api={api} />);
     await press(seat('1-1-1'));
     await press(seat('1-1-2'));
+    await press(button('Continue'));
     await press(button('Hold my seats'));
     expect(box.querySelector('[role="alert"]').textContent).toContain('just took one');
     expect(seat('1-1-2').getAttribute('aria-pressed')).toBe('true');
     expect(seat('1-1-1').getAttribute('aria-pressed')).toBe('false');
     expect(api.openNights).toHaveBeenCalledTimes(2);
+  });
+  it('says several seats the short way', () => {
+    expect(seatsWords(room, ['1-1-2', '1-1-1', '1-1-3', '2-1-1'])).toBe('Left, row A, seats 1, 2 and 3; Right, row A, seat 1');
+  });
+  it('draws the whole room at once: every seat, which are gone, and which are mine', async () => {
+    await show(<MovieNight api={make()} />);
+    await press(seat('1-1-1'));
+    const dot = (id) => box.querySelector(`[data-dot="${id}"]`).className;
+    expect(box.querySelectorAll('[data-dot]')).toHaveLength(7);
+    expect(dot('1-1-1')).toContain('bg-[#1A1815]');
+    expect(dot('1-1-3')).toContain('bg-[#8A857C]');
+    expect(dot('2-1-2')).toContain('border');
+  });
+  it('on a wide screen shows every seat in the house at once, larger or smaller', async () => {
+    globalThis.ResizeObserver = class {
+      constructor(f) {
+        this.f = f;
+      }
+      observe() {
+        this.f([{ contentRect: { width: 700 } }]);
+      }
+      disconnect() {}
+    };
+    await show(<MovieNight api={make()} />);
+    delete globalThis.ResizeObserver;
+    expect(box.querySelectorAll('[data-seat]')).toHaveLength(7);
+    await press(seat('1-1-1'));
+    await press(seat('2-1-1'));
+    expect(box.querySelector('[data-testid="seat-cart"]').textContent).toContain('Left, row A, seat 1; Right, row A, seat 1');
+    const was = parseInt(seat('1-1-1').style.width, 10);
+    await press(box.querySelector('[aria-label="Larger seats"]'));
+    expect(parseInt(seat('1-1-1').style.width, 10)).toBe(was + 8);
+  });
+  it('says how full it is, and that it is full', async () => {
+    await show(<MovieNight api={make()} />);
+    expect(box.querySelector('[aria-label="1 of 6 seats are held"]')).toBeTruthy();
+    const taken = ['1-1-1', '1-1-2', '1-1-3', '1-2-1', '2-1-1', '2-1-2'];
+    await show(<MovieNight key="full" api={make({ openNights: async () => ({ ok: true, data: [{ ...night, taken }] }) })} />);
+    expect(box.textContent).toContain('Every seat is held. All 6 are taken.');
   });
   it('turns nobody away for not giving', async () => {
     const api = make();
@@ -246,6 +300,18 @@ describe('running it', () => {
     expect(sent[0]).toBe('i1');
     expect(sent[1]).toMatchObject({ starts_at: '2027-01-13T01:00:00.000Z', min_cents: 500, status: 'open', room: { wheel: ['1-1-1', '1-1-2'] } });
     expect(sent[1].room.sections[2]).toEqual({ name: 'Middle', rows: [4, 4] });
+  });
+  it('starts the sanctuary with the rows counted from the picture, and leaves the right side to be counted', async () => {
+    await show(<MovieOffice api={office({ nightsWeKeep: async () => ({ ok: true, data: [] }) })} isOffice />);
+    await press(button('Plan a movie night'));
+    await press(button('Start with those rows'));
+    expect(box.textContent).toContain('The room: 356 seats');
+    expect(button('Start with those rows')).toBeUndefined();
+    expect([...box.querySelectorAll('[aria-label="Which part of the room"] button')].map((b) => b.textContent)).toEqual(['Left side · 105 open', 'Left middle · 126 open', 'Right middle · 125 open']);
+    const sides = [...box.querySelectorAll('input')].filter((i) => i.placeholder === '10, 10, 12' && i.value === '');
+    expect(sides).toHaveLength(1);
+    await type(sides[0], '7, 7');
+    expect(box.textContent).toContain('The room: 370 seats');
   });
   it('shows the day, says when a room is taken, and picks another day', async () => {
     const church = { services: [{ id: 'w', day: 'Wednesday', time: '6:00 PM', label: 'Bible Study' }] };
