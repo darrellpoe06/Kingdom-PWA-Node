@@ -6669,6 +6669,21 @@
       "notes": "Spoken the same day; built the same session."
     },
     {
+      "id": "move-everybody-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Move everybody on every team and put them under a leader",
+      "drs": [
+        "DR-2603"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "l586-lying-lips-2239",
       "date": "2026-12-23",
       "task": "L586 Lying Lips Are Abomination",

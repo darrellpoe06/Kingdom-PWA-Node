@@ -29,7 +29,7 @@ import { MINISTRY_ROSTER_NOTE, matchesMinistry, ministryName, shownMinistries } 
 import { MinistryRoster } from './MinistryRoster.jsx';
 import { MinistryLeaders } from './MinistryLeads.jsx';
 import { loadMinistryLeaders } from '../lib/ministry-roster.js';
-import { loadAsks, loadTeams, signedInNow } from '../lib/ministry-join.js';
+import { loadArranges, loadAsks, loadTeams, signedInNow } from '../lib/ministry-join.js';
 import TeamFaces from './ministry/TeamFaces.jsx';
 import { JoinBoard, JoinForm } from './ministry/JoinMinistry.jsx';
 import AuthModal from './AuthModal.jsx';
@@ -48,6 +48,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
   const [leaders, setLeaders] = useState({});
   // Everybody on each team (0472). Null until it is read; the leaders alone stand in for it.
   const [teams, setTeams] = useState(null);
+  const [mayMove, setMayMove] = useState(() => () => false); // which teams the person signed in may arrange (0474)
   const [asks, setAsks] = useState([]);
   const [signedIn, setSignedIn] = useState(false);
   const [asking, setAsking] = useState(''); // the ministry somebody is asking to join
@@ -56,8 +57,11 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
   const readAsks = useCallback(() => loadAsks().then((a) => a && setAsks(a)), []);
   const readPeople = useCallback(() => {
     signedInNow().then(setSignedIn);
-    loadMinistryLeaders().then(setLeaders).catch(() => {});
+    loadMinistryLeaders()
+      .then(setLeaders)
+      .catch(() => {});
     loadTeams().then((t) => t && setTeams(t));
+    loadArranges().then((may) => setMayMove(() => may));
     return readAsks();
   }, [readAsks]);
   useEffect(() => {
@@ -89,7 +93,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
       </div>
       {sections(m).map(([id, title]) =>
         teams ? (
-          <TeamFaces key={id} rows={teams[id]} title={title} />
+          <TeamFaces key={id} rows={teams[id]} title={title} name={m.name} ministry={id} mayMove={mayMove(id)} onMoved={readPeople} />
         ) : leaders[id]?.length ? (
           <div key={id} className="space-y-2">
             {title && <h4 className="text-base font-semibold text-[#1A1815]">{title}</h4>}
@@ -115,7 +119,9 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
             Open {m.name}
           </button>
         ) : (
-          <span className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] self-center">{m.kept ? 'Opens for whoever runs it' : 'No page in the app yet'}</span>
+          <span className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] self-center">
+            {m.kept ? 'Opens for whoever runs it' : 'No page in the app yet'}
+          </span>
         )}
         <button
           type="button"
@@ -187,7 +193,9 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
       </label>
 
       {!query && <JoinBoard asks={asks} read={readAsks} />}
-      {loginOpen && <AuthModal open onClose={() => setLoginOpen(false)} onSignedIn={() => (setLoginOpen(false), setSignedIn(true), readPeople())} mode="signup" />}
+      {loginOpen && (
+        <AuthModal open onClose={() => setLoginOpen(false)} onSignedIn={() => (setLoginOpen(false), setSignedIn(true), readPeople())} mode="signup" />
+      )}
 
       {shown.length === 0 && (
         <p className="text-sm text-[#5A5751]">
