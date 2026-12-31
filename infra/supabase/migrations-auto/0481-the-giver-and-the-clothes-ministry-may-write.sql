@@ -2,7 +2,7 @@
 -- 0481 -- the person giving clothes and whoever runs the clothes ministry may message each other (DR-2617)
 -- =============================================================================
 -- Darrell, 2026-12-31: "be able to send something to Deacon Smith as a message through the app so they can communicate through DM."
--- 0386's rule (DR-2328) word for word, with one more way in: clothes_between() (0480). Somebody who was cut off stays cut off. IDEMPOTENT.
+-- 0096's rule as 0386 left it (DR-0181, DR-0076, DR-2328), word for word, with one more way in: clothes_between() (0480). Somebody who was cut off stays cut off. IDEMPOTENT.
 -- =============================================================================
 BEGIN;
 SET LOCAL check_function_bodies = off;
