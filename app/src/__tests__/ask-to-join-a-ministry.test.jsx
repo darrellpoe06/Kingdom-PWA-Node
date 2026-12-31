@@ -28,7 +28,17 @@ const { teamTree } = await import('../lib/ministry-join.js');
 const { ChurchMinistries } = await import('../components/ChurchMinistries.jsx');
 const { messageWords } = await import('../../functions/api/rental-alert.js');
 
-const who = (id, ministry, name, job = 'member', more = {}) => ({ id, ministry, name, job, part: null, picture: null, serves_with: null, mine: false, ...more });
+const who = (id, ministry, name, job = 'member', more = {}) => ({
+  id,
+  ministry,
+  name,
+  job,
+  part: null,
+  picture: null,
+  serves_with: null,
+  mine: false,
+  ...more,
+});
 let box, root;
 beforeEach(() => {
   Object.assign(db, { signed: true, teams: [], asks: [], calls: [], answer: { id: 'a1' } });
@@ -54,7 +64,12 @@ const write = (el, v) =>
 const card = (name) => [...box.querySelectorAll('div.space-y-1\\.5')].find((d) => d.textContent.startsWith(name));
 
 describe('the team stands under whoever leads it', () => {
-  const two = [who('1', 'media', 'Lead Bo', 'leader'), who('2', 'media', 'Lead Vi', 'leader'), who('3', 'media', 'Cam Reed', 'member', { serves_with: '2' }), who('4', 'media', 'Lee Park')];
+  const two = [
+    who('1', 'media', 'Lead Bo', 'leader'),
+    who('2', 'media', 'Lead Vi', 'leader'),
+    who('3', 'media', 'Cam Reed', 'member', { serves_with: '2' }),
+    who('4', 'media', 'Lee Park'),
+  ];
   it('one leader has the whole team; with two, each has their own and the rest are the team’s', () => {
     expect(teamTree([two[0], two[2], two[3]]).led[0].people.map((p) => p.name)).toEqual(['Cam Reed', 'Lee Park']);
     const t = teamTree(two);
@@ -113,7 +128,19 @@ describe('asking to join', () => {
 });
 
 describe('the board at the top', () => {
-  const ask = (more) => ({ id: 'a1', ministry: 'band', status: 'asked', asked_at: '2026-12-31T15:00:00Z', name: 'Pat Example', mine: false, answers: false, member: true, picture: null, words: [{ id: 'w1', mine: false, from_asker: true, name: 'Pat Example', body: 'I play bass.', at: '2026-12-31T15:00:00Z' }], ...more });
+  const ask = (more) => ({
+    id: 'a1',
+    ministry: 'band',
+    status: 'asked',
+    asked_at: '2026-12-31T15:00:00Z',
+    name: 'Pat Example',
+    mine: false,
+    answers: false,
+    member: true,
+    picture: null,
+    words: [{ id: 'w1', mine: false, from_asker: true, name: 'Pat Example', body: 'I play bass.', at: '2026-12-31T15:00:00Z' }],
+    ...more,
+  });
   it('the team reads and writes back; only whoever answers for it is offered the answer', async () => {
     db.asks = [ask()];
     await draw();

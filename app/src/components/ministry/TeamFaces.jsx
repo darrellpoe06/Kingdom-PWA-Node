@@ -17,7 +17,9 @@ function Faces({ people, label }) {
             <ProfileAvatar profile={{ displayName: p.name, photoThumb: p.picture }} size={36} />
             <span className="text-sm text-[#1A1815] min-w-0">
               {p.name}
-              {(p.job === 'assistant' || p.part) && <span className="block text-sm text-[#5A5751]">{[p.job === 'assistant' && 'Assistant', p.part].filter(Boolean).join(' · ')}</span>}
+              {(p.job === 'assistant' || p.part) && (
+                <span className="block text-sm text-[#5A5751]">{[p.job === 'assistant' && 'Assistant', p.part].filter(Boolean).join(' · ')}</span>
+              )}
             </span>
           </li>
         ))}

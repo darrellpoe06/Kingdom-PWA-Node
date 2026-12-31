@@ -40,7 +40,14 @@ export async function loadAsks() {
 export const ringForJoin = (key, send = typeof fetch === 'function' ? fetch : null) =>
   send
     ? Promise.resolve()
-        .then(() => send('/api/rental-alert', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'join', key }) }))
+        .then(() =>
+          send('/api/rental-alert', {
+            method: 'POST',
+            keepalive: true,
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ kind: 'join', key }),
+          })
+        )
         .catch(() => null)
     : Promise.resolve(null);
 

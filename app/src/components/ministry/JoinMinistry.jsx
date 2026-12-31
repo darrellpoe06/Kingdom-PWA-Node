@@ -60,7 +60,14 @@ export function JoinForm({ ministry, name, groups = null, signedIn, onSignIn, on
       )}
       <label className="block text-base text-[#1A1815]">
         Tell them about you
-        <textarea rows={3} maxLength={2000} className={FIELD} value={words} onChange={(e) => setWords(e.target.value)} placeholder="What you would like to do, and what days work for you." />
+        <textarea
+          rows={3}
+          maxLength={2000}
+          className={FIELD}
+          value={words}
+          onChange={(e) => setWords(e.target.value)}
+          placeholder="What you would like to do, and what days work for you."
+        />
       </label>
       <p className="text-sm text-[#5A5751]">This goes to the team, whoever leads it, and the church office. They write back to you right here.</p>
       <div className="flex flex-wrap gap-2">
@@ -98,7 +105,12 @@ function OneAsk({ ask, label, onChanged }) {
   const waiting = ask.status === 'asked';
   return (
     <li className="border border-[#E8E4DC] bg-white p-3 space-y-2" data-testid="join-ask">
-      <button type="button" aria-expanded={open} className="w-full min-h-[44px] flex items-start gap-3 text-left focus:outline focus:outline-2 focus:outline-[#B85838]" onClick={() => setOpen((x) => !x)}>
+      <button
+        type="button"
+        aria-expanded={open}
+        className="w-full min-h-[44px] flex items-start gap-3 text-left focus:outline focus:outline-2 focus:outline-[#B85838]"
+        onClick={() => setOpen((x) => !x)}
+      >
         <ProfileAvatar profile={{ displayName: ask.name, photoThumb: ask.picture }} size={44} />
         <span className="min-w-0 flex-1">
           <span className="block text-base text-[#1A1815]">
@@ -126,7 +138,12 @@ function OneAsk({ ask, label, onChanged }) {
             Write back
             <textarea rows={2} maxLength={2000} className={FIELD} value={words} onChange={(e) => setWords(e.target.value)} />
           </label>
-          <button type="button" className={GO} disabled={busy || !words.trim()} onClick={async () => (await run(() => sayOnAsk(ask.id, words))) && setWords('')}>
+          <button
+            type="button"
+            className={GO}
+            disabled={busy || !words.trim()}
+            onClick={async () => (await run(() => sayOnAsk(ask.id, words))) && setWords('')}
+          >
             Send
           </button>
           {waiting && ask.answers && (
@@ -140,7 +157,12 @@ function OneAsk({ ask, label, onChanged }) {
             </div>
           )}
           {waiting && ask.mine && (
-            <button type="button" className={PLAIN} disabled={busy} onClick={() => (sure === 'back' ? run(() => answerAsk(ask.id, 'taken-back')) : setSure('back'))}>
+            <button
+              type="button"
+              className={PLAIN}
+              disabled={busy}
+              onClick={() => (sure === 'back' ? run(() => answerAsk(ask.id, 'taken-back')) : setSure('back'))}
+            >
               {sure === 'back' ? 'Yes, take it back' : 'Take it back'}
             </button>
           )}
@@ -183,7 +205,12 @@ export function JoinBoard({ asks, read }) {
       </h3>
       {list(waiting)}
       {answered.length > 0 && (
-        <button type="button" aria-expanded={older} className="min-h-[44px] text-sm underline text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" onClick={() => setOlder((x) => !x)}>
+        <button
+          type="button"
+          aria-expanded={older}
+          className="min-h-[44px] text-sm underline text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
+          onClick={() => setOlder((x) => !x)}
+        >
           {older ? 'Hide the answered ones' : `See the answered ones (${answered.length})`}
         </button>
       )}
