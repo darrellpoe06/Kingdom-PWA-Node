@@ -375,6 +375,13 @@ describe('the sanctuary is drawn as it looks (DR-2614)', () => {
     expect(x[0] < x[1] && x[1] < x[2] && x[2] < x[3]).toBe(true);
     const lowest = Math.max(...plan.parts.slice(0, 4).flatMap((p) => p.seats.map((s) => s.y)));
     expect(plan.parts[4].seats[0].y).toBeGreaterThan(lowest);
+    // The main doors, where most people come in: at the back on both sides, touching no chair.
+    const main = plan.around.filter((o) => o.words === 'Main doors');
+    expect(main.map((o) => Math.sign(o.x + o.w / 2))).toEqual([-1, 1]);
+    for (const o of main) {
+      expect(o.y).toBeGreaterThan(lowest);
+      expect(seats.some((s) => s.x > o.x - 0.6 && s.x < o.x + o.w + 0.6 && s.y > o.y - 0.6 && s.y < o.y + o.h + 0.6)).toBe(false);
+    }
   });
   it('a part the office adds still shows, and a room nobody described is drawn as before', () => {
     const more = planOf({ ...room, sections: [...room.sections, { name: 'Folding chairs', rows: [8] }] });

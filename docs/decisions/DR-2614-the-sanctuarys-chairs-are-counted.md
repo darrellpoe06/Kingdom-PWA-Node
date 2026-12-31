@@ -41,7 +41,7 @@ Nobody has to count the room before the first movie night.
 | Every surface | The office's room, the seat map on a phone and a computer, who is coming | done |
 | Every person | Whoever runs the night sees the limit; a visitor sees the seats | done |
 | Not in the app yet | People coming for any open seat are counted against 903 on the list, and not stopped | open: we turn nobody away in the app; re-review: 2027-01-08 |
-| Not in the app yet | The way in at the back is not drawn: the photos do not show which corner it is | open: Darrell; re-review: 2027-01-08 |
+| Not in the app before | The way most people come in. Darrell marked it on the picture: the main doors at the back on both sides, under the balcony | closed here |
 | What was already there | Typing rows, closing a seat, wheelchair spaces | kept |
 | What could be lost | A seat somebody holds: no night was saved yet | none |
 | Every road in | A new night | done |

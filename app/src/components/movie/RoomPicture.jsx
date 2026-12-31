@@ -17,7 +17,7 @@ export function Around({ plan, words = true, size = 1.05 }) {
           y={o.y + o.h / 2}
           dy="0.35em"
           textAnchor="middle"
-          fontSize={size}
+          fontSize={o.small ? size * 0.78 : size}
           fontWeight="700"
           fill={o.is === 'screen' ? '#fff' : o.is === 'words' ? 'currentColor' : INK}
         >
