@@ -1,0 +1,85 @@
+{
+ "lesson": "ll618-the-word-was-made-flesh-a-christmas-sermon-a-critic-and-not",
+ "sources": [
+  {
+   "link": "https://youtu.be/z7G9WQsCt34?is=SVo0M-wI4s_Sd1oW",
+   "row": "de62ed99-5fca-4af0-b19f-43f37824170f",
+   "sent": "2026-12-24"
+  }
+ ],
+ "people": [
+  {
+   "name": "The speaker",
+   "who": "Not named in the text",
+   "said": [
+    {
+     "point": "The exact day and month of Jesus' birth are not known from the Bible, but God moved on the minds of people to preserve a day to reflect on His birth.",
+     "weight": 3,
+     "young": "We don't know the exact day Jesus was born, but we know He is very important. So, we have a special day to think about Him and remember how He came to help us.",
+     "detail": "The speaker emphasizes that while the Bible does not specify the exact date of Jesus' birth, it is important to pause and reflect on His birth at some point in the year. They mention the preservation of records around the year of His death and the lack of biblical support for a specific date of birth.",
+     "real": {
+      "stands": "we did not find it"
+     },
+     "word": "The speaker notes that the Bible does not specify the exact day of Jesus' birth, yet emphasizes the importance of commemorating His birth. This reflects a broader theological discussion about the significance of traditions and their role in Christian practice. The Word teaches that while the exact date is not given, the celebration of Jesus' birth serves as a reminder of His incarnation and the salvation He brings. \"For unto you is born this day in the city of David a Saviour, which is Christ the Lord.\" (Luke 2:11)"
+    },
+    {
+     "point": "The speaker argues against the idea of a select few being saved, emphasizing that God desires all people to be saved.",
+     "weight": 3,
+     "young": "God wants everyone to be saved, not just a few special people.",
+     "detail": "The speaker cites passages like 1 Timothy 2:3-4, 2 Peter 3:9, 1 John 2:2, and Revelation 22:17 to argue against the concept of a limited atonement or election.",
+     "real": {
+      "stands": "bears it out",
+      "known": "The main arguments against limited atonement emphasize biblical passages that show God's desire for all people to be saved and Jesus' death for all humanity, not just the elect.",
+      "settled": false,
+      "from": [
+       {
+        "title": "What are the main arguments against limited atonement?",
+        "url": "https://www.gotquestions.org/arguments-against-limited-atonement.html",
+        "by": "the open web",
+        "kind": "web"
+       },
+       {
+        "title": "Limited atonement—is it biblical? - GotQuestions.org",
+        "url": "https://www.gotquestions.org/limited-atonement.html",
+        "by": "the open web",
+        "kind": "web"
+       },
+       {
+        "title": "25 Biblical Passages Against Limited Atonement - Patheos",
+        "url": "https://www.patheos.com/blogs/davearmstrong/2016/12/biblical-evidence-limited-atonement.html",
+        "by": "the open web",
+        "kind": "web"
+       },
+       {
+        "title": "'Challenging Limited Atonement: Unveiling Biblical Truths'",
+        "url": "https://biblebasedliving.com/arguments-against-limited-atonement",
+        "by": "the open web",
+        "kind": "web"
+       }
+      ]
+     },
+     "word": "The speaker argues against the concept of limited atonement, emphasizing that God desires all people to be saved. This aligns with biblical passages that highlight God's universal love and desire for salvation for all humanity. The Word clearly states that God desires all people to be saved and to come to the knowledge of the truth. \"Who will have all men to be saved, and to come unto the knowledge of the truth.\" (1 Timothy 2:4)"
+    }
+   ]
+  }
+ ],
+ "meets": [
+  {
+   "lesson": "ll641-to-the-law-and-to-the-testimony-the-word-as-the-measuring",
+   "name": "The speaker",
+   "how": "agrees with",
+   "why": "Both speakers emphasize the importance of focusing on the character of God and the teachings of the Bible rather than getting caught up in debates about specific dates or doctrines that are not explicitly supported by the text."
+  }
+ ],
+ "written": {
+  "rules": 2,
+  "looked_up": 2,
+  "at": "2026-12-31",
+  "by": "tower-right",
+  "asked": "Keep what the people are saying: the major points once each, the inside detail that shows how it really works, their own perspective, and the Word around it. Where two of them go against each other, show both.",
+  "smaller_points_left_in_the_source": 0,
+  "source_words": 2433,
+  "characters_past_the_window": 0,
+  "redo": "1246bd83-5386-4385-a2fa-9bd3fad2845e"
+ }
+}
