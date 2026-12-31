@@ -171,6 +171,10 @@ export default function PlanAhead({ church, things, run, onStart }) {
     }
   };
   const make = async (order) => {
+    if (order && !/^\d\d:\d\d/.test(order.start_time || '') && new Date(`${order.service_date}T12:00`).getDay() !== 0) {
+      setSaid('That service has no start time yet. Set it in the Order of Service first.');
+      return;
+    }
     setSaid('Making the plan…');
     const lines = order ? await linesOf(order.id) : [];
     const at = order

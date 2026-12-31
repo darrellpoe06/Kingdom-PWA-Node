@@ -196,6 +196,16 @@ export function postedStartTimes(serviceType, services = []) {
   return services.filter((s) => s && s.day === day).map((s) => clockTo24(s.time)).filter(Boolean);
 }
 
+// The one time a service is known to start: its own weekday's posted time. A
+// service on any other day has no usual time, so it is asked and never filled
+// in (DR-2585: New Year's Eve, a Thursday night, was filed at Sunday's 11:00).
+export function usualStart(serviceType, date, services = []) {
+  const posted = postedStartTimes(serviceType, services);
+  return posted.length === 1 && !dayMismatch(date, serviceType) ? posted[0] : '';
+}
+/** An order dated off its own day that still carries that day's time: nobody chose it. */
+export const timeToCheck = (p, services = []) => !!p?.id && dayMismatch(p.serviceDate, p.serviceType) && (!p.startTime || postedStartTimes(p.serviceType, services).includes(String(p.startTime).slice(0, 5)));
+
 // --- One live order, carried forward (pure) ---------------------------------
 // Darrell 2026-10-15: "We need to edit the last one or update the last one and
 // archive the previous ones... We should not have repeated start from scratch
