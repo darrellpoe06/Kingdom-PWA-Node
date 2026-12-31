@@ -6,7 +6,7 @@ export const CHURCH_AREAS = Object.freeze([
   { key: 'write:calendar', name: 'Church calendar', note: 'Puts dates on the calendar, takes them down, and names who posts for a ministry.' },
   { key: 'write:classes', name: 'Classes', note: 'Makes classes, seats teachers, and opens every class with its children.' },
   { key: 'write:ministries', name: 'Ministries', note: 'Every ministry’s roster, plans and meetings.' },
-  { key: 'write:events', name: 'Campus rentals, conferences and movie nights', note: 'Rooms, sessions, conferences, movie nights and who signed up. Never what anybody gave.' },
+  { key: 'write:events', name: 'Campus rentals and conferences', note: 'Rooms, sessions, conferences, movie nights and who signed up. Never what anybody gave.' },
   { key: 'write:projects', name: 'Projects', note: 'The project board, the video wall and what each project costs.' },
   { key: 'write:media', name: 'Recordings and devices', note: 'The recordings ledger, speakers’ names and the list of church equipment.' },
   { key: 'write:service', name: 'Order of Service', note: 'Every Sunday and special service: who does each part, the times, and what goes on the wall.' },
