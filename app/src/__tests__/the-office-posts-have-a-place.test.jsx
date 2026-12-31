@@ -132,3 +132,25 @@ describe('the place in the app', () => {
     expect(d.textContent).toContain('Ways you can help');
   });
 });
+
+it('an update on the website is here within ten minutes, and a refusal shows the last page read', async () => {
+  const { onRequestGet, PAGE_TTL_S } = await import('../../functions/api/church-site.js');
+  expect(PAGE_TTL_S).toBeLessThanOrEqual(600);
+  const kept = new Map();
+  const was = { caches: globalThis.caches, fetch: globalThis.fetch };
+  globalThis.caches = { default: { match: async (r) => kept.get(r.url)?.clone(), put: async (r, v) => void kept.set(r.url, v) } };
+  const waits = [];
+  const ask = () => onRequestGet({ request: new Request('https://poetech.us/api/church-site?page=letters-from-bg'), waitUntil: (p) => waits.push(p) });
+  try {
+    globalThis.fetch = async () => new Response('<img src="/uploads/6/0/6/7/6067835/december-2026-letter_orig.jpg">', { status: 200 });
+    expect((await (await ask()).json()).images.join()).toContain('december-2026-letter');
+    await Promise.all(waits);
+    kept.delete([...kept.keys()].find((k) => !k.includes('last=1'))); // the ten minutes are up
+    globalThis.fetch = async () => new Response('slow down', { status: 429 });
+    const stood = await ask();
+    expect(stood.status).toBe(200);
+    expect((await stood.json()).images.join()).toContain('december-2026-letter');
+  } finally {
+    Object.assign(globalThis, was);
+  }
+});

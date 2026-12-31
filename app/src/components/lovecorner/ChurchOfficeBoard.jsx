@@ -25,16 +25,22 @@ export function useChurchSite(site, loader = loadChurchSite) {
       return undefined;
     }
     let cancelled = false;
-    Promise.resolve()
-      .then(() => loader())
-      .then((d) => {
-        if (!cancelled) setDigest(d);
-      })
-      .catch(() => {
-        if (!cancelled) setDigest(null);
-      });
+    const read = (again) =>
+      Promise.resolve()
+        .then(() => loader())
+        .then((d) => {
+          if (!cancelled && (d || !again)) setDigest(d);
+        })
+        .catch(() => {
+          if (!cancelled && !again) setDigest(null);
+        });
+    read(false);
+    // Coming back to the app reads the website again, so an update shows without a refresh. A read that fails leaves what is there.
+    const back = () => document.visibilityState === 'visible' && read(true);
+    document.addEventListener('visibilitychange', back);
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', back);
     };
   }, [enabled, loader]);
   return digest;

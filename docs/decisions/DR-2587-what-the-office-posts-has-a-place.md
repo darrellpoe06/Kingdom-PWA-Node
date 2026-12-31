@@ -14,7 +14,7 @@
 - The site map lists 635 addresses. 57 standing pages were read. Nearly all the rest are Bible trivia posts, a question and an answer each week since August 2021.
 - The app read five pages: home, calendar, letters, current events and previous events.
 - Put up again and again, and never read: the Bible study class points (one page, replaced every week, so the week before was lost), the Bible trivia, and the Bible reading weeks. The newest class points and trivia were dated December 30, 2026.
-- The website turns away a reader that asks quickly. The app asks once an hour for a page.
+- The website turns away a reader that asks quickly. The app asked once an hour for a page, and an old copy could stand an hour more. Now it asks every ten minutes, reads again when a person comes back to the app, and shows the last good page if it is turned away.
 
 ## Decision
 

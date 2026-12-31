@@ -23,9 +23,9 @@
 //
 // SSRF guard: ONE fixed host; a page only from the list; an asset only under
 // that site's /uploads/ path with a picture extension. Every upstream call is
-// bounded by a timeout. The Cache API holds a page an hour and a picture a
-// day (the office posts monthly; a congregation of readers makes at most one
-// upstream hit per page per hour). Nothing is written anywhere.
+// bounded by a timeout. The Cache API holds a page ten minutes and a picture
+// a day, so what the office changes is here within ten minutes (Darrell 2026-12-31, DR-2587). When the site turns a
+// reader away, the last page read stands in for up to a day and says when it was read. Nothing is written anywhere.
 // =============================================================================
 
 export const SITE_HOST = 'www.thechurchofthelivinggod.com';
@@ -46,7 +46,8 @@ export const PAGES = Object.freeze({
 });
 /** The pages that are kept as posts, newest first, with older ones on pages of their own. */
 export const POST_PAGES = Object.freeze({ trivia: '/trivia', 'bible-reading': '/bible-reading-challenge-2026' });
-export const PAGE_TTL_S = 3600;
+export const PAGE_TTL_S = 600;
+export const LAST_GOOD_S = 86400;
 export const ASSET_TTL_S = 86400;
 export const TIMEOUT_MS = 8000;
 export const MAX_ASSET_BYTES = 12 * 1024 * 1024;
@@ -120,7 +121,7 @@ export function slideshowPictures(html) {
   return out.slice(0, 60);
 }
 
-async function cached(context, key, make, ttl) {
+async function cached(context, key, make, ttl, keepLast = 0) {
   const cache = caches.default;
   const req = new Request(key, { method: 'GET' });
   const hit = await cache.match(req);
@@ -128,11 +129,20 @@ async function cached(context, key, make, ttl) {
   const res = await make();
   if (res.status === 200) {
     const copy = new Response(res.clone().body, res);
-    copy.headers.set('Cache-Control', `public, s-maxage=${ttl}, stale-while-revalidate=${ttl}`);
+    copy.headers.set('Cache-Control', `public, max-age=${Math.min(60, ttl)}, s-maxage=${ttl}`);
     context.waitUntil(cache.put(req, copy.clone()));
+    if (keepLast) {
+      const last = new Response(copy.clone().body, copy);
+      last.headers.set('Cache-Control', `public, s-maxage=${keepLast}`);
+      context.waitUntil(cache.put(new Request(`${key}&last=1`, { method: 'GET' }), last));
+    }
     return copy;
   }
-  return res;
+  const last = keepLast ? await cache.match(new Request(`${key}&last=1`, { method: 'GET' })) : null;
+  if (!last) return res;
+  const stood = new Response(last.body, last);
+  stood.headers.set('Cache-Control', 'public, max-age=60');
+  return stood;
 }
 
 async function upstream(url, accept) {
@@ -186,6 +196,7 @@ export async function onRequestGet(context) {
         headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${PAGE_TTL_S}` },
       });
     },
-    PAGE_TTL_S
+    PAGE_TTL_S,
+    LAST_GOOD_S
   );
 }
