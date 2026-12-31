@@ -882,7 +882,7 @@ export const PEOPLE = {
         await wall.getByTestId('wall-screen').waitFor({ timeout: 5000 });
         await wall.screenshot({ path: join(SHOTS, 'wall-no-internet.png') });
         await wall.context().setOffline(false);
-        await page.getByRole('button', { name: /^Next: / }).click();
+        await page.getByRole('region', { name: 'The service on the wall' }).getByRole('button', { name: /^Next: / }).click(); // the clock below it has one too (DR-2576)
         await sees(page, /\(2 of 2\)/);
         await tap(page, /^End the plan, leave this up$/);
       });

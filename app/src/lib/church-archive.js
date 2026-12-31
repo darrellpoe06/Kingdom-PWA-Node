@@ -20,13 +20,13 @@
 // was first seen, and the row says so (month_from = 'first-seen'); nothing is
 // guessed past that (DR-0076).
 // =============================================================================
-import { monthFrom, flyerName } from './church-site.js';
+import { dayFrom, monthFrom, flyerName } from './church-site.js';
 import { CHURCH_TIME_ZONE } from './church-live.js';
-import { MONTH_NAMES, isDateKey } from './church-calendar.js';
+import { MONTH_NAMES, isDateKey, longDate } from './church-calendar.js';
 
 export const ARCHIVE_BUCKET = 'church-archive';
-export const ARCHIVE_PAGES = Object.freeze(['calendar', 'letters-from-bg', 'current-events', 'previous-events']);
-export const KINDS = Object.freeze(['calendar', 'letter', 'flyer']);
+export const ARCHIVE_PAGES = Object.freeze(['calendar', 'letters-from-bg', 'current-events', 'previous-events', 'class-points']);
+export const KINDS = Object.freeze(['calendar', 'letter', 'flyer', 'points']);
 const TYPES = { jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' };
 
 /** The picture type from the bytes themselves (never the server's word), or '' when the bytes are not a picture. */
@@ -115,6 +115,11 @@ export function archiveCandidates(pages = {}, { seenAt } = {}) {
       add('letter', p, 'letters-from-bg', stated ? `${MONTH_NAMES[stated.month - 1]} ${stated.year} Letter from BG` : 'Letter from BG', stated);
     }
   }
+  // One page, replaced every Wednesday (DR-2587).
+  for (const p of pages['class-points']?.pictures.map((x) => x.path) || []) {
+    const day = dayFrom(baseName(p));
+    add('points', p, 'class-points', day ? `Bible study class points, ${longDate(day)}` : 'Bible study class points', day ? { year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)), from: 'file' } : null);
+  }
   for (const page of ['current-events', 'previous-events']) {
     for (const p of pathsOf(pages[page])) add('flyer', p, page, flyerName(p) || 'Flyer', named(p));
   }
@@ -154,13 +159,13 @@ const plural = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
 /**
  * Archive rows (snake or camel) and archived calendar events grouped by the
  * month they were for, newest month first:
- * [{ year, month, key, label, calendar: [], letter: [], flyers: [], events: [] }].
+ * [{ year, month, key, label, calendar: [], letter: [], points: [], flyers: [], events: [] }].
  */
 export function archiveMonths(rows = [], archivedEvents = []) {
   const by = new Map();
   const slot = (year, month) => {
     const key = `${year}-${String(month).padStart(2, '0')}`;
-    if (!by.has(key)) by.set(key, { year, month, key, label: `${MONTH_NAMES[month - 1]} ${year}`, calendar: [], letter: [], flyers: [], events: [] });
+    if (!by.has(key)) by.set(key, { year, month, key, label: `${MONTH_NAMES[month - 1]} ${year}`, calendar: [], letter: [], points: [], flyers: [], events: [] });
     return by.get(key);
   };
   for (const r of Array.isArray(rows) ? rows : []) {
@@ -191,6 +196,7 @@ export function archiveMonths(rows = [], archivedEvents = []) {
       ...m,
       calendar: m.calendar.sort(byFirst),
       letter: m.letter.sort(byFirst),
+      points: m.points.sort(byFirst),
       flyers: m.flyers.sort(byFirst),
       events: m.events.sort((a, b) => a.date.localeCompare(b.date)),
     }))
@@ -203,6 +209,7 @@ export function monthSummary(m) {
   const parts = [];
   if (m.calendar.length) parts.push(m.calendar.length === 1 ? 'the calendar' : `the calendar (${m.calendar.length} versions)`);
   if (m.letter.length) parts.push(m.letter.length === 1 ? 'the letter' : `${m.letter.length} letters`);
+  if (m.points?.length) parts.push(plural(m.points.length, 'class points for 1 week', 'weeks of class points'));
   if (m.flyers.length) parts.push(plural(m.flyers.length, '1 flyer', 'flyers'));
   if (m.events.length) parts.push(plural(m.events.length, '1 archived event', 'archived events'));
   return `${m.label}: ${parts.join(', ') || 'nothing kept'}`;

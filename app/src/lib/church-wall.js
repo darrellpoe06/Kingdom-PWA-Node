@@ -115,6 +115,24 @@ export function videoAt(s, now) {
   return s?.playing && s.since ? Math.max(0, from + (now - s.since) / 1000) : from;
 }
 
+/** Why YouTube will not play it, and what to do. */
+export const wontPlay = (n) =>
+  [100, 2, 5].includes(Number(n))
+    ? 'YouTube cannot play this video. It may have been taken down or made private. Choose another one.'
+    : 'YouTube does not let this video play outside YouTube. Choose another upload of it.';
+/** What the wall computer itself says about the video that is up. Nothing is claimed that it did not say. */
+export function videoOnWall(video, there) {
+  if (!there) return { ok: false, words: 'The wall computer is not on, so nobody at church is seeing this. It is playing here only.' };
+  const says = there.says || {};
+  if (says.sound === false) return { ok: false, words: 'The wall is waiting for somebody to press Start the wall on it.' };
+  if (says.v !== video.video) return { ok: false, words: 'The wall computer has not said it is playing this yet.' };
+  if (says.trouble) return { ok: false, words: wontPlay(says.trouble) };
+  if (says.state === 1) return { ok: true, words: 'Playing on the wall.' };
+  if (says.state === 2 || video.playing === false) return { ok: true, words: 'Paused on the wall.' };
+  if (says.state === 0) return { ok: true, words: 'It has finished on the wall.' };
+  return { ok: false, words: 'The wall has it, and it has not started to play.' };
+}
+
 export async function loadPieces(instance) {
   try {
     const { data, error } = await supabase

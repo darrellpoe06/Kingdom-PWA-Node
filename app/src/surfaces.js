@@ -133,6 +133,8 @@ export const SURFACES = [
   { id: 'conference-var',   label: 'Conference Variance', nav: 'church', view: 'church', sub: 'conference', load: pick(() => import('./components/ConferenceVariance.jsx'), 'ConferenceVariance') },
   { id: 'event-center',     label: 'Event Center',  nav: 'church', view: 'church', sub: 'conference', load: pick(() => import('./components/EventCenterModule.jsx'), 'EventCenterModule') },
   { id: 'events',           label: 'Campus Rentals', nav: 'church', view: 'church', sub: 'events',     load: () => import('./components/EventManagement.jsx') },
+  { id: 'posts',            label: 'From the Office', nav: 'church', view: 'church', sub: 'posts',     requires: 'anyone', whenDenied: 'lock', gate: 'public: what the church office puts on its own website (DR-2587)', load: () => import('./components/lovecorner/OfficePosts.jsx') },
+  { id: 'movies',           label: 'Movie Night',   nav: 'church', view: 'church', sub: 'movies',     requires: 'anyone', whenDenied: 'lock', gate: 'anybody picks a seat; running the night is write:events, a gift amount is the church office, and the DB is the wall (0465)', load: () => import('./components/movie/MovieNight.jsx') },
   { id: 'church-projects',  label: 'Projects',      nav: 'church', view: 'church', sub: 'projects',   requires: 'anyone', whenDenied: 'lock', gate: 'any church viewer reads the one board; names and notes are for members; the church office (owner/admin) changes it, and the DB is the wall (0385)', load: () => import('./components/ChurchProjects.jsx') },
   { id: 'classes',          label: 'Classes',       nav: 'church', view: 'church', sub: 'classes',    requires: 'signed-in', whenDenied: 'lock', gate: 'the office sees every class, a teacher their own, a parent or child one child (0408 row rules)', load: () => import('./components/ChurchClasses.jsx') },
   { id: 'ministries',       label: 'Ministries',    nav: 'church', view: 'church', sub: 'ministries', requires: 'anyone', whenDenied: 'lock', gate: 'any church viewer — the directory of the house', load: pick(() => import('./components/ChurchMinistries.jsx'), 'ChurchMinistries') },
@@ -141,6 +143,7 @@ export const SURFACES = [
   { id: 'my-record',        label: 'My Record',     nav: 'church', view: 'church', sub: 'my-record',  requires: 'signed-in', whenDenied: 'lock', gate: 'any signed-in member reads and fills THEIR OWN record; the roll area inside is church owner/admin and the DB is the wall (0209)', load: () => import('./components/ChurchMemberSpace.jsx') },
   { id: 'church-members',   label: 'Members',       nav: 'church', view: 'church', sub: 'members',    requires: 'signed-in', whenDenied: 'lock', gate: 'signed-in sees the way in; church owner/admin (list_my_admin_instances) governs — the DB is the wall (DR-0348)', load: () => import('./components/ChurchMembers.jsx') },
   { id: 'giving-book',      label: 'Giving Book',   nav: 'church', view: 'church', sub: 'giving-book', requires: 'signed-in', whenDenied: 'lock', gate: 'the church OFFICE only (owner/admin) — the office\'s own contribution book; 0214 RLS is the wall, and it is never the member\'s private ledger (0184) nor the pastoral roll (0209)', load: () => import('./components/ChurchGivingBook.jsx') },
+  { id: 'clothes',          label: 'Clothes Ministry', nav: 'church', view: 'church', sub: 'clothes',   requires: 'signed-in', whenDenied: 'lock', gate: 'whoever runs the clothes ministry (write:clothes) and the church office; it holds who was helped, and 0467 RLS is the wall', load: () => import('./components/clothes/ClothesMinistry.jsx') },
 
   // ── create sub-surfaces (view === 'create', the Create row's sub === sub) ─
   // DR-0679, amending DR-0678. Darrell 2026-09-29: "Why take away my type
@@ -245,6 +248,8 @@ export const ConferenceModule = surfaceById['conference'].component;
 export const ConferenceVariance = surfaceById['conference-var'].component;
 export const EventCenterModule = surfaceById['event-center'].component;
 export const EventManagement  = surfaceById['events'].component;
+export const OfficePosts      = surfaceById['posts'].component;
+export const MovieNight       = surfaceById['movies'].component;
 export const ChurchProjects   = surfaceById['church-projects'].component;
 export const ChurchMinistriesTab = surfaceById['ministries'].component;
 export const ChurchClasses    = surfaceById['classes'].component;
@@ -252,6 +257,7 @@ export const BusMinistry      = surfaceById['bus'].component;
 export const ChurchMembers    = surfaceById['church-members'].component;
 export const ChurchMemberSpace = surfaceById['my-record'].component;
 export const ChurchGivingBook = surfaceById['giving-book'].component;
+export const ClothesMinistry  = surfaceById['clothes'].component;
 export const AccessRequests   = surfaceById['access'].component;
 export const BooksTransactions = surfaceById['transactions'].component;
 export const Cart             = surfaceById['cart'].component;

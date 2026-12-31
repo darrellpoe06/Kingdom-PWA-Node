@@ -65,6 +65,7 @@ export const CHURCH_MINISTRIES = [
     blurb: 'The worship team — set lists, rehearsal, availability, the songbook.',
     surface: { view: 'church', sub: 'choir' },
     feedbackKey: 'church-choir',
+    partOf: 'music',
     join: 'Ask the director about joining the choir.',
     source: 'live surface (director hub)',
   },
@@ -77,6 +78,7 @@ export const CHURCH_MINISTRIES = [
     // state, and it is what makes the gap visible instead of silent.
     surface: null,
     feedbackKey: 'church-band',
+    partOf: 'music',
     join: 'Ask about playing with the band.',
     source: 'named by Darrell 2026-09-11 as missing from the app',
   },
@@ -117,6 +119,17 @@ export const CHURCH_MINISTRIES = [
     source: 'OPS_MINISTRIES (lib/ministry-ops.js, 2026-07-13)',
   },
   {
+    id: 'clothes',
+    name: 'Clothes Ministry',
+    blurb: 'Clothes for people in the community who need them.',
+    surface: { view: 'church', sub: 'clothes' },
+    // Its page holds who was helped: the door opens for whoever runs it and the church office, and nobody meets a lock here.
+    keptFor: 'clothes',
+    feedbackKey: 'church-clothes',
+    join: 'Ask about bringing clothes or helping to give them out.',
+    source: 'named by Darrell 2026-12-31 (Deacon Clarence Smith)',
+  },
+  {
     id: 'outreach',
     name: 'Outreach',
     blurb: 'Who the church serves and reaches next.',
@@ -155,10 +168,16 @@ export const CHURCH_MINISTRIES = [
   {
     id: 'music',
     name: 'Music Ministry',
-    blurb: 'Singing and leading worship — the whole music side, beyond the choir alone.',
-    surface: null,
+    blurb: 'The singers and the musicians: set lists, rehearsal, the songbook, and who plays.',
+    // One ministry, two groups (Darrell 2026-12-31: "There's no difference between the music ministry and the choir... we have musicians as
+    // well"). Each group keeps its own id, so every team, note and record already filed under it stays where it is (DR-2593).
+    surface: { view: 'church', sub: 'choir' },
+    groups: [
+      ['choir', 'Choir'],
+      ['band', 'Musicians'],
+    ],
     feedbackKey: 'church-music',
-    join: 'Ask about singing or leading worship.',
+    join: 'Ask about singing or playing.',
     source: FLYER,
   },
   {
@@ -301,6 +320,9 @@ export const ministryName = (id) => ministryById(id)?.name || id;
 // member can only ask about today. Keeping the difference visible is the point:
 // a directory that implies a surface exists when it doesn't is the painted
 // number this project refuses (DR-0061 reality-trace).
+/** The ministries as the page shows them: a group inside another ministry is on that ministry's card, not on one of its own. */
+export const shownMinistries = (list = CHURCH_MINISTRIES) => list.filter((m) => !m.partOf);
+
 export const ministriesWithSurface = () => CHURCH_MINISTRIES.filter((m) => m.surface);
 export const ministriesWithoutSurface = () => CHURCH_MINISTRIES.filter((m) => !m.surface);
 
@@ -316,7 +338,8 @@ export function matchesMinistry(ministry, query) {
     .trim()
     .toLowerCase();
   if (!q) return true;
-  const hay = `${ministry.id} ${ministry.name} ${ministry.blurb} ${ministry.join}`.toLowerCase();
+  const inside = (ministry.groups || []).map(([id, label]) => `${id} ${label} ${ministryById(id)?.name || ''} ${ministryById(id)?.blurb || ''}`);
+  const hay = `${ministry.id} ${ministry.name} ${ministry.blurb} ${ministry.join} ${inside.join(' ')}`.toLowerCase();
   return q.split(/\s+/).every((word) => hay.includes(word));
 }
 

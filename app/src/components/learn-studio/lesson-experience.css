@@ -1856,3 +1856,29 @@ html[data-reader-fullscreen='true']:has(.le-root--read) [data-testid='reader-ful
     text-decoration: none;
   }
 }
+
+/* A lesson named inside another opens it (DR-2595). */
+.le-named {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+.le-named-open {
+  margin: 0.25rem 0 1.5rem;
+}
+.le-named-open .le-start-over {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: 0;
+  text-decoration: none;
+}
+.le-came-from {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 700;
+}

@@ -25,7 +25,8 @@ export function phoneCanBeTold(win = typeof window === 'undefined' ? undefined :
 
 const soon = (p, ms = 8000) => Promise.race([p, new Promise((_, stop) => setTimeout(() => stop(new Error('slow')), ms))]);
 /** From a tap: this phone is told when the application moves. No account. */
-export async function tellThisPhone(id, { win = window, client = supabase, key = fetchVapidPublicKey } = {}) {
+const ABOUT_AN_APPLICATION = (id, phone) => ['tell_this_phone', { p_application: id, ...phone }];
+export async function tellThisPhone(id, { win = window, client = supabase, key = fetchVapidPublicKey, about = ABOUT_AN_APPLICATION } = {}) {
   try {
     const vapid = await key();
     if (!vapid) return { ok: false, reason: 'not-ready' };
@@ -35,7 +36,7 @@ export async function tellThisPhone(id, { win = window, client = supabase, key =
     const sub =
       (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidKeyToBytes(vapid) }));
     const { endpoint, keys } = sub.toJSON();
-    const r = await word(() => client.rpc('tell_this_phone', { p_application: id, p_endpoint: endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth }));
+    const r = await word(() => client.rpc(...about(id, { p_endpoint: endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth })));
     return r.ok && r.data ? { ok: true } : { ok: false, reason: 'not-saved' };
   } catch {
     return { ok: false, reason: 'not-ready' };

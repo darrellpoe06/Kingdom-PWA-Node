@@ -25,6 +25,7 @@ import { applyUrl, shareListingUrl, listingShareText } from './apply-link.js';
 import ShareButton from '../../components/ShareButton.jsx';
 import Lightbox from '../../components/Lightbox.jsx';
 import { stampImage, stampFileName } from '../../lib/brand-stamp.js';
+import AskAboutHome from './AskAboutHome.jsx';
 import { BookAStay } from './Booking.jsx';
 import { MapOnRequest, NearbyList } from './AreaMap.jsx';
 import { addressLine } from './area.js';
@@ -109,7 +110,7 @@ function CardLine({ line, unit }) {
  * branded door reads every door's list once for its cards AND its hero
  * carousel, DR-1236); undefined means the card reads its own.
  */
-export function VacancyCard({ unit, onApply = null, openPictures = 0, photos = undefined }) {
+export function VacancyCard({ unit, onApply = null, openPictures = 0, photos = undefined, preview = false }) {
   const rootRef = React.useRef(null);
   const [shots, setShots] = useState(Array.isArray(photos) ? photos : []);
   // null = the caller is reading the list and has not got it yet: the card
@@ -409,6 +410,8 @@ export function VacancyCard({ unit, onApply = null, openPictures = 0, photos = u
             style={{ borderColor: ACCENT }}
           >Apply — no account needed</a>
         )}
+        {/* A question before anybody applies, in the app and not on social media (DR-2582). */}
+        {unit.rentalId && <AskAboutHome rentalId={unit.rentalId} place={placeName} preview={preview} />}
         {booking && <BookAStay rentalId={unit.rentalId} placeName={placeName} rate={unit.nightly} />}
       </div>
     </li>

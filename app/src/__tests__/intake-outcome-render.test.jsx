@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import IntakeOutcomeList, { senderFixOf, tallyText } from '../components/IntakeOutcomeList.jsx';
-import { FeedbackModal, FeedbackPromotePanel, mergeMine } from '../components/FeedbackCenter.jsx';
+import { FeedbackModal, FeedbackPromotePanel, feedbackAreaName, mergeMine } from '../components/FeedbackCenter.jsx';
 import { receiptCode } from '../lib/feedback-receipt.js';
 import { shotsHeading } from '../components/FeedbackScreenshots.jsx';
 
@@ -46,6 +46,19 @@ describe('the sender reads each outcome', () => {
     expect(text()).toMatch(/Carried by: The PoeTech stewards/);
     expect(byTestId('intake-outcome-window')[0].textContent).toMatch(/measured over the last 5 merged/);
     expect(text()).toContain('A little more: where in the app, and what happened?');
+  });
+  it('every note shows what was sent: the words, the day, the page, and its pictures', () => {
+    const long = `Not working: ${'the bus list is empty '.repeat(20)}`;
+    render(createElement(IntakeOutcomeList, { ledger: LEDGER, areaName: feedbackAreaName, notes: [
+      { ...notes[2], currentView: 'choir-messages', hasScreenshot: true, screenshotCount: 2 }, { id: 'z', createdAt: '2026-09-24T02:00:00Z', text: long, triageStatus: 'in-progress' } ] }));
+    const [one, two] = byTestId('what-you-sent').map((x) => x.textContent);
+    expect(one).toContain('my transactions disappeared after reload');
+    expect(one).toMatch(/Sep 2\d.*Choir · Messages/);
+    expect(one).toContain('See the 2 pictures you sent');
+    expect(two).toContain('Read all of it');
+    act(() => button(/Read all of it/).click());
+    expect(byTestId('what-you-sent')[1].textContent).toContain('empty the bus list is empty');
+    expect(byTestId('what-you-sent')[1].textContent).toContain('Show less');
   });
   it('telemetry is never shown to a person as their note', () => {
     render(createElement(IntakeOutcomeList, { notes: [notes[4]], ledger: LEDGER }));

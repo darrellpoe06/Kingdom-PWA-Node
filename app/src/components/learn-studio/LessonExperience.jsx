@@ -60,7 +60,7 @@ import { placeParagraph, placeSentence, recordReadPlace } from './lesson-place.j
 import { rememberLessonMode } from '../../lib/learn-last-mode.js';
 import { useReadingHold } from '../../lib/update-while-reading.js';
 import { findSentence } from '../../lib/learn-resume.js';
-import ReadSections, { readSections } from './ReadSections.jsx';
+import ReadSections, { readSections } from './ReadSections.jsx'; import { CameFrom, WholeLesson, linkNamed, withPoints } from './LessonNamed.jsx'; // DR-2595
 import { renderWithVerses, verseParts, VERSE_RE } from './lesson-verses.jsx';
 ensureLearnTheme(); // the new look follows the chosen theme (DR-1679)
 export { verseParts };
@@ -207,7 +207,7 @@ export function readingTextFor(lesson, level) {
   // An old spelling in a quotation shows the name the reader knows (DR-2183; clear-names.js).
   return withClearNames(
     [
-      withPeople(withSectionBreaks(textFor(lesson, level)), lesson, level),
+      withPeople(withPoints(withSectionBreaks(textFor(lesson, level)), lesson), lesson, level),
       storiesTextFor(lesson),
       titleClosingFor(lesson, level),
       prayerParagraph(lesson, level),
@@ -759,7 +759,7 @@ export default function LessonExperience({
       </button>
       <a className={`le-kidslink ${RING}`} href={kidsZoneHref()} data-testid="le-kids-zone">
         Kids Zone
-      </a>
+      </a><CameFrom />
     </header>
   );
 
@@ -1341,12 +1341,12 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
                   {i === 0 && /^[A-Za-z]/.test(rest) ? (
                     <>
                       <span className="le-dropcap">{rest[0]}</span>
-                      {renderWithVerses(rest.slice(1), `p${i}`)}
+                      {renderWithVerses(rest.slice(1), `p${i}`, linkNamed)}
                     </>
                   ) : (
-                    renderWithVerses(rest, `p${i}`)
+                    renderWithVerses(rest, `p${i}`, linkNamed)
                   )}
-                </p>
+                </p><WholeLesson paragraph={p} />
                 {i === 0 && lesson.bigIdea && !bigIdeaInText && (
                   <aside className="le-keyteach" data-read-skip="">
                     <span className="le-keyteach-k">KEY TEACHING</span>

@@ -1489,6 +1489,30 @@ const NODES = [
     writes: [{ res: 'db:church_clocks', token: "'church_clock_start'" }],
     seeds: [], ends: 'The speaker, the booth and the office read the same time left, and the last twelve are listed.',
   }),
+  app('app/src/lib/clothes-ministry.js', {
+    id: 'clothes-ministry', name: 'The clothes ministry (DR-2586)', purpose: 'Whoever runs the clothes ministry writes down what came in and who it went to, and sees how it is spread.',
+    reads: [{ res: 'db:church_clothes_in', token: "every('church_clothes_in'" }, { res: 'db:church_neighbors', token: "every('church_neighbors'" }, { res: 'db:church_clothes_out', token: "every('church_clothes_out'" }],
+    writes: [{ res: 'db:church_clothes_in', token: '.insert({ ...thing' }, { res: 'db:church_neighbors', token: '.insert({ ...p' }, { res: 'db:church_clothes_out', token: "'clothes_give'" }],
+    seeds: [], ends: 'People have clothes, and the office sees how it is spread.',
+  }),
+  app('app/src/lib/ministry-join.js', {
+    id: 'ministry-join', name: 'Who is on each team, and asking to join one (DR-2593)', purpose: 'People of the church see each team by name and picture under whoever leads it, and anybody with an account asks to join; the team, its leaders and the office write back.',
+    reads: [{ res: 'db:ministry_members', token: "'ministry_teams'" }, { res: 'db:church_join_asks', token: "'join_asks'" }, { res: 'db:church_join_words', token: "'join_asks'" }],
+    writes: [{ res: 'db:church_join_asks', token: "'join_ask'" }, { res: 'db:church_join_words', token: "'join_say'" }, { res: 'db:ministry_members', token: "'join_answer'" }],
+    seeds: [], ends: 'Whoever leads the team puts the person on it, or says not right now, and the person is told.',
+  }),
+  app('app/src/lib/movie-vote.js', {
+    id: 'movie-vote', name: 'The people pick the movie (DR-2589)', purpose: 'Anybody votes for the next movie or asks for one; whoever runs movie night looks at each title first.',
+    reads: [{ res: 'db:church_movie_picks', token: "'movie_picks_list'" }, { res: 'db:church_movie_votes', token: "'movie_picks_list'" }],
+    writes: [{ res: 'db:church_movie_picks', token: "'movie_ask_for'" }, { res: 'db:church_movie_votes', token: "'movie_vote'" }],
+    seeds: [], ends: 'Whoever runs movie night sees what people want most, and plans the night.',
+  }),
+  app('app/src/lib/movie-night.js', {
+    id: 'movie-night', name: 'Movie night, and the exact seat (DR-2583)', purpose: 'Anybody picks a seat for a movie night with a gift toward a cause, or says they are coming without one; whoever runs it sees who is coming.',
+    reads: [{ res: 'db:church_movie_nights', token: "from('church_movie_nights')" }, { res: 'db:church_movie_causes', token: "from('church_movie_causes')" }, { res: 'db:church_movie_holds', token: "'movie_night_list'" }, { res: 'db:church_movie_seats', token: "'movie_nights_open'" }],
+    writes: [{ res: 'db:church_movie_nights', token: 'nights().update(n)' }, { res: 'db:church_movie_causes', token: '.insert({ ...c' }, { res: 'db:church_movie_holds', token: "'movie_hold_mark'" }, { res: 'db:church_movie_seats', token: "'movie_seats_ask'" }],
+    seeds: [], ends: 'People sit where they chose, and the cause shows what came.',
+  }),
   app('app/src/lib/use-church-projects.js', {
     id: 'church-projects', name: 'The church\u2019s one project board (DR-2327)', purpose: 'Everybody in the church reads one board; the office changes it; what a steward\u2019s phone held before comes in once.',
     reads: [{ res: 'db:church_projects', token: "rpc('church_board'" }],
@@ -1960,7 +1984,7 @@ const NODES = [
   }),
   app('app/functions/api/rental-alert.js', {
     id: 'rental-alert', name: 'Someone applied: the owners\u2019 and managers\u2019 phones ring (DR-2278)', purpose: 'Asks the database who may read one new application, or a message at a home or to the team (DR-2400), and rings their phones once; the words never carry the message or a person.',
-    reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'db:rental_applications', token: 'landlord_alert_for' }, { res: 'db:tenant_messages', token: 'phones_to_ring' }, { res: 'db:application_messages', token: 'application_talk_to_ring' }],
+    reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'db:rental_applications', token: 'landlord_alert_for' }, { res: 'db:tenant_messages', token: 'phones_to_ring' }, { res: 'db:application_messages', token: 'application_talk_to_ring' }, { res: 'db:home_question_messages', token: 'question_to_ring' }],
     writes: [{ res: 'push:phone', token: 'fanOut' }],
     seeds: [],
   }),
@@ -2073,6 +2097,12 @@ const NODES = [
     id: 'application-talk', name: 'An applicant and us talk before anybody moves in (DR-2578)', purpose: 'What an applicant and the family or their manager say about one application. No account: the number they applied with opens it.',
     reads: [{ res: 'db:application_messages', token: "'my_application_talk'" }, { res: 'db:application_tries', file: 'infra/supabase/migrations-auto/0463-an-applicant-and-us-can-talk.sql', token: 'FROM application_tries' }],
     writes: [{ res: 'db:application_messages', token: "'say_on_my_application'" }, { res: 'db:application_tries', file: 'infra/supabase/migrations-auto/0463-an-applicant-and-us-can-talk.sql', token: 'INSERT INTO application_tries' }],
+    seeds: ['rental-alert'],
+  }),
+  app('app/src/modules/properties/home-question-cloud.js', {
+    id: 'home-question', name: 'Somebody asks about a home before they apply (DR-2582)', purpose: 'A question about a listed home and our answer. No account: a name and a cell number, and a daily limit.',
+    reads: [{ res: 'db:home_question_messages', token: "'my_question'" }, { res: 'db:home_questions', token: "'home_questions'" }, { res: 'db:home_question_tries', file: 'infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql', token: 'FROM home_question_tries' }, { res: 'db:home_question_phones', file: 'infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql', token: 'JOIN home_question_phones' }],
+    writes: [{ res: 'db:home_question_messages', token: "'say_on_my_question'" }, { res: 'db:home_questions', token: "'ask_about_a_home'" }, { res: 'db:home_question_tries', file: 'infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql', token: 'INSERT INTO home_question_tries' }, { res: 'db:home_question_phones', token: "'tell_this_phone_of_an_answer'" }],
     seeds: ['rental-alert'],
   }),
   app('app/src/modules/properties/online-rent.js', {

@@ -92,3 +92,27 @@ it('a ministry shows who leads it by name, job and face', async () => {
   expect(box.textContent).toBe(`Elder Sam Hill · Leader${MINISTRY_JOBS[0][2]}`);
   expect(box.querySelector('img')).toBeTruthy();
 });
+
+it('two who lead are side by side: Leader 1 and Leader 2, and nobody is an assistant', async () => {
+  const two = [row('u1', 'Elder Sam Hill', 'leader'), row('u2', 'Lee Park', 'leader'), row('u3', 'Jo Reed', 'member')];
+  db.rows = two;
+  db.role = 'owner';
+  await draw(team());
+  expect(box.textContent).toContain('Elder Sam HillLeader 1');
+  expect(box.textContent).toContain('Lee ParkLeader 2');
+  expect(box.textContent).not.toContain(MINISTRY_JOBS[0][2]);
+  expect(box.textContent).toContain(jobWords('member', 2)[2]);
+  await draw(<MinistryLeaders leaders={two.slice(0, 2).map((r) => ({ name: r.displayName, job: r.job }))} />);
+  expect(box.textContent).toContain('Elder Sam Hill · Leader 1');
+  expect(box.textContent).toContain('Lee Park · Leader 2');
+  expect(box.textContent).not.toMatch(/Assistant/);
+});
+it('adding somebody says it was saved, and the page above hears of it without a refresh', async () => {
+  db.role = 'owner';
+  let heard = 0;
+  await draw(React.cloneElement(team(), { onChanged: () => (heard += 1) }));
+  await put(box.querySelector('[aria-label^="Name of the person"]'), 'Pat Example');
+  await act(async () => box.querySelector('form').requestSubmit());
+  expect(box.querySelector('[role=status]').textContent).toContain('Saved. Pat Example is on');
+  expect(heard).toBe(1);
+});

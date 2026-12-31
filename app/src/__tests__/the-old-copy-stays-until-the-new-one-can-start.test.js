@@ -9,9 +9,9 @@ const A = '/poetech-app/assets/';
 const page = (js) => `<script type="module" src="${A}${js}"></script>`;
 const reply = (body) => ({ ok: true, status: 200, type: 'basic', body, text: async () => body, clone: () => reply(body) });
 
-function worker(net) {
+function worker(net, { version = 'new', phone = new Map() } = {}) {
   const on = {};
-  const all = new Map();
+  const all = phone; // two apps on one phone share it
   const key = (r) => new URL(typeof r === 'string' ? r : r.url, O).href;
   const cache = (n) => {
     if (!all.has(n)) all.set(n, new Map());
@@ -46,7 +46,7 @@ function worker(net) {
     Object.assign(this, reply(b));
   }
   const fetch = (r) => net(new URL(key(r)).pathname);
-  new Function('self', 'caches', 'fetch', 'Request', 'Response', SRC)(self, caches, fetch, Req, Res);
+  new Function('self', 'caches', 'fetch', 'Request', 'Response', SRC.replace("'new'", `'${version}'`))(self, caches, fetch, Req, Res);
   const wait = async (type, extra = {}) => {
     let p;
     on[type]({ waitUntil: (x) => (p = x), ...extra });
@@ -184,4 +184,83 @@ describe('opening', () => {
     expect((await w.open('/poetech-app/')).body).toBe('kept');
     expect(Date.now() - t).toBeGreaterThan(2900);
   }, 10000);
+});
+
+// Darrell, 2026-12-30, on a phone with one bar: "You come up without internet!!!!! Why don't our Apps load!??" (DR-2580)
+describe('several apps on one phone, through releases', () => {
+  const site = () => {
+    const s = { build: 'OLDOLD11', up: true };
+    s.net = async (p) => {
+      if (!s.up) throw new Error('no signal');
+      return p.endsWith('.js') ? reply(p) : reply(page(`main-${s.build}.js`));
+    };
+    return s;
+  };
+  const list = (b) => ({ data: { type: 'KEEP_APP', files: [`${A}main-${b}.js`, `${A}Bus-${b}.js`], all: true } });
+  const opens = async (w, path, build) => {
+    const html = (await w.open(path)).body;
+    expect(html).toContain(build);
+    expect([...w.all.values()].some((m) => m.has(`${O}${A}main-${build}.js`))).toBe(true); // and what it starts with is there
+  };
+
+  it('an app still on the last version never throws away the new one', async () => {
+    const s = site();
+    const phone = new Map();
+    const church = worker(s.net, { version: 'one', phone });
+    await church.wait('install');
+    await church.wait('activate');
+    s.build = 'NEWNEW11';
+    const homes = worker(s.net, { version: 'two', phone });
+    await homes.wait('install');
+    await homes.wait('activate');
+    await church.wait('message', list('NEWNEW11')); // the church app is opened, still on its old worker
+    s.up = false;
+    await opens(homes, '/properties/app/', 'NEWNEW11');
+    await opens(church, '/lovecorner/app/', 'NEWNEW11');
+  });
+  it('one app: the running version never throws away the one waiting to take over', async () => {
+    const s = site();
+    const phone = new Map();
+    const now = worker(s.net, { version: 'one', phone });
+    await now.wait('install');
+    await now.wait('activate');
+    s.build = 'NEWNEW11';
+    const next = worker(s.net, { version: 'two', phone });
+    await next.wait('install');
+    await now.wait('message', list('OLDOLD11'));
+    await next.wait('activate');
+    s.up = false;
+    await opens(next, '/poetech-app/', 'NEWNEW11');
+  });
+  it('a phone an older version already emptied heals at the next opening with a signal', async () => {
+    const s = site();
+    const w = worker(s.net, { version: 'one' });
+    await w.wait('install');
+    await w.wait('activate');
+    w.all.clear();
+    await w.open('/lovecorner/app/');
+    await new Promise((go) => setTimeout(go, 30));
+    s.up = false;
+    await opens(w, '/lovecorner/app/', 'OLDOLD11');
+  });
+  it('the site answering with an error opens the phone’s copy, not the error', async () => {
+    const s = site();
+    const w = worker((p) => (s.up ? s.net(p) : Promise.resolve({ ...reply('Bad gateway'), ok: false, status: 502 })));
+    await w.wait('install');
+    s.up = false;
+    await opens(w, '/poetech-app/', 'OLDOLD11');
+  });
+  it('a signal that blinks is asked again; with nothing kept, the page opens by itself when it is back', async () => {
+    let asked = 0;
+    const blink = worker(async () => {
+      asked += 1;
+      if (asked === 1) throw new Error('blink');
+      return reply('the app');
+    });
+    expect((await blink.open('/poetech-app/')).body).toBe('the app');
+    const none = worker(async () => Promise.reject(new Error('no signal')));
+    const html = (await none.open('/poetech-app/')).body;
+    expect(html).toMatch(/location\.reload/);
+    expect(html).toMatch(/Try again/);
+  }, 15000);
 });

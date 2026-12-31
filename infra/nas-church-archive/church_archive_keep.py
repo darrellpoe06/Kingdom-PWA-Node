@@ -35,7 +35,7 @@ EXT = {
     "image/gif": "gif",
     "image/webp": "webp",
 }
-KINDS = ("calendar", "letter", "flyer")
+KINDS = ("calendar", "letter", "flyer", "points")
 
 
 # ---- pure logic (the selftest pins all of it) --------------------------------

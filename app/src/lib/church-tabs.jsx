@@ -16,7 +16,7 @@
 import React from 'react';
 import UiIcon from '../components/UiIcon.jsx';
 import { isChurchOfficeRole } from './church-access-store.js';
-import { areaOpensTab } from './church-areas.js';
+import { areaOpensTab, opensClothes } from './church-areas.js';
 
 /**
  * The gated [id, label] pairs the Church sub-nav strip shows, in its order.
@@ -63,6 +63,7 @@ export function churchSubTabs({ signedIn = false, reviewerMode = false, officeRo
         <UiIcon name="bookOpen" /> Order of Service
       </>,
     ],
+    ['posts', 'From the Office'],
     ['learn', 'Learn'],
     [
       'institute',
@@ -72,6 +73,7 @@ export function churchSubTabs({ signedIn = false, reviewerMode = false, officeRo
     ],
     ['conference', 'Conference'],
     ['events', 'Campus Rentals'],
+    ['movies', 'Movie Night'],
     [
       'projects',
       <>
@@ -112,6 +114,16 @@ export function churchSubTabs({ signedIn = false, reviewerMode = false, officeRo
             'giving-book',
             <>
               <UiIcon name="coins" /> Giving Book
+            </>,
+          ],
+        ]
+      : []),
+    ...(!reviewerMode && opensClothes(isChurchOfficeRole(officeRole), capabilities)
+      ? [
+          [
+            'clothes',
+            <>
+              <UiIcon name="heart" /> Clothes
             </>,
           ],
         ]
@@ -162,12 +174,15 @@ export const CHURCH_TAB_WORDS = Object.freeze({
   choir: 'Choir',
   bus: 'Bus Ministry',
   program: 'Order of Service',
+  posts: 'From the Office',
   learn: 'Learn',
   institute: 'TLC Theological Institute',
   youth: 'Youth Zone',
   classes: 'Classes',
   conference: 'Conference',
   events: 'Campus Rentals',
+  movies: 'Movie Night',
+  clothes: 'Clothes Ministry',
   projects: 'Projects',
   'my-record': 'My Record',
   access: 'Access',
@@ -191,12 +206,15 @@ export const CHURCH_TAB_ICONS = Object.freeze({
   choir: 'volume',
   bus: 'users',
   program: 'bookOpen',
+  posts: 'pencil',
   learn: 'pencil',
   institute: 'landmark',
   youth: 'sparkle',
   classes: 'users',
   conference: 'calendar',
   events: 'calendar',
+  movies: 'monitor',
+  clothes: 'heart',
   projects: 'sliders',
   'my-record': 'pencil',
   access: 'lock',
@@ -216,10 +234,10 @@ export const CHURCH_TAB_ICONS = Object.freeze({
  * does not know lands in the first group so a tab added later is never hidden.
  */
 export const CHURCH_TAB_GROUPS = Object.freeze([
-  { key: 'worship', label: 'Worship & the Word', ids: ['home', 'pulpit', 'scripture', 'program', 'engagement'] },
-  { key: 'ministries', label: 'Ministries', ids: ['ministries', 'choir', 'bus', 'youth', 'classes'] },
+  { key: 'worship', label: 'Worship & the Word', ids: ['home', 'pulpit', 'scripture', 'program', 'posts', 'engagement'] },
+  { key: 'ministries', label: 'Ministries', ids: ['ministries', 'choir', 'bus', 'clothes', 'youth', 'classes'] },
   { key: 'learning', label: 'Learning', ids: ['learn', 'institute', 'eternal-algorithms'] },
-  { key: 'campus', label: 'Events & the campus', ids: ['conference', 'events', 'projects'] },
+  { key: 'campus', label: 'Events & the campus', ids: ['movies', 'conference', 'events', 'projects'] },
   { key: 'mine', label: 'My church', ids: ['my-record', 'access', 'members'] },
   { key: 'office', label: 'Church office', ids: ['giving-book', 'harvest', 'videowall', 'devices', 'infra-plan', 'observe'] },
 ]);

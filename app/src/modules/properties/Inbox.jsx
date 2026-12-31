@@ -133,7 +133,7 @@ export default function Inbox({ instanceId, ops, me = null, owner = false }) {
       if (!on) return;
       if (!r.ok) return setGot(r);
       const data = [...(r.data || []), ...(a.data || [])].sort((x, y) => String(y.at).localeCompare(String(x.at)));
-      setGot({ ...r, data, more: r.more || a.more, part: r.part || !a.ok });
+      setGot({ ...r, data, more: r.more || a.more, part: r.part || !a.ok || Boolean(a.part) });
     });
     return () => {
       on = false;

@@ -42,7 +42,8 @@ describe('L686 — hearers and doers, calling Him Lord, the promises without the
     expect(lesson.levels.child).not.toMatch(/sexual|lesbian|same-sex|fornication|lascivious/i);
     expect(reader()).not.toMatch(/once saved,? always saved/i);
     expect(lesson.lesson).toMatch(/no one sin|not one sin singled out|not one sin only/);
-    expect(reader()).not.toMatch(/\bAsia Star[^.]{0,40}\b(she|her|hers|he|him|his)\b/);
+    // Darrell named her: "It should start out and say her name... She said it. She put it online." (2026-12-31)
+    expect(reader()).not.toMatch(/\bAsia Star[^.]{0,40}\b(he|him|his|they|their|them)\b/);
     for (const n of ['L343', 'L596']) expect(lesson.lesson).toContain(n);
     expect(UNCHECKED).toMatch(/re-review: 2027-03-30/);
   });

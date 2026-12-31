@@ -26,7 +26,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   listMinistryMembers, addMinistryMember, removeMinistryMember,
-  myChurchRole, canEditRoster, iLead, MINISTRY_JOBS, jobWords, changeMinistryMember, peopleOfTheChurch,
+  myChurchRole, canEditRoster, iLead, MINISTRY_JOBS, howManyLead, whichLeader, jobWords, changeMinistryMember, peopleOfTheChurch,
 } from '../lib/ministry-roster.js';
 import { sentenceFor } from '../lib/church-access.js';
 import { MinistryGuidelines } from './MinistryLeads.jsx';
@@ -34,7 +34,7 @@ import { MinistryGuidelines } from './MinistryLeads.jsx';
 const FIELD = 'w-full p-2 border border-[#E8E4DC] text-sm bg-white focus:outline focus:outline-2 focus:outline-[#B85838]';
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
 
-export function MinistryRoster({ ministry, ministryName }) {
+export function MinistryRoster({ ministry, ministryName, onChanged }) {
   const [members, setMembers] = useState(null);   // null = not read yet
   const [unread, setUnread] = useState(null);     // non-null = we could not ASK
   const [role, setRole] = useState(null);
@@ -55,6 +55,8 @@ export function MinistryRoster({ ministry, ministryName }) {
     setUnread(res?.ok ? null : { unavailable: true, reason: res?.reason === 'refused' ? 'refused' : 'unreachable' });
   };
   const load = () => listMinistryMembers(ministry).then(take);
+  // The page above shows who leads: it reads again the moment the team changes (DR-2590).
+  const changed = () => { load(); onChanged?.(); };
   useEffect(() => {
     let alive = true;
     myChurchRole().then((r) => { if (alive) setRole(r); });
@@ -67,12 +69,13 @@ export function MinistryRoster({ ministry, ministryName }) {
   useEffect(() => { if (office) peopleOfTheChurch().then(setPeople).catch(() => {}); }, [office]);
   const free = people.filter((p) => !(members || []).some((m) => m.userId === p.userId));
   const mayEdit = office || lead;
+  const leads = howManyLead(members);
   // The office names leaders and assistants. A leader keeps everyone else on the team.
   const mine = (m) => office || (lead && m.job === 'member');
   const change = async (m, patch) => {
     const ok = await changeMinistryMember(m.id, patch);
     setMsg(ok ? '' : 'That did not save.');
-    if (ok) load();
+    if (ok) changed();
   };
 
   const add = async (e) => {
@@ -80,7 +83,10 @@ export function MinistryRoster({ ministry, ministryName }) {
     setBusy(true); setMsg('');
     const r = await addMinistryMember(ministry, { displayName: name, teamRole, ...(office && who ? { userId: who } : {}), ...(office && job !== 'member' ? { job } : {}) });
     setBusy(false);
-    if (r?.saved) { setName(''); setTeamRole(''); setJob('member'); setWho(''); load(); return; }
+    if (r?.saved) {
+      setMsg(`Saved. ${name.trim()} is on ${ministryName}.`);
+      setName(''); setTeamRole(''); setJob('member'); setWho(''); changed(); return;
+    }
     // Say which refusal it was. "Couldn't save" with no reason is the thing
     // that makes a person try the same thing twice.
     setMsg(r?.skipped === 'no-name' ? 'A name is needed.'
@@ -94,7 +100,7 @@ export function MinistryRoster({ ministry, ministryName }) {
     setBusy(true); setMsg('');
     const r = await removeMinistryMember(id);
     setBusy(false);
-    if (r?.deleted) { load(); return; }
+    if (r?.deleted) { changed(); return; }
     setMsg('The database refused that (the office or this ministry’s leader may change a roster).');
   };
 
@@ -137,7 +143,7 @@ export function MinistryRoster({ ministry, ministryName }) {
             <li key={m.id} className="flex items-baseline justify-between gap-2 flex-wrap">
               <span className="text-xs text-[#1A1815]">
                 {m.displayName}
-                <span className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] ml-2">{m.job === 'member' ? m.teamRole : [jobWords(m.job)[1], m.teamRole === 'member' ? '' : m.teamRole].filter(Boolean).join(' · ')}</span>
+                <span className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] ml-2">{m.job === 'member' ? m.teamRole : [jobWords(m.job, leads, whichLeader(members, m))[1], m.teamRole === 'member' ? '' : m.teamRole].filter(Boolean).join(' · ')}</span>
                 {!m.linked && (
                   <span className="text-[0.625rem] text-[#5A5751] ml-2" title="On the roster, no app account linked yet">
                     · no app account yet
@@ -154,7 +160,7 @@ export function MinistryRoster({ ministry, ministryName }) {
                 <label className="basis-full text-sm text-[#1A1815]">
                   Their job
                   <select className={`${FIELD} min-h-[44px]`} value={m.job} onChange={(e) => change(m, { job: e.target.value })}>
-                    {MINISTRY_JOBS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                    {MINISTRY_JOBS.map(([k]) => <option key={k} value={k}>{jobWords(k, leads)[1]}</option>)}
                   </select>
                 </label>
               )}
@@ -167,7 +173,16 @@ export function MinistryRoster({ ministry, ministryName }) {
                   </select>
                 </label>
               )}
-              <span className="basis-full text-sm text-[#5A5751]">{m.duties || jobWords(m.job)[2]}</span>
+              {mine(m) && m.job !== 'leader' && leads > 1 && (
+                <label className="basis-full text-sm text-[#1A1815]">
+                  Who do they serve with?
+                  <select className={`${FIELD} min-h-[44px]`} value={m.servesWith || ''} onChange={(e) => change(m, { servesWith: e.target.value })}>
+                    <option value="">The whole team</option>
+                    {members.filter((x) => x.job === 'leader').map((x) => <option key={x.id} value={x.id}>{x.displayName}</option>)}
+                  </select>
+                </label>
+              )}
+              <span className="basis-full text-sm text-[#5A5751]">{m.duties || jobWords(m.job, leads)[2]}</span>
               {mine(m) && (
                 <input className={`${FIELD} min-h-[44px]`} defaultValue={m.duties} maxLength={500} aria-label={`What ${m.displayName} is responsible for`}
                   placeholder="What they are responsible for, in your words" onBlur={(e) => { if (e.target.value.trim() !== m.duties) change(m, { duties: e.target.value }); }} />
@@ -202,8 +217,9 @@ export function MinistryRoster({ ministry, ministryName }) {
             <label className="block text-sm text-[#1A1815]">
               Their job
               <select className={`${FIELD} min-h-[44px]`} value={job} onChange={(e) => setJob(e.target.value)}>
-                {MINISTRY_JOBS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                {MINISTRY_JOBS.map(([k]) => <option key={k} value={k}>{jobWords(k, leads)[1]}</option>)}
               </select>
+              <span className="block text-sm text-[#5A5751]">More than one person can lead. They show as Leader 1, Leader 2, and so on. The number is a count, not a rank.</span>
             </label>
           )}
           <button type="submit" disabled={busy}
