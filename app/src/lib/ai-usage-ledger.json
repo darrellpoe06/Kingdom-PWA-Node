@@ -7469,6 +7469,24 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "lesson-ll689-nas-563f8fee",
+      "date": "2026-12-30",
+      "task": "L689 Yahweh's Faithful Stewardship and Overcoming Opposition: a Living Lesson built on the NAS by the lesson builder from row(s) b72722b2, written by tower-right",
+      "drs": [
+        "DR-2584"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 188200,
+        "out": 29506
+      },
+      "costUsd": null,
+      "wallClockHours": 0.55,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-2579-root-listener-trust",
       "date": "2026-12-31",
       "task": "The NAS lesson builder's root listener can read its own clone, so live lessons leave the line and his published message goes out",

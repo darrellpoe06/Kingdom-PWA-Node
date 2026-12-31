@@ -28,4 +28,5 @@ export const BISHOP_GWIN_MESSAGE_LESSONS = Object.freeze([
     video: 'vtY09rV2JEc',
   }),
   Object.freeze({ id: 'll420-seeking-yahwehs-face-and-embracing-his-faithfulness', date: '2026-08-09', service: 'sunday', video: '7qKTjbPqKSI' }),
+  Object.freeze({ id: 'll689-gods-faithful-stewardship-and-overcoming-opposition', date: '2026-12-27', service: 'sunday', video: 'X4BM2QTCiLg' }),
 ]);
