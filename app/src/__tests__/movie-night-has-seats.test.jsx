@@ -21,6 +21,7 @@ import {
   seatsWords,
 } from '../lib/movie-night.js';
 
+vi.mock('../lib/movie-vote.js', async (real) => ({ ...(await real()), picks: async () => ({ ok: true, data: [] }), allPicks: async () => ({ ok: true, data: [] }) }));
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const room = {
   sections: [

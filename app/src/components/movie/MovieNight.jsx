@@ -18,6 +18,8 @@ import {
 } from '../../lib/movie-night.js';
 import { BTN, CARD, FIELD, MAIN, ON, RING } from '../wall/wall-look.js';
 import MovieOffice from './MovieOffice.jsx';
+import MovieVote from './MovieVote.jsx';
+import MovieVoteOffice from './MovieVoteOffice.jsx';
 import SeatMap, { WhereYouSit } from './SeatMap.jsx';
 
 const LIVE = { openNights, askForSeats, mySeats, letSeatsGo };
@@ -317,11 +319,12 @@ function OneNight({ night, api, onHeld, reload }) {
   );
 }
 
-export default function MovieNight({ canRun = false, church = null, isOffice = false, api = LIVE, office }) {
+export default function MovieNight({ canRun = false, church = null, isOffice = false, api = LIVE, office, vote }) {
   const [nights, setNights] = useState(null);
   const [failed, setFailed] = useState(false);
   const [codes, setCodes] = useState(keptCodes);
   const [held, setHeld] = useState('');
+  const [looked, setLooked] = useState(0); // the church changed the list, so the vote reads it again
   const load = useCallback(async () => {
     const r = await api.openNights();
     setFailed(!r.ok);
@@ -367,6 +370,8 @@ export default function MovieNight({ canRun = false, church = null, isOffice = f
         ))}
       </div>
       {!held && tickets}
+      <MovieVote fresh={looked} {...(vote ? { api: vote } : {})} />
+      {canRun && <MovieVoteOffice onChanged={() => setLooked((n) => n + 1)} {...(vote ? { api: vote } : {})} />}
       {canRun && <MovieOffice isOffice={isOffice} church={church} onChanged={load} {...(office ? { api: office } : {})} />}
     </div>
   );

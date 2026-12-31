@@ -1495,6 +1495,12 @@ const NODES = [
     writes: [{ res: 'db:church_clothes_in', token: '.insert({ ...thing' }, { res: 'db:church_neighbors', token: '.insert({ ...p' }, { res: 'db:church_clothes_out', token: "'clothes_give'" }],
     seeds: [], ends: 'People have clothes, and the office sees how it is spread.',
   }),
+  app('app/src/lib/movie-vote.js', {
+    id: 'movie-vote', name: 'The people pick the movie (DR-2589)', purpose: 'Anybody votes for the next movie or asks for one; whoever runs movie night looks at each title first.',
+    reads: [{ res: 'db:church_movie_picks', token: "'movie_picks_list'" }, { res: 'db:church_movie_votes', token: "'movie_picks_list'" }],
+    writes: [{ res: 'db:church_movie_picks', token: "'movie_ask_for'" }, { res: 'db:church_movie_votes', token: "'movie_vote'" }],
+    seeds: [], ends: 'Whoever runs movie night sees what people want most, and plans the night.',
+  }),
   app('app/src/lib/movie-night.js', {
     id: 'movie-night', name: 'Movie night, and the exact seat (DR-2583)', purpose: 'Anybody picks a seat for a movie night with a gift toward a cause, or says they are coming without one; whoever runs it sees who is coming.',
     reads: [{ res: 'db:church_movie_nights', token: "from('church_movie_nights')" }, { res: 'db:church_movie_causes', token: "from('church_movie_causes')" }, { res: 'db:church_movie_holds', token: "'movie_night_list'" }, { res: 'db:church_movie_seats', token: "'movie_nights_open'" }],

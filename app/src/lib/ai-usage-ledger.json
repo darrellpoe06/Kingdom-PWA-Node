@@ -10106,6 +10106,21 @@
       "notes": "Wall-clock is the session's own reading, no token meter."
     },
     {
+      "id": "movie-vote-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The people pick the movie",
+      "drs": [
+        "DR-2589"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 20,
+      "notes": ""
+    },
+    {
       "id": "DR-1780",
       "date": "2026-12-01",
       "task": "Opening a lesson never erases its place; the reader has chapters",
