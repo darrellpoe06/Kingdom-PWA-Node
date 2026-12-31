@@ -3,6 +3,7 @@
 import supabase from './supabase.js';
 import { churchInstanceId } from './church-instance.js';
 import { churchDateKey } from './home-week.js';
+import { ringFor } from './ministry-join.js';
 
 export const DAYS_AHEAD = 35;
 const ZONE = 'America/Chicago';
@@ -42,9 +43,18 @@ export async function planTime({ ministry, day, from, to, what, needs, weeks }) 
   return (await rpc('shift_make', args)) || 0;
 }
 export const dropTime = async (id, rest = false) => ((await rpc('shift_drop', { p_shift: id, p_rest: rest })) || 0) > 0;
-/** Put somebody on (their row on the team's list), or yourself with no row. { ok } | { clash: [...] } | { why } */
-export const putOn = async (id, who = null, anyway = false) => (await rpc('shift_put', { p_shift: id, p_who: who, p_anyway: anyway })) || { why: 'not-saved' };
-export const sayYesOrNo = async (row, answer) => (await rpc('shift_answer', { p_row: row, p_answer: answer })) === true;
+/** Put somebody on (their row on the team's list), or yourself with no row. { ok } | { clash: [...] } | { why }. Whoever was asked is rung. */
+export async function putOn(id, who = null, anyway = false) {
+  const r = (await rpc('shift_put', { p_shift: id, p_who: who, p_anyway: anyway })) || { why: 'not-saved' };
+  if (r.ok && who) ringFor('serve', id);
+  return r;
+}
+/** Yes, or cannot. Whoever leads the team is rung for a cannot, so there is time to find somebody. */
+export async function sayYesOrNo(row, answer, time = null) {
+  const ok = (await rpc('shift_answer', { p_row: row, p_answer: answer })) === true;
+  if (ok && answer === 'no' && time) ringFor('serve', time);
+  return ok;
+}
 export const takeOff = async (row) => (await rpc('shift_off', { p_row: row })) === true;
 
 /** What a refusal means, in words. */

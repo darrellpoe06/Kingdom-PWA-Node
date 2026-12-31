@@ -37,7 +37,7 @@ export async function loadAsks() {
   return got.ok && Array.isArray(got.data) ? got.data : null;
 }
 /** The other side's phones ring. It never holds up the one who wrote, and carries nothing but which ask. */
-export const ringForJoin = (key, send = typeof fetch === 'function' ? fetch : null) =>
+export const ringFor = (kind, key, send = typeof fetch === 'function' ? fetch : null) =>
   send
     ? Promise.resolve()
         .then(() =>
@@ -45,11 +45,13 @@ export const ringForJoin = (key, send = typeof fetch === 'function' ? fetch : nu
             method: 'POST',
             keepalive: true,
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ kind: 'join', key }),
+            body: JSON.stringify({ kind, key }),
           })
         )
         .catch(() => null)
     : Promise.resolve(null);
+
+export const ringForJoin = (key) => ringFor('join', key);
 
 export const WHY = Object.freeze({
   'signed-out': 'Sign in first, then ask.',
@@ -171,3 +173,18 @@ export async function loadArranges() {
   const mine = got.ok && Array.isArray(got.data) ? got.data : [];
   return (id) => mine.includes('*') || mine.includes(id);
 }
+
+/** One ministry's own space (0476): { runs, on_team, guidelines, notes }. Notes are null for somebody not on that team; null when it is not theirs. */
+export async function loadSpace(ministry) {
+  if (!(await signedInNow())) return null;
+  const church = await churchInstanceId();
+  const got = church ? await rpc('team_space', { p_instance: church, p_ministry: ministry }) : { ok: false };
+  return got.ok ? got.data : null;
+}
+export async function sayToTeam(ministry, words) {
+  const church = await churchInstanceId();
+  const got = church ? await rpc('team_say', { p_instance: church, p_ministry: ministry, p_words: words }) : { ok: false };
+  if (got.ok && got.data) ringFor('team-note', got.data);
+  return Boolean(got.ok && got.data);
+}
+export const takeNoteBack = async (id) => (await rpc('team_unsay', { p_note: id })).data === true;

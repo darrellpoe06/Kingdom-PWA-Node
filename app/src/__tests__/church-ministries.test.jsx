@@ -190,7 +190,10 @@ describe('the real surface', () => {
     expect(container.textContent).not.toMatch(/no page|not built/i);
     for (const m of CHURCH_MINISTRIES.filter((x) => !x.partOf)) expect(container.querySelector(`#ministry-${m.id}`), m.id).toBeTruthy();
     act(() => container.querySelector('[data-testid="ministry-door-parking"]').click());
-    expect(document.activeElement.id).toBe('ministry-parking');
+    expect(container.querySelector('[data-testid=ministry-space-parking]')).toBeTruthy();
+    expect(container.textContent).toContain('Ask to join');
+    act(() => buttons().find((b) => /All ministries/.test(b.textContent)).click());
+    expect(container.querySelector('#ministry-bus')).toBeTruthy();
   });
 
   it('hands feedback the ministry’s own area so a note lands routed', () => {

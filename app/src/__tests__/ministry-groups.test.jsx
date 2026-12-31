@@ -61,7 +61,7 @@ describe('the landing on the real surface', () => {
   const q = (sel) => container.querySelector(sel);
   const click = (el) => act(() => el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 
-  it('shows the family cards; a page of its own opens, and every other name goes to its card', () => {
+  it('shows the family cards; a page of its own opens, and every other name opens its space', () => {
     const opened = [];
     const fed = [];
     act(() => root.render(createElement(ChurchMinistries, { onOpen: (s) => opened.push(s), onFeedback: (k) => fed.push(k) })));
@@ -76,7 +76,7 @@ describe('the landing on the real surface', () => {
     ]);
     click(q('[data-testid="ministry-door-parking"]'));
     expect([opened.length, fed]).toEqual([3, []]);
-    expect(document.activeElement.id).toBe('ministry-parking');
+    expect(q('[data-testid="ministry-space-parking"]')).toBeTruthy();
   });
   it('the landing steps aside while a search narrows the list, and the full list below is unchanged', () => {
     act(() => root.render(createElement(ChurchMinistries, {})));

@@ -85,9 +85,10 @@ function PlanTime({ ministries, onDone, onClose }) {
 }
 
 /** `nameOf(id)`: a ministry's name. `teams`: { id: [people] }. `plans`: [[id, name]] the ministries this person may plan for. */
-export default function ServingBoard({ nameOf, teams = null, plans = [] }) {
+/** `only`: one ministry's own space shows its own times, open. A person's own day is still their whole day. */
+export default function ServingBoard({ nameOf, teams = null, plans = [], only = null }) {
   const [rows, setRows] = useState(null);
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(Boolean(only));
   const [planning, setPlanning] = useState(false);
   const [said, setSaid] = useState('');
   const [clash, setClash] = useState(null); // { time, who, name, clash: [...] }
@@ -100,9 +101,10 @@ export default function ServingBoard({ nameOf, teams = null, plans = [] }) {
     return () => document.removeEventListener('visibilitychange', back);
   }, [read]);
   const mine = useMemo(() => myDays(rows || []), [rows]);
-  const open = useMemo(() => couldAlso(rows || []), [rows]);
+  const open = useMemo(() => couldAlso(rows || []).filter((s) => !only || only.includes(s.ministry)), [rows, only]);
+  const times = (rows || []).filter((s) => !only || only.includes(s.ministry));
   if (!rows) return null;
-  if (!rows.length && !plans.length) return null;
+  if (!times.length && !plans.length && !(rows.length && !only)) return null;
 
   const run = async (work, good = '') => {
     setBusy(true);
@@ -175,7 +177,7 @@ export default function ServingBoard({ nameOf, teams = null, plans = [] }) {
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() => run(() => sayYesOrNo(s.me.id, 'no'), 'Your team can see you cannot.')}
+                          onClick={() => run(() => sayYesOrNo(s.me.id, 'no', s.id), 'Your team can see you cannot.')}
                           className={`${PLAIN} focus:outline`}
                         >
                           I cannot
@@ -207,7 +209,7 @@ export default function ServingBoard({ nameOf, teams = null, plans = [] }) {
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        {rows.length > 0 && (
+        {rows.length > 0 && !only && (
           <button type="button" aria-expanded={all} onClick={() => setAll((x) => !x)} className={`${PLAIN} focus:outline`}>
             {all ? 'Hide everybody’s times' : 'Everybody’s times'}
           </button>
@@ -226,11 +228,11 @@ export default function ServingBoard({ nameOf, teams = null, plans = [] }) {
         />
       )}
       {all &&
-        byDay(rows).map(([day, times]) => (
+        byDay(times).map(([day, list]) => (
           <div key={day} className="space-y-2">
             <h4 className="text-sm font-semibold text-[#1A1815]">{dayWords(day)}</h4>
             <ul className="divide-y divide-[#E8E4DC] border border-[#E8E4DC]">
-              {times.map((s) => {
+              {list.map((s) => {
                 const left = stillNeeds(s);
                 const team = (teams?.[s.ministry] || []).filter((p) => !s.people.some((x) => x.name === p.name && x.answer !== 'no'));
                 return (

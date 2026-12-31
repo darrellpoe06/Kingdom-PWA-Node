@@ -35,6 +35,8 @@ import { loadMinistryLeaders } from '../lib/ministry-roster.js';
 import { loadArranges, loadAsks, loadTeams, signedInNow } from '../lib/ministry-join.js';
 import MinistryFlyers from './ministry/MinistryFlyers.jsx';
 import { loadChurchSite } from '../lib/church-site.js';
+import MinistrySpace from './ministry/MinistrySpace.jsx';
+import { useHistoryValue } from '../lib/nav-history.js';
 import ServingBoard from './ministry/ServingBoard.jsx';
 import TeamFaces from './ministry/TeamFaces.jsx';
 import { JoinBoard, JoinForm } from './ministry/JoinMinistry.jsx';
@@ -73,6 +75,8 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
   const [signedIn, setSignedIn] = useState(false);
   const [asking, setAsking] = useState(''); // the ministry somebody is asking to join
   const [sent, setSent] = useState('');
+  const [space, setSpace] = useState(''); // the ministry whose own space is open (0476); the phone's Back comes back here
+  useHistoryValue(space, setSpace, { base: '', key: 'ministry-space' });
   const [loginOpen, setLoginOpen] = useState(false);
   const readAsks = useCallback(() => loadAsks().then((a) => a && setAsks(a)), []);
   const readPeople = useCallback(() => {
@@ -111,7 +115,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
   const withPage = shown.filter((m) => m.doors.length || m.kept || !led(m)).sort((a, b) => led(a) - led(b));
   const namedOnly = shown.filter((m) => !withPage.includes(m));
   // THE LANDING (2026-11-12 redesign, DR-1458): the same registry sorted into families. A ministry with a page of its own opens it;
-  // every other name goes to that ministry's card on this page, where its team, its doors and the way in are. Hidden while a search
+  // every other name opens that ministry's own space (DR-2607). Hidden while a search
   // narrows the list, so the search result is what the eye sees.
   const families = useMemo(() => groupedMinistries(all), [all]);
 
@@ -124,10 +128,10 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
     if (d.section) requestChurchHomeSection(d.section);
     onOpen?.({ view: 'church', sub: d.sub });
   };
-  const toCard = (id) => {
-    const el = document.getElementById(`ministry-${id}`);
-    el?.scrollIntoView?.({ behavior: motionBehavior(), block: 'start' });
-    el?.focus?.({ preventScroll: true });
+  const enter = (id) => {
+    setOpenRoster(null);
+    setSpace(id);
+    document.getElementById('ministries-top')?.scrollIntoView?.({ behavior: motionBehavior(), block: 'start' });
   };
 
   const tile = (m) => (
@@ -175,6 +179,16 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
             className={`${BTN} bg-[#1A1815] text-white hover:bg-[#B85838]`}
           >
             Ask to join
+          </button>
+        )}
+        {space !== m.id && (
+          <button
+            type="button"
+            aria-label={`${m.name}: its space`}
+            onClick={() => enter(m.id)}
+            className={`${BTN} border border-[#1A1815] text-[#1A1815] hover:border-[#B85838]`}
+          >
+            Its space
           </button>
         )}
         {m.own && (
@@ -239,8 +253,32 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
     </div>
   );
 
+  const login = loginOpen && (
+    <AuthModal open onClose={() => setLoginOpen(false)} onSignedIn={() => (setLoginOpen(false), setSignedIn(true), readPeople())} mode="signup" />
+  );
+  const inIt = space && all.find((m) => m.id === space);
+  if (inIt) {
+    const here = asks.filter((a) => inside(inIt).includes(a.ministry));
+    return (
+      <div id="ministries-top" className="scroll-mt-32">
+        {login}
+        <MinistrySpace
+          m={inIt}
+          sections={sections(inIt).filter(([id, title]) => title || !inIt.groups || teams?.[id]?.length)}
+          teams={teams}
+          plans={plans}
+          nameOf={nameOf}
+          onBack={() => setSpace('')}
+        >
+          {here.length > 0 && <JoinBoard asks={here} read={readAsks} />}
+          {tile(inIt)}
+        </MinistrySpace>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full p-4 space-y-3">
+    <div id="ministries-top" className="w-full p-4 space-y-3 scroll-mt-32">
       <SectionTitle>Ministries</SectionTitle>
       {/* The control is sized, not the surface: tab content stretches full width
           (CONSISTENCY-STANDARD rule 1, DR-0246). */}
@@ -258,9 +296,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
 
       {!query && <JoinBoard asks={asks} read={readAsks} />}
       {!query && signedIn && <ServingBoard nameOf={nameOf} teams={teams} plans={plans} />}
-      {loginOpen && (
-        <AuthModal open onClose={() => setLoginOpen(false)} onSignedIn={() => (setLoginOpen(false), setSignedIn(true), readPeople())} mode="signup" />
-      )}
+      {login}
 
       {shown.length === 0 && (
         <p className="text-sm text-[#5A5751]">
@@ -290,7 +326,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
                     <li key={m.id}>
                       <button
                         type="button"
-                        onClick={() => (m.own ? go(m.own) : toCard(m.id))}
+                        onClick={() => (m.own ? go(m.own) : enter(m.id))}
                         className="lc-fam-door focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
                         data-testid={`ministry-door-${m.id}`}
                       >
