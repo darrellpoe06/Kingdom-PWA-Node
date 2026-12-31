@@ -9,6 +9,10 @@
 
 The church gives clothes to people in need. Many are homeless or at a shelter and cannot be called back. The deacon needs to write down what he receives, when, how, and with pictures, then who it went to, how we know them, when they came, what they were given and how often: so it is balanced, and not only a certain number of people. Nothing in the app or the records held any of it.
 
+## What was measured
+
+The app and the records were searched for clothes, clothing and pantry on 2026-12-31. There was no list of what came in, no record of anybody helped, and no private place for the pictures. The only near thing is Outreach, a name with no page.
+
 ## Decision
 
 1. Clothes Ministry is a tab in the church app with four parts: Give something, What came in, People, and How it is spread.

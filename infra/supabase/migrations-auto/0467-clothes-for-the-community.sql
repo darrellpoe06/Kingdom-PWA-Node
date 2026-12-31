@@ -63,11 +63,13 @@ CREATE INDEX IF NOT EXISTS church_clothes_out_neighbor_idx ON public.church_clot
 CREATE INDEX IF NOT EXISTS church_clothes_out_thing_idx ON public.church_clothes_out (thing_id);
 CREATE INDEX IF NOT EXISTS church_clothes_out_idx ON public.church_clothes_out (instance_id, given_on DESC);
 
+ALTER TABLE public.church_clothes_in ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.church_neighbors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.church_clothes_out ENABLE ROW LEVEL SECURITY;
 DO $$
 DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY['church_clothes_in', 'church_neighbors', 'church_clothes_out'] LOOP
-    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('REVOKE ALL ON public.%I FROM anon, authenticated', t);
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', t || '_keeps', t);
     EXECUTE format('CREATE POLICY %I ON public.%I TO authenticated USING (church_area(instance_id, ''clothes'')) WITH CHECK (church_area(instance_id, ''clothes''))', t || '_keeps', t);
