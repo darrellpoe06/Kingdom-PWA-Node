@@ -60,7 +60,9 @@ export default function HowItIsSpread({ came, people, given, now, withPeople, on
             <li key={p.id}>
               <button type="button" className={`${BTN} w-full py-2 text-left focus:outline`} onClick={() => onPerson(p.id)}>
                 <span className="block text-base font-bold">{fullName(p)}</span>
-                <span className="block font-normal">{p.last ? `Last here ${agoWords(p.last, now)}` : `Not given anything yet. We met them ${agoWords(p.met_on, now)}.`}</span>
+                <span className="block font-normal">
+                  {p.last ? `Last here ${agoWords(p.last, now)}` : `Not given anything yet. We met them ${agoWords(p.met_on, now)}.`}
+                </span>
               </button>
             </li>
           ))}

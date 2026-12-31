@@ -4,8 +4,8 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 434,
-    "tablesWithoutRls": 4
+    "tables": 437,
+    "tablesWithoutRls": 7
   },
   "functions": [
     {
@@ -778,6 +778,24 @@
     {
       "table": "account_phones",
       "definedIn": "infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql",
+      "rls": false,
+      "policies": 0
+    },
+    {
+      "table": "church_clothes_in",
+      "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
+      "rls": false,
+      "policies": 0
+    },
+    {
+      "table": "church_clothes_out",
+      "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
+      "rls": false,
+      "policies": 0
+    },
+    {
+      "table": "church_neighbors",
+      "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
       "rls": false,
       "policies": 0
     },

@@ -13,7 +13,9 @@ const pick = (all) =>
   ));
 
 function ThingForm({ now, thing, onSave, onCancel }) {
-  const [t, setT] = useState(() => (thing ? { ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, String(thing[k])])), came_on: thing.came_on } : { ...EMPTY, came_on: now }));
+  const [t, setT] = useState(() =>
+    thing ? { ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, String(thing[k])])), came_on: thing.came_on } : { ...EMPTY, came_on: now }
+  );
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
   const seen = useMemo(() => files.map((f) => ({ f, url: URL.createObjectURL(f) })), [files]);
@@ -54,7 +56,13 @@ function ThingForm({ now, thing, onSave, onCancel }) {
         </label>
         <label className={LABEL}>
           The day it came
-          <input type="date" className={`${FIELD} focus:outline`} value={t.came_on} max={now} onChange={(e) => setT((x) => ({ ...x, came_on: e.target.value || now }))} />
+          <input
+            type="date"
+            className={`${FIELD} focus:outline`}
+            value={t.came_on}
+            max={now}
+            onChange={(e) => setT((x) => ({ ...x, came_on: e.target.value || now }))}
+          />
         </label>
       </div>
       <label className={LABEL}>
@@ -75,11 +83,17 @@ function ThingForm({ now, thing, onSave, onCancel }) {
         <div>
           <label className={`${BTN} inline-flex items-center cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-[#B85838]`}>
             Add pictures of the clothes
-            <input type="file" accept="image/*,.heic,.heif" multiple className={`sr-only focus:outline ${RING}`} onChange={(e) => {
-              const more = [...e.target.files];
-              e.target.value = '';
-              setFiles((f) => [...f, ...more].slice(0, 6));
-            }} />
+            <input
+              type="file"
+              accept="image/*,.heic,.heif"
+              multiple
+              className={`sr-only focus:outline ${RING}`}
+              onChange={(e) => {
+                const more = [...e.target.files];
+                e.target.value = '';
+                setFiles((f) => [...f, ...more].slice(0, 6));
+              }}
+            />
           </label>
           <p className="text-sm mt-1">Up to 6. The clothes only, never the person.</p>
           <div className="flex flex-wrap gap-2 mt-2">
@@ -164,10 +178,20 @@ export default function CameIn({ io, now, church, shelf, run }) {
                   <p className="text-base">
                     {t.left} left of {t.how_many}
                   </p>
-                  <p className="text-sm">{[dayWords(t.came_on), HOW_CAME[t.how_came], t.from_who && `From ${t.from_who}`, t.note].filter(Boolean).join(' · ')}</p>
+                  <p className="text-sm">
+                    {[dayWords(t.came_on), HOW_CAME[t.how_came], t.from_who && `From ${t.from_who}`, t.note].filter(Boolean).join(' · ')}
+                  </p>
                   <div className="flex flex-wrap gap-2 mt-2">
                     {(t.pictures || []).map((p, i) =>
-                      looks[p] ? <img key={p} src={looks[p]} alt={`${t.what}, picture ${i + 1}`} loading="lazy" className="w-24 h-24 object-cover border border-[#5A5751]" /> : null
+                      looks[p] ? (
+                        <img
+                          key={p}
+                          src={looks[p]}
+                          alt={`${t.what}, picture ${i + 1}`}
+                          loading="lazy"
+                          className="w-24 h-24 object-cover border border-[#5A5751]"
+                        />
+                      ) : null
                     )}
                   </div>
                   <div className="flex flex-wrap gap-2 mt-2">

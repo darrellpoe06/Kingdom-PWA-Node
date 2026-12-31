@@ -6,8 +6,20 @@ import { compressImageToFile } from './image.js';
 
 export const BUCKET = 'church-clothes';
 export const WHO_FOR = Object.freeze({ men: 'Men', women: 'Women', boys: 'Boys', girls: 'Girls', baby: 'Baby', anyone: 'Anyone' });
-export const HOW_CAME = Object.freeze({ dropped_off: 'Dropped off', picked_up: 'We picked it up', drive: 'A clothes drive', bought: 'We bought it', other: 'Another way' });
-export const STAYING = Object.freeze({ unknown: 'Not said', home: 'In a home', with_others: 'With family or friends', shelter: 'At a shelter', outside: 'Outside, or in a car' });
+export const HOW_CAME = Object.freeze({
+  dropped_off: 'Dropped off',
+  picked_up: 'We picked it up',
+  drive: 'A clothes drive',
+  bought: 'We bought it',
+  other: 'Another way',
+});
+export const STAYING = Object.freeze({
+  unknown: 'Not said',
+  home: 'In a home',
+  with_others: 'With family or friends',
+  shelter: 'At a shelter',
+  outside: 'Outside, or in a car',
+});
 
 const work = async (go) => {
   try {
@@ -22,7 +34,14 @@ const PAGE = 1000;
 async function every(table, church) {
   const all = [];
   for (;;) {
-    const r = await work(() => supabase.from(table).select('*').eq('instance_id', church).order('id').range(all.length, all.length + PAGE - 1));
+    const r = await work(() =>
+      supabase
+        .from(table)
+        .select('*')
+        .eq('instance_id', church)
+        .order('id')
+        .range(all.length, all.length + PAGE - 1)
+    );
     if (!r.ok) return r;
     all.push(...r.data);
     if (r.data.length < PAGE) return { ok: true, data: all };

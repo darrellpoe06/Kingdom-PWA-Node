@@ -8,15 +8,48 @@ import { findPeople, howItIsSpread, longestWait, onTheShelf, plainWhy, withHisto
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const NOW = '2026-12-31';
-const thing = (id, what, how_many, came_on, more = {}) => ({ id, what, how_many, came_on, who_for: 'men', size: 'L', how_came: 'dropped_off', from_who: '', note: '', pictures: [], ...more });
-const human = (id, first_name, more = {}) => ({ id, first_name, last_name: '', reach: '', staying: 'unknown', place: '', how_known: '', sizes: '', met_on: '2026-12-01', forgotten_at: null, ...more });
+const thing = (id, what, how_many, came_on, more = {}) => ({
+  id,
+  what,
+  how_many,
+  came_on,
+  who_for: 'men',
+  size: 'L',
+  how_came: 'dropped_off',
+  from_who: '',
+  note: '',
+  pictures: [],
+  ...more,
+});
+const human = (id, first_name, more = {}) => ({
+  id,
+  first_name,
+  last_name: '',
+  reach: '',
+  staying: 'unknown',
+  place: '',
+  how_known: '',
+  sizes: '',
+  met_on: '2026-12-01',
+  forgotten_at: null,
+  ...more,
+});
 const gave = (id, neighbor_id, thing_id, what, how_many, given_on) => ({ id, neighbor_id, thing_id, what, how_many, given_on });
 const had = () => ({
   ok: true,
   church: 'c1',
   came: [thing('coat', 'Winter coat', 3, '2026-12-20'), thing('gloves', 'Gloves', 2, '2026-10-01', { who_for: 'anyone' })],
-  people: [human('ann', 'Ann', { place: 'The shelter downtown' }), human('ben', 'Ben', { last_name: 'Example' }), human('cy', 'Cy'), human('gone', 'Not kept', { forgotten_at: '2026-12-02' })],
-  given: [gave('g1', 'ann', 'coat', 'Winter coat', 1, '2026-12-28'), gave('g2', 'ann', 'gloves', 'Gloves', 2, '2026-10-02'), gave('g3', 'ben', null, 'Socks', 4, '2026-12-10')],
+  people: [
+    human('ann', 'Ann', { place: 'The shelter downtown' }),
+    human('ben', 'Ben', { last_name: 'Example' }),
+    human('cy', 'Cy'),
+    human('gone', 'Not kept', { forgotten_at: '2026-12-02' }),
+  ],
+  given: [
+    gave('g1', 'ann', 'coat', 'Winter coat', 1, '2026-12-28'),
+    gave('g2', 'ann', 'gloves', 'Gloves', 2, '2026-10-02'),
+    gave('g3', 'ben', null, 'Socks', 4, '2026-12-10'),
+  ],
 });
 let box, root;
 beforeEach(() => {
@@ -144,6 +177,7 @@ describe('at the table', () => {
     expect(box.textContent).toContain('Who is it for?');
   });
   it('every refusal is said in plain words', () => {
-    for (const w of ['left: Coat', 'fewer: x', 'day: x', 'who: x', 'what: x', 'picture', 'new row violates row-level security policy', 'anything']) expect(plainWhy(w)).not.toMatch(/row-level|violates|:\s*x/);
+    for (const w of ['left: Coat', 'fewer: x', 'day: x', 'who: x', 'what: x', 'picture', 'new row violates row-level security policy', 'anything'])
+      expect(plainWhy(w)).not.toMatch(/row-level|violates|:\s*x/);
   });
 });

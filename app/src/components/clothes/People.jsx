@@ -69,7 +69,11 @@ function Person({ io, now, p, run, onGive, onBack }) {
                   </span>
                   {sure === g.id ? (
                     <span className="flex flex-wrap gap-2">
-                      <button type="button" className={`${ON} focus:outline`} onClick={() => run(() => io.takeBack(g.id), g.thing_id ? `${g.what} is back on the shelf.` : `${g.what} is off their list.`)}>
+                      <button
+                        type="button"
+                        className={`${ON} focus:outline`}
+                        onClick={() => run(() => io.takeBack(g.id), g.thing_id ? `${g.what} is back on the shelf.` : `${g.what} is off their list.`)}
+                      >
                         Yes, they did not get it
                       </button>
                       <button type="button" className={`${BTN} focus:outline`} onClick={() => setSure(null)}>
