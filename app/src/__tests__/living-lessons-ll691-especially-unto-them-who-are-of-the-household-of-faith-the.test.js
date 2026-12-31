@@ -2,6 +2,7 @@
 // and below it what is particular to this lesson: both halves of the order, in every band.
 import { describe, it, expect } from 'vitest';
 import lesson, { ORDER, ADDED } from '../lib/living-lessons/ll691-especially-unto-them-who-are-of-the-household-of-faith-the.js';
+import { lessonPoints } from '../lib/lesson-format.js';
 import { livingLessonGate } from './helpers/living-lesson-gate.js';
 
 livingLessonGate({
@@ -30,6 +31,11 @@ describe('L691 — each other first, and then everyone', () => {
       expect(t).toMatch(/THE LAMB\./);
       expect(t).toMatch(/WHY HE ALLOWS IT\.|WHY DOES YAHWEH /);
     }
+  });
+  it('the speaker is handed every point, in the lesson and in every band', () => {
+    // A heading that opened with FIRST was once read as a numbering scheme and hid all the others.
+    expect(lessonPoints(lesson.lesson).length).toBeGreaterThanOrEqual(17);
+    for (const t of Object.values(lesson.levels)) expect(lessonPoints(t).length).toBeGreaterThanOrEqual(12);
   });
   it('says the sharing was voluntary and says what Malachi and 1 Corinthians were about before drawing from them', () => {
     expect(lesson.lesson).toMatch(/Nobody was forced\./);

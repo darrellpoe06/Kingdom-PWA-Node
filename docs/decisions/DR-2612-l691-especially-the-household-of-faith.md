@@ -34,4 +34,4 @@ A family learns whom to look after first, why that never means only, and how to 
 
 ## Verification
 
-`living-lessons-ll691-especially-unto-them-who-are-of-the-household-of-faith-the.test.js` (the shared gate and 3 tests of its own) and `scripts/check-lesson.mjs`.
+`living-lessons-ll691-especially-unto-them-who-are-of-the-household-of-faith-the.test.js` (the shared gate and 4 tests of its own) and `scripts/check-lesson.mjs`.
