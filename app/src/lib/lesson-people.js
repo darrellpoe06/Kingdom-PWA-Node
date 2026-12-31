@@ -4,9 +4,26 @@
 // explain it with the word." One record to a lesson, written beside it by the lesson builder
 // (infra/nas-lesson-builder/lesson_people.py), so redoing it never touches the lesson's text.
 import { lessonQuery } from './lesson-links.js';
+import { makerName } from './lesson-sources.js';
+import { sayOnce, saysAgain } from './say-once.js';
 
 const FOUND = import.meta.env ? import.meta.glob('./lesson-people/*.json', { eager: true, import: 'default' }) : {};
-const KEPT = new Map(Object.values(FOUND).map((r) => [r.lesson, r]));
+/** The one who made the video is named, not called "The speaker" (DR-2596): only where one maker and one unnamed speaker are on the record. */
+export function withTheirNames(r) {
+  const nameless = r.people.filter((p) => /^the speaker$/i.test(p.name));
+  const makers = [...new Set((r.sources || []).map((s) => makerName(s.maker)).filter(Boolean))];
+  if (r.people.length !== 1 || nameless.length !== 1 || makers.length !== 1) return r;
+  const say = (v) =>
+    typeof v === 'string'
+      ? v.replace(/\b[Tt]he speaker\b/g, makers[0])
+      : Array.isArray(v)
+        ? v.map(say)
+        : v && typeof v === 'object'
+          ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'words' || k === 'link' || k === 'url' ? x : say(x)]))
+          : v;
+  return { ...say({ ...r, sources: undefined, lesson: undefined }), sources: r.sources, lesson: r.lesson };
+}
+const KEPT = new Map(Object.values(FOUND).map((r) => [r.lesson, withTheirNames(r)]));
 
 export const peopleOf = (lesson) => (lesson && KEPT.get(lesson.id)) || null;
 export const allPeople = () => [...KEPT.values()];
@@ -49,7 +66,14 @@ const caps = (t) =>
     .trim()
     .slice(0, 80);
 /** What they said, in our telling, then a few of their own words. */
-export const saidOf = (s) => [stop(s.point), s.detail && stop(s.detail), s.words && `In their own words: ‘${s.words}’.`].filter(Boolean).join(' ');
+export const saidOf = (s, who = '') =>
+  [
+    s.point && !(s.detail && saysAgain(s.point, s.detail)) && stop(s.point),
+    s.detail && stop(s.detail),
+    s.words && `In ${who && !/^the speaker$/i.test(who) ? `${who}’s` : 'their'} own words: ‘${s.words.replace(/[.]$/, '')}.’`,
+  ]
+    .filter(Boolean)
+    .join(' ');
 export const HOW = { 'adds to': 'This adds to', 'agrees with': 'This agrees with', 'goes against': 'This goes against' };
 
 // WHAT THE RECORD SHOWS (DR-2346), told after the person and before the Word, which settles it.
@@ -59,15 +83,21 @@ export const STANDS = {
   'tells it differently': 'The record tells it differently.',
 };
 const sources = (r) => [...new Set((r.from || []).map((f) => f.title))].join('; ');
+/**
+ * Is there a record to show? Only one a person has read against the point and marked `checked` (DR-2596). Measured 2026-12-31: of 42 the
+ * machine had written, 23 said the point back and called that the record, and one leaned on a shop's page for a shirt. A claim that
+ * something is borne out is never shown on a machine's word alone (DR-0076).
+ */
+export const stoodOn = (s) => Boolean(s.real && s.real.known && s.real.checked);
 export const recordOf = (s) =>
-  s.real && s.real.known
+  stoodOn(s)
     ? `${STANDS[s.real.stands]} ${stop(s.real.known)}${s.real.settled ? '' : ' This is one source so far, so it is not settled.'} From: ${stop(sources(s.real))}`
     : '';
 /** How many points we looked for and have not found. Said once, and as ours. */
-export const notFoundIn = (r) => said(r).filter(({ s }) => s.real && !s.real.known).length;
+export const notFoundIn = (r) => said(r).filter(({ s }) => s.real && !stoodOn(s)).length;
 export const notFoundSays = (n) =>
   n
-    ? `We looked for a second source on ${n === 1 ? 'one of these points' : `${n} of these points`} and have not found it yet. That is our search, not a mark against the person: they told what they have lived.`
+    ? `We looked for a second source on ${n === 1 ? 'one of these points' : `${n} of these points`} and have not found one we can stand on yet. That is our search, not a mark against the person: they told what they have lived.`
     : '';
 /** The signs, the steps, and the choice, before someone walks into it. */
 export function beforeText(b, level) {
@@ -93,7 +123,7 @@ export function voices(records = allPeople()) {
       const v = by.get(key) || { name: p.name, maker, lessons: new Set(), points: 0, borneOut: 0, differently: 0, looking: 0 };
       v.lessons.add(r.lesson);
       v.points += 1;
-      if (s.real && s.real.settled) v[s.real.stands === 'tells it differently' ? 'differently' : 'borneOut'] += 1;
+      if (stoodOn(s) && s.real.settled) v[s.real.stands === 'tells it differently' ? 'differently' : 'borneOut'] += 1;
       else if (s.real) v.looking += 1;
       by.set(key, v);
     }
@@ -138,23 +168,24 @@ export const keepLength = (all) => {
 const sitting = (level) => SITTING[level] || SITTING.adult;
 
 /** One point as this age reads it: a child hears a child's words and one verse. '' when it is not for them. */
-function tell(s, level) {
+function tell(s, level, who) {
   if (level === 'child') return s.young ? [s.young, (String(s.word).match(VERSE) || [''])[0]].filter(Boolean).join(' ') : '';
   return (
-    [level === 'youth' && s.young ? stop(s.young) : '', saidOf(s)].filter(Boolean)[0] +
+    [level === 'youth' && s.young ? stop(s.young) : '', saidOf(s, who)].filter(Boolean)[0] +
     (recordOf(s) ? `\n\n${recordOf(s)}` : '') +
     (s.word ? `\n\n${s.word}` : '')
   );
 }
-const named = (p, level) => `${caps(p.name) || 'THE SPEAKER'}. ${p.who && level !== 'child' ? `${stop(p.who[0].toUpperCase() + p.who.slice(1))} ` : ''}${p.from && level !== 'child' ? `Heard in ${lessonName(p.from)}. ` : ''}`;
+const named = (p, level) =>
+  `${caps(p.name) || 'THE SPEAKER'}. ${p.who && level !== 'child' ? `${stop(p.who[0].toUpperCase() + p.who.slice(1))} ` : ''}${p.from && level !== 'child' ? `Heard in ${lessonName(p.from)}. ` : ''}`;
 
 /** { here: the text for this sitting, parts: [the texts after it] }. Every point is in one of them. */
 export function peopleByAge(lesson, level = 'adult', all = wantsAll()) {
   const r = peopleOf(lesson);
-  if (!r) return { here: '', parts: [] };
+  if (!r) return { here: '', parts: [], now: [] };
   const size = all ? { room: Infinity, points: Infinity, part: Infinity } : sitting(level);
   const points = said(r)
-    .map((x, at) => ({ ...x, at, text: tell(x.s, level) }))
+    .map((x, at) => ({ ...x, at, text: tell(x.s, level, x.p.name).replace(/\[\[([^\]]+)\]+/g, '($1)') }))
     .filter((x) => x.text);
   const own = level === 'adult' ? lesson.lesson : (lesson.levels && lesson.levels[level]) || lesson.lesson;
   let left = Math.max(0, size.room - words(own));
@@ -164,13 +195,19 @@ export function peopleByAge(lesson, level = 'adult', all = wantsAll()) {
     now.add(x.at);
     left -= words(x.text);
   }
+  // A thing is said once. A sentence that only says again what this sitting, or the lesson itself, has said is left out (DR-2596).
   const print = (list) => {
     let who = null;
-    return list.map((x) => {
-      const lead = x.p === who ? '' : named(x.p, level);
-      who = x.p;
-      return lead + x.text;
-    });
+    const asWritten = list.map((x) => x.text);
+    const texts = level === 'child' ? asWritten : sayOnce(asWritten, own); // a child's words are few, and each is kept
+    return list
+      .map((x, i) => {
+        if (!texts[i]) return '';
+        const lead = x.p === who ? '' : named(x.p, level);
+        who = x.p;
+        return lead + texts[i];
+      })
+      .filter(Boolean);
   };
   const here = print(points.filter((x) => now.has(x.at)));
   // What comes after, in blocks that are never cut, packed into parts this age can finish.
@@ -196,11 +233,37 @@ export function peopleByAge(lesson, level = 'adult', all = wantsAll()) {
       later.push({ t, n: words(t) });
     });
   }
-  if (all) here.push(...later.map((b) => b.t));
+  // What stands around the points says nothing the points, or the lesson, already said. A section with little left of its own is not one.
+  if (level !== 'child') {
+    const extra = later.filter((b) => b.t);
+    const cut = sayOnce(
+      extra.map((b) => b.t),
+      `${own} ${points.map((x) => x.text.replace(/"[^"]*"\s*\([^)]*\)/g, '')).join(' ')}`
+    );
+    extra.forEach((b, i) => {
+      b.t = words(cut[i]) >= b.n / 2 ? cut[i] : '';
+      b.n = words(b.t);
+    });
+    later.splice(0, later.length, ...later.filter((b) => b.x || b.t));
+  }
+  // A PART HAS TO BE WORTH OPENING (DR-2596). Darrell 2026-12-31, on a second part of two minutes: "This is not long enough to be a part 2.
+  // Put it in part 1." What is left goes in this sitting unless it is at least half a part, and a short end joins the part before it.
+  const enough = size.part / 2;
+  const short = !all && later.reduce((t, b) => t + b.n, 0) < enough;
+  if (all || short) {
+    if (short) {
+      later.filter((b) => b.x).forEach((b) => now.add(b.x.at));
+      here.splice(0, here.length, ...print(points.filter((x) => now.has(x.at))));
+    }
+    here.push(...later.filter((b) => b.t).map((b) => b.t));
+  }
   const parts = [];
   let n = Infinity;
-  for (const b of all ? [] : later) {
-    if (n + b.n > size.part) {
+  let toCome = later.reduce((t, b) => t + b.n, 0);
+  for (const b of all || short ? [] : later) {
+    const rest = toCome;
+    toCome -= b.n;
+    if (n + b.n > size.part && (n === Infinity || rest >= enough)) {
       parts.push([]);
       n = 0;
     }
@@ -212,6 +275,7 @@ export function peopleByAge(lesson, level = 'adult', all = wantsAll()) {
       ? 'WHAT THEY TOLD US.'
       : 'WHAT THE PEOPLE SAID. They know this from living it. Each one is heard first, and then the Word is read around it.';
   return {
+    now: points.filter((x) => now.has(x.at)).map((x) => x.s), // what is in this sitting, for the page beside it
     here: here.length ? [lead, ...here].join('\n\n') : '',
     parts: parts.map((p) => {
       const more = print(p.filter((b) => b.x).map((b) => b.x));

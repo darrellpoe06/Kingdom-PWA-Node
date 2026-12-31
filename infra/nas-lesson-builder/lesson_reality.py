@@ -40,6 +40,22 @@ SLIGHT = re.compile(
     re.IGNORECASE,
 )
 LINK = re.compile(r"https://[^\s)\"'<>\]]+")
+# A shop or a social page is no record of anything (DR-2596): one point had been "borne out" by a listing for a shirt.
+NO_RECORD = (
+    "ebay.com",
+    "etsy.com",
+    "amazon.com",
+    "walmart.com",
+    "redbubble.com",
+    "pinterest.com",
+    "linkedin.com",
+    "quora.com",
+    "reddit.com",
+    "threads.net",
+)
+SAYS_AGAIN = (
+    0.6  # this much of what is "known" in the point's own words tells a reader nothing
+)
 # Where they spoke, not a source they named.
 STAGES = (
     "youtube.com",
@@ -51,6 +67,27 @@ STAGES = (
     "x.com",
     "twitter.com",
 )
+
+
+def _words(text):
+    small = "that this with from they their them then than have been were what when where which would could should must only".split()
+    return {
+        re.sub(r"(?:ments?|ations?|ings?|ed|es|s|ly)$", "", w)
+        for w in re.findall(r"[a-z]{4,}", str(text or "").lower())
+        if w not in small
+    }
+
+
+def says_again(known, point):
+    """Is what the record is said to show only the person's own sentence, said back (DR-2596)?"""
+    k = _words(known)
+    own = _words("{} {}".format(point.get("point"), point.get("detail")))
+    return bool(k) and len(k & own) / len(k) >= SAYS_AGAIN
+
+
+def is_record(source):
+    host = rs.site(source.get("url"))
+    return not any(host == h or host.endswith("." + h) for h in NO_RECORD + STAGES)
 
 
 def they_named(source):
@@ -170,8 +207,10 @@ def look_up(run, title, points, source, figures, plain, find=None):
         got = find(ask, named=named)
         answered = answered or any(d["gave"] for d in got["doors"])
         found = [
-            dict(s, words=s["words"][:SOURCE_CHARS]) for s in got["found"][:PER_POINT]
-        ]
+            dict(s, words=s["words"][:SOURCE_CHARS])
+            for s in got["found"]
+            if s.get("kind") == "named" or is_record(s)
+        ][:PER_POINT]
         n += 1
         real = (
             run.part(
@@ -185,6 +224,9 @@ def look_up(run, title, points, source, figures, plain, find=None):
             if found
             else None
         )
+        # The point said back is not a record of it: that is our search coming up short.
+        if real and says_again(real["known"], p):
+            real = {}
         # What could not be found is said as ours. A part that failed its checks is left out, never patched.
         if real:
             p["real"] = real

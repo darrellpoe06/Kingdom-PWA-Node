@@ -23,12 +23,16 @@
 //   2. This roster is what the church has told us so far, not the whole house.
 //      The surface says it in plain words rather than implying completeness.
 // =============================================================================
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { SectionTitle } from './shared.jsx';
-import { CHURCH_MINISTRIES, MINISTRY_ROSTER_NOTE, matchesMinistry } from '../lib/church-ministries.js';
+import { MINISTRY_ROSTER_NOTE, matchesMinistry, ministryName, shownMinistries } from '../lib/church-ministries.js';
 import { MinistryRoster } from './MinistryRoster.jsx';
 import { MinistryLeaders } from './MinistryLeads.jsx';
 import { loadMinistryLeaders } from '../lib/ministry-roster.js';
+import { loadAsks, loadTeams, signedInNow } from '../lib/ministry-join.js';
+import TeamFaces from './ministry/TeamFaces.jsx';
+import { JoinBoard, JoinForm } from './ministry/JoinMinistry.jsx';
+import AuthModal from './AuthModal.jsx';
 import { groupedMinistries } from '../lib/ministry-groups.js';
 import { isChurchOfficeRole, useChurchAccess } from '../lib/church-access-store.js';
 import { opensClothes } from '../lib/church-areas.js';
@@ -42,18 +46,34 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
   const [openRoster, setOpenRoster] = useState(null);
   // Who leads each ministry, in one read for every tile, and again when a team is closed after a change (0418).
   const [leaders, setLeaders] = useState({});
+  // Everybody on each team (0472). Null until it is read; the leaders alone stand in for it.
+  const [teams, setTeams] = useState(null);
+  const [asks, setAsks] = useState([]);
+  const [signedIn, setSignedIn] = useState(false);
+  const [asking, setAsking] = useState(''); // the ministry somebody is asking to join
+  const [sent, setSent] = useState('');
+  const [loginOpen, setLoginOpen] = useState(false);
+  const readAsks = useCallback(() => loadAsks().then((a) => a && setAsks(a)), []);
+  const readPeople = useCallback(() => {
+    signedInNow().then(setSignedIn);
+    loadMinistryLeaders().then(setLeaders).catch(() => {});
+    loadTeams().then((t) => t && setTeams(t));
+    return readAsks();
+  }, [readAsks]);
   useEffect(() => {
-    let alive = true;
-    if (!openRoster) loadMinistryLeaders().then((l) => alive && setLeaders(l)).catch(() => {});
-    return () => { alive = false; };
-  }, [openRoster]);
+    if (!openRoster) readPeople();
+  }, [openRoster, readPeople]);
   // A page kept for a few opens for them; everybody else is told whose it is, never that it does not exist.
   const access = useChurchAccess();
   const mayOpen = opensClothes(isChurchOfficeRole(access.role), access.capabilities);
-  const all = useMemo(() => CHURCH_MINISTRIES.map((m) => (m.keptFor && !mayOpen ? { ...m, surface: null, kept: true } : m)), [mayOpen]);
+  const all = useMemo(() => shownMinistries().map((m) => (m.keptFor && !mayOpen ? { ...m, surface: null, kept: true } : m)), [mayOpen]);
   const shown = useMemo(() => all.filter((m) => matchesMinistry(m, query)), [all, query]);
   // The people come first: a ministry somebody leads, then the rest that open (Darrell 2026-12-31, DR-2591).
-  const led = (m) => (leaders[m.id]?.length ? 0 : 1);
+  const inside = (m) => [m.id, ...(m.groups || []).map(([id]) => id)];
+  const led = (m) => (inside(m).some((id) => (teams?.[id] || leaders[id])?.length) ? 0 : 1);
+  // A group shows under its own name; people filed under the whole ministry come first, with no name over them.
+  const sections = (m) => (m.groups ? [[m.id, ''], ...m.groups] : [[m.id, '']]);
+  const onIt = (m) => !m.groups && Boolean(teams?.[m.id]?.some((p) => p.mine));
   const withPage = shown.filter((m) => m.surface || m.kept || !led(m)).sort((a, b) => led(a) - led(b));
   const namedOnly = shown.filter((m) => !withPage.includes(m));
   // THE LANDING (2026-11-12 redesign, DR-1458): the same registry sorted into
@@ -67,10 +87,29 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
       <div className="text-sm font-medium text-[#1A1815]" style={{ fontFamily: 'Fraunces, serif' }}>
         {m.name}
       </div>
-      <MinistryLeaders leaders={leaders[m.id]} />
+      {sections(m).map(([id, title]) =>
+        teams ? (
+          <TeamFaces key={id} rows={teams[id]} title={title} />
+        ) : leaders[id]?.length ? (
+          <div key={id} className="space-y-2">
+            {title && <h4 className="text-base font-semibold text-[#1A1815]">{title}</h4>}
+            <MinistryLeaders leaders={leaders[id]} />
+          </div>
+        ) : null
+      )}
       <p className="text-xs text-[#5A5751]">{m.blurb}</p>
       <p className="text-xs text-[#1A1815]">{m.join}</p>
       <div className="flex flex-wrap gap-2 pt-1">
+        {!onIt(m) && (
+          <button
+            type="button"
+            aria-expanded={asking === m.id}
+            onClick={() => (setSent(''), setAsking((a) => (a === m.id ? '' : m.id)))}
+            className={`${BTN} bg-[#1A1815] text-white hover:bg-[#B85838]`}
+          >
+            Ask to join
+          </button>
+        )}
         {m.surface ? (
           <button type="button" onClick={() => onOpen && onOpen(m.surface)} className={`${BTN} bg-[#1A1815] text-white hover:bg-[#B85838]`}>
             Open {m.name}
@@ -89,16 +128,44 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
             A team without its own surface still has people on it, and before
             0296 only the choir could say who. The roster is read on demand so
             23 tiles do not each open a query on first paint. */}
-        <button
-          type="button"
-          onClick={() => setOpenRoster((o) => (o === m.id ? null : m.id))}
-          aria-expanded={openRoster === m.id}
-          className={`${BTN} border border-[#E8E4DC] text-[#1A1815] hover:border-[#B85838]`}
-        >
-          {openRoster === m.id ? "Hide who's on this team" : "Who's on this team"}
-        </button>
+        {sections(m)
+          .filter(([id, title]) => title || !m.groups || teams?.[id]?.length)
+          .map(([id, title]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setOpenRoster((o) => (o === id ? null : id))}
+              aria-expanded={openRoster === id}
+              className={`${BTN} border border-[#E8E4DC] text-[#1A1815] hover:border-[#B85838]`}
+            >
+              {`${openRoster === id ? "Hide who's on this team" : "Who's on this team"}${title ? `: ${title}` : ''}`}
+            </button>
+          ))}
       </div>
-      {openRoster === m.id && <MinistryRoster ministry={m.id} ministryName={m.name} onChanged={() => loadMinistryLeaders().then(setLeaders).catch(() => {})} />}
+      {asking === m.id && (
+        <JoinForm
+          ministry={m.id}
+          name={m.name}
+          groups={m.groups}
+          signedIn={signedIn}
+          onSignIn={() => setLoginOpen(true)}
+          onClose={() => setAsking('')}
+          onSent={() => (setAsking(''), setSent(m.id), readAsks())}
+        />
+      )}
+      {sent === m.id && (
+        <p role="status" className="text-base text-[#1A1815]">
+          Sent. The team, whoever leads it, and the church office have it. What they write back is at the top of this page.
+        </p>
+      )}
+      {inside(m).includes(openRoster) && (
+        <MinistryRoster
+          key={openRoster}
+          ministry={openRoster}
+          ministryName={sections(m).find(([id, title]) => id === openRoster && title)?.[1] || ministryName(m.id)}
+          onChanged={readPeople}
+        />
+      )}
     </div>
   );
 
@@ -118,6 +185,9 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
           placeholder="e.g. bus, choir, band, ushers"
         />
       </label>
+
+      {!query && <JoinBoard asks={asks} read={readAsks} />}
+      {loginOpen && <AuthModal open onClose={() => setLoginOpen(false)} onSignedIn={() => (setLoginOpen(false), setSignedIn(true), readPeople())} mode="signup" />}
 
       {shown.length === 0 && (
         <p className="text-sm text-[#5A5751]">
