@@ -7,7 +7,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const db = vi.hoisted(() => ({ rpc: null }));
 vi.mock('../lib/supabase.js', () => {
-  const none = { select: () => none, eq: () => none, is: () => none, order: () => none, in: () => none, limit: async () => ({ data: [] }), maybeSingle: async () => ({ data: null }) };
+  const none = {
+    select: () => none,
+    eq: () => none,
+    is: () => none,
+    order: () => none,
+    in: () => none,
+    limit: async () => ({ data: [] }),
+    maybeSingle: async () => ({ data: null }),
+  };
   const client = { rpc: (...a) => db.rpc(...a), from: () => none, auth: { getSession: async () => ({ data: { session: null } }) } };
   return { default: client, supabase: client, onAuthChange: () => () => {}, phoneLoginEmail: (x) => x, normalizePhone: (x) => x };
 });
@@ -50,7 +58,11 @@ describe('which homes are pending', () => {
   });
   it('the homes still show when that answer does not come', async () => {
     answers({ public_pending_homes: { error: { message: 'could not find the function' } } });
-    expect((await read()).map((u) => [u.label, u.pending])).toEqual([['Practice House', false], ['Second House', false], ['Night House', false]]);
+    expect((await read()).map((u) => [u.label, u.pending])).toEqual([
+      ['Practice House', false],
+      ['Second House', false],
+      ['Night House', false],
+    ]);
     db.rpc = vi.fn((fn) => (fn === 'public_vacancies' ? Promise.resolve({ data: HOMES }) : Promise.reject(new Error('away'))));
     expect(await read()).toHaveLength(3);
   });
