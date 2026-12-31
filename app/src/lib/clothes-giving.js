@@ -7,6 +7,7 @@ import { BUCKET, lookAt } from './clothes-ministry.js';
 import { ringFor } from './ministry-join.js';
 
 export { lookAt };
+export const SHOWN = Object.freeze({ 'church-first': 'Our church first, then the community', ministry: 'The clothes ministry only, to give to the community' });
 export const HOW = Object.freeze({ dropped_off: 'I will bring it', picked_up: 'Please pick it up' });
 const ask = async (fn, args) => {
   try {
@@ -49,6 +50,7 @@ export async function myGifts() {
 export async function takeGiftBack(g) {
   const r = await ask('clothes_gift_back', { p_gift: g.id });
   if (r.data !== true) return false;
+  ringFor('clothes-chosen', g.id); // anybody who had chosen it
   if (g.pictures?.length)
     await supabase.storage
       .from(BUCKET)
@@ -59,7 +61,10 @@ export async function takeGiftBack(g) {
 /** It came, and this many; or the ministry cannot use it. The giver is told. */
 export async function answerGift(id, answer, many, note) {
   const r = await ask('clothes_gift_answer', { p_gift: id, p_answer: answer, p_many: many, p_note: note });
-  if (r.ok && r.data === true) ringFor('clothes', id);
+  if (r.ok && r.data === true) {
+    ringFor('clothes', id);
+    ringFor('clothes-chosen', id); // anybody it did not come for
+  }
   return r.ok && r.data !== true ? { ok: false, why: 'answered' } : r;
 }
 /** The day and time we come for it. The giver is told, and told again if it changes. */
@@ -75,6 +80,8 @@ export const pickupWords = (at) => {
 };
 /** Pure. Where a gift stands, in words for the person who gave it. */
 export function whereItIs(g) {
+  if (g.status === 'offered' && g.chosen > 0 && !g.pickup_at)
+    return `Somebody chose ${g.how_many > 1 ? `${g.chosen} of them` : 'it'}. Please bring it to the church.`;
   if (g.status === 'offered' && g.pickup_at) return `We are coming for it ${pickupWords(g.pickup_at)}. If that does not work, call the church office.`;
   if (g.status === 'offered') return 'Waiting for the clothes ministry to say it came.';
   if (g.status === 'not-this') return 'The clothes ministry could not use this one.';

@@ -70,6 +70,17 @@ const NOTE = {
   servesoon: { title: 'You are serving soon', body: 'Tap to see when and where.', to: '/lovecorner/app/?view=church&sub=ministries' },
   serveoff: { title: 'A time you were serving is called off', body: 'Tap to see your day.', to: '/lovecorner/app/?view=church&sub=ministries' },
   clothespickup: { title: 'We have a time to pick up what you are giving', body: 'Tap to see when.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  clotheschosen: {
+    title: 'Somebody chose clothes in the store',
+    body: 'Tap to see what to keep, and for whom.',
+    to: '/lovecorner/app/?view=church&sub=clothes',
+  },
+  clothesbring: {
+    title: 'Somebody would like what you are giving',
+    body: 'Please bring it to the church. Tap to see it.',
+    to: '/lovecorner/app/?view=church&sub=ministries',
+  },
+  clothesgone: { title: 'News about clothes you chose', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=ministries' },
   teamnote: { title: 'Your ministry team wrote', body: 'Tap to read it.', to: '/lovecorner/app/?view=church&sub=ministries' },
   clothes: { title: 'Somebody is giving clothes', body: 'Tap to see it, and say when it comes.', to: '/lovecorner/app/?view=church&sub=clothes' },
   clothescame: { title: 'News about what you gave', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=ministries' },
@@ -188,6 +199,7 @@ export async function onRequestPost({ request, env = {} }) {
     if (ask.kind === 'join') return await ringForMessages({ id: ask.key, ask: 'join_to_ring', call, vapid });
     // Somebody was asked to serve, or cannot; or a team wrote to one another (0476).
     if (ask.kind === 'serve') return await ringForMessages({ id: ask.key, ask: 'serve_to_ring', call, vapid });
+    if (ask.kind === 'clothes-chosen') return await ringForMessages({ id: ask.key, ask: 'clothes_chosen_to_ring', call, vapid }); // chosen in the store, or gone (0479)
     if (ask.kind === 'clothes') return await ringForMessages({ id: ask.key, ask: 'clothes_to_ring', call, vapid }); // given from the app, or answered (0477)
     if (ask.kind === 'team-note') return await ringForMessages({ id: ask.key, ask: 'notes_to_ring', call, vapid });
     // Somebody not matched to a home wrote, or was answered (0435).
