@@ -2731,6 +2731,21 @@
       "notes": ""
     },
     {
+      "id": "theater-seats-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Seats picked the way a theater does it",
+      "drs": [
+        "DR-2588"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "2026-12-24-it-is-what-it-is",
       "date": "2026-12-24",
       "task": "No event written that nobody said; who lives here, their number, real choices",
@@ -10106,6 +10121,21 @@
       "notes": "Wall-clock is the session's own reading, no token meter."
     },
     {
+      "id": "movie-vote-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The people pick the movie",
+      "drs": [
+        "DR-2589"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 20,
+      "notes": ""
+    },
+    {
       "id": "DR-1780",
       "date": "2026-12-01",
       "task": "Opening a lesson never erases its place; the reader has chapters",
@@ -14806,6 +14836,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 6,
       "notes": "Measured on built bundles: 901px A+ header 181 to 118px; probe sweep passes; proven to catch: text size behind More fails 2."
+    },
+    {
+      "id": "office-posts-2026-12-31",
+      "date": "2026-12-31",
+      "task": "What the office posts has a place",
+      "drs": [
+        "DR-2587"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 30,
+      "notes": ""
     },
     {
       "id": "the-reason-is-read-at-parse",

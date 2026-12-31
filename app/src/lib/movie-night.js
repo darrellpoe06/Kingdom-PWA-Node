@@ -93,6 +93,24 @@ export const WHY = Object.freeze({
   offline: 'We could not reach the church’s list. Nothing was held. Please try again.',
 });
 
+const same = (seats, rows) => Array(rows).fill(seats);
+/**
+ * The sanctuary as it was set up, counted seat by seat from photos taken at the front of the room (June 22, 2026). Sides are as
+ * somebody in a seat sees them, facing the screen, and rows run front to back. The right side runs out of the photos.
+ */
+export const COUNTED = Object.freeze({
+  'north-sanctuary': {
+    words:
+      'Counted from photos of the sanctuary: 356 seats in three of the four sections downstairs. The section on the right as you face the screen runs out of the photos, and the balcony cannot be seen well enough. Count those in the room and type them in.',
+    sections: [
+      { name: 'Left side', rows: [7, 6, ...same(7, 10), 6, 4, 6, 6] },
+      { name: 'Left middle', rows: same(9, 14) },
+      { name: 'Right middle', rows: [...same(9, 6), 8, ...same(9, 7)] },
+      { name: 'Right side', rows: [] },
+    ],
+  },
+});
+
 /** 0 is A, 25 is Z, 26 is AA. */
 export const rowLetter = (i) => (i >= 26 ? rowLetter(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26));
 /** The room as it is drawn: each part, its rows, and each seat with whether it can be picked. */
@@ -115,6 +133,22 @@ export function drawRoom(room, taken = []) {
 export function seatWords(room, id) {
   const [s, r, k] = String(id).split('-').map(Number);
   return `${room?.sections?.[s - 1]?.name || `Part ${s}`}, row ${rowLetter(r - 1)}, seat ${k}`;
+}
+/** Several seats, short: 'Left middle, row D, seats 4 and 5'. */
+export function seatsWords(room, ids) {
+  const rows = new Map();
+  for (const id of ids) {
+    const [s, r, k] = String(id).split('-').map(Number);
+    rows.set(`${s}-${r}`, [...(rows.get(`${s}-${r}`) || []), k]);
+  }
+  return [...rows]
+    .map(([at, seats]) => {
+      const [first, ...more] = seats.sort((a, b) => a - b);
+      const last = more.pop();
+      const where = seatWords(room, `${at}-${first}`);
+      return last ? where.replace(/seat (\d+)$/, `seats ${[first, ...more].join(', ')} and ${last}`) : where;
+    })
+    .join('; ');
 }
 export function countRoom(room, taken = []) {
   const all = drawRoom(room, taken)

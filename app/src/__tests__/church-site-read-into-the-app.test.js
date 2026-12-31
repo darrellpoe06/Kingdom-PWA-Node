@@ -171,7 +171,20 @@ describe('the digest the surfaces render', () => {
 
 describe("the relay's walls (functions/api/church-site.js)", () => {
   it('serves only the listed pages of the one host', () => {
-    expect(Object.keys(PAGES).sort()).toEqual(['calendar', 'current-events', 'home', 'letters-from-bg', 'previous-events']);
+    expect(Object.keys(PAGES).sort()).toEqual([
+      'bible-reading',
+      'broadcasts',
+      'calendar',
+      'class-points',
+      'creed',
+      'current-events',
+      'home',
+      'letters-from-bg',
+      'openings',
+      'previous-events',
+      'serve',
+      'trivia',
+    ]);
     expect(pageUrl('calendar')).toBe('https://www.thechurchofthelivinggod.com/calendar.html');
     expect(pageUrl('home')).toBe('https://www.thechurchofthelivinggod.com/');
     for (const bad of ['', 'admin', '../etc', 'https://evil.example/', 'calendar.html', null]) expect(pageUrl(bad)).toBeNull();
