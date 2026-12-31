@@ -231,11 +231,13 @@ describe('the voice downloads ONCE and then speaks with zero network', () => {
 });
 
 describe('sw.js keeps the device voice across deploys', () => {
-  function activateWith(keys) {
+  // `whole`: this version's own page and the file it starts with are on the phone.
+  const file = (u) => ({ text: async () => (String(u).endsWith('.html') ? '/poetech-app/assets/main-AAAAAAAA.js' : ''), clone() { return this; } });
+  function activateWith(keys, whole = true) {
     const src = readRel('public/sw.js');
     const listeners = {};
     const deleted = [];
-    const cachesApi = { keys: async () => keys, delete: async (k) => { deleted.push(k); return true; }, open: async () => ({}), match: async () => undefined };
+    const cachesApi = { keys: async () => keys, delete: async (k) => { deleted.push(k); return true; }, open: async () => ({ match: async (u) => (whole ? file(u) : undefined), put: async () => {}, keys: async () => [] }), match: async (u) => (whole ? file(u) : undefined) };
     const selfMock = { location: { origin: 'https://poetech.us' }, addEventListener: (t, fn) => { listeners[t] = fn; }, skipWaiting() {}, clients: { claim: () => Promise.resolve() } };
     new Function('self', 'caches', 'fetch', 'Request', 'URL', src)(selfMock, cachesApi, async () => ({}), function R() {}, URL);
     let p;
@@ -247,5 +249,8 @@ describe('sw.js keeps the device voice across deploys', () => {
     expect(deleted).toContain('poetech-oldsha');
     expect(deleted).not.toContain(DEVICE_VOICE_CACHE);
     expect(DEVICE_VOICE_CACHE.startsWith('poetech-keep-')).toBe(true);
+  });
+  it('a version with nothing of its own on the phone throws nothing away (DR-2580)', async () => {
+    expect(await activateWith(['poetech-oldsha', 'poetech-__SW_VERSION__'], false)).toEqual([]);
   });
 });
