@@ -299,7 +299,12 @@ function WhoIsComing({ night, isOffice, api, onChanged }) {
               </div>
             )}
             <div className="flex flex-wrap items-end gap-2 mt-1">
-              <button type="button" aria-pressed={!!r.came_at} className={r.came_at ? ON : BTN} onClick={() => mark(r, r.came_at ? 'not_here' : 'came')}>
+              <button
+                type="button"
+                aria-pressed={!!r.came_at}
+                className={`${r.came_at ? ON : BTN} focus:outline`}
+                onClick={() => mark(r, r.came_at ? 'not_here' : 'came')}
+              >
                 {r.came_at ? 'Here' : 'They are here'}
               </button>
               {isOffice && !r.got && (
@@ -411,7 +416,12 @@ export default function MovieOffice({ isOffice = false, onChanged = () => {}, ap
             <strong>{n.title}</strong> · {nightWords(n.starts_at)} · {STATUS[n.status]}
           </p>
           <div className="flex flex-wrap gap-2 mt-2">
-            <button type="button" aria-expanded={list === n.id} className={list === n.id ? ON : BTN} onClick={() => setList(list === n.id ? '' : n.id)}>
+            <button
+              type="button"
+              aria-expanded={list === n.id}
+              className={`${list === n.id ? ON : BTN} focus:outline`}
+              onClick={() => setList(list === n.id ? '' : n.id)}
+            >
               Who is coming
             </button>
             <button type="button" className={BTN} onClick={() => setForm(n)}>

@@ -6,7 +6,7 @@ import { BTN, ON, RING } from '../wall/wall-look.js';
 const LOOK = {
   open: 'bg-white text-[#1A1815] border-[#1A1815]',
   mine: 'bg-[#1A1815] text-white border-[#1A1815]',
-  taken: 'bg-[#D8D3C8] text-[#5A5751] border-[#D8D3C8]',
+  taken: 'bg-[#E8E4DC] text-[#5A5751] border-[#E8E4DC] line-through',
   off: 'bg-transparent text-[#5A5751] border-dashed border-[#8A857C]',
 };
 const SAYS = { open: 'open', mine: 'yours', taken: 'taken', off: 'not used' };
@@ -21,7 +21,7 @@ export default function SeatMap({ room, taken = [], picked = [], onTap, office =
       {parts.length > 1 && (
         <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label="Which part of the room">
           {parts.map((p, i) => (
-            <button key={i} type="button" aria-pressed={at === p} className={at === p ? ON : BTN} onClick={() => setPart(i)}>
+            <button key={i} type="button" aria-pressed={at === p} className={`${at === p ? ON : BTN} focus:outline`} onClick={() => setPart(i)}>
               {p.name} · {p.rows.flatMap((r) => r.seats).filter((s) => s.state === 'open').length} open
             </button>
           ))}
@@ -54,7 +54,9 @@ export default function SeatMap({ room, taken = [], picked = [], onTap, office =
           ))}
         </div>
       </div>
-      <p className="text-sm text-[#5A5751]">White is open. Black is yours. Gray is taken. ♿ is a wheelchair space. Slide a row sideways to see the rest.</p>
+      <p className="text-sm text-[#5A5751]">
+        White is open. Black is yours. Gray with a line is taken. ♿ is a wheelchair space. Slide a row sideways to see the rest.
+      </p>
     </div>
   );
 }

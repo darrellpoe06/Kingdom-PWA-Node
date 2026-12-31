@@ -1492,7 +1492,7 @@ const NODES = [
   app('app/src/lib/movie-night.js', {
     id: 'movie-night', name: 'Movie night, and the exact seat (DR-2583)', purpose: 'Anybody picks a seat for a movie night with a gift toward a cause, or says they are coming without one; whoever runs it sees who is coming.',
     reads: [{ res: 'db:church_movie_nights', token: "from('church_movie_nights')" }, { res: 'db:church_movie_causes', token: "from('church_movie_causes')" }, { res: 'db:church_movie_holds', token: "'movie_night_list'" }, { res: 'db:church_movie_seats', token: "'movie_nights_open'" }],
-    writes: [{ res: 'db:church_movie_nights', token: 'nights().insert(' }, { res: 'db:church_movie_causes', token: "from('church_movie_causes').insert(" }, { res: 'db:church_movie_holds', token: "'movie_hold_mark'" }, { res: 'db:church_movie_seats', token: "'movie_seats_ask'" }],
+    writes: [{ res: 'db:church_movie_nights', token: 'nights().update(n)' }, { res: 'db:church_movie_causes', token: '.insert({ ...c' }, { res: 'db:church_movie_holds', token: "'movie_hold_mark'" }, { res: 'db:church_movie_seats', token: "'movie_seats_ask'" }],
     seeds: [], ends: 'People sit where they chose, and the cause shows what came.',
   }),
   app('app/src/lib/use-church-projects.js', {

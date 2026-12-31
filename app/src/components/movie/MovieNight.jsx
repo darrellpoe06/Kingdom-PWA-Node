@@ -201,10 +201,10 @@ function OneNight({ night, api, onHeld, reload }) {
           </p>
           {!free && (
             <div className="flex flex-wrap gap-2 my-3" role="group" aria-label="How you are coming">
-              <button type="button" aria-pressed={way === 'seat'} className={way === 'seat' ? ON : BTN} onClick={() => setWay('seat')}>
+              <button type="button" aria-pressed={way === 'seat'} className={`${way === 'seat' ? ON : BTN} focus:outline`} onClick={() => setWay('seat')}>
                 Give and pick my seat
               </button>
-              <button type="button" aria-pressed={way === 'come'} className={way === 'come' ? ON : BTN} onClick={() => setWay('come')}>
+              <button type="button" aria-pressed={way === 'come'} className={`${way === 'come' ? ON : BTN} focus:outline`} onClick={() => setWay('come')}>
                 Come without giving
               </button>
             </div>
