@@ -4111,11 +4111,11 @@ class FinishedLessonsLeaveTheLine(unittest.TestCase):
         self.assertEqual((rep["outcome"], git.pushed), ("duplicate", []))
 
 
-class TheRootListenerCanReadTheClone(unittest.TestCase):
+class TheRootListenerWorksTheCloneAsItsOwner(unittest.TestCase):
     """DR-2579: the listener runs as root, the clone belongs to the build user, and git
     refuses a repository another user owns. Measured on the NAS 2026-12-31: "fatal:
-    detected dubious ownership", so mark_shipped found nothing, ever. Real git here,
-    with git's own switch that makes every repository look foreign."""
+    detected dubious ownership", so mark_shipped found nothing, ever. The listener now
+    drops to the owner for git, as a build does; it never trusts the clone as root (DR-2581)."""
 
     def setUp(self):
         self.d = tempfile.mkdtemp()
@@ -4144,23 +4144,41 @@ class TheRootListenerCanReadTheClone(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("dubious ownership", r.stderr)
 
-    def test_the_builder_reads_its_clone_and_its_worktree(self):
+    def test_root_over_a_clone_someone_else_owns_works_it_as_the_owner(self):
+        calls = []
         g = lb.Git(self.d)
-        self.assertRegex(g.g("rev-parse", "refs/remotes/origin/main").strip(), r"^[0-9a-f]{40}$")
-        self.assertRegex(g.g("rev-parse", "HEAD", cwd=self.wt).strip(), r"^[0-9a-f]{40}$")
+        g.owner_name = lambda: "dpoe"
+        with unittest.mock.patch.object(lb, "_run", lambda argv, **k: calls.append(argv) or ""):
+            g.fetch()
+            g.g("rev-parse", "HEAD", cwd=self.wt)
+        self.assertTrue(calls)
+        for argv in calls:
+            self.assertEqual(argv[:7], ["sudo", "-n", "-u", "dpoe", "-H", "--", "/usr/bin/env"])
+            self.assertIn("git", argv)
+        self.assertNotIn("safe.directory", " ".join(" ".join(a) for a in calls), "never trust as root")
 
-    def test_trust_names_the_paths_never_a_star(self):
+    def test_proven_to_catch_without_the_drop_the_listener_reads_nothing(self):
+        """The NAS's own failure, with real git: worked as-is by a foreign process, the read fails."""
         g = lb.Git(self.d)
-        self.assertEqual(g.trust(), ["-c", "safe.directory=" + self.clone])
-        self.assertEqual(g.trust(self.wt), ["-c", "safe.directory=" + self.clone, "-c", "safe.directory=" + self.wt])
-        self.assertNotIn("safe.directory=*", g.trust(self.wt))
+        g.owner_name = lambda: None
+        with self.assertRaises(RuntimeError) as e:
+            g.g("rev-parse", "refs/remotes/origin/main")
+        self.assertIn("dubious ownership", str(e.exception))
 
-    def test_the_trust_rides_the_environment_and_extends_a_count_already_set(self):
-        e = lb.Git(self.d).trusted_env({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "a.b", "GIT_CONFIG_VALUE_0": "c"}, self.wt)
-        self.assertEqual(e["GIT_CONFIG_COUNT"], "3")
-        self.assertEqual((e["GIT_CONFIG_KEY_0"], e["GIT_CONFIG_VALUE_0"]), ("a.b", "c"))
-        self.assertEqual((e["GIT_CONFIG_KEY_1"], e["GIT_CONFIG_VALUE_1"]), ("safe.directory", self.clone))
-        self.assertEqual((e["GIT_CONFIG_KEY_2"], e["GIT_CONFIG_VALUE_2"]), ("safe.directory", self.wt))
+    def test_who_drops_and_to_whom(self):
+        g = lb.Git(self.d)
+        self.assertIsNone(g.owner_name(euid=1026, owner_uid=1026), "a build already runs as the owner")
+        self.assertIsNone(g.owner_name(euid=0, owner_uid=0), "root's own clone is root's")
+        self.assertTrue(g.owner_name(euid=0, owner_uid=987654))  # a name, or #uid when unknown
+        self.assertEqual(g.owner_name(euid=0, owner_uid=987654), "#987654")
+
+    def test_git_values_ride_across_the_sudo_reset_and_nothing_else_changes(self):
+        g = lb.Git(self.d)
+        g.owner_name = lambda: "dpoe"
+        argv = g.as_owner(["git", "push"], {"GIT_ASKPASS": "/x", "HOME": "/root", "GIT_TERMINAL_PROMPT": "0"})
+        self.assertEqual(argv[7:], ["GIT_ASKPASS=/x", "GIT_TERMINAL_PROMPT=0", "git", "push"])
+        g.owner_name = lambda: None
+        self.assertEqual(g.as_owner(["git", "push"], {"GIT_ASKPASS": "/x"}), ["git", "push"])
 
 
 class NewsRingsABacklogDoesNot(unittest.TestCase):
