@@ -1,7 +1,7 @@
 // A team by name and picture: each leader, and the people who serve with them right beneath (DR-2593).
 import React, { useState } from 'react';
 import { ProfileAvatar } from '../ProfileCard.jsx';
-import { howManyLead, jobWords, whichLeader } from '../../lib/ministry-roster.js';
+import { howManyLead, jobWords } from '../../lib/ministry-roster.js';
 import { teamTree } from '../../lib/ministry-join.js';
 
 const FEW = 8;
@@ -50,7 +50,7 @@ export default function TeamFaces({ rows = [], title = '' }) {
             <ProfileAvatar profile={{ displayName: leader.name, photoThumb: leader.picture }} size={48} />
             <div className="min-w-0">
               <p className="text-base text-[#1A1815]">
-                <b>{leader.name}</b> · {jobWords('leader', n, whichLeader(rows, leader))[1]}
+                <b>{leader.name}</b> · {jobWords('leader', n)[1]}
               </p>
               <p className="text-sm text-[#5A5751]">{leader.part || jobWords('leader', n)[2]}</p>
             </div>

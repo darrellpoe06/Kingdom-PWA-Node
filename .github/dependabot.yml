@@ -30,6 +30,11 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 2
+    ignore:
+      # torch 2.16 dropped torch.jit.script, which kokoro's spaCy chain calls at import;
+      # the kids narration job is the proof a bump must pass, and it does not run on this file.
+      - dependency-name: torch
+        versions: [">=2.16"]
   - package-ecosystem: docker
     directory: /infra/avatar-studio
     schedule:

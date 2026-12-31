@@ -80,7 +80,7 @@ describe('the team stands under whoever leads it', () => {
     db.teams = [...two, who('5', 'choir', 'Sol Alto', 'leader'), who('6', 'band', 'Kay Keys', 'member', { picture: 'data:image/jpeg;base64,AAAA' })];
     await draw();
     expect(card('Media').querySelector('ul[aria-label="On Lead Vi’s team"]').textContent).toContain('Cam Reed');
-    expect(card('Media').textContent).toContain('Lead Bo · Leader 1');
+    expect(card('Media').textContent).toContain('Lead Bo · Leader');
     const music = card('Music Ministry');
     expect(music.textContent).toMatch(/Choir.*Sol Alto.*Musicians.*Kay Keys/);
     expect(music.querySelector('img')).toBeTruthy();
