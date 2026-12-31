@@ -342,6 +342,13 @@ jobs:
           ${SUDO} sh -c 'command -v node' 2>/dev/null || echo "NO node on root PATH either"
           echo "=== disk (the volume the services live on) ==="
           df -h /volume1 2>&1 | tail -1
+          # Every volume and every drive (Darrell, 2026-12-31: "tell me how big the network storage is now"). Read-only.
+          echo "=== storage: every volume, every drive, every pool ==="
+          df -hT 2>/dev/null | grep -E '/volume|/volumeUSB|:/' || echo "no other volume"
+          for d in /sys/block/sata* /sys/block/sd* /sys/block/sas* /sys/block/nvme*n1; do
+            [ -r "$d/size" ] && echo "drive ${d##*/} $(( $(cat "$d/size") * 512 / 1000000000 )) GB $(cat "$d/device/model" 2>/dev/null)"
+          done
+          grep -E '^md|blocks|recovery|resync|reshape' /proc/mdstat 2>&1
           # ---------------------------------------------------------------
           # 2026-08-15: WHY do the sovereign Supabase legs restart? Observed
           # at 05:06Z: storage restart-looping since birth, studio unhealthy,
