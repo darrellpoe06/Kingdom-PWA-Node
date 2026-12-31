@@ -7439,6 +7439,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "dr-2579-root-listener-trust",
+      "date": "2026-12-31",
+      "task": "The NAS lesson builder's root listener can read its own clone, so live lessons leave the line and his published message goes out",
+      "drs": [
+        "DR-2579"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Darrell: why do I have to keep coming back to ask"
+    },
+    {
       "id": "lesson-ll401-they-did-work-wilily",
       "date": "2026-12-09",
       "task": "L401 They Did Work Wilily: a Living Lesson from four forwarded newsletters on A.I. servers moved to China through a front, Word first, the indictment taught as an accusation, claims tiered",

@@ -4111,6 +4111,78 @@ class FinishedLessonsLeaveTheLine(unittest.TestCase):
         self.assertEqual((rep["outcome"], git.pushed), ("duplicate", []))
 
 
+class TheRootListenerCanReadTheClone(unittest.TestCase):
+    """DR-2579: the listener runs as root, the clone belongs to the build user, and git
+    refuses a repository another user owns. Measured on the NAS 2026-12-31: "fatal:
+    detected dubious ownership", so mark_shipped found nothing, ever. Real git here,
+    with git's own switch that makes every repository look foreign."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.clone = os.path.join(self.d, "repo")
+        run = lambda *a: subprocess.run(["git", *a], check=True, capture_output=True)
+        run("init", "-q", "-b", "main", self.clone)
+        run("-C", self.clone, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "x")
+        run("-C", self.clone, "update-ref", "refs/remotes/origin/main", "HEAD")
+        self.wt = os.path.join(self.d, "worktrees", "b1")
+        run("-C", self.clone, "worktree", "add", "-q", "-b", "b1", self.wt, "HEAD")
+        # As the NAS sees it: no system or global config. A CI runner trusts every
+        # folder in its own config ("safe.directory=*"), which hid the refusal.
+        self.forced = {"GIT_TEST_ASSUME_DIFFERENT_OWNER": "1", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+        self.prior = {k: os.environ.get(k) for k in self.forced}
+        os.environ.update(self.forced)
+
+    def tearDown(self):
+        for k, v in self.prior.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+    def test_proven_to_catch_bare_git_is_refused_as_on_the_nas(self):
+        r = subprocess.run(["git", "-C", self.clone, "rev-parse", "HEAD"], capture_output=True, text=True, check=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("dubious ownership", r.stderr)
+
+    def test_the_builder_reads_its_clone_and_its_worktree(self):
+        g = lb.Git(self.d)
+        self.assertRegex(g.g("rev-parse", "refs/remotes/origin/main").strip(), r"^[0-9a-f]{40}$")
+        self.assertRegex(g.g("rev-parse", "HEAD", cwd=self.wt).strip(), r"^[0-9a-f]{40}$")
+
+    def test_trust_names_the_paths_never_a_star(self):
+        g = lb.Git(self.d)
+        self.assertEqual(g.trust(), ["-c", "safe.directory=" + self.clone])
+        self.assertEqual(g.trust(self.wt), ["-c", "safe.directory=" + self.clone, "-c", "safe.directory=" + self.wt])
+        self.assertNotIn("safe.directory=*", g.trust(self.wt))
+
+    def test_the_trust_rides_the_environment_and_extends_a_count_already_set(self):
+        e = lb.Git(self.d).trusted_env({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "a.b", "GIT_CONFIG_VALUE_0": "c"}, self.wt)
+        self.assertEqual(e["GIT_CONFIG_COUNT"], "3")
+        self.assertEqual((e["GIT_CONFIG_KEY_0"], e["GIT_CONFIG_VALUE_0"]), ("a.b", "c"))
+        self.assertEqual((e["GIT_CONFIG_KEY_1"], e["GIT_CONFIG_VALUE_1"]), ("safe.directory", self.clone))
+        self.assertEqual((e["GIT_CONFIG_KEY_2"], e["GIT_CONFIG_VALUE_2"]), ("safe.directory", self.wt))
+
+
+class NewsRingsABacklogDoesNot(unittest.TestCase):
+    """DR-2579 with DR-2343: a lesson live over two days is marked without a phone message."""
+
+    def test_old_is_held_new_rings(self):
+        held, logs = [], []
+        db = FakeDb([])
+        db.quiet_published = held.append
+        day = 86400
+        s = lb.Service(db, data_dir=tempfile.mkdtemp(), clock=lambda: 20 * 365 * day, log=logs.append)
+        today = datetime.datetime.fromtimestamp(20 * 365 * day, tz=datetime.timezone.utc).date()
+        found = {"old": ("ll1-a", (today - datetime.timedelta(days=5)).isoformat()),
+                 "new": ("ll2-b", today.isoformat())}
+        self.assertEqual(s.quiet_old(["old", "new"], found), ["old"])
+        self.assertEqual(held, ["old"])
+
+    def test_a_database_without_the_hold_still_marks(self):
+        s = lb.Service(FakeDb([]), data_dir=tempfile.mkdtemp(), log=lambda *a: None)
+        self.assertEqual(s.quiet_old(["x"], {"x": ("ll1-a", "2026-01-01")}), [])
+
+
 class TheCodeThatFailedIt(unittest.TestCase):
     def test_the_sha_is_the_one_install_sh_restarts_on(self):
         """install.sh:49 hashes these nine files, in this order, first 16."""

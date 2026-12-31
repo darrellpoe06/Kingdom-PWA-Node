@@ -140,6 +140,8 @@ WRITER_MAX_SECONDS = int(os.environ.get("LESSON_WRITER_MAX_SECONDS", "1500"))
 # the one DR-1710 already built: `build:requeued@<ts>`, a recorded decision per
 # row. From this code forward, the targeted retry needs no such decision.
 MAX_ATTEMPTS = int(os.environ.get("LESSON_BUILD_MAX_ATTEMPTS", "5"))
+# A lesson live longer than this is marked built without a phone message (DR-2579, DR-2343).
+QUIET_AFTER_DAYS = int(os.environ.get("LESSON_QUIET_AFTER_DAYS", "2"))
 # The absolute stop for the gate-change retry: beyond this many failures a row
 # is a person's however often the code changes.
 GATE_CHANGE_CEILING = int(os.environ.get("LESSON_BUILD_GATE_CHANGE_CEILING", "12"))
@@ -2543,7 +2545,33 @@ class Git:
         self.remote, self.token_file, self.data_dir = remote, token_file, data_dir
 
     def g(self, *args, cwd=None, timeout=600, env=None):
-        return _run(["git", "-C", cwd or self.clone] + list(args), env=env, timeout=timeout)
+        return _run(["git", "-C", cwd or self.clone] + list(args), env=self.trusted_env(env, cwd), timeout=timeout)
+
+    def trusted_env(self, env=None, cwd=None):
+        """The trust below, carried as git's command-scope config in the environment
+        (GIT_CONFIG_COUNT/KEY/VALUE, git 2.31+; the NAS has 2.39), so every argv keeps
+        its shape. A count the caller already set is extended, never replaced."""
+        e = dict(os.environ if env is None else env)
+        n = int(e.get("GIT_CONFIG_COUNT") or 0)
+        pairs = self.trust(cwd)
+        for i in range(0, len(pairs), 2):
+            e[f"GIT_CONFIG_KEY_{n}"], e[f"GIT_CONFIG_VALUE_{n}"] = pairs[i + 1].split("=", 1)
+            n += 1
+        e["GIT_CONFIG_COUNT"] = str(n)
+        return e
+
+    def trust(self, cwd=None):
+        """THE LISTENER IS ROOT AND THE CLONE IS NOT (DR-2579). systemd runs the
+        listener as root with no SUDO_UID, the clone at DATA/repo belongs to the
+        user the builds run as, and git 2.35.2+ refuses a repository another user
+        owns: "fatal: detected dubious ownership", measured on the NAS 2026-12-31.
+        Every git call the listener makes failed that way, and shipped_rows read
+        the refusal as "nothing shipped" -- so a lesson on main never left the
+        line, its phone message never went out, and the tower wrote it again
+        (L631, attempt 115). Trust is named per path, the builder's own clone and
+        the worktree in hand, never "*"."""
+        paths = [self.clone] + ([cwd] if cwd and cwd != self.clone else [])
+        return [x for p in paths for x in ("-c", "safe.directory=" + p)]
 
     def ensure(self):
         if not os.path.isdir(os.path.join(self.clone, ".git")):
@@ -2879,6 +2907,11 @@ class Db(redo.RedoDb):
     def lesson_is_built(self, rid, lesson_id, day):
         """Migration 0390 (DR-2343): this note is already that lesson. True when it was still waiting."""
         return bool(self.con.run("SELECT public.lesson_is_built(CAST(:i AS uuid), :l, CAST(:d AS date))", i=rid, l=lesson_id, d=day)[0][0])
+
+    def quiet_published(self, rid):
+        """Hold the unsent 'published' message of a lesson long live (DR-2579; 0390's own DELETE)."""
+        self.con.run("DELETE FROM public.push_outbox WHERE dedupe_key = :k AND sent_at IS NULL",
+                     k="lesson:" + rid + ":published")
 
     def notify_stage(self, rid):
         """A build milestone on the lesson channel: 'stage:<id>', never a word."""
@@ -4126,7 +4159,28 @@ class Service:
             return []
         if done:
             self.log("lesson-builder: {} note(s) were already lessons and left the line (DR-2343)".format(len(done)))
+            self.quiet_old(done, found)
         return done
+
+    def quiet_old(self, done, found, days=QUIET_AFTER_DAYS):
+        """NEWS RINGS, A BACKLOG DOES NOT (DR-2343, DR-2579). A lesson that joined main
+        within `days` days is news: its 'Your lesson is published' message goes out.
+        One that has been live longer is marked without a message, as 0390 marked
+        the 92, so a fix that clears a backlog never rings the phone twenty times."""
+        quiet = getattr(self.db, "quiet_published", None)
+        if quiet is None:
+            return []
+        today = datetime.datetime.fromtimestamp(self.clock(), tz=datetime.timezone.utc).date()
+        cutoff = (today - datetime.timedelta(days=days)).isoformat()
+        old = [rid for rid in done if found.get(rid, ("", "9999-12-31"))[1] < cutoff]
+        for rid in old:
+            try:
+                quiet(rid)
+            except Exception as e:  # noqa: BLE001 -- a message that still goes out is not a failure
+                self.log(f"lesson-builder: the message for {rid} could not be held: {str(e)[:120]}")
+        if old:
+            self.log(f"lesson-builder: {len(old)} of them had been live over {days} days; no message for those")
+        return old
 
     def sweep_stale(self, force=False):
         """The stale-row alarm (DR-0771): ask 0252's sweep to alarm every root lesson
@@ -4425,6 +4479,13 @@ def main(argv=None):
         print(json.dumps(st, indent=1))
         return 0
     if a.listen:
+        # Every line the listener prints reaches the journal as it is printed (DR-2579):
+        # under systemd stdout is block-buffered, and on 2026-12-31 the journal held not one
+        # builder line, so a week of "could not be marked" was never seen.
+        try:
+            sys.stdout.reconfigure(line_buffering=True)
+        except (AttributeError, ValueError):
+            pass
         source, params = resolve_db_params()
         if not source:
             print("lesson-builder: no database door (REPOINT-ARMED + the sovereign .env) -- nothing to listen on")
