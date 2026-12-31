@@ -177,7 +177,7 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
     deepLinkedRef.current = true;
     openThread(openWithUserId);
     if (startWith) setDraft((d) => d || startWith); // what it is about, for them to change or clear
-  }, [openWithUserId, signedIn]);
+  }, [openWithUserId, signedIn, startWith]);
 
   const convo = useMemo(() => (openWith ? threadMessages(rows, openWith) : []), [rows, openWith]);
   // "Seen 8:57 PM" / "Delivered" under the last of MY messages — a real row
