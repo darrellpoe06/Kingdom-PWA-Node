@@ -52,6 +52,7 @@ export function whyDerive(root = ROOT) {
   if (!existsSync(out)) return 'the index is not here yet';
   if (!existsSync(join(root, SHELF))) return 'the shelf is not here yet';
   if (!existsSync(join(root, FIRST))) return 'the lessons that open by themselves are not here yet';
+  if (!existsSync(join(root, 'app/src/lib/trivia-questions.json'))) return 'the trivia questions are not here yet'; // DR-2598
   const made = statSync(out).mtimeMs;
   for (const s of SOURCES) {
     if (newestMtime(join(root, s), out) > made) return `${s} changed after the index was made`;

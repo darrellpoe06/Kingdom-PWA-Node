@@ -52,6 +52,7 @@ import { stems, scriptureRefs } from '../app/src/lib/learn-discover-text.js';
 import { CONCEPTS } from '../app/src/lib/learn-discover-concepts.js';
 import { CATEGORIES } from '../app/src/lib/learn-discover-categories.js';
 import { firstLessonOf } from '../app/src/lib/lesson-first.js';
+import { triviaPool } from '../app/src/lib/trivia-pool.js';
 import { createHash } from 'node:crypto';
 import RECORDS from '../app/src/lib/learn-presentation/presentation-records.json' with { type: 'json' };
 
@@ -228,6 +229,7 @@ const shelf = `${JSON.stringify({
 
 // One small file for each lesson, so a shared link shows its lesson before the books arrive (DR-2460).
 function writeFirstLessons() {
+  writeFileSync(join(ROOT, 'app/src/lib/trivia-questions.json'), JSON.stringify(triviaPool(learnInventory().find((c) => c.key === 'living-lessons').lessons)));
   rmSync(FIRST, { recursive: true, force: true });
   let n = 0;
   for (const course of learnInventory()) {

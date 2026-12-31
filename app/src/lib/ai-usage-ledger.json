@@ -5428,6 +5428,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-31-trivia-every-day",
+      "date": "2026-12-31",
+      "task": "Trivia is new every day, from our own lessons",
+      "drs": [
+        "DR-2598"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "ll290-the-house-built-by-wisdom",
       "date": "2026-11-09",
       "task": "ll290: the periodic table as a house built by Wisdom; research pass, one figure corrected, the Builder named; a 53-case gate",

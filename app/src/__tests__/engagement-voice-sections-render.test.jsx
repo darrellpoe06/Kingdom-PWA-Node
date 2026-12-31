@@ -59,7 +59,9 @@ describe('Engagement — trivia + thread behind section tabs', () => {
     expect(container.textContent).not.toMatch(/Featured Trivia/i);
 
     await clickTab('Trivia');
-    expect(container.textContent).toMatch(/Featured Trivia/i);
+    await act(async () => new Promise((r) => setTimeout(r, 400))); // today's set comes from the lessons (DR-2598)
+    expect(container.textContent).toMatch(/Today’s trivia/i);
+    expect(container.textContent).not.toMatch(/June 10|church inbox/i);
     // The pinned title is still there on a non-default section.
     expect(container.textContent).toMatch(/Engagement/);
   });
