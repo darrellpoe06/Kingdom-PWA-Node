@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { HOW_CAME, WHO_FOR, dayWords } from '../../lib/clothes-ministry.js';
 import { BTN, CARD, FIELD, MAIN, ON } from '../wall/wall-look.js';
+import { churchDateKey } from '../../lib/home-week.js';
 import ClothesPictures from './ClothesPictures.jsx';
 import { LABEL } from './PersonForm.jsx';
 
@@ -93,12 +94,14 @@ function ThingForm({ now, thing, onSave, onCancel }) {
   );
 }
 
-export default function CameIn({ io, now, church, shelf, people = [], given = [], run }) {
+export default function CameIn({ io, now, church, shelf, people = [], given = [], takes = [], firsts = [], run }) {
   // Who each thing went to, so one coat can be followed from the person who gave it to the person who got it (DR-2608).
-  const wentTo = (t) =>
-    given
+  const wentTo = (t) => [
+    ...given
       .filter((g) => g.thing_id === t.id)
-      .map((g) => `${people.find((p) => p.id === g.neighbor_id)?.first_name || 'Somebody not kept'} (${g.how_many}, ${dayWords(g.given_on)})`);
+      .map((g) => `${people.find((p) => p.id === g.neighbor_id)?.first_name || 'Somebody not kept'} (${g.how_many}, ${dayWords(g.given_on)})`),
+    ...takes.filter((k) => k.thing === t.id && k.status === 'has-it').map((k) => `${k.name} (${k.how_many}, chose it in the store)`),
+  ];
   const [open, setOpen] = useState(null);
   const [sure, setSure] = useState(null);
   const [gone, setGone] = useState(false);
@@ -157,6 +160,29 @@ export default function CameIn({ io, now, church, shelf, people = [], given = []
                   <p className="text-sm">
                     {[dayWords(t.came_on), HOW_CAME[t.how_came], t.from_who && `From ${t.from_who}`, t.note].filter(Boolean).join(' · ')}
                   </p>
+                  {takes.some((k) => k.thing === t.id && k.status === 'wants') && (
+                    <p className="text-sm">
+                      Kept for{' '}
+                      {takes
+                        .filter((k) => k.thing === t.id && k.status === 'wants')
+                        .map((k) => `${k.name} (${k.how_many})`)
+                        .join(', ')}
+                    </p>
+                  )}
+                  {firsts
+                    .filter((f) => f.thing === t.id && t.left > 0)
+                    .map((f) => (
+                      <p key={f.gift} className="text-sm">
+                        Our church chooses first until {dayWords(churchDateKey(new Date(f.church_until)))}.{' '}
+                        <button
+                          type="button"
+                          className={`${BTN} focus:outline`}
+                          onClick={() => run(() => io.openNow(f.gift), `${t.what} is open to the community now.`)}
+                        >
+                          Open it to the community now
+                        </button>
+                      </p>
+                    ))}
                   {wentTo(t).length > 0 && <p className="text-sm">Went to {wentTo(t).join(', ')}</p>}
                   <div className="flex flex-wrap gap-2 mt-2">
                     {(t.pictures || []).map((p, i) =>

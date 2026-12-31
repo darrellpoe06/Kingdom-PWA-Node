@@ -1,0 +1,54 @@
+-- 0479 SMOKE (DR-2610). One transaction, ROLLS BACK. PASS prints 'CLOTHES STORE SMOKE: PASS'.
+BEGIN;
+INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, created_at, updated_at)
+  SELECT '00000000-0000-0000-0000-000000000000', ('00000000-0000-4000-a000-0000000' || k || '0479')::uuid, 'authenticated', 'authenticated', k || '479@test.local', '', now(), now() FROM unnest(ARRAY['a', 'b', 'c', 'd', 'e']) k;
+INSERT INTO instances (id, slug, display_name, instance_type) VALUES ('00000000-0000-4000-b000-000000000479', 'shop-479', 'S', 'church');
+INSERT INTO instance_members (instance_id, user_id, role, display_name) SELECT '00000000-0000-4000-b000-000000000479', ('00000000-0000-4000-a000-0000000' || k || '0479')::uuid, r, n FROM (VALUES ('a', 'owner', 'Office Ann'), ('b', 'member', 'Giver Gail'), ('c', 'member', 'Mia Member'), ('d', 'member', 'Ned Member')) v(k, r, n);
+ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY; GRANT USAGE ON SCHEMA storage TO authenticated; GRANT SELECT, INSERT, DELETE ON storage.objects TO authenticated;
+CREATE FUNCTION pg_temp.be(k text) RETURNS void LANGUAGE sql AS $$ SELECT set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-4000-a000-0000000' || k || '0479', 'role', 'authenticated')::text, true) $$;
+CREATE FUNCTION pg_temp.must(ok boolean, what text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS NOT TRUE THEN RAISE EXCEPTION '0479: %', what; END IF; END $$;
+CREATE TEMP TABLE k (what text PRIMARY KEY, id uuid); GRANT ALL ON k TO authenticated;
+SET LOCAL ROLE authenticated;
+DO $$ DECLARE inst uuid := '00000000-0000-4000-b000-000000000479'; pic text := inst || '/gifts/00000000-0000-4000-a000-0000000b0479/00000000-0000-4000-c000-000000000479.jpg'; g uuid; q uuid; mia uuid; ned uuid; t uuid; n uuid; s jsonb; BEGIN
+  PERFORM pg_temp.be('b');
+  INSERT INTO storage.objects (bucket_id, name) VALUES ('church-clothes', pic);
+  g := clothes_offer(inst, jsonb_build_object('what', 'Coat', 'how_many', 3, 'note', 'call me at home', 'shown', 'church-first', 'pictures', jsonb_build_array(pic))); INSERT INTO k VALUES ('gift', g);
+  q := clothes_offer(inst, '{"what":"Quiet gift"}');
+  PERFORM pg_temp.must(clothes_want(g, 1) ->> 'why' = 'yours', 'nobody chooses their own');
+  PERFORM pg_temp.be('e');
+  PERFORM pg_temp.must(clothes_store(inst) = '[]' AND clothes_want(g, 1) ->> 'why' = 'gone' AND NOT EXISTS (SELECT 1 FROM storage.objects WHERE name = pic), 'the church is first: somebody outside sees nothing yet, nor the picture');
+  PERFORM pg_temp.be('c'); s := clothes_store(inst);
+  PERFORM pg_temp.must(jsonb_array_length(s) = 1 AND s -> 0 ->> 'what' = 'Coat' AND s::text NOT LIKE '%Gail%' AND s::text NOT LIKE '%call me%' AND EXISTS (SELECT 1 FROM storage.objects WHERE name = pic), 'a member sees the coat and its picture, never who gave it nor their note, and not the gift that was for the ministry alone');
+  mia := (clothes_want(g, 2) ->> 'id')::uuid; INSERT INTO k VALUES ('mia', mia);
+  PERFORM pg_temp.must(mia IS NOT NULL, 'she chooses two');
+  PERFORM pg_temp.must(clothes_want(g, 1) ->> 'why' = 'already' AND NOT clothes_handed(mia) AND clothes_chosen(inst) IS NULL, 'once, and she hands nothing to herself');
+  PERFORM pg_temp.be('d');
+  PERFORM pg_temp.must(clothes_want(g, 2) ->> 'why' = 'gone', 'two are not left');
+  ned := (clothes_want(g, 1) ->> 'id')::uuid; INSERT INTO k VALUES ('ned', ned);
+  PERFORM pg_temp.must(clothes_store(inst) = '[]' AND NOT clothes_let_go(mia), 'now it is all chosen, and he lets go of nobody else''s');
+  PERFORM pg_temp.be('a'); s := clothes_chosen(inst);
+  PERFORM pg_temp.must(jsonb_array_length(s -> 'takes') = 2 AND s::text LIKE '%Gail%' AND s::text LIKE '%Mia%', 'whoever runs it sees who gave and who chose');
+  PERFORM pg_temp.must(NOT clothes_handed(mia), 'nothing is handed over before it came');
+  PERFORM pg_temp.must(clothes_gift_answer(g, 'received', 2, ''), 'two came');
+  s := clothes_chosen(inst);
+  PERFORM pg_temp.must(jsonb_array_length(s -> 'takes') = 1 AND s -> 'takes' -> 0 ->> 'name' = 'Mia Member' AND jsonb_array_length(s -> 'firsts') = 1, 'whoever chose first keeps theirs');
+  SELECT id INTO t FROM church_clothes_in WHERE what = 'Coat'; INSERT INTO church_neighbors (instance_id, first_name) VALUES (inst, 'Ann') RETURNING id INTO n;
+  BEGIN PERFORM clothes_give(n, jsonb_build_array(jsonb_build_object('thing', t, 'how_many', 1))); RAISE EXCEPTION '0479: what was kept for her was given away'; EXCEPTION WHEN check_violation THEN NULL; END;
+  BEGIN UPDATE church_clothes_in SET how_many = 1 WHERE id = t; RAISE EXCEPTION '0479: the count went under what is kept'; EXCEPTION WHEN check_violation THEN NULL; END;
+  UPDATE church_clothes_in SET how_many = 4 WHERE id = t;
+  PERFORM pg_temp.must(clothes_handed(mia), 'she has them');
+  PERFORM pg_temp.must(clothes_open_now(g), 'and the rest opens to the community');
+  PERFORM pg_temp.be('e'); s := clothes_store(inst);
+  PERFORM pg_temp.must(jsonb_array_length(s) = 1 AND (s -> 0 ->> 'left')::int = 2 AND EXISTS (SELECT 1 FROM storage.objects WHERE name = pic), 'then somebody outside the church sees the two that are left');
+  PERFORM pg_temp.must(clothes_want(g, 1) ? 'id', 'and chooses one');
+  PERFORM pg_temp.be('a'); PERFORM pg_temp.must(clothes_give(n, jsonb_build_array(jsonb_build_object('thing', t, 'how_many', 1))) = 1, 'and one goes out at the table');
+  PERFORM pg_temp.be('b'); s := clothes_i_gave(inst);
+  PERFORM pg_temp.must((SELECT (x ->> 'went')::int = 3 AND (x ->> 'chosen')::int = 1 AND x::text NOT LIKE '%Mia%' FROM jsonb_array_elements(s) x WHERE x ->> 'what' = 'Coat'), 'the giver sees how many have gone, and never who: ' || s::text);
+  BEGIN PERFORM 1 FROM church_clothes_takes; RAISE EXCEPTION '0479: read by hand'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+RESET ROLE;
+DO $$ BEGIN
+  PERFORM pg_temp.must((SELECT count(*) = 1 AND bool_and(side = 'clothesgone' AND user_ids = ARRAY['00000000-0000-4000-a000-0000000d0479']::uuid[]) FROM clothes_chosen_to_ring((SELECT id FROM k WHERE what = 'gift')) WHERE side = 'clothesgone'), 'whoever it did not come for is told');
+END $$;
+SELECT 'CLOTHES STORE SMOKE: PASS' AS result;
+ROLLBACK;

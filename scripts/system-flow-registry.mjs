@@ -1496,6 +1496,12 @@ const NODES = [
     writes: [{ res: 'db:church_clothes_gifts', token: "'clothes_offer'" }, { res: 'db:church_clothes_in', token: "'clothes_gift_answer'" }],
     seeds: [], ends: 'The clothes are on the shelf, and the giver knows they came.',
   }),
+  app('app/src/lib/clothes-store.js', {
+    id: 'clothes-store', name: 'The clothing store with no prices (DR-2610)', purpose: 'People of the church choose first from what others gave, then the community does; whoever runs the clothes ministry hands it over and says so.',
+    reads: [{ res: 'db:church_clothes_gifts', token: "'clothes_store'" }, { res: 'db:church_clothes_takes', token: "'clothes_i_chose'" }],
+    writes: [{ res: 'db:church_clothes_takes', token: "'clothes_want'" }],
+    seeds: [], ends: 'Somebody has what they needed, and what is left goes to the community.',
+  }),
   app('app/src/lib/clothes-ministry.js', {
     id: 'clothes-ministry', name: 'The clothes ministry (DR-2586)', purpose: 'Whoever runs the clothes ministry writes down what came in and who it went to, and sees how it is spread.',
     reads: [{ res: 'db:church_clothes_in', token: "every('church_clothes_in'" }, { res: 'db:church_neighbors', token: "every('church_neighbors'" }, { res: 'db:church_clothes_out', token: "every('church_clothes_out'" }],

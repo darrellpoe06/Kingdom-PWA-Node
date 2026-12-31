@@ -50,14 +50,26 @@ async function every(table, church) {
 export async function readClothes() {
   const church = await churchInstanceId().catch(() => null);
   if (!church) return { ok: false, why: 'offline' };
-  const [came, people, given, gifts] = await Promise.all([
+  const [came, people, given, gifts, chosen] = await Promise.all([
     every('church_clothes_in', church),
     every('church_neighbors', church),
     every('church_clothes_out', church),
     work(() => supabase.rpc('clothes_gifts', { p_instance: church })), // what people say they are giving (0477)
+    work(() => supabase.rpc('clothes_chosen', { p_instance: church })), // what was chosen in the store (0479)
   ]);
   const bad = [came, people, given].find((r) => !r.ok);
-  return bad || { ok: true, church, came: came.data, people: people.data, given: given.data, gifts: gifts.data || [] };
+  return (
+    bad || {
+      ok: true,
+      church,
+      came: came.data,
+      people: people.data,
+      given: given.data,
+      gifts: gifts.data || [],
+      takes: chosen.data?.takes || [],
+      firsts: chosen.data?.firsts || [],
+    }
+  );
 }
 export const addPerson = (church, p) =>
   work(() =>
@@ -136,10 +148,11 @@ export const agoWords = (day, now = today()) => {
 export const fullName = (p) => [p.first_name, p.last_name].filter(Boolean).join(' ');
 export const things = (n) => `${n} ${n === 1 ? 'thing' : 'things'}`;
 
-/** What came in, newest first, each with how many are left. */
-export function onTheShelf(came, given) {
+/** What came in, newest first, each with how many are left. What was chosen in the store is kept, so it is not left (0479). */
+export function onTheShelf(came, given, takes = []) {
   const out = new Map();
   for (const g of given) if (g.thing_id) out.set(g.thing_id, (out.get(g.thing_id) || 0) + g.how_many);
+  for (const k of takes) if (k.thing) out.set(k.thing, (out.get(k.thing) || 0) + k.how_many);
   return came
     .map((t) => ({ ...t, left: t.how_many - (out.get(t.id) || 0) }))
     .sort((a, b) => b.came_on.localeCompare(a.came_on) || String(b.made_at).localeCompare(String(a.made_at)));
@@ -166,14 +179,14 @@ export function findPeople(people, text) {
   });
 }
 /** The last so many days: what came in, what went out, how many different people, and whether a few had most of it. */
-export function howItIsSpread({ came, people, given }, days, now = today()) {
+export function howItIsSpread({ came, people, given, takes = [] }, days, now = today()) {
   const inside = (d) => daysAgo(d, now) < days && daysAgo(d, now) >= 0;
   const out = given.filter((g) => inside(g.given_on));
   const each = new Map();
   for (const g of out) each.set(g.neighbor_id, (each.get(g.neighbor_id) || 0) + g.how_many);
   const most = [...each.values()].sort((a, b) => b - a);
   const went = count(out);
-  const shelfNow = onTheShelf(came, given);
+  const shelfNow = onTheShelf(came, given, takes);
   return {
     in: count(came.filter((t) => inside(t.came_on))),
     out: went,
