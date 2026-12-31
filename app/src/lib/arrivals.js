@@ -345,7 +345,21 @@ export function applicationArrivals(rows, homes = {}) {
       place: placeOf(r, homes),
       screen: 'properties-applications',
     }));
-  return [...due, ...came];
+  const wrote = all
+    .filter((r) => r && r.id && r.talk)
+    .map((r) => ({
+      kind: 'application-new',
+      id: `application-talk:${r.talk.id}`,
+      at: iso(r.talk.at),
+      title: 'An applicant wrote to you',
+      detail: `${String(r.applicant_name || '').trim() || 'No name given'}${placeOf(r, homes) ? `, ${placeOf(r, homes)}` : ''}. Opens in Applications.`,
+      waiting: true, // until it is answered, or marked as needing no answer (DR-2578)
+      wrote: true,
+      who: String(r.applicant_name || '').trim() || 'No name given',
+      place: placeOf(r, homes),
+      screen: 'properties-applications',
+    }));
+  return [...due, ...wrote, ...came];
 }
 
 /** Help with a conversation (dm_help rows this person may read), for the office and for who asked. */

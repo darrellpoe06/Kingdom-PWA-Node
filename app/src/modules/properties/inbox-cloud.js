@@ -48,6 +48,29 @@ export async function loadInbox(instanceId, limit = 100, c = supabase) {
   return { ok: true, data: rows, more: (mail.data || []).length >= limit, part: !mail.ok || !team.ok };
 }
 
+/** What applicants and we said to each other, for the owners' inbox (DR-2578). */
+export async function loadApplicantTalk(instanceId, limit = 100, c = supabase) {
+  const r = await ask(
+    c
+      .from('application_messages')
+      .select('id, from_role, sender, sender_name, body, sent_at, rental_applications!inner(applicant_name, instance_id)')
+      .eq('rental_applications.instance_id', instanceId)
+      .order('sent_at', { ascending: false })
+      .limit(limit)
+  );
+  if (!r.ok) return r;
+  return {
+    ok: true,
+    data: (r.data || []).map((m) => {
+      const them = `${m.rental_applications?.applicant_name || 'Somebody'}, who applied`;
+      const came = m.from_role === 'applicant';
+      const us = m.sender_name || (m.from_role === 'landlord' ? 'Owner' : 'Manager');
+      return { id: m.id, way: came ? 'in' : 'out', from: came ? them : us, to: came ? '' : them, by: came ? null : m.sender, body: m.body, at: m.sent_at };
+    }),
+    more: (r.data || []).length >= limit,
+  };
+}
+
 export const startTexting = (instanceId, body, homes, people, texter, c = supabase) =>
   ask(c.rpc('start_texting', { p_instance: instanceId, p_body: body, p_homes: homes, p_people: people, p_texter: texter || null }));
 export const loadTexts = (instanceId, c = supabase) => ask(c.rpc('texts_and_who_sent_them', { p_instance: instanceId }));

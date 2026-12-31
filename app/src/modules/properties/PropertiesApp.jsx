@@ -92,7 +92,7 @@ import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobFacts 
 import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-work.js';
 import PortfolioTab from './PortfolioTab.jsx';
 import WhoFixedWhat from './WhoFixedWhat.jsx';
-import TeamActivity from './TeamActivity.jsx'; import MyHomeAsk from './MyHomeAsk.jsx'; import { PeopleWhoWrote } from './WhoIsIn.jsx'; import HowWeTalk, { MarkMessage, ReadItOnceMore, useMyMarks } from './HowWeTalk.jsx';
+import TeamActivity from './TeamActivity.jsx'; import MyHomeAsk from './MyHomeAsk.jsx'; import YourApplications from './YourApplications.jsx'; import { PeopleWhoWrote } from './WhoIsIn.jsx'; import HowWeTalk, { MarkMessage, ReadItOnceMore, useMyMarks } from './HowWeTalk.jsx';
 import { isRentedDoor } from '../../lib/door-occupancy.js';
 import { boundedRead, deadlineIn, READ_TIMEOUT_MS, OPTIONAL_TIMEOUT_MS as CLAIM_TIMEOUT_MS } from '../../lib/bounded-read.js';
 import { LAUNCH_PLAN, OPPORTUNITIES, CONSTRAINTS } from './config.js';
@@ -1419,7 +1419,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   // door, no grant — and the owner of a landlord-type space. The places to
   // live are not theirs to be offered; the empty board with Add a door is.
   if (!doors.length && !rentals.length && !grants.length && !seatIsOwner(seat)) {
-    return <>{me && !lens && <MyHomeAsk onIn={boot} />}<PlacesToLive vacancies={vacancies} claim={claim} reviewer={lens} /></>;
+    return <>{me && !lens && <><YourApplications signedIn /><MyHomeAsk onIn={boot} /></>}<PlacesToLive vacancies={vacancies} claim={claim} reviewer={lens} /></>;
   }
 
   return (

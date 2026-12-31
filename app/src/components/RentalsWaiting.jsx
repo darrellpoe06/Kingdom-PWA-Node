@@ -45,7 +45,11 @@ export default function RentalsWaiting({ onOpen = null, everyHome = false, win =
       <span className="block text-base font-semibold" role="status">
         {/* On one home's page it says it is about every home, not this one (DR-2577). */}
         {everyHome ? 'Every home: ' : ''}
-        {n === 1 ? 'Someone is waiting to hear from you about a home' : `${n} rental forms are waiting on you`}
+        {n === 1
+          ? 'Someone is waiting to hear from you about a home'
+          : items.some((i) => i.wrote)
+            ? `${n} messages and forms about your homes are waiting on you`
+            : `${n} rental forms are waiting on you`}
       </span>
       <span className="block text-sm">
         {newest.who}

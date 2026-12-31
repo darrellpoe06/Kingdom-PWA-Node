@@ -1960,7 +1960,7 @@ const NODES = [
   }),
   app('app/functions/api/rental-alert.js', {
     id: 'rental-alert', name: 'Someone applied: the owners\u2019 and managers\u2019 phones ring (DR-2278)', purpose: 'Asks the database who may read one new application, or a message at a home or to the team (DR-2400), and rings their phones once; the words never carry the message or a person.',
-    reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'db:rental_applications', token: 'landlord_alert_for' }, { res: 'db:tenant_messages', token: 'phones_to_ring' }],
+    reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'db:rental_applications', token: 'landlord_alert_for' }, { res: 'db:tenant_messages', token: 'phones_to_ring' }, { res: 'db:application_messages', token: 'application_talk_to_ring' }],
     writes: [{ res: 'push:phone', token: 'fanOut' }],
     seeds: [],
   }),
@@ -2068,6 +2068,12 @@ const NODES = [
     ],
     seeds: [],
     ends: 'One line on the application, and one alert to the phone that asked, sent by /api/rental-alert.',
+  }),
+  app('app/src/modules/properties/application-talk-cloud.js', {
+    id: 'application-talk', name: 'An applicant and us talk before anybody moves in (DR-2578)', purpose: 'What an applicant and the family or their manager say about one application. No account: the number they applied with opens it.',
+    reads: [{ res: 'db:application_messages', token: "'my_application_talk'" }, { res: 'db:application_tries', file: 'infra/supabase/migrations-auto/0463-an-applicant-and-us-can-talk.sql', token: 'FROM application_tries' }],
+    writes: [{ res: 'db:application_messages', token: "'say_on_my_application'" }, { res: 'db:application_tries', file: 'infra/supabase/migrations-auto/0463-an-applicant-and-us-can-talk.sql', token: 'INSERT INTO application_tries' }],
+    seeds: ['rental-alert'],
   }),
   app('app/src/modules/properties/online-rent.js', {
     id: 'online-rent', name: 'Rent paid in the app, every step kept (DR-2321)', purpose: "A tenant pays on the processor's page; each step comes back signed and is kept, and a payment that really landed becomes the rent record.",

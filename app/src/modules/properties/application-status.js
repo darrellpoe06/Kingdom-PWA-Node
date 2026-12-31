@@ -44,6 +44,24 @@ export function keepMyApplication(id, place = '') {
   }
 }
 
+const PROOFS = `${KEPT}-proof`;
+/** The cell number or email they applied with, kept on their own phone so their messages open without asking again (DR-2578). */
+export function myProof(id) {
+  try {
+    return String(JSON.parse(window.localStorage.getItem(PROOFS) || '{}')[id] || '');
+  } catch {
+    return '';
+  }
+}
+export function keepMyProof(id, proof) {
+  try {
+    const all = JSON.parse(window.localStorage.getItem(PROOFS) || '{}');
+    window.localStorage.setItem(PROOFS, JSON.stringify({ ...all, [id]: String(proof || '').trim() }));
+  } catch {
+    /* a private window: it is asked for again next time */
+  }
+}
+
 export const myKeptApplication = () => myKeptApplications()[0]?.id || null;
 
 /**

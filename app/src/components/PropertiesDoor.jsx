@@ -31,8 +31,8 @@ import { GuestReportPage } from '../modules/properties/GuestReport.jsx';
 import JobLook from '../modules/properties/JobLook.jsx';
 import { readJobKey } from '../modules/properties/job-crew.js';
 import { readHomeTarget } from '../modules/properties/tenant-form.js';
-import ApplicationStatus from '../modules/properties/ApplicationStatus.jsx'; import { KeepCopy, SignYes } from '../modules/properties/SignYes.jsx'; import { myCopyLines, signingWords, storedWords } from '../modules/properties/sign-form.js';
-import { keepMyApplication, myKeptApplications, readStatusTarget, statusUrl } from '../modules/properties/application-status.js';
+import ApplicationStatus from '../modules/properties/ApplicationStatus.jsx'; import YourApplications from '../modules/properties/YourApplications.jsx'; import { KeepCopy, SignYes } from '../modules/properties/SignYes.jsx'; import { myCopyLines, signingWords, storedWords } from '../modules/properties/sign-form.js';
+import { keepMyApplication, keepMyProof, myKeptApplications, readStatusTarget, statusUrl } from '../modules/properties/application-status.js';
 import TenantForm from '../modules/properties/TenantForm.jsx';
 import { LifeWall } from '../modules/properties/StayWall.jsx';
 import { loadPublicVacancies, loadVacancyPhotos, submitApplication, loadMyLandlordSeat, claimLandlordSpace } from '../modules/properties/cloud.js';
@@ -638,6 +638,7 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
           why={heroWhy}
           autoplay={!preview}
         />
+        {!preview && <YourApplications />}
         {/* The six portals are WHO_OPTIONS, unchanged: same ids, same
             needsAccount, same handler (setWho). Only the look is new. */}
         <PortalCards options={WHO_OPTIONS} onPick={setWho} />
@@ -981,7 +982,7 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
         <div className="pp-panel" role="status" data-testid="apply-sent">
         <p className="pp-panel-lead">{sent}</p>
         <KeepCopy lines={copy} name="My rental application" />
-        {!preview && kept[0] && <p className="pp-panel-note"><a className={`pp-btn ${FOCUS_RING}`} href={statusUrl(kept[0].id)}>See where it stands, and get told when it moves</a></p>}
+        {!preview && kept[0] && <p className="pp-panel-note"><a className={`pp-btn ${FOCUS_RING}`} href={statusUrl(kept[0].id)}>See where it stands, write to us, and get told when it moves</a></p>}
         {!preview && kept[0] && <p className="pp-panel-note">Save that link, or come back here on this phone.</p>}
         {papersFor && <MyPapers applicationId={papersFor} waiting={papers} />}
         <p className="pp-panel-note">
@@ -1031,7 +1032,7 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
     setBusy(false);
     if (res.ok && !preview) { dropUnsent(); draft.current.went = JSON.stringify(values); }
     if (res.ok && res.applicationId) setPapersFor(res.applicationId);
-    if (res.ok && res.applicationId && !preview) { keepMyApplication(res.applicationId, place); setKept(myKeptApplications()); setCopy(myCopyLines({ what: 'rental application', name, words: storedWords(words), answers: { Home: place, ...values }, labels: APPLICATION_LABELS })); }
+    if (res.ok && res.applicationId && !preview) { keepMyApplication(res.applicationId, place); keepMyProof(res.applicationId, values['applicant.cellPhone'] || values['applicant.email']); setKept(myKeptApplications()); setCopy(myCopyLines({ what: 'rental application', name, words: storedWords(words), answers: { Home: place, ...values }, labels: APPLICATION_LABELS })); }
     if (res.ok) setSent(preview ? `Filed for ${name}. It is on your Applications tab.` : 'Your application is in. We read every one ourselves, and we will call or text you about the next step.');
     else setFailed('That did not send. Everything you typed is still here: press Send again, or call us.');
   };
