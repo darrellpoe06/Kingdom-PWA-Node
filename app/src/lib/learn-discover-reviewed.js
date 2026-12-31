@@ -156,6 +156,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // L691 each other first, then everyone: two coats, Dorcas, and a store with no prices (DR-2612)
+    'll691-',
     // L690 hear before answering: a word turned into a label, and a family that tests what it hears (DR-2602)
     'll690-',
     'll674-',
