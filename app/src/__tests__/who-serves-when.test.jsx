@@ -107,7 +107,7 @@ describe('the board', () => {
     expect(el.querySelector('[role=alert]').textContent).toContain(
       'Pat Example is already on Bus / Van Ministry, 9:00 AM to 10:30 AM. This one is 10:00 AM to 11:00 AM.'
     );
-    await tap(button(/on both anyway/));
+    await tap(button(/on it anyway/));
     expect(db.calls.at(-1)[1]).toEqual({ p_shift: 'door', p_who: 'm1', p_anyway: true });
     expect(el.querySelector('[role=status]').textContent).toBe('Pat Example is asked.');
   });

@@ -68,6 +68,8 @@ const NOTE = {
   serve: { title: 'You were asked to serve', body: 'Tap to say yes, or that you cannot.', to: '/lovecorner/app/?view=church&sub=ministries' },
   servenot: { title: 'Somebody cannot serve', body: 'Tap to see which time needs a person.', to: '/lovecorner/app/?view=church&sub=ministries' },
   servesoon: { title: 'You are serving soon', body: 'Tap to see when and where.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  serveoff: { title: 'A time you were serving is called off', body: 'Tap to see your day.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  clothespickup: { title: 'We have a time to pick up what you are giving', body: 'Tap to see when.', to: '/lovecorner/app/?view=church&sub=ministries' },
   teamnote: { title: 'Your ministry team wrote', body: 'Tap to read it.', to: '/lovecorner/app/?view=church&sub=ministries' },
   clothes: { title: 'Somebody is giving clothes', body: 'Tap to see it, and say when it comes.', to: '/lovecorner/app/?view=church&sub=clothes' },
   clothescame: { title: 'News about what you gave', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=ministries' },

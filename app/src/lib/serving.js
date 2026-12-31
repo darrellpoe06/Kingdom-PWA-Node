@@ -42,7 +42,22 @@ export async function planTime({ ministry, day, from, to, what, needs, weeks }) 
   };
   return (await rpc('shift_make', args)) || 0;
 }
-export const dropTime = async (id, rest = false) => ((await rpc('shift_drop', { p_shift: id, p_rest: rest })) || 0) > 0;
+/** Call a time off, or it and every later week. Whoever was on it is told (0478). */
+export async function dropTime(id, rest = false) {
+  const gone = ((await rpc('shift_drop', { p_shift: id, p_rest: rest })) || 0) > 0;
+  if (gone) ringFor('serve', id);
+  return gone;
+}
+/** For whoever answers for a team: where else somebody on its list is, that day between those hours. [] when free, or when it could not be asked. */
+export async function elsewhere(ministry, who, day, from, to, but = null) {
+  const church = await churchInstanceId();
+  if (!church || !who) return [];
+  const args = { p_instance: church, p_ministry: ministry, p_who: who, p_day: day, p_from: from, p_to: to, p_but: but };
+  const got = await rpc('serving_elsewhere', args);
+  return Array.isArray(got) ? got : [];
+}
+/** Pure. Where else somebody is, in words: 'on Security, 10:00 AM to 12:00 PM; and away that day'. */
+export const whereElse = (clash, nameOf) => clash.map((c) => (c.away ? 'away that day' : `on ${nameOf(c.ministry)}, ${hoursOf(c)}`)).join('; and ');
 /** Put somebody on (their row on the team's list), or yourself with no row. { ok } | { clash: [...] } | { why }. Whoever was asked is rung. */
 export async function putOn(id, who = null, anyway = false) {
   const r = (await rpc('shift_put', { p_shift: id, p_who: who, p_anyway: anyway })) || { why: 'not-saved' };

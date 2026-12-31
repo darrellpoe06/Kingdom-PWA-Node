@@ -16,6 +16,7 @@ import {
   sayYesOrNo,
   stillNeeds,
   takeOff,
+  whereElse,
 } from '../../lib/serving.js';
 
 const RING = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838] disabled:opacity-60';
@@ -126,12 +127,11 @@ export default function ServingBoard({ nameOf, teams = null, plans = [], only = 
   const theClash = clash && (
     <div role="alert" className="space-y-2 border-2 border-[#B85838] p-3">
       <p className="text-base text-[#1A1815]">
-        {clash.name || 'You'} {clash.name ? 'is' : 'are'} already on {clash.clash.map((c) => `${nameOf(c.ministry)}, ${hoursOf(c)}`).join('; and ')}. This one
-        is {hoursOf(clash.time)}.
+        {clash.name || 'You'} {clash.name ? 'is' : 'are'} already {whereElse(clash.clash, nameOf)}. This one is {hoursOf(clash.time)}.
       </p>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={() => put(clash.time, clash.who, clash.name, true)} className={`${PLAIN} focus:outline`}>
-          Put {clash.name || 'me'} on both anyway
+          Put {clash.name || 'me'} on it anyway
         </button>
         <button type="button" onClick={() => setClash(null)} className={`${GO} focus:outline`}>
           Leave it
@@ -284,7 +284,7 @@ export default function ServingBoard({ nameOf, teams = null, plans = [], only = 
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() => run(() => dropTime(s.id), 'That time is gone.')}
+                          onClick={() => run(() => dropTime(s.id), 'That time is called off. Whoever was on it is told.')}
                           className={`${PLAIN} focus:outline`}
                         >
                           Take this time away
@@ -293,7 +293,7 @@ export default function ServingBoard({ nameOf, teams = null, plans = [], only = 
                           <button
                             type="button"
                             disabled={busy}
-                            onClick={() => run(() => dropTime(s.id, true), 'This one and the later ones are gone.')}
+                            onClick={() => run(() => dropTime(s.id, true), 'This one and the later ones are called off. Whoever was on them is told.')}
                             className={`${PLAIN} focus:outline`}
                           >
                             Take away every week after, too

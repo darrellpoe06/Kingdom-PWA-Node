@@ -1,5 +1,6 @@
 // What people in the app say they are giving, waiting for whoever runs the ministry to say it came (DR-2608). A yes puts it on the shelf.
 import React, { useEffect, useState } from 'react';
+import { pickupWords } from '../../lib/clothes-giving.js';
 import { WHO_FOR, dayWords } from '../../lib/clothes-ministry.js';
 import { churchDateKey } from '../../lib/home-week.js';
 import { BTN, CARD, FIELD, MAIN } from '../wall/wall-look.js';
@@ -9,6 +10,14 @@ function Gift({ g, looks, io, run }) {
   const [many, setMany] = useState(String(g.how_many));
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [day, setDay] = useState('');
+  const [clock, setClock] = useState('');
+  const pickup = async () => {
+    setBusy(true);
+    const r = await run(() => io.setPickup(g.id, day, clock), `${g.name} is told when we are coming.`);
+    setBusy(false);
+    if (r?.ok) (setDay(''), setClock(''));
+  };
   const n = /^\d+$/.test(many.trim()) ? Number(many) : 0;
   const answer = async (yes) => {
     setBusy(true);
@@ -44,6 +53,24 @@ function Gift({ g, looks, io, run }) {
           ) : null
         )}
       </div>
+      {g.how === 'picked_up' && (
+        <div className="space-y-2 border border-[#5A5751] p-3">
+          <p>{g.pickup_at ? `Pickup is ${pickupWords(g.pickup_at)}.` : 'No pickup time yet.'}</p>
+          <div className="grid grid-cols-2 gap-3">
+            <label className={LABEL}>
+              Day
+              <input type="date" className={`${FIELD} focus:outline`} value={day} min={churchDateKey(new Date())} onChange={(e) => setDay(e.target.value)} />
+            </label>
+            <label className={LABEL}>
+              Time
+              <input type="time" className={`${FIELD} focus:outline`} value={clock} onChange={(e) => setClock(e.target.value)} />
+            </label>
+          </div>
+          <button type="button" className={`${BTN} focus:outline`} disabled={busy || !day || !clock} onClick={pickup}>
+            {g.pickup_at ? 'Change the pickup' : 'Set the pickup'}
+          </button>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <label className={LABEL}>
           How many came?
