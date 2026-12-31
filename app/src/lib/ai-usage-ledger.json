@@ -16817,6 +16817,21 @@
       "notes": ""
     },
     {
+      "id": "tlc-licenses-shown",
+      "date": "2026-12-31",
+      "task": "Every TLC therapist card shows the license or degree the practice prints",
+      "drs": [
+        "DR-2616"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
+      "notes": ""
+    },
+    {
       "id": "l644-old-idol-new-form",
       "date": "2026-12-25",
       "task": "Lesson L644 from app row bb32c734",
