@@ -28,9 +28,11 @@ it.each([
   await act(async () => box.querySelector('[data-testid="ministry-door-clothes"]').click());
   expect(open).toHaveBeenCalledWith({ view: 'church', sub: 'clothes' });
 });
-it('says whose it is to everybody else, with no door that is locked', async () => {
-  await show({ role: 'member', capabilities: ['write:bus'] }, vi.fn());
-  expect(box.querySelector('[data-testid="ministry-door-clothes"]')).toBeNull();
-  expect(box.querySelector('[data-testid="ministry-named-clothes"]').textContent).toBe('Clothes Ministry for whoever runs it');
-  expect(box.querySelector('[data-testid="ministry-door-bus"]')).toBeTruthy();
+it('says whose it is to everybody else, with no door that is locked: its name opens its space, never the page of who was helped', async () => {
+  const open = vi.fn();
+  await show({ role: 'member', capabilities: ['write:bus'] }, open);
+  expect([...box.querySelectorAll('button')].some((b) => /Open Clothes/.test(b.textContent))).toBe(false);
+  await act(async () => box.querySelector('[data-testid="ministry-door-clothes"]').click());
+  expect(open).not.toHaveBeenCalled();
+  expect(box.querySelector('[data-testid="ministry-space-clothes"]').textContent).toContain('whoever serves there');
 });
