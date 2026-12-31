@@ -15,21 +15,27 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           pip install -q pillow; mkdir -p pull
-          curl -sS -m 40 -o 'pull/new-year-s-eve-2.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/new-year-s-eve-2.jpg' || true; sleep 1
-          curl -sS -m 40 -o 'pull/free-haircuts-sunday.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/free-haircuts-sunday.jpg' || true; sleep 1
-          curl -sS -m 40 -o 'pull/youth-christmas-service-flyer.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/youth-christmas-service-flyer.jpg' || true; sleep 1
-          curl -sS -m 40 -o 'pull/church-sweater-sunday-1.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/church-sweater-sunday-1.jpg' || true; sleep 1
-          curl -sS -m 40 -o 'pull/senior-assistant-pastor-james-harden-1.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/senior-assistant-pastor-james-harden-1.jpg' || true; sleep 1
-          curl -sS -m 40 -o 'pull/evangelist-jadawn-bryant-1.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/evangelist-jadawn-bryant-1.jpg' || true; sleep 1
-          curl -sS -m 40 -o 'pull/12-30-2026-rap-bible-study-quiz_orig.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/12-30-2026-rap-bible-study-quiz_orig.jpg' || true; sleep 1
-          curl -sS -m 40 -o 'pull/bible-trivia-answer-12302026_orig.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/bible-trivia-answer-12302026_orig.jpg' || true; sleep 1
-          curl -sS -m 40 -o 'pull/bible-trivia-question-12302026_orig.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/bible-trivia-question-12302026_orig.jpg' || true; sleep 1
-          curl -sS -m 40 -o 'pull/bible-trivia-answer-12232026_orig.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/bible-trivia-answer-12232026_orig.jpg' || true; sleep 1
-          curl -sS -m 40 -o 'pull/bible-trivia-question-12232026_orig.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/bible-trivia-question-12232026_orig.jpg' || true; sleep 1
-          curl -sS -m 40 -o 'pull/12-december-2026-calendar_orig.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/12-december-2026-calendar_orig.jpg' || true; sleep 1
-          curl -sS -m 40 -o 'pull/week-10_orig.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/week-10_orig.jpg' || true; sleep 1
-          curl -sS -m 40 -A 'PoeTech-LoveCorner/1.0 (+https://poetech.us)' -o pull/broadcast.json https://www.thechurchofthelivinggod.com/broadcast.html; sleep 3
-          curl -sS -m 40 -A 'PoeTech-LoveCorner/1.0 (+https://poetech.us)' -o pull/trivia.json https://www.thechurchofthelivinggod.com/trivia.html; ls -la pull
+          curl -sS -m 40 -o 'pull/volunteer-sunday.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/volunteer-sunday.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/griefshare-1.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/griefshare-1.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/griefshare-flyer-1.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/griefshare-flyer-1.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/women-s-fellowship.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/women-s-fellowship.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/men-s-fellowship-06272026.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/men-s-fellowship-06272026.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/love-unlimited.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/love-unlimited.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/summer-reading-flyer.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/summer-reading-flyer.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/3rd-annual-jump-into-school.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/3rd-annual-jump-into-school.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/unit-4-day-in-the-community-flyer.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/unit-4-day-in-the-community-flyer.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/prostte-cancer-month.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/prostte-cancer-month.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/80th-church-anniversary-community-day.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/80th-church-anniversary-community-day.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/paint-the-church-orange.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/paint-the-church-orange.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/children-s-day-1.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/children-s-day-1.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/national-back-to-church.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/national-back-to-church.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/dscn5610.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/dscn5610.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/screenshot-20200509-125100-chrome_orig.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/screenshot-20200509-125100-chrome_orig.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/praise-dancers_orig.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/praise-dancers_orig.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/15428_orig.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/15428_orig.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/img-0134.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/img-0134.jpg' || true; sleep 1
+          curl -sS -m 40 -o 'pull/sc-group-pic.jpg' 'https://poetech.us/api/church-site?asset=/uploads/6/0/6/7/6067835/sc-group-pic.jpg' || true; sleep 1
+          for p in sign-up-to-get-involved single-mothers-ministry; do curl -sS -m 40 -A 'PoeTech-LoveCorner/1.0 (+https://poetech.us)' -o pull/$p.json https://www.thechurchofthelivinggod.com/$p.html; sleep 5; done; ls -la pull
       - run: |
           python3 - <<'P'
           import glob,io,os,tarfile,base64,gzip
