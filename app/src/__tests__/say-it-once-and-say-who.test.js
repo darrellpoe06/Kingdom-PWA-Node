@@ -15,7 +15,11 @@ describe('said once', () => {
       'She worked nights for ten long years. Then she opened a bakery. "Be ye doers of the word" (James 1:22)',
       'For ten years she was working nights. The bakery feeds the street. "Be ye doers of the word" (James 1:22)',
     ]);
-    expect(got).toEqual(['She worked nights for ten years.', 'Then she opened a bakery. "Be ye doers of the word" (James 1:22)', 'The bakery feeds the street.']);
+    expect(got).toEqual([
+      'She worked nights for ten years.',
+      'Then she opened a bakery. "Be ye doers of the word" (James 1:22)',
+      'The bakery feeds the street.',
+    ]);
     expect(sayOnce(['Trust Him.', 'Trust Him.'])[1]).toBe('Trust Him.'); // too short to judge: left alone
   });
   it('a contrast is never taken for a repeat', () => {
@@ -36,8 +40,19 @@ describe('said once', () => {
       const lesson = LESSONS.find((l) => l.id === r.lesson);
       for (const level of LEVELS) {
         if (level === 'child') continue;
-        const paras = peopleByAge(lesson, level, false).here.split(/\n\n/).slice(1).map((p) => sentencesOf(p).filter((x) => !/"/.test(x)));
-        paras.forEach((p, i) => p.forEach((x) => paras.slice(0, i).flat().some((y) => saysAgain(x, y)) && twice.push(`${r.lesson.slice(0, 12)} ${level}: ${x.slice(0, 110)}`)));
+        const paras = peopleByAge(lesson, level, false)
+          .here.split(/\n\n/)
+          .slice(1)
+          .map((p) => sentencesOf(p).filter((x) => !/"/.test(x)));
+        paras.forEach((p, i) =>
+          p.forEach(
+            (x) =>
+              paras
+                .slice(0, i)
+                .flat()
+                .some((y) => saysAgain(x, y)) && twice.push(`${r.lesson.slice(0, 12)} ${level}: ${x.slice(0, 110)}`)
+          )
+        );
       }
     }
     expect(twice).toEqual([]);
@@ -57,21 +72,35 @@ describe('credit first', () => {
   it('names whoever put it online before anything they said, once', () => {
     const rec = { ll1: { kind: 'sent-in', sources: [{ link: 'https://x.test/a', maker: 'Asia Star' }] } };
     const l = { id: 'll1-a' };
-    expect(withCredit('A TITLE.\n\nTHE ISSUE. Words.', l, rec).split('\n\n')[1]).toBe('WHO WE HEARD. This came from Asia Star, who put it online. This lesson weighs it by the Word.');
+    expect(withCredit('A TITLE.\n\nTHE ISSUE. Words.', l, rec).split('\n\n')[1]).toBe(
+      'WHO WE HEARD. This came from Asia Star, who put it online. This lesson weighs it by the Word.'
+    );
     expect(withCredit('A TITLE\n\nTHAT RUNS ON. Words.', l, rec)).toMatch(/^WHO WE HEARD/);
     expect(withCredit('A TITLE.\n\nAsia Star said it.', l, rec)).not.toContain('WHO WE HEARD');
     expect(withCredit('A TITLE.', { id: 'll2-a' }, rec)).toBe('A TITLE.');
   });
   it('a card that names nobody is not made into a name', () => {
-    for (const x of ['', 'Instagram creator', 'A recorded live panel of pastors', 'Cable news broadcast', 'YouTube Movies', 'Senate hearing recording']) expect(makerName(x), x).toBe('');
+    for (const x of ['', 'Instagram creator', 'A recorded live panel of pastors', 'Cable news broadcast', 'YouTube Movies', 'Senate hearing recording'])
+      expect(makerName(x), x).toBe('');
     expect(makerName('Chaka Zulu 𓋹')).toBe('Chaka Zulu');
     expect(makerName('Myth Vision Podcast (host Derek Lambert)')).toBe('Myth Vision Podcast');
     expect(makerName('A.J. Brown')).toBe('A.J. Brown');
   });
   it('the only one on a record is called by the name on the video, and their own words are left as they are', () => {
-    const r = withTheirNames({ lesson: 'l', sources: [{ maker: 'Asia Star' }], people: [{ name: 'The speaker', said: [{ point: 'The speaker left.', words: 'the speaker of the house' }] }] });
+    const r = withTheirNames({
+      lesson: 'l',
+      sources: [{ maker: 'Asia Star' }],
+      people: [{ name: 'The speaker', said: [{ point: 'The speaker left.', words: 'the speaker of the house' }] }],
+    });
     expect(r.people[0]).toEqual({ name: 'Asia Star', said: [{ point: 'Asia Star left.', words: 'the speaker of the house' }] });
-    const two = { lesson: 'l', sources: [{ maker: 'Asia Star' }], people: [{ name: 'The speaker', said: [] }, { name: 'Lee', said: [] }] };
+    const two = {
+      lesson: 'l',
+      sources: [{ maker: 'Asia Star' }],
+      people: [
+        { name: 'The speaker', said: [] },
+        { name: 'Lee', said: [] },
+      ],
+    };
     expect(withTheirNames(two)).toBe(two);
   });
   it('lesson 686 opens with Asia Star', () => {
@@ -87,10 +116,11 @@ describe('a part is worth opening', () => {
     const thin = [];
     for (const r of allPeople()) {
       const lesson = LESSONS.find((l) => l.id === r.lesson);
-      for (const level of LEVELS) for (const [i, p] of peopleByAge(lesson, level, false).parts.entries()) {
-        const n = p.split(/\s+/).length;
-        if (n < small[level] * 0.85) thin.push(`${r.lesson.slice(0, 12)} ${level} part ${i + 2}: ${n} words`); // what is said once is a little shorter than what was measured
-      }
+      for (const level of LEVELS)
+        for (const [i, p] of peopleByAge(lesson, level, false).parts.entries()) {
+          const n = p.split(/\s+/).length;
+          if (n < small[level] * 0.85) thin.push(`${r.lesson.slice(0, 12)} ${level} part ${i + 2}: ${n} words`); // what is said once is a little shorter than what was measured
+        }
     }
     expect(thin).toEqual([]);
   });
