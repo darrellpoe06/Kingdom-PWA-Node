@@ -9,7 +9,6 @@ import { FIELD, MAIN, PLAIN } from './NasShelf.jsx';
 import { keepMyProof, keepMyQuestion, myKeptQuestions, myProof } from './application-status.js';
 import { askAboutAHome, myQuestion, sayOnMyQuestion, tellThisPhoneOfAnAnswer } from './home-question-cloud.js';
 import { newId } from './new-id.js';
-import { isReviewerStranger } from '../../lib/reviewer-lens.js';
 
 const RING = 'focus:outline focus:outline-2 focus:outline-offset-2';
 const LABEL = 'block mt-2 text-[0.8125rem] text-[#5A5751]';
@@ -50,7 +49,7 @@ export default function AskAboutHome({ rentalId, place = '', preview = false, io
     e.preventDefault();
     const need = !f.name.trim() ? 'your name' : !tenDigits(f.phone) ? 'your cell number, all ten digits' : !f.body.trim() ? 'your question' : '';
     if (need) return setSaid(`Please write ${need}.`);
-    if (preview || isReviewerStranger()) return setSaid('This is a preview, so nothing was sent. A person looking for a home sends it from here.');
+    if (preview) return setSaid('This is a preview, so nothing was sent. A person looking for a home sends it from here.');
     setBusy(true);
     setSaid('');
     const r = await io.askAboutAHome({ id, rentalId, name: f.name.trim(), phone: f.phone.trim(), body: f.body.trim() });
@@ -81,7 +80,16 @@ export default function AskAboutHome({ rentalId, place = '', preview = false, io
           </label>
           <label className={LABEL}>
             Your cell number
-            <input className={FIELD} type="tel" inputMode="tel" autoComplete="tel" maxLength={30} value={f.phone} data-testid="ask-phone" onChange={set('phone')} />
+            <input
+              className={FIELD}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              maxLength={30}
+              value={f.phone}
+              data-testid="ask-phone"
+              onChange={set('phone')}
+            />
           </label>
           <label className={LABEL}>
             Your question

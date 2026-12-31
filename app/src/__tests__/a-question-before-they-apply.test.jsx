@@ -44,7 +44,12 @@ const cloud = () => {
   return {
     askAboutAHome: vi.fn(async ({ body }) => (words.push({ id: 'w1', mine: true, body, at: '2026-12-30T20:00:00Z' }), { ok: true, data: { sent: true } })),
     myQuestion: vi.fn(async (id, proof) => ({ ok: true, data: /555.?0100$/.test(proof) ? { who: 'yes', open: true, words: [...words] } : { who: 'no' } })),
-    sayOnMyQuestion: vi.fn(async (id, proof, body) => (words.push({ id: `w${words.length + 1}`, mine: true, body, at: '2026-12-30T21:00:00Z' }), { ok: true, data: { who: 'yes', sent: true } })),
+    sayOnMyQuestion: vi.fn(
+      async (id, proof, body) => (
+        words.push({ id: `w${words.length + 1}`, mine: true, body, at: '2026-12-30T21:00:00Z' }),
+        { ok: true, data: { who: 'yes', sent: true } }
+      )
+    ),
     tellThisPhoneOfAnAnswer: vi.fn(async () => ({ ok: true })),
   };
 };
@@ -118,7 +123,13 @@ describe('somebody looking at a home', () => {
 describe('the way back', () => {
   it('the link alone shows no words; the number does', async () => {
     const io = cloud();
-    io.myQuestion = vi.fn(async (id, proof) => ({ ok: true, data: proof === '2175550100' ? { who: 'yes', open: true, words: [{ id: 'w', mine: false, body: 'One cat is fine.', at: '2026-12-30T20:00:00Z' }] } : { who: 'no' } }));
+    io.myQuestion = vi.fn(async (id, proof) => ({
+      ok: true,
+      data:
+        proof === '2175550100'
+          ? { who: 'yes', open: true, words: [{ id: 'w', mine: false, body: 'One cat is fine.', at: '2026-12-30T20:00:00Z' }] }
+          : { who: 'no' },
+    }));
     await show(<QuestionPage id={ID} io={io} />);
     expect(box.textContent).not.toMatch(/One cat/);
     await type(at('talk-proof'), '2175550100');
@@ -139,16 +150,32 @@ describe('the way back', () => {
 });
 
 describe('our side', () => {
-  const q = (id, role, sent_at, more = {}) => ({ id, rental_id: HOME, asker_name: `Ada ${id}`, asker_phone: '2175550100', stopped_at: null, created_at: sent_at, home_question_messages: [{ id: `m${id}`, from_role: role, sent_at, settled_at: null }], ...more });
+  const q = (id, role, sent_at, more = {}) => ({
+    id,
+    rental_id: HOME,
+    asker_name: `Ada ${id}`,
+    asker_phone: '2175550100',
+    stopped_at: null,
+    created_at: sent_at,
+    home_question_messages: [{ id: `m${id}`, from_role: role, sent_at, settled_at: null }],
+    ...more,
+  });
   it('waiting first, stopped and answered after', () => {
     const got = sortQuestions([q('1', 'landlord', '9'), q('2', 'asker', '5'), q('3', 'asker', '7', { stopped_at: 'x' })]);
-    expect(got.map((r) => [r.id, r.waiting])).toEqual([['2', true], ['1', false], ['3', false]]);
+    expect(got.map((r) => [r.id, r.waiting])).toEqual([
+      ['2', true],
+      ['1', false],
+      ['3', false],
+    ]);
   });
   it('reads it, answers it, texts the link, sees they applied, and stops a number', async () => {
     const rows = [q('1', 'asker', '2026-12-30T20:00:00Z')];
     const io = {
       loadQuestions: async () => ({ ok: true, data: rows }),
-      theirTalk: async () => ({ ok: true, data: [{ id: 'm', from_role: 'applicant', sender_name: 'Ada 1', body: 'Pets?', sent_at: '2026-12-30T20:00:00Z', settled_at: null }] }),
+      theirTalk: async () => ({
+        ok: true,
+        data: [{ id: 'm', from_role: 'applicant', sender_name: 'Ada 1', body: 'Pets?', sent_at: '2026-12-30T20:00:00Z', settled_at: null }],
+      }),
       answerThem: vi.fn(async () => ({ ok: true })),
       noAnswerNeeded: vi.fn(async () => ({ ok: true })),
       stopTheirQuestions: vi.fn(async () => ({ ok: true })),
@@ -172,24 +199,52 @@ describe('our side', () => {
     expect(box.textContent).not.toMatch(/None yet/);
   });
   it('waits in the bell until answered, settled or stopped, and a lock screen never says who', async () => {
-    const m = (role, sent_at, more = {}, home = {}) => ({ id: sent_at, question_id: ID, from_role: role, sent_at, settled_at: null, home_questions: { asker_name: 'Ada', rental_id: HOME, stopped_at: null, ...home }, ...more });
-    const client = (data, error = null) => ({ from: () => { const s = { select: () => s, order: () => s, limit: async () => ({ data, error }) }; return s; } });
+    const m = (role, sent_at, more = {}, home = {}) => ({
+      id: sent_at,
+      question_id: ID,
+      from_role: role,
+      sent_at,
+      settled_at: null,
+      home_questions: { asker_name: 'Ada', rental_id: HOME, stopped_at: null, ...home },
+      ...more,
+    });
+    const client = (data, error = null) => ({
+      from: () => {
+        const s = { select: () => s, order: () => s, limit: async () => ({ data, error }) };
+        return s;
+      },
+    });
     const [a] = questionArrivals((await questionsWaiting(client([m('asker', '2'), m('landlord', '1')]))).questions, {});
     expect(a).toMatchObject({ waiting: true, title: 'Someone asked about a home' });
     expect(combineArrivals({ message: null, lessons: [], queue: [], feedback: [], catalog: [], questions: [a] }).map((i) => i.id)).toContain('home-question:2');
     expect(JSON.stringify(arrivalNotification(a))).not.toMatch(/Ada/);
-    for (const list of [[m('landlord', '2'), m('asker', '1')], [m('asker', '2', { settled_at: 'x' })], [m('asker', '2', {}, { stopped_at: 'x' })]]) expect((await questionsWaiting(client(list))).questions).toEqual([]);
+    for (const list of [[m('landlord', '2'), m('asker', '1')], [m('asker', '2', { settled_at: 'x' })], [m('asker', '2', {}, { stopped_at: 'x' })]])
+      expect((await questionsWaiting(client(list))).questions).toEqual([]);
     expect((await questionsWaiting(client(null, { message: 'down' }))).ok).toBe(false);
   });
   it('is in the owners’ inbox beside the applicants, and one failed read is said', async () => {
     const client = (qErr) => ({
       from: (t) => {
-        const s = { select: () => s, eq: () => s, order: () => s, limit: async () => (t === 'home_question_messages' ? { data: qErr ? null : [{ id: 'q', from_role: 'asker', body: 'Pets?', sent_at: '1', home_questions: { asker_name: 'Ada' } }], error: qErr } : { data: [{ id: 'a', from_role: 'landlord', sender_name: 'Us', body: 'Yes', sent_at: '2', rental_applications: { applicant_name: 'Bo' } }], error: null }) };
+        const s = {
+          select: () => s,
+          eq: () => s,
+          order: () => s,
+          limit: async () =>
+            t === 'home_question_messages'
+              ? { data: qErr ? null : [{ id: 'q', from_role: 'asker', body: 'Pets?', sent_at: '1', home_questions: { asker_name: 'Ada' } }], error: qErr }
+              : {
+                  data: [{ id: 'a', from_role: 'landlord', sender_name: 'Us', body: 'Yes', sent_at: '2', rental_applications: { applicant_name: 'Bo' } }],
+                  error: null,
+                },
+        };
         return s;
       },
     });
     const r = await loadApplicantTalk('i', 100, client(null));
-    expect(r.data.map((m) => [m.way, m.from, m.to])).toEqual([['out', 'Us', 'Bo, who applied'], ['in', 'Ada, asking about a home', '']]);
+    expect(r.data.map((m) => [m.way, m.from, m.to])).toEqual([
+      ['out', 'Us', 'Bo, who applied'],
+      ['in', 'Ada, asking about a home', ''],
+    ]);
     expect(await loadApplicantTalk('i', 100, client({ message: 'x' }))).toMatchObject({ ok: true, part: true });
   });
 });
@@ -208,11 +263,15 @@ describe('the phones', () => {
     vi.stubGlobal('fetch', async (u, init) => {
       const what = String(u).split('/').pop();
       asked.push([what, JSON.parse(init.body)]);
-      if (what === 'question_answered_for') return Response.json([{ instance_id: 'i', status: 'answered', moved_at: 't', endpoint: 'https://p.test/1', p256dh: 'k', auth: 'a' }]);
+      if (what === 'question_answered_for')
+        return Response.json([{ instance_id: 'i', status: 'answered', moved_at: 't', endpoint: 'https://p.test/1', p256dh: 'k', auth: 'a' }]);
       return what === 'push_sends' ? new Response('', { status: 409 }) : Response.json([]);
     });
     const env = { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_KEY: 'k', VAPID_PUBLIC_KEY: 'a', VAPID_PRIVATE_KEY: 'b', VAPID_SUBJECT: 'mailto:a@b.c' };
-    const r = await onRequestPost({ request: new Request('https://x.test/', { method: 'POST', body: JSON.stringify({ kind: 'home-question', key: ID }) }), env });
+    const r = await onRequestPost({
+      request: new Request('https://x.test/', { method: 'POST', body: JSON.stringify({ kind: 'home-question', key: ID }) }),
+      env,
+    });
     expect(await r.json()).toEqual({ ok: true });
     expect(asked.map((a) => a[0])).toEqual(['question_to_ring', 'question_answered_for', 'push_sends']);
     expect(asked[1][1]).toEqual({ p_question: ID });

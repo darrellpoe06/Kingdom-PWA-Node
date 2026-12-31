@@ -22,12 +22,13 @@ export const tellThisPhoneOfAnAnswer = (id, proof, more = {}) =>
 /** Ours. The database returns none to anyone who may not read the applications. */
 export const loadQuestions = (c = supabase) =>
   ask(
-    c
-      .from('home_questions')
-      .select('id, rental_id, asker_name, asker_phone, stopped_at, created_at, home_question_messages(id, from_role, sent_at, settled_at)')
-      .order('created_at', { ascending: false })
-      .limit(300)
-  );
+    (async () =>
+      c
+        .from('home_questions')
+        .select('id, rental_id, asker_name, asker_phone, stopped_at, created_at, home_question_messages(id, from_role, sent_at, settled_at)')
+        .order('created_at', { ascending: false })
+        .limit(300))()
+  ); // async, so anything that throws comes back as a reason and is said on the screen
 export async function theirQuestion(id, c = supabase) {
   const r = await ask(
     c.from('home_question_messages').select('id, from_role, sender_name, body, sent_at, settled_at').eq('question_id', id).order('sent_at', { ascending: true })

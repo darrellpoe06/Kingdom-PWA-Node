@@ -2075,7 +2075,7 @@ function PlacesToLive({ vacancies = [], claim, onSignIn = null, reviewer = false
               {rows.length} {rows.length === 1 ? 'place' : 'places'} available. No account needed to look.
             </p>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-2">
-              {rows.map((r) => <VacancyCard key={r.id} unit={r} />)}
+              {rows.map((r) => <VacancyCard key={r.id} unit={r} preview={Boolean(reviewer)} />)}
             </ul>
             {/* LIFE AT 805 (DR-1010): the building's wall under its cards. */}
             <LifeWall shelfIds={rows.map((r) => r.rentalId || r.id)} />

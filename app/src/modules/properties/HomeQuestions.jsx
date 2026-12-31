@@ -10,7 +10,10 @@ import { smsHref } from '../../lib/dispatch.js';
 const RING = 'focus:outline focus:outline-2';
 const SMALL = 'text-[0.8125rem] text-[#5A5751]';
 const CLOUD = Object.freeze({ loadQuestions, stopTheirQuestions, theirTalk: theirQuestion, answerThem: answerQuestion, noAnswerNeeded: noAnswerToQuestion });
-const last10 = (p) => String(p || '').replace(/\D/g, '').slice(-10);
+const last10 = (p) =>
+  String(p || '')
+    .replace(/\D/g, '')
+    .slice(-10);
 const lastWord = (q) => (q.home_question_messages || []).reduce((a, b) => (!a || String(b.sent_at) > String(a.sent_at) ? b : a), null);
 
 /** Waiting on us first, then the newest word. */
@@ -40,16 +43,32 @@ export default function HomeQuestions({ rentals = [], applications = [], io = CL
   const applied = (q) => applications.some((a) => last10(a.applicant_phone) === q.asker_phone);
   const stop = async (q) => {
     const r = await io.stopTheirQuestions(q.id, !q.stopped_at);
-    setSaid(!r.ok ? `Not saved: ${r.reason}.` : q.stopped_at ? 'They can write to you again.' : 'Stopped. Nothing more comes in from that number, and they are told to call.');
+    setSaid(
+      !r.ok
+        ? `Not saved: ${r.reason}.`
+        : q.stopped_at
+          ? 'They can write to you again.'
+          : 'Stopped. Nothing more comes in from that number, and they are told to call.'
+    );
     read();
   };
   const one = (q) => (
     <li key={q.id} className="border border-[#E8E4DC] p-2" data-testid={`question-${q.id}`}>
-      <button type="button" className={`w-full text-left min-h-[44px] ${RING}`} aria-expanded={open === q.id} onClick={() => { setOpen(open === q.id ? null : q.id); setSaid(''); }}>
+      <button
+        type="button"
+        className={`w-full text-left min-h-[44px] ${RING}`}
+        aria-expanded={open === q.id}
+        onClick={() => {
+          setOpen(open === q.id ? null : q.id);
+          setSaid('');
+        }}
+      >
         <span className="block text-[0.9375rem] text-[#1A1815]">
           {q.asker_name}
           {(q.waiting || q.stopped_at) && (
-            <span className={`ml-2 text-[0.625rem] uppercase tracking-wider px-1.5 py-0.5 ${q.waiting ? 'bg-[#2F5D50] text-white' : 'border border-[#E8E4DC] text-[#5A5751]'}`}>
+            <span
+              className={`ml-2 text-[0.625rem] uppercase tracking-wider px-1.5 py-0.5 ${q.waiting ? 'bg-[#2F5D50] text-white' : 'border border-[#E8E4DC] text-[#5A5751]'}`}
+            >
               {q.waiting ? 'Waiting on you' : 'Stopped'}
             </span>
           )}
@@ -61,7 +80,13 @@ export default function HomeQuestions({ rentals = [], applications = [], io = CL
       </button>
       {open === q.id && (
         <div className="mt-2 border-t border-[#E8E4DC] pt-2">
-          <TheirTalk app={{ id: q.id, applicant_name: q.asker_name }} io={io} onChange={read} page="question page" careful=" They read exactly what you write." />
+          <TheirTalk
+            app={{ id: q.id, applicant_name: q.asker_name }}
+            io={io}
+            onChange={read}
+            page="question page"
+            careful=" They read exactly what you write."
+          />
           <div className="flex flex-wrap gap-2 mt-3">
             <a className={`${PLAIN} ${RING} inline-flex items-center`} href={`tel:${q.asker_phone}`}>
               Call {q.asker_phone.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3')}
@@ -69,7 +94,10 @@ export default function HomeQuestions({ rentals = [], applications = [], io = CL
             <a
               className={`${PLAIN} ${RING} inline-flex items-center`}
               data-testid="question-text"
-              href={smsHref(q.asker_phone, `Hi ${q.asker_name.trim().split(/\s+/)[0]}, this is Poe Properties. We answered your question here: ${questionUrl(q.id)}`)}
+              href={smsHref(
+                q.asker_phone,
+                `Hi ${q.asker_name.trim().split(/\s+/)[0]}, this is Poe Properties. We answered your question here: ${questionUrl(q.id)}`
+              )}
             >
               Text them the link
             </a>
@@ -77,7 +105,11 @@ export default function HomeQuestions({ rentals = [], applications = [], io = CL
               {q.stopped_at ? 'Let them write again' : 'Stop messages from this number'}
             </button>
           </div>
-          {said && <p role="status" className="text-sm text-[#1A1815] mt-2">{said}</p>}
+          {said && (
+            <p role="status" className="text-sm text-[#1A1815] mt-2">
+              {said}
+            </p>
+          )}
         </div>
       )}
     </li>
@@ -88,7 +120,9 @@ export default function HomeQuestions({ rentals = [], applications = [], io = CL
       {!got.ok ? (
         <p role="alert" className="text-sm text-[#8C2F2F]">
           The questions could not be read: {got.reason}. That is not the same as there being none.{' '}
-          <button type="button" className={`underline min-h-[44px] ${RING}`} onClick={read}>Try again</button>
+          <button type="button" className={`underline min-h-[44px] ${RING}`} onClick={read}>
+            Try again
+          </button>
         </p>
       ) : !rows.length ? (
         <p className={SMALL}>None yet. Anyone looking at a listed home can ask before they apply, and it shows here.</p>
@@ -98,7 +132,9 @@ export default function HomeQuestions({ rentals = [], applications = [], io = CL
           <ul className="space-y-2">{rows.filter((q) => q.waiting || q.id === open).map(one)}</ul>
           {rows.some((q) => !q.waiting && q.id !== open) && (
             <details className="mt-2">
-              <summary className="cursor-pointer min-h-[44px] flex items-center text-sm text-[#1A1815]">Answered ({rows.filter((q) => !q.waiting && q.id !== open).length})</summary>
+              <summary className="cursor-pointer min-h-[44px] flex items-center text-sm text-[#1A1815]">
+                Answered ({rows.filter((q) => !q.waiting && q.id !== open).length})
+              </summary>
               <ul className="space-y-2">{rows.filter((q) => !q.waiting && q.id !== open).map(one)}</ul>
             </details>
           )}

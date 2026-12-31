@@ -49,8 +49,16 @@ export default function TellMe({ id, io, can = phoneCanBeTold(), about = APPLICA
       >
         {at === 'busy' ? 'One moment…' : about.button}
       </button>
-      {at === 'no' && <p role="alert" className={look.note}>This phone has alerts turned off for this site. That is all right: {about.off}</p>}
-      {at === 'failed' && <p role="alert" className={look.note}>That did not work just now. You can press it again.{about.also}</p>}
+      {at === 'no' && (
+        <p role="alert" className={look.note}>
+          This phone has alerts turned off for this site. That is all right: {about.off}
+        </p>
+      )}
+      {at === 'failed' && (
+        <p role="alert" className={look.note}>
+          That did not work just now. You can press it again.{about.also}
+        </p>
+      )}
     </div>
   );
 }
