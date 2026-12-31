@@ -337,6 +337,8 @@ elif [ "$MODE" = "orders" ]; then
   # What the office's calendar holds for the next month: a service is told from here too.
   echo "---CALENDAR---"
   psql_q "SELECT m.week_of||' | '||m.title||' | '||replace(coalesce(m.detail,''),chr(10),' / ') FROM public.ministry_ops m WHERE m.ministry='calendar' AND m.week_of BETWEEN current_date - 1 AND current_date + 31 ORDER BY m.week_of" 2>&1
+  psql_q "SELECT m.ministry||' '||count(*)||' '||coalesce(min(m.week_of)::text,'')||' to '||coalesce(max(m.week_of)::text,'') FROM public.ministry_ops m GROUP BY m.ministry"
+  psql_q "SELECT m.week_of||' | '||m.title||' | '||left(replace(coalesce(m.detail,''),chr(10),' / '),200) FROM public.ministry_ops m WHERE m.title ~* 'new year|watch' OR m.week_of >= DATE '2026-12-15' ORDER BY m.week_of DESC LIMIT 30"
   psql_q "SELECT m.ministry||' '||count(*)||' '||min(m.week_of)||' '||max(m.week_of) FROM public.ministry_ops m GROUP BY m.ministry" 2>&1
   psql_q "SELECT 're: '||r.kind||' | '||r.at||' | '||left(r.x,200) FROM (SELECT 'ops' kind, m.week_of::text at, m.title||' '||coalesce(m.detail,'') x FROM public.ministry_ops m WHERE m.title ~* 'new year|watch' ORDER BY m.week_of DESC LIMIT 12) r" 2>&1
 elif [ "$MODE" = "prints" ]; then
