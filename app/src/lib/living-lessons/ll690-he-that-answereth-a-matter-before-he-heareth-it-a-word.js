@@ -93,7 +93,7 @@ THE ISSUE. Sometimes people call something a bad name so others will not listen 
 
 WHAT DOES KING JESUS SAY? Jesus said "Take heed therefore how ye hear" (Luke 8:18) Take heed means be careful. He also said "Judge not according to the appearance, but judge righteous judgment" (John 7:24) That means do not decide by how something looks. Decide by what is true. And Jesus said "And ye shall know the truth, and the truth shall make you free" (John 8:32)
 
-WHAT HAPPENED. A woman named Mary Llaneta made a short video about words. She said that long ago, some people helped change how a word was used, so that people would feel afraid of certain ideas. She said that when a word makes us angry, we often stop listening. She asked people to look up what words really mean, and to understand an idea before saying no to it.
+WHAT HAPPENED. A woman named Mary Llaneta made a short video about words. The speaker said that long ago, some people helped change how a word was used, so that people would feel afraid of certain ideas. The speaker also said that when a word makes us angry, we often stop listening. And the speaker asked people to look up what words really mean, and to understand an idea before saying no to it.
 
 LISTEN FIRST. The Bible says "He that answereth a matter before he heareth it, it is folly and shame unto him" (Proverbs 18:13) Folly means being foolish. If we answer before we listen, we are being foolish.
 
