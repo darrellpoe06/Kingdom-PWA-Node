@@ -31,3 +31,9 @@ export function dropVideo(t) {
   releaseVideo(t.video);
   t.video = null;
 }
+// A <video> holding a frame: data for the current position (HAVE_CURRENT_DATA)
+// or a position that has moved. The answer to "is there a picture", from the
+// element itself.
+export function hasPicture(v) {
+  try { return !!v && (Number(v.readyState) >= 2 || Number(v.currentTime) > 0); } catch { return false; }
+}
