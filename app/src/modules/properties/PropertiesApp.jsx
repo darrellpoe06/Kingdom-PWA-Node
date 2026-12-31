@@ -487,7 +487,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     ]);
     setPhotoOrders(po && po.ok ? po.orders : {});
     setArchives(ar && ar.ok ? { channels: ar.channels, heldAt: ar.heldAt } : { channels: {}, heldAt: {} });
-    setInvites(inv && inv.ok ? inv.invites : []);
+    if (inv && inv.ok) setInvites(inv.invites); else if (!booted.current) setInvites([]); // a slow read never empties a list already shown
     setMe(sess && sess.user ? sess.user.id : null);
     // NO PICTURE IS FETCHED AT BOOT — NOT ONE (DR-0955). The list is metadata
     // now, and every cover tile asks for its own thumbnail when it comes into
@@ -923,7 +923,16 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     [seen.requests]
   );
 
-  const refresh = () => setReloadKey((k) => k + 1);
+  // A SAVE SHOWS AT ONCE (DR-2600). The people are read when the app opens, and this only read the door again, so a name, an invitation or
+  // access taken away stayed the old way until the app was opened fresh. They are read again here; a read that fails keeps what is shown.
+  const peopleRead = useRef(0);
+  const refresh = async () => {
+    setReloadKey((k) => k + 1);
+    if (lens) return;
+    const turn = (peopleRead.current += 1);
+    const inv = await boundedRead(loadInvites(), READ_TIMEOUT_MS, { ok: false });
+    if (inv && inv.ok && turn === peopleRead.current) setInvites(inv.invites);
+  };
   useEffect(() => { let live = true; loadMyAssignedWork(supabase).then((r) => { if (live) setAssigned((p) => (r.ok ? { state: 'ok', jobs: r.jobs } : { state: r.reason, jobs: p.jobs })); }); return () => { live = false; }; }, [reloadKey, me]);
   const workers = useMemo(() => workerRoster(invites, { instanceId: workDoor?.instanceId || null }), [invites, workDoor]);
   // The name this worker was invited under, so a job assigned by name before
@@ -1160,6 +1169,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     const res = await createTenancy(built.row);
     if (res.ok) setStaged((prev) => prev.filter((s) => s !== draft));
     say(res.ok ? `${built.row.tenant_name} is on the door now.` : `Not saved: ${res.reason}`);
+    if (res.ok) boot();
     refresh();
   };
 

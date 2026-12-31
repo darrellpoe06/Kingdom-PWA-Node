@@ -54,13 +54,13 @@ function Tile({ tile }) {
     <>
       <span className={TLC_ICON_WELL_GOLD} aria-hidden="true"><UiIcon name={tile.icon || 'sparkle'} className="text-xl" /></span>
       <span className="min-w-0 text-left">
-        <span className="block text-[0.9375rem] font-semibold text-[#1A1815] leading-snug">{tile.label}</span>
+        <span className="block text-sm sm:text-[0.9375rem] font-semibold text-[#1A1815] leading-snug">{tile.label}</span>
         <span className="tlc-champagne block w-9 border-t-2 border-[#B85838] my-1.5" aria-hidden="true" />
         {tile.sub ? <span className="hidden sm:block text-xs text-[#5A5751] leading-snug">{tile.sub}</span> : null}
       </span>
     </>
   );
-  const cls = `${TLC_CARD} flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3.5 w-full sm:min-h-[7rem] hover:border-[#B85838] hover:-translate-y-0.5 transition ${FOCUS}`;
+  const cls = `${TLC_CARD} flex flex-row items-center gap-2.5 sm:gap-3.5 w-full min-h-[4rem] !p-3 hover:border-[#B85838] hover:-translate-y-0.5 transition ${FOCUS}`;
   if (tile.href) {
     return <a href={tile.href} target="_blank" rel="noopener noreferrer" className={cls} data-testid={`tlc-home-tile-${tile.id}`}>{inner}</a>;
   }
@@ -72,54 +72,55 @@ export default function TlcHome({
   name = '',
   photo = '',
   tiles = [],
+  team = null, // the therapists' faces, right after the welcome and before every card (DR-2601)
   hour = new Date().getHours(),
 }) {
   const who = signedIn ? (name || 'Welcome') : 'Welcome';
   return (
-    <div className="space-y-6 sm:space-y-8" data-testid="tlc-home">
+    <div className="space-y-4 sm:space-y-6" data-testid="tlc-home">
       {/* THE HERO (DR-2475): the app bar already carries the name and mark, so this says what the practice does
           and offers the one thing a client came for. Words and scheduling on the left, the window and flowers beside
           them on a powder field (above them on a phone). The pictures are decoration. */}
       <section className="overflow-hidden rounded-[2rem] bg-white border border-[#E8E4DC] lg:grid lg:grid-cols-[1.3fr_1fr]" aria-label="Welcome">
-        <div className="relative h-32 sm:h-52 lg:h-auto lg:order-2 bg-[#E8E4DC]" aria-hidden="true">
+        <div className="relative h-14 sm:h-20 lg:h-auto lg:order-2 bg-[#E8E4DC]" aria-hidden="true">
           <span className="absolute inset-y-0 left-0 w-1/2 lg:w-full bg-no-repeat bg-left-bottom lg:bg-center bg-cover" style={{ backgroundImage: `url(${TLC_HERO_LEFT})` }} />
           <span className="lg:hidden absolute inset-y-0 right-0 w-1/2 bg-no-repeat bg-right bg-cover" style={{ backgroundImage: `url(${TLC_HERO_RIGHT})` }} />
         </div>
-        <div className="px-5 py-6 sm:px-10 sm:py-10 lg:py-12 text-left">
-          <p className="text-[0.625rem] sm:text-xs uppercase tracking-[0.28em] text-[#B85838] font-semibold">{TLC_BRAND.motto}</p>
-          <p className="mt-3 text-[2rem] sm:text-5xl leading-[1.08] text-[#1A1815]" style={{ ...SERIF, textWrap: 'balance' }}>{TLC_BRAND.tagline}</p>
-          <span className="tlc-champagne block w-16 border-t-2 border-[#B85838] mt-4" aria-hidden="true" />
-          <p className="mt-4 text-base sm:text-lg leading-relaxed text-[#5A5751]">{TLC_BRAND.care}</p>
-          <span className="tlc-champagne mt-3 inline-block rounded-full border border-[#B85838] px-4 py-1 text-xs sm:text-sm text-[#1A1815]">{TLC_BRAND.faithNote}</span>
+        <div className="px-4 py-4 sm:px-8 sm:py-5 text-left">
+          <div className="flex items-center gap-2">
+            {photo ? <img src={photo} alt="" width="28" height="28" className={`${TLC_PORTRAIT} w-7 h-7`} /> : null}
+            <h2 className="text-sm sm:text-base leading-tight" style={SERIF}><span className="text-[#5A5751] font-normal">{greetingFor(hour)},</span> {who}</h2>
+          </div>
+          <p className="mt-2 text-[1.625rem] sm:text-4xl leading-[1.08] text-[#1A1815]" style={{ ...SERIF, textWrap: 'balance' }}>{TLC_BRAND.tagline}</p>
+          <p className="mt-1 text-[0.625rem] sm:text-xs uppercase tracking-[0.2em] text-[#B85838] font-semibold">{TLC_BRAND.motto}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <p className="text-sm sm:text-base leading-snug text-[#5A5751]">{TLC_BRAND.care}</p>
+            <span className="tlc-champagne inline-block rounded-full border border-[#B85838] px-3 py-0.5 text-xs text-[#1A1815]">{TLC_BRAND.faithNote}</span>
+          </div>
 
           {/* THE PRIMARY ACTION (DR-2471): the whole card is the link to the practice's live scheduler. */}
-          <section aria-label="Schedule a session" className="mt-6">
-            <a href={TLC_BRAND.bookingUrl} target="_blank" rel="noopener noreferrer" data-testid="tlc-home-schedule" className={`tlc-gold-ring flex items-center gap-3 sm:gap-4 rounded-2xl bg-white p-3.5 sm:p-5 shadow-lg hover:-translate-y-0.5 transition ${FOCUS}`}>
-              <span className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#E8E4DC] text-[#B85838] shrink-0" aria-hidden="true"><UiIcon name="video" className="text-2xl sm:text-4xl" strokeWidth={1.6} /></span>
+          <section aria-label="Schedule a session" className="mt-3">
+            <a href={TLC_BRAND.bookingUrl} target="_blank" rel="noopener noreferrer" data-testid="tlc-home-schedule" className={`tlc-gold-ring flex items-center gap-3 rounded-2xl bg-white p-2.5 sm:p-3 shadow-lg hover:-translate-y-0.5 transition ${FOCUS}`}>
+              <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#E8E4DC] text-[#B85838] shrink-0" aria-hidden="true"><UiIcon name="video" className="text-2xl" strokeWidth={1.6} /></span>
               <span className="min-w-0 flex-1">
-                <span className="block text-lg sm:text-2xl leading-tight text-[#1A1815]" style={SERIF}>Schedule a Telehealth Therapy Session</span>
-                <span className="block text-xs sm:text-sm text-[#5A5751] mt-1 leading-snug">Book your virtual appointment with a licensed therapist.</span>
+                <span className="block text-base sm:text-xl leading-tight text-[#1A1815]" style={SERIF}>Schedule a Telehealth Therapy Session</span>
+                <span className="block text-xs sm:text-sm text-[#5A5751] mt-0.5 leading-snug">Book your virtual appointment with a licensed therapist.</span>
               </span>
-              <span className="inline-flex items-center justify-center w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#1A1815] text-white shrink-0" aria-hidden="true"><svg className="w-5 h-5 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+              <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#1A1815] text-white shrink-0" aria-hidden="true"><svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
             </a>
           </section>
-
-          <div className="mt-6 flex items-center gap-3">
-            {photo ? <img src={photo} alt="" width="44" height="44" className={`${TLC_PORTRAIT} w-11 h-11`} /> : null}
-            <div className="min-w-0">
-              <h2 className="text-lg leading-tight" style={SERIF}><span className="text-[#5A5751] font-normal">{greetingFor(hour)},</span> {who}</h2>
-              {signedIn ? null : <p className="text-xs sm:text-sm text-[#5A5751] mt-0.5 leading-snug">{TLC_BRAND.guestLine}</p>}
-            </div>
-          </div>
+          {signedIn ? null : <p className="text-xs text-[#5A5751] mt-2 leading-snug">{TLC_BRAND.guestLine}</p>}
         </div>
       </section>
+
+      {team}
 
       {/* The client's own cards first; the office's tools (marked by the door, which role-gates them) stand apart. */}
       {[{ label: 'Quick actions', list: tiles.filter((t) => !t.admin) }, { label: 'Practice administration', list: tiles.filter((t) => t.admin), heading: true }]
         .filter((g) => g.list.length > 0).map((g) => (
           <section key={g.label} aria-label={g.label}>
             {g.heading ? <h2 className="mt-4 mb-2 text-[0.625rem] uppercase tracking-[0.3em] font-semibold text-[#5A5751]">{g.label}</h2> : null}
-            <div className="ts-grid-collapse grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
+            <div className="ts-grid-collapse grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4">
               {g.list.map((t) => <Tile key={t.id} tile={t} />)}
             </div>
           </section>

@@ -45,6 +45,7 @@ export function toMemberShape(row) {
     job: row.job ?? 'member',
     duties: row.duties ?? '',
     servesWith: row.serves_with ?? null, // the leader they serve with (0472); null is the whole team's
+    place: row.place ?? null, // where they stand in the team (0473); null is not placed yet
     linked: !!row.user_id,          // false = on the roster, no app account yet
     createdAt: row.created_at ?? null,
   };
@@ -110,7 +111,7 @@ export async function listMinistryMembers(ministry) {
   // before this file was written, reproduced in the surface built for his
   // own question about Media.
   if (!answer.ok) return { ok: false, rows: [], reason: answer.reason, message: answer.message };
-  return { ok: true, rows: (answer.value ?? []).map(toMemberShape), reason: 'answered' };
+  return { ok: true, rows: inOrder((answer.value ?? []).map(toMemberShape)), reason: 'answered' };
 }
 
 /** Am I on this team? Asks the database's own predicate, not a local guess. */
@@ -166,18 +167,30 @@ export const MINISTRY_JOBS = Object.freeze([
   ['assistant', 'Assistant', 'Learns from the leader, and covers when the leader is away.'],
   ['member', 'On the team', 'Serves when scheduled, and tells the leader early if they cannot.'],
 ]);
-/** Two or more who lead are counted, Leader 1, Leader 2: a count, not a rank. Each is gone to directly (DR-2591). */
+/** What each does when more than one leads. A leader is a leader: no number, and the order says the rest (DR-2599). */
 const TOGETHER = {
   leader: 'Leads side by side with the others. Go to them directly.',
   assistant: 'Learns from those who lead, and covers when they are away.',
   member: 'Serves when scheduled, and tells one of those who lead early if they cannot.',
 };
-export const jobWords = (job, leaders = 1, nth = 0) => {
+export const jobWords = (job, leaders = 1) => {
   const [key, name, what] = MINISTRY_JOBS.find(([k]) => k === job) || MINISTRY_JOBS[2];
-  return leaders > 1 ? [key, key === 'leader' && nth ? `${name} ${nth}` : name, TOGETHER[key]] : [key, name, what];
+  return leaders > 1 ? [key, name, TOGETHER[key]] : [key, name, what];
 };
-/** Pure. Which leader a row is, counted in the order shown; 0 for anyone who does not lead. */
-export const whichLeader = (rows, row) => (rows || []).filter((r) => r.job === 'leader').indexOf(row) + 1;
+const JOB_TURN = { leader: 0, assistant: 1, member: 2 };
+/** Pure. The order the team was put in; whoever has no place yet follows, those who lead first, then by name. The database answers the same. */
+export const inOrder = (rows) =>
+  [...(rows || [])].sort(
+    (a, b) =>
+      (a.place ?? 1e6) - (b.place ?? 1e6) || (JOB_TURN[a.job] ?? 2) - (JOB_TURN[b.job] ?? 2) || a.displayName.localeCompare(b.displayName)
+  );
+/** Save the whole team's order at once. The database decides who may. */
+export async function putInOrder(ministry, ids) {
+  const church = await churchInstanceId();
+  if (!church) return false;
+  const { data, error } = await supabase.rpc('ministry_put_in_order', { p_instance: church, p_ministry: ministry, p_ids: ids });
+  return !error && data === true;
+}
 /** Pure. How many lead, from rows that carry a job. */
 export const howManyLead = (rows) => (rows || []).filter((r) => r.job === 'leader').length;
 

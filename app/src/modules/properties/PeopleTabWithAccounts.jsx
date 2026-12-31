@@ -62,8 +62,7 @@ export default function PeopleTabWithAccounts({ owner, instanceId, say, refresh,
     }
     const n = await namePerson(person.ids, name);
     say(n.ok ? `Saved: ${[name, contact.phone, contact.email].filter(Boolean).join(' · ')}.` : `The name was not saved: ${n.reason}.`);
-    refresh();
-    load();
+    await Promise.all([refresh(), load()]); // the form closes on the new name, never on the old one (DR-2600)
     return n;
   };
   return <PeopleTab {...rest} onName={owner ? details : null} known={seen.known} same={seen.same} onSame={owner ? same : null} extra={owner ? ready : null} />;
