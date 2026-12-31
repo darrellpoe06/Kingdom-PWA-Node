@@ -807,6 +807,18 @@ export const HELP = {
     more: 'Office stewards see a separate roll tab that only they can open; the server decides who sees it, not this screen. Your giving is never on your member record. Your own giving history lives in the Give panel on the Church tab.',
     section: 'church',
   },
+  'church:clothes': {
+    title: 'Clothes Ministry',
+    tag: 'What came in, who it went to, and how it is spread.',
+    what: 'Whoever runs the clothes ministry writes down what comes in, gives it to people, and sees who has waited longest. Only they and the church office can open it.',
+    how: [
+      'Tap What came in to write down clothes, how many, who brought them, and a picture.',
+      'Tap Give something, find the person or add them by first name, and choose what they are taking. The count goes down by itself.',
+      'Tap How it is spread to see how many different people were helped and what is running low.',
+    ],
+    why: 'What comes in can reach many people and not only a few, and somebody with no phone and no address is still known by name.',
+    section: 'church',
+  },
   'church:giving-book': {
     title: 'Giving Book',
     tag: 'The church office’s book of what the church received, and the statements it issues.',

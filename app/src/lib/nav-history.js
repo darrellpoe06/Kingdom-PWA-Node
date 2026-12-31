@@ -60,7 +60,7 @@ export const VALID_VIEWS = [
 // the shell now resolves its boot sub-tab through parseNav (initialChurchView
 // below) — a name dropped from here would silently stop being a working link.
 const CHURCH_ALIASES = [
-  'engagement', 'choir', 'pulpit', 'learn', 'posts', 'events', 'movies',
+  'engagement', 'choir', 'pulpit', 'learn', 'posts', 'events', 'movies', 'clothes',
   'scripture', 'bus', 'harvest', 'conference', 'program',
 ];
 
@@ -137,7 +137,7 @@ export function initialBooksView(search) {
 // and the gate — not to a blank screen).
 export const VALID_CHURCH_SUBS = [
   'home', 'ministries', 'pulpit', 'scripture', 'engagement', 'choir', 'bus', 'program',
-  'learn', 'posts', 'institute', 'youth', 'classes', 'eternal-algorithms', 'conference', 'events', 'movies', 'projects',
+  'learn', 'posts', 'institute', 'youth', 'classes', 'eternal-algorithms', 'conference', 'events', 'movies', 'clothes', 'projects',
   'harvest', 'videowall', 'devices', 'infra-plan', 'observe', 'members', 'my-record', 'access', 'giving-book',
 ];
 

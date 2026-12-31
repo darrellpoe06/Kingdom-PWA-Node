@@ -10638,6 +10638,21 @@
       "notes": ""
     },
     {
+      "id": "clothes-ministry-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The clothes ministry",
+      "drs": [
+        "DR-2586"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 40,
+      "notes": ""
+    },
+    {
       "id": "dr-1429-nas-keeps-dating",
       "date": "2026-11-11",
       "task": "choir-dates DONE marker rests the NAS dater 6h instead of stopping it forever; The Word reads all 15 feed videos, so a dateless service never falls out of its month",

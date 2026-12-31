@@ -25,6 +25,7 @@ export const MINISTRY_GROUPS = Object.freeze([
     ids: [
       'hospitality',
       'outreach',
+      'clothes',
       'new-members',
       'prayer',
       'missions',
