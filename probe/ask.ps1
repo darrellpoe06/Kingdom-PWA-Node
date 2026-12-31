@@ -8,3 +8,4 @@ foreach($r in 1..3){ $w=foreach($x in $all){(New-Object Net.NetworkInformation.P
 "v6 yamaha:"; ping -6 -n 2 ff02::1 | Out-Null; Get-NetNeighbor -AddressFamily IPv6|?{$_.LinkLayerAddress -match '^(00-A0-DE|AC-44-F2|54-31-D4)'}|%{"$($_.IPAddress) $($_.LinkLayerAddress) $($_.State)"}
 "to livestream and router, 40 pings each:"
 foreach($x in '192.168.1.73','192.168.0.1','192.168.1.102'){ $ok=0;$mx=0; 1..40|%{ $p=(New-Object Net.NetworkInformation.Ping).Send($x,1000); if($p.Status -eq 'Success'){$ok++; if($p.RoundtripTime -gt $mx){$mx=$p.RoundtripTime}} }; "$x $ok of 40, slowest $mx ms" }
+# later 1798688843
