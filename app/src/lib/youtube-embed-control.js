@@ -75,6 +75,16 @@ export function readPlayerInfo(data) {
   return Object.keys(out).length ? out : null;
 }
 
+/** The number YouTube gives when it will not play a video; null for anything else. 101, 150 and 153: not allowed outside YouTube. */
+export function readPlayerTrouble(data) {
+  try {
+    const p = typeof data === 'string' ? JSON.parse(data) : data;
+    return p?.event === 'onError' && Number.isFinite(Number(p.info)) ? Number(p.info) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Where a skip lands. Clamped at both ends: past the end YouTube would simply
  * stop, and a negative time is not a position at all.

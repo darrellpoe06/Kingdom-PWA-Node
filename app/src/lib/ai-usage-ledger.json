@@ -85,6 +85,21 @@
       "notes": "Asked ~15:40Z, pushed 16:10:57Z (0.52 h), merged 16:36:59Z. Four parallel read-only sweeps plus independent re-reads."
     },
     {
+      "id": "2026-12-31-video-plays-at-the-controls",
+      "date": "2026-12-31",
+      "task": "The video plays at the wall's controls, and the wall says whether it is playing",
+      "drs": [
+        "DR-2594"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll443-nas-060dcd93",
       "date": "2026-12-16",
       "task": "L443 Equality and Accountability in Marriage — What Does the Bible Say?: a Living Lesson built on the NAS by the lesson builder from row(s) eaab09d2, written by tower-left",
