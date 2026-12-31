@@ -24,7 +24,7 @@ jobs:
           B=x
           for u in creed lovecorner; do
             if ssh -i "$HOME/.ssh/poetech-towers" -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 $u@100.69.19.13 exit 2>/tmp/e.$$; then
-              echo "IN as $u"; ssh -i "$HOME/.ssh/poetech-towers" -o BatchMode=yes $u@100.69.19.13 'powershell -NoProfile -Command -' < /tmp/look.$$ 2>&1; ok=1; break
+              echo "IN as $u"; ssh -i "$HOME/.ssh/poetech-towers" -o BatchMode=yes $u@100.69.19.13 'powershell -NoProfile -Command "& ([ScriptBlock]::Create([Console]::In.ReadToEnd()))"' < /tmp/look.$$ 2>&1; ok=1; break
             else echo "NOT IN as $u: $(head -c 200 /tmp/e.$$)"; fi
           done; rm -f /tmp/e.$$ /tmp/look.$$
           EOS
