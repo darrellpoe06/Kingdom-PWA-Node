@@ -72,8 +72,9 @@ function Seat({ part, row, s, picked, office, onTap, className, style }) {
 /** Every seat in the house at once, larger or smaller. */
 function WholeRoom({ parts, picked, office, onTap, width }) {
   const [more, setMore] = useState(0);
-  const across = parts.reduce((n, p) => n + Math.max(...p.rows.map((r) => r.seats.length)), 0);
-  const fit = Math.floor((width - parts.length * 44) / across) - 2;
+  // The balcony is drawn behind the main floor, as it is.
+  const floors = [parts.filter((p) => !p.up), parts.filter((p) => p.up)].filter((f) => f.length);
+  const fit = Math.min(...floors.map((f) => Math.floor((width - f.length * 44) / f.reduce((n, p) => n + Math.max(...p.rows.map((r) => r.seats.length)), 0)) - 2));
   const size = Math.max(18, Math.min(36, fit)) + more * 8;
   return (
     <div data-testid="whole-room">
@@ -88,8 +89,9 @@ function WholeRoom({ parts, picked, office, onTap, width }) {
       <div className="overflow-x-auto pb-2">
         <div className="min-w-max">
           <Screen />
-          <div className="flex justify-center items-start gap-6">
-            {parts.map((p, i) => (
+          {floors.map((floor, f) => (
+          <div key={f} className={`flex justify-center items-start gap-6 ${f ? 'mt-4 pt-4 border-t-2 border-[#1A1815]' : ''}`}>
+            {floor.map((p, i) => (
               <div key={i}>
                 {p.rows.map((r) => (
                   <div key={r.letter} className="flex items-center mb-0.5" style={{ gap: 2 }}>
@@ -107,6 +109,7 @@ function WholeRoom({ parts, picked, office, onTap, width }) {
               </div>
             ))}
           </div>
+          ))}
         </div>
       </div>
     </div>

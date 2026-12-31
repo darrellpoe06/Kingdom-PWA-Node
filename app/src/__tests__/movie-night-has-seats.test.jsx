@@ -301,17 +301,26 @@ describe('running it', () => {
     expect(sent[1]).toMatchObject({ starts_at: '2027-01-13T01:00:00.000Z', min_cents: 500, status: 'open', room: { wheel: ['1-1-1', '1-1-2'] } });
     expect(sent[1].room.sections[2]).toEqual({ name: 'Middle', rows: [4, 4] });
   });
-  it('starts the sanctuary with the rows counted from the picture, and leaves the right side to be counted', async () => {
-    await show(<MovieOffice api={office({ nightsWeKeep: async () => ({ ok: true, data: [] }) })} isOffice />);
+  it('starts the sanctuary with the chairs counted from his pictures, and chairs can be added up to what the sign on the wall allows', async () => {
+    const api = office({ nightsWeKeep: async () => ({ ok: true, data: [] }) });
+    await show(<MovieOffice api={api} isOffice />);
     await press(button('Plan a movie night'));
     await press(button('Start with those rows'));
-    expect(box.textContent).toContain('The room: 356 seats');
+    expect(box.textContent).toContain('The room: 513 seats');
+    expect(box.textContent).toContain('The sign on the wall allows 903 people in this room, balcony included.');
     expect(button('Start with those rows')).toBeUndefined();
-    expect([...box.querySelectorAll('[aria-label="Which part of the room"] button')].map((b) => b.textContent)).toEqual(['Left side · 105 open', 'Left middle · 126 open', 'Right middle · 125 open']);
-    const sides = [...box.querySelectorAll('input')].filter((i) => i.placeholder === '10, 10, 12' && i.value === '');
-    expect(sides).toHaveLength(1);
-    await type(sides[0], '7, 7');
-    expect(box.textContent).toContain('The room: 370 seats');
+    expect([...box.querySelectorAll('[aria-label="Which part of the room"] button')].map((b) => b.textContent)).toEqual(['Left side · 101 open', 'Left middle · 126 open', 'Right middle · 124 open', 'Right side · 102 open', 'Balcony left · 31 open', 'Balcony right · 29 open']);
+    const rows = [...box.querySelectorAll('input')].filter((i) => i.placeholder === '10, 10, 12');
+    await type(rows[5], '10, 10, 9, 5');
+    expect(box.textContent).toContain('The room: 518 seats');
+    await type(rows[5], Array(8).fill(60).join(', '));
+    expect(box.textContent).toContain('Take out 61 seats.');
+    await type(field('The movie'), 'The Movie');
+    await type(field('Day'), '2027-01-12');
+    api.saveNight.mockClear();
+    await press(button('Open it for seats'));
+    expect(api.saveNight).not.toHaveBeenCalled();
+    expect(box.textContent).toContain('more seats than the 903 people');
   });
   it('shows the day, says when a room is taken, and picks another day', async () => {
     const church = { services: [{ id: 'w', day: 'Wednesday', time: '6:00 PM', label: 'Bible Study' }] };

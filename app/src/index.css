@@ -1382,3 +1382,6 @@ html[data-reader-rails="sides"] header[data-read-skip] {
 html[data-stage='clean'] .chrome-dock {
   display: none;
 }
+
+/* On a computer or the wall the words in the front page's bands run as far as they need, never folded early (DR-2613). */
+@media (min-width:1024px){.lc-band .lc-p,.lc-band-p,.is-lede{max-width:none}}

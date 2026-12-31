@@ -11,7 +11,7 @@ export const ACADEMY_CSS = `
 :where(.pa) p{margin:0}
 :where(.pa) a{color:inherit}
 .pa :focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
-.pa-wrap{width:100%;max-width:74rem;margin:0 auto;padding:0 clamp(1rem,4vw,2rem)}
+.pa-wrap{width:100%;max-width:none;margin:0 auto;padding:0 clamp(1rem,4vw,2rem)}
 .pa-skip{position:absolute;left:-999rem}.pa-skip:focus{left:1rem;top:1rem;z-index:50;background:var(--bg2);padding:.75rem 1rem}
 .pa-ribbon{background:#2A2210;color:var(--gold2);font-size:.8125rem;text-align:center;padding:.45rem 1rem;border-bottom:1px solid var(--line)}
 .pa-head{position:sticky;top:0;z-index:20;background:rgba(11,11,12,.96);border-bottom:1px solid var(--line)}
@@ -42,14 +42,14 @@ export const ACADEMY_CSS = `
 .pa-h2{font-size:clamp(1.75rem,4.2vw,2.75rem)}
 .pa-rule{width:5rem;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));margin:1.1rem 0 1.4rem}
 .pa-center .pa-rule{margin-inline:auto}
-.pa-lead{color:var(--cream);font-size:clamp(1rem,1.5vw,1.15rem);max-width:46rem}
+.pa-lead{color:var(--cream);font-size:clamp(1rem,1.5vw,1.15rem)}
 .pa-center .pa-lead{margin-inline:auto}
 .pa-hero{position:relative;overflow:hidden;padding:clamp(4rem,11vw,8.5rem) 0;background:radial-gradient(80% 70% at 50% 0%,#26211A 0%,var(--bg) 70%)}
 .pa-hero .pa-wrap{position:relative;z-index:1}
 .pa-hero h1{font-size:clamp(2.25rem,7.2vw,5rem);letter-spacing:-.01em;text-wrap:balance}
 .pa-hero h1 span{display:block;color:var(--gold2)}
 .pa-hero-over{color:var(--ivory);letter-spacing:.42em;font-size:clamp(.75rem,1.8vw,1rem);margin-bottom:1.25rem}
-.pa-tag{font-family:var(--serif);color:var(--gold);font-size:clamp(1.05rem,2.2vw,1.5rem);margin:1.25rem auto 1rem;max-width:40rem}
+.pa-tag{font-family:var(--serif);color:var(--gold);font-size:clamp(1.05rem,2.2vw,1.5rem);margin:1.25rem auto 1rem}
 .pa-arch{position:absolute;left:0;right:0;bottom:0;width:100%;height:58%;color:var(--gold);opacity:.16;pointer-events:none}
 .pa-frame{border:1px solid var(--line);outline:1px solid rgba(212,175,87,.18);outline-offset:5px}
 .pa-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}

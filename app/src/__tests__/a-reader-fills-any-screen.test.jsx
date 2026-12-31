@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import FullScreenButton from '../components/learn-studio/FullScreenButton.jsx';
 import { FULLSCREEN_ATTR, FULLSCREEN_EVENT } from '../lib/reader-controller.js';
+import { cssWidthCaps, scanCssCaps } from '../../../scripts/consistency-guard.mjs';
 
 const css = readFileSync(resolve(process.cwd(), 'src/components/learn-studio/lesson-experience.css'), 'utf8');
 const rule = (name) => new RegExp(`\n\\${name} \\{([^}]*)\\}`).exec(css)[1];
@@ -46,5 +47,18 @@ describe('a reader fills any screen', () => {
     expect(btn.getAttribute('aria-label')).toBe('Full screen');
     expect(heard).toEqual([true, false, true]);
     window.removeEventListener(FULLSCREEN_EVENT, hear);
+  });
+});
+
+describe('no stylesheet holds a page in a middle column (DR-2613)', () => {
+  it('the check reads every stylesheet, and today finds none', () => {
+    expect(scanCssCaps()).toEqual([]);
+  });
+  it('PROVEN-TO-CATCH: the cap that held Learn at 1,320 pixels on the church’s iMac is refused', () => {
+    expect(cssWidthCaps('.ls-root {\n  color: red;\n  max-width: 1320px;\n}')).toEqual(['.ls-root']);
+    expect(cssWidthCaps('.x{max-width:min(60rem,100%)}')).toEqual(['.x']);
+  });
+  it('a phone rule, no cap at all, and a sign-in box are left alone', () => {
+    expect(cssWidthCaps('@media (max-width: 640px) { .a { color: red } } .b{max-width:none} .c{max-width:100%} .pa-formbox{max-width:28rem}')).toEqual([]);
   });
 });
