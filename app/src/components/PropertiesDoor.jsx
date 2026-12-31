@@ -31,8 +31,8 @@ import { GuestReportPage } from '../modules/properties/GuestReport.jsx';
 import JobLook from '../modules/properties/JobLook.jsx';
 import { readJobKey } from '../modules/properties/job-crew.js';
 import { readHomeTarget } from '../modules/properties/tenant-form.js';
-import ApplicationStatus from '../modules/properties/ApplicationStatus.jsx'; import YourApplications from '../modules/properties/YourApplications.jsx'; import { KeepCopy, SignYes } from '../modules/properties/SignYes.jsx'; import { myCopyLines, signingWords, storedWords } from '../modules/properties/sign-form.js';
-import { keepMyApplication, keepMyProof, myKeptApplications, readStatusTarget, statusUrl } from '../modules/properties/application-status.js';
+import ApplicationStatus from '../modules/properties/ApplicationStatus.jsx'; import { QuestionPage } from '../modules/properties/AskAboutHome.jsx'; import YourApplications from '../modules/properties/YourApplications.jsx'; import { KeepCopy, SignYes } from '../modules/properties/SignYes.jsx'; import { myCopyLines, signingWords, storedWords } from '../modules/properties/sign-form.js';
+import { keepMyApplication, keepMyProof, myKeptApplications, readQuestionTarget, readStatusTarget, statusUrl } from '../modules/properties/application-status.js';
 import TenantForm from '../modules/properties/TenantForm.jsx';
 import { LifeWall } from '../modules/properties/StayWall.jsx';
 import { loadPublicVacancies, loadVacancyPhotos, submitApplication, loadMyLandlordSeat, claimLandlordSpace } from '../modules/properties/cloud.js';
@@ -160,6 +160,7 @@ export default function PropertiesDoor() {
   const home = useMemo(() => (typeof window === 'undefined' ? null : readHomeTarget(window.location.search)), []);
   // Where an application stands, for whoever holds its link (DR-2248).
   const standing = useMemo(() => (typeof window === 'undefined' ? null : readStatusTarget(window.location.search)), []);
+  const asked = useMemo(() => (typeof window === 'undefined' ? null : readQuestionTarget(window.location.search)), []); // a question before applying (DR-2582)
   const view = doorSession(DOORS.properties, session || null);
   const shown = left ? null : view.session;
   // WHY THEY CAME IS READ ONCE, WHEN THEY COME IN (2026-12-28, DR-2502). It rides the address, and the app tidies the address: read
@@ -339,7 +340,7 @@ export default function PropertiesDoor() {
         {/* A GUEST'S CARD (DR-0898). A code scanned inside a short stay opens
             the report form, signed in or not: the guest came to say what is
             wrong, and nothing about a session changes what they may do. */}
-        {guestToken ? <GuestReportPage token={guestToken} /> : jobKey ? <JobLook token={jobKey} /> : standing ? <ApplicationStatus id={standing} /> : home ? (session === undefined ? <p className="text-xs text-[#5A5751] p-2" style={serif}>One moment…</p> : (
+        {guestToken ? <GuestReportPage token={guestToken} /> : jobKey ? <JobLook token={jobKey} /> : standing ? <ApplicationStatus id={standing} /> : asked ? <section className="pp-panel"><QuestionPage id={asked} /></section> : home ? (session === undefined ? <p className="text-xs text-[#5A5751] p-2" style={serif}>One moment…</p> : (
           <TenantForm rentalId={home} session={session} onOpenApp={() => { enterDoor(DOORS.properties); navigate(`${POE_PROPERTIES.scope}app/?properties=1`); }} />
         )) : (<>
         {session === undefined && (
@@ -662,6 +663,7 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
           units={units}
           lists={lists}
           listsRead={listsRead}
+          preview={preview}
           onApply={(rentalId) => { setWho('applicant'); applyFor(rentalId); }}
           onTryAgain={() => setShelfAsk((n) => n + 1)}
         />
@@ -732,6 +734,7 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
                 unit={u}
                 photos={listsRead === 'loading' ? null : (lists[u.rentalId] || [])}
                 onApply={applyFor}
+                preview={preview}
                 openPictures={wanted && u.rentalId === wanted ? 1 : 0}
               />
             ))}
@@ -850,7 +853,7 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
  * (DR-1236): the same cards, the same pictures, the same privacy line. Three
  * states, said plainly; a read that failed is never "nothing is listed".
  */
-function AdvertisedNow({ read, why, units, lists = {}, listsRead = 'ok', onApply, onTryAgain }) {
+function AdvertisedNow({ read, why, units, lists = {}, listsRead = 'ok', onApply, onTryAgain, preview = false }) {
   if (read === 'ok' && units.length === 0) return null; // nothing advertised: the portals already say what this door is
   return (
     <section className="pp-step" aria-labelledby="pp-advertised-heading" data-testid="advertised-now">
@@ -871,7 +874,7 @@ function AdvertisedNow({ read, why, units, lists = {}, listsRead = 'ok', onApply
         )}
         {read === 'ok' && units.length > 0 && (
           <ul className="pp-shelf grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="advertised-now-shelf">
-            {units.map((u) => <VacancyCard key={u.id} unit={u} photos={listsRead === 'loading' ? null : (lists[u.rentalId] || [])} onApply={onApply} />)}
+            {units.map((u) => <VacancyCard key={u.id} unit={u} photos={listsRead === 'loading' ? null : (lists[u.rentalId] || [])} onApply={onApply} preview={preview} />)}
           </ul>
         )}
       </div>

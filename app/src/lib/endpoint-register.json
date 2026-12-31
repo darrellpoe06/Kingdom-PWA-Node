@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 426,
+    "tables": 430,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1972,6 +1972,30 @@
     {
       "table": "home_openings",
       "definedIn": "infra/supabase/migrations-auto/0376-a-managers-homes-and-who-opened-what.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "home_question_messages",
+      "definedIn": "infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "home_question_phones",
+      "definedIn": "infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "home_question_tries",
+      "definedIn": "infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "home_questions",
+      "definedIn": "infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql",
       "rls": true,
       "policies": 1
     },

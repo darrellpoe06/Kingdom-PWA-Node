@@ -29,7 +29,7 @@ import { jobArrivals } from './assigned-work.js';
 import { homeName } from '../modules/properties/homes.js';
 import { isReviewerStranger } from './reviewer-lens.js';
 import {
-  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals, graceArrivals, newcomerArrivals, shopArrivals, claimArrivals, arrivalsAtDoor,
+  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, questionArrivals, tenantFormArrivals, graceArrivals, newcomerArrivals, shopArrivals, claimArrivals, arrivalsAtDoor,
   combineArrivals, loadSeen, saveSeen, markSeen, unseenArrivals, arrivalCount, badgeText, ringableIds, newSince,
   arrivalNotification, arrivalLanding, catalogArrivals, catalogSince, serviceArrivals,
   markIdSeen, markIdsSeen, stillWaiting, peekArrivalOpened, clearArrivalOpened, loadRung, addRung,
@@ -132,7 +132,7 @@ const defaultLoaders = {
   // The work orders sent to a 1099 worker (DR-1594); [] for everyone else.
   jobs: async () => (await import('./assigned-work.js')).loadMyAssignedWork,
   // Applications to rent (DR-2214); the database returns none to anyone but the landlord's own people.
-  applications: async () => (await import('../modules/properties/applications-cloud.js')).loadApplications,
+  applications: async () => (await import('../modules/properties/applications-cloud.js')).whoIsWaiting,
   homes: async (client) => {
     try {
       const { data } = await client.from('rentals').select('id, display_name, address, unit');
@@ -228,7 +228,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
     const state = {
       uid,
       seen: loadSeen(win.localStorage, uid),
-      parts: { message: null, lessons: [], queue: [], feedback: [], catalog: [], services: [], jobs: [], applications: [], tenantForms: [] },
+      parts: { message: null, lessons: [], queue: [], feedback: [], catalog: [], services: [], jobs: [], applications: [], questions: [], tenantForms: [] },
       servicesAt: 0,
       since: catalogSince(win.localStorage, uid),
       known: [],
@@ -342,8 +342,9 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
         const a = await loadApps(client);
         if (!cancelled && a && a.ok) {
           // The home's name, asked for only when somebody is waiting and it is not known yet.
-          if (a.applications.some((r) => ['submitted', 'waitlisted'].includes(r.status) && !r.imported_from && r.rental_id && !state.homes[r.rental_id])) state.homes = { ...state.homes, ...(await loaders.homes(client)) };
+          if (a.applications.some((r) => ['submitted', 'waitlisted'].includes(r.status) && !r.imported_from && r.rental_id && !state.homes[r.rental_id]) || a.questions?.some((r) => r.rental_id && !state.homes[r.rental_id])) state.homes = { ...state.homes, ...(await loaders.homes(client)) };
           state.parts.applications = applicationArrivals(a.applications, state.homes);
+          if (a.questions) state.parts.questions = questionArrivals(a.questions, state.homes); // a failed read keeps the last picture (DR-2582)
         }
       } catch { /* the last application picture stands */ }
       try {
