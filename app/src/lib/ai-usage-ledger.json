@@ -442,6 +442,21 @@
       "notes": ""
     },
     {
+      "id": "dr-2581-root-listener-as-owner",
+      "date": "2026-12-31",
+      "task": "The NAS lesson listener works the builder clone as its owner, mending DR-2579",
+      "drs": [
+        "DR-2581"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 4,
+      "notes": "found on the NAS after DR-2579 merged"
+    },
+    {
       "id": "church-calendar-office-add-upload",
       "date": "2026-11-19",
       "task": "Church calendar: office add form, CSV upload with preview, two-press remove, CSV download",
