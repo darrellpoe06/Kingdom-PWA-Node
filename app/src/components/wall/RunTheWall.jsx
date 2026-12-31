@@ -27,8 +27,12 @@ function VideoOnTheWall({ video, there, time, steer }) {
   const long = there?.says?.long;
   const go = (more) => steer({ from: Math.max(0, place), ...more });
   const loud = (e) => go({ volume: Number(e.currentTarget.value) });
+  const is = wall.videoOnWall(video, there);
   return (
     <div className="mt-2 space-y-2" role="group" aria-label="The video on the wall">
+      <p role="status" className={`text-base font-semibold ${is.ok ? 'text-[#1A1815]' : 'text-[#7A1F1F]'}`}>
+        {is.words}
+      </p>
       <div className="flex flex-wrap gap-2 items-center">
         <button type="button" className={BTN} onClick={() => go({ playing: video.playing === false })}>
           {video.playing === false ? 'Play' : 'Pause'}
@@ -52,7 +56,7 @@ function VideoOnTheWall({ video, there, time, steer }) {
         )}
       </div>
       <label className="flex items-center gap-3 text-sm font-semibold text-[#1A1815] min-h-[44px]">
-        Sound
+        Sound on the wall
         <input
           key={video.volume}
           type="range"
@@ -400,7 +404,7 @@ export default function RunTheWall() {
 
       {page === 'now' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <WallPreview scene={showing} picture={pictureOf(showing)} label={`On the wall now: ${wall.sceneName(showing)}`}>
+          <WallPreview scene={showing} clock={time} picture={pictureOf(showing)} label={`On the wall now: ${wall.sceneName(showing)}`}>
             {now.put_by && (
               <p className="text-sm text-[#5A5751] mt-1">
                 Put up by {now.put_by}, {hour(now.put_at)}
@@ -410,6 +414,7 @@ export default function RunTheWall() {
             {showing?.kind === 'video' && <VideoOnTheWall video={showing} there={there} time={time} steer={(more) => put({ ...showing, ...more })} />}
           </WallPreview>
           <WallPreview
+            look
             scene={next || { kind: 'black' }}
             picture={pictureOf(next)}
             label={next ? `Next: ${wall.sceneName(next)}` : 'Next: choose something below'}

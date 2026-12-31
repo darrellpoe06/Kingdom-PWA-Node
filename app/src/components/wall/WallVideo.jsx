@@ -1,9 +1,11 @@
 // A YouTube message or live stream on the wall (DR-2529). The controls say play, pause, where and how loud; the player is told so.
 import React, { useEffect, useRef } from 'react';
-import { command, listenCommand, readPlayerInfo, withJsApi, YT_ORIGIN } from '../../lib/youtube-embed-control.js';
+import { command, listenCommand, readPlayerInfo, readPlayerTrouble, withJsApi, YT_ORIGIN } from '../../lib/youtube-embed-control.js';
 import { videoAt } from '../../lib/church-wall.js';
 
-export default function WallVideo({ scene, clock = Date.now, onSays }) {
+/** `quiet`: on somebody's phone it plays with no sound, so two of them are never heard at once. `look`: YouTube's own controls, to look it over first. */
+export default function WallVideo({ scene: asked, clock = Date.now, onSays, quiet = false, look = false }) {
+  const scene = quiet ? { ...asked, volume: 0 } : asked;
   const frame = useRef(null);
   const told = useRef({});
   const now = useRef(scene);
@@ -33,6 +35,8 @@ export default function WallVideo({ scene, clock = Date.now, onSays }) {
     told.current = {};
     const hear = (e) => {
       if (e.source !== frame.current?.contentWindow) return;
+      const trouble = readPlayerTrouble(e.data);
+      if (trouble !== null) onSays?.({ trouble });
       const info = readPlayerInfo(e.data);
       if (info) onSays?.(info);
     };
@@ -43,20 +47,28 @@ export default function WallVideo({ scene, clock = Date.now, onSays }) {
     if (told.current.seek !== undefined) follow();
   });
   const first = useRef({});
+  // The address is made once for each video. A new address starts the player over, so pause, sound and place are only ever told to it.
   if (first.current.video !== scene.video) {
-    first.current = { video: scene.video, start: Math.floor(videoAt(scene, clock())) };
+    const start = Math.floor(videoAt(scene, clock()));
+    first.current = {
+      video: scene.video,
+      src: withJsApi(
+        `${YT_ORIGIN}/embed/${scene.video}?autoplay=${scene.playing === false ? 0 : 1}${quiet ? '&mute=1' : ''}&controls=${look ? 1 : 0}&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&start=${start}`,
+        window.location.origin
+      ),
+    };
   }
-  const src = `${YT_ORIGIN}/embed/${scene.video}?autoplay=${scene.playing === false ? 0 : 1}&controls=0&rel=0&playsinline=1&iv_load_policy=3&cc_load_policy=0&start=${first.current.start}`;
   return (
     <iframe
       ref={frame}
       key={scene.video}
       title={scene.title || 'Video on the wall'}
-      src={withJsApi(src, window.location.origin)}
+      src={first.current.src}
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, pointerEvents: 'none' }}
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, pointerEvents: look ? 'auto' : 'none' }}
       onLoad={() => {
         frame.current?.contentWindow?.postMessage(listenCommand(), YT_ORIGIN);
+        say('addEventListener', ['onError']);
         setTimeout(follow, 600);
       }}
     />

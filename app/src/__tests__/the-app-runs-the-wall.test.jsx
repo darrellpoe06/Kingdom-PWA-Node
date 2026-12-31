@@ -17,7 +17,7 @@ vi.mock('../components/WordPicker.jsx', () => ({ default: () => null }));
 
 import RunTheWall from '../components/wall/RunTheWall.jsx';
 import WallScreen from '../components/wall/WallScreen.jsx';
-import { isThere, keepWallKey, leftUntil, nextAsk, videoAt, wallAddress } from '../lib/church-wall.js';
+import { isThere, keepWallKey, leftUntil, nextAsk, videoAt, videoOnWall, wallAddress } from '../lib/church-wall.js';
 import { CHURCH_JOBS, areaOpensTab } from '../lib/church-areas.js';
 
 let box, root;
@@ -106,5 +106,38 @@ describe('the wall itself', () => {
     await show(<WallScreen />);
     expect(box.textContent).toMatch(/taken off the wall/);
     expect(wallAddress({ origin: 'https://x' })).toBe('https://x/lovecorner/app/?wall=1');
+  });
+});
+
+describe('a video plays where the person at the controls is, and nothing is claimed for the wall', () => {
+  const film = { kind: 'video', video: 'abcdefghijk', title: 'A message', playing: true, from: 0, since: Date.now(), volume: 100 };
+  it('the phone plays the video itself, with no sound until it is asked for, and a pause never starts it over', async () => {
+    const { default: WallPreview } = await import('../components/wall/WallPreview.jsx');
+    const box = document.createElement('div');
+    document.body.appendChild(box);
+    const r = createRoot(box);
+    await act(async () => r.render(<WallPreview scene={film} label="On the wall now" />));
+    const frame = box.querySelector('iframe');
+    expect(frame.src).toContain('/embed/abcdefghijk?autoplay=1&mute=1');
+    const src = frame.src;
+    await act(async () => r.render(<WallPreview scene={{ ...film, playing: false, from: 40 }} label="On the wall now" />));
+    await act(async () => [...box.querySelectorAll('button')].find((b) => /Hear it on this phone/.test(b.textContent)).click());
+    expect(box.querySelector('iframe')).toBe(frame);
+    expect(frame.src).toBe(src);
+    await act(async () => window.dispatchEvent(new MessageEvent('message', { source: frame.contentWindow, data: JSON.stringify({ event: 'onError', info: 150 }) })));
+    expect(box.querySelector('[role=alert]').textContent).toMatch(/does not let this video play outside YouTube/);
+    await act(async () => r.render(<WallPreview look scene={{ kind: 'video', video: 'bbbbbbbbbbb' }} label="Next" />));
+    expect(box.querySelector('iframe').src).toContain('autoplay=0&controls=1');
+    expect(box.querySelector('[role=alert]')).toBeNull();
+    await act(async () => r.unmount());
+  });
+  it('says playing only when the wall computer said so, about this video', () => {
+    const says = (x) => videoOnWall(film, { says: { sound: true, v: film.video, ...x } });
+    expect(videoOnWall(film, null).words).toMatch(/not on, so nobody at church is seeing this/);
+    expect(says({ state: 1 })).toEqual({ ok: true, words: 'Playing on the wall.' });
+    expect(says({ state: 1, v: 'another' }).ok).toBe(false);
+    expect(says({ state: -1 }).words).toMatch(/has not started to play/);
+    expect(says({ sound: false }).words).toMatch(/press Start the wall/);
+    expect(says({ trouble: 100 }).words).toMatch(/taken down/);
   });
 });
