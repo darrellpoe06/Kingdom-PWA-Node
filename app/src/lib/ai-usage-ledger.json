@@ -5518,6 +5518,21 @@
       "notes": ""
     },
     {
+      "id": "list-says-names-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The list of people says their names",
+      "drs": [
+        "DR-2590"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll402-i-was-sick-and-ye-visited-me",
       "date": "2026-12-15",
       "task": "L402 I Was Sick and Ye Visited Me: a Living Lesson from an app lesson row on health care and race, Word first, the 1896 record taught plainly, contested points named once",
