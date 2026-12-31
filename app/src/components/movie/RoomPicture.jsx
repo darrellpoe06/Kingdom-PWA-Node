@@ -33,10 +33,9 @@ export default function RoomPicture({ plan, picked = [], at = null, onPart = nul
   return (
     <svg
       viewBox={`${plan.left} ${plan.top} ${plan.wide} ${plan.high}`}
-      className="block w-full h-auto mb-2"
+      className="block w-full h-auto mb-2 text-[#1A1815]"
       aria-hidden="true"
       data-testid="room-picture"
-      style={{ background: '#fff', color: INK }}
     >
       <Around plan={plan} size={1.25} />
       {plan.parts.map((p) => (

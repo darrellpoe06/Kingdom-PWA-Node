@@ -84,7 +84,7 @@ function Choose({ what, address, name, onHere, onOpened, onClose, io }) {
               </button>
             ))}
         {!sent && got && (
-          <button type="button" className={`${got.ok ? BTN : MAIN} w-full text-left min-h-[52px]`} onClick={here}>
+          <button type="button" className={`${got.ok ? BTN : MAIN} w-full text-left min-h-[52px] focus:outline focus:outline-2`} onClick={here}>
             This monitor{got.list.find((m) => m.here) ? `: ${got.list.find((m) => m.here).name}` : ''}
           </button>
         )}
