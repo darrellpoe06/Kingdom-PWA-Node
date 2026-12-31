@@ -185,8 +185,8 @@ function fillCache() {
 // dropped on activate, exactly as before.
 var KEEP_PREFIX = 'poetech-keep-';
 
+// Emptied while it waited its turn (by a version from before DR-2580): it fills itself again before anything old is let go.
 self.addEventListener('activate', (event) => {
-  // Emptied while it waited its turn (by a version from before DR-2580): it fills itself again before anything old is let go.
   event.waitUntil(tidy().then(() => bootFiles(CACHE)).then((files) => (files.length ? undefined : fillCache().then(tidy))).catch(() => {}).then(() => self.clients.claim()));
 });
 
