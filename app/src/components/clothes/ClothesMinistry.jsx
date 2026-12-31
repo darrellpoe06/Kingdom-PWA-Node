@@ -1,0 +1,79 @@
+// The clothes ministry (DR-2586): give something to a person, write down what came in, know the people, and see how it is spread.
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import * as clothes from '../../lib/clothes-ministry.js';
+import { CARD, BTN, ON } from '../wall/wall-look.js';
+import GiveOut from './GiveOut.jsx';
+import CameIn from './CameIn.jsx';
+import People from './People.jsx';
+import HowItIsSpread from './HowItIsSpread.jsx';
+
+const PARTS = [
+  ['give', 'Give something'],
+  ['in', 'What came in'],
+  ['people', 'People'],
+  ['spread', 'How it is spread'],
+];
+
+export default function ClothesMinistry({ io = clothes, now = clothes.today() }) {
+  const [part, setPart] = useState('give');
+  const [had, setHad] = useState(null);
+  const [said, setSaid] = useState('');
+  const [person, setPerson] = useState(null);
+  const read = useCallback(async () => {
+    const r = await io.readClothes();
+    if (r.ok) setHad(r);
+    else setSaid(r.why === 'offline' ? 'We could not reach the list. What is on the screen may be old. Please try again.' : clothes.plainWhy(r.why));
+    return r.ok;
+  }, [io]);
+  useEffect(() => {
+    read();
+  }, [read]);
+  const shelf = useMemo(() => (had ? clothes.onTheShelf(had.came, had.given) : []), [had]);
+  const people = useMemo(() => (had ? clothes.withHistory(had.people, had.given, now) : []), [had, now]);
+  /** Do one thing, say how it went, and read the list again so the counts are right. */
+  const run = async (go, done) => {
+    setSaid('');
+    const r = await go();
+    await read();
+    setSaid(r.ok ? done : clothes.plainWhy(r.why));
+    return r;
+  };
+  const open = (id, where) => {
+    setPerson(id);
+    setPart(where);
+    setSaid('');
+  };
+  const all = { io, now, church: had?.church, shelf, people, run };
+  return (
+    <section aria-label="Clothes ministry" className="space-y-4 text-[#1A1815]">
+      <div className={CARD}>
+        <h2 className="text-xl font-bold">Clothes ministry</h2>
+        <p className="text-base">Only whoever runs this ministry and the church office can open this.</p>
+        <div className="flex flex-wrap gap-2 mt-3">
+          {PARTS.map(([key, words]) => (
+            <button key={key} type="button" aria-pressed={part === key} className={`${part === key ? ON : BTN} focus:outline`} onClick={() => open(null, key)}>
+              {words}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p role="status" className={said ? `${CARD} text-base font-semibold` : 'sr-only'}>
+        {said}
+      </p>
+      {!had && (
+        <div className={CARD}>
+          <p className="text-base mb-2">{said ? 'The list is not open yet.' : 'Opening the list…'}</p>
+          {said && (
+            <button type="button" className={`${BTN} focus:outline`} onClick={read}>
+              Try again
+            </button>
+          )}
+        </div>
+      )}
+      {had && part === 'give' && <GiveOut key={person || 'any'} {...all} start={person} onPerson={(id) => open(id, 'people')} />}
+      {had && part === 'in' && <CameIn {...all} />}
+      {had && part === 'people' && <People {...all} start={person} onGive={(id) => open(id, 'give')} />}
+      {had && part === 'spread' && <HowItIsSpread {...had} now={now} withPeople={people} onPerson={(id) => open(id, 'people')} />}
+    </section>
+  );
+}

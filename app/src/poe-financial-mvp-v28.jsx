@@ -87,7 +87,7 @@ import { FreshnessDot } from './components/FreshnessDot.jsx';
 import SelfServeWelcome from './components/SelfServeWelcome.jsx';
 import PinGate from './components/PinGate.jsx';
 import { decideAccess, decidePersonaSelect, shouldIssueDeviceTrust, isPersonaGated, NEXT_STEP } from './lib/multi-point-auth.js';
-import { useChurchAccess, isChurchOfficeRole } from './lib/church-access-store.js'; import { areaOpensTab, planParts } from './lib/church-areas.js';
+import { useChurchAccess, isChurchOfficeRole } from './lib/church-access-store.js'; import { areaOpensTab, opensClothes, planParts } from './lib/church-areas.js';
 import { isChurchStaffEmail } from './lib/church-staff.js';
 import { useIdleLock } from './lib/use-idle-lock.jsx';
 import { hasUserPin, setUserPin, verifyUserPin, listPersonaPins, verifyPersonaPin } from './lib/pin.js';
@@ -139,7 +139,7 @@ import { FeedbackModal, FeedbackPromotePanel } from './components/FeedbackCenter
 import {
   About, Contractors1099, Cart, Practice, CRM, Markets, Rentals, PropertiesApp, Opportunities,
   Engagement, Choir, ServiceProgram, ChurchLearn, ConferenceModule,
-  EventCenterModule, ConferenceVariance, ChurchObservation, EventManagement, MovieNight, BusMinistry, ChurchClasses, ChurchMinistriesTab,
+  EventCenterModule, ConferenceVariance, ChurchObservation, EventManagement, MovieNight, ClothesMinistry, BusMinistry, ChurchClasses, ChurchMinistriesTab,
   Pulpit, ScriptureLibrary, CommandServeCenter, ChurchVideoWall, DeviceInventory, ChurchInfraPlan, ThinkingSpace,
   CreationWorkspace, VoiceStudio, WorkflowScribe, Study, BooksTransactions, HarvestLedger, Library, MoneySurfaces,
   Inventory, Forecast, AdminConsole, ChefCorner, RoadTo150, Games, TVTime, Messages, AdvocacyCases, DataLiberation, Cameras, Vault, ResearchSection, Storefront,
@@ -4612,7 +4612,7 @@ ${THEME_CSS}
         {view === 'church' && churchView === 'institute' && <ChurchInstitute church={data.church} setChurchView={setChurchView} instanceId={churchAccess.instanceId} myUserId={authSession?.user?.id || null} isOffice={!reviewerMode && ['owner','admin'].includes(churchAccess.role)} studioDefaultOn /* the new Institute for every member (DR-1664) */ studentName={personaName(personaOf(authSession?.user?.email)) || authSession?.user?.user_metadata?.full_name || null} learnerRecords={learnerRecords} quizState={data.classQuiz || {}} progress={data.classProgress || {}} />}
         {view === 'church' && churchView === 'youth' && <YouthZone church={data.church} signedIn={!!authSession} setChurchView={setChurchView} />}
         {view === 'church' && churchView === 'members' && <ChurchMembers />}
-        {view === 'church' && churchView === 'giving-book' && !reviewerMode && isChurchOfficeRole(churchAccess.role) ? <ChurchGivingBook churchName={data.church?.name || ''} instanceId={churchAccess.instanceId} church={data.church || {}} /> : view === 'church' && churchView === 'giving-book' ? <LockedSurface surface={surfaceById['giving-book']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The church's giving record, kept by the office." /> : null}
+        {view === 'church' && churchView === 'clothes' && (!reviewerMode && opensClothes(isChurchOfficeRole(churchAccess.role), churchAccess.capabilities) ? <ClothesMinistry /> : <LockedSurface surface={surfaceById['clothes']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The clothes ministry’s list: what came in, who was helped, and what each person was given. Only whoever runs it and the church office can open it." />)}{view === 'church' && churchView === 'giving-book' && !reviewerMode && isChurchOfficeRole(churchAccess.role) ? <ChurchGivingBook churchName={data.church?.name || ''} instanceId={churchAccess.instanceId} church={data.church || {}} /> : view === 'church' && churchView === 'giving-book' ? <LockedSurface surface={surfaceById['giving-book']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The church's giving record, kept by the office." /> : null}
         {view === 'church' && churchView === 'my-record' && <ChurchMemberSpace church={data.church} myUserId={authSession?.user?.id || null} onOpen={(t) => t && t.sub && setChurchView(t.sub)} />}
         {view === 'church' && churchView === 'access' && <AccessRequests instanceId={churchAccess.instanceId} isOffice={['owner','admin'].includes(churchAccess.role)} />}
         {view === 'notes' && <ThinkingSpace notes={data.notes || []} addNote={addNote} patchNote={patchNote} updateNote={updateNote} deleteNote={deleteNote} togglePinNote={togglePinNote} toggleNoteSource={toggleNoteSource} sendToPoeTech={sendNoteToPoeTech} appDirectives={data.appDirectives || []} addPrayerRequest={addPrayerRequest} addChurchVoice={addChurchVoice} addIncident={addIncident} addInquiry={addInquiry} />}
