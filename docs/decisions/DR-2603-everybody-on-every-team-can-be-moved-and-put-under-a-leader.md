@@ -24,7 +24,7 @@
 4. **The leader at the top is in the lead right now, and every leader is still a leader.** Rotating the lead is one slide. No number, and nobody loses the title.
 5. The whole team is saved at once. If it does not save, it goes back and says so.
 
-**Kept and changed.** `ministry_leaders` and `ministry_teams` keep who may read them and every word. Only the place and leader of choir and bus people are now answered. `serves_with` no longer points only at its own list, because a leader may be kept on another. `ministry_put_in_order` stays for a phone that has not refreshed.
+**Kept and changed.** DR-2458's `ministry_leaders` and DR-2593's `ministry_teams` keep who may read them and every word. Only the place and leader of choir and bus people are now answered. `serves_with` no longer points only at its own list, because a leader may be kept on another. `ministry_put_in_order` stays for a phone that has not refreshed.
 
 ## Impact
 

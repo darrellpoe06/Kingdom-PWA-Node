@@ -1497,8 +1497,8 @@ const NODES = [
   }),
   app('app/src/lib/ministry-join.js', {
     id: 'ministry-join', name: 'Who is on each team, and asking to join one (DR-2593)', purpose: 'People of the church see each team by name and picture under whoever leads it, and anybody with an account asks to join; the team, its leaders and the office write back.',
-    reads: [{ res: 'db:ministry_members', token: "'ministry_teams'" }, { res: 'db:church_join_asks', token: "'join_asks'" }, { res: 'db:church_join_words', token: "'join_asks'" }],
-    writes: [{ res: 'db:church_join_asks', token: "'join_ask'" }, { res: 'db:church_join_words', token: "'join_say'" }, { res: 'db:ministry_members', token: "'join_answer'" }],
+    reads: [{ res: 'db:ministry_members', token: "'ministry_teams'" }, { res: 'db:choir_members', token: "'ministry_teams'" }, { res: 'db:church_join_asks', token: "'join_asks'" }, { res: 'db:church_join_words', token: "'join_asks'" }],
+    writes: [{ res: 'db:church_join_asks', token: "'join_ask'" }, { res: 'db:church_join_words', token: "'join_say'" }, { res: 'db:ministry_members', token: "'join_answer'" }, { res: 'db:choir_members', token: "'ministry_arrange'" }, { res: 'db:bus_drivers', token: "'ministry_arrange'" }],
     seeds: [], ends: 'Whoever leads the team puts the person on it, or says not right now, and the person is told.',
   }),
   app('app/src/lib/movie-vote.js', {
