@@ -96,7 +96,7 @@ function OnboardingDoor({ token, signedIn }) {
 function Portrait({ person }) {
   const initials = person.name.replace(/^Dr\.\s+|,.*$/g, '').split(/[\s-]+/).map((w) => w[0]).slice(0, 2).join('');
   return (
-    <span className="tlc-gold-ring relative inline-flex w-32 h-32 sm:w-40 sm:h-40 shrink-0 items-center justify-center rounded-full bg-[#E8E4DC]">
+    <span className="tlc-gold-ring relative inline-flex w-28 h-28 sm:w-40 sm:h-40 shrink-0 items-center justify-center rounded-full bg-[#E8E4DC]">
       <span aria-hidden="true" className="text-2xl text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>{initials}</span>
       {person.photo ? <img src={person.photo.replace('w=200,h=200', 'w=480,h=480')} alt={person.name} loading="lazy" width="160" height="160" onError={(e) => { e.currentTarget.hidden = true; }} className={`${TLC_PORTRAIT} absolute inset-0 w-full h-full`} /> : null}
     </span>
@@ -125,37 +125,43 @@ function Fold({ id, eyebrow, title, show, band = false, children }) {
   );
 }
 
-function ClientDoor() {
+// THE FACES FIRST (DR-2601). Darrell 2026-12-31: "The therapist's faces really are going to motivate people to want to actually click."
+// Right after the welcome, always open on every screen, two across on a phone; every card and the office's tools come after them.
+function CareTeam() {
   const team = useTlcRoster(); // seed cards + approved colleagues (DR-0344)
   return (
-    <div className="pt-6 pb-10 sm:pb-12 space-y-12 sm:space-y-16">
-      {/* Match a Preferred Provider — FIRST (Darrell: "the first thing we see");
-          the welcome card above it is TlcHome's (DR-1171), and its "Continue
-          without an account" lands here. */}
-      <Fold id="tlc-find-team" eyebrow="Clinical Team" title="Match a Preferred Provider" show={`Meet our ${team.length} clinicians`} band>
-        <p className="text-sm sm:text-base text-[#5A5751] mb-6">{TLC_BRAND.blurb}</p>
-        <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-          {team.map((t) => (
-            <a
-              key={t.name}
-              href={t.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${TLC_CARD} grow basis-[14rem] min-w-[14rem] sm:grow-0 sm:basis-[calc(50%-0.75rem)] lg:basis-[calc(25%-1.125rem)] flex flex-col items-center text-center hover:-translate-y-0.5 transition focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]`}
-            >
-              <Portrait person={t} />
-              <h3 className="mt-5 text-lg sm:text-xl min-w-0 break-words leading-tight" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }}>{t.name}</h3>
-              <span className="mt-1.5 text-[0.625rem] uppercase tracking-[0.2em] text-[#5A5751] font-semibold">{t.role}</span>
-              <span className="tlc-champagne block w-8 border-t-2 border-[#B85838] my-3" aria-hidden="true" />
-              <ul className="flex flex-wrap justify-center gap-1.5" aria-label="Specialties">
-                {String(t.specialty || '').split('·').map((x) => x.trim()).filter(Boolean).map((x) => <li key={x} className={TLC_CHIP}>{x}</li>)}
-              </ul>
-              <span className="mt-auto pt-4 inline-flex items-center gap-1 text-[0.6875rem] uppercase tracking-wider text-[#B85838] font-semibold">View profile <span aria-hidden="true">→</span></span>
-            </a>
-          ))}
-        </div>
-      </Fold>
+    <section id="tlc-find-team" className="rounded-[2rem] bg-[#E8E4DC] px-3 py-4 sm:px-8 sm:py-6">
+      <div className={TLC_EYEBROW}>Clinical Team</div>
+      <h2 className="text-2xl sm:text-4xl leading-tight" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Match a Preferred Provider</h2>
+      <span className="tlc-champagne block w-14 border-t-2 border-[#B85838] mt-2 mb-4" aria-hidden="true" />
+      <div className="flex flex-wrap justify-center gap-3 sm:gap-6">
+        {team.map((t) => (
+          <a
+            key={t.name}
+            href={t.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${TLC_CARD} basis-[calc(50%-0.375rem)] min-w-0 !px-2 sm:!px-5 sm:basis-[calc(33.333%-1rem)] lg:basis-[calc(25%-1.125rem)] flex flex-col items-center text-center hover:-translate-y-0.5 transition focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]`}
+          >
+            <Portrait person={t} />
+            <h3 className="mt-3 text-base sm:text-lg min-w-0 break-words leading-tight" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }}>{t.name}</h3>
+            <span className="mt-1.5 text-[0.625rem] uppercase tracking-[0.2em] text-[#5A5751] font-semibold">{t.role}</span>
+            <span className="tlc-champagne block w-8 border-t-2 border-[#B85838] my-3" aria-hidden="true" />
+            <ul className="flex flex-wrap justify-center gap-1.5" aria-label="Specialties">
+              {String(t.specialty || '').split('·').map((x) => x.trim()).filter(Boolean).map((x) => <li key={x} className={TLC_CHIP}>{x}</li>)}
+            </ul>
+            <span className="mt-auto pt-4 inline-flex items-center gap-1 text-[0.6875rem] uppercase tracking-wider text-[#B85838] font-semibold">View profile <span aria-hidden="true">→</span></span>
+          </a>
+        ))}
+      </div>
+      <p className="text-sm sm:text-base text-[#5A5751] mt-5">{TLC_BRAND.blurb}</p>
+    </section>
+  );
+}
 
+function ClientDoor() {
+  return (
+    <div className="pt-6 pb-10 sm:pb-12 space-y-12 sm:space-y-16">
       {/* Services — each books directly into Acuity. */}
       <Fold id="tlc-services" eyebrow="Therapy Services" title="All Options · Direct Online Intake" show={`See our ${TLC_SERVICES.length} services`}>
         <div className="ts-grid-collapse grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
@@ -242,11 +248,11 @@ export default function TlcPublicDoor() {
   const [entered, setEntered] = useState(() => readEntered());
   const enter = () => { writeEntered(); setEntered(true); };
   const visitorSections = [
-    // THE FIRST SECTION IS THE HOME (DR-1171): the welcome card, the quick
-    // actions, then Match a Preferred Provider — the reference's first screen
+    // THE FIRST SECTION IS THE HOME (DR-1171, DR-2601): the welcome card, then
+    // Match a Preferred Provider, then the quick actions — the reference's first screen
     // over the door's first section, one tab, so every deep link and every
     // test that lands on 'find' still lands on the providers.
-    { id: 'find', label: 'Find your therapist', dockLabel: 'Home', icon: 'home', render: () => <><TlcHome signedIn={false} tiles={visitorTiles} /><ClientDoor /></> },
+    { id: 'find', label: 'Find your therapist', dockLabel: 'Home', icon: 'home', render: () => <><TlcHome signedIn={false} tiles={visitorTiles} team={<CareTeam />} /><ClientDoor /></> },
     // "Maybe a mental skill building place tab" (Darrell 2026-09-10).
     { id: 'learn', label: 'Mental skills', dockLabel: 'Resources', icon: 'bookOpen', render: () => <div className="pt-3 pb-6"><PracticeLearn email="" isStaff={false} deepLink={deepLink} guest readAloud={false} onFindTherapist={() => setVisitorTab('find')} onCreateAccount={() => openAuth('signup')} /></div> },
     { id: 'jobs', label: 'Careers', dockLabel: 'Careers', icon: 'pencil', render: () => <div className="pt-3 pb-6"><JoinTheTeam lead={jobsLink.jobs} jobId={jobsLink.jobId} interest={jobsLink.interest} /></div> },
@@ -348,7 +354,7 @@ export default function TlcPublicDoor() {
   ) }] : []);
   // ONE slider, side by side, no second row (Darrell 2026-09-10).
   const sections = [
-    { id: 'find', label: 'Find your therapist', dockLabel: 'Home', icon: 'home', render: () => <><TlcHome signedIn name={greetName} photo={(profile && profile.photoThumb) || ''} tiles={memberTiles} /><ClientDoor /></> },
+    { id: 'find', label: 'Find your therapist', dockLabel: 'Home', icon: 'home', render: () => <><TlcHome signedIn name={greetName} photo={(profile && profile.photoThumb) || ''} tiles={memberTiles} team={<CareTeam />} /><ClientDoor /></> },
     ...officeSection('inquiries', 'Inquiries', 'phone', 'inquiries'),
     ...officeSection('growth', 'Client Growth', 'chart', 'growth'),
     ...officeSection('revenue', 'Revenue', 'coins', 'revenue'),
