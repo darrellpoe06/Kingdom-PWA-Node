@@ -330,7 +330,7 @@ elif [ "$MODE" = "asked" ]; then
 elif [ "$MODE" = "orders" ]; then
   # The church's orders of service and what was done to them, newest first. Always locked: people are named in them.
   echo "---ORDERS---"
-  psql_q "SELECT p.id||' | '||p.service_date||' | '||p.service_type||' | slot='||coalesce(p.service_slot,'')||' | '||coalesce(p.start_time,'')||' | '||p.status||' | '||p.title||' | lines='||(SELECT count(*) FROM public.church_service_segments g WHERE g.program_id=p.id)||' | made='||to_char(p.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' changed='||to_char(p.updated_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' | '||i.slug
+  psql_q "SELECT p.id||' | '||p.service_date||' | '||p.service_type||' | slot='||coalesce(p.service_slot,'')||' | '||coalesce(p.start_time,'')||' | '||coalesce(p.status,'')||' | '||coalesce(p.title,'(no title)')||' | '||coalesce(p.theme,'')||' | lines='||(SELECT count(*) FROM public.church_service_segments g WHERE g.program_id=p.id)||' | made='||to_char(p.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' changed='||coalesce(to_char(p.updated_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI'),'never')||' | '||i.slug
       FROM public.church_service_programs p JOIN public.instances i ON i.id=p.instance_id ORDER BY p.service_date DESC"
   echo "---CHANGES---"
   psql_q "SELECT to_char(c.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS')||' | '||coalesce(c.actor_name,'')||' | '||coalesce(c.action,'')||' | '||coalesce(c.summary,'')||' | '||coalesce(c.program_id::text,'') FROM public.church_service_program_changes c ORDER BY c.created_at DESC LIMIT 60"

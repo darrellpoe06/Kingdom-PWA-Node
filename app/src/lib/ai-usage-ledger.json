@@ -15552,6 +15552,21 @@
       "notes": ""
     },
     {
+      "id": "service-own-time-2026-12-31",
+      "date": "2026-12-31",
+      "task": "A service says its own time",
+      "drs": [
+        "DR-2585"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "probe-stale-not-fresh",
       "date": "2026-12-08",
       "task": "The site probe stopped labelling a stale build fresh, after its own mislabel nearly made me report the site current",
