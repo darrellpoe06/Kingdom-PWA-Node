@@ -48,7 +48,9 @@ export default function MovieVote({ api = LIVE, fresh = 0 }) {
     const r = await api.askFor(title.trim(), type, series);
     setBusy('');
     if (!r.ok) return setSaid(WHY[r.why] || WHY.offline);
-    setSaid(r.state === 'up' ? `${title.trim()} is already on the list. Vote for it below.` : 'Thank you. The church looks at each title before it goes on the list.');
+    setSaid(
+      r.state === 'up' ? `${title.trim()} is already on the list. Vote for it below.` : 'Thank you. The church looks at each title before it goes on the list.'
+    );
     setTitle('');
     setAsking(false);
     return r.state === 'up' && load();
@@ -60,7 +62,9 @@ export default function MovieVote({ api = LIVE, fresh = 0 }) {
       <h3 id="movie-vote" className="text-xl font-bold">
         Which movie next?
       </h3>
-      <p className="text-base">Vote for as many as you like. The most wanted is first. Every one is a Christian movie, and the church looks at each before it goes up.</p>
+      <p className="text-base">
+        Vote for as many as you like. The most wanted is first. Every one is a Christian movie, and the church looks at each before it goes up.
+      </p>
       <p role="status" className={said ? 'text-base font-semibold my-2' : 'sr-only'}>
         {said}
       </p>
@@ -86,7 +90,14 @@ export default function MovieVote({ api = LIVE, fresh = 0 }) {
               </span>
               {p.about && <span className="block text-sm">{p.about}</span>}
             </span>
-            <button type="button" aria-pressed={p.mine} aria-label={p.mine ? `Take back my vote for ${p.title}` : `Vote for ${p.title}`} className={`${p.mine ? ON : BTN} shrink-0 focus:outline`} disabled={busy === p.id} onClick={() => vote(p)}>
+            <button
+              type="button"
+              aria-pressed={p.mine}
+              aria-label={p.mine ? `Take back my vote for ${p.title}` : `Vote for ${p.title}`}
+              className={`${p.mine ? ON : BTN} shrink-0 focus:outline`}
+              disabled={busy === p.id}
+              onClick={() => vote(p)}
+            >
               {p.mine ? 'Voted ✓' : 'Vote'}
             </button>
           </li>

@@ -6,8 +6,22 @@ import { KindBox } from './MovieVote.jsx';
 
 const LABEL = 'block text-sm font-semibold text-[#1A1815] my-2';
 const GROUPS = [
-  ['asked', 'Waiting for you to look', [['up', 'Put it on the list'], ['no', 'Not this one']]],
-  ['up', 'On the list', [['shown', 'We showed it'], ['no', 'Take it off']]],
+  [
+    'asked',
+    'Waiting for you to look',
+    [
+      ['up', 'Put it on the list'],
+      ['no', 'Not this one'],
+    ],
+  ],
+  [
+    'up',
+    'On the list',
+    [
+      ['shown', 'We showed it'],
+      ['no', 'Take it off'],
+    ],
+  ],
   ['shown', 'Already shown', [['up', 'Put it back on the list']]],
   ['no', 'Not on the list', [['up', 'Put it on the list']]],
 ];
@@ -54,7 +68,13 @@ export default function MovieVoteOffice({ api = LIVE, onChanged = () => {} }) {
                 </p>
                 <div className="flex flex-wrap gap-2 mt-1">
                   {acts.map(([to, w]) => (
-                    <button key={to} type="button" className={`${BTN} focus:outline`} aria-label={`${w}: ${p.title}`} onClick={() => go(() => api.changePick(p.id, { status: to }), 'Done.')}>
+                    <button
+                      key={to}
+                      type="button"
+                      className={`${BTN} focus:outline`}
+                      aria-label={`${w}: ${p.title}`}
+                      onClick={() => go(() => api.changePick(p.id, { status: to }), 'Done.')}
+                    >
                       {w}
                     </button>
                   ))}

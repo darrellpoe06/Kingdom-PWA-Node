@@ -30,7 +30,12 @@ const list = () => [
   { id: 'b', title: 'Second One', about: 'About it', kind: 'kids', series: true, votes: 3, mine: true },
   { id: 'c', title: 'Third One', about: '', kind: 'kids', series: false, votes: 3, mine: false },
 ];
-const make = (over = {}) => ({ picks: vi.fn(async () => ({ ok: true, data: list() })), vote: vi.fn(async () => ({ ok: true, votes: 6 })), askFor: vi.fn(async () => ({ ok: true, state: 'asked' })), ...over });
+const make = (over = {}) => ({
+  picks: vi.fn(async () => ({ ok: true, data: list() })),
+  vote: vi.fn(async () => ({ ok: true, votes: 6 })),
+  askFor: vi.fn(async () => ({ ok: true, state: 'asked' })),
+  ...over,
+});
 
 describe('the vote', () => {
   it('shows the most wanted first, and a tie shares its place', async () => {
@@ -79,7 +84,11 @@ describe('the vote', () => {
 describe('the church looks first', () => {
   it('puts one up, turns one down, and adds its own', async () => {
     const row = (id, title, status) => ({ id, title, status, kind: 'story', series: false, about: '' });
-    const api = { allPicks: async () => ({ ok: true, data: [row('x', 'Asked One', 'asked'), row('y', 'Up One', 'up')] }), changePick: vi.fn(async () => ({ ok: true })), addPick: vi.fn(async () => ({ ok: true })) };
+    const api = {
+      allPicks: async () => ({ ok: true, data: [row('x', 'Asked One', 'asked'), row('y', 'Up One', 'up')] }),
+      changePick: vi.fn(async () => ({ ok: true })),
+      addPick: vi.fn(async () => ({ ok: true })),
+    };
     const changed = vi.fn();
     await show(<MovieVoteOffice api={api} onChanged={changed} />);
     await press(button('Put it on the list: Asked One'));
