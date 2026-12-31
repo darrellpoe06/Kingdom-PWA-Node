@@ -65,7 +65,13 @@ export function withCredit(text, lesson, record = RECORD) {
   const opening = paras.slice(0, 2).join(' ').slice(0, 900);
   if (names.every((n) => opening.includes(n))) return text;
   // The title may run on into the teaching: then the credit goes before it.
-  const at = paras.length > 1 && paras[0].length < 320 && /[.!?:]$/.test(paras[0].trim()) && !/["“]/.test(paras[0]) ? 1 : 0;
+  // An opening that answers the title's question (DR-1687) stays first, and the credit is next.
+  const at =
+    paras.length > 1 && /^THE QUESTION IN THE TITLE\./.test(paras[0])
+      ? 1
+      : paras.length > 1 && paras[0].length < 320 && /[.!?:]$/.test(paras[0].trim()) && !/["“]/.test(paras[0])
+        ? 1
+        : 0;
   paras.splice(at, 0, `WHO WE HEARD. This came from ${both(names)}, who put it online. This lesson weighs it by the Word.`);
   return paras.join('\n\n');
 }
