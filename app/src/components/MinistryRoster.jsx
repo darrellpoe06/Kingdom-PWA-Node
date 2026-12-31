@@ -34,7 +34,7 @@ import { MinistryGuidelines } from './MinistryLeads.jsx';
 const FIELD = 'w-full p-2 border border-[#E8E4DC] text-sm bg-white focus:outline focus:outline-2 focus:outline-[#B85838]';
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
 
-export function MinistryRoster({ ministry, ministryName }) {
+export function MinistryRoster({ ministry, ministryName, onChanged }) {
   const [members, setMembers] = useState(null);   // null = not read yet
   const [unread, setUnread] = useState(null);     // non-null = we could not ASK
   const [role, setRole] = useState(null);
@@ -55,6 +55,8 @@ export function MinistryRoster({ ministry, ministryName }) {
     setUnread(res?.ok ? null : { unavailable: true, reason: res?.reason === 'refused' ? 'refused' : 'unreachable' });
   };
   const load = () => listMinistryMembers(ministry).then(take);
+  // The page above shows who leads: it reads again the moment the team changes (DR-2590).
+  const changed = () => { load(); onChanged?.(); };
   useEffect(() => {
     let alive = true;
     myChurchRole().then((r) => { if (alive) setRole(r); });
@@ -73,7 +75,7 @@ export function MinistryRoster({ ministry, ministryName }) {
   const change = async (m, patch) => {
     const ok = await changeMinistryMember(m.id, patch);
     setMsg(ok ? '' : 'That did not save.');
-    if (ok) load();
+    if (ok) changed();
   };
 
   const add = async (e) => {
@@ -83,7 +85,7 @@ export function MinistryRoster({ ministry, ministryName }) {
     setBusy(false);
     if (r?.saved) {
       setMsg(`Saved. ${name.trim()} is on ${ministryName}.`);
-      setName(''); setTeamRole(''); setJob('member'); setWho(''); load(); return;
+      setName(''); setTeamRole(''); setJob('member'); setWho(''); changed(); return;
     }
     // Say which refusal it was. "Couldn't save" with no reason is the thing
     // that makes a person try the same thing twice.
@@ -98,7 +100,7 @@ export function MinistryRoster({ ministry, ministryName }) {
     setBusy(true); setMsg('');
     const r = await removeMinistryMember(id);
     setBusy(false);
-    if (r?.deleted) { load(); return; }
+    if (r?.deleted) { changed(); return; }
     setMsg('The database refused that (the office or this ministry’s leader may change a roster).');
   };
 

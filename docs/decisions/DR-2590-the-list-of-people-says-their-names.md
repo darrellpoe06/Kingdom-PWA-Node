@@ -19,6 +19,7 @@ On the church's list, three seats held the front of a sign-in address where a na
 2. A name an owner wrote stays as the owner wrote it.
 3. Somebody who never gave a name still shows by their sign-in name, so they can be found and named.
 4. The seat itself takes the name the person gave, today and whenever they give one later. The bus, every ministry and the choir follow the seat (DR-2457). Added the same morning: he put himself on a team and it still said his sign-in name, because a team keeps its own copy.
+5. The ministry's card shows a change to who leads as soon as it is saved, with the picture. It used to need a refresh.
 
 ## Impact
 

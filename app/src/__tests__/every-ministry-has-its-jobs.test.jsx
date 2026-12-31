@@ -106,10 +106,12 @@ it('two who lead are side by side: neither is called the one who runs it, and no
   expect(box.textContent.match(/Leads together/g)).toHaveLength(2);
   expect(box.textContent).not.toMatch(/Assistant|Runs this/);
 });
-it('adding somebody says it was saved', async () => {
+it('adding somebody says it was saved, and the page above hears of it without a refresh', async () => {
   db.role = 'owner';
-  await draw(team());
+  let heard = 0;
+  await draw(React.cloneElement(team(), { onChanged: () => (heard += 1) }));
   await put(box.querySelector('[aria-label^="Name of the person"]'), 'Pat Example');
   await act(async () => box.querySelector('form').requestSubmit());
   expect(box.querySelector('[role=status]').textContent).toContain('Saved. Pat Example is on');
+  expect(heard).toBe(1);
 });

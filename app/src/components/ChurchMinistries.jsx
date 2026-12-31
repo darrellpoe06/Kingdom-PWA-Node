@@ -96,7 +96,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
           {openRoster === m.id ? "Hide who's on this team" : "Who's on this team"}
         </button>
       </div>
-      {openRoster === m.id && <MinistryRoster ministry={m.id} ministryName={m.name} />}
+      {openRoster === m.id && <MinistryRoster ministry={m.id} ministryName={m.name} onChanged={() => loadMinistryLeaders().then(setLeaders).catch(() => {})} />}
     </div>
   );
 
