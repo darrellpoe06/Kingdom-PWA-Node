@@ -267,7 +267,7 @@ export const FEEDBACK_AREAS = [
     ['church-events-programs', 'Church · Events & Special Programs (programs and banquets — distinct from Campus Rentals)'],
     ['church-care', 'Church · Care & Benevolence (practical help, quietly given)'],
     ['church-counseling', 'Church · Counseling Support (walking with people through hard seasons)'],
-    ['church-ministries', 'Church · Ministries directory (ushers · security · hospitality · outreach · new members)'],
+    ['church-ministries', 'Church · Ministries directory (ushers · security · hospitality · outreach · new members · GriefShare · men · women · single mothers · Sista Circle · TLC Kings · praise dance)'],
     ['church-members', 'Church · Members (the way in · people by standing with faces · may / may-not · invite · remove — DR-0348)'],
     ['church-my-record', 'Church · My Record (your own answers · your shelf of documents · and, for the office, the roll and what it says)'],
     ['church-clothes', 'Church · Clothes Ministry (what came in · who it went to · how it is spread)'],

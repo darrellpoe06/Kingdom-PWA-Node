@@ -113,7 +113,7 @@ describe('every entry is usable, not just present', () => {
     // each ministry exists.
     const fromFlyer = CHURCH_MINISTRIES.filter((m) => /flyer/i.test(m.source));
     expect(fromFlyer.length).toBeGreaterThanOrEqual(14);
-    for (const m of fromFlyer) expect(m.source).toMatch(/published by the church/);
+    for (const m of fromFlyer) expect(m.source).toMatch(/published by the church|the church website/);
   });
 });
 

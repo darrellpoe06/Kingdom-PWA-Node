@@ -10331,6 +10331,21 @@
       "notes": ""
     },
     {
+      "id": "church-ministries-site-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The church's own ministries from its website, with their flyers",
+      "drs": [
+        "DR-2605"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "ll544-set-thy-face-against-gog",
       "date": "2026-12-22",
       "task": "L544 Set Thy Face Against Gog (DR-2162)",

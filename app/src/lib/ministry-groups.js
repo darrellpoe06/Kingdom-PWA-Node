@@ -19,11 +19,16 @@ export const MINISTRY_GROUPS = Object.freeze([
   // Darrell 2026-12-31: the IT and media teams have ministries, and the tabs they run (DR-2604).
   { key: 'tech', title: 'Media & Technology', caption: 'Cameras, sound, the stream, the screens and the network', ids: ['media', 'it'] },
   { key: 'transport', title: 'Transportation', caption: 'Rides to service, parking', ids: ['bus', 'parking'] },
-  { key: 'youth', title: 'Children & Youth', caption: 'Children, youth, college, schools', ids: ['children', 'youth', 'college', 'school-outreach'] },
+  {
+    key: 'youth',
+    title: 'Children & Youth',
+    caption: 'Children, youth, praise dance, college, schools',
+    ids: ['children', 'youth', 'college', 'school-outreach', 'praise-dance', 'tlc-kings'],
+  },
   {
     key: 'life',
     title: 'Church Life',
-    caption: 'Fellowship, outreach, prayer, care, serving',
+    caption: 'Fellowship, outreach, prayer, care, healing, serving',
     ids: [
       'hospitality',
       'outreach',
@@ -33,6 +38,11 @@ export const MINISTRY_GROUPS = Object.freeze([
       'missions',
       'care',
       'counseling',
+      'griefshare',
+      'men',
+      'women',
+      'sista-circle',
+      'single-mothers',
       'ushers',
       'security',
       'deacons',

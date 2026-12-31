@@ -17,7 +17,7 @@ import { createRoot } from 'react-dom/client';
 import {
   CHURCH_MINISTRIES, MINISTRY_ROSTER_IS_CONFIRMED, MINISTRY_ROSTER_NOTE,
   ministryById, ministryName, ministriesWithSurface, ministriesWithoutSurface,
-  opsMinistryOptions, matchesMinistry, doorsOf,
+  opsMinistryOptions, matchesMinistry, doorsOf, flyersByMinistry,
 } from '../lib/church-ministries.js';
 import { FEEDBACK_AREAS } from '../components/FeedbackCenter.jsx';
 import { SURFACES } from '../surfaces.js';
@@ -96,7 +96,7 @@ describe('a tile that claims a page must actually have one', () => {
   const churchSubs = new Set(SURFACES.filter((s) => s.nav === 'church').map((s) => s.sub));
 
   it('every declared surface resolves to a REAL church sub-tab', () => {
-    for (const m of ministriesWithSurface()) for (const d of doorsOf(m)) expect(churchSubs, `${m.id} -> ${d.sub}`).toContain(d.sub);
+    for (const m of ministriesWithSurface()) for (const d of doorsOf(m).filter((x) => !x.href)) expect(churchSubs, `${m.id} -> ${d.sub}`).toContain(d.sub);
   });
 
   it('separates the ministries with a page from the ones without', () => {
@@ -105,6 +105,22 @@ describe('a tile that claims a page must actually have one', () => {
     expect(ministriesWithSurface().length + ministriesWithoutSurface().length)
       .toBe(CHURCH_MINISTRIES.length);
     expect(ministriesWithoutSurface().map((m) => m.id)).toContain('band');
+  });
+});
+
+describe('what the church puts on its own website (DR-2605)', () => {
+  it('carries every ministry the website has a page or a flyer for', () => {
+    for (const id of ['griefshare', 'men', 'women', 'single-mothers', 'sista-circle', 'tlc-kings', 'praise-dance']) {
+      expect(ministryById(id), id).toBeTruthy();
+      expect(ministryById(id).source, id).toContain('church website');
+    }
+  });
+  it('puts each flyer with its ministry by its own name, and never the women with the men', () => {
+    const f = (n) => ({ path: `/uploads/6/0/6/7/6067835/${n}.jpg` });
+    const got = flyersByMinistry(['women-s-fellowship', 'men-s-fellowship-06272026', 'griefshare-1', 'summer-reading-flyer', 'easter-sunday'].map(f));
+    expect(Object.fromEntries(Object.entries(got).map(([k, v]) => [k, v.length]))).toEqual({ women: 1, men: 1, griefshare: 1, 'school-outreach': 1, events: 1 });
+    expect(got.men[0].path).toContain('/men-s');
+    expect(flyersByMinistry()).toEqual({});
   });
 });
 
@@ -143,6 +159,21 @@ describe('the real surface', () => {
     expect(words('Prayer Ministry')).toEqual(['Prayer requests', 'Order of Service']);
     act(() => doors('IT Ministry')[0].click());
     expect(opened).toEqual(['devices']);
+  });
+
+  it('takes counseling to TLC Therapy Solutions, and shows a posted flyer on its ministry', async () => {
+    const real = globalThis.fetch;
+    globalThis.fetch = async (u) => ({
+      ok: true,
+      json: async () => ({ page: 'x', html: '<div></div>', slides: /current-events/.test(u) ? ['/uploads/6/0/6/7/6067835/griefshare-1.jpg'] : [] }),
+    });
+    await act(async () => mount({ tabs: [] }));
+    await act(async () => new Promise((r) => setTimeout(r, 20)));
+    globalThis.fetch = real;
+    expect(container.querySelector('#ministry-counseling a').getAttribute('href')).toBe('/tlc/app/');
+    expect(container.querySelectorAll('[data-testid=ministry-flyers]')).toHaveLength(1);
+    await act(async () => container.querySelector('#ministry-griefshare [data-testid=ministry-flyers] button').click());
+    expect(document.querySelector('[data-testid=church-office-full]')).toBeTruthy();
   });
 
   it('names a tab only to somebody who has it, and takes no ministry away', () => {

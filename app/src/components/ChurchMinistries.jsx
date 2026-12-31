@@ -25,7 +25,7 @@
 // =============================================================================
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { SectionTitle } from './shared.jsx';
-import { CHURCH_MINISTRIES, MINISTRY_ROSTER_NOTE, doorsOf, matchesMinistry, shownMinistries } from '../lib/church-ministries.js';
+import { CHURCH_MINISTRIES, MINISTRY_ROSTER_NOTE, doorsOf, flyersByMinistry, matchesMinistry, shownMinistries } from '../lib/church-ministries.js';
 import { loadMinistries } from '../lib/church-ministries-sync.js';
 import { requestChurchHomeSection } from '../lib/church-home-section.js';
 import { CHURCH_TAB_WORDS } from '../lib/church-tabs.jsx';
@@ -33,6 +33,8 @@ import { MinistryRoster } from './MinistryRoster.jsx';
 import { MinistryLeaders } from './MinistryLeads.jsx';
 import { loadMinistryLeaders } from '../lib/ministry-roster.js';
 import { loadArranges, loadAsks, loadTeams, signedInNow } from '../lib/ministry-join.js';
+import MinistryFlyers from './ministry/MinistryFlyers.jsx';
+import { loadChurchSite } from '../lib/church-site.js';
 import TeamFaces from './ministry/TeamFaces.jsx';
 import { JoinBoard, JoinForm } from './ministry/JoinMinistry.jsx';
 import AuthModal from './AuthModal.jsx';
@@ -43,14 +45,18 @@ import { opensClothes } from '../lib/church-areas.js';
 const CARD = 'border border-[#E8E4DC] bg-white p-3';
 const FIELD = 'w-full p-2 border border-[#E8E4DC] text-sm bg-white focus:outline focus:outline-2 focus:outline-[#B85838]';
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
+const DOOR =
+  'inline-flex items-center gap-1 min-h-[44px] px-3 text-sm border border-[#1A1815] text-[#1A1815] hover:border-[#B85838] focus:outline focus:outline-2 focus:outline-[#B85838]';
 
 export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null }) {
   const [query, setQuery] = useState('');
   // The office's own list over the one the app ships with, so a ministry it adds, renames or retires is right here too.
   const [house, setHouse] = useState(CHURCH_MINISTRIES);
+  const [posted, setPosted] = useState({}); // the flyers on the church's website, by ministry (DR-2605)
   useEffect(() => {
     let here = true;
     loadMinistries().then((r) => here && setHouse(r.list));
+    loadChurchSite().then((d) => here && setPosted(flyersByMinistry(d?.events?.flyers)));
     return () => {
       here = false;
     };
@@ -87,7 +93,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
       shownMinistries(house).map((m) => {
         const doors = doorsOf(m);
         // Its own page always opens, and says whose it is there. The other tabs are named to whoever has them.
-        const open = doors.filter((d) => (d.sub === 'clothes' ? mayOpen : !tabs || d.sub === m.surface?.sub || tabs.includes(d.sub)));
+        const open = doors.filter((d) => (d.href ? true : d.sub === 'clothes' ? mayOpen : !tabs || d.sub === m.surface?.sub || tabs.includes(d.sub)));
         const own = open.find((d) => d.sub === m.surface?.sub) || null; // a page of its own: the door its name opens
         return { ...m, doors: open, more: open.filter((d) => d !== own), own, kept: doors.length > 0 && !open.length };
       }),
@@ -134,20 +140,22 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
       )}
       <p className="text-xs text-[#5A5751]">{m.blurb}</p>
       <p className="text-xs text-[#1A1815]">{m.join}</p>
+      <MinistryFlyers flyers={posted[m.id]} name={m.name} />
       {m.more.length > 0 && (
         <div role="group" aria-label={`Where ${m.name} works in the app`} className="space-y-1 pt-1">
           <p className="text-sm text-[#5A5751]">{m.own ? 'Also works in' : 'Where this team works'}</p>
           <div className="flex flex-wrap gap-2">
-            {m.more.map((d) => (
-              <button
-                key={`${d.sub}-${d.section || ''}`}
-                type="button"
-                onClick={() => go(d)}
-                className="min-h-[44px] px-3 text-sm border border-[#1A1815] text-[#1A1815] hover:border-[#B85838] focus:outline focus:outline-2 focus:outline-[#B85838]"
-              >
-                {d.words || CHURCH_TAB_WORDS[d.sub]} <span aria-hidden="true">→</span>
-              </button>
-            ))}
+            {m.more.map((d) =>
+              d.href ? (
+                <a key={d.href} href={d.href} className={DOOR}>
+                  {d.words} <span aria-hidden="true">→</span>
+                </a>
+              ) : (
+                <button key={`${d.sub}-${d.section || ''}`} type="button" onClick={() => go(d)} className={DOOR}>
+                  {d.words || CHURCH_TAB_WORDS[d.sub]} <span aria-hidden="true">→</span>
+                </button>
+              )
+            )}
           </div>
         </div>
       )}
