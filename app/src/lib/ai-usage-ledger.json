@@ -4117,6 +4117,21 @@
       "notes": "31/31; the id guard proven to catch."
     },
     {
+      "id": "2026-12-31-named-lesson-main-point",
+      "date": "2026-12-31",
+      "task": "A named lesson gives its main point and opens from there",
+      "drs": [
+        "DR-2595"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "pm15-sat-where-they-sat",
       "date": "2026-11-06",
       "task": "Lesson pm15: Sat where they sat — the oldest forward-deployed pattern, the buzzword question answered from the Word, and the video we never saw",
@@ -5763,6 +5778,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-31-cameras-stay-on",
+      "date": "2026-12-31",
+      "task": "Why every camera drops at once, and the fixes on both sides",
+      "drs": [
+        "DR-2597"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov144-rejoice-own-works-2253",
       "date": "2026-12-23",
       "task": "sov144 Rejoice in His Own Works",
@@ -6000,6 +6030,21 @@
       "costUsd": null,
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 20,
+      "notes": ""
+    },
+    {
+      "id": "2026-12-31-ask-to-join-a-ministry",
+      "date": "2026-12-31",
+      "task": "Teams by name and picture, asking to join, one Music Ministry",
+      "drs": [
+        "DR-2593"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 14,
       "notes": ""
     },
     {
@@ -10269,6 +10314,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 4,
       "notes": "Built after the clock was found wiped for a week and the NAS could not reach the tower. Proven on the box by removing the clock and firing the guard."
+    },
+    {
+      "id": "2026-12-31-say-it-once",
+      "date": "2026-12-31",
+      "task": "A lesson says a thing once and names who said it first",
+      "drs": [
+        "DR-2596"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "ll519-peace-be-still",

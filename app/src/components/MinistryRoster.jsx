@@ -173,6 +173,15 @@ export function MinistryRoster({ ministry, ministryName, onChanged }) {
                   </select>
                 </label>
               )}
+              {mine(m) && m.job !== 'leader' && leads > 1 && (
+                <label className="basis-full text-sm text-[#1A1815]">
+                  Who do they serve with?
+                  <select className={`${FIELD} min-h-[44px]`} value={m.servesWith || ''} onChange={(e) => change(m, { servesWith: e.target.value })}>
+                    <option value="">The whole team</option>
+                    {members.filter((x) => x.job === 'leader').map((x) => <option key={x.id} value={x.id}>{x.displayName}</option>)}
+                  </select>
+                </label>
+              )}
               <span className="basis-full text-sm text-[#5A5751]">{m.duties || jobWords(m.job, leads)[2]}</span>
               {mine(m) && (
                 <input className={`${FIELD} min-h-[44px]`} defaultValue={m.duties} maxLength={500} aria-label={`What ${m.displayName} is responsible for`}

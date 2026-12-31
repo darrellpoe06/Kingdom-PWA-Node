@@ -154,4 +154,5 @@ app/src/lib/learn-discover-index.json
 # The contrast report, the same way (DR-2495, scripts/ensure-legibility-health.mjs).
 app/src/lib/legibility-health.json
 app/src/lib/learn-shelf.json
+app/src/lib/lesson-points.json
 app/public/lesson-first/

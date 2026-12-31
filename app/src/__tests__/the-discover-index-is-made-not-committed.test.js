@@ -24,6 +24,7 @@ const STAND_IN = [
   "const lessons = readdirSync('src/lib').filter((n) => n.endsWith('.js')).sort();",
   "writeFileSync('src/lib/learn-shelf.json', '{}');",
   "writeFileSync('src/lib/trivia-questions.json', '[]');", // DR-2598
+  "writeFileSync('src/lib/lesson-points.json', '{}');",
   "writeFileSync('src/lib/learn-discover-index.json', JSON.stringify({ lessons }) + '\\n');",
   'console.log(`wrote ${lessons.length} lessons`);',
 ].join('\n');

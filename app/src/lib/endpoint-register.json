@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 439,
+    "tables": 441,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1350,6 +1350,18 @@
       "definedIn": "infra/supabase/migrations-auto/0214-the-office-keeps-its-own-book-of-what-the-church-received.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "church_join_asks",
+      "definedIn": "infra/supabase/migrations-auto/0472-anybody-may-ask-to-join-a-ministry.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_join_words",
+      "definedIn": "infra/supabase/migrations-auto/0472-anybody-may-ask-to-join-a-ministry.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "church_leaders",
