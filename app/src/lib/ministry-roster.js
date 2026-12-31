@@ -184,13 +184,6 @@ export const inOrder = (rows) =>
     (a, b) =>
       (a.place ?? 1e6) - (b.place ?? 1e6) || (JOB_TURN[a.job] ?? 2) - (JOB_TURN[b.job] ?? 2) || a.displayName.localeCompare(b.displayName)
   );
-/** Save the whole team's order at once. The database decides who may. */
-export async function putInOrder(ministry, ids) {
-  const church = await churchInstanceId();
-  if (!church) return false;
-  const { data, error } = await supabase.rpc('ministry_put_in_order', { p_instance: church, p_ministry: ministry, p_ids: ids });
-  return !error && data === true;
-}
 /** Pure. How many lead, from rows that carry a job. */
 export const howManyLead = (rows) => (rows || []).filter((r) => r.job === 'leader').length;
 

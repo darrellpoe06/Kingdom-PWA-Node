@@ -1,7 +1,8 @@
 // What came in: what it is, when, how it came and from whom, with pictures. And how many of each are left.
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { HOW_CAME, WHO_FOR, dayWords } from '../../lib/clothes-ministry.js';
-import { BTN, CARD, FIELD, MAIN, ON, RING } from '../wall/wall-look.js';
+import { BTN, CARD, FIELD, MAIN, ON } from '../wall/wall-look.js';
+import ClothesPictures from './ClothesPictures.jsx';
 import { LABEL } from './PersonForm.jsx';
 
 const EMPTY = { what: '', who_for: 'anyone', size: '', how_many: '1', how_came: 'dropped_off', from_who: '', note: '' };
@@ -18,8 +19,6 @@ function ThingForm({ now, thing, onSave, onCancel }) {
   );
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
-  const seen = useMemo(() => files.map((f) => ({ f, url: URL.createObjectURL(f) })), [files]);
-  useEffect(() => () => seen.forEach((s) => URL.revokeObjectURL(s.url)), [seen]);
   const set = (k) => (e) => setT((x) => ({ ...x, [k]: e.target.value }));
   const many = /^\d+$/.test(t.how_many.trim()) ? Number(t.how_many) : 0;
   const save = async (e) => {
@@ -79,35 +78,7 @@ function ThingForm({ now, thing, onSave, onCancel }) {
         Anything to know
         <input className={`${FIELD} focus:outline`} value={t.note} maxLength={600} placeholder="New with tags, needs a button" onChange={set('note')} />
       </label>
-      {!thing && (
-        <div>
-          <label className={`${BTN} inline-flex items-center cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-[#B85838]`}>
-            Add pictures of the clothes
-            <input
-              type="file"
-              accept="image/*,.heic,.heif"
-              multiple
-              className={`sr-only focus:outline ${RING}`}
-              onChange={(e) => {
-                const more = [...e.target.files];
-                e.target.value = '';
-                setFiles((f) => [...f, ...more].slice(0, 6));
-              }}
-            />
-          </label>
-          <p className="text-sm mt-1">Up to 6. The clothes only, never the person.</p>
-          <div className="flex flex-wrap gap-2 mt-2">
-            {seen.map((s, i) => (
-              <span key={s.url} className="inline-flex flex-col items-center gap-1">
-                <img src={s.url} alt={`Picture ${i + 1}`} className="w-24 h-24 object-cover border border-[#5A5751]" />
-                <button type="button" className={`${BTN} focus:outline`} onClick={() => setFiles((f) => f.filter((x) => x !== s.f))}>
-                  Leave out
-                </button>
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+      {!thing && <ClothesPictures files={files} setFiles={setFiles} />}
       <div className="flex flex-wrap gap-2">
         <button type="submit" className={`${MAIN} focus:outline`} disabled={busy || !t.what.trim() || many < 1 || many > 5000}>
           {busy ? 'Saving…' : thing ? 'Save the change' : 'Put it on the shelf'}
@@ -122,7 +93,12 @@ function ThingForm({ now, thing, onSave, onCancel }) {
   );
 }
 
-export default function CameIn({ io, now, church, shelf, run }) {
+export default function CameIn({ io, now, church, shelf, people = [], given = [], run }) {
+  // Who each thing went to, so one coat can be followed from the person who gave it to the person who got it (DR-2608).
+  const wentTo = (t) =>
+    given
+      .filter((g) => g.thing_id === t.id)
+      .map((g) => `${people.find((p) => p.id === g.neighbor_id)?.first_name || 'Somebody not kept'} (${g.how_many}, ${dayWords(g.given_on)})`);
   const [open, setOpen] = useState(null);
   const [sure, setSure] = useState(null);
   const [gone, setGone] = useState(false);
@@ -181,6 +157,7 @@ export default function CameIn({ io, now, church, shelf, run }) {
                   <p className="text-sm">
                     {[dayWords(t.came_on), HOW_CAME[t.how_came], t.from_who && `From ${t.from_who}`, t.note].filter(Boolean).join(' · ')}
                   </p>
+                  {wentTo(t).length > 0 && <p className="text-sm">Went to {wentTo(t).join(', ')}</p>}
                   <div className="flex flex-wrap gap-2 mt-2">
                     {(t.pictures || []).map((p, i) =>
                       looks[p] ? (
