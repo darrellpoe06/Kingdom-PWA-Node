@@ -21,6 +21,8 @@
 4. Someone not placed yet follows those who are, leaders first, then by name.
 5. **The Way:** where the app puts people or things in an order a person would care about, that person can change it. We do not ship a number nobody can set.
 
+**Kept and changed.** DR-2458's `ministry_leaders` and DR-2593's `ministry_teams` keep who may read them and every word they answer. Only the order changes.
+
 ## Impact
 
 The office and each leader say who stands where.

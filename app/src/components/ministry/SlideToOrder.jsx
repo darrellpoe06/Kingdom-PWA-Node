@@ -60,7 +60,7 @@ export default function SlideToOrder({ rows, onOrder, label }) {
       <p className="text-sm text-[#1A1815]">Slide people into the order you want. On the ministry’s page each team stays beneath its leader.</p>
       <ol ref={box} aria-label={label} className="border border-[#C9BFA8] divide-y divide-[#E8E4DC] bg-white">
         {list.map((r, i) => (
-          <li key={r.id} className={`flex items-center gap-1 select-none ${held === r.id ? 'bg-[#F3EEE2] shadow' : ''}`}>
+          <li key={r.id} className={`flex items-center gap-1 select-none ${held === r.id ? 'relative z-10 outline outline-2 outline-[#B85838]' : ''}`}>
             <button
               type="button"
               aria-label={`Slide ${r.name}. Number ${i + 1} of ${list.length}. The up and down keys move them too.`}
