@@ -12,7 +12,9 @@
 --      hold: the key of the table says so, so two taps at once cannot both have it.
 --   4. No card and no payment passes through here. A gift goes by the church's own ways to
 --      give, and the office marks it received. Only the office sees an amount.
---   5. Somebody who gives nothing says they are coming, and sits where a seat is open.
+--   5. One calendar keeps every use of a room apart: a service, somebody's rental and a
+--      movie night. The same day is fine; the same room at the same time never opens.
+--   6. Somebody who gives nothing says they are coming, and sits where a seat is open.
 -- IDEMPOTENT. ADDITIVE.
 -- =============================================================================
 BEGIN;
@@ -31,6 +33,8 @@ CREATE TABLE IF NOT EXISTS public.church_movie_nights (
   title       text NOT NULL CHECK (char_length(btrim(title)) BETWEEN 1 AND 160),
   about       text NOT NULL DEFAULT '' CHECK (char_length(about) <= 1200),
   starts_at   timestamptz NOT NULL,
+  space       text NOT NULL DEFAULT 'north-sanctuary' CHECK (space ~ '^(north|south)-[a-z]+$'), -- the names Campus Rentals uses
+  minutes     integer NOT NULL DEFAULT 180 CHECK (minutes BETWEEN 30 AND 600),
   place       text NOT NULL DEFAULT '' CHECK (char_length(place) <= 160),
   room        jsonb NOT NULL DEFAULT '{"sections":[]}'::jsonb,
   min_cents   integer NOT NULL DEFAULT 500 CHECK (min_cents BETWEEN 0 AND 50000),
@@ -98,8 +102,33 @@ CREATE OR REPLACE FUNCTION public.movie_room_seats(p_room jsonb) RETURNS TABLE (
    WHERE NOT coalesce(p_room -> 'off' ? x.id, false)
 $$;
 
+/* Every time a room is held: the services, what is rented, and the movie nights. A rental with no times holds its whole day. */
+CREATE OR REPLACE FUNCTION public.church_room_times(p_instance uuid) RETURNS TABLE (id uuid, kind text, title text, space text, starts timestamptz, ends timestamptz, sure boolean) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT n.id, 'movie', n.title, n.space, n.starts_at, n.starts_at + make_interval(mins => n.minutes), n.status = 'open' FROM church_movie_nights n WHERE n.instance_id = p_instance AND n.status IN ('open', 'draft')
+  UNION ALL
+  SELECT s.id, 'service', coalesce(nullif(btrim(s.title), ''), 'Service'), 'north-sanctuary', t.at, t.at + make_interval(mins => greatest(30, least(600, coalesce(nullif(s.target_minutes, 0), nullif((SELECT sum(g.planned_minutes)::int FROM church_service_segments g WHERE g.program_id = s.id), 0), 150)))), true
+    FROM church_service_programs s CROSS JOIN LATERAL (SELECT (s.service_date + CASE WHEN s.start_time ~ '^([01]?\d|2[0-3]):[0-5]\d$' THEN s.start_time::time END) AT TIME ZONE 'America/Chicago' AS at) t
+   WHERE s.instance_id = p_instance AND s.status <> 'archived' AND t.at IS NOT NULL
+  UNION ALL
+  SELECT b.id, 'rental', coalesce(nullif(btrim(b.event_title), ''), initcap(b.event_type)), b.space_id,
+         (b.event_date + CASE WHEN w.ok THEN b.start_time::time ELSE '00:00' END) AT TIME ZONE 'America/Chicago', CASE WHEN w.ok THEN (b.event_date + b.end_time::time) AT TIME ZONE 'America/Chicago' ELSE (b.event_date + 1)::timestamp AT TIME ZONE 'America/Chicago' END, b.status = 'scheduled'
+    FROM venue_bookings b CROSS JOIN LATERAL (SELECT CASE WHEN b.start_time ~ '^([01]?\d|2[0-3]):[0-5]\d$' AND b.end_time ~ '^([01]?\d|2[0-3]):[0-5]\d$' THEN b.end_time::time > b.start_time::time ELSE false END AS ok) w
+   WHERE b.instance_id = p_instance AND b.status IN ('requested', 'reviewing', 'scheduled') AND b.event_date IS NOT NULL
+$$;
+/* One room, or a whole campus that holds every room in it. */
+CREATE OR REPLACE FUNCTION public.church_same_room(a text, b text) RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path = public AS $$
+  SELECT a = b OR (split_part(a, '-', 1) = split_part(b, '-', 1) AND (a LIKE '%-whole' OR b LIKE '%-whole'))
+$$;
+/* The same, for whoever runs movie nights or rentals to look at before choosing a day. */
+CREATE OR REPLACE FUNCTION public.church_rooms_held(p_instance uuid, p_from date, p_to date) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'kind', t.kind, 'title', t.title, 'space', t.space, 'starts', t.starts, 'ends', t.ends, 'sure', t.sure) ORDER BY t.starts), '[]')
+    FROM church_room_times(p_instance) t
+   WHERE church_area(p_instance, 'events') AND p_to - p_from BETWEEN 0 AND 400 AND t.starts < (p_to + 1)::timestamp AT TIME ZONE 'America/Chicago' AND t.ends > p_from::timestamp AT TIME ZONE 'America/Chicago'
+$$;
+
 /* A night opens only when it may be shown, and a seat somebody holds is never taken out of the room. */
 CREATE OR REPLACE FUNCTION public.movie_night_is_right() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE other text;
 BEGIN
   IF NEW.cause_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM church_movie_causes c WHERE c.id = NEW.cause_id AND c.instance_id = NEW.instance_id) THEN
     RAISE EXCEPTION 'that cause is not this church''s' USING ERRCODE = 'check_violation'; END IF;
@@ -109,6 +138,11 @@ BEGIN
     IF NEW.permission = 'church_license' AND (NEW.min_cents > 0 OR NEW.show_title) THEN
       RAISE EXCEPTION 'church_license: the yearly church license covers no gift for a seat and no naming the movie to the public' USING ERRCODE = 'check_violation'; END IF;
     IF NOT EXISTS (SELECT 1 FROM movie_room_seats(NEW.room)) THEN RAISE EXCEPTION 'room: set the rows first' USING ERRCODE = 'check_violation'; END IF;
+    IF TG_OP = 'INSERT' OR (OLD.status, OLD.starts_at, OLD.minutes, OLD.space) IS DISTINCT FROM (NEW.status, NEW.starts_at, NEW.minutes, NEW.space) THEN
+      SELECT t.title INTO other FROM church_room_times(NEW.instance_id) t
+       WHERE t.id <> NEW.id AND t.sure AND church_same_room(t.space, NEW.space) AND t.starts < NEW.starts_at + make_interval(mins => NEW.minutes) AND t.ends > NEW.starts_at ORDER BY t.starts LIMIT 1;
+      IF other IS NOT NULL THEN RAISE EXCEPTION 'clash: %', other USING ERRCODE = 'check_violation'; END IF;
+    END IF;
     IF NEW.min_cents > 0 AND NEW.cause_id IS NULL THEN RAISE EXCEPTION 'cause: say what the gifts are for' USING ERRCODE = 'check_violation'; END IF;
   END IF;
   IF TG_OP = 'UPDATE' AND NEW.room IS DISTINCT FROM OLD.room AND EXISTS (
@@ -122,7 +156,7 @@ CREATE TRIGGER movie_night_is_right BEFORE INSERT OR UPDATE ON public.church_mov
 
 /* What anybody may see: the night, the room, and which seats are gone. Never who has one. */
 CREATE OR REPLACE FUNCTION public.movie_nights_open() RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT coalesce(jsonb_agg(jsonb_build_object('id', n.id, 'title', CASE WHEN n.show_title THEN n.title ELSE 'Movie night' END, 'about', n.about, 'starts_at', n.starts_at, 'place', n.place,
+  SELECT coalesce(jsonb_agg(jsonb_build_object('id', n.id, 'title', CASE WHEN n.show_title THEN n.title ELSE 'Movie night' END, 'about', n.about, 'starts_at', n.starts_at, 'minutes', n.minutes, 'place', n.place,
       'room', n.room, 'min_cents', n.min_cents, 'hold_hours', n.hold_hours, 'status', n.status,
       'cause', (SELECT jsonb_build_object('name', c.name, 'why', c.why, 'goal_cents', c.goal_cents, 'got_cents', (SELECT coalesce(sum(h.got_cents), 0) FROM church_movie_holds h JOIN church_movie_nights m ON m.id = h.night_id WHERE m.cause_id = c.id)) FROM church_movie_causes c WHERE c.id = n.cause_id),
       'taken', (SELECT coalesce(jsonb_agg(s.seat), '[]') FROM church_movie_seats s JOIN church_movie_holds h ON h.id = s.hold_id WHERE s.night_id = n.id AND h.let_go_at IS NULL AND (h.until IS NULL OR h.until > now()))) ORDER BY n.starts_at), '[]')
@@ -203,14 +237,14 @@ END $$;
 DO $$
 DECLARE f text;
 BEGIN
-  FOREACH f IN ARRAY ARRAY['movie_room_seats(jsonb)', 'movie_night_is_right()', 'movie_nights_open()', 'movie_seats_ask(uuid, text, text, text[], integer, integer)', 'movie_seats_mine(text)', 'movie_seats_let_go(text)', 'movie_night_list(uuid)', 'movie_hold_mark(uuid, text, integer)'] LOOP
+  FOREACH f IN ARRAY ARRAY['church_room_times(uuid)', 'church_same_room(text, text)', 'church_rooms_held(uuid, date, date)', 'movie_room_seats(jsonb)', 'movie_night_is_right()', 'movie_nights_open()', 'movie_seats_ask(uuid, text, text, text[], integer, integer)', 'movie_seats_mine(text)', 'movie_seats_let_go(text)', 'movie_night_list(uuid)', 'movie_hold_mark(uuid, text, integer)'] LOOP
     EXECUTE format('REVOKE ALL ON FUNCTION public.%s FROM PUBLIC, anon, authenticated', f);
   END LOOP;
   FOREACH f IN ARRAY ARRAY['movie_nights_open()', 'movie_seats_ask(uuid, text, text, text[], integer, integer)', 'movie_seats_mine(text)', 'movie_seats_let_go(text)'] LOOP
     EXECUTE format('GRANT EXECUTE ON FUNCTION public.%s TO anon, authenticated', f);
   END LOOP;
 END $$;
-GRANT EXECUTE ON FUNCTION public.movie_night_list(uuid), public.movie_hold_mark(uuid, text, integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.church_rooms_held(uuid, date, date), public.movie_night_list(uuid), public.movie_hold_mark(uuid, text, integer) TO authenticated;
 SELECT public.apply_viewer_readonly_overlay();
 SELECT public.apply_assistant_scope_overlay();
 NOTIFY pgrst, 'reload schema';

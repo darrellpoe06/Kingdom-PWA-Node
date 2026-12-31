@@ -1,6 +1,7 @@
 // Movie night (DR-2583, 0465): the nights that are open, the room as seats, and a person's own seats. No payment passes through
 // here: a gift goes by the church's own ways to give, and the office marks it received.
 import { supabase } from './supabase.js';
+import { makeEvent } from './church-calendar.js';
 
 const call = async (fn, args) => {
   try {
@@ -14,6 +15,7 @@ export const openNights = () => call('movie_nights_open');
 export const mySeats = (code) => call('movie_seats_mine', { p_code: code });
 export const letSeatsGo = (code) => call('movie_seats_let_go', { p_code: code });
 export const whoIsComing = (night) => call('movie_night_list', { p_night: night });
+export const roomsHeld = (instance, from, to) => call('church_rooms_held', { p_instance: instance, p_from: from, p_to: to });
 export const markHold = (hold, what, cents = null) => call('movie_hold_mark', { p_hold: hold, p_what: what, p_cents: cents });
 export async function askForSeats({ night, name, reach, seats, people, giftCents }) {
   const r = await call('movie_seats_ask', { p_night: night, p_name: name, p_reach: reach, p_seats: seats, p_people: people, p_gift_cents: giftCents });
@@ -75,6 +77,7 @@ export function plainWhy(why = '') {
     return 'The yearly church license does not cover a gift for a seat or naming the movie. Set the gift to $0 and leave the name off, or get a license for this one showing.';
   if (/^room/.test(why)) return 'Set the rows and seats first.';
   if (/^cause/.test(why)) return 'Choose what the gifts are for.';
+  if (/^clash/.test(why)) return `${why.replace(/^clash:\s*/, '')} already has that room at that time. Pick another time, another day, or the other building.`;
   if (/^held/.test(why)) return 'Somebody already has a seat you took out. Let that person’s seats go first, or leave the seat in.';
   if (/^gone/.test(why)) return 'Those seats were given to somebody else after the time ran out. Speak with them about another seat.';
   return 'That did not go through. Please try again.';
@@ -174,6 +177,59 @@ export function churchDayAndTime(at) {
   );
   return { day: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
 }
+
+const clock = (at) => new Date(at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: ZONE });
+const KIND = { service: 'Service', rental: 'Rental', movie: 'Movie night' };
+const sameRoom = (a, b) => a === b || (a.split('-')[0] === b.split('-')[0] && (a.endsWith('-whole') || b.endsWith('-whole')));
+/** What else is on a day, each with whether it is in this room at this time. `night` is { id, starts, minutes, space }. */
+export function dayBeside(held, day, night) {
+  const from = night.starts ? new Date(night.starts).getTime() : NaN;
+  const to = from + (Number(night.minutes) || 180) * 60000;
+  return (held || [])
+    .filter((h) => h.id !== night.id && churchDayAndTime(h.starts).day === day)
+    .map((h) => ({
+      ...h,
+      words: `${clock(h.starts)} to ${clock(h.ends)} · ${h.title} (${KIND[h.kind]}${h.sure ? '' : ', not settled yet'})`,
+      clash: sameRoom(h.space, night.space) && new Date(h.starts).getTime() < to && new Date(h.ends).getTime() > from,
+    }));
+}
+/** Services and movie nights in the shape Campus Rentals checks, so nobody is given a room the church is using. */
+export function heldAsBookings(rows) {
+  return (rows || [])
+    .filter((h) => h.kind !== 'rental' && h.sure)
+    .map((h) => {
+      const a = churchDayAndTime(h.starts);
+      const b = churchDayAndTime(h.ends);
+      return {
+        id: `${h.kind}-${h.id}`,
+        campus: h.space.split('-')[0],
+        spaceId: h.space,
+        eventTitle: h.title,
+        requesterName: 'The church',
+        eventType: KIND[h.kind],
+        eventDate: a.day,
+        startTime: a.time,
+        endTime: b.day > a.day ? '23:59' : b.time,
+        status: 'scheduled',
+      };
+    });
+}
+/** The open nights as events on the church calendar. */
+export const nightsAsEvents = (nights) =>
+  (nights || [])
+    .filter((n) => n.status === 'open')
+    .map((n) =>
+      makeEvent({
+        id: `movie-${n.id}`,
+        name: n.title,
+        date: churchDayAndTime(n.starts_at).day,
+        time: clock(n.starts_at),
+        place: n.place,
+        detail: 'Pick your seat under Movie Night.',
+        source: 'movie',
+      })
+    )
+    .filter(Boolean);
 
 const KEPT = 'poetech.movie.codes';
 export function keptCodes() {

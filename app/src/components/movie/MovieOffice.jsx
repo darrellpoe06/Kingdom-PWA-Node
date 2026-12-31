@@ -1,6 +1,8 @@
 // Running a movie night (DR-2583): the cause, the room, who gave permission to show it, who is coming, and the gifts that came.
 import React, { useCallback, useEffect, useState } from 'react';
 import { churchInstanceId } from '../../lib/church-instance.js';
+import { addDays, longDate, servicesOnDate } from '../../lib/church-calendar.js';
+import { CAMPUSES } from '../../lib/venue-rental.js';
 import {
   PERMISSIONS,
   addCause,
@@ -8,6 +10,7 @@ import {
   churchDayAndTime,
   churchTime,
   countRoom,
+  dayBeside,
   markHold,
   money,
   nightWords,
@@ -15,6 +18,7 @@ import {
   plainWhy,
   readMoney,
   readRows,
+  roomsHeld,
   saveNight,
   seatWords,
   whoIsComing,
@@ -22,8 +26,14 @@ import {
 import { BTN, CARD, FIELD, MAIN, ON } from '../wall/wall-look.js';
 import SeatMap from './SeatMap.jsx';
 
-const LIVE = { church: churchInstanceId, nightsWeKeep, causesWeKeep, addCause, saveNight, whoIsComing, markHold };
+const LIVE = { church: churchInstanceId, nightsWeKeep, causesWeKeep, addCause, saveNight, whoIsComing, markHold, roomsHeld };
 const LABEL = 'block text-sm font-semibold text-[#1A1815] my-2';
+/** The rooms, by the names Campus Rentals uses: the main church, where the big screen is, comes first. */
+const HOUSE = { north: 'Main church', south: 'E-MEG Christian Center, across the street' };
+const SPACES = CAMPUSES.flatMap((c) =>
+  c.spaces.filter((s) => !s.wholeCampus && !/kitchen/.test(s.id)).map((s) => ({ id: s.id, words: `${s.name}, ${HOUSE[c.id]}` }))
+);
+const spaceWords = (id) => SPACES.find((s) => s.id === id)?.words || '';
 const STATUS = { draft: 'Not open yet', open: 'Open', called_off: 'Called off', over: 'Over' };
 
 function RoomRows({ room, onRoom }) {
@@ -96,7 +106,55 @@ function RoomRows({ room, onRoom }) {
   );
 }
 
-function NightForm({ start, causes, onCause, onSave, onClose }) {
+/** What else is happening that day, and in the weeks around it, so a night is never put on top of something. */
+function DayPlan({ n, held, church, onDay }) {
+  const today = churchDayAndTime(Date.now()).day;
+  const night = { id: n.id, starts: n.day ? churchTime(n.day, n.time) : null, minutes: n.minutes, space: n.space };
+  const usual = (day) =>
+    servicesOnDate(church?.services, day).filter((s) => !(held || []).some((h) => h.kind === 'service' && churchDayAndTime(h.starts).day === day));
+  const rows = n.day ? dayBeside(held, n.day, night) : [];
+  const clash = rows.some((r) => r.clash);
+  const from = n.day && n.day > today ? addDays(n.day, -7) : today;
+  const days = Array.from({ length: 35 }, (_, i) => addDays(from, i)).filter((d) => d >= today);
+  return (
+    <div className="border border-[#5A5751] p-3 my-3" data-testid="day-plan">
+      <p className="text-base font-bold text-[#1A1815]">{n.day ? `Also on ${longDate(n.day)}` : 'Pick a day to see what else is on it'}</p>
+      {!held && <p className="text-base text-[#1A1815]">We could not read the calendar yet. The church’s records check again when you open the night.</p>}
+      {rows.map((r) => (
+        <p key={r.id} className="text-base text-[#1A1815]">
+          {r.words} · {spaceWords(r.space) || 'the whole building'}
+          {r.clash && <strong> The same room at the same time.</strong>}
+        </p>
+      ))}
+      {n.day &&
+        usual(n.day).map((s) => (
+          <p key={s.id} className="text-base text-[#1A1815]">
+            {s.time} · {s.name} (every week) · check which room it is in
+          </p>
+        ))}
+      {n.day && held && !rows.length && !usual(n.day).length && <p className="text-base text-[#1A1815]">Nothing else is written down for that day.</p>}
+      {n.day && held && rows.length > 0 && !clash && <p className="text-base font-semibold text-[#1A1815]">Nothing is in that room at that time.</p>}
+      <details>
+        <summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-[#1A1815]">See the days around it</summary>
+        <ul>
+          {days.map((d) => {
+            const on = [...dayBeside(held, d, { ...night, starts: null }).map((r) => r.words), ...usual(d).map((s) => `${s.time} · ${s.name}`)];
+            return (
+              <li key={d} className="flex flex-wrap items-center gap-2 border-t border-[#E8E4DC] py-1 text-base text-[#1A1815]">
+                <button type="button" aria-pressed={d === n.day} className={`${d === n.day ? ON : BTN} focus:outline`} onClick={() => onDay(d)}>
+                  {longDate(d)}
+                </button>
+                <span className="flex-1 min-w-[160px]">{on.length ? on.join('; ') : 'Open'}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </details>
+    </div>
+  );
+}
+
+function NightForm({ start, causes, held, church, lastRoom, onCause, onSave, onClose }) {
   const at = start.starts_at ? churchDayAndTime(start.starts_at) : { day: '', time: '19:00' };
   const [n, setN] = useState({ ...start, day: at.day, time: at.time, gift: String((start.min_cents ?? 500) / 100) });
   const [cause, setCause] = useState({ name: '', why: '', goal: '' });
@@ -114,7 +172,9 @@ function NightForm({ start, causes, onCause, onSave, onClose }) {
       title: n.title.trim(),
       about: n.about || '',
       starts_at: starts,
-      place: n.place || '',
+      place: spaceWords(n.space),
+      space: n.space,
+      minutes: Math.min(600, Math.max(30, Number(n.minutes) || 180)),
       room: n.room,
       min_cents: min,
       hold_hours: Math.min(168, Math.max(1, Number(n.hold_hours) || 24)),
@@ -136,6 +196,11 @@ function NightForm({ start, causes, onCause, onSave, onClose }) {
     setSaid('');
     setN((x) => ({ ...x, cause_id: r.data.id }));
   };
+  // Each building has its own seats: another room brings the rows it had last time.
+  const pickSpace = (e) => {
+    const space = e.target.value;
+    setN((x) => ({ ...x, space, room: lastRoom(space) }));
+  };
   return (
     <div className={`${CARD} mt-3`} data-testid="movie-form">
       <label className={LABEL}>
@@ -154,8 +219,19 @@ function NightForm({ start, causes, onCause, onSave, onClose }) {
       </div>
       <label className={LABEL}>
         Where
-        <input className={FIELD} value={n.place || ''} maxLength={160} onChange={set('place')} />
+        <select className={FIELD} value={n.space} onChange={pickSpace}>
+          {SPACES.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.words}
+            </option>
+          ))}
+        </select>
       </label>
+      <label className={LABEL}>
+        How many minutes the room is needed, with setting up and cleaning
+        <input className={FIELD} inputMode="numeric" value={n.minutes} onChange={set('minutes')} />
+      </label>
+      <DayPlan n={n} held={held} church={church} onDay={(day) => setN((x) => ({ ...x, day }))} />
       <label className={LABEL}>
         What people should know
         <textarea className={FIELD} rows={3} value={n.about || ''} maxLength={1200} onChange={set('about')} />
@@ -197,7 +273,7 @@ function NightForm({ start, causes, onCause, onSave, onClose }) {
           Add this cause
         </button>
       </details>
-      <RoomRows key={n.id || 'new'} room={n.room} onRoom={(room) => setN((x) => ({ ...x, room }))} />
+      <RoomRows key={n.space} room={n.room} onRoom={(room) => setN((x) => ({ ...x, room }))} />
       <label className={LABEL}>
         Who gave permission to show it
         <select className={FIELD} value={n.permission || ''} onChange={set('permission')}>
@@ -349,11 +425,12 @@ function WhoIsComing({ night, isOffice, api, onChanged }) {
   );
 }
 
-export default function MovieOffice({ isOffice = false, onChanged = () => {}, api = LIVE }) {
+export default function MovieOffice({ isOffice = false, church = null, onChanged = () => {}, api = LIVE }) {
   const [instance, setInstance] = useState(null);
   const [nights, setNights] = useState(null);
   const [causes, setCauses] = useState([]);
   const [form, setForm] = useState(null);
+  const [held, setHeld] = useState(null);
   const [list, setList] = useState('');
   const [sure, setSure] = useState('');
   const [said, setSaid] = useState('');
@@ -364,11 +441,15 @@ export default function MovieOffice({ isOffice = false, onChanged = () => {}, ap
     const [a, b] = await Promise.all([api.nightsWeKeep(i), api.causesWeKeep(i)]);
     if (a.ok) setNights(a.data || []);
     if (b.ok) setCauses(b.data || []);
+    const today = churchDayAndTime(Date.now()).day;
+    const h = await api.roomsHeld(i, today, addDays(today, 400));
+    setHeld(h.ok ? h.data || [] : null);
     setSaid(a.ok && b.ok ? '' : 'We could not read the movie nights. Please try again.');
   }, [api]);
   useEffect(() => {
     load();
   }, [load]);
+  const lastRoom = (space) => (nights || []).find((n) => (n.space || 'north-sanctuary') === space)?.room || { sections: [] };
   const save = async (n) => {
     const r = await api.saveNight(instance, n);
     if (r.ok) {
@@ -404,12 +485,24 @@ export default function MovieOffice({ isOffice = false, onChanged = () => {}, ap
         <button
           type="button"
           className={`${MAIN} my-3`}
-          onClick={() => setForm({ room: nights[0]?.room || { sections: [] }, place: nights[0]?.place || '', min_cents: 500, hold_hours: 24 })}
+          onClick={() => setForm({ space: 'north-sanctuary', minutes: 180, room: lastRoom('north-sanctuary'), min_cents: 500, hold_hours: 24 })}
         >
           Plan a movie night
         </button>
       )}
-      {form && <NightForm key={form.id || 'new'} start={form} causes={causes} onCause={cause} onSave={save} onClose={() => setForm(null)} />}
+      {form && (
+        <NightForm
+          key={form.id || 'new'}
+          start={form}
+          causes={causes}
+          held={held}
+          church={church}
+          lastRoom={lastRoom}
+          onCause={cause}
+          onSave={save}
+          onClose={() => setForm(null)}
+        />
+      )}
       {(nights || []).map((n) => (
         <div key={n.id} className={`${CARD} mt-3`}>
           <p className="text-base text-[#1A1815]">

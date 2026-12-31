@@ -4,7 +4,21 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MovieNight from '../components/movie/MovieNight.jsx';
 import MovieOffice from '../components/movie/MovieOffice.jsx';
-import { churchDayAndTime, churchTime, countRoom, keptCodes, plainWhy, readMoney, readRows, rowLetter, seatWords } from '../lib/movie-night.js';
+import { bookingConflicts } from '../lib/venue-rental.js';
+import {
+  dayBeside,
+  heldAsBookings,
+  nightsAsEvents,
+  churchDayAndTime,
+  churchTime,
+  countRoom,
+  keptCodes,
+  plainWhy,
+  readMoney,
+  readRows,
+  rowLetter,
+  seatWords,
+} from '../lib/movie-night.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const room = {
@@ -152,8 +166,51 @@ describe('picking a seat', () => {
   });
 });
 
+const held = [
+  { id: 's', kind: 'service', title: 'Sunday Service', space: 'north-sanctuary', starts: '2027-01-10T17:00:00Z', ends: '2027-01-10T19:30:00Z', sure: true },
+  { id: 'r', kind: 'rental', title: 'A dinner', space: 'south-fellowship', starts: '2027-01-11T00:00:00Z', ends: '2027-01-11T03:00:00Z', sure: true },
+  { id: 'm', kind: 'movie', title: 'Late movie', space: 'north-sanctuary', starts: '2027-01-13T04:00:00Z', ends: '2027-01-13T07:00:00Z', sure: true },
+];
+describe('one calendar for both buildings', () => {
+  const at = (time, space = 'north-sanctuary') =>
+    dayBeside(held, '2027-01-10', { starts: churchTime('2027-01-10', time), minutes: 180, space })
+      .filter((r) => r.clash)
+      .map((r) => r.title);
+  it('service at 11 and a movie at 6 the same day is fine; the same room at the same time is not', () => {
+    expect(at('18:00')).toEqual([]);
+    expect(at('12:00')).toEqual(['Sunday Service']);
+    expect(at('12:00', 'south-sanctuary')).toEqual([]);
+    expect(at('19:00', 'south-fellowship')).toEqual(['A dinner']);
+    expect(dayBeside(held, '2027-01-10', { minutes: 180, space: 'north-sanctuary' })[0].words).toBe('11:00 AM to 1:30 PM · Sunday Service (Service)');
+  });
+  it('Campus Rentals is stopped by a service or a movie night, and never by its own rental twice', () => {
+    const ours = heldAsBookings(held);
+    expect(ours.map((b) => b.id)).toEqual(['service-s', 'movie-m']);
+    expect(ours[1]).toMatchObject({ eventDate: '2027-01-12', startTime: '22:00', endTime: '23:59' });
+    const rent = (startTime, endTime, spaceId = 'north-sanctuary') =>
+      bookingConflicts(ours, { id: 'x', campus: spaceId.split('-')[0], spaceId, eventDate: '2027-01-10', startTime, endTime, status: 'requested' }).length;
+    expect([rent('12:00', '14:00'), rent('12:00', '14:00', 'north-whole'), rent('14:00', '16:00'), rent('12:00', '14:00', 'south-sanctuary')]).toEqual([
+      1, 1, 0, 0,
+    ]);
+  });
+  it('an open night is on the church calendar', () => {
+    expect(nightsAsEvents([night, { ...night, id: 'n2', status: 'called_off' }])).toMatchObject([
+      { id: 'movie-n1', name: 'Movie night', date: '2027-01-12', time: '7:00 PM' },
+    ]);
+  });
+});
+
 describe('running it', () => {
-  const kept = { ...night, title: 'The Movie', permission: 'event_license', permission_note: '1', cause_id: 'c1', hold_hours: 24 };
+  const kept = {
+    ...night,
+    space: 'north-sanctuary',
+    minutes: 180,
+    title: 'The Movie',
+    permission: 'event_license',
+    permission_note: '1',
+    cause_id: 'c1',
+    hold_hours: 24,
+  };
   const rows = [
     { id: 'h1', code: 'ABCD2345', name: 'Ann', reach: '2175550101', people: 1, seats: ['1-1-3'], got: false, gift_cents: 500, until: '2027-01-02T01:00:00Z' },
   ];
@@ -165,6 +222,7 @@ describe('running it', () => {
     saveNight: vi.fn(async () => ({ ok: true, data: {} })),
     whoIsComing: async () => ({ ok: true, data: rows }),
     markHold: vi.fn(async () => ({ ok: true })),
+    roomsHeld: async () => ({ ok: true, data: held }),
     ...over,
   });
   it('carries the room over, adds a part, and closes a seat', async () => {
@@ -188,6 +246,22 @@ describe('running it', () => {
     expect(sent[0]).toBe('i1');
     expect(sent[1]).toMatchObject({ starts_at: '2027-01-13T01:00:00.000Z', min_cents: 500, status: 'open', room: { wheel: ['1-1-1', '1-1-2'] } });
     expect(sent[1].room.sections[2]).toEqual({ name: 'Middle', rows: [4, 4] });
+  });
+  it('shows the day, says when a room is taken, and picks another day', async () => {
+    const church = { services: [{ id: 'w', day: 'Wednesday', time: '6:00 PM', label: 'Bible Study' }] };
+    await show(<MovieOffice api={office()} church={church} isOffice />);
+    await press(button('Plan a movie night'));
+    const plan = () => box.querySelector('[data-testid="day-plan"]').textContent;
+    await type(field('Day'), '2027-01-10');
+    await type(field('Time'), '12:00');
+    expect(plan()).toContain('The same room at the same time.');
+    await type(field('Time'), '18:00');
+    expect(plan()).toContain('Nothing is in that room at that time.');
+    expect(plan()).toContain('E-MEG');
+    const next = [...box.querySelectorAll('[data-testid="day-plan"] li')].find((l) => l.textContent.includes('Bible Study'));
+    await press(next.querySelector('button'));
+    expect(plan()).toContain('Bible Study (every week)');
+    expect(plainWhy('clash: Sunday Service')).toContain('Sunday Service already has that room');
   });
   it('says plainly why a night cannot open', async () => {
     await show(<MovieOffice api={office({ saveNight: async () => ({ ok: false, why: 'permission: write down who gave permission to show it' }) })} isOffice />);

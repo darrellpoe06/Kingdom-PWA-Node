@@ -268,7 +268,7 @@ function OneNight({ night, api, onHeld, reload }) {
   );
 }
 
-export default function MovieNight({ canRun = false, isOffice = false, api = LIVE, office }) {
+export default function MovieNight({ canRun = false, church = null, isOffice = false, api = LIVE, office }) {
   const [nights, setNights] = useState(null);
   const [failed, setFailed] = useState(false);
   const [codes, setCodes] = useState(keptCodes);
@@ -315,7 +315,7 @@ export default function MovieNight({ canRun = false, isOffice = false, api = LIV
         ))}
       </div>
       <MySeats codes={codes} api={api} onChanged={setCodes} />
-      {canRun && <MovieOffice isOffice={isOffice} onChanged={load} {...(office ? { api: office } : {})} />}
+      {canRun && <MovieOffice isOffice={isOffice} church={church} onChanged={load} {...(office ? { api: office } : {})} />}
     </div>
   );
 }

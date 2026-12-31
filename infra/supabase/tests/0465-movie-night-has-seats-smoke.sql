@@ -10,6 +10,30 @@ INSERT INTO instance_members (instance_id, user_id, role, display_name)
   UNION ALL SELECT '00000000-0000-4000-b000-000000020465', '00000000-0000-4000-a000-0000000c0465', 'owner', 'Other' ON CONFLICT DO NOTHING;
 INSERT INTO member_capabilities (instance_id, user_id, capability, granted_by) SELECT i.id, '00000000-0000-4000-a000-0000000d0465', 'write:events', '00000000-0000-4000-a000-0000000a0465' FROM instances i WHERE i.slug = 'colg' ON CONFLICT DO NOTHING;
 
+-- One day at the main church: a service at 11, a rental in the evening, another across the street, one only asked for, and one with no times.
+INSERT INTO church_service_programs (instance_id, service_date, service_type, title, start_time, target_minutes) SELECT i.id, '2031-03-04', 'special', 'Smoke Service', '11:00', 120 FROM instances i WHERE i.slug = 'colg';
+INSERT INTO venue_bookings (instance_id, campus, space_id, event_title, requester_name, event_date, start_time, end_time, status)
+  SELECT i.id, x.* FROM instances i, (VALUES ('north', 'north-whole', 'Smoke Wedding', 'W', DATE '2031-03-04', '19:00', '21:00', 'requested'), ('south', 'south-sanctuary', 'Smoke Dinner', 'D', DATE '2031-03-04', '14:00', '17:00', 'requested'),
+    ('north', 'north-sanctuary', 'Smoke Asked', 'A', DATE '2031-03-04', '14:00', '17:00', 'requested'), ('north', 'north-sanctuary', 'Smoke All Day', 'L', DATE '2031-03-05', NULL, NULL, 'requested')) x WHERE i.slug = 'colg';
+UPDATE venue_bookings SET status = 'scheduled' WHERE event_title IN ('Smoke Wedding', 'Smoke Dinner', 'Smoke All Day');
+SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000d0465","role":"authenticated"}', true);
+SET LOCAL ROLE authenticated;
+CREATE FUNCTION pg_temp.opens(p_at text, p_space text) RETURNS text LANGUAGE plpgsql AS $$ BEGIN
+  INSERT INTO church_movie_nights (instance_id, title, starts_at, minutes, space, min_cents, permission, permission_note, room, status)
+    SELECT id, 'Smoke Movie', p_at::timestamp AT TIME ZONE 'America/Chicago', 180, p_space, 0, 'ours', 'ours', '{"sections":[{"name":"All","rows":[2]}]}', 'open' FROM instances WHERE slug = 'colg';
+  RAISE EXCEPTION 'opened'; EXCEPTION WHEN OTHERS THEN RETURN SQLERRM; END $$;
+DO $$ DECLARE j jsonb; BEGIN
+  IF pg_temp.opens('2031-03-04 12:00', 'north-sanctuary') <> 'clash: Smoke Service' THEN RAISE EXCEPTION 'over a service: %', pg_temp.opens('2031-03-04 12:00', 'north-sanctuary'); END IF;
+  IF pg_temp.opens('2031-03-04 17:00', 'north-sanctuary') <> 'clash: Smoke Wedding' THEN RAISE EXCEPTION 'over a rental of the whole church'; END IF;
+  IF pg_temp.opens('2031-03-04 13:00', 'north-sanctuary') <> 'opened' THEN RAISE EXCEPTION 'the same day, another time: %', pg_temp.opens('2031-03-04 13:00', 'north-sanctuary'); END IF;
+  IF pg_temp.opens('2031-03-04 14:00', 'south-sanctuary') <> 'clash: Smoke Dinner' THEN RAISE EXCEPTION 'across the street, the same room'; END IF;
+  IF pg_temp.opens('2031-03-04 11:00', 'south-sanctuary') <> 'opened' THEN RAISE EXCEPTION 'across the street from a service: %', pg_temp.opens('2031-03-04 11:00', 'south-sanctuary'); END IF;
+  IF pg_temp.opens('2031-03-05 19:00', 'north-sanctuary') <> 'clash: Smoke All Day' THEN RAISE EXCEPTION 'a rental with no times holds its day'; END IF;
+  j := church_rooms_held((SELECT id FROM instances WHERE slug = 'colg'), '2031-03-04', '2031-03-04');
+  IF jsonb_array_length(j) <> 4 OR j -> 0 ->> 'title' <> 'Smoke Service' THEN RAISE EXCEPTION 'the day says %', j; END IF;
+END $$;
+RESET ROLE;
+
 SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000d0465","role":"authenticated"}', true);
 SET LOCAL ROLE authenticated;
 DO $$ DECLARE c uuid; i uuid := (SELECT id FROM instances WHERE slug = 'colg'); BEGIN
@@ -63,7 +87,7 @@ DO $$ BEGIN
 END $$;
 SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000c0465","role":"authenticated"}', true);
 DO $$ BEGIN
-  IF movie_night_list('00000000-0000-4000-c000-000000020465') <> '[]' OR (SELECT count(*) FROM church_movie_causes) <> 0 THEN RAISE EXCEPTION 'another church read it'; END IF;
+  IF church_rooms_held((SELECT instance_id FROM church_movie_nights LIMIT 1), '2031-03-04', '2031-03-04') <> '[]' OR movie_night_list('00000000-0000-4000-c000-000000020465') <> '[]' OR (SELECT count(*) FROM church_movie_causes) <> 0 THEN RAISE EXCEPTION 'another church read it'; END IF;
   BEGIN PERFORM movie_hold_mark(current_setting('smoke.hold')::uuid, 'let_go'); RAISE EXCEPTION 'another church let it go'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
 SELECT set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000a0465","role":"authenticated"}', true);
