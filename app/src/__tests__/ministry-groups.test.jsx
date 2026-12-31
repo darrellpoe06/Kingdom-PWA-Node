@@ -16,8 +16,8 @@ import { ChurchMinistries } from '../components/ChurchMinistries.jsx';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 describe('the four families', () => {
-  it('are the four the brief names, and every registry id belongs to exactly one', () => {
-    expect(MINISTRY_GROUPS.map((g) => g.title)).toEqual(['Music & Worship', 'Transportation', 'Children & Youth', 'Church Life']);
+  it('are the four the brief names and Media & Technology, and every registry id belongs to exactly one', () => {
+    expect(MINISTRY_GROUPS.map((g) => g.title)).toEqual(['Music & Worship', 'Media & Technology', 'Transportation', 'Children & Youth', 'Church Life']);
     const all = MINISTRY_GROUPS.flatMap((g) => g.ids);
     expect(new Set(all).size).toBe(all.length);
     for (const m of CHURCH_MINISTRIES) expect(all, m.id).toContain(m.id);
@@ -39,7 +39,7 @@ describe('the four families', () => {
     const g = groupedMinistries([...CHURCH_MINISTRIES, { id: 'new-row', name: 'New Row', surface: null, feedbackKey: 'church-ministries' }]);
     expect(g.find((x) => x.key === 'life').ministries.map((m) => m.id)).toContain('new-row');
     expect(g.find((x) => x.key === 'music').ministries.map((m) => m.id)).toEqual(
-      ['choir', 'band', 'music', 'media']
+      ['choir', 'band', 'music']
         .filter((id) => CHURCH_MINISTRIES.some((m) => m.id === id))
         .sort((a, b) => CHURCH_MINISTRIES.findIndex((m) => m.id === a) - CHURCH_MINISTRIES.findIndex((m) => m.id === b))
     );
@@ -61,11 +61,11 @@ describe('the landing on the real surface', () => {
   const q = (sel) => container.querySelector(sel);
   const click = (el) => act(() => el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 
-  it('shows the four family cards with doors for the ministries that have a page, and names the rest honestly', () => {
+  it('shows the family cards; a page of its own opens, and every other name goes to its card', () => {
     const opened = [];
     const fed = [];
     act(() => root.render(createElement(ChurchMinistries, { onOpen: (s) => opened.push(s), onFeedback: (k) => fed.push(k) })));
-    for (const k of ['music', 'transport', 'youth', 'life']) expect(q(`[data-testid="ministry-family-${k}"]`), k).toBeTruthy();
+    for (const k of ['music', 'tech', 'transport', 'youth', 'life']) expect(q(`[data-testid="ministry-family-${k}"]`), k).toBeTruthy();
     click(q('[data-testid="ministry-door-music"]'));
     click(q('[data-testid="ministry-door-bus"]'));
     click(q('[data-testid="ministry-door-youth"]'));
@@ -74,9 +74,9 @@ describe('the landing on the real surface', () => {
       { view: 'church', sub: 'bus' },
       { view: 'church', sub: 'youth' },
     ]);
-    expect(q('[data-testid="ministry-named-parking"]').textContent).toContain('no page yet');
-    click(q('[data-testid="ministry-named-parking"]'));
-    expect(fed).toEqual(['church-parking']);
+    click(q('[data-testid="ministry-door-parking"]'));
+    expect([opened.length, fed]).toEqual([3, []]);
+    expect(document.activeElement.id).toBe('ministry-parking');
   });
   it('the landing steps aside while a search narrows the list, and the full list below is unchanged', () => {
     act(() => root.render(createElement(ChurchMinistries, {})));

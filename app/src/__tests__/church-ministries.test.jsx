@@ -17,7 +17,7 @@ import { createRoot } from 'react-dom/client';
 import {
   CHURCH_MINISTRIES, MINISTRY_ROSTER_IS_CONFIRMED, MINISTRY_ROSTER_NOTE,
   ministryById, ministryName, ministriesWithSurface, ministriesWithoutSurface,
-  opsMinistryOptions, matchesMinistry,
+  opsMinistryOptions, matchesMinistry, doorsOf,
 } from '../lib/church-ministries.js';
 import { FEEDBACK_AREAS } from '../components/FeedbackCenter.jsx';
 import { SURFACES } from '../surfaces.js';
@@ -96,9 +96,7 @@ describe('a tile that claims a page must actually have one', () => {
   const churchSubs = new Set(SURFACES.filter((s) => s.nav === 'church').map((s) => s.sub));
 
   it('every declared surface resolves to a REAL church sub-tab', () => {
-    for (const m of ministriesWithSurface()) {
-      expect(churchSubs, `${m.id} -> ${m.surface.sub}`).toContain(m.surface.sub);
-    }
+    for (const m of ministriesWithSurface()) for (const d of doorsOf(m)) expect(churchSubs, `${m.id} -> ${d.sub}`).toContain(d.sub);
   });
 
   it('separates the ministries with a page from the ones without', () => {
@@ -135,11 +133,33 @@ describe('the real surface', () => {
     expect(opened).toEqual([{ view: 'church', sub: 'bus' }]);
   });
 
-  it('offers no Open button for a ministry with no page — it says so instead', () => {
+  it('names every tab the IT and media teams run, and opens it (DR-2604)', () => {
+    const opened = [];
+    mount({ onOpen: (s) => opened.push(s.sub) });
+    const doors = (name) => [...container.querySelectorAll(`[role=group][aria-label="Where ${name} works in the app"] button`)];
+    const words = (name) => doors(name).map((b) => b.textContent.replace('→', '').trim());
+    expect(words('IT Ministry')).toEqual(['Devices', 'Infra Plan', 'Observation', 'Video Wall']);
+    expect(words('Media / Broadcast')).toEqual(['Video Wall', 'Order of Service', 'Harvest', 'Devices']);
+    expect(words('Prayer Ministry')).toEqual(['Prayer requests', 'Order of Service']);
+    act(() => doors('IT Ministry')[0].click());
+    expect(opened).toEqual(['devices']);
+  });
+
+  it('names a tab only to somebody who has it, and takes no ministry away', () => {
+    mount({ tabs: ['home', 'program', 'projects'] });
+    expect(container.querySelector('[aria-label="Where IT Ministry works in the app"]')).toBeNull();
+    const it = container.querySelector('#ministry-it');
+    expect(it.textContent).toMatch(/whoever serves there/);
+    expect(it.textContent).toContain('Ask to join');
+    expect(buttons().some((b) => /Open Bus/.test(b.textContent))).toBe(true);
+  });
+
+  it('never tells a ministry it has no page, and every name goes somewhere', () => {
     mount();
-    expect(buttons().some((b) => /Open Church Band/.test(b.textContent))).toBe(false);
-    expect(container.textContent).toContain('No page in the app yet');
-    expect(container.textContent).toContain('Named, not built yet');
+    expect(container.textContent).not.toMatch(/no page|not built/i);
+    for (const m of CHURCH_MINISTRIES.filter((x) => !x.partOf)) expect(container.querySelector(`#ministry-${m.id}`), m.id).toBeTruthy();
+    act(() => container.querySelector('[data-testid="ministry-door-parking"]').click());
+    expect(document.activeElement.id).toBe('ministry-parking');
   });
 
   it('hands feedback the ministry’s own area so a note lands routed', () => {
@@ -165,7 +185,7 @@ describe('the real surface', () => {
 
   it('says the roster is partial rather than implying the whole house', () => {
     mount();
-    expect(container.textContent).toMatch(/so far/i);
+    expect(container.textContent).toMatch(/still a place for you/i);
   });
 });
 

@@ -16,16 +16,19 @@
 // exists to catch).
 //
 // TWO HONESTIES this surface is built to keep (DR-0061 reality-trace, DR-0076):
-//   1. A ministry with a page in the app SAYS SO and opens it. A ministry that
-//      has no page yet says THAT, and offers the only thing that is actually
-//      true today — tell us what it needs. A tile that looks like a door and
-//      goes nowhere is the painted number this project refuses.
+//   1. A ministry says where it really works: every tab its people use, by the
+//      tab's own name, and only the ones this person can open (DR-2604). Every
+//      ministry has its card, its team and a way in, so none of them is ever
+//      told it has "no page". A door that goes nowhere is never drawn.
 //   2. This roster is what the church has told us so far, not the whole house.
 //      The surface says it in plain words rather than implying completeness.
 // =============================================================================
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { SectionTitle } from './shared.jsx';
-import { MINISTRY_ROSTER_NOTE, matchesMinistry, ministryName, shownMinistries } from '../lib/church-ministries.js';
+import { CHURCH_MINISTRIES, MINISTRY_ROSTER_NOTE, doorsOf, matchesMinistry, shownMinistries } from '../lib/church-ministries.js';
+import { loadMinistries } from '../lib/church-ministries-sync.js';
+import { requestChurchHomeSection } from '../lib/church-home-section.js';
+import { CHURCH_TAB_WORDS } from '../lib/church-tabs.jsx';
 import { MinistryRoster } from './MinistryRoster.jsx';
 import { MinistryLeaders } from './MinistryLeads.jsx';
 import { loadMinistryLeaders } from '../lib/ministry-roster.js';
@@ -41,8 +44,17 @@ const CARD = 'border border-[#E8E4DC] bg-white p-3';
 const FIELD = 'w-full p-2 border border-[#E8E4DC] text-sm bg-white focus:outline focus:outline-2 focus:outline-[#B85838]';
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
 
-export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
+export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null }) {
   const [query, setQuery] = useState('');
+  // The office's own list over the one the app ships with, so a ministry it adds, renames or retires is right here too.
+  const [house, setHouse] = useState(CHURCH_MINISTRIES);
+  useEffect(() => {
+    let here = true;
+    loadMinistries().then((r) => here && setHouse(r.list));
+    return () => {
+      here = false;
+    };
+  }, []);
   const [openRoster, setOpenRoster] = useState(null);
   // Who leads each ministry, in one read for every tile, and again when a team is closed after a change (0418).
   const [leaders, setLeaders] = useState({});
@@ -70,7 +82,17 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
   // A page kept for a few opens for them; everybody else is told whose it is, never that it does not exist.
   const access = useChurchAccess();
   const mayOpen = opensClothes(isChurchOfficeRole(access.role), access.capabilities);
-  const all = useMemo(() => shownMinistries().map((m) => (m.keptFor && !mayOpen ? { ...m, surface: null, kept: true } : m)), [mayOpen]);
+  const all = useMemo(
+    () =>
+      shownMinistries(house).map((m) => {
+        const doors = doorsOf(m);
+        // Its own page always opens, and says whose it is there. The other tabs are named to whoever has them.
+        const open = doors.filter((d) => (d.sub === 'clothes' ? mayOpen : !tabs || d.sub === m.surface?.sub || tabs.includes(d.sub)));
+        const own = open.find((d) => d.sub === m.surface?.sub) || null; // a page of its own: the door its name opens
+        return { ...m, doors: open, more: open.filter((d) => d !== own), own, kept: doors.length > 0 && !open.length };
+      }),
+    [house, mayOpen, tabs]
+  );
   const shown = useMemo(() => all.filter((m) => matchesMinistry(m, query)), [all, query]);
   // The people come first: a ministry somebody leads, then the rest that open (Darrell 2026-12-31, DR-2591).
   const inside = (m) => [m.id, ...(m.groups || []).map(([id]) => id)];
@@ -78,16 +100,25 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
   // A group shows under its own name; people filed under the whole ministry come first, with no name over them.
   const sections = (m) => (m.groups ? [[m.id, ''], ...m.groups] : [[m.id, '']]);
   const onIt = (m) => !m.groups && Boolean(teams?.[m.id]?.some((p) => p.mine));
-  const withPage = shown.filter((m) => m.surface || m.kept || !led(m)).sort((a, b) => led(a) - led(b));
+  const withPage = shown.filter((m) => m.doors.length || m.kept || !led(m)).sort((a, b) => led(a) - led(b));
   const namedOnly = shown.filter((m) => !withPage.includes(m));
-  // THE LANDING (2026-11-12 redesign, DR-1458): the same registry sorted into
-  // four families, each a card of doors. A ministry with a page opens it; one
-  // without says so in the same words the tiles below use. Hidden while a
-  // search narrows the list, so the search result is what the eye sees.
+  // THE LANDING (2026-11-12 redesign, DR-1458): the same registry sorted into families. A ministry with a page of its own opens it;
+  // every other name goes to that ministry's card on this page, where its team, its doors and the way in are. Hidden while a search
+  // narrows the list, so the search result is what the eye sees.
   const families = useMemo(() => groupedMinistries(all), [all]);
 
+  const go = (d) => {
+    if (d.section) requestChurchHomeSection(d.section);
+    onOpen?.({ view: 'church', sub: d.sub });
+  };
+  const toCard = (id) => {
+    const el = document.getElementById(`ministry-${id}`);
+    el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    el?.focus?.({ preventScroll: true });
+  };
+
   const tile = (m) => (
-    <div key={m.id} className={`${CARD} space-y-1.5`}>
+    <div key={m.id} id={`ministry-${m.id}`} tabIndex={-1} className={`${CARD} space-y-1.5 scroll-mt-32 focus:outline focus:outline-2 focus:outline-[#B85838]`}>
       <div className="text-sm font-medium text-[#1A1815]" style={{ fontFamily: 'Fraunces, serif' }}>
         {m.name}
       </div>
@@ -103,6 +134,23 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
       )}
       <p className="text-xs text-[#5A5751]">{m.blurb}</p>
       <p className="text-xs text-[#1A1815]">{m.join}</p>
+      {m.more.length > 0 && (
+        <div role="group" aria-label={`Where ${m.name} works in the app`} className="space-y-1 pt-1">
+          <p className="text-sm text-[#5A5751]">{m.own ? 'Also works in' : 'Where this team works'}</p>
+          <div className="flex flex-wrap gap-2">
+            {m.more.map((d) => (
+              <button
+                key={`${d.sub}-${d.section || ''}`}
+                type="button"
+                onClick={() => go(d)}
+                className="min-h-[44px] px-3 text-sm border border-[#1A1815] text-[#1A1815] hover:border-[#B85838] focus:outline focus:outline-2 focus:outline-[#B85838]"
+              >
+                {d.words || CHURCH_TAB_WORDS[d.sub]} <span aria-hidden="true">→</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="flex flex-wrap gap-2 pt-1">
         {!onIt(m) && (
           <button
@@ -114,21 +162,22 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
             Ask to join
           </button>
         )}
-        {m.surface ? (
-          <button type="button" onClick={() => onOpen && onOpen(m.surface)} className={`${BTN} bg-[#1A1815] text-white hover:bg-[#B85838]`}>
+        {m.own && (
+          <button type="button" onClick={() => go(m.own)} className={`${BTN} bg-[#1A1815] text-white hover:bg-[#B85838]`}>
             Open {m.name}
           </button>
-        ) : (
-          <span className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] self-center">
-            {m.kept ? 'Opens for whoever runs it' : 'No page in the app yet'}
+        )}
+        {m.kept && (
+          <span className="text-sm text-[#5A5751] self-center">
+            {signedIn ? 'Its pages open for whoever serves there' : 'Its pages open when whoever serves there signs in'}
           </span>
         )}
         <button
           type="button"
-          onClick={() => onFeedback && onFeedback(m.feedbackKey)}
+          onClick={() => onFeedback && onFeedback(m.feedbackKey || 'church-ministries')}
           className={`${BTN} border border-[#B85838] text-[#B85838] hover:bg-[#B85838] hover:text-white`}
         >
-          {m.surface || m.kept ? 'Tell us about it' : 'Tell us what it needs'}
+          Tell us about it
         </button>
         {/* EVERY ministry gets this, not only the ones with a page (DR-1052).
             A team without its own surface still has people on it, and before
@@ -168,7 +217,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
         <MinistryRoster
           key={openRoster}
           ministry={openRoster}
-          ministryName={sections(m).find(([id, title]) => id === openRoster && title)?.[1] || ministryName(m.id)}
+          ministryName={sections(m).find(([id, title]) => id === openRoster && title)?.[1] || m.name}
           onChanged={readPeople}
         />
       )}
@@ -223,26 +272,14 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
                 <ul className="lc-fam-list">
                   {f.ministries.map((m) => (
                     <li key={m.id}>
-                      {m.surface ? (
-                        <button
-                          type="button"
-                          onClick={() => onOpen && onOpen(m.surface)}
-                          className="lc-fam-door focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
-                          data-testid={`ministry-door-${m.id}`}
-                        >
-                          {m.name} <span aria-hidden="true">→</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => onFeedback && onFeedback(m.feedbackKey)}
-                          className="lc-fam-named focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
-                          title={m.kept ? 'Opens for whoever runs it. Ask us about it.' : 'No page in the app yet. Tell us what it needs.'}
-                          data-testid={`ministry-named-${m.id}`}
-                        >
-                          {m.name} <small>{m.kept ? 'for whoever runs it' : 'no page yet'}</small>
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => (m.own ? go(m.own) : toCard(m.id))}
+                        className="lc-fam-door focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
+                        data-testid={`ministry-door-${m.id}`}
+                      >
+                        {m.name} {m.own && <span aria-hidden="true">→</span>}
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -254,11 +291,8 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
 
       {namedOnly.length > 0 && (
         <div className="space-y-2">
-          <h3 className="text-sm font-medium text-[#1A1815]">Named, not built yet</h3>
-          <p className="text-xs text-[#5A5751]">
-            These are real ministries of the house with no page of their own in the app so far. Saying that plainly is the point — what each one needs is what
-            decides which gets built next.
-          </p>
+          <h3 className="text-sm font-medium text-[#1A1815]">More of our ministries</h3>
+          <p className="text-xs text-[#5A5751]">Ask to join one, or tell us who serves there now.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{namedOnly.map(tile)}</div>
         </div>
       )}

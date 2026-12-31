@@ -156,6 +156,13 @@ describe('the office can edit the list without anyone writing code', () => {
     expect(mergeMinistries([{ name: 'No slug' }, null, {}])).toHaveLength(CHURCH_MINISTRIES.length);
   });
 
+  it('an office row keeps what it has no box for, and a retired ministry is gone', () => {
+    const list = mergeMinistries([{ slug: 'music', name: 'Music' }, { slug: 'parking', name: 'Parking', is_active: false }]);
+    expect(list.find((m) => m.id === 'music')).toMatchObject({ name: 'Music', surface: { sub: 'choir' }, feedbackKey: 'church-music' });
+    expect(list.find((m) => m.id === 'music').groups).toHaveLength(2);
+    expect(list.some((m) => m.id === 'parking')).toBe(false);
+  });
+
   it('a row round-trips through the DB shape without losing its surface', () => {
     const row = ministryToRow(
       { id: 'x', name: 'X', blurb: 'b', join: 'j', surface: { view: 'church', sub: 'x' }, feedbackKey: 'k' },

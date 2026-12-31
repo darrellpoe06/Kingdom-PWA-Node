@@ -15,7 +15,9 @@
 // pins it), and an id this map does not know, such as a row the office adds
 // to church_ministries, lands in Church Life so nothing is ever hidden.
 export const MINISTRY_GROUPS = Object.freeze([
-  { key: 'music', title: 'Music & Worship', caption: 'Choir, musicians, media, rehearsals', ids: ['choir', 'music', 'band', 'media'] },
+  { key: 'music', title: 'Music & Worship', caption: 'Choir, musicians, rehearsals', ids: ['choir', 'music', 'band'] },
+  // Darrell 2026-12-31: the IT and media teams have ministries, and the tabs they run (DR-2604).
+  { key: 'tech', title: 'Media & Technology', caption: 'Cameras, sound, the stream, the screens and the network', ids: ['media', 'it'] },
   { key: 'transport', title: 'Transportation', caption: 'Rides to service, parking', ids: ['bus', 'parking'] },
   { key: 'youth', title: 'Children & Youth', caption: 'Children, youth, college, schools', ids: ['children', 'youth', 'college', 'school-outreach'] },
   {
@@ -34,7 +36,6 @@ export const MINISTRY_GROUPS = Object.freeze([
       'ushers',
       'security',
       'deacons',
-      'it',
       'administration',
       'events',
     ],
@@ -50,9 +51,9 @@ export function groupFor(id) {
 }
 
 /**
- * The registry (or any list of ministries) sorted into the four families, in
+ * The registry (or any list of ministries) sorted into its families, in
  * the registry's own order inside each. Empty families are kept so the
- * landing always shows the same four doors.
+ * landing always shows the same five doors.
  */
 export function groupedMinistries(ministries = []) {
   return MINISTRY_GROUPS.map((g) => ({

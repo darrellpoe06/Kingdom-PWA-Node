@@ -3781,6 +3781,21 @@
       "notes": ""
     },
     {
+      "id": "ministries-real-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The Ministries page says where each ministry really works",
+      "drs": [
+        "DR-2604"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "too-old-to-patch-spm11",
       "date": "2026-11-06",
       "task": "spm11, the eleventh lesson of Software Project Management: an unsupported version cannot be patched on the day the patch arrives, built from a forwarded cPanel advisory",

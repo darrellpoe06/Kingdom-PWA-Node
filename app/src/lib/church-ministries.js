@@ -86,7 +86,7 @@ export const CHURCH_MINISTRIES = [
     id: 'media',
     name: 'Media / Broadcast',
     blurb: 'Cameras, sound, the stream, and the video wall.',
-    surface: { view: 'church', sub: 'videowall' },
+    surface: null, // it works in several tabs, and none of them is the whole team: WORKS_IN names each
     feedbackKey: 'church-videowall',
     join: 'Ask about serving on a station — every operator is taught one.',
     source: 'live surfaces + the broadcast team course (Deacon Wright founded)',
@@ -320,11 +320,42 @@ export const ministryName = (id) => ministryById(id)?.name || id;
 // member can only ask about today. Keeping the difference visible is the point:
 // a directory that implies a surface exists when it doesn't is the painted
 // number this project refuses (DR-0061 reality-trace).
+/**
+ * WHERE EACH MINISTRY ALREADY WORKS IN THE APP (DR-2604). `surface` is a page of a ministry's own; these are the tabs its people really use,
+ * by tab, then the section to open and the words for it when it is one part of a tab. Darrell 2026-12-31: "The IT and media team actually
+ * do have ministries, and they actually have the last like 5 tabs... this should reflect the reality that we're actually in."
+ * Only a tab that is doing that ministry's work today is named. A ministry with none is still a ministry: it has its team and its leaders.
+ */
+export const WORKS_IN = Object.freeze({
+  media: [['videowall'], ['program'], ['harvest'], ['devices']],
+  it: [['devices'], ['infra-plan'], ['observe'], ['videowall']],
+  music: [['choir'], ['program']],
+  security: [['observe']],
+  ushers: [['program']],
+  hospitality: [['program']],
+  prayer: [['home', 'prayer', 'Prayer requests'], ['program']],
+  outreach: [['clothes'], ['projects']],
+  'new-members': [['my-record'], ['members']],
+  administration: [['members'], ['access'], ['posts'], ['projects'], ['giving-book']],
+  events: [['home', 'times', 'Church calendar'], ['movies'], ['conference'], ['events']],
+  children: [['classes'], ['youth']],
+  youth: [['youth'], ['classes']],
+  'school-outreach': [['learn'], ['classes']],
+});
+/** Every door a ministry has: its own page first, then the tabs its people use. [{ sub, section, words }] */
+export function doorsOf(m) {
+  const listed = (WORKS_IN[m.id] || []).map(([sub, section = null, words = '']) => ({ sub, section, words }));
+  const own = m.surface && !listed.some((d) => d.sub === m.surface.sub) ? [{ sub: m.surface.sub, section: null, words: '' }] : [];
+  return [...own, ...listed];
+}
+
 /** The ministries as the page shows them: a group inside another ministry is on that ministry's card, not on one of its own. */
 export const shownMinistries = (list = CHURCH_MINISTRIES) => list.filter((m) => !m.partOf);
 
-export const ministriesWithSurface = () => CHURCH_MINISTRIES.filter((m) => m.surface);
-export const ministriesWithoutSurface = () => CHURCH_MINISTRIES.filter((m) => !m.surface);
+/** Does this ministry already work somewhere in the app? */
+export const worksInTheApp = (m) => Boolean(m && doorsOf(m).length);
+export const ministriesWithSurface = () => CHURCH_MINISTRIES.filter(worksInTheApp);
+export const ministriesWithoutSurface = () => CHURCH_MINISTRIES.filter((m) => !worksInTheApp(m));
 
 // The ops picker's shape ([key, label] pairs), derived so the internal staff
 // list and the member-facing directory can never drift apart again.
@@ -395,10 +426,13 @@ export function ministryFromRow(row) {
 export function mergeMinistries(rows) {
   const list = Array.isArray(rows) ? rows.map(ministryFromRow).filter(Boolean) : [];
   const bySlug = new Map(list.map((m) => [m.id, m]));
-  const merged = CHURCH_MINISTRIES.map((seed) => bySlug.get(seed.id) || seed);
+  // What the office wrote wins. What it has no box for (the groups inside a ministry, its own page) stays as it was.
+  const over = (seed, row) => ({ ...seed, ...row, surface: row.surface || seed.surface, feedbackKey: row.feedbackKey || seed.feedbackKey });
+  const retired = new Set((Array.isArray(rows) ? rows : []).filter((r) => r?.is_active === false).map((r) => String(r.slug)));
+  const merged = CHURCH_MINISTRIES.map((seed) => (bySlug.has(seed.id) ? over(seed, bySlug.get(seed.id)) : seed));
   const seeded = new Set(CHURCH_MINISTRIES.map((m) => m.id));
   const added = list.filter((m) => !seeded.has(m.id)).sort((a, b) => a.sortOrder - b.sortOrder || String(a.name).localeCompare(String(b.name)));
-  return [...merged, ...added];
+  return [...merged, ...added].filter((m) => !retired.has(m.id));
 }
 
 /** What the office is editing, for an editor that needs the DB shape back. */
