@@ -150,6 +150,7 @@ jobs:
             echo "== as root, the way the listener runs mark_shipped (read-only)"
             echo "clone owner: $(stat -c %U:%G $C 2>&1) gitdir owner: $(stat -c %U $C/.git 2>&1) git: $(sudo -n git --version 2>&1)"
             echo "root rev-parse: $(sudo -n git -C $C rev-parse --short refs/remotes/origin/main 2>&1 | head -3 | tr "\n" " " | cut -c1-300)"
+            echo "root without SUDO_UID (as systemd runs it): $(sudo -n env -u SUDO_UID -u SUDO_USER -u SUDO_GID -u SUDO_COMMAND git -C $C rev-parse --short refs/remotes/origin/main 2>&1 | head -3 | tr "\n" " " | cut -c1-300)"
             echo "== journal readable? (raw newest 6 lines, cut)"; (journalctl -u poetech-lesson-builder -n 6 --no-pager 2>&1; echo "--- sudo:"; sudo -n journalctl -u poetech-lesson-builder -n 6 --no-pager 2>&1) | cut -c1-260' || true
           # The marking function and two rows' TAGS (never a body), read-only, by the census's own road.
           printf '%s' "SELECT 'fn', coalesce(to_regprocedure('public.lesson_is_built(uuid,text,date)')::text,'MISSING'); SELECT left(id::text,8), tags::text FROM public.agent_inbox WHERE id IN ('f6992c5c-1ffa-4ad8-aeca-bae50cf8f32b','82ad1de4-dc5d-4733-a1af-b04075a8b2f4');" | bash scripts/live-sql.sh '|' 2>&1 | cut -c1-600 || echo "live-sql did not answer ($?)"
