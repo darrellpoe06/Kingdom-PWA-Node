@@ -14,8 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: PICTURES='trivia|quiz|class|study|points|creed|nominee|vote|assembly|administration' node scripts/church-site-crawl.mjs crawl
-      - uses: actions/upload-artifact@v4
-        with:
-          name: crawl
-          path: crawl
-          retention-days: 1
+      - run: |
+          gzip -9c crawl/crawl.json | base64 -w 3000 | sed 's/^/CRAWL:/'
+          mkdir small; ls -S crawl/pictures | wc -l
+          for f in $(ls crawl/pictures | head -45); do convert "crawl/pictures/$f[0]" -resize 760x760\> -quality 55 "small/${f%.*}.jpg" || true; done
+          tar cz small | base64 -w 3000 | sed 's/^/PICS:/'
