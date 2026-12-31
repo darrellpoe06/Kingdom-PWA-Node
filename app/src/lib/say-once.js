@@ -22,11 +22,11 @@ const VERSE_ENDS = /("[^"]*"\s*\([^)]*\d+:\d+[^)]*\)[.;,]?)\s+(?=[A-Z"“])/g;
 /** Sentences, with a quotation and its reference kept whole. */
 export const sentencesOf = (t) =>
   String(t || '')
-    .replace(/\b([A-Z]|Mr|Mrs|Ms|Dr|St|Sr|Jr|vs|No)\.(?=[A-Z]| [A-Z\d])/g, '$1\u0002')
-    .replace(VERSE_ENDS, '$1\u0001')
-    .split('\u0001')
+    .replace(/\b([A-Z]|Mr|Mrs|Ms|Dr|St|Sr|Jr|vs|No)\.(?=[A-Z]| [A-Z\d])/g, '$1\uE002')
+    .replace(VERSE_ENDS, '$1\uE001')
+    .split('\uE001')
     .flatMap((run) => run.match(/(?:"[^"]*"|“[^”]*”|\([^)]*\)|[^.!?"“(]|["“(])+[.!?]*["”’)]*/g) || [])
-    .map((x) => x.replace(/\u0002/g, '.').trim())
+    .map((x) => x.replace(/\uE002/g, '.').trim())
     .filter(Boolean);
 const QUOTE = /"[^"]+"\s*\([^)]*\d+:\d+[^)]*\)/;
 const AGAIN = 0.62;

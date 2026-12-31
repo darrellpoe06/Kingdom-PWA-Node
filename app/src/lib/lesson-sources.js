@@ -9,7 +9,7 @@
 // reads that record. Nothing here guesses a name: a source with no public
 // card is shown as its link and nothing more.
 // =============================================================================
-import RECORD from './living-lessons-sources.json';
+import RECORD from './living-lessons-sources.json' with { type: 'json' };
 
 /** The record key of a lesson id: 'll460-understanding-...' -> 'll460'. Pure. */
 export const sourceKey = (lessonId) => (/^(ll\d+)-/.exec(String(lessonId || '')) || [])[1] || '';
@@ -36,9 +36,20 @@ export function makerName(maker) {
     .replace(/[\u{10000}-\u{1FFFF}]/gu, '')
     .replace(/[^\p{L}\p{M}\p{N}\s.'’&:-]/gu, '')
     .trim();
-  return !/\p{L}/u.test(n) || /^(?:An?|Some) [a-z]|instagram|facebook|cable news|^youtube|^unknown|(?:recording|broadcast|creator|account|panel)$/iu.test(n.replace(/^A(?=n? [A-Z])/, 'X')) ? '' : n;
+  return !/\p{L}/u.test(n) ||
+    /^(?:An?|Some) [a-z]|instagram|facebook|cable news|^youtube|^unknown|(?:recording|broadcast|creator|account|panel)$/iu.test(
+      n.replace(/^A(?=n? [A-Z])/, 'X')
+    )
+    ? ''
+    : n;
 }
-export const makersOf = (lessonId, record = RECORD) => [...new Set(sourcesOf(lessonId, record).map((s) => makerName(s.maker)).filter(Boolean))];
+export const makersOf = (lessonId, record = RECORD) => [
+  ...new Set(
+    sourcesOf(lessonId, record)
+      .map((s) => makerName(s.maker))
+      .filter(Boolean)
+  ),
+];
 const both = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 
 /**
