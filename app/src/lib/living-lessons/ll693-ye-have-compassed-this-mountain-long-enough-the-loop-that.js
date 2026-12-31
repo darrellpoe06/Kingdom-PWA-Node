@@ -18,21 +18,32 @@ export default {
   title: 'Ye Have Compassed This Mountain Long Enough: The Loop That Stopped the Church’s Network',
   bigIdea: `YE HAVE COMPASSED THIS MOUNTAIN LONG ENOUGH: THE LOOP THAT STOPPED THE CHURCH’S NETWORK. One extra cable sent the same messages around in a circle until the whole church went quiet. This lesson shows how a loop works, how this one was found and fixed, and Who breaks the circles we cannot break. "Ye have compassed this mountain long enough: turn you northward." (Deuteronomy 2:3)`,
   inApp: `This week, do four things. Read Deuteronomy 2:3 and name one circle you are ready to leave. Read Proverbs 26:20 and let one story stop with you. Read 1 Corinthians 14:40 and tag both ends of one cord at home or at church. Read Galatians 6:1 and speak gently to somebody who made a mistake. Provenance, stated plainly: this lesson was asked for by Darrell Poe on December 31, 2026. The times come from checks made that afternoon and from what he reported at the closet; that a technician plugged the cable in while troubleshooting is his account. The hospital story was read in CIO magazine’s report.`,
-  anchor: { ref: 'Deuteronomy 2:3', theme: `The lesson moves from a circle to a turn: the way and the rest King Jesus gives (John 14:6; Matthew 6:7, 11:28); what a loop is (Ecclesiastes 1:6) and why all feel it (1 Corinthians 12:26, 5:6; James 3:5); Israel at Seir, in its place (Deuteronomy 1:2, 2:1-7; Hebrews 3:19); finding the fault by order and proof (Joshua 7:14; 1 Thessalonians 5:21; Nehemiah 2:13; Proverbs 25:2, 18:13); removing before restarting (Proverbs 28:13); the one who slipped (Galatians 6:1-2); order that holds (1 Corinthians 14:40; Proverbs 22:3; Habakkuk 2:2); loops of the heart (Judges 2:18-19; Proverbs 26:20; Philippians 4:6-7; Lamentations 3:40; Psalms 119:59); and the Lamb who was offered once (Hebrews 9:12, 10:11-14).` },
-  benefits: [`You learn what a network loop is and why one cable can quiet a whole building: "whether one member suffer, all the members suffer with it" (1 Corinthians 12:26)`,
-`You learn to find trouble one step at a time: "Prove all things; hold fast that which is good" (1 Thessalonians 5:21)`,
-`You learn how to treat the person who made the mistake: "restore such an one in the spirit of meekness" (Galatians 6:1)`,
-`You leave with one circle to turn from: "Ye have compassed this mountain long enough: turn you northward" (Deuteronomy 2:3)`],
-  stories: [{kind: `parable`,
-tone: `light`,
-title: `The Announcement That Would Not Sit Down`,
-body: `This is an openly made-up story. At the Tuesday supper Deacon Freeman stood up and said, The pie is ready. Sister Lorraine was hard of hearing, so she said it louder for her end of the table. Little Isaac thought that was a new announcement, so he ran and told the kitchen. The kitchen told the hallway. The hallway came in and told Deacon Freeman, who was so pleased to hear it that he stood up and said, The pie is ready. This went on for eleven minutes. People tried to say grace, ask for a fork, and find a lost shoe, and nobody could get a word in. At last a girl named Naomi, who was seven, put one hand gently over Isaac’s mouth. The kitchen heard nothing. The hallway heard nothing. The room got quiet, and everybody looked at the table. The pie was gone, because the men from the parking lot had only needed to hear it once. Here is the point. Nobody was being bad. They were all being helpful, in a circle. This week, when a story comes around to you, be the one who does not send it on. "Where no wood is, there the fire goeth out: so where there is no talebearer, the strife ceaseth." (Proverbs 26:20)`,
-verse: `Proverbs 26:20`},
-{kind: `parable`,
-tone: `solemn`,
-title: `The Lantern Keeper’s Two Ropes`,
-body: `This is an openly made-up story, told the way a grandfather in a fishing village in Ghana might tell it. Between the harbor and the hill ran a rope with a bell on it. When a boat was in trouble, the harbor pulled and the hill came running. One night young Kofi, wanting to help, tied a second rope between the two bells, so that no call would ever be missed. The first pull rang the hill. The hill’s bell pulled the harbor’s. The harbor’s bell pulled the hill’s, and all night long the bells rang each other. The village ran up and ran down until they were too tired to run. When a real boat called near morning, no one could tell its ringing from the rest. The boat came in, battered, with every man alive. The old keeper cut the second rope and found Kofi weeping behind the nets. He did not call the village to look. He sat down beside him and said, I tied a worse knot than that at your age. Tomorrow you will show the others how to tie it right. Here is the point. The boy’s heart was good and his rope was wrong, and the keeper mended both. This week, when somebody’s help makes trouble, take out the rope and keep the boy. "Brethren, if a man be overtaken in a fault, ye which are spiritual, restore such an one in the spirit of meekness; considering thyself, lest thou also be tempted." (Galatians 6:1)`,
-verse: `Galatians 6:1`}],
+  anchor: {
+    ref: 'Deuteronomy 2:3',
+    theme: `The lesson moves from a circle to a turn: the way and the rest King Jesus gives (John 14:6; Matthew 6:7, 11:28); what a loop is (Ecclesiastes 1:6) and why all feel it (1 Corinthians 12:26, 5:6; James 3:5); Israel at Seir, in its place (Deuteronomy 1:2, 2:1-7; Hebrews 3:19); finding the fault by order and proof (Joshua 7:14; 1 Thessalonians 5:21; Nehemiah 2:13; Proverbs 25:2, 18:13); removing before restarting (Proverbs 28:13); the one who slipped (Galatians 6:1-2); order that holds (1 Corinthians 14:40; Proverbs 22:3; Habakkuk 2:2); loops of the heart (Judges 2:18-19; Proverbs 26:20; Philippians 4:6-7; Lamentations 3:40; Psalms 119:59); and the Lamb who was offered once (Hebrews 9:12, 10:11-14).`,
+  },
+  benefits: [
+    `You learn what a network loop is and why one cable can quiet a whole building: "whether one member suffer, all the members suffer with it" (1 Corinthians 12:26)`,
+    `You learn to find trouble one step at a time: "Prove all things; hold fast that which is good" (1 Thessalonians 5:21)`,
+    `You learn how to treat the person who made the mistake: "restore such an one in the spirit of meekness" (Galatians 6:1)`,
+    `You leave with one circle to turn from: "Ye have compassed this mountain long enough: turn you northward" (Deuteronomy 2:3)`,
+  ],
+  stories: [
+    {
+      kind: `parable`,
+      tone: `light`,
+      title: `The Announcement That Would Not Sit Down`,
+      body: `This is an openly made-up story. At the Tuesday supper Deacon Freeman stood up and said, The pie is ready. Sister Lorraine was hard of hearing, so she said it louder for her end of the table. Little Isaac thought that was a new announcement, so he ran and told the kitchen. The kitchen told the hallway. The hallway came in and told Deacon Freeman, who was so pleased to hear it that he stood up and said, The pie is ready. This went on for eleven minutes. People tried to say grace, ask for a fork, and find a lost shoe, and nobody could get a word in. At last a girl named Naomi, who was seven, put one hand gently over Isaac’s mouth. The kitchen heard nothing. The hallway heard nothing. The room got quiet, and everybody looked at the table. The pie was gone, because the men from the parking lot had only needed to hear it once. Here is the point. Nobody was being bad. They were all being helpful, in a circle. This week, when a story comes around to you, be the one who does not send it on. "Where no wood is, there the fire goeth out: so where there is no talebearer, the strife ceaseth." (Proverbs 26:20)`,
+      verse: `Proverbs 26:20`,
+    },
+    {
+      kind: `parable`,
+      tone: `solemn`,
+      title: `The Lantern Keeper’s Two Ropes`,
+      body: `This is an openly made-up story, told the way a grandfather in a fishing village in Ghana might tell it. Between the harbor and the hill ran a rope with a bell on it. When a boat was in trouble, the harbor pulled and the hill came running. One night young Kofi, wanting to help, tied a second rope between the two bells, so that no call would ever be missed. The first pull rang the hill. The hill’s bell pulled the harbor’s. The harbor’s bell pulled the hill’s, and all night long the bells rang each other. The village ran up and ran down until they were too tired to run. When a real boat called near morning, no one could tell its ringing from the rest. The boat came in, battered, with every man alive. The old keeper cut the second rope and found Kofi weeping behind the nets. He did not call the village to look. He sat down beside him and said, I tied a worse knot than that at your age. Tomorrow you will show the others how to tie it right. Here is the point. The boy’s heart was good and his rope was wrong, and the keeper mended both. This week, when somebody’s help makes trouble, take out the rope and keep the boy. "Brethren, if a man be overtaken in a fault, ye which are spiritual, restore such an one in the spirit of meekness; considering thyself, lest thou also be tempted." (Galatians 6:1)`,
+      verse: `Galatians 6:1`,
+    },
+  ],
   lesson: `YE HAVE COMPASSED THIS MOUNTAIN LONG ENOUGH: THE LOOP THAT STOPPED THE CHURCH’S NETWORK.
 
 THE ISSUE. One cable in the wrong place sent the same messages around in a circle until every computer in the church lost the network. How do you find a circle, and how do you get out of one?
@@ -74,7 +85,8 @@ WEIGHED BY THE WORD. A loop repeats what is false and what is true with the same
 FAITHFUL STEWARDS. The network carries the Word to people who cannot be in the room. Keeping its closet neat is service. "As every man hath received the gift, even so minister the same one to another, as good stewards of the manifold grace of God." (1 Peter 4:10) "Be thou diligent to know the state of thy flocks, and look well to thy herds." (Proverbs 27:23).
 
 TALK ABOUT IT TOGETHER. Parents, ask your children what goes around and around in your house, and read Deuteronomy 2:3 together. Ask your parents or grandparents about a circle they were stuck in and how Yahweh turned them. Read Galatians 6:1 with a friend and talk about how you want to be treated when the mistake is yours.`,
-  levels: {child: `YE HAVE COMPASSED THIS MOUNTAIN LONG ENOUGH: THE LOOP THAT STOPPED THE CHURCH’S NETWORK.
+  levels: {
+    child: `YE HAVE COMPASSED THIS MOUNTAIN LONG ENOUGH: THE LOOP THAT STOPPED THE CHURCH’S NETWORK.
 
 THE ISSUE. At church one day, all the computers stopped at the same time. No one could send a thing. Nothing was broken! So what was wrong?
 
@@ -103,7 +115,7 @@ WHY DOES YAHWEH LET US GO AROUND? He wants us to see that we need Him. Then we t
 WEIGHED BY THE WORD. If we say a thing ten times, is it true? No. We test it. If a friend makes a mistake, do we shame him? No. We help him up.
 
 TALK ABOUT IT TOGETHER. Parents, ask your children to walk in a circle and then to turn when you say turn, and read Deuteronomy 2:3. Ask your parents or grandparents how they stop a fight that goes around and around. Read Galatians 6:1 with a friend and talk about how you can be gentle.`,
-youth: `YE HAVE COMPASSED THIS MOUNTAIN LONG ENOUGH: THE LOOP THAT STOPPED THE CHURCH’S NETWORK.
+    youth: `YE HAVE COMPASSED THIS MOUNTAIN LONG ENOUGH: THE LOOP THAT STOPPED THE CHURCH’S NETWORK.
 
 THE ISSUE. Have you ever had the same fight with the same person about the same thing for the fifth time? The church’s network did something like that, and it knocked every computer offline. What is a loop, and how do you get out?
 
@@ -138,7 +150,7 @@ OTHER LESSONS. L537 is about the one offering, L549 is about restoring people ge
 WEIGHED BY THE WORD. Hearing something a hundred times does not make it true. Test it, put things in order, be gentle with the one who slipped, and turn when Yahweh says turn.
 
 TALK ABOUT IT TOGETHER. Parents, ask your kids which argument at home keeps coming back, and read Proverbs 26:20 together. Ask your parents or grandparents what finally got them out of a bad habit. Read Deuteronomy 2:3 with a friend and talk about one turn each of you needs to make this week.`,
-teen: `YE HAVE COMPASSED THIS MOUNTAIN LONG ENOUGH: THE LOOP THAT STOPPED THE CHURCH’S NETWORK.
+    teen: `YE HAVE COMPASSED THIS MOUNTAIN LONG ENOUGH: THE LOOP THAT STOPPED THE CHURCH’S NETWORK.
 
 THE ISSUE. A church network once worked so hard at repeating itself that no message got through. How do you tell motion from progress, and what does it take to break a cycle?
 
@@ -175,7 +187,7 @@ OTHER LESSONS. L537 covers the one offering, L549 covers restoring in meekness, 
 WEIGHED BY THE WORD. A loop amplifies whatever enters it, true or false. So popularity and repetition prove nothing. What stands is what has been tested, set in order, and handled with mercy.
 
 TALK ABOUT IT TOGETHER. Parents, ask your children which cycle in your home they would unplug first, and listen before you answer (Proverbs 18:13). Ask your parents or grandparents what they repeated for years before they turned. Read Hebrews 10:11-12 with a friend and talk about what it means that He sat down.`,
-senior: `YE HAVE COMPASSED THIS MOUNTAIN LONG ENOUGH: THE LOOP THAT STOPPED THE CHURCH’S NETWORK.
+    senior: `YE HAVE COMPASSED THIS MOUNTAIN LONG ENOUGH: THE LOOP THAT STOPPED THE CHURCH’S NETWORK.
 
 THE ISSUE. Many of us know the same quarrel, the same worry at two in the morning, the same promise renewed each January. How does one recognize a circle, and how is one delivered from it?
 
@@ -209,72 +221,83 @@ RELATED LESSONS. L537 considers the one offering, L549 considers restoration in 
 
 WEIGHED BY THE WORD. Repetition lends familiarity, and familiarity is easily mistaken for truth. The Word requires testing, order, gentleness toward the fallen, and obedience when Yahweh says that we have gone around long enough.
 
-TALK ABOUT IT TOGETHER. Parents and grandparents, ask your children and grandchildren to help you label one set of cords or papers this week, and read 1 Corinthians 14:40 while you work. Ask your parents, if they are living, or an elder of the church, when Yahweh told them it had been long enough. Read Deuteronomy 2:1-7 with a friend and talk about one circle each of you is ready to leave.`},
-  quiz: {questions: [{q: `What did Yahweh tell Israel after they had gone around mount Seir many days?`,
-options: [`Go around once more`,
-`Ye have compassed this mountain long enough`,
-`Return to Egypt`],
-answer: 1,
-explain: `"Ye have compassed this mountain long enough: turn you northward." (Deuteronomy 2:3) Compassed means went around. Then He told them which way to turn.`},
-{q: `Why does a loop fill up a network?`,
-options: [`The same messages are copied around and around and never stop`,
-`The cable is too long`,
-`The computers are old`],
-answer: 0,
-explain: `The switch copies a message for everybody each time it comes back. "it whirleth about continually" (Ecclesiastes 1:6)`},
-{q: `What did King Jesus say He is?`,
-options: [`One way among many`,
-`A teacher of ways`,
-`The way, the truth, and the life`],
-answer: 2,
-explain: `"Jesus saith unto him, I am the way, the truth, and the life: no man cometh unto the Father, but by me." (John 14:6) A circle has no way out of it. He is the way.`},
-{q: `One cable was in one closet. Why did the whole church feel it?`,
-options: [`Every room had its own loop`,
-`They all share one network`,
-`The power went out`],
-answer: 1,
-explain: `"And whether one member suffer, all the members suffer with it; or one member be honoured, all the members rejoice with it." (1 Corinthians 12:26) What is joined is hurt together and helped together.`},
-{q: `What is the best way to find a loop?`,
-options: [`Unplug one cable, wait, and look`,
-`Unplug everything at once`,
-`Buy a new switch`],
-answer: 0,
-explain: `"Prove all things; hold fast that which is good." (1 Thessalonians 5:21) Change one thing at a time and you learn which one it was.`},
-{q: `Why would restarting the switch not have been enough by itself?`,
-options: [`Switches cannot be restarted`,
-`It takes a full day`,
-`The bad cable would still be plugged in`],
-answer: 2,
-explain: `"He that covereth his sins shall not prosper: but whoso confesseth and forsaketh them shall have mercy." (Proverbs 28:13) Name it, and leave it. Then start again.`},
-{q: `The sound board was missing too. How did we learn the loop was not the cause?`,
-options: [`Somebody guessed`,
-`A record from before the trouble showed it was already missing`,
-`The board was new`],
-answer: 1,
-explain: `"He that answereth a matter before he heareth it, it is folly and shame unto him." (Proverbs 18:13) Look at the times before you decide.`},
-{q: `How are we told to treat a brother overtaken in a fault?`,
-options: [`Restore him in the spirit of meekness`,
-`Tell everyone his name`,
-`Send him away`],
-answer: 0,
-explain: `"Brethren, if a man be overtaken in a fault, ye which are spiritual, restore such an one in the spirit of meekness; considering thyself, lest thou also be tempted." (Galatians 6:1) A team that restores people hears the truth sooner.`},
-{q: `What happens to strife where there is no talebearer?`,
-options: [`It grows`,
-`It moves to another house`,
-`It ceases`],
-answer: 2,
-explain: `"Where no wood is, there the fire goeth out: so where there is no talebearer, the strife ceaseth." (Proverbs 26:20) A rumor is a loop, and you can be the one who does not pass it on.`},
-{q: `How many times did Christ offer Himself for sins?`,
-options: [`Every year`,
-`Once`,
-`Every day`],
-answer: 1,
-explain: `"But this man, after he had offered one sacrifice for sins for ever, sat down on the right hand of God;" (Hebrews 10:12) The priests stood because the work was never done. He sat down.`}]},
-  facilitator: {talkingPoints: [`Act the loop out before you explain it. Stand people in a ring, pass a slip that says, for everybody, and have each one copy it and pass it on. Then try to send one real message across. Take one person out of the ring and let the room feel the quiet (1 Corinthians 12:26).`,
-`Handle Deuteronomy 2:3 in its place. The forty years were a judgment for unbelief (Numbers 14:33-34; Hebrews 3:19), and the cable was an honest mistake. The shared point is the turn. Say too that Achan was found because of sin (Joshua 7); only the way of searching is borrowed.`,
-`Do not name the technician and do not let the room guess. Teach restoring in meekness (Galatians 6:1). If someone speaks of a cycle of addiction or harm at home, stop, listen, and connect them with help that day. Close on the Lamb who was offered once (Hebrews 10:12).`],
-howToRun: `About 40 minutes: 5 on the issue and what King Jesus says, 10 on acting out the loop and what happened, 10 on the mountain, finding the fault and removing it, 10 on the technician, order and the loops without wires, and 5 on the Lamb and the closing conversation.`,
-discussionPrompts: [`What is the difference between being busy and getting somewhere?`,
-`When you made a mistake that hurt everybody, what did you need to hear?`,
-`Which cable is still plugged in?`]},
+TALK ABOUT IT TOGETHER. Parents and grandparents, ask your children and grandchildren to help you label one set of cords or papers this week, and read 1 Corinthians 14:40 while you work. Ask your parents, if they are living, or an elder of the church, when Yahweh told them it had been long enough. Read Deuteronomy 2:1-7 with a friend and talk about one circle each of you is ready to leave.`,
+  },
+  quiz: {
+    questions: [
+      {
+        q: `What did Yahweh tell Israel after they had gone around mount Seir many days?`,
+        options: [`Go around once more`, `Ye have compassed this mountain long enough`, `Return to Egypt`],
+        answer: 1,
+        explain: `"Ye have compassed this mountain long enough: turn you northward." (Deuteronomy 2:3) Compassed means went around. Then He told them which way to turn.`,
+      },
+      {
+        q: `Why does a loop fill up a network?`,
+        options: [`The same messages are copied around and around and never stop`, `The cable is too long`, `The computers are old`],
+        answer: 0,
+        explain: `The switch copies a message for everybody each time it comes back. "it whirleth about continually" (Ecclesiastes 1:6)`,
+      },
+      {
+        q: `What did King Jesus say He is?`,
+        options: [`One way among many`, `A teacher of ways`, `The way, the truth, and the life`],
+        answer: 2,
+        explain: `"Jesus saith unto him, I am the way, the truth, and the life: no man cometh unto the Father, but by me." (John 14:6) A circle has no way out of it. He is the way.`,
+      },
+      {
+        q: `One cable was in one closet. Why did the whole church feel it?`,
+        options: [`Every room had its own loop`, `They all share one network`, `The power went out`],
+        answer: 1,
+        explain: `"And whether one member suffer, all the members suffer with it; or one member be honoured, all the members rejoice with it." (1 Corinthians 12:26) What is joined is hurt together and helped together.`,
+      },
+      {
+        q: `What is the best way to find a loop?`,
+        options: [`Unplug one cable, wait, and look`, `Unplug everything at once`, `Buy a new switch`],
+        answer: 0,
+        explain: `"Prove all things; hold fast that which is good." (1 Thessalonians 5:21) Change one thing at a time and you learn which one it was.`,
+      },
+      {
+        q: `Why would restarting the switch not have been enough by itself?`,
+        options: [`Switches cannot be restarted`, `It takes a full day`, `The bad cable would still be plugged in`],
+        answer: 2,
+        explain: `"He that covereth his sins shall not prosper: but whoso confesseth and forsaketh them shall have mercy." (Proverbs 28:13) Name it, and leave it. Then start again.`,
+      },
+      {
+        q: `The sound board was missing too. How did we learn the loop was not the cause?`,
+        options: [`Somebody guessed`, `A record from before the trouble showed it was already missing`, `The board was new`],
+        answer: 1,
+        explain: `"He that answereth a matter before he heareth it, it is folly and shame unto him." (Proverbs 18:13) Look at the times before you decide.`,
+      },
+      {
+        q: `How are we told to treat a brother overtaken in a fault?`,
+        options: [`Restore him in the spirit of meekness`, `Tell everyone his name`, `Send him away`],
+        answer: 0,
+        explain: `"Brethren, if a man be overtaken in a fault, ye which are spiritual, restore such an one in the spirit of meekness; considering thyself, lest thou also be tempted." (Galatians 6:1) A team that restores people hears the truth sooner.`,
+      },
+      {
+        q: `What happens to strife where there is no talebearer?`,
+        options: [`It grows`, `It moves to another house`, `It ceases`],
+        answer: 2,
+        explain: `"Where no wood is, there the fire goeth out: so where there is no talebearer, the strife ceaseth." (Proverbs 26:20) A rumor is a loop, and you can be the one who does not pass it on.`,
+      },
+      {
+        q: `How many times did Christ offer Himself for sins?`,
+        options: [`Every year`, `Once`, `Every day`],
+        answer: 1,
+        explain: `"But this man, after he had offered one sacrifice for sins for ever, sat down on the right hand of God;" (Hebrews 10:12) The priests stood because the work was never done. He sat down.`,
+      },
+    ],
+  },
+  facilitator: {
+    talkingPoints: [
+      `Act the loop out before you explain it. Stand people in a ring, pass a slip that says, for everybody, and have each one copy it and pass it on. Then try to send one real message across. Take one person out of the ring and let the room feel the quiet (1 Corinthians 12:26).`,
+      `Handle Deuteronomy 2:3 in its place. The forty years were a judgment for unbelief (Numbers 14:33-34; Hebrews 3:19), and the cable was an honest mistake. The shared point is the turn. Say too that Achan was found because of sin (Joshua 7); only the way of searching is borrowed.`,
+      `Do not name the technician and do not let the room guess. Teach restoring in meekness (Galatians 6:1). If someone speaks of a cycle of addiction or harm at home, stop, listen, and connect them with help that day. Close on the Lamb who was offered once (Hebrews 10:12).`,
+    ],
+    howToRun: `About 40 minutes: 5 on the issue and what King Jesus says, 10 on acting out the loop and what happened, 10 on the mountain, finding the fault and removing it, 10 on the technician, order and the loops without wires, and 5 on the Lamb and the closing conversation.`,
+    discussionPrompts: [
+      `What is the difference between being busy and getting somewhere?`,
+      `When you made a mistake that hurt everybody, what did you need to hear?`,
+      `Which cable is still plugged in?`,
+    ],
+  },
 };
