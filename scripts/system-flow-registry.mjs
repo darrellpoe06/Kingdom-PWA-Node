@@ -1099,6 +1099,7 @@ const NODES = [
     purpose: 'Riders ask for a ride, and the coordinator answers with a driver, a van and a time.',
     writes: [
       { res: 'db:bus_drivers', file: 'app/src/lib/bus-ministry-sync.js', token: "from('bus_drivers').insert" },
+      { res: 'db:bus_schedule', file: 'app/src/lib/bus-ministry-sync.js', token: "from('bus_schedule')" },
       { res: 'db:bus_ride_requests', file: 'app/src/lib/bus-ministry-sync.js', token: "from('bus_ride_requests').insert" },
     ],
     reads: [
