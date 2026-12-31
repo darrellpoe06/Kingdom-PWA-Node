@@ -28,7 +28,11 @@ A gift of clothes rings whoever runs the ministry, and the answer rings the give
 | Where | What | Next |
 | --- | --- | --- |
 | Every surface | Messages, rides, joining, serving, team notes, clothes, a home not matched | done |
+| Every person | The giver, whoever runs the ministry, and everybody each other kind is for | done |
+| Not in the app yet | Nothing found |  done |
 | What was already there | Every other kind, its words and who hears it | kept |
+| What could be lost | Nothing: the gifts were saved | done |
+| Every road in | Every place in the app that asks for a ring | done |
 | When it fails | The page still shows it | as before |
 | Who watches it | `every-bell-the-app-asks-for-rings.test.js` | done |
 | Signed in as them | A real gift and a real phone | open: Darrell; re-review: 2027-01-04 |
