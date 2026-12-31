@@ -62,8 +62,20 @@ export async function answerGift(id, answer, many, note) {
   if (r.ok && r.data === true) ringFor('clothes', id);
   return r.ok && r.data !== true ? { ok: false, why: 'answered' } : r;
 }
+/** The day and time we come for it. The giver is told, and told again if it changes. */
+export async function setPickup(id, day, clock) {
+  const r = await ask('clothes_pickup', { p_gift: id, p_day: day, p_clock: clock });
+  if (r.ok && r.data === true) ringFor('clothes', id);
+  return r.ok && r.data !== true ? { ok: false, why: 'pickup' } : r;
+}
+/** Pure. 'Saturday, January 9 at 2:00 PM' on the church's own clock. */
+export const pickupWords = (at) => {
+  const on = (o) => new Date(at).toLocaleString('en-US', { timeZone: 'America/Chicago', ...o });
+  return `${on({ weekday: 'long', month: 'long', day: 'numeric' })} at ${on({ hour: 'numeric', minute: '2-digit' })}`;
+};
 /** Pure. Where a gift stands, in words for the person who gave it. */
 export function whereItIs(g) {
+  if (g.status === 'offered' && g.pickup_at) return `We are coming for it ${pickupWords(g.pickup_at)}. If that does not work, call the church office.`;
   if (g.status === 'offered') return 'Waiting for the clothes ministry to say it came.';
   if (g.status === 'not-this') return 'The clothes ministry could not use this one.';
   if (g.came === null || g.came === undefined) return 'It came. Thank you.';
@@ -76,6 +88,7 @@ export const whyNot = (why = '') =>
   ({
     picture: 'The picture did not go through, so nothing was sent. Try again, or send it without the picture.',
     'signed-out': 'Sign in first, so the clothes ministry can thank you.',
+    pickup: 'Choose a day and a time that have not passed.',
     answered: 'Somebody already answered this one.',
     many: 'That is a lot for one day. Send the rest tomorrow, or call the church office.',
   })[why] || 'That did not go through. Nothing was lost on this screen. Please try again.';

@@ -1,7 +1,7 @@
 // The clothes ministry (DR-2586): give something to a person, write down what came in, know the people, and see how it is spread.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import * as clothes from '../../lib/clothes-ministry.js';
-import { answerGift, whyNot } from '../../lib/clothes-giving.js';
+import { answerGift, setPickup, whyNot } from '../../lib/clothes-giving.js';
 import { CARD, BTN, ON } from '../wall/wall-look.js';
 import GiveOut from './GiveOut.jsx';
 import BeingGiven from './BeingGiven.jsx';
@@ -17,7 +17,7 @@ const PARTS = [
   ['spread', 'How it is spread'],
 ];
 
-const ROADS = { ...clothes, answerGift };
+const ROADS = { ...clothes, answerGift, setPickup };
 
 export default function ClothesMinistry({ io = ROADS, now = clothes.today() }) {
   const [part, setPart] = useState('give');
@@ -41,7 +41,7 @@ export default function ClothesMinistry({ io = ROADS, now = clothes.today() }) {
     setSaid('');
     const r = await go();
     await read();
-    setSaid(r.ok ? done : r.why === 'answered' ? whyNot(r.why) : clothes.plainWhy(r.why));
+    setSaid(r.ok ? done : r.why === 'answered' || r.why === 'pickup' ? whyNot(r.why) : clothes.plainWhy(r.why));
     return r;
   };
   const open = (id, where) => {
