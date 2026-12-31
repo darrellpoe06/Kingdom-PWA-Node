@@ -13,7 +13,17 @@ vi.mock('../modules/properties/cloud.js', async (real) => {
     ...quiet,
     loadMyDoors: async () => ({
       ok: true,
-      doors: [{ id: 'd1', instance_id: 'inst', rental_id: 'u1', rental_ref: '12-maple', property_label: '12 Maple Example', tenant_name: 'Tess Example', status: 'active' }],
+      doors: [
+        {
+          id: 'd1',
+          instance_id: 'inst',
+          rental_id: 'u1',
+          rental_ref: '12-maple',
+          property_label: '12 Maple Example',
+          tenant_name: 'Tess Example',
+          status: 'active',
+        },
+      ],
     }),
     loadMyRentals: async () => ({ ok: true, rentals: [rental] }),
     loadMyGrants: async () => ({ ok: true, grants: [] }),
@@ -49,7 +59,12 @@ vi.mock('../modules/properties/people-cloud.js', async (real) => ({
 }));
 vi.mock('../lib/supabase.js', async (real) => {
   const client = new Proxy(
-    { auth: { getSession: async () => ({ data: { session: { user: { id: 'me' } } } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) } },
+    {
+      auth: {
+        getSession: async () => ({ data: { session: { user: { id: 'me' } } } }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+      },
+    },
     { get: (t, k) => (k in t ? t[k] : () => client.quiet) }
   );
   const quiet = new Proxy(function () {}, {
@@ -61,7 +76,19 @@ vi.mock('../lib/supabase.js', async (real) => {
   return { ...m, default: client, supabase: client };
 });
 function person(id, display_name) {
-  return { id, instance_id: 'inst', tenancy_id: null, scope_ref: '*', role_label: 'manager', email: `${id}@example.test`, display_name, capabilities: ['tenant.message'], revoked: false, claimed_at: '2026-12-01T00:00:00Z', claimed_by: `u-${id}` };
+  return {
+    id,
+    instance_id: 'inst',
+    tenancy_id: null,
+    scope_ref: '*',
+    role_label: 'manager',
+    email: `${id}@example.test`,
+    display_name,
+    capabilities: ['tenant.message'],
+    revoked: false,
+    claimed_at: '2026-12-01T00:00:00Z',
+    claimed_by: `u-${id}`,
+  };
 }
 const { default: PropertiesApp } = await import('../modules/properties/PropertiesApp.jsx');
 
