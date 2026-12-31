@@ -14988,6 +14988,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-31-saved-name-shows",
+      "date": "2026-12-31",
+      "task": "A saved name shows at once in Poe Properties",
+      "drs": [
+        "DR-2600"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "dr-1907-supabase-installer-docker-path",
       "date": "2026-12-15",
       "task": "Trace services-sync FAILED: supabase to a bare docker call, fix the installer, close the hole in the docker path guard",
