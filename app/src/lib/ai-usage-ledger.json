@@ -10286,6 +10286,21 @@
       "notes": "Built after the clock was found wiped for a week and the NAS could not reach the tower. Proven on the box by removing the clock and firing the guard."
     },
     {
+      "id": "2026-12-31-say-it-once",
+      "date": "2026-12-31",
+      "task": "A lesson says a thing once and names who said it first",
+      "drs": [
+        "DR-2596"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 50,
+      "estimateWithoutAiHours": 180,
+      "notes": ""
+    },
+    {
       "id": "ll519-peace-be-still",
       "date": "2026-12-20",
       "task": "L519 Peace, Be Still (DR-2116)",

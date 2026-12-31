@@ -2,13 +2,15 @@
 import React, { useContext, useEffect, useState } from 'react';
 import POINTS from '../../lib/lesson-points.json';
 import { pointKeyOf, shortTitle, withNamedPoints } from '../../lib/lesson-named.js';
-import { lessonUrl } from '../../lib/lesson-links.js';
+import { lessonHere } from '../../lib/lesson-here.js';
+import { withCredit } from '../../lib/lesson-sources.js';
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 const CAME = 'poe-lesson-came-from';
 /** What the reader is in now: { courseKey, lessonId, title, open(courseKey, lessonId) }. */
 export const NamedLessonContext = React.createContext(null);
-export const withPoints = (text, lesson) => withNamedPoints(text, lesson, POINTS);
+/** The reading as it opens: who said it (DR-2596), and the main point of each lesson it names. */
+export const withPoints = (text, lesson) => withCredit(withNamedPoints(text, lesson, POINTS), lesson);
 
 function OpenIt({ to, className, children, onLeave, ...more }) {
   const here = useContext(NamedLessonContext);
@@ -19,7 +21,7 @@ function OpenIt({ to, className, children, onLeave, ...more }) {
     here.open(to.c, to.i);
   };
   return (
-    <a className={`${className} ${RING}`} href={lessonUrl({ courseKey: to.c, lessonId: to.i })} onClick={go} {...more}>
+    <a className={`${className} ${RING}`} href={lessonHere({ courseKey: to.c, lessonId: to.i })} onClick={go} {...more}>
       {children}
     </a>
   );

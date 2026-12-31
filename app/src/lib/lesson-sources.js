@@ -27,3 +27,34 @@ export function sourceLabel(s) {
   if (/instagram\.com/.test(s.link)) return 'a reel on Instagram';
   return 'the source';
 }
+
+/** A maker's name as it is said aloud: no notes in brackets, no signs. '' for a card that names nobody. Pure. */
+export function makerName(maker) {
+  const n = String(maker || '')
+    .replace(/\s*\(.*$/, '')
+    .split(/,| clipping /)[0]
+    .replace(/[\u{10000}-\u{1FFFF}]/gu, '')
+    .replace(/[^\p{L}\p{M}\p{N}\s.'’&:-]/gu, '')
+    .trim();
+  return !/\p{L}/u.test(n) || /^(?:An?|Some) [a-z]|instagram|facebook|cable news|^youtube|^unknown|(?:recording|broadcast|creator|account|panel)$/iu.test(n.replace(/^A(?=n? [A-Z])/, 'X')) ? '' : n;
+}
+export const makersOf = (lessonId, record = RECORD) => [...new Set(sourcesOf(lessonId, record).map((s) => makerName(s.maker)).filter(Boolean))];
+const both = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+
+/**
+ * Whoever said it is named before anything they said (DR-2596). Darrell 2026-12-31: "her name is only put at the end of the lesson. It
+ * should start out and say her name. We give credit where credit is due. She said it. She put it online." It stands after the title, on
+ * the screen and read aloud, and is left out where the lesson already opens with the name.
+ */
+export function withCredit(text, lesson, record = RECORD) {
+  if (typeof text !== 'string') return text;
+  const names = makersOf(lesson?.id, record);
+  if (!names.length) return text;
+  const paras = text.split(/\n\n+/);
+  const opening = paras.slice(0, 2).join(' ').slice(0, 900);
+  if (names.every((n) => opening.includes(n))) return text;
+  // The title may run on into the teaching: then the credit goes before it.
+  const at = paras.length > 1 && paras[0].length < 320 && /[.!?:]$/.test(paras[0].trim()) && !/["“]/.test(paras[0]) ? 1 : 0;
+  paras.splice(at, 0, `WHO WE HEARD. This came from ${both(names)}, who put it online. This lesson weighs it by the Word.`);
+  return paras.join('\n\n');
+}
