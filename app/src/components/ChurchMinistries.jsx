@@ -30,6 +30,8 @@ import { MinistryRoster } from './MinistryRoster.jsx';
 import { MinistryLeaders } from './MinistryLeads.jsx';
 import { loadMinistryLeaders } from '../lib/ministry-roster.js';
 import { groupedMinistries } from '../lib/ministry-groups.js';
+import { isChurchOfficeRole, useChurchAccess } from '../lib/church-access-store.js';
+import { opensClothes } from '../lib/church-areas.js';
 
 const CARD = 'border border-[#E8E4DC] bg-white p-3';
 const FIELD = 'w-full p-2 border border-[#E8E4DC] text-sm bg-white focus:outline focus:outline-2 focus:outline-[#B85838]';
@@ -45,14 +47,18 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
     if (!openRoster) loadMinistryLeaders().then((l) => alive && setLeaders(l)).catch(() => {});
     return () => { alive = false; };
   }, [openRoster]);
-  const shown = useMemo(() => CHURCH_MINISTRIES.filter((m) => matchesMinistry(m, query)), [query]);
-  const withPage = shown.filter((m) => m.surface);
-  const namedOnly = shown.filter((m) => !m.surface);
+  // A page kept for a few opens for them; everybody else is told whose it is, never that it does not exist.
+  const access = useChurchAccess();
+  const mayOpen = opensClothes(isChurchOfficeRole(access.role), access.capabilities);
+  const all = useMemo(() => CHURCH_MINISTRIES.map((m) => (m.keptFor && !mayOpen ? { ...m, surface: null, kept: true } : m)), [mayOpen]);
+  const shown = useMemo(() => all.filter((m) => matchesMinistry(m, query)), [all, query]);
+  const withPage = shown.filter((m) => m.surface || m.kept);
+  const namedOnly = shown.filter((m) => !m.surface && !m.kept);
   // THE LANDING (2026-11-12 redesign, DR-1458): the same registry sorted into
   // four families, each a card of doors. A ministry with a page opens it; one
   // without says so in the same words the tiles below use. Hidden while a
   // search narrows the list, so the search result is what the eye sees.
-  const families = useMemo(() => groupedMinistries(CHURCH_MINISTRIES), []);
+  const families = useMemo(() => groupedMinistries(all), [all]);
 
   const tile = (m) => (
     <div key={m.id} className={`${CARD} space-y-1.5`}>
@@ -68,14 +74,14 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
             Open {m.name}
           </button>
         ) : (
-          <span className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] self-center">No page in the app yet</span>
+          <span className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] self-center">{m.kept ? 'Opens for whoever runs it' : 'No page in the app yet'}</span>
         )}
         <button
           type="button"
           onClick={() => onFeedback && onFeedback(m.feedbackKey)}
           className={`${BTN} border border-[#B85838] text-[#B85838] hover:bg-[#B85838] hover:text-white`}
         >
-          {m.surface ? 'Tell us about it' : 'Tell us what it needs'}
+          {m.surface || m.kept ? 'Tell us about it' : 'Tell us what it needs'}
         </button>
         {/* EVERY ministry gets this, not only the ones with a page (DR-1052).
             A team without its own surface still has people on it, and before
@@ -143,10 +149,10 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
                           type="button"
                           onClick={() => onFeedback && onFeedback(m.feedbackKey)}
                           className="lc-fam-named focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
-                          title="No page in the app yet. Tell us what it needs."
+                          title={m.kept ? 'Opens for whoever runs it. Ask us about it.' : 'No page in the app yet. Tell us what it needs.'}
                           data-testid={`ministry-named-${m.id}`}
                         >
-                          {m.name} <small>no page yet</small>
+                          {m.name} <small>{m.kept ? 'for whoever runs it' : 'no page yet'}</small>
                         </button>
                       )}
                     </li>
