@@ -20,7 +20,14 @@ export const AROUND = Object.freeze({
     { is: 'thing', x: -5, y: 19.6, w: 10, h: 1.8, words: 'Sound booth' },
     { is: 'rail', x: -25, y: 23.4, w: 50, h: 0.3, words: '' },
     { is: 'words', x: -5, y: 23.9, w: 10, h: 1.4, words: 'Balcony' },
-    // Darrell marked these on the picture: the main doors, where most people come in, on the floor below the balcony.
+    // Darrell marked these on the picture: a door on each side wall, and the main doors, where most people come in, on the floor below
+    // the balcony. All of them lead out to the restrooms, and there is a restroom at each corner of the building.
+    { is: 'door', x: -25, y: -0.8, w: 1.6, h: 4.6, words: 'Door', turn: -90 },
+    { is: 'door', x: 23.4, y: -0.8, w: 1.6, h: 4.6, words: 'Door', turn: 90 },
+    { is: 'thing', x: -25, y: -9.7, w: 8.4, h: 1.8, words: 'Restrooms' },
+    { is: 'thing', x: 16.6, y: -9.7, w: 8.4, h: 1.8, words: 'Restrooms' },
+    { is: 'thing', x: -25, y: 32.2, w: 8.4, h: 1.8, words: 'Restrooms' },
+    { is: 'thing', x: 16.6, y: 32.2, w: 8.4, h: 1.8, words: 'Restrooms' },
     { is: 'door', x: -25, y: 28.4, w: 8.4, h: 1.8, words: 'Main doors' },
     { is: 'words', x: -25, y: 30.4, w: 8.4, h: 1.2, words: 'under the balcony', small: true },
     { is: 'door', x: 16.6, y: 28.4, w: 8.4, h: 1.8, words: 'Main doors' },
