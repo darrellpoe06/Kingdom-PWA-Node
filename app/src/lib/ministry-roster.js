@@ -165,7 +165,14 @@ export const MINISTRY_JOBS = Object.freeze([
   ['assistant', 'Assistant', 'Helps the leader run it, and covers when the leader is away.'],
   ['member', 'On the team', 'Serves when scheduled, and tells the leader early if they cannot.'],
 ]);
-export const jobWords = (job) => MINISTRY_JOBS.find(([k]) => k === job) || MINISTRY_JOBS[2];
+/** Two or more who lead are side by side: nobody is over or under another, and each is gone to directly (DR-2591). */
+const TOGETHER = {
+  leader: ['leader', 'Leads together', 'Leads side by side with the others. Go to them directly.'],
+  member: ['member', 'On the team', 'Serves when scheduled, and tells one of those who lead early if they cannot.'],
+};
+export const jobWords = (job, leaders = 1) => (leaders > 1 && TOGETHER[job]) || MINISTRY_JOBS.find(([k]) => k === job) || MINISTRY_JOBS[2];
+/** Pure. How many lead, from rows that carry a job. */
+export const howManyLead = (rows) => (rows || []).filter((r) => r.job === 'leader').length;
 
 const here = () => churchInstanceId();
 /** { media: [{ name, job, duties, picture, mine }] } for people in the church; {} when it could not be read. */
