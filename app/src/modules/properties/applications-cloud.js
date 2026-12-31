@@ -36,6 +36,29 @@ async function whoIsWaitingOnAnAnswer(client) {
   }
 }
 
+/** Questions asked before applying whose last word is still ours to answer, for the bell and the bar (DR-2582). It never throws. */
+export async function questionsWaiting(client = supabase) {
+  try {
+    const { data, error } = await client
+      .from('home_question_messages')
+      .select('id, question_id, from_role, sent_at, settled_at, home_questions(asker_name, rental_id, stopped_at)')
+      .order('sent_at', { ascending: false })
+      .limit(1000);
+    if (error) return no('read-failed', error);
+    const heard = new Set();
+    const waiting = [];
+    for (const m of Array.isArray(data) ? data : []) {
+      if (!m.question_id || heard.has(m.question_id)) continue;
+      heard.add(m.question_id);
+      const q = m.home_questions || {};
+      if (m.from_role === 'asker' && !m.settled_at && !q.stopped_at) waiting.push({ id: m.id, at: m.sent_at, name: q.asker_name, rental_id: q.rental_id });
+    }
+    return ok({ questions: waiting });
+  } catch (e) {
+    return no('unexpected', e);
+  }
+}
+
 /**
  * Every application this person may read (DR-2119). 0152's policy does the
  * scoping: the instance's own people and an application.review manager get

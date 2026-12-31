@@ -25,6 +25,7 @@ import { PAID_REASON, WAIT_REASON, moneyDay, today, whoHasIt } from './waiting-l
 import { finishText, statusText, someoneElseChosen } from './application-status.js';
 import TheirSide from './TheirSide.jsx';
 import { TheirTalk } from './ApplicationTalk.jsx';
+import HomeQuestions from './HomeQuestions.jsx';
 import { tellTheApplicant } from './tell-the-landlord.js';
 import { PapersSent } from './ApplicationPapers.jsx';
 import { leftBlank } from './ApplicationFields.jsx';
@@ -443,6 +444,8 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
   };
 
   return (
+    <>
+    <HomeQuestions rentals={rentals} applications={state.applications} />
     <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3" data-testid="applications">
       <div className="flex flex-wrap items-baseline justify-between gap-3 mb-2">
         <h3 className="text-[0.625rem] uppercase tracking-[0.25em] font-semibold text-[#2F5D50]">Applications</h3>
@@ -503,5 +506,6 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
         </>
       )}
     </section>
+    </>
   );
 }

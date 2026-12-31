@@ -29,7 +29,7 @@ import { jobArrivals } from './assigned-work.js';
 import { homeName } from '../modules/properties/homes.js';
 import { isReviewerStranger } from './reviewer-lens.js';
 import {
-  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals, graceArrivals, newcomerArrivals, shopArrivals, claimArrivals, arrivalsAtDoor,
+  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, questionArrivals, tenantFormArrivals, graceArrivals, newcomerArrivals, shopArrivals, claimArrivals, arrivalsAtDoor,
   combineArrivals, loadSeen, saveSeen, markSeen, unseenArrivals, arrivalCount, badgeText, ringableIds, newSince,
   arrivalNotification, arrivalLanding, catalogArrivals, catalogSince, serviceArrivals,
   markIdSeen, markIdsSeen, stillWaiting, peekArrivalOpened, clearArrivalOpened, loadRung, addRung,
@@ -133,6 +133,7 @@ const defaultLoaders = {
   jobs: async () => (await import('./assigned-work.js')).loadMyAssignedWork,
   // Applications to rent (DR-2214); the database returns none to anyone but the landlord's own people.
   applications: async () => (await import('../modules/properties/applications-cloud.js')).loadApplications,
+  questions: async () => (await import('../modules/properties/applications-cloud.js')).questionsWaiting,
   homes: async (client) => {
     try {
       const { data } = await client.from('rentals').select('id, display_name, address, unit');
@@ -228,7 +229,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
     const state = {
       uid,
       seen: loadSeen(win.localStorage, uid),
-      parts: { message: null, lessons: [], queue: [], feedback: [], catalog: [], services: [], jobs: [], applications: [], tenantForms: [] },
+      parts: { message: null, lessons: [], queue: [], feedback: [], catalog: [], services: [], jobs: [], applications: [], questions: [], tenantForms: [] },
       servicesAt: 0,
       since: catalogSince(win.localStorage, uid),
       known: [],
@@ -346,6 +347,15 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
           state.parts.applications = applicationArrivals(a.applications, state.homes);
         }
       } catch { /* the last application picture stands */ }
+      // A question from somebody who has not applied, on its own too (DR-2582).
+      try {
+        const loadQuestions = await loaders.questions?.();
+        const q = await loadQuestions?.(client);
+        if (!cancelled && q && q.ok) {
+          if (q.questions.some((r) => r.rental_id && !state.homes[r.rental_id])) state.homes = { ...state.homes, ...(await loaders.homes(client)) };
+          state.parts.questions = questionArrivals(q.questions, state.homes);
+        }
+      } catch { /* the last picture stands */ }
       try {
         const fetchMyLessons = await loaders.lessons();
         const res = await fetchMyLessons({ supabase: client });

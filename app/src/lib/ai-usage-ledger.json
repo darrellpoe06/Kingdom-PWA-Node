@@ -8524,6 +8524,21 @@
       "notes": ""
     },
     {
+      "id": "a-question-before-they-apply",
+      "date": "2026-12-30",
+      "task": "Anybody can ask about a listed home before applying, with a name, a cell number and a daily limit",
+      "drs": [
+        "DR-2582"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 20,
+      "notes": "The test found the bell would not have shown a question."
+    },
+    {
       "id": "an-applicant-and-us-can-talk",
       "date": "2026-12-30",
       "task": "An applicant and the landlord talk inside the app before anybody moves in, with no account",
