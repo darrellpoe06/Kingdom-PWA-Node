@@ -145,6 +145,22 @@ async function ringForMessages({ id = null, ask = 'phones_to_ring', call, vapid 
   return said({ ok: true });
 }
 
+/**
+ * Every kind of news that rings the people it is for, and the question that names them. ONE list: a kind that is not here is refused, and a
+ * kind that is here works. The clothes bell was written into the road and not into the gate, so it was refused (2026-12-31, DR-2611).
+ */
+export const RINGS = Object.freeze({
+  message: 'phones_to_ring',
+  ride: 'bus_to_ring', // a ride asked for at this church, or one that moved (0414)
+  join: 'join_to_ring', // somebody asked to join a ministry, wrote about it, or was answered (0472)
+  serve: 'serve_to_ring', // asked to serve, cannot, or a time called off (0476, 0478)
+  'team-note': 'notes_to_ring', // a team wrote to one another (0476)
+  clothes: 'clothes_to_ring', // given from the app, answered, or a pickup set (0477, 0478)
+  'clothes-chosen': 'clothes_chosen_to_ring', // chosen in the store, or not there after all (0479)
+  'home-ask': 'asks_to_ring', // somebody not matched to a home wrote, or was answered (0435)
+});
+const OTHERS = ['application', 'tenant-form', 'application-moved', 'application-message', 'home-question'];
+
 export async function onRequestPost({ request, env = {} }) {
   const base = String(env.SUPABASE_URL || '')
     .trim()
@@ -161,23 +177,7 @@ export async function onRequestPost({ request, env = {} }) {
   }
   // The house clock, after its reminders: no key, and only what the app itself sent can ring (DR-2402).
   const clock = ask?.kind === 'reminders';
-  if (
-    !clock &&
-    (![
-      'application',
-      'tenant-form',
-      'application-moved',
-      'application-message',
-      'home-question',
-      'message',
-      'ride',
-      'home-ask',
-      'join',
-      'serve',
-      'team-note',
-    ].includes(ask?.kind) ||
-      !UUID.test(ask?.key || ''))
-  )
+  if (!clock && (!(Object.hasOwn(RINGS, ask?.kind || '') || OTHERS.includes(ask?.kind)) || !UUID.test(ask?.key || '')))
     return said({ error: 'bad-request' }, 400);
 
   const call = (path, init = {}) =>
@@ -192,18 +192,7 @@ export async function onRequestPost({ request, env = {} }) {
       const serving = await ringForMessages({ ask: 'serve_to_ring', call, vapid }); // whoever serves in the next day (0476)
       return told.ok ? serving : told;
     }
-    if (ask.kind === 'message') return await ringForMessages({ id: ask.key, call, vapid });
-    // A ride asked for at this church, or one that moved (0414).
-    if (ask.kind === 'ride') return await ringForMessages({ id: ask.key, ask: 'bus_to_ring', call, vapid });
-    // Somebody asked to join a ministry, wrote about it, or was answered (0472).
-    if (ask.kind === 'join') return await ringForMessages({ id: ask.key, ask: 'join_to_ring', call, vapid });
-    // Somebody was asked to serve, or cannot; or a team wrote to one another (0476).
-    if (ask.kind === 'serve') return await ringForMessages({ id: ask.key, ask: 'serve_to_ring', call, vapid });
-    if (ask.kind === 'clothes-chosen') return await ringForMessages({ id: ask.key, ask: 'clothes_chosen_to_ring', call, vapid }); // chosen in the store, or gone (0479)
-    if (ask.kind === 'clothes') return await ringForMessages({ id: ask.key, ask: 'clothes_to_ring', call, vapid }); // given from the app, or answered (0477)
-    if (ask.kind === 'team-note') return await ringForMessages({ id: ask.key, ask: 'notes_to_ring', call, vapid });
-    // Somebody not matched to a home wrote, or was answered (0435).
-    if (ask.kind === 'home-ask') return await ringForMessages({ id: ask.key, ask: 'asks_to_ring', call, vapid });
+    if (Object.hasOwn(RINGS, ask.kind)) return await ringForMessages({ id: ask.key, ask: RINGS[ask.kind], call, vapid });
     // An applicant and us (0463): ours ring for their words, their phone for ours. The database says which it was.
     if (ask.kind === 'application-message') {
       const ours = await ringForMessages({ id: ask.key, ask: 'application_talk_to_ring', call, vapid });
