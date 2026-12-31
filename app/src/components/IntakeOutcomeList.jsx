@@ -14,9 +14,10 @@
 // reply to a person (never the same automatic answer twice).
 // =============================================================================
 import React from 'react';
-import { categorizeIntake, outcomeFor, INTAKE_CATEGORIES } from '../lib/intake-outcome.js';
+import { noteParts, categorizeIntake, outcomeFor, INTAKE_CATEGORIES } from '../lib/intake-outcome.js';
 import { decisionLedger, useDecisionLedger } from '../lib/board-records.js';
 import { receiptCode, receiptStatus } from '../lib/feedback-receipt.js';
+import FeedbackScreenshots from './FeedbackScreenshots.jsx';
 
 const SERIF = { fontFamily: '"Fraunces", serif' };
 
@@ -77,7 +78,39 @@ export function tallyText(notes = [], opts = {}) {
 // screen. Darrell had 89 notes and could reach 8.
 export const SHOW_MORE_STEP = 20;
 
-export default function IntakeOutcomeList({ notes = [], delivery = null, ledger: given = null, board = null, onReply = null, limit = 8, step = SHOW_MORE_STEP }) {
+const LONG = 280;
+const sentOn = (n) => {
+  const d = new Date(n.submittedAt || n.createdAt || '');
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+};
+
+/** What the person sent, first: when, about which page, in their own words, with their pictures (DR-2592). */
+function WhatYouSent({ n, areaName }) {
+  const [all, setAll] = React.useState(false);
+  const [look, setLook] = React.useState(false);
+  const p = noteParts(n);
+  const said = [p.not, p.missing, p.working].map((x) => String(x || '').trim()).filter(Boolean).join('\n') || String(p.raw || '').trim();
+  const pics = Math.max(Number(n.screenshotCount) || 0, (n.screenshots || []).length, n.hasScreenshot ? 1 : 0);
+  const about = [sentOn(n), areaName?.(n.currentView || n.which_tab || n.area)].filter(Boolean).join(' \u00b7 ');
+  const btn = 'min-h-[44px] pr-3 text-sm underline text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]';
+  return (
+    <div className="mt-0.5" data-testid="what-you-sent">
+      {about && <p className="text-sm text-[#5A5751]">{about}</p>}
+      <p className="text-base text-[#1A1815] font-semibold whitespace-pre-wrap break-words">
+        {said ? (all || said.length <= LONG ? said : `${said.slice(0, LONG).trimEnd()}\u2026`) : pics ? 'You sent a picture with no words.' : 'You sent a rating with no words.'}
+      </p>
+      {said.length > LONG && (
+        <button type="button" className={btn} onClick={() => setAll((x) => !x)}>{all ? 'Show less' : 'Read all of it'}</button>
+      )}
+      {pics > 0 && !look && (
+        <button type="button" className={btn} onClick={() => setLook(true)}>{pics > 1 ? `See the ${pics} pictures you sent` : 'See the picture you sent'}</button>
+      )}
+      {look && <FeedbackScreenshots id={n.id} count={pics} initial={n.screenshots || []} />}
+    </div>
+  );
+}
+
+export default function IntakeOutcomeList({ notes = [], delivery = null, ledger: given = null, board = null, onReply = null, areaName = null, limit = 8, step = SHOW_MORE_STEP }) {
   const ledger = useDecisionLedger(given);
   const shown = outcomesOf(notes, { delivery, ledger, board });
   const [extra, setExtra] = React.useState(0);
@@ -94,6 +127,7 @@ export default function IntakeOutcomeList({ notes = [], delivery = null, ledger:
               <span className="text-[0.6875rem] uppercase tracking-wider text-[#5A5751] tabular-nums">{receiptCode(n.id)}</span>
               <span className={`text-[0.6875rem] uppercase tracking-wider font-semibold ${TONE[out.key] || 'text-[#5A5751]'}`} data-testid="intake-outcome-label">{out.label}</span>
             </div>
+            <WhatYouSent n={n} areaName={areaName} />
             <p className="text-[0.6875rem] text-[#5A5751] mt-0.5">{INTAKE_CATEGORIES[cat.category]?.label || ''}</p>
             <p className="text-sm text-[#1A1815] mt-0.5" style={SERIF}>{out.detail}</p>
             {out.reason && <p className="text-sm text-[#1A1815] mt-0.5" style={SERIF} data-testid="receipt-reason">Reason: {out.reason}</p>}

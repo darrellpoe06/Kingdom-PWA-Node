@@ -3,11 +3,21 @@ import React, { useEffect, useRef, useState } from 'react';
 import WallStage, { goesPast } from './WallStage.jsx';
 import { WALL_FITS } from '../WallPicture.jsx';
 import { fitSeen, pressSize, sizeSays } from '../../lib/slide-size.js';
-import { BTN, ON, cover, keepWordLook } from './wall-look.js';
+import { BTN, ON, keepWordLook } from './wall-look.js';
+import WallVideo from './WallVideo.jsx';
+import { wontPlay } from '../../lib/church-wall.js';
 
 const FITS = WALL_FITS.filter((f) => f.key !== 'scroll');
 
-export default function WallPreview({ scene, picture, label, children }) {
+/** `clock`: the wall's own time, so the video here is at the same place as there. `look`: not up yet, so it can be looked through first. */
+export default function WallPreview({ scene, picture, label, clock, look = false, children }) {
+  const [heard, setHeard] = useState(false);
+  const [trouble, setTrouble] = useState(null);
+  const film = scene?.kind === 'video' ? scene.video : '';
+  useEffect(() => {
+    setHeard(false);
+    setTrouble(null);
+  }, [film]);
   return (
     <div>
       <div className="text-sm font-semibold text-[#1A1815] mb-1">{label}</div>
@@ -16,12 +26,28 @@ export default function WallPreview({ scene, picture, label, children }) {
           scene={scene}
           picture={picture}
           video={
-            scene?.kind === 'video' && (
-              <img src={cover(scene.video)} alt={scene.title || 'The video'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            film && (
+              <WallVideo
+                scene={look ? { ...scene, playing: false } : scene}
+                clock={clock}
+                quiet={!heard && !look}
+                look={look}
+                onSays={(i) => i.trouble !== undefined && setTrouble(i.trouble)}
+              />
             )
           }
         />
       </div>
+      {film && trouble !== null && (
+        <p role="alert" className="text-base font-semibold text-[#7A1F1F] mt-1">
+          {wontPlay(trouble)}
+        </p>
+      )}
+      {film && !look && trouble === null && (
+        <button type="button" aria-pressed={heard} className={`focus:outline focus:outline-2 mt-2 ${heard ? ON : BTN}`} onClick={() => setHeard((h) => !h)}>
+          {heard ? 'Stop the sound on this phone' : 'Hear it on this phone'}
+        </button>
+      )}
       {children}
     </div>
   );

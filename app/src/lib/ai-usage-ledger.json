@@ -85,6 +85,21 @@
       "notes": "Asked ~15:40Z, pushed 16:10:57Z (0.52 h), merged 16:36:59Z. Four parallel read-only sweeps plus independent re-reads."
     },
     {
+      "id": "2026-12-31-video-plays-at-the-controls",
+      "date": "2026-12-31",
+      "task": "The video plays at the wall's controls, and the wall says whether it is playing",
+      "drs": [
+        "DR-2594"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll443-nas-060dcd93",
       "date": "2026-12-16",
       "task": "L443 Equality and Accountability in Marriage — What Does the Bible Say?: a Living Lesson built on the NAS by the lesson builder from row(s) eaab09d2, written by tower-left",
@@ -2728,6 +2743,21 @@
       "costUsd": null,
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 40,
+      "notes": ""
+    },
+    {
+      "id": "theater-seats-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Seats picked the way a theater does it",
+      "drs": [
+        "DR-2588"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
       "notes": ""
     },
     {
@@ -5530,6 +5560,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "list-says-names-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The list of people says their names",
+      "drs": [
+        "DR-2590"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 4,
       "notes": ""
     },
     {
@@ -10106,6 +10151,21 @@
       "notes": "Wall-clock is the session's own reading, no token meter."
     },
     {
+      "id": "movie-vote-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The people pick the movie",
+      "drs": [
+        "DR-2589"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 20,
+      "notes": ""
+    },
+    {
       "id": "DR-1780",
       "date": "2026-12-01",
       "task": "Opening a lesson never erases its place; the reader has chapters",
@@ -11555,6 +11615,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "Thread 1a250720e00b0154. Word first on Haggai 1:4 and 1:9, unused by any earlier week. House measured: a trial merge of one waiting lesson branch hit six shared files; the resolver settles three. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, and a band without the semantic conflict."
+    },
+    {
+      "id": "2026-12-31-feedback-shows-its-words",
+      "date": "2026-12-31",
+      "task": "The feedback list shows what each person said",
+      "drs": [
+        "DR-2592"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.1,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
     },
     {
       "id": "ll509-he-hath-but-a-short-time-the-fallen-angels-from-the-garden",
@@ -14793,6 +14868,21 @@
       "notes": "Measured on built bundles: 901px A+ header 181 to 118px; probe sweep passes; proven to catch: text size behind More fails 2."
     },
     {
+      "id": "office-posts-2026-12-31",
+      "date": "2026-12-31",
+      "task": "What the office posts has a place",
+      "drs": [
+        "DR-2587"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 30,
+      "notes": ""
+    },
+    {
       "id": "the-reason-is-read-at-parse",
       "date": "2026-12-16",
       "task": "DR-1935's reader was dead on arrival -- safeTags runs inside parseWaiting, one layer earlier -- so the reason is now kept from the raw array at parse, with an end-to-end test from a real psql line",
@@ -15092,6 +15182,22 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "2026-12-31-names-and-leading-together",
+      "date": "2026-12-31",
+      "task": "Real names on every list; those who lead together are side by side",
+      "drs": [
+        "DR-2590",
+        "DR-2591"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
       "notes": ""
     },
     {

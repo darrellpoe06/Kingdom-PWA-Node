@@ -349,13 +349,16 @@ export default function WallScreen() {
             <WallVideo
               scene={s}
               clock={now}
-              onSays={(i) =>
-                (said.current = {
-                  t: Math.round(i.currentTime ?? said.current.t ?? 0),
-                  long: Math.round(i.duration ?? said.current.long ?? 0),
-                  state: i.playerState ?? said.current.state,
-                })
-              }
+              onSays={(i) => {
+                const was = said.current.v === s.video ? said.current : {}; // what the last video said is not about this one
+                said.current = {
+                  v: s.video,
+                  t: Math.round(i.currentTime ?? was.t ?? 0),
+                  long: Math.round(i.duration ?? was.long ?? 0),
+                  state: i.playerState ?? was.state,
+                  ...(i.trouble ?? was.trouble ? { trouble: i.trouble ?? was.trouble } : {}),
+                };
+              }}
             />
           )
         }

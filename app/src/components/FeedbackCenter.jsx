@@ -237,6 +237,7 @@ export const FEEDBACK_AREAS = [
     ['church-conference', '└ Conference · the COLG National Assembly, the event itself (identity · registration · schedule · meals)'],
     ['church-event-center', '└ Conference · Rooms & Sessions — the rooms, capacity and registration roll inside the E-MEG Christian Center (South Campus) (staff panel within Conference)'],
     ['church-events', '└ Campus Rentals · community use of the two campuses — North (the church) and South (the Event Center) (requests · calendar · responsibilities · revenue)'],
+    ['church-posts', 'Church · From the Office (class points · Bible trivia · Bible reading · calendar, letter and flyers)'],
     ['church-movies', 'Church · Movie Night (pick a seat · gifts toward a cause · who is coming)'],
     ['church-projects', 'Church · Projects (the Love Corner project board — video wall · ministries · Assembly · infra · door · outreach)'],
     ['church-engagement', 'Church · Engagement (trivia + messages)'],
@@ -575,7 +576,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
 
             <p className="text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>{receipt.body}</p>
 
-            <IntakeOutcomeList notes={myNotes} board={myFeedback} delivery={outcomeDelivery} ledger={ledger} onReply={(n) => { setReceipt(null); setReplyTo(n); }} />
+            <IntakeOutcomeList notes={myNotes} areaName={feedbackAreaName} board={myFeedback} delivery={outcomeDelivery} ledger={ledger} onReply={(n) => { setReceipt(null); setReplyTo(n); }} />
 
             <div className="flex gap-2 pt-2 border-t border-[#E8E4DC]">
               <button type="button" onClick={() => { setReceipt(null); setRating(''); setCategories([]); setWhatsWorking(''); setWhatsNot(''); setWhatsMissing(''); setScreenshots([]); setFormError(''); }}
@@ -629,7 +630,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
                 {earlierTally && <span className="w-full normal-case tracking-normal font-normal text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }} data-testid="feedback-earlier-tally">{earlierTally}</span>}
               </summary>
               <div className="mt-2">
-                <IntakeOutcomeList notes={myNotes} board={myFeedback} delivery={outcomeDelivery} ledger={ledger} onReply={(n) => setReplyTo(n)} />
+                <IntakeOutcomeList notes={myNotes} areaName={feedbackAreaName} board={myFeedback} delivery={outcomeDelivery} ledger={ledger} onReply={(n) => setReplyTo(n)} />
               </div>
             </details>
           )}
@@ -756,6 +757,13 @@ function buildFeedbackDescription(f) {
     f.whatsMissing ? `+ Missing: ${f.whatsMissing}` : null,
     f.rating ? `Rating: ${f.rating}` : null,
   ].filter(Boolean).join('\n\n');
+}
+
+/** The page a note is about, as the picker names it; '' when the note does not say. Pure. */
+export function feedbackAreaName(key) {
+  if (!key) return '';
+  for (const g of FEEDBACK_AREAS) for (const [k, label] of g.items || g.options || []) if (k === key) return label.replace(/^\u2514\s*/, '');
+  return '';
 }
 
 function feedbackSummary(f, maxLen = 60) {

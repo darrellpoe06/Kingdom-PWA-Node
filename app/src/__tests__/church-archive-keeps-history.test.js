@@ -221,7 +221,7 @@ function fakeSite(routes) {
 const SITE = 'https://www.thechurchofthelivinggod.com';
 
 describe('the collector (scripts/church-site-archive-collect.mjs)', () => {
-  it('reads the four pages, keeps each picture once by content, and names its month', async () => {
+  it('reads each page, keeps each picture once by content, and names its month', async () => {
     const { fetchImpl } = fakeSite({
       [`${SITE}/calendar.html`]: { body: CALENDAR_HTML },
       [`${SITE}/letters-from-bg.html`]: { body: LETTER_HTML },
@@ -233,7 +233,7 @@ describe('the collector (scripts/church-site-archive-collect.mjs)', () => {
       [`${SITE}${U}/thanksgiving-dinner-2026.jpg`]: { body: JPEG(3) },
     });
     const r = await collect({ fetchImpl, now: '2026-11-19T15:00:00Z' });
-    expect(r.pages).toEqual({ calendar: 'read', 'letters-from-bg': 'read', 'current-events': 'read', 'previous-events': 'failed' });
+    expect(r.pages).toEqual({ calendar: 'read', 'letters-from-bg': 'read', 'current-events': 'read', 'previous-events': 'failed', 'class-points': 'failed' });
     expect(r.items.map((i) => [i.kind, i.forYear, i.forMonth])).toEqual([
       ['calendar', 2026, 11],
       ['letter', 2026, 10],

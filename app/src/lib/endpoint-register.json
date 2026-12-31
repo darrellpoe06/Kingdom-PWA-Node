@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 437,
+    "tables": 439,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1394,10 +1394,22 @@
       "policies": 1
     },
     {
+      "table": "church_movie_picks",
+      "definedIn": "infra/supabase/migrations-auto/0469-the-people-pick-the-movie.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "church_movie_seats",
       "definedIn": "infra/supabase/migrations-auto/0465-movie-night-has-seats.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "church_movie_votes",
+      "definedIn": "infra/supabase/migrations-auto/0469-the-people-pick-the-movie.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "church_neighbors",

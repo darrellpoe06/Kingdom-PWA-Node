@@ -120,8 +120,9 @@ export const CHURCH_MINISTRIES = [
     id: 'clothes',
     name: 'Clothes Ministry',
     blurb: 'Clothes for people in the community who need them.',
-    // Its page holds who was helped, so it is a tab for whoever runs it and not a door here.
-    surface: null,
+    surface: { view: 'church', sub: 'clothes' },
+    // Its page holds who was helped: the door opens for whoever runs it and the church office, and nobody meets a lock here.
+    keptFor: 'clothes',
     feedbackKey: 'church-clothes',
     join: 'Ask about bringing clothes or helping to give them out.',
     source: 'named by Darrell 2026-12-31 (Deacon Clarence Smith)',

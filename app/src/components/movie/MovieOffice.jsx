@@ -4,6 +4,7 @@ import { churchInstanceId } from '../../lib/church-instance.js';
 import { addDays, longDate, servicesOnDate } from '../../lib/church-calendar.js';
 import { CAMPUSES } from '../../lib/venue-rental.js';
 import {
+  COUNTED,
   PERMISSIONS,
   addCause,
   causesWeKeep,
@@ -36,7 +37,7 @@ const SPACES = CAMPUSES.flatMap((c) =>
 const spaceWords = (id) => SPACES.find((s) => s.id === id)?.words || '';
 const STATUS = { draft: 'Not open yet', open: 'Open', called_off: 'Called off', over: 'Over' };
 
-function RoomRows({ room, onRoom }) {
+function RoomRows({ room, onRoom, counted }) {
   const [text, setText] = useState(() => (room.sections || []).map((s) => (s.rows || []).join(', ')));
   const [rows, setRows] = useState('');
   const [seats, setSeats] = useState('');
@@ -69,6 +70,21 @@ function RoomRows({ room, onRoom }) {
   return (
     <fieldset className="min-w-0 border border-[#5A5751] p-3 my-3">
       <legend className="px-1 text-base font-bold text-[#1A1815]">The room: {countRoom(room).all} seats</legend>
+      {counted && !(room.sections || []).length && (
+        <div className="mb-3">
+          <p className="text-base text-[#1A1815] mb-2">{counted.words}</p>
+          <button
+            type="button"
+            className={`${BTN} focus:outline`}
+            onClick={() => {
+              setText(counted.sections.map((s) => s.rows.join(', ')));
+              onRoom({ ...room, sections: counted.sections.map((s) => ({ ...s, rows: [...s.rows] })) });
+            }}
+          >
+            Start with those rows
+          </button>
+        </div>
+      )}
       {(room.sections || []).map((s, i) => (
         <div key={i} className="border-b border-[#E8E4DC] pb-2 mb-2">
           <label className={LABEL}>
@@ -273,7 +289,7 @@ function NightForm({ start, causes, held, church, lastRoom, onCause, onSave, onC
           Add this cause
         </button>
       </details>
-      <RoomRows key={n.space} room={n.room} onRoom={(room) => setN((x) => ({ ...x, room }))} />
+      <RoomRows key={n.space} counted={COUNTED[n.space]} room={n.room} onRoom={(room) => setN((x) => ({ ...x, room }))} />
       <label className={LABEL}>
         Who gave permission to show it
         <select className={FIELD} value={n.permission || ''} onChange={set('permission')}>
