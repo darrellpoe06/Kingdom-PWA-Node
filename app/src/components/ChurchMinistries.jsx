@@ -39,6 +39,7 @@ import ServingBoard from './ministry/ServingBoard.jsx';
 import TeamFaces from './ministry/TeamFaces.jsx';
 import { JoinBoard, JoinForm } from './ministry/JoinMinistry.jsx';
 import AuthModal from './AuthModal.jsx';
+import { motionBehavior } from '../lib/gentle-motion.js';
 import { groupedMinistries } from '../lib/ministry-groups.js';
 import { isChurchOfficeRole, useChurchAccess } from '../lib/church-access-store.js';
 import { opensClothes } from '../lib/church-areas.js';
@@ -125,7 +126,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
   };
   const toCard = (id) => {
     const el = document.getElementById(`ministry-${id}`);
-    el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    el?.scrollIntoView?.({ behavior: motionBehavior(), block: 'start' });
     el?.focus?.({ preventScroll: true });
   };
 
