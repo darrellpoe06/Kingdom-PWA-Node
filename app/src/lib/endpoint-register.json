@@ -2000,6 +2000,30 @@
       "policies": 1
     },
     {
+      "table": "home_question_messages",
+      "definedIn": "infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "home_question_phones",
+      "definedIn": "infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "home_question_tries",
+      "definedIn": "infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "home_questions",
+      "definedIn": "infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "household_openers",
       "definedIn": "infra/supabase/migrations-auto/0254-the-house-openers-and-every-press-of-one.sql",
       "rls": true,

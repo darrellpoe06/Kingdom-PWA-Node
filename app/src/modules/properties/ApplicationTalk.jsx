@@ -14,8 +14,29 @@ const RING = 'focus:outline focus:outline-2 focus:outline-offset-2';
 const MINE = Object.freeze({ myTalk, sayIt });
 const OURS = Object.freeze({ theirTalk, answerThem, noAnswerNeeded });
 
-/** The applicant's side, on their own page. */
-export function MyTalk({ id, io = MINE, everyMs = 30000 }) {
+const APPLICATION = Object.freeze({
+  title: 'Talk with us',
+  why: 'Write to us and read our answers here. So nobody else can read your messages, type the cell number or email you applied with. This phone will remember it.',
+  key: 'Your cell number or email',
+  wrong: 'That is not the number or email on this application. Try the other one, or call us.',
+  empty: 'Ask us anything about the home or your application. You do not need an account.',
+  closed: 'This application is closed. You are welcome to apply for another home.',
+  remember: (id) => !myKeptApplications().some((k) => k.id === id) && keepMyApplication(id),
+});
+
+// The front door's own look, and the plain one for a card that also shows inside PoeTech, where the door's styles are not loaded.
+const DOOR = Object.freeze({ box: 'pp-form mt-4', title: 'pp-panel-title', note: 'pp-panel-note', button: 'pp-btn' });
+export const ANYWHERE = Object.freeze({
+  box: 'mt-3',
+  title: 'text-base font-semibold text-[#1A1815]',
+  note: 'text-sm text-[#5A5751] mt-1',
+  button: `${MAIN} mt-2`,
+  field: FIELD,
+  label: 'block mt-2 text-[0.8125rem] text-[#5A5751]',
+});
+
+/** The applicant's side, on their own page. `on` is what it is about: an application, or a question asked before one (DR-2582). */
+export function MyTalk({ id, io = MINE, everyMs = 30000, on = APPLICATION, look = DOOR, children = null }) {
   const [proof, setProof] = useState(() => myProof(id));
   const [typed, setTyped] = useState('');
   const [talk, setTalk] = useState(null);
@@ -30,10 +51,10 @@ export function MyTalk({ id, io = MINE, everyMs = 30000 }) {
         return 'failed';
       }
       setTalk(r.data);
-      if (r.data?.who === 'yes' && !myKeptApplications().some((k) => k.id === id)) keepMyApplication(id); // opened from a text on another phone: this one remembers it too
+      if (r.data?.who === 'yes') on.remember(id); // opened from a text on another phone: this one remembers it too
       return r.data?.who;
     },
-    [id, io]
+    [id, io, on]
   );
   useEffect(() => {
     read(proof);
@@ -62,7 +83,7 @@ export function MyTalk({ id, io = MINE, everyMs = 30000 }) {
           ? ''
           : who === 'failed'
             ? 'We could not check that just now. Please try again.'
-            : 'That is not the number or email on this application. Try the other one, or call us.'
+            : on.wrong
       );
   };
   const send = async () => {
@@ -75,30 +96,27 @@ export function MyTalk({ id, io = MINE, everyMs = 30000 }) {
     read(proof);
   };
   return (
-    <section className="pp-form mt-4" data-testid="my-talk" aria-label="Messages with Poe Properties">
-      <h3 className="pp-panel-title">Talk with us</h3>
+    <section className={look.box} data-testid="my-talk" aria-label="Messages with Poe Properties">
+      <h3 className={look.title}>{on.title}</h3>
       {talk.who === 'failed' ? (
-        <p role="alert" className="pp-panel-note">
+        <p role="alert" className={look.note}>
           Your messages could not be read just now. They have not gone anywhere.{' '}
           <button type="button" className={`underline min-h-[44px] ${RING}`} onClick={() => read(proof)}>
             Try again
           </button>
         </p>
       ) : talk.who === 'rest' ? (
-        <p role="alert" className="pp-panel-note">
+        <p role="alert" className={look.note}>
           That was tried too many times. To keep your messages private, please wait an hour, or call us.
         </p>
       ) : !isIn ? (
         <form onSubmit={open}>
-          <p className="pp-panel-note">
-            Write to us and read our answers here. So nobody else can read your messages, type the cell number or email you applied with. This phone will
-            remember it.
-          </p>
-          <label>
-            Your cell number or email
-            <input value={typed} autoComplete="tel" maxLength={200} data-testid="talk-proof" onChange={(e) => setTyped(e.target.value)} />
+          <p className={look.note}>{on.why}</p>
+          <label className={look.label}>
+            {on.key}
+            <input className={look.field} value={typed} autoComplete="tel" maxLength={200} data-testid="talk-proof" onChange={(e) => setTyped(e.target.value)} />
           </label>
-          <button type="submit" className={`pp-btn ${RING}`} disabled={busy || !typed.trim()} data-testid="talk-open">
+          <button type="submit" className={`${look.button} ${RING}`} disabled={busy || !typed.trim()} data-testid="talk-open">
             {busy ? 'One moment…' : 'Open my messages'}
           </button>
         </form>
@@ -107,25 +125,26 @@ export function MyTalk({ id, io = MINE, everyMs = 30000 }) {
           {talk.words.length ? (
             <Words words={talk.words} them="Poe Properties" />
           ) : (
-            <p className="pp-panel-note">Ask us anything about the home or your application. You do not need an account.</p>
+            <p className={look.note}>{on.empty}</p>
           )}
           {talk.open ? (
             <>
-              <label>
+              <label className={look.label}>
                 Your message
-                <textarea rows={3} maxLength={4000} value={body} data-testid="talk-body" onChange={(e) => setBody(e.target.value)} />
+                <textarea className={look.field} rows={3} maxLength={4000} value={body} data-testid="talk-body" onChange={(e) => setBody(e.target.value)} />
               </label>
-              <button type="button" className={`pp-btn ${RING}`} disabled={busy || !body.trim()} data-testid="talk-send" onClick={send}>
+              <button type="button" className={`${look.button} ${RING}`} disabled={busy || !body.trim()} data-testid="talk-send" onClick={send}>
                 {busy ? 'Sending…' : 'Send'}
               </button>
             </>
           ) : (
-            <p className="pp-panel-note">This application is closed. You are welcome to apply for another home.</p>
+            <p className={look.note}>{on.closed}</p>
           )}
+          {children}
         </>
       )}
       {said && (
-        <p role="status" className="pp-panel-note">
+        <p role="status" className={look.note}>
           {said}
         </p>
       )}
@@ -134,7 +153,7 @@ export function MyTalk({ id, io = MINE, everyMs = 30000 }) {
 }
 
 /** Our side, inside the application. */
-export function TheirTalk({ app, io = OURS, onChange = () => {}, everyMs = 30000 }) {
+export function TheirTalk({ app, io = OURS, onChange = () => {}, everyMs = 30000, page = 'application page', careful = ' They read exactly what you write; keep the reason for a decision out of it.' }) {
   const [words, setWords] = useState(null);
   const [bad, setBad] = useState('');
   const [body, setBody] = useState('');
@@ -175,7 +194,7 @@ export function TheirTalk({ app, io = OURS, onChange = () => {}, everyMs = 30000
         </p>
       )}
       {words?.length === 0 && (
-        <p className="text-sm text-[#5A5751]">Nothing said yet. Write here and it shows on their application page. They need no account.</p>
+        <p className="text-sm text-[#5A5751]">Nothing said yet. Write here and it shows on their {page}. They need no account.</p>
       )}
       <ul>
         {(words || []).map((m) => (
@@ -190,7 +209,7 @@ export function TheirTalk({ app, io = OURS, onChange = () => {}, everyMs = 30000
         ))}
       </ul>
       <label className="block mt-2 text-[0.8125rem] text-[#5A5751]">
-        Write to {first}. They read exactly what you write; keep the reason for a decision out of it.
+        Write to {first}.{careful}
         <textarea className={FIELD} rows={3} maxLength={4000} value={body} data-testid="answer-body" onChange={(e) => setBody(e.target.value)} />
       </label>
       <div className="flex flex-wrap gap-2 mt-2">
@@ -200,7 +219,7 @@ export function TheirTalk({ app, io = OURS, onChange = () => {}, everyMs = 30000
           disabled={busy || !body.trim()}
           data-testid="answer-send"
           onClick={async () => {
-            if (await act(() => io.answerThem(app.id, body.trim()), 'Sent. It is on their application page now.')) setBody('');
+            if (await act(() => io.answerThem(app.id, body.trim()), `Sent. It is on their ${page} now.`)) setBody('');
           }}
         >
           {busy ? 'Sending…' : 'Send'}

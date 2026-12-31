@@ -296,5 +296,11 @@
     "how": "They are in before they can write here: signing in with the cell or email on their invitation",
     "door": "claim_property_access",
     "proof": "0446-a-roommate-tells-us-how-to-reach-them-smoke.sql"
+  },
+  "home_questions": {
+    "app": "Poe Properties",
+    "who": "somebody who asked about a home before applying",
+    "state": "no login",
+    "why": "They need no account: the link says which question, and the cell number they asked with opens it (my_question, proven in 0464-a-question-before-they-apply-smoke.sql). When they apply, or move in, they get in as an applicant or a tenant does."
   }
 }

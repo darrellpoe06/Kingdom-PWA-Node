@@ -38,7 +38,7 @@ The community has a reason to come on a weeknight, and can see what its gifts ar
 | What could be lost | A held seat, when the office changes the room | refused while somebody holds it |
 | Every road in | The church tabs, All Features, a code on any phone | done |
 | When it fails | It says nothing was held | done |
-| Who watches it | `movie-night-has-seats.test.jsx`, `0464-movie-night-has-seats-smoke.sql` | done |
+| Who watches it | `movie-night-has-seats.test.jsx`, `0465-movie-night-has-seats-smoke.sql` | done |
 | Signed in as them | The office, setting the first night | open: Darrell; re-review: 2027-01-08 |
 
 ## Verification

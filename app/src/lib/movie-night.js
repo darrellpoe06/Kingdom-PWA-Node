@@ -1,4 +1,4 @@
-// Movie night (DR-2583, 0464): the nights that are open, the room as seats, and a person's own seats. No payment passes through
+// Movie night (DR-2583, 0465): the nights that are open, the room as seats, and a person's own seats. No payment passes through
 // here: a gift goes by the church's own ways to give, and the office marks it received.
 import { supabase } from './supabase.js';
 

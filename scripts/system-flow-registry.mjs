@@ -1966,7 +1966,7 @@ const NODES = [
   }),
   app('app/functions/api/rental-alert.js', {
     id: 'rental-alert', name: 'Someone applied: the owners\u2019 and managers\u2019 phones ring (DR-2278)', purpose: 'Asks the database who may read one new application, or a message at a home or to the team (DR-2400), and rings their phones once; the words never carry the message or a person.',
-    reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'db:rental_applications', token: 'landlord_alert_for' }, { res: 'db:tenant_messages', token: 'phones_to_ring' }, { res: 'db:application_messages', token: 'application_talk_to_ring' }],
+    reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'db:rental_applications', token: 'landlord_alert_for' }, { res: 'db:tenant_messages', token: 'phones_to_ring' }, { res: 'db:application_messages', token: 'application_talk_to_ring' }, { res: 'db:home_question_messages', token: 'question_to_ring' }],
     writes: [{ res: 'push:phone', token: 'fanOut' }],
     seeds: [],
   }),
@@ -2079,6 +2079,12 @@ const NODES = [
     id: 'application-talk', name: 'An applicant and us talk before anybody moves in (DR-2578)', purpose: 'What an applicant and the family or their manager say about one application. No account: the number they applied with opens it.',
     reads: [{ res: 'db:application_messages', token: "'my_application_talk'" }, { res: 'db:application_tries', file: 'infra/supabase/migrations-auto/0463-an-applicant-and-us-can-talk.sql', token: 'FROM application_tries' }],
     writes: [{ res: 'db:application_messages', token: "'say_on_my_application'" }, { res: 'db:application_tries', file: 'infra/supabase/migrations-auto/0463-an-applicant-and-us-can-talk.sql', token: 'INSERT INTO application_tries' }],
+    seeds: ['rental-alert'],
+  }),
+  app('app/src/modules/properties/home-question-cloud.js', {
+    id: 'home-question', name: 'Somebody asks about a home before they apply (DR-2582)', purpose: 'A question about a listed home and our answer. No account: a name and a cell number, and a daily limit.',
+    reads: [{ res: 'db:home_question_messages', token: "'my_question'" }, { res: 'db:home_questions', token: "'home_questions'" }, { res: 'db:home_question_tries', file: 'infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql', token: 'FROM home_question_tries' }, { res: 'db:home_question_phones', file: 'infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql', token: 'JOIN home_question_phones' }],
+    writes: [{ res: 'db:home_question_messages', token: "'say_on_my_question'" }, { res: 'db:home_questions', token: "'ask_about_a_home'" }, { res: 'db:home_question_tries', file: 'infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql', token: 'INSERT INTO home_question_tries' }, { res: 'db:home_question_phones', token: "'tell_this_phone_of_an_answer'" }],
     seeds: ['rental-alert'],
   }),
   app('app/src/modules/properties/online-rent.js', {

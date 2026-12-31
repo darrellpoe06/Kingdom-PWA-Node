@@ -48,26 +48,36 @@ export async function loadInbox(instanceId, limit = 100, c = supabase) {
   return { ok: true, data: rows, more: (mail.data || []).length >= limit, part: !mail.ok || !team.ok };
 }
 
-/** What applicants and we said to each other, for the owners' inbox (DR-2578). */
-export async function loadApplicantTalk(instanceId, limit = 100, c = supabase) {
-  const r = await ask(
+const asRows = (list, them, theirRole) =>
+  (list || []).map((m) => {
+    const came = m.from_role === theirRole;
+    const us = m.sender_name || (m.from_role === 'landlord' ? 'Owner' : 'Manager');
+    return { id: m.id, way: came ? 'in' : 'out', from: came ? them(m) : us, to: came ? '' : them(m), by: came ? null : m.sender, body: m.body, at: m.sent_at };
+  });
+const said = (c, table, parent, name, instanceId, limit) =>
+  ask(
     c
-      .from('application_messages')
-      .select('id, from_role, sender, sender_name, body, sent_at, rental_applications!inner(applicant_name, instance_id)')
-      .eq('rental_applications.instance_id', instanceId)
+      .from(table)
+      .select(`id, from_role, sender, sender_name, body, sent_at, ${parent}!inner(${name}, instance_id)`)
+      .eq(`${parent}.instance_id`, instanceId)
       .order('sent_at', { ascending: false })
       .limit(limit)
   );
-  if (!r.ok) return r;
+/** What applicants (DR-2578), people with a question before applying (DR-2582) and we said to each other, for the owners' inbox. */
+export async function loadApplicantTalk(instanceId, limit = 100, c = supabase) {
+  const [a, q] = await Promise.all([
+    said(c, 'application_messages', 'rental_applications', 'applicant_name', instanceId, limit),
+    said(c, 'home_question_messages', 'home_questions', 'asker_name', instanceId, limit),
+  ]);
+  if (!a.ok && !q.ok) return a;
   return {
     ok: true,
-    data: (r.data || []).map((m) => {
-      const them = `${m.rental_applications?.applicant_name || 'Somebody'}, who applied`;
-      const came = m.from_role === 'applicant';
-      const us = m.sender_name || (m.from_role === 'landlord' ? 'Owner' : 'Manager');
-      return { id: m.id, way: came ? 'in' : 'out', from: came ? them : us, to: came ? '' : them, by: came ? null : m.sender, body: m.body, at: m.sent_at };
-    }),
-    more: (r.data || []).length >= limit,
+    data: [
+      ...asRows(a.data, (m) => `${m.rental_applications?.applicant_name || 'Somebody'}, who applied`, 'applicant'),
+      ...asRows(q.data, (m) => `${m.home_questions?.asker_name || 'Somebody'}, asking about a home`, 'asker'),
+    ],
+    more: (a.data || []).length >= limit || (q.data || []).length >= limit,
+    part: !a.ok || !q.ok,
   };
 }
 

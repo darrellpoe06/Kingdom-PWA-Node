@@ -2,7 +2,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { HOME_GONE, STANDS_AS } from './application-status.js';
 import { finishMyApplication, myApplicationAnswered, myApplicationStatus, myMoneyDay } from './applications-cloud.js';
-import { iLooked, phoneCanBeTold, tellThisPhone } from './application-news.js';
+import { iLooked, tellThisPhone } from './application-news.js';
+import TellMe from './TellMe.jsx';
 import { SignYes } from './SignYes.jsx';
 import { signingWords, storedWords } from './sign-form.js';
 import { dayWords, today } from './waiting-list.js';
@@ -58,43 +59,6 @@ function FinishIt({ id, io }) {
       <button type="button" className="pp-btn focus:outline focus:outline-2 focus:outline-offset-2" disabled={busy || !typed} onClick={save}>
         {busy ? 'Sending…' : 'Send these answers'}
       </button>
-    </div>
-  );
-}
-
-/** Told the moment it moves, on this phone, with no account (DR-2319). */
-function TellMe({ id, io, can = phoneCanBeTold() }) {
-  const [at, setAt] = useState('');
-  if (can === 'no') return null;
-  if (can === 'home-screen')
-    return (
-      <p className="pp-panel-note" data-testid="tell-home-screen">
-        An iPhone does not let a page like this one ring it. Keep this link: the page changes by itself the moment we do, and we will call or text you.
-      </p>
-    );
-  if (at === 'on')
-    return (
-      <p role="status" className="pp-panel-note" data-testid="tell-on">
-        Done. This phone will be told when your application moves or we write to you. It will not say what until you open it.
-      </p>
-    );
-  return (
-    <div className="mt-3">
-      <button
-        type="button"
-        className="pp-btn focus:outline focus:outline-2 focus:outline-offset-2"
-        disabled={at === 'busy'}
-        data-testid="tell-me"
-        onClick={async () => {
-          setAt('busy');
-          const r = await io.tellThisPhone(id);
-          setAt(r.ok ? 'on' : r.reason === 'not-allowed' ? 'no' : 'failed');
-        }}
-      >
-        {at === 'busy' ? 'One moment…' : 'Tell this phone when it changes'}
-      </button>
-      {at === 'no' && <p role="alert" className="pp-panel-note">This phone has alerts turned off for this site. That is all right: we will call or text you.</p>}
-      {at === 'failed' && <p role="alert" className="pp-panel-note">That did not work just now. You can press it again. We will also call or text you.</p>}
     </div>
   );
 }
