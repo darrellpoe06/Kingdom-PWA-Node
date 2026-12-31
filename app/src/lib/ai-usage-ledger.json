@@ -9979,6 +9979,21 @@
       "notes": ""
     },
     {
+      "id": "l690-he-that-answereth-a-matter",
+      "date": "2026-12-31",
+      "task": "Lesson train 37: L690 from an app row (a word turned into a label)",
+      "drs": [
+        "DR-2602"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1420-record-in-readers-name",
       "date": "2026-11-10",
       "task": "The learner record is headed by the reader's name with who they are in the household beneath it; an exam average is no longer badged Mastered",
