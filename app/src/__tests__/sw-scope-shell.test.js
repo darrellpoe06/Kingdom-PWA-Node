@@ -36,7 +36,7 @@ const ORIGIN = 'https://poetech.us';
 
 // Cache entries are tagged with the URL they were precached from, so a case can
 // assert WHICH shell came back — the whole point of the church case.
-function loadSw({ missing = [] } = {}) {
+function loadSw({ missing = [], down = false } = {}) {
   const listeners = {};
   const store = new Map();
   const cachesApi = {
@@ -46,7 +46,7 @@ function loadSw({ missing = [] } = {}) {
       return {
         add: async (req) => {
           const url = typeof req === 'string' ? req : req.url;
-          if (missing.includes(url)) throw new Error('404 ' + url);
+          if (down || missing.includes(url)) throw new Error('404 ' + url);
           m.set(url, { ok: true, shell: url });
         },
         put: async (req, res) => { m.set(typeof req === 'string' ? req : req.url, res); },
@@ -120,7 +120,7 @@ describe('sw.js — per-face offline shells (the church-door ERR_FAILED)', () =>
   // THE ERR_FAILED GUARD ITSELF. With nothing cached, the old code resolved
   // undefined -> respondWith(undefined) -> network error -> ERR_FAILED.
   it('with NO cached shell at all, a navigation still gets a real Response', async () => {
-    const sw = loadSw();                 // never installed: the cache is empty
+    const sw = loadSw({ down: true }); // never installed, and nothing can be fetched: the phone holds nothing
     const res = await navigate(sw, `${ORIGIN}/lovecorner/app/?view=church`);
     expect(res, 'must be a Response, never undefined').toBeTruthy();
     expect(res.status).toBe(200);

@@ -4111,6 +4111,96 @@ class FinishedLessonsLeaveTheLine(unittest.TestCase):
         self.assertEqual((rep["outcome"], git.pushed), ("duplicate", []))
 
 
+class TheRootListenerWorksTheCloneAsItsOwner(unittest.TestCase):
+    """DR-2579: the listener runs as root, the clone belongs to the build user, and git
+    refuses a repository another user owns. Measured on the NAS 2026-12-31: "fatal:
+    detected dubious ownership", so mark_shipped found nothing, ever. The listener now
+    drops to the owner for git, as a build does; it never trusts the clone as root (DR-2581)."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.clone = os.path.join(self.d, "repo")
+        run = lambda *a: subprocess.run(["git", *a], check=True, capture_output=True)
+        run("init", "-q", "-b", "main", self.clone)
+        run("-C", self.clone, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "x")
+        run("-C", self.clone, "update-ref", "refs/remotes/origin/main", "HEAD")
+        self.wt = os.path.join(self.d, "worktrees", "b1")
+        run("-C", self.clone, "worktree", "add", "-q", "-b", "b1", self.wt, "HEAD")
+        # As the NAS sees it: no system or global config. A CI runner trusts every
+        # folder in its own config ("safe.directory=*"), which hid the refusal.
+        self.forced = {"GIT_TEST_ASSUME_DIFFERENT_OWNER": "1", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+        self.prior = {k: os.environ.get(k) for k in self.forced}
+        os.environ.update(self.forced)
+
+    def tearDown(self):
+        for k, v in self.prior.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+    def test_proven_to_catch_bare_git_is_refused_as_on_the_nas(self):
+        r = subprocess.run(["git", "-C", self.clone, "rev-parse", "HEAD"], capture_output=True, text=True, check=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("dubious ownership", r.stderr)
+
+    def test_root_over_a_clone_someone_else_owns_works_it_as_the_owner(self):
+        calls = []
+        g = lb.Git(self.d)
+        g.owner_name = lambda: "dpoe"
+        with unittest.mock.patch.object(lb, "_run", lambda argv, **k: calls.append(argv) or ""):
+            g.fetch()
+            g.g("rev-parse", "HEAD", cwd=self.wt)
+        self.assertTrue(calls)
+        for argv in calls:
+            self.assertEqual(argv[:7], ["sudo", "-n", "-u", "dpoe", "-H", "--", "/usr/bin/env"])
+            self.assertIn("git", argv)
+        self.assertNotIn("safe.directory", " ".join(" ".join(a) for a in calls), "never trust as root")
+
+    def test_proven_to_catch_without_the_drop_the_listener_reads_nothing(self):
+        """The NAS's own failure, with real git: worked as-is by a foreign process, the read fails."""
+        g = lb.Git(self.d)
+        g.owner_name = lambda: None
+        with self.assertRaises(RuntimeError) as e:
+            g.g("rev-parse", "refs/remotes/origin/main")
+        self.assertIn("dubious ownership", str(e.exception))
+
+    def test_who_drops_and_to_whom(self):
+        g = lb.Git(self.d)
+        self.assertIsNone(g.owner_name(euid=1026, owner_uid=1026), "a build already runs as the owner")
+        self.assertIsNone(g.owner_name(euid=0, owner_uid=0), "root's own clone is root's")
+        self.assertTrue(g.owner_name(euid=0, owner_uid=987654))  # a name, or #uid when unknown
+        self.assertEqual(g.owner_name(euid=0, owner_uid=987654), "#987654")
+
+    def test_git_values_ride_across_the_sudo_reset_and_nothing_else_changes(self):
+        g = lb.Git(self.d)
+        g.owner_name = lambda: "dpoe"
+        argv = g.as_owner(["git", "push"], {"GIT_ASKPASS": "/x", "HOME": "/root", "GIT_TERMINAL_PROMPT": "0"})
+        self.assertEqual(argv[7:], ["GIT_ASKPASS=/x", "GIT_TERMINAL_PROMPT=0", "git", "push"])
+        g.owner_name = lambda: None
+        self.assertEqual(g.as_owner(["git", "push"], {"GIT_ASKPASS": "/x"}), ["git", "push"])
+
+
+class NewsRingsABacklogDoesNot(unittest.TestCase):
+    """DR-2579 with DR-2343: a lesson live over two days is marked without a phone message."""
+
+    def test_old_is_held_new_rings(self):
+        held, logs = [], []
+        db = FakeDb([])
+        db.quiet_published = held.append
+        day = 86400
+        s = lb.Service(db, data_dir=tempfile.mkdtemp(), clock=lambda: 20 * 365 * day, log=logs.append)
+        today = datetime.datetime.fromtimestamp(20 * 365 * day, tz=datetime.timezone.utc).date()
+        found = {"old": ("ll1-a", (today - datetime.timedelta(days=5)).isoformat()),
+                 "new": ("ll2-b", today.isoformat())}
+        self.assertEqual(s.quiet_old(["old", "new"], found), ["old"])
+        self.assertEqual(held, ["old"])
+
+    def test_a_database_without_the_hold_still_marks(self):
+        s = lb.Service(FakeDb([]), data_dir=tempfile.mkdtemp(), log=lambda *a: None)
+        self.assertEqual(s.quiet_old(["x"], {"x": ("ll1-a", "2026-01-01")}), [])
+
+
 class TheCodeThatFailedIt(unittest.TestCase):
     def test_the_sha_is_the_one_install_sh_restarts_on(self):
         """install.sh:49 hashes these nine files, in this order, first 16."""

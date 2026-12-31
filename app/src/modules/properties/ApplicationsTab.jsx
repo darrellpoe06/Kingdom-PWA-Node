@@ -24,6 +24,8 @@ import WaitingList, { MoneyAsk } from './WaitingList.jsx';
 import { PAID_REASON, WAIT_REASON, moneyDay, today, whoHasIt } from './waiting-list.js';
 import { finishText, statusText, someoneElseChosen } from './application-status.js';
 import TheirSide from './TheirSide.jsx';
+import { TheirTalk } from './ApplicationTalk.jsx';
+import HomeQuestions from './HomeQuestions.jsx';
 import { tellTheApplicant } from './tell-the-landlord.js';
 import { PapersSent } from './ApplicationPapers.jsx';
 import { leftBlank } from './ApplicationFields.jsx';
@@ -83,7 +85,7 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
         setState({ loading: false, ok: false, reason: r?.error || r?.reason || 'the read was refused', applications: [] });
         return;
       }
-      setState({ loading: false, ok: true, reason: '', applications: r.applications || [] });
+      setState({ loading: false, ok: true, reason: '', applications: r.applications || [], talkUnread: Boolean(r.talkUnread) });
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(SEEN_EVENT, { detail: { kinds: [...APPLICATION_KINDS] } })); // they are on the screen now (DR-2214)
     } catch (e) {
       setState({ loading: false, ok: false, reason: e?.message || 'the read failed', applications: [] });
@@ -205,6 +207,11 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
             >
               {app.statusLabel}
             </span>
+            {app.talk && (
+              <span className="ml-2 text-[0.625rem] uppercase tracking-wider px-1.5 py-0.5 bg-[#2F5D50] text-white" data-testid={`application-wrote-${app.id}`}>
+                Wrote to you
+              </span>
+            )}
           </span>
           <span className="block text-[0.8125rem] text-[#5A5751]">
             {app.door} · sent {when(app.created_at)}
@@ -287,6 +294,7 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
               </div>
             )}
             {canBringIn && app.imported_from && <WhoOpened applicationId={app.id} />}
+            {!app.past && <TheirTalk app={app} onChange={read} />}
             {!app.past && <TheirSide key={app.status} app={app} />}
             {!app.past && <PapersSent applicationId={app.id} />}
             {!app.past && <ApplicationReview app={app} rent={rentals.find((r) => r.id === app.rental_id)?.monthly_rent} applications={state.applications} />}
@@ -436,6 +444,8 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
   };
 
   return (
+    <>
+    <HomeQuestions rentals={rentals} applications={state.applications} />
     <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3" data-testid="applications">
       <div className="flex flex-wrap items-baseline justify-between gap-3 mb-2">
         <h3 className="text-[0.625rem] uppercase tracking-[0.25em] font-semibold text-[#2F5D50]">Applications</h3>
@@ -457,6 +467,11 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
           <p className="text-[0.875rem] text-[#1A1815] leading-relaxed mb-2" data-testid="applications-statement">
             {board.statement}
           </p>
+          {state.talkUnread && (
+            <p role="alert" className="text-[0.8125rem] text-[#8C2F2F] mb-2">
+              Whether an applicant has written could not be read just now. Press Read again.
+            </p>
+          )}
           <TheWay />
           <WhatIsKept />
           {canBringIn && <PastApplications instanceId={instanceId} rentals={rentals} here={state.applications.filter((a) => a.imported_from)} onDone={read} />}
@@ -491,5 +506,6 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
         </>
       )}
     </section>
+    </>
   );
 }

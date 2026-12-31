@@ -345,7 +345,39 @@ export function applicationArrivals(rows, homes = {}) {
       place: placeOf(r, homes),
       screen: 'properties-applications',
     }));
-  return [...due, ...came];
+  const wrote = all
+    .filter((r) => r && r.id && r.talk)
+    .map((r) => ({
+      kind: 'application-new',
+      id: `application-talk:${r.talk.id}`,
+      at: iso(r.talk.at),
+      title: 'An applicant wrote to you',
+      detail: `${String(r.applicant_name || '').trim() || 'No name given'}${placeOf(r, homes) ? `, ${placeOf(r, homes)}` : ''}. Opens in Applications.`,
+      waiting: true, // until it is answered, or marked as needing no answer (DR-2578)
+      wrote: true,
+      who: String(r.applicant_name || '').trim() || 'No name given',
+      place: placeOf(r, homes),
+      screen: 'properties-applications',
+    }));
+  return [...due, ...wrote, ...came];
+}
+
+/** Questions about a home from people who have not applied (DR-2582), waiting until they are answered. */
+export function questionArrivals(rows, homes = {}) {
+  return (Array.isArray(rows) ? rows : [])
+    .filter((r) => r && r.id)
+    .map((r) => ({
+      kind: 'application-new',
+      id: `home-question:${r.id}`,
+      at: iso(r.at),
+      title: 'Someone asked about a home',
+      detail: `${String(r.name || '').trim() || 'No name given'}${placeOf(r, homes) ? `, ${placeOf(r, homes)}` : ''}. Opens in Applications.`,
+      waiting: true,
+      wrote: true,
+      who: String(r.name || '').trim() || 'No name given',
+      place: placeOf(r, homes),
+      screen: 'properties-applications',
+    }));
 }
 
 /** Help with a conversation (dm_help rows this person may read), for the office and for who asked. */
@@ -443,8 +475,8 @@ export function claimArrivals(rows) {
 }
 
 /** Every arrival, newest first. An item with no time sorts last, never first. */
-export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [], tenantForms = [], graceHelp = [], newcomers = [], shop = [], claims = [] } = {}) {
-  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications, ...tenantForms, ...graceHelp, ...newcomers, ...shop, ...claims];
+export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [], questions = [], tenantForms = [], graceHelp = [], newcomers = [], shop = [], claims = [] } = {}) {
+  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications, ...questions, ...tenantForms, ...graceHelp, ...newcomers, ...shop, ...claims];
   return all.sort((a, b) => {
     if (a.at && b.at) return a.at < b.at ? 1 : a.at > b.at ? -1 : 0;
     if (a.at) return -1;

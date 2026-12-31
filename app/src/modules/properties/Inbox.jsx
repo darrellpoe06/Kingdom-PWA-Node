@@ -128,11 +128,17 @@ export default function Inbox({ instanceId, ops, me = null, owner = false }) {
   const [got, setGot] = useState(null);
   useEffect(() => {
     let on = true;
-    ops.loadInbox(instanceId, limit).then((r) => on && setGot(r));
+    const applicants = owner && ops.loadApplicantTalk ? ops.loadApplicantTalk(instanceId, limit) : Promise.resolve({ ok: true, data: [] });
+    Promise.all([ops.loadInbox(instanceId, limit), applicants]).then(([r, a]) => {
+      if (!on) return;
+      if (!r.ok) return setGot(r);
+      const data = [...(r.data || []), ...(a.data || [])].sort((x, y) => String(y.at).localeCompare(String(x.at)));
+      setGot({ ...r, data, more: r.more || a.more, part: r.part || !a.ok || Boolean(a.part) });
+    });
     return () => {
       on = false;
     };
-  }, [instanceId, ops, limit]);
+  }, [instanceId, ops, limit, owner]);
   const word = find.trim().toLowerCase();
   const rows = (got?.data || []).filter((m) => (view === 'all' || m.way === view) && (!word || [m.from, m.to, m.body].join(' ').toLowerCase().includes(word)));
   return (

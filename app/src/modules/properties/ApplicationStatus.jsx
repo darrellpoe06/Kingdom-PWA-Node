@@ -2,12 +2,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { HOME_GONE, STANDS_AS } from './application-status.js';
 import { finishMyApplication, myApplicationAnswered, myApplicationStatus, myMoneyDay } from './applications-cloud.js';
-import { iLooked, phoneCanBeTold, tellThisPhone } from './application-news.js';
+import { iLooked, tellThisPhone } from './application-news.js';
+import TellMe from './TellMe.jsx';
 import { SignYes } from './SignYes.jsx';
 import { signingWords, storedWords } from './sign-form.js';
 import { dayWords, today } from './waiting-list.js';
 import { MyPapers } from './ApplicationPapers.jsx';
 import { ApplicationFields, leftBlank } from './ApplicationFields.jsx';
+import { MyTalk } from './ApplicationTalk.jsx';
 
 const OPEN = ['submitted', 'reviewing', 'waitlisted'];
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '');
@@ -57,43 +59,6 @@ function FinishIt({ id, io }) {
       <button type="button" className="pp-btn focus:outline focus:outline-2 focus:outline-offset-2" disabled={busy || !typed} onClick={save}>
         {busy ? 'Sending…' : 'Send these answers'}
       </button>
-    </div>
-  );
-}
-
-/** Told the moment it moves, on this phone, with no account (DR-2319). */
-function TellMe({ id, io, can = phoneCanBeTold() }) {
-  const [at, setAt] = useState('');
-  if (can === 'no') return null;
-  if (can === 'home-screen')
-    return (
-      <p className="pp-panel-note" data-testid="tell-home-screen">
-        An iPhone does not let a page like this one ring it. Keep this link: the page changes by itself the moment we do, and we will call or text you.
-      </p>
-    );
-  if (at === 'on')
-    return (
-      <p role="status" className="pp-panel-note" data-testid="tell-on">
-        Done. This phone will be told when your application moves. It will not say what we decided until you open it.
-      </p>
-    );
-  return (
-    <div className="mt-3">
-      <button
-        type="button"
-        className="pp-btn focus:outline focus:outline-2 focus:outline-offset-2"
-        disabled={at === 'busy'}
-        data-testid="tell-me"
-        onClick={async () => {
-          setAt('busy');
-          const r = await io.tellThisPhone(id);
-          setAt(r.ok ? 'on' : r.reason === 'not-allowed' ? 'no' : 'failed');
-        }}
-      >
-        {at === 'busy' ? 'One moment…' : 'Tell this phone when it changes'}
-      </button>
-      {at === 'no' && <p role="alert" className="pp-panel-note">This phone has alerts turned off for this site. That is all right: we will call or text you.</p>}
-      {at === 'failed' && <p role="alert" className="pp-panel-note">That did not work just now. You can press it again. We will also call or text you.</p>}
     </div>
   );
 }
@@ -181,7 +146,8 @@ export default function ApplicationStatus({ id, io = CLOUD, ours = false }) {
       {!ours && at.ok && at.status === 'waitlisted' && !at.homeGone && (
         <MyDay id={id} day={at.moneyOn} io={io} onSaved={async () => { const r = await io.myApplicationStatus(id); if (r?.ok) setAt({ loading: false, ...r }); }} />
       )}
-      {!ours && at.ok && OPEN.includes(at.status) && <TellMe id={id} io={io} />}
+      {!ours && at.ok && s && <MyTalk id={id} />}
+      {!ours && at.ok && [...OPEN, 'approved'].includes(at.status) && <TellMe id={id} io={io} />}
       {!ours && at.ok && s && <FinishIt id={id} io={io} />}
       {!ours && at.ok && OPEN.includes(at.status) && <MyPapers applicationId={id} />}
       {!ours && (

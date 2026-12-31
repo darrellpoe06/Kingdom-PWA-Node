@@ -92,12 +92,13 @@ import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobFacts 
 import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-work.js';
 import PortfolioTab from './PortfolioTab.jsx';
 import WhoFixedWhat from './WhoFixedWhat.jsx';
-import TeamActivity from './TeamActivity.jsx'; import MyHomeAsk from './MyHomeAsk.jsx'; import { PeopleWhoWrote } from './WhoIsIn.jsx'; import HowWeTalk, { MarkMessage, ReadItOnceMore, useMyMarks } from './HowWeTalk.jsx';
+import TeamActivity from './TeamActivity.jsx'; import MyHomeAsk from './MyHomeAsk.jsx'; import YourApplications from './YourApplications.jsx'; import { PeopleWhoWrote } from './WhoIsIn.jsx'; import HowWeTalk, { MarkMessage, ReadItOnceMore, useMyMarks } from './HowWeTalk.jsx';
 import { isRentedDoor } from '../../lib/door-occupancy.js';
 import { boundedRead, deadlineIn, READ_TIMEOUT_MS, OPTIONAL_TIMEOUT_MS as CLAIM_TIMEOUT_MS } from '../../lib/bounded-read.js';
 import { LAUNCH_PLAN, OPPORTUNITIES, CONSTRAINTS } from './config.js';
 import { placeDoorsOnTheMap } from './place-on-map.js';
 import { holdTheRecords } from './hold-the-record.js';
+import { doorKey, earlierOnDoor, recordOnDoor, failedRecord, workKey } from './door-scope.js';
 import { PROPERTY_CHANNELS } from '../../lib/nas-photos.js';
 import DoorMapButton, { doorMapGroup } from '../../components/shell/DoorMapButton.jsx';
 import { newestFirst as latestFirst } from '../../lib/newest-first.js';
@@ -332,7 +333,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   // landing tab flash past on the way to the page they were sent to.
   const opened = useRef(addressNow()).current;
   const [activeId, setActiveId] = useState(opened.door || '');
-  const [record, setRecord] = useState({ requests: [], messages: [], notes: [], docs: [], rent: [], notices: [] });
+  const [rawRecord, setRecord] = useState({ requests: [], messages: [], notes: [], docs: [], rent: [], notices: [] });
   const [tab, setTabOnly] = useState(opened.tab || '');
   // EVERY PROPERTY (DR-2310): the first choice in the property list. It belongs to
   // no one home, so choosing a home or a tab leaves it.
@@ -646,7 +647,9 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   [rentals, doors]);
   const doorChoiceValue = rentals.length > 0 ? (activeRental?.id || '') : (activeDoor?.id || '');
   const rentalRef = activeDoor?.rental_ref || activeRental?.slug || null; // text — tenancies
+  const doorAsked = useRef('');
   const loadDoorData = useCallback(async () => {
+    const asked = doorKey({ rentalId, rentalRef }); doorAsked.current = asked;
     if (!rentalId && !rentalRef) {
       setDoorData({ rooms: [], photos: [], tenancies: [], documents: [], systems: [], systemEvents: [], propertyNotes: [], unreadable: [], nasFiled: null });
       return;
@@ -695,7 +698,9 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
       !sp.ok && 'the rest of the apartment',
       !bp.ok && 'the rest of the building',
     ].filter(Boolean);
+    if (doorAsked.current !== asked) return; // an older home's answer, arriving late (DR-2577)
     setDoorData({
+      for: asked,
       rooms: rm.ok ? rm.rooms : [],
       // Metadata only (DR-0955). Each tile fetches its own thumbnail when it
       // scrolls into view, so opening a door with 39 pictures no longer waits
@@ -734,6 +739,8 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     if (activeRental) return { instanceId: activeRental.instance_id, tenancyId: null, rentalId: activeRental.id };
     return null;
   }, [activeDoor, activeRental]);
+  // Shown only on the home it was read for, never the last one opened (DR-2577).
+  const record = useMemo(() => recordOnDoor(rawRecord, workDoor), [rawRecord, workDoor]);
 
 
   // EVERY CHANGE, TO THE INSTANT (DR-0899). The door_events of the rent
@@ -803,13 +810,13 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   // The landlord's faces read every tenancy this door has had (DR-1167); the
   // ids join as one string key so a re-read happens only when the set moves.
   const landlordSees = realRole === 'owner' || realRole === 'manager';
-  const doorTenancyKey = (doorData.tenancies || []).map((t) => t.id).filter(Boolean).sort().join(',');
+  const doorTenancyKey = earlierOnDoor(rawDoorData, { rentalId, rentalRef }).join(','); // this home's own (DR-2577)
   const doorTenancyIds = useMemo(() => (doorTenancyKey ? doorTenancyKey.split(',') : []), [doorTenancyKey]);
   useEffect(() => {
     if (!workDoor) { setRecord({ requests: [], messages: [], notes: [], docs: [], rent: [], notices: [] }); return; }
     let live = true;
     loadDoorRecord(workDoor.tenancyId, { rentalId: workDoor.rentalId, earlierTenancyIds: landlordSees ? doorTenancyIds : [] })
-      .then((r) => { if (live && r.ok) setRecord(r); });
+      .then((r) => { if (live) setRecord(r.ok ? { ...r, for: workKey(workDoor) } : failedRecord(workDoor)); });
     return () => { live = false; };
   }, [workDoor, reloadKey, landlordSees, doorTenancyIds]);
 
@@ -1412,7 +1419,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   // door, no grant — and the owner of a landlord-type space. The places to
   // live are not theirs to be offered; the empty board with Add a door is.
   if (!doors.length && !rentals.length && !grants.length && !seatIsOwner(seat)) {
-    return <>{me && !lens && <MyHomeAsk onIn={boot} />}<PlacesToLive vacancies={vacancies} claim={claim} reviewer={lens} /></>;
+    return <>{me && !lens && <><YourApplications signedIn /><MyHomeAsk onIn={boot} /></>}<PlacesToLive vacancies={vacancies} claim={claim} reviewer={lens} /></>;
   }
 
   return (
@@ -1470,7 +1477,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
         )}
       </div>
 
-      {!preview && (role === 'owner' || role === 'manager') && activeTab !== 'applications' && surface === 'door' && <RentalsWaiting onOpen={() => setTab('applications')} />}
+      {!preview && (role === 'owner' || role === 'manager') && activeTab !== 'applications' && surface === 'door' && <RentalsWaiting everyHome onOpen={() => setTab('applications')} />}
       <div className="flex flex-wrap gap-1 mb-3">
         {/* DR-1627: this face's places as one sheet; door only, PoeTech's own menu lists Properties. */ surface === 'door' && <DoorMapButton appName="Poe Properties" groups={doorMapGroup('Poe Properties', face.tabs, activeTab, { icon: 'home' })} onGo={(it) => setTab(it.id)} />}
         {face.tabs.map((t) => (
@@ -1796,8 +1803,8 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               door={{ id: rentalId, instance_id: activeRental?.instance_id || activeDoor?.instance_id }}
               rooms={doorData.rooms} photos={doorData.photos}
               canManage={role === 'owner' || role === 'manager'} canRemove={role === 'owner'}
-              onAdd={async (row) => { await addRoom(row); loadDoorData(); }}
-              onPatch={async (id, patch) => { await patchRoom(id, patch); loadDoorData(); }}
+              onAdd={async (row) => { const r = await addRoom(row); loadDoorData(); return r; }}
+              onPatch={async (id, patch) => { const r = await patchRoom(id, patch); loadDoorData(); return r; }}
             />
           );
           case 'overview': return <PortfolioTab rentals={role === 'owner' ? rentals : rentals.filter((r) => !isOwnHome(r))} tenancies={doors} strict={Boolean(preview)} onOpen={(id, to) => { setActiveId(id); setTab(face.tabs.some((t) => t.id === to && !t.locked) ? to : 'history'); }} />; // every door at once (DR-1530)
@@ -1806,7 +1813,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               <DoorsBoard
                 rentals={rentals} tenancies={doors}
                 knownBuildings={rentals} archives={archives.channels}
-                canManage={role === 'owner' || role === 'manager'}
+                canManage={role === 'owner' || role === 'manager'} canRemove={role === 'owner'}
                 money={role === 'owner' || role === 'manager' ? money : null}
                 loadThumb={oneThumb}
                 loadImage={oneImage}
@@ -2068,7 +2075,7 @@ function PlacesToLive({ vacancies = [], claim, onSignIn = null, reviewer = false
               {rows.length} {rows.length === 1 ? 'place' : 'places'} available. No account needed to look.
             </p>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-2">
-              {rows.map((r) => <VacancyCard key={r.id} unit={r} />)}
+              {rows.map((r) => <VacancyCard key={r.id} unit={r} preview={Boolean(reviewer)} />)}
             </ul>
             {/* LIFE AT 805 (DR-1010): the building's wall under its cards. */}
             <LifeWall shelfIds={rows.map((r) => r.rentalId || r.id)} />

@@ -44,6 +44,46 @@ export function keepMyApplication(id, place = '') {
   }
 }
 
+/** A question asked before applying (DR-2582): its own link, and the ones this phone sent. */
+export const questionUrl = (id) => `${CANONICAL_APP_ORIGIN}${POE_PROPERTIES.scope}?question=${id}`;
+export function readQuestionTarget(search = '') {
+  const id = new URLSearchParams(String(search || '')).get('question');
+  return ID.test(id || '') ? id.toLowerCase() : null;
+}
+const ASKED = 'poe-properties:my-questions';
+export function myKeptQuestions() {
+  try {
+    return JSON.parse(window.localStorage.getItem(ASKED) || '[]').filter((k) => ID.test(k?.id || ''));
+  } catch {
+    return [];
+  }
+}
+export function keepMyQuestion(id, place = '') {
+  try {
+    window.localStorage.setItem(ASKED, JSON.stringify([{ id, place }, ...myKeptQuestions().filter((k) => k.id !== id)].slice(0, 20)));
+  } catch {
+    /* a private window: the link itself still works */
+  }
+}
+
+const PROOFS = `${KEPT}-proof`;
+/** The cell number or email they applied with, kept on their own phone so their messages open without asking again (DR-2578). */
+export function myProof(id) {
+  try {
+    return String(JSON.parse(window.localStorage.getItem(PROOFS) || '{}')[id] || '');
+  } catch {
+    return '';
+  }
+}
+export function keepMyProof(id, proof) {
+  try {
+    const all = JSON.parse(window.localStorage.getItem(PROOFS) || '{}');
+    window.localStorage.setItem(PROOFS, JSON.stringify({ ...all, [id]: String(proof || '').trim() }));
+  } catch {
+    /* a private window: it is asked for again next time */
+  }
+}
+
 export const myKeptApplication = () => myKeptApplications()[0]?.id || null;
 
 /**
