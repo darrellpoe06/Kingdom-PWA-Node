@@ -151,6 +151,8 @@ jobs:
             echo "clone owner: $(stat -c %U:%G $C 2>&1) gitdir owner: $(stat -c %U $C/.git 2>&1) git: $(sudo -n git --version 2>&1)"
             echo "root rev-parse: $(sudo -n git -C $C rev-parse --short refs/remotes/origin/main 2>&1 | head -3 | tr "\n" " " | cut -c1-300)"
             echo "root without SUDO_UID (as systemd runs it): $(sudo -n env -u SUDO_UID -u SUDO_USER -u SUDO_GID -u SUDO_COMMAND git -C $C rev-parse --short refs/remotes/origin/main 2>&1 | head -3 | tr "\n" " " | cut -c1-300)"
+            echo "root-owned in the clone: $(sudo -n find $C/.git -user root 2>/dev/null | wc -l) first: $(sudo -n find $C/.git -user root 2>/dev/null | head -5 | tr "\n" " " | cut -c1-300)"
+            echo "as dpoe via sudo -u: $(sudo -n -u dpoe -H git -C $C rev-parse --short refs/remotes/origin/main 2>&1 | head -2 | tr "\n" " ")"
             NS="sudo -n env -u SUDO_UID -u SUDO_USER -u SUDO_GID -u SUDO_COMMAND"
             for cmd in "rev-parse --short refs/remotes/origin/main" "config --get remote.origin.url" "fetch --dry-run -q origin main"; do
               echo "ENV  [$cmd]: $($NS GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=$C git -C $C $cmd 2>&1 | head -2 | tr "\n" " " | cut -c1-200)"
