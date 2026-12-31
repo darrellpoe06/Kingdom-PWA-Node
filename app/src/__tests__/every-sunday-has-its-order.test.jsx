@@ -237,3 +237,41 @@ describe('every Sunday has its order', () => {
     expect(sp.existingOrderFor(programs, '2027-01-03', 'special', { startTime: '18:00' })).toBe(null);
   });
 });
+
+describe('a service says its own time (DR-2585)', () => {
+  it('never fills in Sunday’s time for another day', async () => {
+    const { usualStart, timeToCheck } = sp;
+    const posted = [
+      { day: 'Sunday', time: '11:00 AM' },
+      { day: 'Wednesday', time: '1:00 PM' },
+      { day: 'Wednesday', time: '6:00 PM' },
+    ];
+    expect(usualStart('sunday', '2027-01-03', posted)).toBe('11:00');
+    expect(usualStart('sunday', '2026-12-31', posted)).toBe('');
+    expect(usualStart('special', '2026-12-31', posted)).toBe('');
+    const p = { id: 'x', serviceDate: '2026-12-31', serviceType: 'sunday' };
+    expect(timeToCheck({ ...p, startTime: '11:00' }, posted)).toBe(true);
+    expect(timeToCheck({ ...p, startTime: '22:00' }, posted)).toBe(false);
+    expect(timeToCheck({ ...p, serviceType: 'special', startTime: '11:00' }, posted)).toBe(false);
+    await mount();
+    await tap('＋ Add a service');
+    expect(box.querySelector('#sp-start').value).toBe('');
+    expect(box.querySelector('#sp-start').required).toBe(true);
+    await type(box.querySelector('#sp-type'), 'sunday');
+    expect(box.querySelector('#sp-start').value).toBe('11:00');
+    await type(box.querySelector('#sp-date'), '2026-12-31');
+    expect(box.querySelector('#sp-start').value).toBe('');
+  });
+  it('says so on an order that still carries it, and opens the day and time', async () => {
+    db.church_service_programs = [{ ...NYE, start_time: '11:00' }];
+    await mount();
+    expect(box.querySelector('[data-testid="sp-time-check"]').textContent).toContain('This is on a Thursday');
+    await tap('Set the day and time');
+    expect(box.querySelector('#sp-start').value).toBe('11:00');
+  });
+  it('is on the church calendar with its own time', async () => {
+    const { servicesAsEvents } = await import('../lib/services-told.js');
+    expect(servicesAsEvents([{ id: '1', name: 'Watch Night', date: '2026-12-31', time: '22:00' }])).toMatchObject([{ id: 'told-1', name: 'Watch Night', date: '2026-12-31', time: '10:00 PM' }]);
+    expect(servicesAsEvents([{ id: '2', name: 'Noon', date: '2026-12-31', time: '12:05:00' }])[0].time).toBe('12:05 PM');
+  });
+});
