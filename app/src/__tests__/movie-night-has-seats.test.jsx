@@ -15,7 +15,18 @@ const room = {
   off: ['1-2-2'],
   wheel: ['1-1-1'],
 };
-const night = { id: 'n1', title: 'Movie night', about: '', starts_at: '2027-01-13T01:00:00Z', place: 'Main sanctuary', room, min_cents: 500, status: 'open', taken: ['1-1-3'], cause: { name: 'A bigger screen', why: '', goal_cents: 100000, got_cents: 2500 } };
+const night = {
+  id: 'n1',
+  title: 'Movie night',
+  about: '',
+  starts_at: '2027-01-13T01:00:00Z',
+  place: 'Main sanctuary',
+  room,
+  min_cents: 500,
+  status: 'open',
+  taken: ['1-1-3'],
+  cause: { name: 'A bigger screen', why: '', goal_cents: 100000, got_cents: 2500 },
+};
 let box, root;
 beforeEach(() => {
   window.localStorage.clear();
@@ -39,7 +50,20 @@ const type = (el, value) =>
 const make = (over = {}) => ({
   openNights: vi.fn(async () => ({ ok: true, data: [night] })),
   askForSeats: vi.fn(async () => ({ ok: true, code: 'ABCD2345' })),
-  mySeats: vi.fn(async (code) => ({ ok: true, data: { code, title: 'Movie night', starts_at: night.starts_at, room, people: 2, seats: ['1-1-1', '1-1-2'], gift_cents: 1000, until: '2027-01-02T01:00:00Z', state: 'waiting' } })),
+  mySeats: vi.fn(async (code) => ({
+    ok: true,
+    data: {
+      code,
+      title: 'Movie night',
+      starts_at: night.starts_at,
+      room,
+      people: 2,
+      seats: ['1-1-1', '1-1-2'],
+      gift_cents: 1000,
+      until: '2027-01-02T01:00:00Z',
+      state: 'waiting',
+    },
+  })),
   letSeatsGo: vi.fn(async () => ({ ok: true, data: true })),
   ...over,
 });
@@ -130,7 +154,9 @@ describe('picking a seat', () => {
 
 describe('running it', () => {
   const kept = { ...night, title: 'The Movie', permission: 'event_license', permission_note: '1', cause_id: 'c1', hold_hours: 24 };
-  const rows = [{ id: 'h1', code: 'ABCD2345', name: 'Ann', reach: '2175550101', people: 1, seats: ['1-1-3'], got: false, gift_cents: 500, until: '2027-01-02T01:00:00Z' }];
+  const rows = [
+    { id: 'h1', code: 'ABCD2345', name: 'Ann', reach: '2175550101', people: 1, seats: ['1-1-3'], got: false, gift_cents: 500, until: '2027-01-02T01:00:00Z' },
+  ];
   const office = (over = {}) => ({
     church: async () => 'i1',
     nightsWeKeep: async () => ({ ok: true, data: [kept] }),

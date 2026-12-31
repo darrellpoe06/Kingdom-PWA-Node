@@ -1,7 +1,24 @@
 // Running a movie night (DR-2583): the cause, the room, who gave permission to show it, who is coming, and the gifts that came.
 import React, { useCallback, useEffect, useState } from 'react';
 import { churchInstanceId } from '../../lib/church-instance.js';
-import { PERMISSIONS, addCause, causesWeKeep, churchDayAndTime, churchTime, countRoom, markHold, money, nightWords, nightsWeKeep, plainWhy, readMoney, readRows, saveNight, seatWords, whoIsComing } from '../../lib/movie-night.js';
+import {
+  PERMISSIONS,
+  addCause,
+  causesWeKeep,
+  churchDayAndTime,
+  churchTime,
+  countRoom,
+  markHold,
+  money,
+  nightWords,
+  nightsWeKeep,
+  plainWhy,
+  readMoney,
+  readRows,
+  saveNight,
+  seatWords,
+  whoIsComing,
+} from '../../lib/movie-night.js';
 import { BTN, CARD, FIELD, MAIN, ON } from '../wall/wall-look.js';
 import SeatMap from './SeatMap.jsx';
 
@@ -23,7 +40,13 @@ function RoomRows({ room, onRoom }) {
     const k = Math.min(60, Number(seats) || 0);
     const made = n > 0 && k > 0 ? Array(n).fill(k) : [];
     setText((t) => [...t, made.join(', ')]);
-    onRoom({ ...room, sections: [...(room.sections || []), { name: ['Left', 'Right', 'Middle'][room.sections?.length || 0] || `Part ${(room.sections?.length || 0) + 1}`, rows: made }] });
+    onRoom({
+      ...room,
+      sections: [
+        ...(room.sections || []),
+        { name: ['Left', 'Right', 'Middle'][room.sections?.length || 0] || `Part ${(room.sections?.length || 0) + 1}`, rows: made },
+      ],
+    });
   };
   // Open, then not used, then a wheelchair space, then open again.
   const tap = (s) => {
@@ -186,7 +209,11 @@ function NightForm({ start, causes, onCause, onSave, onClose }) {
           ))}
         </select>
       </label>
-      <p className="text-sm text-[#1A1815]">{perm ? perm.note : 'Buying or renting a movie, or paying for streaming, does not cover showing it to a room of people. It cannot open until this is filled in.'}</p>
+      <p className="text-sm text-[#1A1815]">
+        {perm
+          ? perm.note
+          : 'Buying or renting a movie, or paying for streaming, does not cover showing it to a room of people. It cannot open until this is filled in.'}
+      </p>
       <label className={LABEL}>
         The license number, or where the permission is kept
         <input className={FIELD} value={n.permission_note || ''} maxLength={400} onChange={set('permission_note')} />
@@ -264,7 +291,13 @@ function WhoIsComing({ night, isOffice, api, onChanged }) {
           <li key={r.id} className="border-t border-[#E8E4DC] py-3 text-base text-[#1A1815]">
             <strong>{r.name}</strong> · {r.code} · {r.reach}
             <div>{r.seats.length ? r.seats.map((s) => seatWords(night.room, s)).join('; ') : `${r.people} coming, any open seat`}</div>
-            {r.seats.length > 0 && night.min_cents > 0 && <div>{r.got ? `Gift received${isOffice ? `: ${money(r.got_cents)}` : ''}` : `Waiting on the gift${isOffice ? ` of ${money(r.gift_cents)}` : ''}${r.until ? `, until ${nightWords(r.until)}` : ''}`}</div>}
+            {r.seats.length > 0 && night.min_cents > 0 && (
+              <div>
+                {r.got
+                  ? `Gift received${isOffice ? `: ${money(r.got_cents)}` : ''}`
+                  : `Waiting on the gift${isOffice ? ` of ${money(r.gift_cents)}` : ''}${r.until ? `, until ${nightWords(r.until)}` : ''}`}
+              </div>
+            )}
             <div className="flex flex-wrap items-end gap-2 mt-1">
               <button type="button" aria-pressed={!!r.came_at} className={r.came_at ? ON : BTN} onClick={() => mark(r, r.came_at ? 'not_here' : 'came')}>
                 {r.came_at ? 'Here' : 'They are here'}
@@ -273,7 +306,12 @@ function WhoIsComing({ night, isOffice, api, onChanged }) {
                 <>
                   <label className="text-sm font-semibold w-28">
                     Gift came
-                    <input className={FIELD} inputMode="decimal" value={came[r.id] ?? (r.gift_cents ? String(r.gift_cents / 100) : '')} onChange={(e) => setCame({ ...came, [r.id]: e.target.value })} />
+                    <input
+                      className={FIELD}
+                      inputMode="decimal"
+                      value={came[r.id] ?? (r.gift_cents ? String(r.gift_cents / 100) : '')}
+                      onChange={(e) => setCame({ ...came, [r.id]: e.target.value })}
+                    />
                   </label>
                   <button
                     type="button"
@@ -358,7 +396,11 @@ export default function MovieOffice({ isOffice = false, onChanged = () => {}, ap
       )}
       {!form && nights && (
         // The room carries over from the last night, so the rows are set once.
-        <button type="button" className={`${MAIN} my-3`} onClick={() => setForm({ room: nights[0]?.room || { sections: [] }, place: nights[0]?.place || '', min_cents: 500, hold_hours: 24 })}>
+        <button
+          type="button"
+          className={`${MAIN} my-3`}
+          onClick={() => setForm({ room: nights[0]?.room || { sections: [] }, place: nights[0]?.place || '', min_cents: 500, hold_hours: 24 })}
+        >
           Plan a movie night
         </button>
       )}

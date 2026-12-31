@@ -2,7 +2,20 @@
 // A gift holds the exact seat. Somebody who cannot give says how many are coming, and sits where a seat is open.
 import React, { useCallback, useEffect, useState } from 'react';
 import { GIVING_CHANNELS } from '../../lib/giving.js';
-import { WHY, askForSeats, countRoom, keepCode, keptCodes, letSeatsGo, money, mySeats, nightWords, openNights, readMoney, seatWords } from '../../lib/movie-night.js';
+import {
+  WHY,
+  askForSeats,
+  countRoom,
+  keepCode,
+  keptCodes,
+  letSeatsGo,
+  money,
+  mySeats,
+  nightWords,
+  openNights,
+  readMoney,
+  seatWords,
+} from '../../lib/movie-night.js';
 import { BTN, CARD, FIELD, MAIN, ON, RING } from '../wall/wall-look.js';
 import MovieOffice from './MovieOffice.jsx';
 import SeatMap from './SeatMap.jsx';
@@ -59,7 +72,9 @@ function MySeats({ codes, api, onChanged }) {
   const letGo = async (code) => {
     const r = await api.letSeatsGo(code);
     setSure('');
-    setSaid(r.ok && r.data ? 'Those seats are open for somebody else now.' : 'That did not go through. If you already gave, please speak with the church office.');
+    setSaid(
+      r.ok && r.data ? 'Those seats are open for somebody else now.' : 'That did not go through. If you already gave, please speak with the church office.'
+    );
     await load();
     onChanged(keptCodes());
   };
@@ -132,9 +147,17 @@ function OneNight({ night, api, onHeld, reload }) {
   const send = async (e) => {
     e.preventDefault();
     if (way === 'seat' && !picked.length) return setSaid('Tap the seats you want first.');
-    if (way === 'seat' && (cents === null || cents < least)) return setSaid(`The gift for ${picked.length} ${picked.length === 1 ? 'seat is' : 'seats is'} ${money(least)} or more.`);
+    if (way === 'seat' && (cents === null || cents < least))
+      return setSaid(`The gift for ${picked.length} ${picked.length === 1 ? 'seat is' : 'seats is'} ${money(least)} or more.`);
     setBusy(true);
-    const r = await api.askForSeats({ night: night.id, name, reach, seats: way === 'seat' ? picked : [], people: way === 'seat' ? picked.length : people, giftCents: way === 'seat' ? cents : 0 });
+    const r = await api.askForSeats({
+      night: night.id,
+      name,
+      reach,
+      seats: way === 'seat' ? picked : [],
+      people: way === 'seat' ? picked.length : people,
+      giftCents: way === 'seat' ? cents : 0,
+    });
     setBusy(false);
     if (r?.ok) {
       setPicked([]);
@@ -173,7 +196,8 @@ function OneNight({ night, api, onHeld, reload }) {
       ) : (
         <form onSubmit={send} className="mt-3">
           <p className="text-base text-[#1A1815]">
-            {count.open} of {count.all} seats are open. {free ? 'Seats are free.' : `A gift of ${money(night.min_cents)} or more for each seat holds the exact seat you pick.`}
+            {count.open} of {count.all} seats are open.{' '}
+            {free ? 'Seats are free.' : `A gift of ${money(night.min_cents)} or more for each seat holds the exact seat you pick.`}
           </p>
           {!free && (
             <div className="flex flex-wrap gap-2 my-3" role="group" aria-label="How you are coming">
@@ -196,13 +220,21 @@ function OneNight({ night, api, onHeld, reload }) {
               {!free && (
                 <label className="block text-sm font-semibold text-[#1A1815] my-2">
                   Your gift{picked.length ? ` (${money(least)} or more)` : ''}
-                  <input className={FIELD} inputMode="decimal" value={gift} placeholder={money(least || night.min_cents)} onChange={(e) => setGift(e.target.value)} />
+                  <input
+                    className={FIELD}
+                    inputMode="decimal"
+                    value={gift}
+                    placeholder={money(least || night.min_cents)}
+                    onChange={(e) => setGift(e.target.value)}
+                  />
                 </label>
               )}
             </>
           ) : (
             <div className="my-2">
-              <p className="text-base text-[#1A1815]">Everybody is welcome. You sit where a seat is open when you come. If every seat is held, there may not be one, so please come early.</p>
+              <p className="text-base text-[#1A1815]">
+                Everybody is welcome. You sit where a seat is open when you come. If every seat is held, there may not be one, so please come early.
+              </p>
               <label className="block text-sm font-semibold text-[#1A1815] my-2">
                 How many are coming
                 <select className={FIELD} value={people} onChange={(e) => setPeople(Number(e.target.value))}>

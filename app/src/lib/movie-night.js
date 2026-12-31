@@ -28,18 +28,42 @@ const table = async (work) => {
     return { ok: false, why: 'offline' };
   }
 };
-export const nightsWeKeep = (instance) => table(() => supabase.from('church_movie_nights').select('*').eq('instance_id', instance).order('starts_at', { ascending: false }).limit(60));
-export const causesWeKeep = (instance) => table(() => supabase.from('church_movie_causes').select('*').eq('instance_id', instance).order('made_at', { ascending: false }).limit(60));
-export const addCause = (instance, c) => table(() => supabase.from('church_movie_causes').insert({ ...c, instance_id: instance }).select().single());
+export const nightsWeKeep = (instance) =>
+  table(() => supabase.from('church_movie_nights').select('*').eq('instance_id', instance).order('starts_at', { ascending: false }).limit(60));
+export const causesWeKeep = (instance) =>
+  table(() => supabase.from('church_movie_causes').select('*').eq('instance_id', instance).order('made_at', { ascending: false }).limit(60));
+export const addCause = (instance, c) =>
+  table(() =>
+    supabase
+      .from('church_movie_causes')
+      .insert({ ...c, instance_id: instance })
+      .select()
+      .single()
+  );
 export function saveNight(instance, { id, ...n }) {
   const nights = () => supabase.from('church_movie_nights');
-  return table(() => (id ? nights().update(n).eq('id', id).select().single() : nights().insert({ ...n, instance_id: instance }).select().single()));
+  return table(() =>
+    id
+      ? nights().update(n).eq('id', id).select().single()
+      : nights()
+          .insert({ ...n, instance_id: instance })
+          .select()
+          .single()
+  );
 }
 
 /** Who said it may be shown. The yearly church license allows neither a gift for a seat nor naming the movie to the public. */
 export const PERMISSIONS = Object.freeze([
-  { key: 'event_license', name: 'A license for this one showing', note: 'From the company that licenses the movie, such as Swank. Ask them to cover gifts for seats and naming the movie to the public.' },
-  { key: 'church_license', name: 'The yearly church license (CVLI)', note: 'It covers showing the movie, but not a gift for a seat and not naming the movie to the public. Seats will be free, and the page will say “Movie night”.' },
+  {
+    key: 'event_license',
+    name: 'A license for this one showing',
+    note: 'From the company that licenses the movie, such as Swank. Ask them to cover gifts for seats and naming the movie to the public.',
+  },
+  {
+    key: 'church_license',
+    name: 'The yearly church license (CVLI)',
+    note: 'It covers showing the movie, but not a gift for a seat and not naming the movie to the public. Seats will be free, and the page will say “Movie night”.',
+  },
   { key: 'maker_said_yes', name: 'The people who made it said yes', note: 'Keep what they wrote.' },
   { key: 'public_domain', name: 'It belongs to everybody now', note: 'An old movie whose copyright has ended. Write down where you checked.' },
   { key: 'ours', name: 'We made it', note: 'The church’s own film, with music the church may use.' },
@@ -47,7 +71,8 @@ export const PERMISSIONS = Object.freeze([
 /** What the database said, in plain words. */
 export function plainWhy(why = '') {
   if (/^permission/.test(why)) return 'Choose who gave permission to show the movie, and write down the license number or where it is kept.';
-  if (/^church_license/.test(why)) return 'The yearly church license does not cover a gift for a seat or naming the movie. Set the gift to $0 and leave the name off, or get a license for this one showing.';
+  if (/^church_license/.test(why))
+    return 'The yearly church license does not cover a gift for a seat or naming the movie. Set the gift to $0 and leave the name off, or get a license for this one showing.';
   if (/^room/.test(why)) return 'Set the rows and seats first.';
   if (/^cause/.test(why)) return 'Choose what the gifts are for.';
   if (/^held/.test(why)) return 'Somebody already has a seat you took out. Let that person’s seats go first, or leave the seat in.';
@@ -89,7 +114,9 @@ export function seatWords(room, id) {
   return `${room?.sections?.[s - 1]?.name || `Part ${s}`}, row ${rowLetter(r - 1)}, seat ${k}`;
 }
 export function countRoom(room, taken = []) {
-  const all = drawRoom(room, taken).flatMap((s) => s.rows.flatMap((r) => r.seats)).filter((s) => s.state !== 'off');
+  const all = drawRoom(room, taken)
+    .flatMap((s) => s.rows.flatMap((r) => r.seats))
+    .filter((s) => s.state !== 'off');
   return { all: all.length, open: all.filter((s) => s.state === 'open').length };
 }
 /** '10, 12 12' is three rows. Anything that is not 1 to 60 is left out. */
@@ -106,20 +133,45 @@ export function readMoney(text) {
   return /^\d+(\.\d{1,2})?$/.test(t) ? Math.round(Number(t) * 100) : null;
 }
 const ZONE = 'America/Chicago';
-export const nightWords = (at) => new Date(at).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: ZONE });
+export const nightWords = (at) =>
+  new Date(at).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: ZONE });
 /** A church night is in the church's own time, wherever the phone is. */
 export function churchTime(day, time) {
   const guess = new Date(`${day}T${time}:00Z`);
   if (Number.isNaN(guess.getTime())) return null;
   const seen = (d) => {
-    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: ZONE, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value]));
+    const p = Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: ZONE,
+        hourCycle: 'h23',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+        .formatToParts(d)
+        .map((x) => [x.type, x.value])
+    );
     return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
   };
   const first = new Date(guess.getTime() + (guess.getTime() - seen(guess)));
   return new Date(first.getTime() + (guess.getTime() - seen(first))).toISOString();
 }
 export function churchDayAndTime(at) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: ZONE, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(at)).map((x) => [x.type, x.value]));
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: ZONE,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+      .formatToParts(new Date(at))
+      .map((x) => [x.type, x.value])
+  );
   return { day: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
 }
 
