@@ -236,6 +236,94 @@ export function sizeChange(before = [], after = []) {
 }
 
 /**
+ * THE THREE COUNTS A LANDLORD CHANGES BY NUMBER (DR-2114).
+ *
+ * Darrell, 2026-12-20, on the door's edit form: "Make sure we can edit the
+ * number of rooms and bathrooms etc". The size was always editable, on the
+ * Rooms tab, by adding and removing rooms; the form he edits a door in said
+ * nothing about it. These are the same room rows, reached by a plus and a
+ * minus. There is still no bedrooms column: the count is the rows.
+ */
+const HALF_BATH = /half|powder|\b1\/2\b|0\.5/i;
+export const COUNTED_ROOMS = Object.freeze([
+  Object.freeze({ id: 'bedroom', label: 'Bedrooms', base: 'Bedroom', kind: 'bedroom' }),
+  Object.freeze({ id: 'bath', label: 'Full bathrooms', base: 'Bathroom', kind: 'bathroom' }),
+  Object.freeze({ id: 'half', label: 'Half bathrooms', base: 'Half bath', kind: 'bathroom' }),
+]);
+
+/** The live rooms one of the three counts is counting, in their own order. */
+export function countedRooms(id, rooms = []) {
+  const spec = COUNTED_ROOMS.find((c) => c.id === id);
+  if (!spec) return [];
+  return liveRooms(rooms).filter((r) => {
+    if (r.kind !== spec.kind) return false;
+    if (spec.kind !== 'bathroom') return true;
+    const isHalf = HALF_BATH.test(`${r.name} ${r.notes ?? ''}`);
+    return id === 'half' ? isHalf : !isHalf;
+  });
+}
+
+/**
+ * The row a plus adds: "Bedroom 3" on a door that has 1 and 2. A name already
+ * live is skipped, because buildRoom refuses a second room of the same name.
+ */
+export function addCountedRoom(id, { instanceId, rentalRef } = {}, rooms = []) {
+  const spec = COUNTED_ROOMS.find((c) => c.id === id);
+  if (!spec) throw new Error(`"${id}" is not a room this form counts.`);
+  const taken = new Set(liveRooms(rooms).map((r) => key(r.name)));
+  let n = countedRooms(id, rooms).length + 1;
+  while (taken.has(key(`${spec.base} ${n}`))) n += 1;
+  return buildRoom({ instanceId, rentalRef, name: `${spec.base} ${n}`, kind: spec.kind }, rooms);
+}
+
+/**
+ * The room a minus takes away: the last one added of that count. It is
+ * archived, never deleted, so its pictures stay on the property's record.
+ */
+export function lastCountedRoom(id, rooms = []) {
+  const list = countedRooms(id, rooms);
+  return list.length ? list.reduce((a, b) => ((b.sort_order ?? 0) >= (a.sort_order ?? 0) ? b : a)) : null;
+}
+
+/**
+ * CHANGE A ROOM THAT IS ALREADY THERE (DR-2114).
+ *
+ * Darrell, 2026-12-20, on the Rooms tab: "Can't edit a room after its there...
+ * need that to work". A room could be added and removed and nothing else, so a
+ * misspelled name or a wrong kind meant removing it and losing its place.
+ *
+ * Returns only the fields that differ, and says what the change does to the
+ * door's size, because turning an office into a bedroom makes it a bigger unit
+ * everywhere it is shown. The same refusals as a new room: no blank name, no
+ * second live room of the same name, no kind outside the list.
+ */
+export function editRoom(room = {}, { name, kind } = {}, existing = []) {
+  if (!room.id) throw new Error('Which room? A change needs the room row.');
+  if (room.archived_at) throw new Error(`"${room.name}" was removed. Put it back before changing it.`);
+  const clean = norm(name ?? room.name);
+  if (!clean) throw new Error('A room needs a name.');
+  if (liveRooms(existing).some((r) => r.id !== room.id && key(r.name) === key(clean))) {
+    throw new Error(`This door already has a room called "${clean}".`);
+  }
+  const resolved = kind ? String(kind) : room.kind;
+  if (!ROOM_KINDS.includes(resolved)) {
+    throw new Error(`"${resolved}" is not a room kind. Use one of: ${ROOM_KINDS.join(', ')}.`);
+  }
+  const patch = {};
+  if (clean !== room.name) patch.name = clean;
+  if (resolved !== room.kind) patch.kind = resolved;
+  const changed = Object.keys(patch).length > 0;
+  const after = existing.map((r) => (r.id === room.id ? { ...r, ...patch } : r));
+  const size = sizeChange(existing, after);
+  return {
+    patch,
+    changed,
+    size,
+    statement: !changed ? 'Nothing changed.' : size.changed ? size.statement : `Saved as "${clean}" · ${resolved}.`,
+  };
+}
+
+/**
  * DR-028, restated against the room shape. Rooms became first-class data here,
  * which is exactly when somebody would think to hang a device off one.
  */
