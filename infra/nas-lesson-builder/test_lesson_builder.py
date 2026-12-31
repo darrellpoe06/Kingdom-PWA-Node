@@ -4126,14 +4126,18 @@ class TheRootListenerCanReadTheClone(unittest.TestCase):
         run("-C", self.clone, "update-ref", "refs/remotes/origin/main", "HEAD")
         self.wt = os.path.join(self.d, "worktrees", "b1")
         run("-C", self.clone, "worktree", "add", "-q", "-b", "b1", self.wt, "HEAD")
-        self.prior = os.environ.get("GIT_TEST_ASSUME_DIFFERENT_OWNER")
-        os.environ["GIT_TEST_ASSUME_DIFFERENT_OWNER"] = "1"
+        # As the NAS sees it: no system or global config. A CI runner trusts every
+        # folder in its own config ("safe.directory=*"), which hid the refusal.
+        self.forced = {"GIT_TEST_ASSUME_DIFFERENT_OWNER": "1", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+        self.prior = {k: os.environ.get(k) for k in self.forced}
+        os.environ.update(self.forced)
 
     def tearDown(self):
-        if self.prior is None:
-            os.environ.pop("GIT_TEST_ASSUME_DIFFERENT_OWNER", None)
-        else:
-            os.environ["GIT_TEST_ASSUME_DIFFERENT_OWNER"] = self.prior
+        for k, v in self.prior.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
 
     def test_proven_to_catch_bare_git_is_refused_as_on_the_nas(self):
         r = subprocess.run(["git", "-C", self.clone, "rev-parse", "HEAD"], capture_output=True, text=True, check=False)
