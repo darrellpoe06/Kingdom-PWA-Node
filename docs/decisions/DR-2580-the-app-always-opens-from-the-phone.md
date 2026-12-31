@@ -21,10 +21,8 @@ In real Chrome, with the worker file as it was live:
 | The app is closed; the new version takes over with nothing | everything is deleted |
 | No signal | "You are offline", and it stayed there when the signal came back |
 
-- The cleanup deleted every other version, a newer one included.
-- Its safety check asked whether every file it needs is here. A version with no page of its own needs no files, so it passed.
-- A test in `device-voice.test.js` had that written in as right.
-- Two apps on one phone share the storage, so one can do this to another. In Chrome the second app's own update check refilled it; with a weak signal it could not.
+- The cleanup deleted every other version, a newer one included. Its safety check asked whether every file it needs is here. A version with no page of its own needs no files, so it passed.
+- A test in `device-voice.test.js` had that written in as right. Two apps on one phone share the storage, so one can do this to another. In Chrome the second app's own update check refilled it; with a weak signal it could not.
 
 ## Decision
 
@@ -32,14 +30,12 @@ In real Chrome, with the worker file as it was live:
 2. The pages and the files they start with are also kept where no version deletes them. Phones hold the old worker now, and it will delete once more; this is what survives it.
 3. A version that was emptied while it waited fills itself again before letting anything go. So does a phone found empty, at the next opening with a signal.
 4. The copy that opens is one whose starting files are all here, never a page that would come up blank.
-5. The site answering with an error opens the phone's copy.
-6. With nothing on the phone, the network is asked three times. Then the page says it is waiting for a signal, has Try again, and opens the app by itself.
-7. An installed app asks the phone not to clear it when room runs short.
+5. The site answering with an error opens the phone's copy. With nothing on the phone, the network is asked three times. Then the page says it is waiting for a signal, has Try again, and opens the app by itself.
+6. An installed app asks the phone not to clear it when room runs short.
 
 ## What is kept from before, and what changes
 
-- DR-2452: the network still goes first, for three seconds. Kept. Its promise that an update never leaves the phone empty was not true; now it is tested through whole releases.
-- DR-2459: the lesson books stay in their own place. Kept.
+DR-2452: the network still goes first, for three seconds. Kept. Its promise that an update never leaves the phone empty was not true; now it is tested through whole releases. DR-2459: the lesson books stay in their own place. Kept.
 
 ## Impact
 
