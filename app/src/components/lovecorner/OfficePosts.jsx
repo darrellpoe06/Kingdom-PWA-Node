@@ -10,11 +10,11 @@ import ChurchOfficeBoard, { FullPicture, useChurchSite } from './ChurchOfficeBoa
 
 const SITE = 'https://www.thechurchofthelivinggod.com';
 const STAND = [
-  ['broadcasts', 'Services to watch again, by month', '/broadcast.html'],
-  ['serve', 'Ways to serve', '/ministry-opportunities.html'],
-  ['openings', 'Openings', '/employment-opportunities.html'],
-  ['creed', 'The Givers Creed', '/givers-creed.html'],
-  ['previous-events', 'Events that have passed', '/previous-events.html'],
+  ['broadcasts', 'Services to watch again, by month', 'broadcast.html'],
+  ['serve', 'Ways to serve', 'ministry-opportunities.html'],
+  ['openings', 'Openings', 'employment-opportunities.html'],
+  ['creed', 'The Givers Creed', 'givers-creed.html'],
+  ['previous-events', 'Events that have passed', 'previous-events.html'],
 ];
 const LINK = 'inline-flex items-center min-h-[44px] underline font-semibold text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]';
 
@@ -42,7 +42,7 @@ function NotRead({ path, onAgain }) {
         <button type="button" className={`${BTN} focus:outline`} onClick={onAgain}>
           Try again
         </button>
-        <a className={LINK} href={`${SITE}${path}`} target="_blank" rel="noopener noreferrer">
+        <a className={LINK} href={`${SITE}/${path}`} target="_blank" rel="noopener noreferrer">
           Open it on the website
         </a>
       </div>
@@ -71,7 +71,7 @@ function ClassPoints({ read, onOpen }) {
         Bible study class points
       </h3>
       {page === undefined && <p className="text-base">Opening…</p>}
-      {page === null && <NotRead path="/bible-study-class-points1.html" onAgain={again} />}
+      {page === null && <NotRead path="bible-study-class-points1.html" onAgain={again} />}
       {page && !points && <p className="text-base">The office has not put this week’s points up yet.</p>}
       {points && (
         <>
@@ -154,7 +154,7 @@ function Trivia({ read, onOpen }) {
         <Week key={w.date} week={w} onOpen={onOpen} />
       ))}
       {state === 'reading' && <p className="text-base">Opening…</p>}
-      {state === 'no' && <NotRead path="/trivia.html" onAgain={() => more(posts.length ? next : null)} />}
+      {state === 'no' && <NotRead path="trivia.html" onAgain={() => more(posts.length ? next : null)} />}
       {state === 'ok' && next && (
         <button type="button" className={`${BTN} focus:outline`} onClick={() => more(next)}>
           Show older weeks
@@ -185,7 +185,7 @@ function BibleReading({ read, onOpen }) {
         </details>
       ))}
       {state === 'reading' && <p className="text-base">Opening…</p>}
-      {state === 'no' && <NotRead path="/bible-reading-challenge-2026.html" onAgain={() => more(posts.length ? next : null)} />}
+      {state === 'no' && <NotRead path="bible-reading-challenge-2026.html" onAgain={() => more(posts.length ? next : null)} />}
       {state === 'ok' && next && (
         <button type="button" className={`${BTN} focus:outline`} onClick={() => more(next)}>
           Show the weeks before
