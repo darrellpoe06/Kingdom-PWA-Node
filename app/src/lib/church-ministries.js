@@ -117,6 +117,16 @@ export const CHURCH_MINISTRIES = [
     source: 'OPS_MINISTRIES (lib/ministry-ops.js, 2026-07-13)',
   },
   {
+    id: 'clothes',
+    name: 'Clothes Ministry',
+    blurb: 'Clothes for people in the community who need them.',
+    // Its page holds who was helped, so it is a tab for whoever runs it and not a door here.
+    surface: null,
+    feedbackKey: 'church-clothes',
+    join: 'Ask about bringing clothes or helping to give them out.',
+    source: 'named by Darrell 2026-12-31 (Deacon Clarence Smith)',
+  },
+  {
     id: 'outreach',
     name: 'Outreach',
     blurb: 'Who the church serves and reaches next.',
