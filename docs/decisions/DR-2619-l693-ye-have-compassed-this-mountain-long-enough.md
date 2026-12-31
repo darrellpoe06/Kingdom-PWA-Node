@@ -27,8 +27,8 @@ He asked for a lesson on the network loop: how it shut the church’s network do
 | what | measured |
 | --- | --- |
 | verses | 109 quotations filled verbatim from the KJV |
-| band shares | child 0.51, youth 0.61, teen 0.72, senior 0.72 |
-| reading ladder | child 0.4, youth 3.9, teen 5.8, senior 8.9, adult 4.6 |
+| band shares | child 0.52, youth 0.61, teen 0.72, senior 0.72 |
+| reading ladder | child 0.4, youth 3.9, teen 5.8, senior 8.8, adult 4.6 |
 
 ## Impact
 
