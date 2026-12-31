@@ -170,8 +170,28 @@ describe('picking a seat', () => {
     const dot = (id) => box.querySelector(`[data-dot="${id}"]`).className;
     expect(box.querySelectorAll('[data-dot]')).toHaveLength(7);
     expect(dot('1-1-1')).toContain('bg-[#1A1815]');
-    expect(dot('1-1-3')).toContain('bg-[#CFC9BD]');
+    expect(dot('1-1-3')).toContain('bg-[#8A857C]');
     expect(dot('2-1-2')).toContain('border');
+  });
+  it('on a wide screen shows every seat in the house at once, larger or smaller', async () => {
+    globalThis.ResizeObserver = class {
+      constructor(f) {
+        this.f = f;
+      }
+      observe() {
+        this.f([{ contentRect: { width: 700 } }]);
+      }
+      disconnect() {}
+    };
+    await show(<MovieNight api={make()} />);
+    delete globalThis.ResizeObserver;
+    expect(box.querySelectorAll('[data-seat]')).toHaveLength(7);
+    await press(seat('1-1-1'));
+    await press(seat('2-1-1'));
+    expect(box.querySelector('[data-testid="seat-cart"]').textContent).toContain('Left, row A, seat 1; Right, row A, seat 1');
+    const was = parseInt(seat('1-1-1').style.width, 10);
+    await press(box.querySelector('[aria-label="Larger seats"]'));
+    expect(parseInt(seat('1-1-1').style.width, 10)).toBe(was + 8);
   });
   it('says how full it is, and that it is full', async () => {
     await show(<MovieNight api={make()} />);

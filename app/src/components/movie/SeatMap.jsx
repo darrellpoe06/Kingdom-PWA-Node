@@ -1,8 +1,8 @@
 // The room as seats (DR-2583). The whole room is drawn small, the way a theater shows it; the part tapped is drawn large under it,
 // with every seat of a row on a phone's screen (DR-2588).
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { drawRoom } from '../../lib/movie-night.js';
-import { RING } from '../wall/wall-look.js';
+import { BTN, RING } from '../wall/wall-look.js';
 
 const LOOK = {
   open: 'bg-white text-[#1A1815] border-[#1A1815]',
@@ -26,7 +26,7 @@ function Dots({ part, picked }) {
             <span
               key={s.id}
               data-dot={s.id}
-              className={`block aspect-square ${picked.includes(s.id) ? 'bg-[#1A1815]' : s.state === 'open' ? 'border border-[#5A5751]' : s.state === 'taken' ? 'bg-[#CFC9BD]' : ''}`}
+              className={`block aspect-square ${picked.includes(s.id) ? 'bg-[#1A1815]' : s.state === 'open' ? 'border border-[#5A5751]' : s.state === 'taken' ? 'bg-[#8A857C]' : ''}`}
               style={{ width: `${Math.min(12, 92 / wide)}%` }}
             />
           ))}
@@ -36,6 +36,82 @@ function Dots({ part, picked }) {
   );
 }
 const across = (parts) => ({ gridTemplateColumns: `repeat(${Math.min(parts.length, 4)}, minmax(0, 1fr))` });
+
+/** How wide the drawing's own place on the screen is, and as it changes: a phone opened wide, a tablet turned. */
+function useWidth() {
+  const box = useRef(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    if (!box.current || typeof ResizeObserver === 'undefined') return undefined;
+    const o = new ResizeObserver(([e]) => setWidth(Math.round(e.contentRect.width)));
+    o.observe(box.current);
+    return () => o.disconnect();
+  }, []);
+  return [box, width];
+}
+const WIDE = 600; // from here the whole room is shown with every seat ready to tap
+
+function Seat({ part, row, s, picked, office, onTap, className, style }) {
+  const state = s.state === 'open' && picked.includes(s.id) ? 'mine' : s.state;
+  return (
+    <button
+      type="button"
+      data-seat={s.id}
+      disabled={state === 'taken' || (state === 'off' && !office)}
+      aria-pressed={state === 'mine'}
+      aria-label={`${part.name}, row ${row.letter}, seat ${s.number}, ${SAYS[state]}${s.wheel ? ', wheelchair space' : ''}`}
+      className={`border-2 font-semibold ${LOOK[state]} ${className} ${RING}`}
+      style={style}
+      onClick={() => onTap?.(s)}
+    >
+      {state === 'off' ? '×' : s.wheel ? `♿${style ? '' : s.number}` : s.number}
+    </button>
+  );
+}
+
+/** Every seat in the house at once, larger or smaller. */
+function WholeRoom({ parts, picked, office, onTap, width }) {
+  const [more, setMore] = useState(0);
+  const across = parts.reduce((n, p) => n + Math.max(...p.rows.map((r) => r.seats.length)), 0);
+  const fit = Math.floor((width - parts.length * 44) / across) - 2;
+  const size = Math.max(18, Math.min(36, fit)) + more * 8;
+  return (
+    <div data-testid="whole-room">
+      <div className="flex justify-end gap-2 mb-2">
+        <button type="button" className={`${BTN} focus:outline`} aria-label="Smaller seats" disabled={more === 0} onClick={() => setMore(more - 1)}>
+          −
+        </button>
+        <button type="button" className={`${BTN} focus:outline`} aria-label="Larger seats" disabled={size >= 44} onClick={() => setMore(more + 1)}>
+          +
+        </button>
+      </div>
+      <div className="overflow-x-auto pb-2">
+        <div className="min-w-max">
+          <Screen />
+          <div className="flex justify-center items-start gap-6">
+            {parts.map((p, i) => (
+              <div key={i}>
+                {p.rows.map((r) => (
+                  <div key={r.letter} className="flex items-center mb-0.5" style={{ gap: 2 }}>
+                    <span className="w-4 shrink-0 text-xs font-bold text-[#1A1815]">{r.letter}</span>
+                    <div className="flex-1 flex justify-center" style={{ gap: 2 }}>
+                      {r.seats.map((s) => (
+                        <Seat key={s.id} part={p} row={r} s={s} picked={picked} office={office} onTap={onTap} className="p-0 leading-none" style={{ width: size, height: size, fontSize: Math.min(14, size / 2) }} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                <p className="text-sm font-bold text-[#1A1815] text-center mt-1">
+                  {p.name} · {seatsIn(p).filter((s) => s.state === 'open').length} open
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** Where somebody sits, on the whole room, for the ticket. */
 export function WhereYouSit({ room, seats }) {
@@ -61,6 +137,7 @@ export default function SeatMap({ room, taken = [], picked = [], onTap, office =
   const parts = partsOf(room, taken);
   // It opens on the largest part, which is where most people look first.
   const [part, setPart] = useState(() => Math.max(0, parts.findIndex((p) => seatsIn(p).length === Math.max(...parts.map((x) => seatsIn(x).length)))));
+  const [box, width] = useWidth();
   const at = parts[Math.min(part, parts.length - 1)];
   if (!at) return null;
   const key = [
@@ -70,7 +147,7 @@ export default function SeatMap({ room, taken = [], picked = [], onTap, office =
     ['open', 'Wheelchair', '♿'],
   ];
   return (
-    <div data-testid="seat-map">
+    <div data-testid="seat-map" ref={box}>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 mb-3 text-sm text-[#1A1815]" aria-label="What the colors mean">
         {key
           .filter(([, w]) => (office ? w !== 'Yours' && w !== 'Taken' : true))
@@ -83,6 +160,10 @@ export default function SeatMap({ room, taken = [], picked = [], onTap, office =
             </li>
           ))}
       </ul>
+      {width >= WIDE && parts.length > 1 ? (
+        <WholeRoom parts={parts} picked={picked} office={office} onTap={onTap} width={width} />
+      ) : (
+        <>
       {parts.length > 1 && (
         <>
           <Screen />
@@ -115,23 +196,9 @@ export default function SeatMap({ room, taken = [], picked = [], onTap, office =
             <div key={r.letter} className="flex items-center gap-1 mb-1">
               <span className="w-5 shrink-0 text-sm font-bold text-[#1A1815]">{r.letter}</span>
               <div className="flex-1 flex justify-center gap-1">
-                {r.seats.map((s) => {
-                  const state = s.state === 'open' && picked.includes(s.id) ? 'mine' : s.state;
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      data-seat={s.id}
-                      disabled={state === 'taken' || (state === 'off' && !office)}
-                      aria-pressed={state === 'mine'}
-                      aria-label={`${at.name}, row ${r.letter}, seat ${s.number}, ${SAYS[state]}${s.wheel ? ', wheelchair space' : ''}`}
-                      className={`flex-1 min-w-[27px] max-w-[44px] min-h-[44px] border-2 text-sm font-semibold ${LOOK[state]} ${RING}`}
-                      onClick={() => onTap?.(s)}
-                    >
-                      {state === 'off' ? '×' : s.wheel ? `♿${s.number}` : s.number}
-                    </button>
-                  );
-                })}
+                {r.seats.map((s) => (
+                  <Seat key={s.id} part={at} row={r} s={s} picked={picked} office={office} onTap={onTap} className="flex-1 min-w-[27px] max-w-[44px] min-h-[44px] text-sm" />
+                ))}
               </div>
               <span aria-hidden="true" className="w-5 shrink-0 text-right text-sm font-bold text-[#1A1815]">
                 {r.letter}
@@ -140,6 +207,8 @@ export default function SeatMap({ room, taken = [], picked = [], onTap, office =
           ))}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }
