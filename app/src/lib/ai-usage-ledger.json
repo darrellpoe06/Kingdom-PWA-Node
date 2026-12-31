@@ -5988,6 +5988,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-31-ask-to-join-a-ministry",
+      "date": "2026-12-31",
+      "task": "Teams by name and picture, asking to join, one Music Ministry",
+      "drs": [
+        "DR-2593"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
       "id": "we-do-not-need-tailscale",
       "date": "2026-12-08",
       "task": "Refuse the tailnet-key ask; road order starts with what the NAS publishes",

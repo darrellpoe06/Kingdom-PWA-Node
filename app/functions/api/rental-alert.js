@@ -53,6 +53,8 @@ const NOTE = {
   asker: { title: 'Somebody asked about a home', body: 'Tap to read it and answer.', to: '/properties/app/?p=applications' },
   team: { title: 'A message for you from the team', body: 'Open Poe Properties to read it.', page: '' },
   bus: { title: 'Someone asked for a ride', body: 'Tap to see it and plan the pickup.', to: '/lovecorner/app/?view=church&sub=bus' },
+  join: { title: 'Somebody asked to join a ministry', body: 'Tap to read it and write back.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  joiner: { title: 'A ministry wrote back to you', body: 'Tap to read it.', to: '/lovecorner/app/?view=church&sub=ministries' },
   rider: { title: 'News about your ride', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=bus' },
 };
 /** What a message says on a lock screen: that there is one. Never a word of it, a name or a home (DR-2400). */
@@ -122,7 +124,7 @@ export async function onRequestPost({ request, env = {} }) {
   }
   // The house clock, after its reminders: no key, and only what the app itself sent can ring (DR-2402).
   const clock = ask?.kind === 'reminders';
-  if (!clock && (!['application', 'tenant-form', 'application-moved', 'application-message', 'home-question', 'message', 'ride', 'home-ask'].includes(ask?.kind) || !UUID.test(ask?.key || ''))) return said({ error: 'bad-request' }, 400);
+  if (!clock && (!['application', 'tenant-form', 'application-moved', 'application-message', 'home-question', 'message', 'ride', 'home-ask', 'join'].includes(ask?.kind) || !UUID.test(ask?.key || ''))) return said({ error: 'bad-request' }, 400);
 
   const call = (path, init = {}) =>
     fetch(`${base}/rest/v1/${path}`, {
@@ -135,6 +137,8 @@ export async function onRequestPost({ request, env = {} }) {
     if (ask.kind === 'message') return await ringForMessages({ id: ask.key, call, vapid });
     // A ride asked for at this church, or one that moved (0414).
     if (ask.kind === 'ride') return await ringForMessages({ id: ask.key, ask: 'bus_to_ring', call, vapid });
+    // Somebody asked to join a ministry, wrote about it, or was answered (0472).
+    if (ask.kind === 'join') return await ringForMessages({ id: ask.key, ask: 'join_to_ring', call, vapid });
     // Somebody not matched to a home wrote, or was answered (0435).
     if (ask.kind === 'home-ask') return await ringForMessages({ id: ask.key, ask: 'asks_to_ring', call, vapid });
     // An applicant and us (0463): ours ring for their words, their phone for ours. The database says which it was.

@@ -44,6 +44,7 @@ export function toMemberShape(row) {
     teamRole: row.team_role ?? 'member',
     job: row.job ?? 'member',
     duties: row.duties ?? '',
+    servesWith: row.serves_with ?? null, // the leader they serve with (0472); null is the whole team's
     linked: !!row.user_id,          // false = on the roster, no app account yet
     createdAt: row.created_at ?? null,
   };
@@ -213,10 +214,10 @@ export async function saveGuidelines(ministry, words) {
   return !error;
 }
 /** The job and what one person answers for. */
-export async function changeMinistryMember(id, { job, duties, userId }) {
+export async function changeMinistryMember(id, { job, duties, userId, servesWith }) {
   const { data, error } = await supabase
     .from('ministry_members')
-    .update({ ...(userId ? { user_id: userId } : {}), ...(job ? { job } : {}), ...(duties != null ? { duties: duties.trim().slice(0, 500) || null } : {}) })
+    .update({ ...(userId ? { user_id: userId } : {}), ...(servesWith !== undefined ? { serves_with: servesWith || null } : {}), ...(job ? { job } : {}), ...(duties != null ? { duties: duties.trim().slice(0, 500) || null } : {}) })
     .eq('id', id)
     .select('id');
   return !error && (data || []).length > 0;

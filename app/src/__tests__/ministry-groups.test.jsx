@@ -66,7 +66,7 @@ describe('the landing on the real surface', () => {
     const fed = [];
     act(() => root.render(createElement(ChurchMinistries, { onOpen: (s) => opened.push(s), onFeedback: (k) => fed.push(k) })));
     for (const k of ['music', 'transport', 'youth', 'life']) expect(q(`[data-testid="ministry-family-${k}"]`), k).toBeTruthy();
-    click(q('[data-testid="ministry-door-choir"]'));
+    click(q('[data-testid="ministry-door-music"]'));
     click(q('[data-testid="ministry-door-bus"]'));
     click(q('[data-testid="ministry-door-youth"]'));
     expect(opened).toEqual([
@@ -74,9 +74,9 @@ describe('the landing on the real surface', () => {
       { view: 'church', sub: 'bus' },
       { view: 'church', sub: 'youth' },
     ]);
-    expect(q('[data-testid="ministry-named-band"]').textContent).toContain('no page yet');
-    click(q('[data-testid="ministry-named-band"]'));
-    expect(fed).toEqual(['church-band']);
+    expect(q('[data-testid="ministry-named-parking"]').textContent).toContain('no page yet');
+    click(q('[data-testid="ministry-named-parking"]'));
+    expect(fed).toEqual(['church-parking']);
   });
   it('the landing steps aside while a search narrows the list, and the full list below is unchanged', () => {
     act(() => root.render(createElement(ChurchMinistries, {})));
@@ -88,7 +88,7 @@ describe('the landing on the real surface', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
     expect(q('[data-testid="ministry-landing"]')).toBeNull();
-    expect(container.textContent).toContain('Open Choir');
+    expect(container.textContent).toContain('Open Music Ministry');
   });
   it('every button carries a focus ring', () => {
     act(() => root.render(createElement(ChurchMinistries, {})));

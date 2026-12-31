@@ -121,8 +121,11 @@ describe('the real surface', () => {
   it('lists the ministries, band included', () => {
     mount();
     expect(container.textContent).toContain('Bus / Van Ministry');
-    expect(container.textContent).toContain('Church Band');
-    expect(container.textContent).toContain('Choir');
+    // One Music Ministry with two groups inside it since 2026-12-31 (DR-2593): neither has a card of its own.
+    expect(container.textContent).toContain('Music Ministry');
+    expect(container.textContent).toContain("Who's on this team: Choir");
+    expect(container.textContent).toContain("Who's on this team: Musicians");
+    expect(container.textContent).not.toContain('Church Band');
   });
 
   it('opens a ministry that has a page, by its real sub-tab id', () => {
@@ -142,10 +145,10 @@ describe('the real surface', () => {
   it('hands feedback the ministry’s own area so a note lands routed', () => {
     const areas = [];
     mount({ onFeedback: (k) => areas.push(k) });
-    const bandTile = Array.from(container.querySelectorAll('div')).find(
-      (d) => d.textContent.startsWith('Church Band') && d.querySelector('button'));
-    act(() => { bandTile.querySelector('button').click(); });
-    expect(areas).toEqual(['church-band']);
+    const musicTile = Array.from(container.querySelectorAll('div')).find(
+      (d) => d.textContent.startsWith('Music Ministry') && d.querySelector('button'));
+    act(() => { [...musicTile.querySelectorAll('button')].find((b) => /Tell us/.test(b.textContent)).click(); });
+    expect(areas).toEqual(['church-music']);
   });
 
   it('narrows to what you typed', () => {
@@ -156,7 +159,7 @@ describe('the real surface', () => {
       setter.call(search, 'band');
       search.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    expect(container.textContent).toContain('Church Band');
+    expect(container.textContent).toContain('Music Ministry');
     expect(container.textContent).not.toContain('Bus / Van Ministry');
   });
 
