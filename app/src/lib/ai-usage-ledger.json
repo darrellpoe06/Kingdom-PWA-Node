@@ -15095,6 +15095,22 @@
       "notes": ""
     },
     {
+      "id": "2026-12-31-names-and-leading-together",
+      "date": "2026-12-31",
+      "task": "Real names on every list; those who lead together are side by side",
+      "drs": [
+        "DR-2590",
+        "DR-2591"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "ll309-he-shall-stand-before-kings",
       "date": "2026-11-13",
       "task": "L309 He Shall Stand Before Kings, from two forwarded hiring emails, all four age bands, 18-case gate with privacy pinned by shape and closed-world names",
