@@ -14,11 +14,11 @@ import {
   nightWords,
   openNights,
   readMoney,
-  seatWords,
+  seatsWords,
 } from '../../lib/movie-night.js';
 import { BTN, CARD, FIELD, MAIN, ON, RING } from '../wall/wall-look.js';
 import MovieOffice from './MovieOffice.jsx';
-import SeatMap from './SeatMap.jsx';
+import SeatMap, { WhereYouSit } from './SeatMap.jsx';
 
 const LIVE = { openNights, askForSeats, mySeats, letSeatsGo };
 const STATE = {
@@ -80,15 +80,22 @@ function MySeats({ codes, api, onChanged }) {
   };
   return (
     <section className={`${CARD} mt-4`} aria-label="My seats">
-      <h3 className="text-lg font-bold text-[#1A1815]">My seats</h3>
+      <h3 className="text-lg font-bold text-[#1A1815]">My tickets</h3>
       {rows.map((r) => (
         <div key={r.code} className="border-t border-[#E8E4DC] py-3 text-[#1A1815]" data-testid="my-seats">
-          <p className="text-base font-semibold">
-            {r.title} · {nightWords(r.starts_at)}
-          </p>
-          <p className="text-base">{r.seats.length ? r.seats.map((s) => seatWords(r.room, s)).join('; ') : `${r.people} coming, any open seat`}</p>
+          <div className="border-2 border-[#1A1815] p-3 mb-2" data-testid="ticket">
+            <p className="text-lg font-bold">{r.title}</p>
+            <p className="text-base">
+              {nightWords(r.starts_at)}
+              {r.place ? ` · ${r.place}` : ''}
+            </p>
+            <p className="text-base font-semibold">{r.seats.length ? seatsWords(r.room, r.seats) : `${r.people} coming, any open seat`}</p>
+            <p className="text-3xl font-bold tracking-widest my-1">{r.code}</p>
+            <p className="text-sm mb-2">Show this at the door.</p>
+            <WhereYouSit room={r.room} seats={r.seats} />
+          </div>
           <p className="text-base">
-            Code <strong>{r.code}</strong>. {STATE[r.state]}
+            {STATE[r.state]}
             {r.state === 'waiting' && r.until ? ` Give by ${nightWords(r.until)}.` : ''}
           </p>
           {r.state === 'waiting' && <HowToGive code={r.code} cents={r.gift_cents} />}
@@ -129,6 +136,7 @@ function MySeats({ codes, api, onChanged }) {
 
 function OneNight({ night, api, onHeld, reload }) {
   const [way, setWay] = useState('seat');
+  const [step, setStep] = useState('seats'); // pick the seats, then who it is and the gift, as at a theater (DR-2588)
   const [picked, setPicked] = useState([]);
   const [people, setPeople] = useState(1);
   const [gift, setGift] = useState('');
@@ -162,15 +170,21 @@ function OneNight({ night, api, onHeld, reload }) {
     if (r?.ok) {
       setPicked([]);
       setGift('');
+      setStep('seats');
       return onHeld(r.code);
     }
     if (r?.why === 'taken') {
+      setStep('seats');
       setPicked((p) => p.filter((s) => !(r.seats || []).includes(s)));
       reload();
     }
     setSaid(WHY[r?.why] || WHY.offline);
   };
   const c = night.cause;
+  const paying = way === 'come' || step === 'you';
+  const chosen = `${picked.length} ${picked.length === 1 ? 'seat' : 'seats'}: ${seatsWords(night.room, picked)}`;
+  const held = count.all - count.open;
+  const steps = way === 'come' ? null : ['Seats', 'You', 'Ticket'];
   return (
     <section className={CARD} data-testid="movie-night">
       <h3 className="text-xl font-bold text-[#1A1815]">{night.title}</h3>
@@ -195,11 +209,14 @@ function OneNight({ night, api, onHeld, reload }) {
         </p>
       ) : (
         <form onSubmit={send} className="mt-3">
+          <div className="border border-[#5A5751] h-3 mb-1" role="img" aria-label={`${held} of ${count.all} seats are held`}>
+            <div className="h-full bg-[#1A1815]" style={{ width: `${count.all ? (held / count.all) * 100 : 0}%` }} />
+          </div>
           <p className="text-base text-[#1A1815]">
-            {count.open} of {count.all} seats are open.{' '}
+            {count.open ? `${count.open} of ${count.all} seats are open.` : `Every seat is held. All ${count.all} are taken.`}{' '}
             {free ? 'Seats are free.' : `A gift of ${money(night.min_cents)} or more for each seat holds the exact seat you pick.`}
           </p>
-          {!free && (
+          {!free && step === 'seats' && (
             <div className="flex flex-wrap gap-2 my-3" role="group" aria-label="How you are coming">
               <button type="button" aria-pressed={way === 'seat'} className={`${way === 'seat' ? ON : BTN} focus:outline`} onClick={() => setWay('seat')}>
                 Give and pick my seat
@@ -209,15 +226,43 @@ function OneNight({ night, api, onHeld, reload }) {
               </button>
             </div>
           )}
+          {steps && (
+            <ol className="flex border border-[#1A1815] my-3" aria-label="Steps">
+              {steps.map((w, i) => {
+                const now = (step === 'you' ? 1 : 0) === i;
+                return (
+                  <li key={w} aria-current={now ? 'step' : undefined} className={`flex-1 text-center py-2 text-sm font-bold ${now ? 'bg-[#1A1815] text-white' : 'text-[#5A5751]'}`}>
+                    {i + 1}. {w}
+                  </li>
+                );
+              })}
+            </ol>
+          )}
           {way === 'seat' ? (
             <>
-              <SeatMap room={night.room} taken={night.taken} picked={picked} onTap={tap} />
-              {picked.length > 0 && (
-                <p role="status" className="text-base font-semibold text-[#1A1815] my-2">
-                  {picked.map((s) => seatWords(night.room, s)).join('; ')}
-                </p>
+              {step === 'seats' && (
+                <>
+                  <SeatMap room={night.room} taken={night.taken} picked={picked} onTap={tap} />
+                  <div className="sticky bottom-0 z-10 bg-white border-2 border-[#1A1815] p-3 my-3 flex items-center justify-between gap-2" data-testid="seat-cart">
+                    <p role="status" className="min-w-0 text-base font-semibold text-[#1A1815]">
+                      {picked.length ? chosen : 'Tap the seats you want'}
+                      {picked.length > 0 && !free && <span className="block">Gift: {money(least)} or more</span>}
+                    </p>
+                    <button type="button" className={`${MAIN} focus:outline`} disabled={!picked.length} onClick={() => setStep('you')}>
+                      Continue
+                    </button>
+                  </div>
+                </>
               )}
-              {!free && (
+              {step === 'you' && (
+                <div className="border border-[#1A1815] p-3 my-3">
+                  <p className="text-base font-semibold text-[#1A1815]">{chosen}</p>
+                  <button type="button" className={`${BTN} focus:outline mt-2`} onClick={() => setStep('seats')}>
+                    Change my seats
+                  </button>
+                </div>
+              )}
+              {!free && step === 'you' && (
                 <label className="block text-sm font-semibold text-[#1A1815] my-2">
                   Your gift{picked.length ? ` (${money(least)} or more)` : ''}
                   <input
@@ -245,6 +290,8 @@ function OneNight({ night, api, onHeld, reload }) {
               </label>
             </div>
           )}
+          {paying && (
+            <>
           <label className="block text-sm font-semibold text-[#1A1815] my-2">
             Your name
             <input className={FIELD} value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} />
@@ -257,6 +304,8 @@ function OneNight({ night, api, onHeld, reload }) {
           <button type="submit" className={MAIN} disabled={busy}>
             {busy ? 'One moment' : way === 'seat' ? 'Hold my seats' : 'Tell them we are coming'}
           </button>
+            </>
+          )}
           {said && (
             <p role="alert" className="text-base font-semibold text-[#1A1815] mt-2">
               {said}
@@ -288,18 +337,21 @@ export default function MovieNight({ canRun = false, church = null, isOffice = f
     setCodes(keepCode(code));
     load();
   };
+  // A ticket just made comes before the seats, so nobody has to look for it.
+  const tickets = <MySeats codes={codes} api={api} onChanged={setCodes} />;
   return (
     <div>
       <h2 className="text-2xl font-bold text-[#1A1815] mb-1">Movie Night</h2>
       {held && (
         <div role="status" className={`${CARD} mb-4 border-2`} data-testid="held">
           <p className="text-lg font-bold text-[#1A1815]">You are on the list. Your code is {held}.</p>
-          <p className="text-base text-[#1A1815]">Please keep it. It is under “My seats” below on this phone.</p>
+          <p className="text-base text-[#1A1815]">Please keep it. Your ticket is next, and stays under “My tickets” on this phone.</p>
           <button type="button" className={`${BTN} mt-2`} onClick={() => setHeld('')}>
             OK
           </button>
         </div>
       )}
+      {held && <div className="mb-4">{tickets}</div>}
       {failed && (
         <div role="alert" className="text-base text-[#1A1815] my-3">
           We could not reach the church’s list.{' '}
@@ -314,7 +366,7 @@ export default function MovieNight({ canRun = false, church = null, isOffice = f
           <OneNight key={n.id} night={n} api={api} onHeld={onHeld} reload={load} />
         ))}
       </div>
-      <MySeats codes={codes} api={api} onChanged={setCodes} />
+      {!held && tickets}
       {canRun && <MovieOffice isOffice={isOffice} church={church} onChanged={load} {...(office ? { api: office } : {})} />}
     </div>
   );

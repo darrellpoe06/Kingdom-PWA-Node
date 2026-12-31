@@ -134,6 +134,22 @@ export function seatWords(room, id) {
   const [s, r, k] = String(id).split('-').map(Number);
   return `${room?.sections?.[s - 1]?.name || `Part ${s}`}, row ${rowLetter(r - 1)}, seat ${k}`;
 }
+/** Several seats, short: 'Left middle, row D, seats 4 and 5'. */
+export function seatsWords(room, ids) {
+  const rows = new Map();
+  for (const id of ids) {
+    const [s, r, k] = String(id).split('-').map(Number);
+    rows.set(`${s}-${r}`, [...(rows.get(`${s}-${r}`) || []), k]);
+  }
+  return [...rows]
+    .map(([at, seats]) => {
+      const [first, ...more] = seats.sort((a, b) => a - b);
+      const last = more.pop();
+      const where = seatWords(room, `${at}-${first}`);
+      return last ? where.replace(/seat (\d+)$/, `seats ${[first, ...more].join(', ')} and ${last}`) : where;
+    })
+    .join('; ');
+}
 export function countRoom(room, taken = []) {
   const all = drawRoom(room, taken)
     .flatMap((s) => s.rows.flatMap((r) => r.seats))
