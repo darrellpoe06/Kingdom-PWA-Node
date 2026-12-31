@@ -4087,6 +4087,21 @@
       "notes": "31/31; the id guard proven to catch."
     },
     {
+      "id": "2026-12-31-named-lesson-main-point",
+      "date": "2026-12-31",
+      "task": "A named lesson gives its main point and opens from there",
+      "drs": [
+        "DR-2595"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "pm15-sat-where-they-sat",
       "date": "2026-11-06",
       "task": "Lesson pm15: Sat where they sat — the oldest forward-deployed pattern, the buzzword question answered from the Word, and the video we never saw",
