@@ -3,8 +3,9 @@ import React, { useEffect, useState } from 'react';
 import { dayWords } from '../../lib/clothes-ministry.js';
 import { churchDateKey } from '../../lib/home-week.js';
 import { BTN, CARD, MAIN } from '../wall/wall-look.js';
+import WriteTo from './WriteTo.jsx';
 
-export default function Chosen({ takes, io, run }) {
+export default function Chosen({ takes, io, run, church }) {
   const [looks, setLooks] = useState({});
   const waiting = takes.filter((k) => k.status === 'wants');
   const done = takes.filter((k) => k.status === 'has-it').sort((a, b) => String(b.done_at).localeCompare(String(a.done_at)));
@@ -45,6 +46,7 @@ export default function Chosen({ takes, io, run }) {
                 Put it back
               </button>
             </div>
+            <WriteTo people={k.taker ? [{ id: k.taker, name: k.name }] : []} church={church} about={`About the ${k.what} you chose: `} />
           </li>
         ))}
       </ul>

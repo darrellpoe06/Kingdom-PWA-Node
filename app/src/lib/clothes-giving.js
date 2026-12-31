@@ -67,22 +67,42 @@ export async function answerGift(id, answer, many, note) {
   }
   return r.ok && r.data !== true ? { ok: false, why: 'answered' } : r;
 }
-/** The day and time we come for it. The giver is told, and told again if it changes. */
-export async function setPickup(id, day, clock) {
-  const r = await ask('clothes_pickup', { p_gift: id, p_day: day, p_clock: clock });
+/** The day, time and place, from either side. The other side is asked, and asked again if it changes (DR-2617). */
+export async function setMeet(id, { day, clock, where = '' }) {
+  const r = await ask('clothes_meet', { p_gift: id, p_day: day, p_clock: clock, p_where: where });
   if (r.ok && r.data === true) ringFor('clothes', id);
   return r.ok && r.data !== true ? { ok: false, why: 'pickup' } : r;
+}
+/** "That works", to the very time on the screen. */
+export async function sayItWorks(g) {
+  const r = await ask('clothes_meet_ok', { p_gift: g.id, p_at: g.pickup_at });
+  if (r.ok && r.data === true) ringFor('clothes', g.id);
+  return r.ok && r.data !== true ? { ok: false, why: 'plan-moved' } : r;
+}
+/** Who I write to about what I am giving or chose: { church, people: [{ id, name }] }. */
+export async function whoToWrite() {
+  const church = await churchInstanceId().catch(() => null);
+  const r = church ? await ask('clothes_people_to_write', { p_instance: church }) : { ok: false };
+  return { church, people: r.ok && Array.isArray(r.data) ? r.data : [] };
 }
 /** Pure. 'Saturday, January 9 at 2:00 PM' on the church's own clock. */
 export const pickupWords = (at) => {
   const on = (o) => new Date(at).toLocaleString('en-US', { timeZone: 'America/Chicago', ...o });
   return `${on({ weekday: 'long', month: 'long', day: 'numeric' })} at ${on({ hour: 'numeric', minute: '2-digit' })}`;
 };
+/** Pure. The plan for one gift. `mine` is the giver looking; `other` is the side across from whoever is looking. */
+export function planWords(g, { mine = true, other = 'the clothes ministry' } = {}) {
+  const we = g.how === 'picked_up' ? 'Pickup' : 'Drop-off';
+  if (!g.pickup_at) return g.meet_where ? `${we}: ${g.meet_where}. No day yet.` : `No day yet for the ${we.toLowerCase()}.`;
+  const plan = `${we}: ${pickupWords(g.pickup_at)}${g.meet_where ? `, ${g.meet_where}` : ''}.`;
+  if (g.meet_ok_at) return `${plan} You both said yes.`;
+  if (g.mine_to_say) return `${plan} ${mine ? 'The clothes ministry' : other} asked for this. Does it work for you?`;
+  return `${plan} Waiting for ${other} to say that works.`;
+}
 /** Pure. Where a gift stands, in words for the person who gave it. */
 export function whereItIs(g) {
-  if (g.status === 'offered' && g.chosen > 0 && !g.pickup_at)
-    return `Somebody chose ${g.how_many > 1 ? `${g.chosen} of them` : 'it'}. Please bring it to the church.`;
-  if (g.status === 'offered' && g.pickup_at) return `We are coming for it ${pickupWords(g.pickup_at)}. If that does not work, call the church office.`;
+  if (g.status === 'offered' && g.chosen > 0)
+    return `Somebody chose ${g.how_many > 1 ? `${g.chosen} of them` : 'it'}. Please ${g.how === 'picked_up' ? 'have it ready for us' : 'bring it to the church'}.`;
   if (g.status === 'offered') return 'Waiting for the clothes ministry to say it came.';
   if (g.status === 'not-this') return 'The clothes ministry could not use this one.';
   if (g.came === null || g.came === undefined) return 'It came. Thank you.';
@@ -96,6 +116,7 @@ export const whyNot = (why = '') =>
     picture: 'The picture did not go through, so nothing was sent. Try again, or send it without the picture.',
     'signed-out': 'Sign in first, so the clothes ministry can thank you.',
     pickup: 'Choose a day and a time that have not passed.',
+    'plan-moved': 'That time changed while you were looking. Look at it again.',
     answered: 'Somebody already answered this one.',
     many: 'That is a lot for one day. Send the rest tomorrow, or call the church office.',
   })[why] || 'That did not go through. Nothing was lost on this screen. Please try again.';
