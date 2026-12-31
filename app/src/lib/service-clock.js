@@ -37,6 +37,9 @@ export const OPENS_MIN = 15;
 /** The last minutes, when the time left is told a little more plainly. */
 export const LAST_MIN = 5;
 
+/** A part of the wall's plan that is long past its time was left up; nobody is speaking against it, so the time it is stands alone (DR-2575). */
+export const LEFT_UP_MIN = 20;
+
 /** Pure. What the clock says at `now`: { time, title, left, note, state } — state is 'before', 'on', 'last', 'over' or 'quiet'. */
 export function clockFace(clock, now) {
   const time = new Date(now).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' });
@@ -45,6 +48,7 @@ export function clockFace(clock, now) {
     const end = new Date(r.since).getTime() + Number(r.minutes) * MIN;
     const left = leftUntil(end, now);
     if (left) return { time, title: r.title, left, note: `left for ${r.title}`, state: end - now <= LAST_MIN * MIN ? 'last' : 'on' };
+    if (r.by === 'plan' && now - end > LEFT_UP_MIN * MIN) return { time, title: r.title, left: '', note: `${r.title} is still up on the wall`, state: 'quiet' };
     // Past the time: counted up, so it is known by how much.
     return {
       time,
