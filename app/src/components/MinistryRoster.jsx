@@ -26,7 +26,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   listMinistryMembers, addMinistryMember, removeMinistryMember,
-  myChurchRole, canEditRoster, iLead, MINISTRY_JOBS, howManyLead, jobWords, changeMinistryMember, peopleOfTheChurch,
+  myChurchRole, canEditRoster, iLead, MINISTRY_JOBS, howManyLead, whichLeader, jobWords, changeMinistryMember, peopleOfTheChurch,
 } from '../lib/ministry-roster.js';
 import { sentenceFor } from '../lib/church-access.js';
 import { MinistryGuidelines } from './MinistryLeads.jsx';
@@ -143,7 +143,7 @@ export function MinistryRoster({ ministry, ministryName, onChanged }) {
             <li key={m.id} className="flex items-baseline justify-between gap-2 flex-wrap">
               <span className="text-xs text-[#1A1815]">
                 {m.displayName}
-                <span className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] ml-2">{m.job === 'member' ? m.teamRole : [jobWords(m.job, leads)[1], m.teamRole === 'member' ? '' : m.teamRole].filter(Boolean).join(' · ')}</span>
+                <span className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] ml-2">{m.job === 'member' ? m.teamRole : [jobWords(m.job, leads, whichLeader(members, m))[1], m.teamRole === 'member' ? '' : m.teamRole].filter(Boolean).join(' · ')}</span>
                 {!m.linked && (
                   <span className="text-[0.625rem] text-[#5A5751] ml-2" title="On the roster, no app account linked yet">
                     · no app account yet
@@ -210,7 +210,7 @@ export function MinistryRoster({ ministry, ministryName, onChanged }) {
               <select className={`${FIELD} min-h-[44px]`} value={job} onChange={(e) => setJob(e.target.value)}>
                 {MINISTRY_JOBS.map(([k]) => <option key={k} value={k}>{jobWords(k, leads)[1]}</option>)}
               </select>
-              <span className="block text-sm text-[#5A5751]">More than one person can lead. Two or more are shown as leading together, with nobody over another.</span>
+              <span className="block text-sm text-[#5A5751]">More than one person can lead. They show as Leader 1, Leader 2, and so on. The number is a count, not a rank.</span>
             </label>
           )}
           <button type="submit" disabled={busy}

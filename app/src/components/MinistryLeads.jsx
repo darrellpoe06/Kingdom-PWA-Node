@@ -1,6 +1,6 @@
 // Who leads a ministry, and how it runs: a title, a name, a face, a job, and the church's own guidelines (0418, DR-2458).
 import React, { useEffect, useState } from 'react';
-import { howManyLead, jobWords, loadGuidelines, saveGuidelines } from '../lib/ministry-roster.js';
+import { howManyLead, jobWords, loadGuidelines, saveGuidelines, whichLeader } from '../lib/ministry-roster.js';
 import { ProfileAvatar } from './ProfileCard.jsx';
 
 const BTN = 'text-sm px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838] disabled:opacity-60';
@@ -15,7 +15,7 @@ export function MinistryLeaders({ leaders = [] }) {
           <ProfileAvatar profile={{ displayName: p.name, photoThumb: p.picture }} size={48} />
           <div className="min-w-0">
             <p className="text-base text-[#1A1815]">
-              <b>{p.name}</b> · {jobWords(p.job, n)[1]}
+              <b>{p.name}</b> · {jobWords(p.job, n, whichLeader(leaders, p))[1]}
             </p>
             <p className="text-sm text-[#5A5751]">{p.duties || jobWords(p.job, n)[2]}</p>
           </div>

@@ -52,8 +52,10 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
   const mayOpen = opensClothes(isChurchOfficeRole(access.role), access.capabilities);
   const all = useMemo(() => CHURCH_MINISTRIES.map((m) => (m.keptFor && !mayOpen ? { ...m, surface: null, kept: true } : m)), [mayOpen]);
   const shown = useMemo(() => all.filter((m) => matchesMinistry(m, query)), [all, query]);
-  const withPage = shown.filter((m) => m.surface || m.kept);
-  const namedOnly = shown.filter((m) => !m.surface && !m.kept);
+  // The people come first: a ministry somebody leads, then the rest that open (Darrell 2026-12-31, DR-2591).
+  const led = (m) => (leaders[m.id]?.length ? 0 : 1);
+  const withPage = shown.filter((m) => m.surface || m.kept || !led(m)).sort((a, b) => led(a) - led(b));
+  const namedOnly = shown.filter((m) => !withPage.includes(m));
   // THE LANDING (2026-11-12 redesign, DR-1458): the same registry sorted into
   // four families, each a card of doors. A ministry with a page opens it; one
   // without says so in the same words the tiles below use. Hidden while a
@@ -65,9 +67,9 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
       <div className="text-sm font-medium text-[#1A1815]" style={{ fontFamily: 'Fraunces, serif' }}>
         {m.name}
       </div>
+      <MinistryLeaders leaders={leaders[m.id]} />
       <p className="text-xs text-[#5A5751]">{m.blurb}</p>
       <p className="text-xs text-[#1A1815]">{m.join}</p>
-      <MinistryLeaders leaders={leaders[m.id]} />
       <div className="flex flex-wrap gap-2 pt-1">
         {m.surface ? (
           <button type="button" onClick={() => onOpen && onOpen(m.surface)} className={`${BTN} bg-[#1A1815] text-white hover:bg-[#B85838]`}>
@@ -103,11 +105,6 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
   return (
     <div className="w-full p-4 space-y-3">
       <SectionTitle>Ministries</SectionTitle>
-      <p className="text-xs text-[#5A5751] italic">
-        &quot;And he gave some, apostles; and some, prophets; and some, evangelists; and some, pastors and teachers; For the perfecting of the saints, for the
-        work of the ministry, for the edifying of the body of Christ.&quot; — Ephesians 4:11-12 (KJV)
-      </p>
-
       {/* The control is sized, not the surface: tab content stretches full width
           (CONSISTENCY-STANDARD rule 1, DR-0246). */}
       <label className="block">
@@ -121,6 +118,19 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
           placeholder="e.g. bus, choir, band, ushers"
         />
       </label>
+
+      {shown.length === 0 && (
+        <p className="text-sm text-[#5A5751]">
+          Nothing by that name yet. Clear the search to see them all — and if the church has a ministry that is missing here, tell us and it gets added.
+        </p>
+      )}
+
+      {withPage.length > 0 && (
+        <div className="space-y-2">
+          <h3 className="text-sm font-medium text-[#1A1815]">Who to go to</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{withPage.map(tile)}</div>
+        </div>
+      )}
 
       {!query && (
         <div className="lc-home" data-testid="ministry-landing">
@@ -164,19 +174,6 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
         </div>
       )}
 
-      {shown.length === 0 && (
-        <p className="text-sm text-[#5A5751]">
-          Nothing by that name yet. Clear the search to see them all — and if the church has a ministry that is missing here, tell us and it gets added.
-        </p>
-      )}
-
-      {withPage.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="text-sm font-medium text-[#1A1815]">In the app</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{withPage.map(tile)}</div>
-        </div>
-      )}
-
       {namedOnly.length > 0 && (
         <div className="space-y-2">
           <h3 className="text-sm font-medium text-[#1A1815]">Named, not built yet</h3>
@@ -187,6 +184,11 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{namedOnly.map(tile)}</div>
         </div>
       )}
+
+      <p className="text-xs text-[#5A5751] italic">
+        &quot;And he gave some, apostles; and some, prophets; and some, evangelists; and some, pastors and teachers; For the perfecting of the saints, for the
+        work of the ministry, for the edifying of the body of Christ.&quot; — Ephesians 4:11-12 (KJV)
+      </p>
 
       <p className="text-xs text-[#5A5751] italic border-t border-[#E8E4DC] pt-2">{MINISTRY_ROSTER_NOTE}</p>
     </div>
