@@ -731,6 +731,18 @@ export const HELP = {
     why: 'The buildings are a gift to the community and a real resource. Booking them cleanly serves the neighborhood without chaos or collisions.',
     section: 'church',
   },
+  'church:movies': {
+    title: 'Movie Night',
+    tag: 'Pick the exact seat you want.',
+    what: 'Movie Night shows the room as seats. A gift toward the cause holds the seat you pick. Everybody is welcome without giving, and sits where a seat is open.',
+    how: [
+      'Tap the part of the room, then tap your seats.',
+      'Give by one of the church’s ways to give, with your code in the note.',
+      'Keep your code. It opens your seats on any phone.',
+    ],
+    why: 'What comes in goes to something the community needs, and the page says what that is and how far along it is.',
+    section: 'church',
+  },
   'church:harvest': {
     title: 'Harvest',
     tag: 'No service recording lost — every video fans out.',
