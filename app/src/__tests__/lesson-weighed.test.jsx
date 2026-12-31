@@ -26,12 +26,12 @@ const REC = {
         {
           point: 'She is never told the price',
           word: WORD,
-          real: { stands: 'bears it out', known: 'The rule gives her the right to see the record.', settled: true, from },
+          real: { stands: 'bears it out', known: 'The rule gives her the right to see the record.', settled: true, checked: true, from },
         },
         {
           point: 'Most sign it away',
           word: WORD,
-          real: { stands: 'tells it differently', known: 'One study counted fewer.', settled: false, from: from.slice(1) },
+          real: { stands: 'tells it differently', known: 'One study counted fewer.', settled: false, checked: true, from: from.slice(1) },
         },
         { point: 'It is worse in winter', word: WORD, real: { stands: 'we did not find it' } },
         { point: 'Her father drove too', word: WORD },
@@ -56,6 +56,14 @@ const show = async (el) => {
 afterEach(async () => root && act(async () => root.unmount()));
 
 describe('a lesson weighs what was said', () => {
+  it('a record nobody has read against the point is never shown as one (DR-2596)', async () => {
+    const raw = structuredClone(REC);
+    for (const s of raw.people[0].said) if (s.real) delete s.real.checked;
+    expect(people.recordOf(raw.people[0].said[0])).toBe('');
+    await show(<LessonPeople lesson={LIVING_LESSONS_MODULES[0]} record={raw} />);
+    expect(box.querySelector('[data-testid=lesson-record]')).toBeNull();
+    expect(people.voices([raw])[0]).toMatchObject({ borneOut: 0, differently: 0, looking: 3 });
+  });
   it('tells the person, then the record, then the Word, on the page and read aloud', async () => {
     await show(<LessonPeople lesson={LIVING_LESSONS_MODULES[0]} record={REC} />);
     const t = box.textContent;

@@ -20,6 +20,7 @@
 import { neighborLessons } from './LessonNav.jsx';
 import React, { useMemo } from 'react';
 import { LessonExperienceBoundary } from './LessonExperience.jsx';
+import { NamedLessonContext } from './LessonNamed.jsx';
 import LessonInParts from './LessonInParts.jsx';
 import LessonSourceCredit from './LessonSourceCredit.jsx';
 import RECORDS from '../../lib/learn-presentation/presentation-records.json';
@@ -96,8 +97,13 @@ export default function LessonExperienceDoor({
   const record = useMemo(() => experienceRecord(lesson, course), [lesson, course]);
   const more = useMemo(() => moreExperienceLessons(lesson, course), [lesson, course]);
   const near = useMemo(() => neighborLessons(lesson, course, record && record.courseKey), [lesson, course, record]);
+  const here = useMemo(
+    () => record && { courseKey: record.courseKey, lessonId: lesson.id, title: lesson.title, open: onOpen },
+    [record, lesson, onOpen]
+  );
   if (!record) return null;
   return (
+    <NamedLessonContext.Provider value={here}>
     <LessonExperienceBoundary onExit={onFullPage || onExit}>
       <LessonInParts
         key={`${record.courseKey}/${lesson.id}`}
@@ -116,5 +122,6 @@ export default function LessonExperienceDoor({
         onPresent={onPresent}
       />
     </LessonExperienceBoundary>
+    </NamedLessonContext.Provider>
   );
 }

@@ -112,6 +112,22 @@ class Looked(unittest.TestCase):
         rec["people"][0]["said"][0]["real"]["known"] = "Nobody could back her up."
         self.assertIn("says more than that", lp.problems(rec, t.HEARD, t.CORPUS)[0])
 
+    def test_the_point_said_back_is_not_a_record_and_a_shop_is_not_a_source(self):
+        point = {
+            "point": "She was following a value brand Jesus and not the real one.",
+            "detail": "He let her keep her sinful lifestyle without changing.",
+        }
+        self.assertTrue(
+            real.says_again(
+                "She was following a value brand Jesus rather than the real one, keeping a sinful lifestyle.",
+                point,
+            )
+        )
+        self.assertFalse(real.says_again(KNOWN["known"], point))
+        self.assertFalse(real.is_record({"url": "https://www.ebay.com/itm/1"}))
+        self.assertFalse(real.is_record({"url": "https://m.facebook.com/x"}))
+        self.assertTrue(real.is_record(RULE))
+
     def test_words_that_put_a_person_down_never_stand(self):
         for bad in (
             "There is no evidence for this, and the federal rule about the record of a brokered load says something else to each party there.",

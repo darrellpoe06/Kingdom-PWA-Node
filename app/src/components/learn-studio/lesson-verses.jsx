@@ -53,7 +53,8 @@ export function verseParts(text) {
   return parts.filter((p) => p.text.length > 0);
 }
 
-export function renderWithVerses(text, keyPrefix) {
+/** `inline` draws a run of plain words, such as a lesson's number that opens it (DR-2595). */
+export function renderWithVerses(text, keyPrefix, inline = (t) => t) {
   return verseParts(text).map((p, i) =>
     p.verse ? (
       <React.Fragment key={`${keyPrefix}-v${i}`}>
@@ -61,7 +62,7 @@ export function renderWithVerses(text, keyPrefix) {
         {movedIn(p.text) && <NowTongue verse={p.text} />}
       </React.Fragment>
     ) : (
-      <span key={`${keyPrefix}-t${i}`}>{p.text}</span>
+      <span key={`${keyPrefix}-t${i}`}>{inline(p.text)}</span>
     )
   );
 }
