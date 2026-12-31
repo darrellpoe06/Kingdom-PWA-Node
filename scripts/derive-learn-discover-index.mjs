@@ -52,6 +52,8 @@ import { stems, scriptureRefs } from '../app/src/lib/learn-discover-text.js';
 import { CONCEPTS } from '../app/src/lib/learn-discover-concepts.js';
 import { CATEGORIES } from '../app/src/lib/learn-discover-categories.js';
 import { firstLessonOf } from '../app/src/lib/lesson-first.js';
+import { keyOf, mainPointOf, namedIn } from '../app/src/lib/lesson-named.js';
+import { RETIRED_LESSONS } from '../app/src/lib/lesson-links.js';
 import { createHash } from 'node:crypto';
 import RECORDS from '../app/src/lib/learn-presentation/presentation-records.json' with { type: 'json' };
 
@@ -66,6 +68,7 @@ function peopleSaid(id) {
 }
 const OUT = join(ROOT, 'app/src/lib/learn-discover-index.json');
 const SHELF = join(ROOT, 'app/src/lib/learn-shelf.json');
+const POINTS = join(ROOT, 'app/src/lib/lesson-points.json');
 const FIRST = join(ROOT, 'app/public/lesson-first');
 const WEIGHTS = join(ROOT, 'scripts/learn-discover-weights.json');
 const CHECK = process.argv.includes('--check');
@@ -226,6 +229,29 @@ const shelf = `${JSON.stringify({
   })),
 })}\n`;
 
+// The main point of every lesson another lesson names, so the one that names it can say it and open it (DR-2595).
+function pointsOfNamed() {
+  const at = new Map();
+  const wanted = new Set();
+  for (const course of learnInventory())
+    for (const l of course.lessons) {
+      const key = keyOf(l.id);
+      if (key && !at.has(key)) at.set(key, { i: l.id, c: course.key, t: String(l.title || ''), p: mainPointOf(l) });
+      const text = [l.lesson, ...Object.values(l.levels || {})].filter((x) => typeof x === 'string').join('\n');
+      for (const k of namedIn(text, { weeks: key[0] === 'W' })) wanted.add(k);
+    }
+  // A lesson folded into another is answered by the one that carries its words now (DR-1185).
+  for (const [id, to] of Object.entries(RETIRED_LESSONS)) {
+    const now = at.get(keyOf(to?.to || to?.id || to?.lessonId || (typeof to === 'string' ? to : '')));
+    if (now && !at.has(keyOf(id))) at.set(keyOf(id), now);
+  }
+  return `{\n${[...wanted]
+    .filter((k) => at.has(k))
+    .sort()
+    .map((k) => `${JSON.stringify(k)}:${JSON.stringify(at.get(k))}`)
+    .join(',\n')}\n}\n`;
+}
+
 // One small file for each lesson, so a shared link shows its lesson before the books arrive (DR-2460).
 function writeFirstLessons() {
   rmSync(FIRST, { recursive: true, force: true });
@@ -253,6 +279,7 @@ if (CHECK) {
 } else {
   const first = writeFirstLessons();
   writeFileSync(SHELF, shelf);
+  writeFileSync(POINTS, pointsOfNamed());
   writeFileSync(OUT, next);
   const j = JSON.parse(next);
   console.log(
