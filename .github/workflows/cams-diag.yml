@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   diag:
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 15
     steps:
       - name: Check secrets (no-op with instructions when absent)
