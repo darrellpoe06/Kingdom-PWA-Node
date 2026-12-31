@@ -139,7 +139,7 @@ import { FeedbackModal, FeedbackPromotePanel } from './components/FeedbackCenter
 import {
   About, Contractors1099, Cart, Practice, CRM, Markets, Rentals, PropertiesApp, Opportunities,
   Engagement, Choir, ServiceProgram, ChurchLearn, ConferenceModule,
-  EventCenterModule, ConferenceVariance, ChurchObservation, EventManagement, BusMinistry, ChurchClasses, ChurchMinistriesTab,
+  EventCenterModule, ConferenceVariance, ChurchObservation, EventManagement, MovieNight, BusMinistry, ChurchClasses, ChurchMinistriesTab,
   Pulpit, ScriptureLibrary, CommandServeCenter, ChurchVideoWall, DeviceInventory, ChurchInfraPlan, ThinkingSpace,
   CreationWorkspace, VoiceStudio, WorkflowScribe, Study, BooksTransactions, HarvestLedger, Library, MoneySurfaces,
   Inventory, Forecast, AdminConsole, ChefCorner, RoadTo150, Games, TVTime, Messages, AdvocacyCases, DataLiberation, Cameras, Vault, ResearchSection, Storefront,
@@ -4597,7 +4597,7 @@ ${THEME_CSS}
             gatherings), DISTINCT from the church's own Conference. Community-facing
             request front door for everyone; staff get the back-office (calendar +
             no-double-book + responsibilities + revenue), RLS-enforced. */}
-        {view === 'church' && churchView === 'events' && <EventManagement isChurchStaff={isChurchStaff} />}
+        {view === 'church' && churchView === 'events' && <EventManagement isChurchStaff={isChurchStaff} />}{view === 'church' && churchView === 'movies' && <MovieNight church={data.church} canRun={isChurchStaff || (!reviewerMode && churchAccess.capabilities.includes('write:events'))} isOffice={!reviewerMode && isChurchOfficeRole(churchAccess.role)} />}
 
         {/* Projects — the Love Corner's own project board (video wall, ministries,
             the Assembly, infra, the door, outreach). Visible to church viewers;

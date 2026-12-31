@@ -72,6 +72,7 @@ export function churchSubTabs({ signedIn = false, reviewerMode = false, officeRo
     ],
     ['conference', 'Conference'],
     ['events', 'Campus Rentals'],
+    ['movies', 'Movie Night'],
     [
       'projects',
       <>
@@ -168,6 +169,7 @@ export const CHURCH_TAB_WORDS = Object.freeze({
   classes: 'Classes',
   conference: 'Conference',
   events: 'Campus Rentals',
+  movies: 'Movie Night',
   projects: 'Projects',
   'my-record': 'My Record',
   access: 'Access',
@@ -197,6 +199,7 @@ export const CHURCH_TAB_ICONS = Object.freeze({
   classes: 'users',
   conference: 'calendar',
   events: 'calendar',
+  movies: 'monitor',
   projects: 'sliders',
   'my-record': 'pencil',
   access: 'lock',
@@ -219,7 +222,7 @@ export const CHURCH_TAB_GROUPS = Object.freeze([
   { key: 'worship', label: 'Worship & the Word', ids: ['home', 'pulpit', 'scripture', 'program', 'engagement'] },
   { key: 'ministries', label: 'Ministries', ids: ['ministries', 'choir', 'bus', 'youth', 'classes'] },
   { key: 'learning', label: 'Learning', ids: ['learn', 'institute', 'eternal-algorithms'] },
-  { key: 'campus', label: 'Events & the campus', ids: ['conference', 'events', 'projects'] },
+  { key: 'campus', label: 'Events & the campus', ids: ['movies', 'conference', 'events', 'projects'] },
   { key: 'mine', label: 'My church', ids: ['my-record', 'access', 'members'] },
   { key: 'office', label: 'Church office', ids: ['giving-book', 'harvest', 'videowall', 'devices', 'infra-plan', 'observe'] },
 ]);

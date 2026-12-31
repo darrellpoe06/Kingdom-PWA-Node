@@ -34,6 +34,9 @@ import {
 import { mergeRateCard, finalPaymentDueDate, finalPaymentOverdue } from '../lib/venue-commercial-rates.js';
 import { RateCardPanel, CommercialQuoteBuilder, usd } from './CommercialRateCard.jsx';
 import { newestFirst } from '../lib/newest-first.js';
+import { churchInstanceId } from '../lib/church-instance.js';
+import { addDays } from '../lib/church-calendar.js';
+import { churchDayAndTime, heldAsBookings, roomsHeld } from '../lib/movie-night.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 const STATUS_LABEL = {
@@ -403,6 +406,19 @@ function StaffConsole() {
     return unsub;
   }, []);
   useEffect(() => subscribeRateCard((card) => setRateCard(card)), []);
+  // The church's own services and movie nights hold a room too (DR-2583): a rental is checked against them, and none is listed here.
+  const [ours, setOurs] = useState([]);
+  useEffect(() => {
+    let on = true;
+    (async () => {
+      const church = await churchInstanceId();
+      const today = churchDayAndTime(Date.now()).day;
+      const held = church ? await roomsHeld(church, today, addDays(today, 400)) : { ok: false };
+      if (on && held.ok) setOurs(heldAsBookings(held.data));
+    })();
+    return () => { on = false; };
+  }, []);
+  const allHeld = useMemo(() => [...bookings, ...ours], [bookings, ours]);
 
   // A SURFACE MUST NOT WAIT ON A WEBSOCKET TO SHOW ITS OWN WORK (DR-1058).
   // Darrell, 2026-10-15, on a responsibility checkbox: "Doesn't work!!!!"
@@ -469,8 +485,8 @@ function StaffConsole() {
   );
   const closed = useMemo(() => bookings.filter((b) => b.status === 'declined' || b.status === 'cancelled'), [bookings]);
   const totalConflicts = useMemo(
-    () => scheduled.filter((b) => bookingConflicts(bookings, b).length > 0).length,
-    [scheduled, bookings],
+    () => scheduled.filter((b) => bookingConflicts(allHeld, b).length > 0).length,
+    [scheduled, allHeld],
   );
 
   return (
@@ -528,7 +544,7 @@ function StaffConsole() {
                 <section className="mb-6">
                   <h3 className="text-sm font-semibold text-[#1A1815] mb-2" style={serif}>Requests to review</h3>
                   <div className="space-y-3">
-                    {open.map((b) => <BookingCard key={b.id} booking={b} allBookings={bookings} onUpdate={onUpdate} onToggle={onToggle} onDelete={onDelete} rateCard={rateCard} />)}
+                    {open.map((b) => <BookingCard key={b.id} booking={b} allBookings={allHeld} onUpdate={onUpdate} onToggle={onToggle} onDelete={onDelete} rateCard={rateCard} />)}
                   </div>
                 </section>
               ),
@@ -542,7 +558,7 @@ function StaffConsole() {
                   <h3 className="text-sm font-semibold text-[#1A1815] mb-2" style={serif}>Booking calendar</h3>
                   {scheduled.length === 0
                     ? <p className="text-sm text-[#5A5751]" style={serif}>No scheduled bookings yet. Approve a request from the Requests tab, or log one from the Log-a-booking tab.</p>
-                    : <div className="space-y-3">{scheduled.map((b) => <BookingCard key={b.id} booking={b} allBookings={bookings} onUpdate={onUpdate} onToggle={onToggle} onDelete={onDelete} rateCard={rateCard} />)}</div>}
+                    : <div className="space-y-3">{scheduled.map((b) => <BookingCard key={b.id} booking={b} allBookings={allHeld} onUpdate={onUpdate} onToggle={onToggle} onDelete={onDelete} rateCard={rateCard} />)}</div>}
                 </section>
               ),
             },
@@ -552,7 +568,7 @@ function StaffConsole() {
               render: () => (
                 <section className="mb-6">
                   <h3 className="text-sm font-semibold text-[#5A5751] mb-2" style={serif}>Declined / cancelled ({closed.length})</h3>
-                  <div className="space-y-3">{closed.map((b) => <BookingCard key={b.id} booking={b} allBookings={bookings} onUpdate={onUpdate} onToggle={onToggle} onDelete={onDelete} rateCard={rateCard} />)}</div>
+                  <div className="space-y-3">{closed.map((b) => <BookingCard key={b.id} booking={b} allBookings={allHeld} onUpdate={onUpdate} onToggle={onToggle} onDelete={onDelete} rateCard={rateCard} />)}</div>
                 </section>
               ),
             } : null,

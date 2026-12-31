@@ -1489,6 +1489,12 @@ const NODES = [
     writes: [{ res: 'db:church_clocks', token: "'church_clock_start'" }],
     seeds: [], ends: 'The speaker, the booth and the office read the same time left, and the last twelve are listed.',
   }),
+  app('app/src/lib/movie-night.js', {
+    id: 'movie-night', name: 'Movie night, and the exact seat (DR-2583)', purpose: 'Anybody picks a seat for a movie night with a gift toward a cause, or says they are coming without one; whoever runs it sees who is coming.',
+    reads: [{ res: 'db:church_movie_nights', token: "from('church_movie_nights')" }, { res: 'db:church_movie_causes', token: "from('church_movie_causes')" }, { res: 'db:church_movie_holds', token: "'movie_night_list'" }, { res: 'db:church_movie_seats', token: "'movie_nights_open'" }],
+    writes: [{ res: 'db:church_movie_nights', token: 'nights().update(n)' }, { res: 'db:church_movie_causes', token: '.insert({ ...c' }, { res: 'db:church_movie_holds', token: "'movie_hold_mark'" }, { res: 'db:church_movie_seats', token: "'movie_seats_ask'" }],
+    seeds: [], ends: 'People sit where they chose, and the cause shows what came.',
+  }),
   app('app/src/lib/use-church-projects.js', {
     id: 'church-projects', name: 'The church\u2019s one project board (DR-2327)', purpose: 'Everybody in the church reads one board; the office changes it; what a steward\u2019s phone held before comes in once.',
     reads: [{ res: 'db:church_projects', token: "rpc('church_board'" }],
