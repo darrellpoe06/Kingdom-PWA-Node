@@ -51,7 +51,12 @@ function NotRead({ path, onAgain }) {
 }
 function Shot({ src, alt, onOpen }) {
   return (
-    <button type="button" className="block w-full border border-[#5A5751] bg-white focus:outline focus:outline-2 focus:outline-[#B85838]" aria-label={`${alt}: open full size`} onClick={() => onOpen({ src, alt })}>
+    <button
+      type="button"
+      className="block w-full border border-[#5A5751] bg-white focus:outline focus:outline-2 focus:outline-[#B85838]"
+      aria-label={`${alt}: open full size`}
+      onClick={() => onOpen({ src, alt })}
+    >
       <img src={src} alt={alt} loading="lazy" decoding="async" className="block w-full h-auto" />
     </button>
   );
@@ -104,7 +109,9 @@ function Week({ week, onOpen, open }) {
     );
   return (
     <details className="border-b border-[#5A5751]">
-      <summary className="min-h-[44px] flex items-center cursor-pointer text-base font-semibold after:ml-auto after:text-xl after:content-['+']">{when}</summary>
+      <summary className="min-h-[44px] flex items-center cursor-pointer text-base font-semibold after:ml-auto after:text-xl after:content-['+']">
+        {when}
+      </summary>
       <div className="pb-3">{body}</div>
     </details>
   );
@@ -195,15 +202,18 @@ function Standing({ read, name, words, path, onOpen }) {
   const empty = page && !page.paragraphs.length && !pictures.length && !page.videos.length;
   return (
     <details className="border-b border-[#5A5751]" onToggle={(e) => e.currentTarget.open && setOn(true)}>
-      <summary className="min-h-[44px] flex items-center cursor-pointer text-base font-semibold after:ml-auto after:text-xl after:content-['+']">{words}</summary>
+      <summary className="min-h-[44px] flex items-center cursor-pointer text-base font-semibold after:ml-auto after:text-xl after:content-['+']">
+        {words}
+      </summary>
       <div className="pb-3 space-y-3">
         {on && page === undefined && <p className="text-base">Opening…</p>}
         {(page === null || empty) && <NotRead path={path} onAgain={again} />}
-        {name !== 'broadcasts' && page?.paragraphs.map((t, i) => (
-          <p key={i} className="text-base whitespace-pre-line">
-            {t}
-          </p>
-        ))}
+        {name !== 'broadcasts' &&
+          page?.paragraphs.map((t, i) => (
+            <p key={i} className="text-base whitespace-pre-line">
+              {t}
+            </p>
+          ))}
         <div className="flex flex-wrap gap-x-4">
           {page?.videos.map((v) => (
             <a key={v.url + v.words} className={LINK} href={v.url} target="_blank" rel="noopener noreferrer">

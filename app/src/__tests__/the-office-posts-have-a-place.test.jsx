@@ -19,15 +19,17 @@ const trivia = page(
     post('PTL! December 23, 2026 Bible trivia question', '12/23/2026', 'bible-trivia-question-12232026_orig.jpg') +
     '<a class="blog-link" href="/trivia/previous/2">&lt;&lt;Previous</a>'
 );
-const older = page(
-  post('Trivia Answer', '12/16/2026', 'bible-trivia-answer-12162026_orig.jpg') + '<a href="/trivia/previous/1">Newer</a>'
-);
+const older = page(post('Trivia Answer', '12/16/2026', 'bible-trivia-answer-12162026_orig.jpg') + '<a href="/trivia/previous/1">Newer</a>');
 const points = page(`<div class="paragraph">Every Wednesday at 1 PM and 6 PM</div><img src="${UP}/12-30-2026-rap-bible-study-quiz_orig.jpg" alt="Picture">`);
 
 describe('reading what the office puts up', () => {
   it('reads each post with its own day and picture, and where the older ones are', () => {
     expect(trivia.posts).toHaveLength(3);
-    expect(trivia.posts[0]).toEqual({ title: 'PTL! December 30, 2026 Bible Trivia Question', date: '2026-12-30', pictures: [`${UP}/bible-trivia-question-12302026_orig.jpg`] });
+    expect(trivia.posts[0]).toEqual({
+      title: 'PTL! December 30, 2026 Bible Trivia Question',
+      date: '2026-12-30',
+      pictures: [`${UP}/bible-trivia-question-12302026_orig.jpg`],
+    });
     expect(trivia.older).toBe(2);
   });
   it('puts a question with its own answer, whatever day the answer was posted', () => {
@@ -58,7 +60,14 @@ describe('reading what the office puts up', () => {
   it('asks the website only for pages on the list, and older ones only where there are posts', () => {
     expect(pageUrl('trivia')).toBe('https://www.thechurchofthelivinggod.com/trivia');
     expect(pageUrl('trivia', '2')).toBe('https://www.thechurchofthelivinggod.com/trivia/previous/2');
-    for (const [p, o] of [['calendar', '2'], ['trivia', '../x'], ['trivia', '-1'], ['constructor', null], ['nothing', null]]) expect(pageUrl(p, o)).toBeNull();
+    for (const [p, o] of [
+      ['calendar', '2'],
+      ['trivia', '../x'],
+      ['trivia', '-1'],
+      ['constructor', null],
+      ['nothing', null],
+    ])
+      expect(pageUrl(p, o)).toBeNull();
     expect(Object.keys(PAGES)).toEqual(expect.arrayContaining(['calendar', 'class-points', 'trivia', 'bible-reading']));
   });
   it('sends the older page’s number, and a page that fails is null', async () => {
