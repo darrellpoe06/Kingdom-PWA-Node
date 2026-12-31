@@ -13,9 +13,17 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: PICTURES='trivia|quiz|class|study|points|creed|nominee|vote|assembly|administration' node scripts/church-site-crawl.mjs crawl
+      - run: node scripts/church-site-pull.mjs && pip install -q pillow
       - run: |
-          gzip -9c crawl/crawl.json | base64 -w 3000 | sed 's/^/CRAWL:/'
-          mkdir small; ls -S crawl/pictures | wc -l
-          for f in $(ls crawl/pictures | head -45); do convert "crawl/pictures/$f[0]" -resize 760x760\> -quality 55 "small/${f%.*}.jpg" || true; done
-          tar cz small | base64 -w 3000 | sed 's/^/PICS:/'
+          python3 - <<'P'
+          import glob,io,os,tarfile,base64,gzip
+          from PIL import Image
+          b=io.BytesIO();t=tarfile.open(fileobj=b,mode='w:gz')
+          for f in sorted(glob.glob('pull/*')):
+              if f.endswith('.json'): t.add(f); continue
+              try:
+                  i=Image.open(f).convert('RGB'); print(f,i.size); i.thumbnail((900,1100)); o=io.BytesIO(); i.save(o,'JPEG',quality=58); n=tarfile.TarInfo(os.path.splitext(f)[0]+'.jpg'); n.size=o.tell(); o.seek(0); t.addfile(n,o)
+              except Exception as e: print(f,e)
+          t.close(); s=base64.b64encode(b.getvalue()).decode()
+          for k in range(0,len(s),3000): print('PULL:'+s[k:k+3000])
+          P
