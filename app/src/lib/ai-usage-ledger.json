@@ -11557,6 +11557,21 @@
       "notes": "Thread 1a250720e00b0154. Word first on Haggai 1:4 and 1:9, unused by any earlier week. House measured: a trial merge of one waiting lesson branch hit six shared files; the resolver settles three. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, and a band without the semantic conflict."
     },
     {
+      "id": "2026-12-31-feedback-shows-its-words",
+      "date": "2026-12-31",
+      "task": "The feedback list shows what each person said",
+      "drs": [
+        "DR-2592"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.1,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "ll509-he-hath-but-a-short-time-the-fallen-angels-from-the-garden",
       "date": "2026-12-19",
       "task": "L509 He Hath but a Short Time: a Living Lesson from an app lesson row on a Tesla storytelling video about the fallen angels, the family taught as a story, whole-Word retrieval first",
