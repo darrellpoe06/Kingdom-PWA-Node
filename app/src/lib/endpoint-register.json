@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 441,
+    "tables": 443,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1464,6 +1464,18 @@
       "definedIn": "infra/supabase/migrations-auto/0042-service-program.sql",
       "rls": true,
       "policies": 8
+    },
+    {
+      "table": "church_shift_people",
+      "definedIn": "infra/supabase/migrations-auto/0475-who-serves-when.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_shifts",
+      "definedIn": "infra/supabase/migrations-auto/0475-who-serves-when.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "church_site_archive",
