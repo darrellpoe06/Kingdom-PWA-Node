@@ -15,4 +15,8 @@ pillow==13.0.0
 ruff==0.17.3
 pyyaml==6.0.3
 kokoro==0.9.4
+# torch is kokoro's own engine, unpinned until 2026-12-31. torch 2.16.0 (PyPI 2026-12-17) has no
+# torch.jit.script, and curated_transformers (misaki[en] -> spaCy) calls it at import, so the
+# narration failed from then on; 2.15.0 was what the last green render (2026-12-07) resolved.
+torch==2.15.0
 soundfile==0.14.0
