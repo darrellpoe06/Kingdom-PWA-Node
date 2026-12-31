@@ -6,16 +6,19 @@ const say = (error) =>
     ? 'the database is still being updated for this; try again in a few minutes'
     : error?.message || 'the server could not be reached';
 
-/** The family's own order and words, put on the public rows. The rows stand without them. */
+/** The family's own order and words (0373), and which homes are pending (0482), put on the public rows. The rows stand without them. */
 export async function withListingLines(rows, client = supabase) {
   if (!Array.isArray(rows) || !rows.length || typeof client?.rpc !== 'function') return rows || [];
   try {
     const late = new Promise((r) => {
       setTimeout(() => r({ data: null }), 5000);
     });
-    const { data } = await Promise.race([client.rpc('public_listing_lines'), late]);
+    const ask = (fn) => Promise.race([Promise.resolve(client.rpc(fn)).catch(() => ({ data: null })), late]);
+    const [{ data }, waits] = await Promise.all([ask('public_listing_lines'), ask('public_pending_homes')]);
+    const pending = new Set((Array.isArray(waits?.data) ? waits.data : []).map((x) => x?.id).filter(Boolean));
     const by = new Map((Array.isArray(data) ? data : []).filter((x) => x && Array.isArray(x.lines)).map((x) => [x.id, x.lines]));
-    return by.size ? rows.map((r) => (by.has(r.id) ? { ...r, listing_lines: by.get(r.id) } : r)) : rows;
+    if (!by.size && !pending.size) return rows;
+    return rows.map((r) => ({ ...r, ...(by.has(r.id) ? { listing_lines: by.get(r.id) } : {}), ...(pending.has(r.id) ? { pending: true } : {}) }));
   } catch {
     return rows;
   }
