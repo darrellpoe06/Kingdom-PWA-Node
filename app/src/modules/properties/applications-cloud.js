@@ -165,3 +165,9 @@ export async function myMoneyDay(id, day, client = supabase) {
     return no('unexpected', e);
   }
 }
+
+/** For the bell: the applications, and the questions asked before one, side by side so neither waits on the other (DR-2582). */
+export async function whoIsWaiting(client = supabase) {
+  const [a, q] = await Promise.all([loadApplications(client), questionsWaiting(client)]);
+  return q.ok && a.ok ? { ...a, questions: q.questions } : a;
+}

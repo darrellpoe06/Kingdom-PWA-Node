@@ -132,8 +132,7 @@ const defaultLoaders = {
   // The work orders sent to a 1099 worker (DR-1594); [] for everyone else.
   jobs: async () => (await import('./assigned-work.js')).loadMyAssignedWork,
   // Applications to rent (DR-2214); the database returns none to anyone but the landlord's own people.
-  applications: async () => (await import('../modules/properties/applications-cloud.js')).loadApplications,
-  questions: async () => (await import('../modules/properties/applications-cloud.js')).questionsWaiting,
+  applications: async () => (await import('../modules/properties/applications-cloud.js')).whoIsWaiting,
   homes: async (client) => {
     try {
       const { data } = await client.from('rentals').select('id, display_name, address, unit');
@@ -343,19 +342,11 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
         const a = await loadApps(client);
         if (!cancelled && a && a.ok) {
           // The home's name, asked for only when somebody is waiting and it is not known yet.
-          if (a.applications.some((r) => ['submitted', 'waitlisted'].includes(r.status) && !r.imported_from && r.rental_id && !state.homes[r.rental_id])) state.homes = { ...state.homes, ...(await loaders.homes(client)) };
+          if (a.applications.some((r) => ['submitted', 'waitlisted'].includes(r.status) && !r.imported_from && r.rental_id && !state.homes[r.rental_id]) || a.questions?.some((r) => r.rental_id && !state.homes[r.rental_id])) state.homes = { ...state.homes, ...(await loaders.homes(client)) };
           state.parts.applications = applicationArrivals(a.applications, state.homes);
+          if (a.questions) state.parts.questions = questionArrivals(a.questions, state.homes); // a failed read keeps the last picture (DR-2582)
         }
       } catch { /* the last application picture stands */ }
-      // A question from somebody who has not applied, on its own too (DR-2582).
-      try {
-        const loadQuestions = await loaders.questions?.();
-        const q = await loadQuestions?.(client);
-        if (!cancelled && q && q.ok) {
-          if (q.questions.some((r) => r.rental_id && !state.homes[r.rental_id])) state.homes = { ...state.homes, ...(await loaders.homes(client)) };
-          state.parts.questions = questionArrivals(q.questions, state.homes);
-        }
-      } catch { /* the last picture stands */ }
       try {
         const fetchMyLessons = await loaders.lessons();
         const res = await fetchMyLessons({ supabase: client });

@@ -8,7 +8,7 @@ import YourApplications from '../modules/properties/YourApplications.jsx';
 import { VacancyCard } from '../modules/properties/Storefront.jsx';
 import { keepMyProof, keepMyQuestion, myKeptQuestions, myProof, questionUrl, readQuestionTarget } from '../modules/properties/application-status.js';
 import { answerQuestion, askAboutAHome } from '../modules/properties/home-question-cloud.js';
-import { questionsWaiting } from '../modules/properties/applications-cloud.js';
+import { questionsWaiting, whoIsWaiting } from '../modules/properties/applications-cloud.js';
 import { loadApplicantTalk } from '../modules/properties/inbox-cloud.js';
 import { arrivalNotification, combineArrivals, questionArrivals } from '../lib/arrivals.js';
 import { messageWords, onRequestPost } from '../../functions/api/rental-alert.js';
@@ -221,6 +221,22 @@ describe('our side', () => {
     for (const list of [[m('landlord', '2'), m('asker', '1')], [m('asker', '2', { settled_at: 'x' })], [m('asker', '2', {}, { stopped_at: 'x' })]])
       expect((await questionsWaiting(client(list))).questions).toEqual([]);
     expect((await questionsWaiting(client(null, { message: 'down' }))).ok).toBe(false);
+  });
+  it('is read beside the applications for the bell, and one failed read never hides the applications', async () => {
+    const client = (bad) => ({
+      from: (t) => {
+        const s = {
+          select: () => s,
+          order: () => s,
+          limit: async () => (t === 'home_question_messages' && bad ? { data: null, error: { message: 'down' } } : { data: [], error: null }),
+        };
+        return s;
+      },
+    });
+    expect(await whoIsWaiting(client(false))).toMatchObject({ ok: true, applications: [], questions: [] });
+    const failed = await whoIsWaiting(client(true));
+    expect(failed.ok).toBe(true);
+    expect(failed.questions).toBeUndefined();
   });
   it('is in the owners’ inbox beside the applicants, and one failed read is said', async () => {
     const client = (qErr) => ({
