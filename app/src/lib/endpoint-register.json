@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 430,
+    "tables": 434,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1365,25 +1365,25 @@
     },
     {
       "table": "church_movie_causes",
-      "definedIn": "infra/supabase/migrations-auto/0464-movie-night-has-seats.sql",
+      "definedIn": "infra/supabase/migrations-auto/0465-movie-night-has-seats.sql",
       "rls": true,
       "policies": 1
     },
     {
       "table": "church_movie_holds",
-      "definedIn": "infra/supabase/migrations-auto/0464-movie-night-has-seats.sql",
+      "definedIn": "infra/supabase/migrations-auto/0465-movie-night-has-seats.sql",
       "rls": true,
       "policies": 1
     },
     {
       "table": "church_movie_nights",
-      "definedIn": "infra/supabase/migrations-auto/0464-movie-night-has-seats.sql",
+      "definedIn": "infra/supabase/migrations-auto/0465-movie-night-has-seats.sql",
       "rls": true,
       "policies": 1
     },
     {
       "table": "church_movie_seats",
-      "definedIn": "infra/supabase/migrations-auto/0464-movie-night-has-seats.sql",
+      "definedIn": "infra/supabase/migrations-auto/0465-movie-night-has-seats.sql",
       "rls": true,
       "policies": 1
     },
