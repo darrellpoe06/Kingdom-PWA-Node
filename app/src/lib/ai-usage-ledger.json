@@ -5778,6 +5778,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-31-cameras-stay-on",
+      "date": "2026-12-31",
+      "task": "Why every camera drops at once, and the fixes on both sides",
+      "drs": [
+        "DR-2597"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov144-rejoice-own-works-2253",
       "date": "2026-12-23",
       "task": "sov144 Rejoice in His Own Works",

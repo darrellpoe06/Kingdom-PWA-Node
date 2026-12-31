@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   diag:
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 15
     steps:
       - name: Check secrets (no-op with instructions when absent)
@@ -49,9 +49,6 @@ jobs:
 
       - name: Check out (the join-tailnet action lives in this repo)
         uses: actions/checkout@v7
-        with:
-          sparse-checkout: .github/actions
-          sparse-checkout-cone-mode: false
       - name: Join the tailnet (ephemeral)
         if: steps.gate.outputs.go == 'true'
         uses: ./.github/actions/join-tailnet
@@ -156,6 +153,13 @@ jobs:
             if "$CAND" ps >/dev/null 2>&1; then DOCKER="$CAND"; break; fi
             if $SUDO "$CAND" ps >/dev/null 2>&1; then DOCKER="$SUDO $CAND"; break; fi
           done
+          echo "=== go2rtc: how many times it has restarted and what each crash said (DR-2597; the first lines of each panic, no trace) ==="
+          if [ -n "$DOCKER" ]; then
+            $DOCKER inspect -f 'restarts={{.RestartCount}} started={{.State.StartedAt}} created={{.Created}} memory={{.HostConfig.Memory}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}}' poetech-go2rtc 2>&1
+            $DOCKER logs -t poetech-go2rtc 2>&1 | grep -nE "panic: |fatal error: |SIGSEGV|go2rtc platform=|^.{0,45}goroutine [0-9]+ \[running|out of memory" | tail -60 | cut -c1-260 | scrub
+            echo "crashes by day:"; $DOCKER logs -t poetech-go2rtc 2>&1 | grep -E "panic: |fatal error: " | cut -c1-10 | sort | uniq -c | tail -40
+            echo "the last crash, its own first lines:"; $DOCKER logs -t poetech-go2rtc 2>&1 | grep -E -A24 "panic: |fatal error: " | tail -25 | cut -c1-200 | scrub
+          fi
           if [ -n "$DOCKER" ]; then $DOCKER logs --tail 80 poetech-go2rtc 2>&1 | scrub; else echo "(docker not runnable by this user)"; fi
           # DR-1097 twelfth read: 78 of go2rtc's last 80 log lines were TURN clients failing to refresh
           # (Amazon's 401 on expired credentials, broken pipes). A live session refreshes; a session

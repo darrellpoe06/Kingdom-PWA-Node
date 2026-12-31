@@ -176,6 +176,7 @@ import argparse
 import base64
 import hashlib
 import hmac
+import http.client
 import json
 import os
 import re
@@ -350,6 +351,33 @@ BREAKER_FAILS = int(os.environ.get("CAMS_BREAKER_FAILS", "3"))
 BREAKER_REST_SECONDS = float(os.environ.get("CAMS_BREAKER_REST_SECONDS", "300"))
 BREAKER_LOCK = threading.Lock()
 BREAKERS = {}  # cam -> {"fails": n, "until": monotonic, "last": reason, "probing": bool}
+
+
+# ONE AT A TIME AT THE LIST (DR-2597). 2026-12-31 10:31:04 CST, Darrell watching: go2rtc died of "fatal error: concurrent map iteration
+# and map write" inside GET /api/streams, and every camera went dark in one second. go2rtc 1.9.14 keeps its streams in a plain map: a list
+# read while a stream is written ends the process, and this forwarder does both all day (the sampler lists every 15 s; a dark camera's line
+# is put again for a fresh offer). So every list and every write this forwarder makes of /api/streams goes through one gate. Both answer in
+# a moment; a gate held past GATE_SECONDS is passed, so one stuck call never stops the rest.
+STREAMS_GATE = threading.Lock()
+GATE_SECONDS = float(os.environ.get("CAMS_STREAMS_GATE_SECONDS", "10"))
+
+
+def gated_url(req):
+    """True for a call that lists or writes go2rtc's streams."""
+    url = req if isinstance(req, str) else getattr(req, "full_url", "")
+    return urllib.parse.urlsplit(url).path == "/api/streams"
+
+
+def go2rtc_open(req, *args, **kwargs):
+    """urlopen, with the streams list and its writes one at a time."""
+    if not gated_url(req):
+        return urllib.request.urlopen(req, *args, **kwargs)
+    mine = STREAMS_GATE.acquire(timeout=GATE_SECONDS)
+    try:
+        return urllib.request.urlopen(req, *args, **kwargs)
+    finally:
+        if mine:
+            STREAMS_GATE.release()
 
 
 def breaker_check(cam, now=None):
@@ -1522,7 +1550,7 @@ def bridge_cameras(api=None, key=None, timeout=None):
     url = api + "/api"
     req = urllib.request.Request(url, headers={"api": key} if key else {})
     try:
-        with urllib.request.urlopen(req, timeout=timeout or BRIDGE_TIMEOUT) as r:
+        with go2rtc_open(req, timeout=timeout or BRIDGE_TIMEOUT) as r:
             doc = json.loads(r.read(4 * 1024 * 1024).decode("utf-8"))
     except (urllib.error.URLError, OSError, ValueError):
         return None
@@ -1701,7 +1729,7 @@ def bridge_kvs_signal(uri, api=None, auth=None, timeout=15.0):
     req = urllib.request.Request(api + "/signaling/%s?kvs" % urllib.parse.quote(str(uri), safe=""),
                                  headers={"Authorization": "Basic " + base64.b64encode(("%s:%s" % (user, pw)).encode("utf-8")).decode("ascii")})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with go2rtc_open(req, timeout=timeout) as r:
             doc = json.loads(r.read(256 * 1024).decode("utf-8"))
     except urllib.error.HTTPError as e:
         return {"result": "bridge answered HTTP %d" % e.code}
@@ -1743,7 +1771,7 @@ def kvs_direct_session(uri, api=None, auth=None, timeout=15.0, opener=None):
     req = urllib.request.Request(api + "/signaling/%s?kvs" % urllib.parse.quote(str(uri), safe=""),
                                  headers={"Authorization": "Basic " + base64.b64encode(("%s:%s" % (user, pw)).encode("utf-8")).decode("ascii")})
     try:
-        with (opener or urllib.request.urlopen)(req, timeout=timeout) as r:
+        with (opener or go2rtc_open)(req, timeout=timeout) as r:
             doc = json.loads(r.read(256 * 1024).decode("utf-8"))
     except urllib.error.HTTPError as e:
         return 502, {"error": "bridge-refused", "detail": "the bridge answered HTTP %d" % e.code}
@@ -1794,7 +1822,7 @@ def stream_bytes(upstream, stream_id, seconds=None, want=None, opener=None):
     ms is the time to `want` bytes when ok. Bounded: never longer than seconds."""
     seconds = KVS_PROBE_SECONDS if seconds is None else float(seconds)
     want = KVS_PROBE_BYTES if want is None else int(want)
-    opener = opener or urllib.request.urlopen
+    opener = opener or go2rtc_open
     t0 = time.time()
     got = 0
     try:
@@ -2000,7 +2028,7 @@ def set_stream_source(upstream, name, src, config_path=None, log=print, timeout=
     registered = False
     try:
         req = urllib.request.Request(upstream.rstrip("/") + "/api/streams?" + q, method="PUT")
-        with urllib.request.urlopen(req, timeout=timeout or HEALTH_TIMEOUT) as r:
+        with go2rtc_open(req, timeout=timeout or HEALTH_TIMEOUT) as r:
             r.read(4096)
         registered = True
     except urllib.error.HTTPError as e:
@@ -2237,7 +2265,7 @@ def sync_bridge_roads(upstream, streams=None, log=print, config_path=None, roads
     """One sync from live inputs: the bridge's listing, the NAS's networks, go2rtc's streams."""
     if streams is None:
         try:
-            with urllib.request.urlopen(upstream.rstrip("/") + "/api/streams", timeout=HEALTH_TIMEOUT) as r:
+            with go2rtc_open(upstream.rstrip("/") + "/api/streams", timeout=HEALTH_TIMEOUT) as r:
                 streams = json.loads(r.read(4 * 1024 * 1024).decode("utf-8"))
         except (urllib.error.URLError, OSError, ValueError):
             return None
@@ -2291,7 +2319,7 @@ def judging_now():
 def go2rtc_said(upstream, stream_id, limit=3):
     """go2rtc's own last log lines naming this stream, scrubbed (why a road carried nothing); [] when none."""
     try:
-        with urllib.request.urlopen(upstream.rstrip("/") + "/api/log", timeout=HEALTH_TIMEOUT) as r:
+        with go2rtc_open(upstream.rstrip("/") + "/api/log", timeout=HEALTH_TIMEOUT) as r:
             text = r.read(2 * 1024 * 1024).decode("utf-8", "replace")
     except (urllib.error.URLError, OSError, ValueError):
         return []
@@ -2304,7 +2332,7 @@ def go2rtc_said(upstream, stream_id, limit=3):
 def current_source(upstream, stream_id, timeout=None):
     """The source go2rtc holds for one stream right now; None when it has none or does not answer."""
     try:
-        with urllib.request.urlopen(upstream.rstrip("/") + "/api/streams", timeout=timeout or HEALTH_TIMEOUT) as r:
+        with go2rtc_open(upstream.rstrip("/") + "/api/streams", timeout=timeout or HEALTH_TIMEOUT) as r:
             streams = json.loads(r.read(4 * 1024 * 1024).decode("utf-8"))
     except (urllib.error.URLError, OSError, ValueError):
         return None
@@ -2549,7 +2577,7 @@ def judge_pass(upstream, log=print, config_path=None, roads_path=None, now=None,
     t0 = clock()
     now = t0 if now is None else now
     try:
-        with urllib.request.urlopen(upstream.rstrip("/") + "/api/streams", timeout=HEALTH_TIMEOUT) as r:
+        with go2rtc_open(upstream.rstrip("/") + "/api/streams", timeout=HEALTH_TIMEOUT) as r:
             streams = json.loads(r.read(4 * 1024 * 1024).decode("utf-8"))
     except (urllib.error.URLError, OSError, ValueError):
         return None
@@ -2646,7 +2674,7 @@ def judge_snapshot():
 # KVS_HOLD_LIFE_SECONDS; one dial per KVS_REDIAL_SECONDS), a lock (one holder
 # per camera, under one table lock), and the stop-paths CAMS_KVS=0 or
 # CAMS_KVS_HOLD_MAX=0.
-KVS_HOLD_SECONDS = float(os.environ.get("CAMS_KVS_HOLD_SECONDS", "60"))
+KVS_HOLD_SECONDS = float(os.environ.get("CAMS_KVS_HOLD_SECONDS", "300"))  # DR-2597: 60 s before; leaving the tab for a moment cost every camera a new 6-10 s offer
 # 32: every camera the judge keeps on Kinesis is held while the tab is open (20 of
 # the 33 on 2026-10-19). A camera past the budget is asked of go2rtc unheld, and
 # a frame of an unheld frozen session is the request go2rtc never lets go of.
@@ -2654,6 +2682,9 @@ KVS_HOLD_MAX = max(0, int(os.environ.get("CAMS_KVS_HOLD_MAX", "32")))
 KVS_HOLD_LIFE_SECONDS = float(os.environ.get("CAMS_KVS_HOLD_LIFE_SECONDS", "3600"))
 KVS_DIAL_SECONDS = float(os.environ.get("CAMS_KVS_DIAL_SECONDS", "20"))
 KVS_REARM_GAP = float(os.environ.get("CAMS_KVS_REARM_GAP", "30"))
+# A camera that stays dark is offered again less and less often, 30 s doubling to 4 min (DR-2597): each unanswered offer leaves a session
+# go2rtc 1.9.14 never closes, and six dark cameras were offered every 30 s for as long as the tab was open. A picture starts it over.
+KVS_REARM_GAP_MAX = float(os.environ.get("CAMS_KVS_REARM_GAP_MAX", "240"))
 KVS_REDIAL_SECONDS = float(os.environ.get("CAMS_KVS_REDIAL_SECONDS", "5"))
 # A frame on the Kinesis road waits for the dial and a whole key frame: the
 # judge measured 16 KB of video at 6.3-9.5 s, which the 12 s frame clock
@@ -2702,7 +2733,7 @@ class KvsHold:
                  watched=None):
         self.clock = clock
         self.watched = watched or viewer_flowing
-        self.opener = opener or urllib.request.urlopen
+        self.opener = opener or go2rtc_open
         self.rearm = rearm or kvs_rearm
         self.spawn = spawn or (lambda fn, name: threading.Thread(target=fn, name=name, daemon=True).start())
         self.sleep = sleep or time.sleep
@@ -2718,6 +2749,7 @@ class KvsHold:
         self.lock = threading.Lock()
         self.holds = {}
         self.last_rearm = {}
+        self.dark = {}  # sid -> offers in a row that brought no video
         self.counts = {"started": 0, "rearmed": 0, "full": 0}
 
     def touch(self, upstream, sid, config_path=None):
@@ -2737,6 +2769,10 @@ class KvsHold:
             self.counts["started"] += 1
         self.spawn(lambda: self._run(upstream, sid, config_path), "cams-kvs-hold-%s" % sid)
         return "started"
+
+    def gap_for(self, sid):
+        """Seconds between offers to a camera that keeps bringing no video."""
+        return min(max(self.gap, KVS_REARM_GAP_MAX), self.gap * (2 ** max(0, self.dark.get(sid, 0) - 2)))
 
     def _alive(self, sid):
         now = self.clock()
@@ -2770,12 +2806,15 @@ class KvsHold:
                         # the hold's own dial is what failed, not the camera.
                         with self.lock:
                             self.counts["spared"] = self.counts.get("spared", 0) + 1
-                    elif now - self.last_rearm.get(sid, -1e18) >= self.gap:
+                    elif now - self.last_rearm.get(sid, -1e18) >= self.gap_for(sid):
                         self.last_rearm[sid] = now
+                        self.dark[sid] = self.dark.get(sid, 0) + 1
                         if self.rearm(upstream, sid, config_path):
                             with self.lock:
                                 self.counts["rearmed"] += 1
                             self.log("kvs-hold: %s gave %d bytes in %d s on Wyze's WebRTC road (video is %d); its line was put again for a fresh offer" % (sid, got, int(self.dial), self.held_min))
+                else:
+                    self.dark.pop(sid, None)
                 # One dial per KVS_REDIAL_SECONDS, whatever the last one carried.
                 wait = self.redial - (self.clock() - t0)
                 if wait > 0 and self._alive(sid):
@@ -2796,8 +2835,8 @@ class KvsHold:
             while self._alive(sid):
                 try:
                     chunk = read(65536)
-                except (socket.timeout, OSError):
-                    break
+                except (socket.timeout, OSError, http.client.HTTPException):
+                    break  # go2rtc went away mid-picture (IncompleteRead): the hold dials again, it does not die (DR-2597)
                 if not chunk:
                     break
                 got += len(chunk)
@@ -2886,7 +2925,7 @@ def ensure_sd_twins(upstream, streams, log=print, config_path=None):
         q = urllib.parse.urlencode({"name": name, "src": src})
         try:
             req = urllib.request.Request(upstream.rstrip("/") + "/api/streams?" + q, method="PUT")
-            with urllib.request.urlopen(req, timeout=HEALTH_TIMEOUT) as r:
+            with go2rtc_open(req, timeout=HEALTH_TIMEOUT) as r:
                 r.read(4096)
             added.append(name)
             log("stream-health: added %s, the camera's own SD substream, for tiles in a grid" % name)
@@ -3112,7 +3151,7 @@ def ensure_h264_twins(upstream, stream_ids, summary, log=print, config_path=None
         q = urllib.parse.urlencode({"name": name, "src": url})
         try:
             req = urllib.request.Request(upstream.rstrip("/") + "/api/streams?" + q, method="PUT")
-            with urllib.request.urlopen(req, timeout=HEALTH_TIMEOUT) as r:
+            with go2rtc_open(req, timeout=HEALTH_TIMEOUT) as r:
                 r.read(4096)
             added.append(name)
             log("stream-health: %s sends only H.265; added %s so a device without an H.265 decoder can watch" % (sid, name))
@@ -3144,7 +3183,7 @@ def sample_streams_once(upstream, health=None, log=print, health_file=None, twin
     health = health or STREAM_HEALTH
     twins = H264_TWINS if twins is None else twins
     try:
-        with urllib.request.urlopen(upstream.rstrip("/") + "/api/streams", timeout=HEALTH_TIMEOUT) as r:
+        with go2rtc_open(upstream.rstrip("/") + "/api/streams", timeout=HEALTH_TIMEOUT) as r:
             streams = json.loads(r.read(4 * 1024 * 1024).decode("utf-8"))
     except (urllib.error.URLError, OSError, ValueError):
         return "unreachable"
@@ -3365,7 +3404,7 @@ def make_handler(upstream, token, max_live=MAX_LIVE, live_max_seconds=LIVE_MAX_S
 
         def _get_upstream(self, path_and_query, timeout, limit=None):
             """GET upstream; returns (status, ctype, bytes) or raises."""
-            with urllib.request.urlopen(upstream + path_and_query, timeout=timeout) as r:
+            with go2rtc_open(upstream + path_and_query, timeout=timeout) as r:
                 body = r.read(limit) if limit else r.read()
                 return r.status, r.headers.get("Content-Type", "application/octet-stream"), body
 
@@ -3702,7 +3741,7 @@ def make_handler(upstream, token, max_live=MAX_LIVE, live_max_seconds=LIVE_MAX_S
             q = urllib.parse.urlencode([("name", name), ("src", url)])
             put = urllib.request.Request(upstream + "/api/streams?" + q, method="PUT")
             try:
-                with urllib.request.urlopen(put, timeout=SETUP_TIMEOUT) as r:
+                with go2rtc_open(put, timeout=SETUP_TIMEOUT) as r:
                     r.read(4096)
                 return True, True, ""
             except urllib.error.HTTPError as e:
@@ -3773,7 +3812,7 @@ def make_handler(upstream, token, max_live=MAX_LIVE, live_max_seconds=LIVE_MAX_S
                 gone = False
                 req = urllib.request.Request(upstream + "/api/streams?" + urllib.parse.urlencode([("src", name)]), method="DELETE")
                 try:
-                    with urllib.request.urlopen(req, timeout=HEALTH_TIMEOUT) as r:
+                    with go2rtc_open(req, timeout=HEALTH_TIMEOUT) as r:
                         r.read(1024)
                     gone = True
                 except urllib.error.HTTPError:
@@ -3800,7 +3839,7 @@ def make_handler(upstream, token, max_live=MAX_LIVE, live_max_seconds=LIVE_MAX_S
                 if code:
                     params.append(("code", code))
                 try:
-                    with urllib.request.urlopen(upstream + "/api/ring?" + urllib.parse.urlencode(params), timeout=SETUP_TIMEOUT) as r:
+                    with go2rtc_open(upstream + "/api/ring?" + urllib.parse.urlencode(params), timeout=SETUP_TIMEOUT) as r:
                         raw = r.read(4 * 1024 * 1024)
                 except urllib.error.HTTPError as e:
                     detail = scrub_text(e.read(2048).decode("utf-8", "replace").strip().replace(password, "***"), 300)
@@ -3886,7 +3925,7 @@ def make_handler(upstream, token, max_live=MAX_LIVE, live_max_seconds=LIVE_MAX_S
                 req = urllib.request.Request(upstream + "/api/wyze", data=data, method="POST",
                                              headers={"Content-Type": "application/x-www-form-urlencoded"})
                 try:
-                    with urllib.request.urlopen(req, timeout=SETUP_TIMEOUT) as r:
+                    with go2rtc_open(req, timeout=SETUP_TIMEOUT) as r:
                         raw = r.read(4 * 1024 * 1024)
                 except urllib.error.HTTPError as e:
                     detail = scrub(e.read(2048).decode("utf-8", "replace").strip())
@@ -3927,7 +3966,7 @@ def make_handler(upstream, token, max_live=MAX_LIVE, live_max_seconds=LIVE_MAX_S
                     put = urllib.request.Request(upstream + "/api/streams?" + q, method="PUT")
                     ok = True
                     try:
-                        with urllib.request.urlopen(put, timeout=HEALTH_TIMEOUT) as r:
+                        with go2rtc_open(put, timeout=HEALTH_TIMEOUT) as r:
                             r.read(4096)
                     except (urllib.error.HTTPError, urllib.error.URLError, OSError):
                         ok = False
@@ -4431,7 +4470,7 @@ def make_handler(upstream, token, max_live=MAX_LIVE, live_max_seconds=LIVE_MAX_S
                                                 "detail": "no video on Wyze's WebRTC road yet; the twin was not asked"})
                 req = urllib.request.Request(upstream + "/api/stream.mp4?src=" + urllib.parse.quote(cam))
                 try:
-                    r = urllib.request.urlopen(req, timeout=LIVE_CONNECT_TIMEOUT)
+                    r = go2rtc_open(req, timeout=LIVE_CONNECT_TIMEOUT)
                 except urllib.error.HTTPError as e:
                     return self._json(e.code if 400 <= e.code < 600 else 502, {"error": "no-stream", "upstream_status": e.code})
                 except (urllib.error.URLError, OSError, ValueError):
@@ -6221,6 +6260,44 @@ def _selftest():
     check(viewer_flowing("fresh_cam_sd") and not viewer_flowing("other_cam") and not viewer_flowing("fresh_cam", now=time.monotonic() + VIEWER_FRESH_SECONDS + 1),
           "a twin's viewer counts for its camera; a viewer silent past VIEWER_FRESH_SECONDS does not")
     LIVE_LAST_BYTES.pop("fresh_cam", None)
+    # DR-2597: 2026-12-31 10:31, go2rtc died under Darrell's eyes and every hold thread died with it on IncompleteRead.
+    class GoneResp(FakeHoldResp):
+        def read1(self, n=-1):
+            raise http.client.IncompleteRead(b"")
+    gone = KvsHold(clock=lambda: clk[0], opener=lambda *_a, **_k: GoneResp(1), rearm=lambda *_a: True, spawn=lambda fn, name: None,
+                   sleep=lambda w: clk.__setitem__(0, clk[0] + w), log=quiet, max_holds=2, hold=60, life=600, dial=20, gap=30, redial=5)
+    gone.touch(kup, "g_cam")
+    try:
+        gone._run(kup, "g_cam", None)
+        survived = gone.counts["rearmed"] >= 1
+    except http.client.HTTPException:
+        survived = False
+    check(survived, "PROVEN TO CATCH: go2rtc going away mid-picture is one failed dial; the hold dials again")
+    gone.dark["g_cam"] = 0
+    gaps = [(gone.dark.__setitem__("g_cam", n_), gone.gap_for("g_cam"))[1] for n_ in range(8)]
+    check(gaps == [30, 30, 30, 60, 120, 240, 240, 240], "a camera that stays dark is offered less often, never past KVS_REARM_GAP_MAX (%r)" % gaps)
+    inside, worst, real_open = [0], [0], urllib.request.urlopen
+
+    def slow_open(req, *_a, **_k):
+        inside[0] += 1
+        worst[0] = max(worst[0], inside[0])
+        time.sleep(0.02)
+        inside[0] -= 1
+        return None
+    urllib.request.urlopen = slow_open
+    try:
+        def together(opener_):
+            worst[0] = 0
+            put_ = urllib.request.Request("http://127.0.0.1:1/api/streams?name=a&src=b", method="PUT")
+            ts_ = [threading.Thread(target=opener_, args=(r_,)) for r_ in ["http://127.0.0.1:1/api/streams", put_] * 4]
+            [t_.start() for t_ in ts_]
+            [t_.join() for t_ in ts_]
+            return worst[0]
+        ungated, one = together(slow_open), together(go2rtc_open)
+    finally:
+        urllib.request.urlopen = real_open
+    check(one == 1 and ungated > 1, "PROVEN TO CATCH: go2rtc is never asked to list its streams while one is written (%d at once ungated, %d through the gate)" % (ungated, one))
+    check(not gated_url("http://127.0.0.1:1/api/stream.mp4?src=a") and gated_url("http://127.0.0.1:1/api/streams?src=a"), "a live picture never waits at the gate")
     slept[:] = []
     reads["n"] = 0
     pending[:] = []
@@ -6766,7 +6843,7 @@ def persist_missing_streams(upstream, streams, log=print, config_path=None):
     this process. Returns 'written', 'config-unreadable' or 'wrote-N'."""
     base = upstream.rstrip("/")
     try:
-        with urllib.request.urlopen(base + "/api/config", timeout=HEALTH_TIMEOUT) as r:
+        with go2rtc_open(base + "/api/config", timeout=HEALTH_TIMEOUT) as r:
             text = r.read(2 * 1024 * 1024).decode("utf-8", "replace")
     except (urllib.error.URLError, OSError, ValueError):
         return "config-unreadable"
@@ -6787,7 +6864,7 @@ def persist_missing_streams(upstream, streams, log=print, config_path=None):
         q = urllib.parse.urlencode([("name", sid), ("src", url)])
         put = urllib.request.Request(base + "/api/streams?" + q, method="PUT")
         try:
-            with urllib.request.urlopen(put, timeout=HEALTH_TIMEOUT) as r:
+            with go2rtc_open(put, timeout=HEALTH_TIMEOUT) as r:
                 r.read(4096)
             wrote += 1
         except urllib.error.HTTPError as e:
@@ -6907,7 +6984,7 @@ def repair_config_strays(upstream, config_path=None, log=print, opener=None):
     go2rtc's yaml and writes it ONLY if it parses (internal/api/config.go); a
     refusal leaves the file exactly as it was and says why. Answers 'clean',
     'repaired-N', 'refused' or 'unreadable'."""
-    opener = opener or urllib.request.urlopen
+    opener = opener or go2rtc_open
     path = config_path or GO2RTC_YAML_PATH
     try:
         with open(path, "r", encoding="utf-8") as fh:
@@ -6946,7 +7023,7 @@ def restore_streams_from_config(upstream, config_path=None, log=print, opener=No
     app.PatchConfig failed). PUT puts a stream in memory before it writes the
     file, so each stream the file defines is PUT with its own sources; a 400 is
     expected and the stream is still live. Answers how many go2rtc lists after."""
-    opener = opener or urllib.request.urlopen
+    opener = opener or go2rtc_open
     base = upstream.rstrip("/")
     try:
         with open(config_path or GO2RTC_YAML_PATH, "r", encoding="utf-8") as fh:
@@ -7034,7 +7111,7 @@ def release_leaked_sessions(upstream, config_path=None, log=print, opener=None, 
     """Release go2rtc when failed Kinesis dials have piled up (see above). Answers
     'off', 'busy', 'too-soon', 'unreadable', 'under-N', 'watched',
     'config-refused', 'no-stamp', 'restart-unconfirmed' or 'released-N'."""
-    opener = opener or urllib.request.urlopen
+    opener = opener or go2rtc_open
     now = time.time() if now is None else now
     after = RELEASE_AFTER if after is None else int(after)
     min_seconds = RELEASE_MIN_SECONDS if min_seconds is None else float(min_seconds)
@@ -7099,7 +7176,7 @@ def self_heal_once(upstream, port, token, log=print, config_path=None):
     # A file go2rtc cannot read refuses every PUT's write and empties the next start.
     repair_config_strays(upstream, config_path=config_path, log=log)
     try:
-        with urllib.request.urlopen(upstream.rstrip("/") + "/api/streams", timeout=HEALTH_TIMEOUT) as r:
+        with go2rtc_open(upstream.rstrip("/") + "/api/streams", timeout=HEALTH_TIMEOUT) as r:
             parsed = json.loads(r.read(4 * 1024 * 1024).decode("utf-8"))
     except (urllib.error.URLError, OSError, ValueError):
         return "go2rtc-unreachable"
@@ -7114,7 +7191,7 @@ def self_heal_once(upstream, port, token, log=print, config_path=None):
     req = urllib.request.Request("http://127.0.0.1:%d/setup/wyze/again" % port, data=b"", method="POST",
                                  headers={"Authorization": "Bearer " + token})
     try:
-        with urllib.request.urlopen(req, timeout=SETUP_TIMEOUT + 10) as r:
+        with go2rtc_open(req, timeout=SETUP_TIMEOUT + 10) as r:
             j = json.loads(r.read(1024 * 1024).decode("utf-8"))
         log("self-heal: go2rtc had no streams; re-added %s camera(s) from the kept Wyze sign-in" % j.get("added"))
         return "re-added"
