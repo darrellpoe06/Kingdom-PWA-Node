@@ -3886,6 +3886,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-31-slide-the-team",
+      "date": "2026-12-31",
+      "task": "A leader is a leader, and you slide the team into order",
+      "drs": [
+        "DR-2599"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "a-present-base-can-still-be-stale",
       "date": "2026-11-06",
       "task": "format-guard's ensureBase returned early on a present merge base, so a behind origin/main was never refreshed and the added-file set came back empty -- the guard formatted nothing and printed OK; the refresh is now first every run, at a measured cost under a second",
