@@ -5,7 +5,8 @@
 // into lesson-points.json. Nothing here is written about a lesson that the lesson does not say itself.
 
 const LEAD = /^(?:NAMED,?\s+(?:AND\s+)?NOT\s+RE-?TAUGHT|OTHER LESSONS)[.:]\s*/;
-const SKIPPED = /[;,.]?\s*(?:and\s+)?(?:they|it|these|those|both|each)?\s*(?:are|is)\s+(?:named and\s+)?not\s+(?:re-?taught|taught\s+again)(?:\s+here)?(?=[.;]|$)/gi;
+const SKIPPED =
+  /[;,.]?\s*(?:and\s+)?(?:they|it|these|those|both|each)?\s*(?:are|is)\s+(?:named and\s+)?not\s+(?:re-?taught|taught\s+again)(?:\s+here)?(?=[.;]|$)/gi;
 export const DEEPER = 'GO DEEPER.';
 
 /** "Honor to Whom Honor: the Husband Who..." is said as "Honor to Whom Honor". */
@@ -77,7 +78,10 @@ export function withNamedPoints(text, lesson, points) {
         .replace(SKIPPED, '')
         .replace(/\s+([.;,])/g, '$1')
         .trim();
-      return [/[.!?]["”’)]*$/.test(own) ? own : `${own}.`, ...found.map((k) => `${wordFor(k)} ${k.slice(1)}, “${shortTitle(points[k].t)}.” ${points[k].p}`.trim())];
+      return [
+        /[.!?]["”’)]*$/.test(own) ? own : `${own}.`,
+        ...found.map((k) => `${wordFor(k)} ${k.slice(1)}, “${shortTitle(points[k].t)}.” ${points[k].p}`.trim()),
+      ];
     })
     .join('\n\n');
 }

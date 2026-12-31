@@ -10,11 +10,17 @@ import { learnInventory } from '../lib/learn-presentation/integrity.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const points = {
-  L443: { i: 'll443-x', c: 'living-lessons', t: 'Giving Honour unto the Wife: How a Husband Speaks', p: 'You learn the honour a husband owes his wife (1 Peter 3:7).' },
+  L443: {
+    i: 'll443-x',
+    c: 'living-lessons',
+    t: 'Giving Honour unto the Wife: How a Husband Speaks',
+    p: 'You learn the honour a husband owes his wife (1 Peter 3:7).',
+  },
   L576: { i: 'll576-x', c: 'living-lessons', t: 'In the Sweat of Thy Face: the Work', p: 'You learn what Genesis 3 says about work (Genesis 3:19).' },
   W37: { i: 'sov37-x', c: 'sovereign-ai', t: 'Stop paying - a just weight', p: 'You get the one distinction.' },
 };
-const P = 'NAMED, NOT RE-TAUGHT. L443 teaches how a husband speaks of his wife in public, and L576 teaches the work a man does; they are not taught again here.';
+const P =
+  'NAMED, NOT RE-TAUGHT. L443 teaches how a husband speaks of his wife in public, and L576 teaches the work a man does; they are not taught again here.';
 
 describe('the words', () => {
   it('the skip becomes the main point of each lesson it named, and the rest of the lesson is untouched', () => {
@@ -60,7 +66,12 @@ describe('every lesson in the catalog', () => {
           if (typeof own !== 'string' || !/\bL\d|week \d/.test(own)) continue;
           const text = readingTextFor(l, level);
           if (/^(Lesson|Week) \d+, “/m.test(text)) touched += 1;
-          for (const p of text.split('\n\n')) if (isPassedOver(p) && namedIn(p, { weeks }).some((k) => POINTS[k] && k !== keyOf(l.id) && !text.includes(`${k[0] === 'L' ? 'Lesson' : 'Week'} ${k.slice(1)}, “`))) left.push(`${l.id} ${level}: ${p.slice(0, 120)}`);
+          for (const p of text.split('\n\n'))
+            if (
+              isPassedOver(p) &&
+              namedIn(p, { weeks }).some((k) => POINTS[k] && k !== keyOf(l.id) && !text.includes(`${k[0] === 'L' ? 'Lesson' : 'Week'} ${k.slice(1)}, “`))
+            )
+              left.push(`${l.id} ${level}: ${p.slice(0, 120)}`);
           expect(text, l.id).not.toMatch(/\s[.;,]\s|,\.|;\./);
         }
       }
@@ -88,7 +99,13 @@ describe('the way there and back', () => {
   it('the number and the button open the lesson, and the lesson that opened has the way back', () => {
     const open = vi.fn();
     const from = { courseKey: 'living-lessons', lessonId: 'll687-a', title: 'Honor to Whom Honor: the Husband', open };
-    draw(<><p>{linkNamed('As L443 teaches, and L999.')}</p><WholeLesson paragraph="Lesson 443, “Giving.” You learn." /></>, from);
+    draw(
+      <>
+        <p>{linkNamed('As L443 teaches, and L999.')}</p>
+        <WholeLesson paragraph="Lesson 443, “Giving.” You learn." />
+      </>,
+      from
+    );
     expect(box.querySelectorAll('a')).toHaveLength(2);
     act(() => box.querySelector('[data-testid=le-named-open]').click());
     expect(open).toHaveBeenCalledWith('living-lessons', POINTS.L443.i);
