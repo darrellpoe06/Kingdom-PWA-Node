@@ -334,6 +334,9 @@ elif [ "$MODE" = "orders" ]; then
       FROM public.church_service_programs p JOIN public.instances i ON i.id=p.instance_id ORDER BY p.service_date DESC"
   echo "---CHANGES---"
   psql_q "SELECT to_char(c.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS')||' | '||coalesce(c.actor_name,'')||' | '||coalesce(c.action,'')||' | '||coalesce(c.summary,'')||' | '||coalesce(c.program_id::text,'') FROM public.church_service_program_changes c ORDER BY c.created_at DESC LIMIT 60"
+  # What the office's calendar holds for the next month: a service is told from here too.
+  echo "---CALENDAR---"
+  psql_q "SELECT m.week_of||' | '||m.title||' | '||replace(coalesce(m.detail,''),chr(10),' / ') FROM public.ministry_ops m WHERE m.ministry='calendar' AND m.week_of BETWEEN current_date - 1 AND current_date + 31 ORDER BY m.week_of"
 elif [ "$MODE" = "prints" ]; then
   # A FINGERPRINT OF EVERY RULE IN THE DATABASE THE APP READS (names and marks only, nobody's words), so it can be held beside what
   # the files say it should be: scripts/database-as-written.mjs. On 2026-12-30 nothing could answer "is it all there, and is it the newest?"
