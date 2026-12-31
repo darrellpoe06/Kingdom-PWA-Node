@@ -47,6 +47,7 @@ import ChurchCalendarPlanning from './lovecorner/ChurchCalendarPlanning.jsx';
 import ChurchCalendarOffice from './lovecorner/ChurchCalendarOffice.jsx';
 import { fromAnnounced, fromOfficeRows, mergeEvents, againDraft } from '../lib/church-calendar.js';
 import { parishLifeEvents, parishLifePast } from '../lib/parish-life.js';
+import { nightsAsEvents, openNights } from '../lib/movie-night.js';
 import { useChurchCalendarRows, useCalendarAccess, addCalendarEvents, postCalendarEvent, removeCalendarEvent } from '../lib/church-calendar-sync.js';
 import { churchDateKey } from '../lib/home-week.js';
 import { siteIsTheChurchs } from '../lib/church-site.js';
@@ -219,9 +220,17 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
   // instance the app resolves, so one church's rows never show under another
   // church's name.
   const calendarRows = useChurchCalendarRows(signedIn && siteIsTheChurchs(c.site));
+  const [movieNights, setMovieNights] = useState([]);
+  useEffect(() => {
+    let on = true;
+    if (siteIsTheChurchs(c.site)) openNights().then((r) => on && r.ok && setMovieNights(nightsAsEvents(r.data)));
+    return () => {
+      on = false;
+    };
+  }, [c.site]);
   const calendarEvents = useMemo(
-    () => mergeEvents(fromAnnounced(c.announcedEvents), fromOfficeRows(calendarRows.rows).events),
-    [c.announcedEvents, calendarRows.rows]
+    () => mergeEvents(movieNights, fromAnnounced(c.announcedEvents), fromOfficeRows(calendarRows.rows).events),
+    [movieNights, c.announcedEvents, calendarRows.rows]
   );
   // PARISH LIFE SHOWS WHAT IS COMING (DR-1595). Darrell 2026-11-19, over a
   // November screen still listing July's assembly and August's Gospel Fest:
