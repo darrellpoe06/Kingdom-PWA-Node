@@ -15,4 +15,5 @@ const clock = (t) => {
   const m = /^(\d{1,2}):(\d\d)/.exec(t || '');
   return m ? `${Number(m[1]) % 12 || 12}:${m[2]} ${Number(m[1]) < 12 ? 'AM' : 'PM'}` : '';
 };
-export const servicesAsEvents = (rows) => (rows || []).map((s) => makeEvent({ id: `told-${s.id}`, name: s.name, date: s.date, time: clock(s.time), source: 'told' })).filter(Boolean);
+export const servicesAsEvents = (rows) =>
+  (rows || []).map((s) => makeEvent({ id: `told-${s.id}`, name: s.name, date: s.date, time: clock(s.time), source: 'told' })).filter(Boolean);
