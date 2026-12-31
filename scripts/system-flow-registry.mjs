@@ -1495,6 +1495,12 @@ const NODES = [
     writes: [{ res: 'db:church_clothes_in', token: '.insert({ ...thing' }, { res: 'db:church_neighbors', token: '.insert({ ...p' }, { res: 'db:church_clothes_out', token: "'clothes_give'" }],
     seeds: [], ends: 'People have clothes, and the office sees how it is spread.',
   }),
+  app('app/src/lib/serving.js', {
+    id: 'who-serves-when', name: 'Who serves when, across every ministry (DR-2606)', purpose: 'Whoever leads a team plans when it needs people; each person sees their own day across every ministry, the bus included, and takes the open places that fit.',
+    reads: [{ res: 'db:church_shifts', token: "'serving_board'" }, { res: 'db:church_shift_people', token: "'serving_board'" }, { res: 'db:bus_schedule', token: "'serving_board'" }],
+    writes: [{ res: 'db:church_shifts', token: "'shift_make'" }, { res: 'db:church_shift_people', token: "'shift_put'" }],
+    seeds: [], ends: 'Every place is covered, and nobody is asked to be in two places at once.',
+  }),
   app('app/src/lib/ministry-join.js', {
     id: 'ministry-join', name: 'Who is on each team, and asking to join one (DR-2593)', purpose: 'People of the church see each team by name and picture under whoever leads it, and anybody with an account asks to join; the team, its leaders and the office write back.',
     reads: [{ res: 'db:ministry_members', token: "'ministry_teams'" }, { res: 'db:choir_members', token: "'ministry_teams'" }, { res: 'db:church_join_asks', token: "'join_asks'" }, { res: 'db:church_join_words', token: "'join_asks'" }],

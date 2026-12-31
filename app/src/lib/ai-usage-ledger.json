@@ -9172,6 +9172,21 @@
       "notes": "Darrell: I don't see any mortgage in the list... fix it; how assets are paid down; keep using our subtab procedures"
     },
     {
+      "id": "who-serves-when-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Who serves when, across every ministry",
+      "drs": [
+        "DR-2606"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "ll517",
       "date": "2026-12-20",
       "task": "L517 As It Was in the Days of Noe (DR-2107)",

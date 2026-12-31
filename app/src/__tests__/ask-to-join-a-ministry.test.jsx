@@ -107,7 +107,7 @@ describe('asking to join', () => {
     await tap(button(/^Musicians$/, form));
     await act(async () => form.requestSubmit());
     expect(db.calls.find((c) => c[0] === 'join_ask')[1]).toEqual({ p_instance: 'church', p_ministry: 'band', p_words: 'I play bass.' });
-    expect(JSON.parse(globalThis.fetch.mock.calls[0][1].body)).toEqual({ kind: 'join', key: 'a1' });
+    expect(JSON.parse(globalThis.fetch.mock.calls.find(([, o]) => o?.body)[1].body)).toEqual({ kind: 'join', key: 'a1' });
     expect(card('Music Ministry').textContent).toContain('Sent. The team, whoever leads it, and the church office have it.');
   });
   it('a send that fails keeps the words', async () => {

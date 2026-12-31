@@ -35,6 +35,7 @@ import { loadMinistryLeaders } from '../lib/ministry-roster.js';
 import { loadArranges, loadAsks, loadTeams, signedInNow } from '../lib/ministry-join.js';
 import MinistryFlyers from './ministry/MinistryFlyers.jsx';
 import { loadChurchSite } from '../lib/church-site.js';
+import ServingBoard from './ministry/ServingBoard.jsx';
 import TeamFaces from './ministry/TeamFaces.jsx';
 import { JoinBoard, JoinForm } from './ministry/JoinMinistry.jsx';
 import AuthModal from './AuthModal.jsx';
@@ -112,6 +113,11 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
   // every other name goes to that ministry's card on this page, where its team, its doors and the way in are. Hidden while a search
   // narrows the list, so the search result is what the eye sees.
   const families = useMemo(() => groupedMinistries(all), [all]);
+
+  // Every team by its own name, a group inside a ministry included, for planning who serves when (DR-2606).
+  const everyTeam = all.flatMap((m) => (m.groups ? m.groups : [[m.id, m.name]]));
+  const nameOf = (id) => everyTeam.find(([x]) => x === id)?.[1] || all.find((m) => m.id === id)?.name || id;
+  const plans = everyTeam.filter(([id]) => mayMove(id));
 
   const go = (d) => {
     if (d.section) requestChurchHomeSection(d.section);
@@ -250,6 +256,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
       </label>
 
       {!query && <JoinBoard asks={asks} read={readAsks} />}
+      {!query && signedIn && <ServingBoard nameOf={nameOf} teams={teams} plans={plans} />}
       {loginOpen && (
         <AuthModal open onClose={() => setLoginOpen(false)} onSignedIn={() => (setLoginOpen(false), setSignedIn(true), readPeople())} mode="signup" />
       )}
