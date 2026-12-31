@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 444,
+    "tables": 445,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1308,6 +1308,12 @@
       "definedIn": "infra/supabase/migrations-auto/0461-a-clock-for-every-service.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "church_clothes_gifts",
+      "definedIn": "infra/supabase/migrations-auto/0477-people-give-clothes-from-the-app.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "church_clothes_in",
