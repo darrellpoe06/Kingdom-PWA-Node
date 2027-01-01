@@ -12,10 +12,8 @@ on:
 concurrency:
   group: church-days
   cancel-in-progress: false
-
 permissions:
   contents: read
-
 jobs:
   read:
     if: ${{ vars.CHURCH_DAYS != 'off' }}
