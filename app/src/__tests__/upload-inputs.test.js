@@ -56,6 +56,7 @@ describe('file inputs never force camera-only', () => {
     'modules/properties/DocSigning.jsx': 'the tenant\'s "Take a picture of a paper", beside "Choose pictures" and "Choose files" (DR-0936)',
     'modules/properties/StayWall.jsx': 'the Life wall\'s "Take a picture", beside "Choose pictures" (DR-1010)',
     'components/WorkOrderPictures.jsx': 'the work-order triage\'s "Take a picture", beside "Choose from this phone" (DR-1235)',
+    'components/clothes/ClothesPictures.jsx': 'the clothes somebody is giving: "Take a picture", beside "Choose pictures" (DR-2617)',
   });
 
   it('no capture attribute on any file input anywhere in app/src, except a camera that stands beside a chooser', () => {
@@ -74,7 +75,7 @@ describe('file inputs never force camera-only', () => {
       const src = readFileSync(join(srcRoot, rel), 'utf8');
       const inputs = [...src.matchAll(/<input\b[^>]*type="file"[^>]*>/gs)].map((m) => m[0]);
       const cameras = inputs.filter((t) => /\bcapture=/.test(t));
-      const choosers = inputs.filter((t) => !/\bcapture=/.test(t) && /accept="image\/\*"/.test(t));
+      const choosers = inputs.filter((t) => !/\bcapture=/.test(t) && /accept="image\/\*[",]/.test(t));
       expect(cameras.length, `${rel} is allowlisted but carries no capture input — drop it from the list`).toBeGreaterThan(0);
       expect(choosers.length, `${rel}: a camera with no plain chooser beside it hides the photo library`).toBeGreaterThan(0);
       for (const c of cameras) expect(c).not.toMatch(/\bmultiple\b/);   // a camera returns one shot

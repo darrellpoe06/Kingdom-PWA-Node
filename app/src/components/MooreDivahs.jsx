@@ -24,6 +24,8 @@ import { useMooreClasses, addSession, addPaidSignup } from '../lib/use-moore-cla
 import { useMooreInventory, addInventoryItem, adjustInventoryQty } from '../lib/use-moore-inventory.js';
 import AddressField, { osmLink } from './AddressField.jsx';
 import SectionTabs from './SectionTabs.jsx';
+import LiveCalendar from './calendar/LiveCalendar.jsx';
+import { notChurch, onlyMoore } from '../lib/live-calendar.js';
 import ShopRequests from './ShopRequests.jsx';
 import { customerNames } from '../lib/shop-requests.js';
 import { fetchMessages, sendMessage, groupThreads } from '../lib/business-messages.js';
@@ -931,6 +933,7 @@ export default function MooreDivahs() {
       )}</>),
     },
     { id: 'classes', label: 'Classes', icon: 'calendar', render: () => <ClassesSection /> },
+    { id: 'calendar', label: 'Calendar', icon: 'calendar', render: () => <LiveCalendar id="moore" title="Moore Divahs calendar" only={onlyMoore} placeOk={notChurch} area="moore" /> },
     { id: 'messages', label: 'Messages', icon: 'chat', render: () => <MessagesSection /> },
     { id: 'reports', label: 'Door reports', icon: 'chat', render: () => <DoorReportsSection /> },
     { id: 'share', label: 'Share the app', icon: 'link', render: () => <ShareAppSection /> },

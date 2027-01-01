@@ -7959,6 +7959,21 @@
       "notes": "Darrell: Pace and depth should be sustained unless it is changed."
     },
     {
+      "id": "give-something-of-mine",
+      "date": "2026-12-31",
+      "task": "Give clothes with pictures, size, a plan for the day and place, and messages with the ministry leader",
+      "drs": [
+        "DR-2617"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "dr-1407-one-person-one-house",
       "date": "2026-11-10",
       "task": "Christina's two sign-ins hold the same houses (0319, smoke on Postgres) and the triage card names its reader and what it cannot read",
@@ -11243,6 +11258,21 @@
       "wallClockHours": 0.25,
       "estimateWithoutAiHours": 1.5,
       "notes": "Darrell: lessons in both still; access is what is paid for"
+    },
+    {
+      "id": "one-live-calendar-2026-12-31",
+      "date": "2026-12-31",
+      "task": "One live calendar in every app",
+      "drs": [
+        "DR-2618"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 60,
+      "notes": ""
     },
     {
       "id": "DR-2577",

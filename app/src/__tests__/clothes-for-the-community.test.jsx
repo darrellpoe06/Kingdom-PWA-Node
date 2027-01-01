@@ -69,7 +69,12 @@ const type = (el, value) =>
     el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
   });
 const io = (more = {}) => ({ readClothes: vi.fn(async () => had()), lookAt: async () => ({}), ...more });
-const show = (api) => act(async () => root.render(<ClothesMinistry io={api} now={NOW} />));
+const mine = { myGifts: async () => [], lookAt: async () => ({}) };
+/** The page opens on giving something of your own (DR-2617); the table is one tap away. */
+const show = async (api) => {
+  await act(async () => root.render(<ClothesMinistry io={api} mine={mine} now={NOW} />));
+  await press(button('Hand something out'));
+};
 
 describe('the counts', () => {
   it('what is left is what came less what went, and a thing never written down counts against nothing', () => {
@@ -171,7 +176,7 @@ describe('at the table', () => {
   it('says so when the list cannot be reached, and tries again', async () => {
     const readClothes = vi.fn(async () => ({ ok: false, why: 'offline' }));
     await show(io({ readClothes }));
-    expect(box.querySelector('[role="status"]').textContent).toContain('We could not reach the list');
+    expect(box.textContent).toContain('The list is not open yet. We could not reach it.');
     readClothes.mockResolvedValue(had());
     await press(button('Try again'));
     expect(box.textContent).toContain('Who is it for?');
