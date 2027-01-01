@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 468,
+    "tables": 469,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -2930,6 +2930,12 @@
       "definedIn": "infra/supabase/migrations-auto/0075-delegated-property-management.sql",
       "rls": true,
       "policies": 2
+    },
+    {
+      "table": "rent_late_fees_forgiven",
+      "definedIn": "infra/supabase/migrations-auto/0502-the-fifth-is-the-last-day.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "rent_payee",
