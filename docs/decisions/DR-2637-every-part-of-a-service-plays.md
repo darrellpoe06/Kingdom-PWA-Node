@@ -41,13 +41,17 @@ People watch the service here the moment it ends, and the live link never leads 
 
 ## Gaps
 
-| where it is used | before | after |
+| Where | What | Next |
 | --- | --- | --- |
-| Church home player and lists | the empty link on top, both videos hidden | both parts, the newest on top; closed |
-| The Word and its months | one row, for the empty link | a row for each part on December 31; closed |
-| Live bar | the published times only, so dark on a Thursday | YouTube's word; closed |
-| The bell | rang for the empty link | never rings for one; closed |
-| The choir's part | in a local copy at the church | open: joined with him, re-review 2027-01-08 |
+| Every surface | Church home player and lists, The Word and its months, the live bar, the bell | done |
+| Every person | Visitor, member, leader: the same videos | done |
+| Not in the app yet | The choir’s part is in a local copy at the church and is joined with him | open; re-review: 2027-01-08 |
+| What was already there | An upload of the same message still replaces the earlier copy | kept |
+| What could be lost | Nothing: an empty link is hidden, never a video | done |
+| Every road in | The channel’s feed, our own archive, the published times | done |
+| When it fails | YouTube does not say what a video is: its views decide, and the last reading stays | done |
+| Who watches it | `every-part-of-a-service-plays.test.jsx` | done |
+| Signed in as them | A visitor and a member on the live app, after it lands | open; re-review: 2027-01-01 |
 
 ## Verification
 
