@@ -107,6 +107,18 @@ export async function callOff(id, day = null) {
   if (r.ok && r.value === true) return { ok: true };
   return { ok: false, words: r.ok ? 'That one is not yours to take off.' : 'That did not go through. Nothing was taken off.' };
 }
+/** Delete it. `never`: and never bring it back, in any year (0492). Ari is held to it either way. */
+export async function deleteIt(id, never) {
+  const r = await call('calendar_delete', { p_id: id, p_never: never });
+  if (r.ok && r.value === true) return { ok: true };
+  return { ok: false, words: r.ok ? 'That one is not yours to delete.' : 'That did not go through. Nothing was deleted.' };
+}
+/** Keep the event, and take its flyer off everywhere in the app (0492). */
+export async function flyerOff(id) {
+  const r = await call('calendar_flyer_off', { p_id: id });
+  if (r.ok && r.value === true) return { ok: true };
+  return { ok: false, words: r.ok ? 'That flyer is not yours to take off.' : 'That did not go through. The flyer is still on.' };
+}
 /** What was put on, changed and taken off, newest first, for whoever oversees it: { ok, rows } (0486). `before`: older than that one. */
 export async function readRecord(instance, before = null) {
   const r = await call('calendar_record', { p_instance: instance, p_before: before });

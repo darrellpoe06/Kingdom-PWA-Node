@@ -1250,6 +1250,7 @@ const NODES = [
       { res: 'db:ministry_ops', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_save'" },
       { res: 'db:events', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_save'" },
       { res: 'db:calendar_sends', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_save'" },
+      { res: 'db:calendar_refused', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_delete'" },
     ],
     seeds: [],
     ends: 'A person reads what is on a day, and goes; each thing on it is worked in the list it came from, which hands on from there.',

@@ -121,9 +121,12 @@
         "GET"
       ],
       "auth": [
-        "open"
+        "user-jwt"
       ],
-      "secrets": []
+      "secrets": [
+        "SUPABASE_SERVICE_KEY",
+        "SUPABASE_URL"
+      ]
     },
     {
       "path": "app/functions/api/deliver.js",

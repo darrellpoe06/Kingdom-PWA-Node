@@ -145,6 +145,45 @@ async function cached(context, key, make, ttl, keepLast = 0) {
   return stood;
 }
 
+/**
+ * The flyers the church deleted from its calendar or took off an event (DR-2641). Its website still has
+ * them, so they are left out of what the app reads from there. Asked for at most once a minute; if the
+ * house does not answer, the last list stands, and a page is never held up for it.
+ */
+const REFUSED = { at: 0, list: [] };
+export async function refusedPictures(env, go = fetch, now = Date.now()) {
+  const base = String((env && env.SUPABASE_URL) || '').trim().replace(/\/+$/, '');
+  const key = String((env && env.SUPABASE_SERVICE_KEY) || '').trim();
+  if (!base || !key || now - REFUSED.at < 60000) return REFUSED.list;
+  REFUSED.at = now;
+  try {
+    const r = await go(`${base}/rest/v1/rpc/calendar_refused_pictures`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_slug: 'colg' }),
+      signal: AbortSignal.timeout(3000),
+    });
+    const list = r.ok ? await r.json() : null;
+    if (Array.isArray(list)) REFUSED.list = list.filter((x) => typeof x === 'string');
+  } catch {
+    /* the last list stands */
+  }
+  return REFUSED.list;
+}
+// The site keeps one picture in two sizes: name.jpg and name_orig.jpg.
+const oneName = (p) => String(p || '').toLowerCase().replace(/_orig(\.[a-z]+)$/, '$1');
+/** A page with the refused pictures taken out of its lists and its words. Pure. */
+export function withoutRefused(body, refused) {
+  const no = new Set((refused || []).map(oneName));
+  if (!no.size || !body) return body;
+  const keep = (p) => !no.has(oneName(p));
+  const html = String(body.html || '').replace(/<img\b[^>]*>/gi, (tag) => {
+    const src = (tag.match(UPLOADS_RE) || [])[0];
+    return src && !keep(src.replace(/\?.*$/, '')) ? '' : tag;
+  });
+  return { ...body, html, images: (body.images || []).filter(keep), slides: (body.slides || []).filter(keep) };
+}
+
 async function upstream(url, accept) {
   return fetch(url, { headers: { 'User-Agent': UA, accept }, signal: AbortSignal.timeout(TIMEOUT_MS) });
 }
@@ -181,7 +220,7 @@ export async function onRequestGet(context) {
   const older = url.searchParams.get('older');
   const target = pageUrl(page, older);
   if (!target) return err({ error: 'bad-page' }, 400);
-  return cached(
+  const read = await cached(
     context,
     `${url.origin}/api/church-site?page=${encodeURIComponent(page)}&older=${older || ''}&shape=2`,
     async () => {
@@ -202,4 +241,7 @@ export async function onRequestGet(context) {
     PAGE_TTL_S,
     LAST_GOOD_S
   );
+  const refused = read.status === 200 ? await refusedPictures(context.env) : [];
+  if (!refused.length) return read;
+  return new Response(JSON.stringify(withoutRefused(await read.json(), refused)), { status: 200, headers: read.headers });
 }

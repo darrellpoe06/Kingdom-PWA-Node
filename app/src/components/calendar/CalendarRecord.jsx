@@ -38,7 +38,8 @@ export default function CalendarRecord({ instance, read = readRecord }) {
       {open && (
         <div className="border border-[#1A1815] bg-white p-3 mt-2 text-[#1A1815]">
           <p className="text-base">
-            Ari puts up what the church has posted: its month, its flyers. Change one and your words stand. Take one off and he does not put it back.
+            Ari puts up what the church has posted: its month, its flyers. Change one and your words stand. Delete one and he does not put it back, under any
+            name. Put it on again by hand and it is wanted again.
           </p>
           {got === null && <p className="text-base mt-2">Reading it.</p>}
           {got === false && <p className="text-base mt-2">It could not be read just now. Close this and open it again.</p>}

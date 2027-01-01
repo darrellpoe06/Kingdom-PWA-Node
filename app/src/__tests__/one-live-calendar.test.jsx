@@ -360,10 +360,27 @@ describe('the page', () => {
     await show();
     await press(button('List'));
     await press(button(/^Robes/));
-    await press(button('Take it off'));
+    await press(button('Delete it'));
     expect(io.callOff).not.toHaveBeenCalled();
     await press(button('Only this day'));
     expect(io.callOff).toHaveBeenCalledWith('e2', '2027-01-06');
+  });
+  it('deleted, or deleted and never brought back, or only its flyer: each asked first, and each says what it did (DR-2641)', async () => {
+    io.deleteIt = vi.fn(async () => ({ ok: true }));
+    io.flyerOff = vi.fn(async () => ({ ok: true }));
+    await show();
+    await press(button('List'));
+    await press(button(/^Robes/));
+    await press(button('Delete it'));
+    expect(io.deleteIt).not.toHaveBeenCalled();
+    await press(button('Every time'));
+    expect(io.deleteIt).toHaveBeenLastCalledWith('e2', false);
+    expect(by('live-calendar').textContent).toContain('Ari will not put it back.');
+    await press(button(/^Robes/));
+    await press(button('Delete it'));
+    await press(button('Delete it and never bring it back'));
+    expect(io.deleteIt).toHaveBeenLastCalledWith('e2', true);
+    expect(by('live-calendar').textContent).toContain('It will not come back in any year.');
   });
   it('somebody who may add nowhere has no way to add, and still reads', async () => {
     io.whereIMayAdd = async () => [{ ...CHURCH, areas: [] }];

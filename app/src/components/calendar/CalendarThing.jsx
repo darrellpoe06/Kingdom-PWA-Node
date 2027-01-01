@@ -26,7 +26,7 @@ export const flags = (o) =>
 
 const SENT = { shared: 'Sent.', copied: 'The link is copied. Paste it in a text or a post.', failed: 'That did not copy. Press and hold the link to copy it.' };
 
-export default function CalendarThing({ o, onClose, onOpen, onChange, onOff }) {
+export default function CalendarThing({ o, onClose, onOpen, onChange, onOff, onGone, onBare }) {
   const [ask, setAsk] = useState(false);
   const [big, setBig] = useState(false);
   const [sent, setSent] = useState('');
@@ -125,21 +125,31 @@ export default function CalendarThing({ o, onClose, onOpen, onChange, onOff }) {
               Change it
             </button>
             <button type="button" className={`${BTN} focus:outline`} onClick={() => setAsk(true)}>
-              Take it off
+              Delete it
             </button>
+            {o.picture && o.kind === 'church-event' && (
+              <button type="button" className={`${BTN} focus:outline`} onClick={() => onBare(o)}>
+                Take only its flyer off
+              </button>
+            )}
           </>
         )}
         {ours && ask && (
-          <div role="group" aria-label="Take it off" className="flex flex-wrap items-center gap-2">
-            <span className="text-base font-semibold w-full">Take {o.title} off the calendar?</span>
+          <div role="group" aria-label="Delete it" className="flex flex-wrap items-center gap-2">
+            <span className="text-base font-semibold w-full">Delete {o.title} from the calendar?</span>
             {o.repeats !== 'none' && (
               <button type="button" className={`${BTN} focus:outline`} onClick={() => onOff(o, o.on)}>
                 Only this day
               </button>
             )}
-            <button type="button" className={`${BTN} focus:outline`} onClick={() => onOff(o, null)}>
-              {o.repeats === 'none' ? 'Yes, take it off' : 'Every time'}
+            <button type="button" className={`${BTN} focus:outline`} onClick={() => onGone(o, false)}>
+              {o.repeats === 'none' ? 'Yes, delete it' : 'Every time'}
             </button>
+            {o.kind === 'church-event' && (
+              <button type="button" className={`${MAIN} focus:outline`} onClick={() => onGone(o, true)}>
+                Delete it and never bring it back
+              </button>
+            )}
             <button type="button" className={`${BTN} focus:outline`} onClick={() => setAsk(false)}>
               Keep it
             </button>

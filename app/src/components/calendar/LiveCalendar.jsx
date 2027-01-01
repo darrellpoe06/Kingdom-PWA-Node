@@ -196,6 +196,20 @@ export default function LiveCalendar({
     again();
   };
 
+  const gone = async (o, never) => {
+    const r = await io.deleteIt(o.id, never);
+    setSaid(r.ok ? `${o.title} is deleted, and its flyer with it.${never ? ' It will not come back in any year.' : ' Ari will not put it back.'}` : r.words);
+    if (r.ok) setOpen(null);
+    again();
+    return r.ok;
+  };
+  const bare = async (o) => {
+    const r = await io.flyerOff(o.id);
+    setSaid(r.ok ? `The flyer is off. ${o.title} is still on the calendar.` : r.words);
+    if (r.ok) setOpen(null);
+    again();
+  };
+
   if (!signedIn && !community)
     return (
       <section className="p-3" data-testid="live-calendar">
@@ -385,6 +399,8 @@ export default function LiveCalendar({
           onClose={() => setOpen(null)}
           onOpen={onOpen}
           onOff={off}
+          onGone={gone}
+          onBare={bare}
           onChange={
             mayAdd.length || open.mine
               ? (o) => {
@@ -408,7 +424,7 @@ export default function LiveCalendar({
         />
       )}
       {community && got.at === 'ok' && view === 'month' && day.slice(0, 7) >= today.slice(0, 7) && (
-        <ComesAround month={day.slice(0, 7)} now={all} read={io.readCommunity} />
+        <ComesAround month={day.slice(0, 7)} now={all} read={io.readCommunity} onGone={office ? gone : null} />
       )}
       {got.at !== 'loading' && STEP[view] && (
         <HoursView
