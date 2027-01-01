@@ -1216,41 +1216,20 @@ TOWERS = (
 )
 
 
-# THE RIGHT TOWER RESTS FOR THE SUNDAY SERVICE (DR-1933). Darrell 2026-12-15: it
-# is off limits "only on Sundays for two hours", and gave the window himself:
-# Sunday 10:00 AM to 1:00 PM America/Chicago, "so it doesn't interfere with live
-# services". Inside it nothing asks that tower: no tags read, no part of a
-# lesson. Outside it the tower is a seat like the other. (weekday, from, to) by
-# the wall clock in Chicago; Monday is 0, so Sunday is 6.
-SERVICE_REST = {"tower-right": (6, 10, 13)}
-SERVICE_REST_SAYS = "the Sunday service has this tower"
-REST_CLOCK = time.time  # the tests set a weekday here, so the suite passes on a Sunday morning too
+# THE RIGHT TOWER IS THE SERVICE'S, ALWAYS (DR-2632, over DR-1933). Darrell
+# 2026-12-31, with OBS failing in the New Year's Eve service: we are "supposed to
+# never be using it while we have a service ever". The rule knew one window,
+# Sunday 10 to 1, and that service was a Thursday night. A list of hours is only
+# as good as the last service somebody thought of, so there is no list: nothing
+# asks that tower for a lesson on any day. Its seat is still named, so the
+# record of what it wrote stays true.
+SERVICE_ONLY = ("tower-right",)
+SERVICE_REST_SAYS = "this tower is the livestream's and writes no lessons"
 
 
-def _nth_sunday(year, month, nth):
-    first = datetime.date(year, month, 1)
-    return first + datetime.timedelta(days=(6 - first.weekday()) % 7 + 7 * (nth - 1))
-
-
-def chicago(epoch):
-    """The wall clock in America/Chicago, without a zone database (the NAS runs
-    Python 3.8): daylight time from 2:00 on the second Sunday of March to 2:00
-    on the first Sunday of November, as the United States has kept it since 2007."""
-    utc = datetime.datetime.utcfromtimestamp(float(epoch))
-    std = utc - datetime.timedelta(hours=6)
-    start = datetime.datetime.combine(_nth_sunday(std.year, 3, 2), datetime.time(2))
-    end = datetime.datetime.combine(_nth_sunday(std.year, 11, 1), datetime.time(1))
-    return std + datetime.timedelta(hours=1) if start <= std < end else std
-
-
-def service_rest(name, epoch=None):
-    """Why `name` is not asked right now, or ''."""
-    rest = SERVICE_REST.get(name)
-    if not rest:
-        return ""
-    now = chicago(REST_CLOCK() if epoch is None else epoch)
-    day, lo, hi = rest
-    return f"{SERVICE_REST_SAYS} (Sunday {lo}:00 to {hi}:00 Central)" if now.weekday() == day and lo <= now.hour < hi else ""
+def service_rest(name):
+    """Why `name` is never asked, or ''."""
+    return SERVICE_REST_SAYS if name in SERVICE_ONLY else ""
 
 
 class OllamaTower(Ollama):

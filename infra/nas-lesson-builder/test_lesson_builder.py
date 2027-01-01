@@ -9,7 +9,6 @@ brake, the verse re-verification, the identical-prompt rule, the modes, the
 never-auto-replace rule for backfill and the decision stage are each FIRED by
 a test, and each has a proven-to-catch case (DR-0076 s3).
 """
-import calendar
 import json
 import re
 import os
@@ -36,7 +35,6 @@ import lesson_writer as lw  # noqa: E402
 
 lb.PEOPLE_IN_BUILD = False  # these suites count a writer's calls; test_lesson_people.py proves this part
 
-lw.REST_CLOCK = lambda: 1766016000  # a Thursday (2025-12-18 UTC): the service-rest test sets its own
 
 CORPUS = gates.Corpus(REPO)
 # The fixtures below are small on purpose; the depth floors are proven on
@@ -3821,42 +3819,32 @@ class TheTowersWrite(unittest.TestCase):
                 w.cfg["lock_dir"] = tempfile.mkdtemp()
         _, status = lb.readiness(env=self.NONE, writers=ws, token_file="/nonexistent")
         house = [(e.get("seat"), e["cause"]) for e in status["writers"] if e.get("seat")]
-        self.assertEqual(house, [("tower-left", "unreachable"), ("tower-right", "unreachable"), ("house-model", "unreachable")])
+        self.assertEqual(house, [("tower-left", "unreachable"), ("tower-right", "stream-hold"), ("house-model", "unreachable")])
         self.assertTrue(all("cause" in e for e in status["writers"]))
         self.assertTrue(all(e["cause"] in lw.PROBE_CAUSES for e in status["writers"]))
         self.assertFalse([e for e in status["writers"] if e["kind"] != "ollama" and e.get("seat")],
                          "a vendor writer has no seat in the house")
         self.assertEqual(lw.SEATS, ("tower-left", "tower-right", "house-model"))
 
-    def test_PROVEN_TO_CATCH_the_right_tower_is_not_asked_during_the_sunday_service(self):
-        # DR-1933. 2026-12-20 is a Sunday in standard time (UTC-6); 2026-06-21 a Sunday in daylight time (UTC-5).
-        at = lambda *a: calendar.timegm(datetime.datetime(*a).timetuple())  # noqa: E731
-        inside = [at(2026, 12, 20, 16, 0), at(2026, 12, 20, 18, 59), at(2026, 6, 21, 15, 0), at(2026, 6, 21, 17, 59)]
-        outside = [at(2026, 12, 20, 15, 59), at(2026, 12, 20, 19, 0), at(2026, 6, 21, 14, 59), at(2026, 6, 21, 18, 0),
-                   at(2026, 12, 19, 17, 0), at(2026, 12, 21, 17, 0)]
-        for t in inside:
-            self.assertTrue(lw.service_rest("tower-right", t), t)
-            self.assertEqual(lw.service_rest("tower-left", t), "", "the left tower writes through the service")
-        for t in outside:
-            self.assertEqual(lw.service_rest("tower-right", t), "", t)
-        self.assertEqual(lw.chicago(at(2026, 3, 8, 8, 0)).hour, 3, "daylight time begins at 2:00 on the second Sunday of March")
-        self.assertEqual(lw.chicago(at(2026, 11, 1, 7, 0)).hour, 1, "and ends at 2:00 on the first Sunday of November")
+    def test_PROVEN_TO_CATCH_the_livestream_tower_is_never_asked(self):
+        # DR-2632. New Year's Eve 2026 was a Thursday night: no list of service hours held it.
+        self.assertTrue(lw.service_rest("tower-right"))
+        self.assertEqual(lw.service_rest("tower-left"), "")
         w, op = self.tower({self.RIGHT: [{"name": "general:14b", "size": 9}]}, which=1)
-        with mock.patch.object(lw, "REST_CLOCK", lambda: inside[0]):
-            ok, why = w.probe()
-            self.assertFalse(ok)
-            self.assertEqual(lw.probe_cause(ok, why), "stream-hold")
-            self.assertEqual(op.asked, [], "the tower is not even asked")
-            self.assertTrue(w._stream_holds().startswith("transient: "), "a lesson in progress stops at its next part")
-        with mock.patch.object(lw, "REST_CLOCK", lambda: outside[1]):
-            self.assertTrue(w.probe()[0])
-            self.assertEqual(w._stream_holds(), "")
+        w.patient = True
+        ok, why = w.probe()
+        self.assertFalse(ok)
+        self.assertEqual(lw.probe_cause(ok, why), "stream-hold")
+        self.assertTrue(w._stream_holds().startswith("transient: "), "a lesson in progress stops at its next part")
+        with self.assertRaises(RuntimeError):
+            w.transmit("p", 5)
+        self.assertEqual(op.asked, [], "the tower is not even asked")
 
     def test_PROVEN_TO_CATCH_a_live_stream_owns_the_cards(self):
         hold = os.path.join(tempfile.mkdtemp(), "STREAMING_HOLD")
         with open(hold, "w", encoding="utf-8") as f:
             f.write("streaming")
-        w, op = self.tower({self.RIGHT: [{"name": "general:14b", "size": 9}]}, which=1, hold_file=hold)
+        w, op = self.tower({self.LEFT: [{"name": "general:14b", "size": 9}]}, hold_file=hold)
         ok, why = w.probe()
         self.assertFalse(ok)
         self.assertIn("streaming hold", why)
