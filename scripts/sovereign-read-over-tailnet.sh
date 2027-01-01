@@ -385,18 +385,20 @@ elif [ "$MODE" = "church" ]; then
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
   # Probe, look only. Sealed.
-  echo "---FAM---"
-  psql_q "SELECT i.slug||' | '||m.user_id||' | '||coalesce(m.display_name,'-')||' | '||m.role||' | '||coalesce(m.relationship,'-')||' | '||m.joined_at::date||' | recs='||(SELECT count(*) FROM public.learner_lesson_records r WHERE r.user_id=m.user_id)||' | labels='||coalesce((SELECT string_agg(DISTINCT coalesce(r.learner_label,'-'),',') FROM public.learner_lesson_records r WHERE r.user_id=m.user_id),'') FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.instance_type='family' ORDER BY 1"
-  echo "---DAYS---"
-  psql_q "WITH u AS (SELECT DISTINCT m.user_id,m.display_name FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.instance_type='family'), x AS (
-   SELECT r.user_id,'test' k,((e->>'at')::timestamptz AT TIME ZONE 'America/Chicago')::date d,r.lesson_id l FROM public.learner_lesson_records r, jsonb_array_elements(r.quiz_history) e WHERE e->>'at' IS NOT NULL
-   UNION SELECT user_id,'lastquiz',(quiz_at AT TIME ZONE 'America/Chicago')::date,lesson_id FROM public.learner_lesson_records WHERE quiz_at IS NOT NULL
-   UNION SELECT user_id,'completed',(completed_at AT TIME ZONE 'America/Chicago')::date,lesson_id FROM public.learner_lesson_records WHERE completed_at IS NOT NULL
-   UNION SELECT user_id,'read',(read_evidence_at AT TIME ZONE 'America/Chicago')::date,lesson_id FROM public.learner_lesson_records WHERE read_evidence_at IS NOT NULL
-   UNION SELECT user_id,'exam',(taken_at AT TIME ZONE 'America/Chicago')::date,lesson_id FROM public.learner_exam_attempts)
-   SELECT u.display_name||' '||d||' '||string_agg(k||':'||n,' ' ORDER BY k)||' '||max(ls) FROM (SELECT user_id,d,k,count(DISTINCT l) n,left(string_agg(DISTINCT l,','),160) ls FROM x GROUP BY 1,2,3) q JOIN u USING(user_id) GROUP BY u.display_name,d ORDER BY u.display_name,d"
-  echo "---OPENS---"
-  psql_q "SELECT m.display_name||' '||(e.at AT TIME ZONE 'America/Chicago')::date||' '||e.kind||' '||count(*)||' '||left(string_agg(DISTINCT e.name,','),200) FROM public.usage_events e JOIN (SELECT DISTINCT user_id,display_name FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.instance_type='family') m ON m.user_id=e.owner WHERE e.kind ~* 'lesson|learn' OR e.name ~* 'lesson|learn|kids' GROUP BY m.display_name,(e.at AT TIME ZONE 'America/Chicago')::date,e.kind ORDER BY 1"
+  S="dcbe7fe4-31c1-47f8-b75b-2db40d487883"; W="737f5d3b-b710-4197-991e-42285bfbe2c5"; O="c2a6c39a-ae99-4ff7-83c6-b927e2e7f1cc"
+  echo "---COPY---"
+  for X in $W $O; do psql_q "SELECT '$X records='||count(*)||' same_completed='||count(*) FILTER (WHERE a.completed_at=b.completed_at)||' same_quiz='||count(*) FILTER (WHERE a.quiz_at=b.quiz_at) FROM public.learner_lesson_records a JOIN public.learner_lesson_records b ON b.lesson_id=a.lesson_id AND b.user_id='$X' WHERE a.user_id='$S'"; done
+  echo "---OWN---"
+  psql_q "WITH x AS (SELECT user_id,'t' k,(e->>'at')::timestamptz t,lesson_id l FROM public.learner_lesson_records, jsonb_array_elements(quiz_history) e WHERE e->>'at' IS NOT NULL UNION SELECT user_id,'c',completed_at,lesson_id FROM public.learner_lesson_records WHERE completed_at IS NOT NULL UNION SELECT user_id,'r',read_evidence_at,lesson_id FROM public.learner_lesson_records WHERE read_evidence_at IS NOT NULL)
+   SELECT (t AT TIME ZONE 'America/Chicago')::date||' own='||count(*) FILTER (WHERE NOT dup)||' copied='||count(*) FILTER (WHERE dup)||' '||coalesce(left(string_agg(DISTINCT l,',') FILTER (WHERE NOT dup),90),'') FROM (SELECT x.*, EXISTS(SELECT 1 FROM x y WHERE y.user_id<>x.user_id AND y.l=x.l AND y.t=x.t) dup FROM x WHERE user_id='$S') q GROUP BY (t AT TIME ZONE 'America/Chicago')::date ORDER BY 1"
+  echo "---DAUGHTERCOPY---"
+  psql_q "SELECT count(*) FROM public.learner_lesson_records a JOIN public.learner_lesson_records b ON b.lesson_id=a.lesson_id AND b.user_id<>a.user_id AND (b.quiz_at=a.quiz_at OR b.completed_at=a.completed_at) WHERE a.user_id='548ee625-7fe6-4093-a0e6-231044cb962a'"
+  echo "---SIGNIN---"
+  psql_q "SELECT 'amr '||authentication_method||' sessions='||count(*)||' people='||count(DISTINCT s.user_id)||' since='||min(c.created_at)::date FROM auth.mfa_amr_claims c JOIN auth.sessions s ON s.id=c.session_id GROUP BY authentication_method"
+  psql_q "SELECT 'id '||provider||' '||count(*)||' last='||max(last_sign_in_at)::date FROM auth.identities GROUP BY provider"
+  psql_q "SELECT 'audit '||coalesce(payload->>'action','?')||' '||coalesce(payload->'traits'->>'provider','-')||' '||coalesce(payload->'traits'->>'provider_type','-')||' n='||count(*)||' people='||count(DISTINCT payload->>'actor_id')||' '||min(created_at)::date||' to '||max(created_at)::date FROM auth.audit_log_entries GROUP BY payload->>'action',payload->'traits'->>'provider',payload->'traits'->>'provider_type' ORDER BY 1"
+  psql_q "SELECT 'phoneacct '||count(*)||' signed='||count(last_sign_in_at) FROM auth.users WHERE email LIKE '%@phone.poetech.us'"
+  psql_q "SELECT 'emailacct '||count(*)||' signed='||count(last_sign_in_at) FROM auth.users WHERE email NOT LIKE '%@phone.poetech.us'"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
