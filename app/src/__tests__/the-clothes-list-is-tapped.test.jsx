@@ -105,8 +105,9 @@ describe('the ministry', () => {
     expect(keepChoices.mock.calls[0][0]).toMatchObject({ church: 'c', at: null });
     expect(keepChoices.mock.calls[0][0].choices.things.at(-1)).toEqual({ w: 'Choir robe', s: 'clothes' });
     await press('Take Purse off the list');
+    await press('Yes, take it off');
     expect(keepChoices.mock.calls[1][0].at).toBe('t1');
-    expect(box.querySelector('[role="status"]').textContent).toBe('Purse is off the list.');
+    expect(box.querySelector('[role="status"]').textContent).toBe('Purse is off the list. It is kept under Taken off.');
     expect(button('Take Purse off the list')).toBeUndefined();
   });
   it('somebody else changed it first: theirs shows, and nothing is written over', async () => {
@@ -118,6 +119,7 @@ describe('the ministry', () => {
       />
     );
     await press('Take Purse off the list');
+    await press('Yes, take it off');
     expect(button('Take Apron off the list')).toBeTruthy();
     expect(button('Take Purse off the list')).toBeTruthy();
     expect(box.textContent).toMatch(/Somebody else changed the list/);

@@ -72,7 +72,14 @@ function Person({ io, now, p, run, onGive, onBack }) {
                       <button
                         type="button"
                         className={`${ON} focus:outline`}
-                        onClick={() => run(() => io.takeBack(g.id), g.thing_id ? `${g.what} is back on the shelf.` : `${g.what} is off their list.`)}
+                        onClick={() =>
+                          run(
+                            () => io.takeBack(g.id),
+                            g.thing_id
+                              ? `${g.what} is back on the shelf. It is kept under Taken off.`
+                              : `${g.what} is off their list. It is kept under Taken off.`
+                          )
+                        }
                       >
                         Yes, they did not get it
                       </button>

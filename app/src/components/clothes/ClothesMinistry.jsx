@@ -11,6 +11,7 @@ import GiveClothes from './GiveClothes.jsx';
 import CameIn from './CameIn.jsx';
 import People from './People.jsx';
 import TheList from './TheList.jsx';
+import TakenOff from './TakenOff.jsx';
 import HowItIsSpread from './HowItIsSpread.jsx';
 
 const PARTS = [
@@ -22,6 +23,7 @@ const PARTS = [
   ['people', 'People'],
   ['spread', 'How it is spread'],
   ['list', 'Change the list'],
+  ['off', 'Taken off'],
 ];
 
 const ROADS = { ...clothes, answerGift, setMeet, sayItWorks, handed: store.handed, letGo: store.letGo, openNow: store.openNow };
@@ -80,7 +82,8 @@ export default function ClothesMinistry({ io = ROADS, mine, now = clothes.today(
       </p>
       {part === 'mine' && <GiveClothes io={mine} signedIn onGiven={read} />}
       {part === 'list' && <TheList io={io.loadChoices ? io : undefined} />}
-      {!had && part !== 'mine' && part !== 'list' && (
+      {part === 'off' && <TakenOff io={io.takenOff && io.loadChoices ? io : undefined} onBack={read} />}
+      {!had && !['mine', 'list', 'off'].includes(part) && (
         <div className={CARD}>
           <p className="text-base mb-2">{lost ? 'The list is not open yet. We could not reach it.' : 'Opening the list…'}</p>
           {lost && (
