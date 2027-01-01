@@ -384,13 +384,40 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  # Probe: is the new voice maker running, and how the last clips came, in seconds. No words, no sound. Sealed.
+  # Probe: twenty verses in a voice already learned here, two at a time as the app asks. Seconds only; no words, no sound. Sealed.
   echo "---VOICE---"; date
-  for f in /volume1/PoeTech/repos/Kingdom-PWA-Node; do git -C $f log -1 --format='repo %h %ad' 2>/dev/null; done
-  ps -eo pid,ni,etimes,args | grep "[n]as_clone\|[v]oice_lite\|[v]oice_forw" | cut -c1-170
-  curl -s -m 8 http://127.0.0.1:8774/health | head -c 900; echo
-  ls -la --time-sort=yes /volume1/PoeTech/voice-clone 2>/dev/null | head -12; ls /volume1/PoeTech/voice-clone/se 2>/dev/null | wc -l
-  find /volume1/PoeTech/voice-clone/cache -type f -printf '%TY-%Tm-%Td %TH:%TM:%TS %s\n' 2>/dev/null | sort | tail -40
+  T=$(mktemp -d); cat > $T/t.py <<'PYE'
+import json,glob,os,time,threading,urllib.request,io,wave,sys
+H='/volume1/PoeTech/voice-clone'
+se=sorted([p for p in glob.glob(H+'/se/*.pt') if '_base' not in p],key=os.path.getmtime)
+print('voices',len(se))
+J=json.load(open('/volume1/PoeTech/repos/Kingdom-PWA-Node/app/public/bible/kjv/%s.json'%sys.argv[1]))['chapters'][int(sys.argv[2])]
+V=[v for v in J if v][:20]
+for which in range(len(se)):
+    sha=os.path.basename(se[which])[:-3]
+    done=[None]*len(V); dur=[0]*len(V); nxt=[0]; L=threading.Lock(); t0=time.time(); bad=[0]
+    def lane():
+        while True:
+            with L:
+                i=nxt[0]; nxt[0]+=1
+            if i>=len(V): return
+            for k in range(8):
+                try:
+                    r=urllib.request.Request('http://127.0.0.1:8774/speak',data=json.dumps({'text':V[i],'speed':1.5,'reference_sha':sha}).encode(),headers={'Content-Type':'application/json'})
+                    w=wave.open(io.BytesIO(urllib.request.urlopen(r,timeout=60).read())); dur[i]=w.getnframes()/w.getframerate(); break
+                except Exception as e:
+                    bad[0]+=1; time.sleep(.5)
+            done[i]=time.time()-t0
+    th=[threading.Thread(target=lane) for _ in range(2)]; [t.start() for t in th]; [t.join() for t in th]
+    def gaps(lead):
+        at=max(done[:lead]); g=[]
+        for i in range(len(V)):
+            if done[i]>at: g.append(round(done[i]-at,2)); at=done[i]
+            at+=dur[i]
+        return g
+    print('voice',which,'speech',round(sum(dur),1),'work',round(max(done),1),'first',round(done[0],1),'refused',bad[0],'silences if 1 ahead',gaps(1),'2',gaps(2),'3',gaps(3),flush=True)
+PYE
+  timeout 75 python3 $T/t.py Psalms 103; rm -rf $T; uptime
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
