@@ -62,6 +62,7 @@ export const REHOMED_ROUTES = Object.freeze([
   '/ways/',
   '/automation-status',
   '/geocode',
+  '/google-again',
   '/interest',
   '/link',
   '/property-history',
