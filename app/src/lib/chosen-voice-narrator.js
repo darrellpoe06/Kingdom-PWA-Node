@@ -316,7 +316,16 @@ export function createCloneNarrator({
     }
   }
 
+  let begun = null; // what was settled before the first word: which voice can read all of it with no waiting (DR-2658)
   async function run(myGen) {
+    if (!begun && typeof fetchClip.begin === 'function') {
+      begun = Promise.resolve()
+        .then(() => fetchClip.begin(segments.slice(at), clonePace(rate)))
+        .catch(() => null);
+      const settled = await begun;
+      if (settled && settled.note) onNote(settled.note);
+    } else if (begun) await begun;
+    if (myGen !== gen) return;
     while (at < segments.length) {
       const i = at;
       const part = block && block.from === i && block.pace === clonePace(rate) ? block : null;
@@ -425,6 +434,7 @@ export function createCloneNarrator({
       at = i + (part ? part.count : 1);
     }
     gen += 1; // finished: nothing more is made ahead for this reading
+    begun = null;
     at = 0;
     freeClips();
     report('idle');
@@ -516,6 +526,7 @@ export function createCloneNarrator({
       /* already quiet */
     }
     engine._spoke = false;
+    begun = null;
     held = false;
     anyVoice = false;
     startAt = 0;
