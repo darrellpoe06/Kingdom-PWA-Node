@@ -254,7 +254,7 @@ export function clashes(list) {
 }
 
 // ── the timeline ────────────────────────────────────────────────────────────
-export const SCALES = Object.freeze({ day: 'Day', week: 'Week', month: 'Month', quarter: '3 months', year: 'Year' });
+export const SCALES = Object.freeze({ day: 'One day', week: 'One week', month: 'One month', quarter: '3 months', year: 'One year' });
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 /** The first and last day a scale shows, holding `day`. */
@@ -278,11 +278,53 @@ export function rangeWords(scale, day) {
   const { from, to } = rangeOf(scale, day);
   const say = (k) => `${SHORT[partsOf(k).month - 1]} ${partsOf(k).day}`;
   if (scale === 'day') return `${WEEK[dayOfWeek(day)]}, ${say(day)}`;
+  if (scale === 'five') return `${say(daysOf('five', day)[0])} – ${say(daysOf('five', day)[4])}`;
   if (scale === 'week') return `${say(from)} – ${say(to)}`;
   if (scale === 'month') return `${SHORT[partsOf(from).month - 1]} ${partsOf(from).year}`;
   if (scale === 'quarter') return `${SHORT[partsOf(from).month - 1]} – ${SHORT[partsOf(to).month - 1]} ${partsOf(to).year}`;
   return String(partsOf(from).year);
 }
+
+// ── the regular calendar: hours down, days across (DR-2626) ─────────────────
+/** The days a look shows, holding `day`: one, Monday to Friday, or Sunday to Saturday. */
+export function daysOf(look, day) {
+  if (look === 'day') return [day];
+  const sun = weekStart(day);
+  return look === 'five' ? [1, 2, 3, 4, 5].map((n) => addDays(sun, n)) : [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(sun, n));
+}
+/** The hours to draw: eight in the morning to nine at night, and wider when something is earlier or later. */
+export function hoursOf(list, days) {
+  const on = list.filter((o) => o.clock && days.includes(o.on));
+  const first = Math.min(8, ...on.map((o) => Math.floor(minutesOf(o.clock) / 60)));
+  const last = Math.max(21, ...on.map((o) => Math.ceil(Math.max(minutesOf(o.clockTo) ?? 0, minutesOf(o.clock) + 45) / 60)));
+  return [first, Math.min(24, last)];
+}
+/** One day's blocks: [{ o, from, to, col, cols }], minutes from midnight. Things at one time stand side by side, and none is hidden. */
+export function blocksOf(list, day) {
+  const out = [];
+  let run = [];
+  let until = -1;
+  const close = () => {
+    const cols = Math.max(0, ...run.map((b) => b.col)) + 1;
+    run.forEach((b) => out.push({ ...b, cols }));
+    run = [];
+  };
+  for (const o of list.filter((x) => x.on === day && x.clock).sort(byWhen)) {
+    const from = minutesOf(o.clock);
+    const said = minutesOf(o.clockTo) ?? from + 60;
+    const to = Math.min(1440, Math.max(from + 45, said));
+    if (run.length && from >= until) close();
+    const busy = new Set(run.filter((b) => b.to > from).map((b) => b.col));
+    let col = 0;
+    while (busy.has(col)) col += 1;
+    run.push({ o, from, to, col });
+    until = Math.max(run.length === 1 ? to : until, to);
+  }
+  close();
+  return out;
+}
+/** What has no clock, or runs over days: it stands above the hours. */
+export const allDayOf = (list, day) => onDay(list, day).filter((o) => !o.clock || o.on !== day);
 
 const HOUR = [6, 23]; // six in the morning to eleven at night; a thing outside it sits at the edge
 /** The marks across the top: [{ at: 0–1, words, day }]. */

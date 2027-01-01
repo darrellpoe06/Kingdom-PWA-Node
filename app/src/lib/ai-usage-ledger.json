@@ -3522,6 +3522,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "regular-calendar-2026-12-31",
+      "date": "2026-12-31",
+      "task": "A regular calendar: month squares, 7 days, 5 days, a day",
+      "drs": [
+        "DR-2626"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "ll284-credit-where-credit-is-due",
       "date": "2026-11-06",
       "task": "Credit where credit is due: Darrell's correction becomes ll284 and a gate; seven spoken lessons corrected to name him; a reader-length gate; the Research-tab link road moved onto the NAS with no runner in it",

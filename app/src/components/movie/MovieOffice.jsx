@@ -1,7 +1,9 @@
 // Running a movie night (DR-2583): the cause, the room, who gave permission to show it, who is coming, and the gifts that came.
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { churchInstanceId } from '../../lib/church-instance.js';
 import { addDays, longDate, servicesOnDate } from '../../lib/church-calendar.js';
+import { weeklyServices } from '../../lib/default-church.js';
+import { readCalendar } from '../../lib/live-calendar-sync.js';
 import { CAMPUSES } from '../../lib/venue-rental.js';
 import {
   COUNTED,
@@ -30,9 +32,10 @@ import {
   withExtraChairs,
 } from '../../lib/movie-night.js';
 import { BTN, CARD, FIELD, MAIN, ON } from '../wall/wall-look.js';
+import PickDay, { heldThings } from '../calendar/PickDay.jsx';
 import SeatMap from './SeatMap.jsx';
 
-const LIVE = { church: churchInstanceId, nightsWeKeep, causesWeKeep, addCause, saveNight, whoIsComing, markHold, roomsHeld };
+const LIVE = { church: churchInstanceId, nightsWeKeep, causesWeKeep, addCause, saveNight, whoIsComing, markHold, roomsHeld, readCalendar };
 const LABEL = 'block text-sm font-semibold text-[#1A1815] my-2';
 /** The rooms, by the names Campus Rentals uses: the main church, where the big screen is, comes first. */
 const HOUSE = { north: 'Main church', south: 'E-MEG Christian Center, across the street' };
@@ -145,11 +148,13 @@ function RoomRows({ room, onRoom, counted, most }) {
 }
 
 /** What else is happening that day, and in the weeks around it, so a night is never put on top of something. */
-function DayPlan({ n, held, church, onDay }) {
+function DayPlan({ n, held, church, onDay, read }) {
+  const weekly = weeklyServices(church);
+  const things = useMemo(() => heldThings(held, spaceWords), [held]);
   const today = churchDayAndTime(Date.now()).day;
   const night = { id: n.id, starts: n.day ? churchTime(n.day, n.time) : null, minutes: n.minutes, space: n.space };
   const usual = (day) =>
-    servicesOnDate(church?.services, day).filter((s) => !(held || []).some((h) => h.kind === 'service' && churchDayAndTime(h.starts).day === day));
+    servicesOnDate(weekly, day).filter((s) => !(held || []).some((h) => h.kind === 'service' && churchDayAndTime(h.starts).day === day));
   const rows = n.day ? dayBeside(held, n.day, night) : [];
   const clash = rows.some((r) => r.clash);
   const from = n.day && n.day > today ? addDays(n.day, -7) : today;
@@ -172,8 +177,7 @@ function DayPlan({ n, held, church, onDay }) {
         ))}
       {n.day && held && !rows.length && !usual(n.day).length && <p className="text-base text-[#1A1815]">Nothing else is written down for that day.</p>}
       {n.day && held && rows.length > 0 && !clash && <p className="text-base font-semibold text-[#1A1815]">Nothing is in that room at that time.</p>}
-      <details>
-        <summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-[#1A1815]">See the days around it</summary>
+      <PickDay day={n.day} today={today} clock={churchDayAndTime(Date.now()).time} onDay={onDay} services={weekly} held={things} read={read}>
         <ul>
           {days.map((d) => {
             const on = [...dayBeside(held, d, { ...night, starts: null }).map((r) => r.words), ...usual(d).map((s) => `${s.time} · ${s.name}`)];
@@ -187,12 +191,12 @@ function DayPlan({ n, held, church, onDay }) {
             );
           })}
         </ul>
-      </details>
+      </PickDay>
     </div>
   );
 }
 
-function NightForm({ start, causes, held, church, lastRoom, onCause, onSave, onClose }) {
+function NightForm({ start, causes, held, church, read, lastRoom, onCause, onSave, onClose }) {
   const at = start.starts_at ? churchDayAndTime(start.starts_at) : { day: '', time: '19:00' };
   // A night saved before its chairs were set opens with the chairs that are there.
   const room = start.room?.sections?.length ? start.room : lastRoom(start.space || 'north-sanctuary');
@@ -274,7 +278,7 @@ function NightForm({ start, causes, held, church, lastRoom, onCause, onSave, onC
         <input className={FIELD} inputMode="numeric" value={n.minutes} onChange={set('minutes')} />
       </label>
       <RoomRows key={n.space} counted={COUNTED[n.space]} most={MOST_PEOPLE[n.space]} room={n.room} onRoom={(room) => setN((x) => ({ ...x, room }))} />
-      <DayPlan n={n} held={held} church={church} onDay={(day) => setN((x) => ({ ...x, day }))} />
+      <DayPlan n={n} held={held} church={church} read={read} onDay={(day) => setN((x) => ({ ...x, day }))} />
       <label className={LABEL}>
         What people should know
         <textarea className={FIELD} rows={3} value={n.about || ''} maxLength={1200} onChange={set('about')} />
@@ -543,6 +547,7 @@ export default function MovieOffice({ isOffice = false, church = null, onChanged
           causes={causes}
           held={held}
           church={church}
+          read={api.readCalendar}
           lastRoom={lastRoom}
           onCause={cause}
           onSave={save}

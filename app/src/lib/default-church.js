@@ -90,3 +90,6 @@ export const COLG_DEFAULT_CHURCH = {
   verse: { ref: 'Psalm 34:3', text: 'O magnify the LORD with me, and let us exalt his name together.' },
   isDefaultHome: true,
 };
+
+/** The church's weekly services: as the church keeps them, or these when a phone's saved copy has none, so Bible Study is never "Open" (DR-2626). */
+export const weeklyServices = (church) => (church?.services?.length ? church.services : COLG_DEFAULT_CHURCH.services);

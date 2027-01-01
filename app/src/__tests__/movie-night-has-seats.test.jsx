@@ -364,6 +364,13 @@ describe('running it', () => {
     await type(field('Time'), '18:00');
     expect(plan()).toContain('Nothing is in that room at that time.');
     expect(plan()).toContain('E-MEG');
+    // The regular calendar: the service is on its square, and a square tapped is the day chosen (DR-2626).
+    const square = (d) => box.querySelector(`[data-testid="calendar-month"] [aria-label^="${d}"]`);
+    expect(square('Sunday, January 10, 2027').getAttribute('aria-label')).not.toContain(' 0 things');
+    await press(square('Wednesday, January 13, 2027'));
+    expect(field('Day').value).toBe('2027-01-13');
+    expect(box.querySelector('[data-testid="calendar-open-day"]').textContent).toContain('Bible Study');
+    await press(button('List'));
     const next = [...box.querySelectorAll('[data-testid="day-plan"] li')].find((l) => l.textContent.includes('Bible Study'));
     await press(next.querySelector('button'));
     expect(plan()).toContain('Bible Study (every week)');
