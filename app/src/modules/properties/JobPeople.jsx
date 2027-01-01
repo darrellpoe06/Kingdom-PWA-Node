@@ -33,9 +33,29 @@ export default function JobPeople({ request, workers = [], onDone = () => {}, io
         on={on}
         people={workers}
         busy={busy}
-        onGive={(g) => act(() => io.give({ kind: 'request', ref: request.id, ...g }), (r) => givenWords(r.rows, g.people.map((p) => p.name)))}
-        onOff={(p) => p.id && act(() => io.off(p.id), () => `${p.name} is off this job.`)}
-        onAgree={(p) => act(() => io.agree(p.id), () => `${p.name} is told that day is good.`)}
+        onGive={(g) =>
+          act(
+            () => io.give({ kind: 'request', ref: request.id, ...g }),
+            (r) =>
+              givenWords(
+                r.rows,
+                g.people.map((p) => p.name)
+              )
+          )
+        }
+        onOff={(p) =>
+          p.id &&
+          act(
+            () => io.off(p.id),
+            () => `${p.name} is off this job.`
+          )
+        }
+        onAgree={(p) =>
+          act(
+            () => io.agree(p.id),
+            () => `${p.name} is told that day is good.`
+          )
+        }
       />
       {said && (
         <p role="status" className="text-[0.8125rem] text-[#1A1815] mt-1">

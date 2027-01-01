@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 459,
+    "tables": 460,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -3462,6 +3462,12 @@
     {
       "table": "with_grace",
       "definedIn": "infra/supabase/migrations-auto/0386-with-grace.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "work_given",
+      "definedIn": "infra/supabase/migrations-auto/0498-a-name-on-a-job-is-his-job.sql",
       "rls": true,
       "policies": 1
     },

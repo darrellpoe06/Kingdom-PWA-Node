@@ -35,7 +35,11 @@ const put = async (el, v) => {
     el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
   });
 };
-const CREW = [{ id: 'a', name: 'Ann Fixture' }, { id: 'b', name: 'Bo Fixture' }, { id: 'c', name: 'Cy Fixture' }];
+const CREW = [
+  { id: 'a', name: 'Ann Fixture' },
+  { id: 'b', name: 'Bo Fixture' },
+  { id: 'c', name: 'Cy Fixture' },
+];
 const request = { id: 'r1', status: 'submitted', title: 'broken tile', created_at: '2026-12-31T00:00:00Z' };
 const cloud = async () => ({ ok: true, requests: [request], docs: [], events: [], notes: [], unreadable: [] });
 const ops = (rows = []) => ({
@@ -44,7 +48,9 @@ const ops = (rows = []) => ({
   off: vi.fn(async () => ({ ok: true })),
   agree: vi.fn(async () => ({ ok: true })),
 });
-const triage = (workOps, more = {}) => <WorkOrderTriage load={cloud} contractors={CREW} workOps={workOps} reachOp={null} photoOps={null} useTasks={() => []} {...more} />;
+const triage = (workOps, more = {}) => (
+  <WorkOrderTriage load={cloud} contractors={CREW} workOps={workOps} reachOp={null} photoOps={null} useTasks={() => []} {...more} />
+);
 
 describe('giving a job', () => {
   it('two people, a word and a day go in one press', async () => {
@@ -57,7 +63,13 @@ describe('giving a job', () => {
     await put(box.querySelector('input[type="date"]'), '2027-01-08');
     await press(at('work-order-assign'));
     expect(workOps.give).toHaveBeenCalledTimes(1);
-    expect(workOps.give.mock.calls[0][0]).toMatchObject({ kind: 'request', ref: 'r1', word: 'Key is in the box', by: '2027-01-08', people: [{ name: 'Ann Fixture' }, { name: 'Bo Fixture' }] });
+    expect(workOps.give.mock.calls[0][0]).toMatchObject({
+      kind: 'request',
+      ref: 'r1',
+      word: 'Key is in the box',
+      by: '2027-01-08',
+      people: [{ name: 'Ann Fixture' }, { name: 'Bo Fixture' }],
+    });
     expect(at('work-order-last').textContent).toMatch(/Given to Ann Fixture and Bo Fixture\. It is on their list now/);
   });
   it('a word and a day are never asked for before it can go', async () => {
@@ -71,7 +83,16 @@ describe('giving a job', () => {
     expect(at('work-order-last').textContent).toMatch(/Cy Fixture has no sign-in here yet, so text them/);
   });
   it('who is on it can be told something without being given it again, and a later day is answered in one press', async () => {
-    const row = { id: 'g1', kind: 'request', ref: 'r1', name: 'Ann Fixture', user_id: 'u', wanted_by: '2027-01-08', expected_on: '2027-01-15', said: 'Waiting on tile' };
+    const row = {
+      id: 'g1',
+      kind: 'request',
+      ref: 'r1',
+      name: 'Ann Fixture',
+      user_id: 'u',
+      wanted_by: '2027-01-08',
+      expected_on: '2027-01-15',
+      said: 'Waiting on tile',
+    };
     const workOps = ops([row]);
     await show(triage(workOps));
     await press(at('work-order').querySelector('button'));
@@ -85,7 +106,16 @@ describe('giving a job', () => {
   });
   it('a job of our own boards keeps every name, and says so when nobody could be told', async () => {
     const patch = vi.fn();
-    const task = { slug: 't1', id: 't1', boardSlug: 'airbnb-ready:d2', title: 'walls', status: 'not-started', owner: 'Ann Fixture', links: {}, createdAt: '2026-09-12T00:00:00Z' };
+    const task = {
+      slug: 't1',
+      id: 't1',
+      boardSlug: 'airbnb-ready:d2',
+      title: 'walls',
+      status: 'not-started',
+      owner: 'Ann Fixture',
+      links: {},
+      createdAt: '2026-09-12T00:00:00Z',
+    };
     const workOps = { ...ops(), give: vi.fn(async () => ({ ok: false, reason: 'no answer' })) };
     await show(triage(workOps, { load: async () => ({ ok: true, requests: [] }), useTasks: () => [task], taskOps: { patch } }));
     await press(at('work-order').querySelector('button'));
@@ -147,7 +177,12 @@ describe('the worker', () => {
     expect(answer).toHaveBeenCalledWith('g1', { word: '', on: '2027-01-15' });
   });
   it('a job from our boards asks for his part, and never writes on a home it has none of', async () => {
-    await show(<MyWorkOrders jobs={[{ id: 'j1', title: 'Walls', status: 'scheduled', door_label: '1 Test St' }]} loadWork={async () => ({ ok: true, jobs: [{ id: 'g1', job: 'j1' }] })} />);
+    await show(
+      <MyWorkOrders
+        jobs={[{ id: 'j1', title: 'Walls', status: 'scheduled', door_label: '1 Test St' }]}
+        loadWork={async () => ({ ok: true, jobs: [{ id: 'g1', job: 'j1' }] })}
+      />
+    );
     const words = [...box.querySelectorAll('button')].map((b) => b.textContent);
     expect(words).toContain('My part is done');
     expect(words).not.toContain('Fixed');

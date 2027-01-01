@@ -111,8 +111,16 @@ export default function GiveWork({ id, on = [], people = [], busy = false, open 
       )}
       {open && (
         <>
-          <p className="text-[0.8125rem] font-semibold text-[#1A1815]">{on.length ? 'Add somebody, or tell them something' : 'Who is it for? Choose as many as you want'}</p>
-          <WhoWordDay id={id} people={others} value={v} onChange={setV} hint={on.length ? '' : 'No workers are on record yet. Add them under Real Estate, 1099 Workers.'} />
+          <p className="text-[0.8125rem] font-semibold text-[#1A1815]">
+            {on.length ? 'Add somebody, or tell them something' : 'Who is it for? Choose as many as you want'}
+          </p>
+          <WhoWordDay
+            id={id}
+            people={others}
+            value={v}
+            onChange={setV}
+            hint={on.length ? '' : 'No workers are on record yet. Add them under Real Estate, 1099 Workers.'}
+          />
         </>
       )}
       {!open && onNote && (

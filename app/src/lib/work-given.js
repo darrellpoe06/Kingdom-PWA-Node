@@ -16,7 +16,14 @@ export function ringForWork(ids, send = typeof fetch === 'function' ? fetch : nu
   if (!send) return;
   for (const key of ids)
     Promise.resolve()
-      .then(() => send('/api/rental-alert', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'work', key }) }))
+      .then(() =>
+        send('/api/rental-alert', {
+          method: 'POST',
+          keepalive: true,
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ kind: 'work', key }),
+        })
+      )
       .catch(() => {});
 }
 
@@ -32,7 +39,16 @@ export async function loadGiven(client = supabase) {
 export async function giveWork({ instance = null, kind, ref, people, word = '', by = '', title = '', place = '' }, client = supabase, ring = ringForWork) {
   const r = await call(
     'give_work',
-    { p_instance: instance, p_kind: kind, p_ref: String(ref), p_people: people.map((p) => ({ name: p.name, phone: p.phone || '' })), p_word: word.trim() || null, p_by: by || null, p_title: title || null, p_place: place || null },
+    {
+      p_instance: instance,
+      p_kind: kind,
+      p_ref: String(ref),
+      p_people: people.map((p) => ({ name: p.name, phone: p.phone || '' })),
+      p_word: word.trim() || null,
+      p_by: by || null,
+      p_title: title || null,
+      p_place: place || null,
+    },
     client
   );
   if (r.ok) ring((r.data || []).map((x) => x.id));
@@ -60,7 +76,11 @@ export const WORK_OPS = Object.freeze({ load: loadGiven, give: giveWork, off: ta
 /** The people on one work order. */
 export const givenOn = (rows, record) => (rows || []).filter((r) => record && r.kind === record.kind && r.ref === String(record.id));
 
-const plain = (s) => ` ${String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+const plain = (s) =>
+  ` ${String(s || '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()} `;
 /** Everybody whose whole name, or a first name nobody else here has, is in these words. */
 export function peopleNamedIn(words, people) {
   const said = plain(words);
@@ -73,7 +93,8 @@ export function peopleNamedIn(words, people) {
 /** "Ann", "Ann and Bo", "Ann, Bo and Cy" */
 export const namesOf = (names) => (names.length < 2 ? names[0] || '' : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 /** "Fri, Jan 8" */
-export const dayWords = (d) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }) : '');
+export const dayWords = (d) =>
+  d ? new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }) : '';
 export const needsMoreTime = (r) => Boolean(r?.expected_on && r.wanted_by && r.expected_on > r.wanted_by);
 
 /** What happened, in words a person can check: who has it in the app, and who has to be texted. */
@@ -90,4 +111,5 @@ export function givenWords(rows, asked) {
     .join(' ');
 }
 /** The same word and day, as one line for a list that keeps its own notes. */
-export const wordLine = (names, word, by) => [`To ${namesOf(names)}:`, word.trim() || (by ? '' : 'it is yours.'), by && `We would like it done by ${dayWords(by)}.`].filter(Boolean).join(' ');
+export const wordLine = (names, word, by) =>
+  [`To ${namesOf(names)}:`, word.trim() || (by ? '' : 'it is yours.'), by && `We would like it done by ${dayWords(by)}.`].filter(Boolean).join(' ');

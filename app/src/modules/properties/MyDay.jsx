@@ -37,8 +37,8 @@ export default function MyDay({ work, alone = false, onDone = () => {}, answer =
       )}
       {work.expected_on && (
         <p className="text-[0.8125rem] text-[#1A1815]" data-testid="my-day-given">
-          You said you will be done <strong>{dayWords(work.expected_on)}</strong>.
-          {needsMoreTime(work) ? ' They have been asked if that is all right.' : ''} It is on your calendar.{' '}
+          You said you will be done <strong>{dayWords(work.expected_on)}</strong>.{needsMoreTime(work) ? ' They have been asked if that is all right.' : ''} It
+          is on your calendar.{' '}
           {!change && (
             <button type="button" className={`underline min-h-[44px] ${FOCUS}`} onClick={() => setChange(true)}>
               Change the day
@@ -49,13 +49,24 @@ export default function MyDay({ work, alone = false, onDone = () => {}, answer =
       {asking && (
         <>
           {work.wanted_by && !work.expected_on && (
-            <button type="button" disabled={busy} className={FULL} onClick={() => send({ on: work.wanted_by }, `Sent. ${dayWords(work.wanted_by)} is on your calendar.`)} data-testid="i-can">
+            <button
+              type="button"
+              disabled={busy}
+              className={FULL}
+              onClick={() => send({ on: work.wanted_by }, `Sent. ${dayWords(work.wanted_by)} is on your calendar.`)}
+              data-testid="i-can"
+            >
               I can have it done by {dayWords(work.wanted_by)}
             </button>
           )}
           <label className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-[#1A1815]">
             {work.wanted_by ? 'Or I can be done by' : 'What day do you expect to be done?'}
-            <input type="date" value={on} onChange={(e) => setOn(e.target.value)} className={`border border-[#E8E4DC] bg-white px-2 min-h-[44px] text-base ${FOCUS}`} />
+            <input
+              type="date"
+              value={on}
+              onChange={(e) => setOn(e.target.value)}
+              className={`border border-[#E8E4DC] bg-white px-2 min-h-[44px] text-base ${FOCUS}`}
+            />
           </label>
         </>
       )}
@@ -69,7 +80,13 @@ export default function MyDay({ work, alone = false, onDone = () => {}, answer =
       />
       <div className="flex flex-wrap gap-2">
         {(on || word.trim()) && (
-          <button type="button" disabled={busy} className={on ? FULL : LINE} onClick={() => send({ on }, on ? `Sent. ${dayWords(on)} is on your calendar.` : 'Sent.')} data-testid="send-day">
+          <button
+            type="button"
+            disabled={busy}
+            className={on ? FULL : LINE}
+            onClick={() => send({ on }, on ? `Sent. ${dayWords(on)} is on your calendar.` : 'Sent.')}
+            data-testid="send-day"
+          >
             {late ? `Ask for more time, until ${dayWords(on)}` : on ? `Tell them ${dayWords(on)}` : 'Send that to them'}
           </button>
         )}
