@@ -2917,12 +2917,12 @@
   "rows": [],
   "kind": "own",
   "sources": []
-  },
+ },
  "ll693": {
   "rows": [],
   "kind": "own",
   "sources": []
-  },
+ },
  "ll692": {
   "rows": [
    "62f12674-5975-45c0-9c20-f5710e6e1f55"
@@ -2933,6 +2933,19 @@
     "link": "https://www.instagram.com/reel/DhlCmS3hhnB",
     "title": "Different childhoods, same love misunderstood (Ep 17, Instagram reel)",
     "maker": "The Sacred Thomas Podcast"
+   }
+  ]
+ },
+ "ll695": {
+  "rows": [
+   "c908183c-418e-46a8-b9e4-1598c9f106d1"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/ylbjbZFhqD8",
+    "title": "How to Build a 4-Plex with a residential home loan (YouTube video)",
+    "maker": "Jerome Maldonado"
    }
   ]
  }

@@ -10224,6 +10224,21 @@
       "notes": "Wall-clock is approximate (one long session with waits on CI); no token meter was exposed to the session."
     },
     {
+      "id": "l695-which-of-you-intending-to-build",
+      "date": "2027-01-01",
+      "task": "Living Lesson L695 from an app row (fourplex video)",
+      "drs": [
+        "DR-2658"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l550-woe-unrighteous-decrees",
       "date": "2026-12-22",
       "task": "L550: woe unto them that decree unrighteous decrees",
