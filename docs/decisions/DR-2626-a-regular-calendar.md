@@ -9,6 +9,10 @@
 
 "I like a regular calendar... a look where we can just look at it in a square, click it, and then drop down... put multiple things on that day, but just let it look like a calendar. And you can give a weekly view, 5-day view, 7-day view, monthly view... a calendar that can integrate all these things." "I'm not saying we don't have to have this view. It could be an option, but I want the calendar."
 
+## What was measured
+
+On his phone at 7:35 PM: December had one event in 31 days and New Year's Eve said nothing was on. The orders on record for December 31 and January 3 were both drafts, and his phone's copy of the church had no service times that could be placed.
+
 ## Decision
 
 1. The month is squares. What is on a day is in its square, by name where there is room and as a bar for each on a narrow phone. A square tapped drops its day open under its week; tapped again, it closes.
@@ -17,6 +21,10 @@
 4. When a phone's saved church record has no service times, the church's known ones are shown. Wednesdays were saying "Open" over Bible Study.
 5. What the church has announced is on the calendar, and on any phone, whatever that phone's own copy holds. At 7:36 PM: "How could nothing be going on this day when we're literally about to go to an event tonight?" Tonight's order of service was never published, and it was the only way a special service reached the calendar. An event told twice shows once, at the announced time.
 6. A day looked at by itself opens its service part by part, with the time each starts and who has it, from the Order of Service. A Sunday nobody has opened yet shows the usual order and says so. Tapping a service on any look shows the same.
+
+## Impact
+
+Everybody in the church finds out what is on, and when, from one page. What is announced and what is weekly no longer waits on anybody to publish it.
 
 ## Gaps
 

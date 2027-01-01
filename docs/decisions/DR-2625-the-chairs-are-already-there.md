@@ -13,12 +13,20 @@
 
 The count was kept behind a button, so the form opened at 0 seats, and a room with no seats draws no map.
 
+## What was measured
+
+The live counts on record: 513 chairs in the sanctuary, set the same way every week. A new night opened with none of them, and the map was below the form.
+
 ## Decision
 
 1. A movie night opens with the chairs as they stand: how the room was last set, or the 513 that were counted. The map is drawn at once, right under where it is.
 2. Chairs brought in are one number. They are drawn as a part of their own and belong to that night only; the next night opens with the usual chairs.
 3. The rows are still there to change, under "Change the usual chairs", with one press to put the counted ones back.
 4. A night saved before its chairs were set opens with them set.
+
+## Impact
+
+Whoever plans a night starts from the room as it is and adds only what was brought in. Nobody counts chairs again.
 
 ## Gaps
 
