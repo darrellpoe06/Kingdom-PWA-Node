@@ -445,6 +445,8 @@ if (!__standalone && !isNativeShell(window) && 'serviceWorker' in navigator) {
       window.__pwaReg = reg;
       wireUpdates(reg, navigator, window);
       startUpdateChecks(reg, window, navigator);
+      // Notifications that were on are on after an update (DR-2627): looked at once things settle, when somebody signs in, and when the browser says it swapped the address.
+      import('./lib/push-stays-boot.js').then((m) => m.watchPush(reg, supabase)).catch(() => {});
     } catch (err) {
       console.warn('Service worker registration failed:', err);
     }

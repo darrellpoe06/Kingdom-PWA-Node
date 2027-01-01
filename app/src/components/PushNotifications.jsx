@@ -41,7 +41,14 @@ import {
   enablePush, disablePush, pushStatus, PUSH_TOPICS,
 } from '../lib/push-subscribe.js';
 import { useVapidPublicKey } from '../lib/push-key.js';
+import { doorReady, forgetYes, rememberYes, yesFor } from '../lib/push-stays.js';
 import UiIcon from './UiIcon.jsx';
+
+/** What is being turned on, with what this person already has on. */
+const withYes = (reg, user, topics, win) => {
+  const had = reg && win?.localStorage ? yesFor(reg, win) : null;
+  return had?.user === user ? [...new Set([...had.topics, ...topics])] : topics;
+};
 
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
 
@@ -60,7 +67,7 @@ export default function PushNotifications({
   topic = 'message',
   prompt,
   supabase = defaultSupabase,
-  registration = typeof window !== 'undefined' ? window.__pwaReg : null,
+  registration: given,
   vapidPublicKey,
   resolveInstanceId = getInstanceId,
   win = typeof window !== 'undefined' ? window : undefined,
@@ -74,6 +81,17 @@ export default function PushNotifications({
   // An explicit prop still wins — that is the injection seam the suite uses.
   const resolvedKey = useVapidPublicKey({ skip: vapidPublicKey !== undefined });
   const vapidKey = vapidPublicKey === undefined ? resolvedKey : vapidPublicKey;
+  // THE WORKER IS WAITED FOR (DR-2627). Right after an update the page is drawn before the worker is ready; asked then, this said "off"
+  // to a person whose notifications were on, and never asked again.
+  const [found, setFound] = useState(null);
+  useEffect(() => {
+    if (given !== undefined || !win) return undefined;
+    let here = true;
+    doorReady(win).then((r) => here && setFound(r || false));
+    return () => { here = false; };
+  }, [given, win]);
+  const registration = given === undefined ? found || null : given;
+  const waiting = given === undefined && found === null;
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
@@ -86,8 +104,9 @@ export default function PushNotifications({
   const [unsaved, setUnsaved] = useState(false);
 
   const refresh = useCallback(async () => {
+    if (waiting) return;
     setStatus(await pushStatus({ registration, win }));
-  }, [registration, win]);
+  }, [registration, win, waiting]);
 
   useEffect(() => { refresh(); }, [refresh]);
 
@@ -112,8 +131,9 @@ export default function PushNotifications({
       const instanceId = userId ? await resolveInstanceId() : null;
       const out = await enablePush({
         registration, supabase, vapidPublicKey: vapidKey, instanceId, userId,
-        topics: PUSH_TOPICS.includes(topic) ? [topic] : PUSH_TOPICS, win,
+        topics: withYes(registration, userId, PUSH_TOPICS.includes(topic) ? [topic] : PUSH_TOPICS, win), win,
       });
+      if (out.ok) rememberYes(registration, userId, out.row.topics, win);
       if (!out.ok) setNote(REFUSAL_TEXT[out.reason] || 'That did not work. Try again in a moment.');
       setUnsaved(!out.ok && out.reason === 'save-failed');
       await refresh();
@@ -129,6 +149,7 @@ export default function PushNotifications({
     setBusy(true);
     setNote('');
     try {
+      forgetYes(registration, win); // off is off: nothing puts it back
       const out = await disablePush({ registration, supabase });
       // push-subscribe tears down the browser subscription even when the row
       // delete fails, so this reports honestly rather than pretending the stop

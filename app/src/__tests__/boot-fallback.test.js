@@ -150,13 +150,13 @@ describe('bustReload — the fresh-URL load that defeats an HTTP/edge-cached ind
 });
 
 describe('clearAppCaches — fail-soft cache/SW nuke', () => {
-  it('unregisters workers and deletes caches, never throws', async () => {
+  it('clears the kept pages and keeps the workers (DR-2627), never throws', async () => {
     const unregister = vi.fn(() => Promise.resolve(true));
     const del = vi.fn(() => Promise.resolve(true));
     const nav = { serviceWorker: { getRegistrations: () => Promise.resolve([{ unregister }, { unregister }]) } };
     const cachesApi = { keys: () => Promise.resolve(['a', 'b']), delete: del };
     await clearAppCaches(nav, cachesApi);
-    expect(unregister).toHaveBeenCalledTimes(2);
+    expect(unregister).not.toHaveBeenCalled();
     expect(del).toHaveBeenCalledTimes(2);
     // a throwing environment resolves quietly
     await expect(clearAppCaches({ serviceWorker: { getRegistrations: () => { throw new Error('x'); } } }, null)).resolves.toBeUndefined();

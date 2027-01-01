@@ -1589,6 +1589,8 @@ def provenance_text(group, owners=OWNER_IDS):
     for r in group:
         tags = r.get("tags") or []
         who = "Darrell" if str(r.get("created_by")) in owners else "a member (approved by the Governor)"
+        if "class-question" in tags:
+            who = "a child in our classes, whose name was never kept"
         how = "spoken and transcribed by Whisper on our own machines" if "voice-transcript" in tags else "typed"
         rung = next((t[8:] for t in tags if str(t).startswith("whisper:")), "")
         parts.append("Row `{}` ({}, {}{}, {}).".format(r["id"], who, how, " on " + rung if rung else "", str(r.get("created_at", ""))[:19]))
