@@ -8,3 +8,5 @@
 # The house-runner puller runs on the NAS too (DR-1810).
 "infra/house-runner/house_runner_pull.py" = "py38"
 "infra/house-runner/test_house_runner_pull.py" = "py38"
+# The livestream guard runs on the NAS too (DR-2633).
+"infra/gpu-scheduler/service_hold.py" = "py38"
