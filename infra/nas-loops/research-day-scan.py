@@ -52,6 +52,9 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gpu-scheduler"))
+import live_eye  # noqa: E402 -- a stream going out comes first (DR-2653)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 TAG = "research-day-scan"
 DEFAULT_CREATED_BY = (
@@ -247,7 +250,7 @@ def http_json(url, body=None, timeout=HTTP_TIMEOUT_S, headers=None):
     req = urllib.request.Request(
         url, data=data, headers=h, method="POST" if body is not None else "GET"
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with live_eye.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8", "ignore") or "null")
 
 

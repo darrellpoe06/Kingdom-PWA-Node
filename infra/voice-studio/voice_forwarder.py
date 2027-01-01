@@ -62,6 +62,9 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gpu-scheduler"))
+import live_eye  # noqa: E402 -- a stream going out comes first (DR-2653)
+
 TOKEN_FILE_DEFAULT = "/volume1/PoeTech/secrets/chat-bridge-token.txt"
 UPSTREAM_DEFAULT = "http://tlcmediadpt:8770"
 # THE NAS'S OWN CLONE (DR-1538): when the tower's studio does not answer, "My
@@ -163,7 +166,7 @@ def make_handler(upstream, token, max_inflight=MAX_INFLIGHT, timeout=UPSTREAM_TI
             # A 200 from this process about ITSELF would let the app's probe
             # read "up" over a dark GPU -- the DR-0440 class exactly.
             try:
-                with urllib.request.urlopen(upstream + "/health", timeout=HEALTH_TIMEOUT) as r:
+                with live_eye.urlopen(upstream + "/health", timeout=HEALTH_TIMEOUT) as r:
                     body = r.read(4096)
                     self.send_response(r.status)
                     self.send_header("Content-Type", r.headers.get("Content-Type", "application/json"))
@@ -221,7 +224,7 @@ def make_handler(upstream, token, max_inflight=MAX_INFLIGHT, timeout=UPSTREAM_TI
                 )
                 try:
                     try:
-                        r = urllib.request.urlopen(req, timeout=timeout)
+                        r = live_eye.urlopen(req, timeout=timeout)
                     except urllib.error.HTTPError:
                         raise
                     except (urllib.error.URLError, OSError, ValueError):
