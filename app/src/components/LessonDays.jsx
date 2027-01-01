@@ -21,7 +21,7 @@ function Days({ days, cents, pick, onPick }) {
       {byMonth(days).map((m) => (
         <div key={m.key} className="mt-2">
           <p className={SMALL}>{m.label}</p>
-          <ul className="grid grid-cols-7 gap-1 mt-1 max-w-sm">
+          <ul className="grid grid-cols-7 gap-1 mt-1">
             {Array.from({ length: m.blanks }, (_, i) => (
               <li key={`b${i}`} aria-hidden="true" />
             ))}
