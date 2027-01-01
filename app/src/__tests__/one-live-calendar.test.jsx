@@ -17,7 +17,6 @@ const T = (raw) => readThing({ kind: 'event', id: raw.title, ...raw });
 const days = (t, a, b) => occurrences(t, a, b).map((o) => o.on);
 
 import { existsSync } from 'node:fs';
-import { existsSync } from 'node:fs';
 import { BISHOP, SEAL, SUNDAY as BASIC, SUNDAYS, faceOf } from '../lib/live-calendar.js';
 
 describe('a service that runs past midnight', () => {
