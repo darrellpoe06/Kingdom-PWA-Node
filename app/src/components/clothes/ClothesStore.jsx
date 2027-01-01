@@ -6,6 +6,8 @@ import { WHO_FOR, dayWords } from '../../lib/clothes-ministry.js';
 import { churchDateKey } from '../../lib/home-week.js';
 import { BTN, CARD, FIELD, MAIN, ON } from '../wall/wall-look.js';
 import { whoToWrite } from '../../lib/clothes-giving.js';
+import { colorsOf } from '../../lib/clothes-choices.js';
+import { ColorFilter } from './ColorTaps.jsx';
 import { LABEL } from './PersonForm.jsx';
 import WriteTo from './WriteTo.jsx';
 
@@ -23,7 +25,9 @@ function Thing({ t, look, onWant, busy }) {
       )}
       <p>
         <strong>{t.what}</strong>
-        <span className="block text-sm">{[WHO_FOR[t.who_for], t.size && `size ${t.size}`, t.left > 1 && `${t.left} left`].filter(Boolean).join(' · ')}</span>
+        <span className="block text-sm">
+          {[WHO_FOR[t.who_for], t.size && `size ${t.size}`, ...(t.colors || []), t.left > 1 && `${t.left} left`].filter(Boolean).join(' · ')}
+        </span>
       </p>
       {t.church_first && <p className="text-sm text-[#5A5751]">The church chooses first until {dayWords(churchDateKey(new Date(t.church_until)))}</p>}
       {t.mine ? (
@@ -65,6 +69,7 @@ export default function ClothesStore({ io = ROADS, signedIn, onSignIn }) {
   const [looks, setLooks] = useState({});
   const [who, setWho] = useState('all');
   const [words, setWords] = useState('');
+  const [color, setColor] = useState('');
   const [many, setMany] = useState(FEW);
   const [said, setSaid] = useState('');
   const [busy, setBusy] = useState(false);
@@ -77,7 +82,7 @@ export default function ClothesStore({ io = ROADS, signedIn, onSignIn }) {
   useEffect(() => {
     if (signedIn) read();
   }, [signedIn, read]);
-  const found = useMemo(() => store.lookFor(had?.things || [], { who, words }), [had, who, words]);
+  const found = useMemo(() => store.lookFor(had?.things || [], { who, words, color }), [had, who, words, color]);
   const shown = found.slice(0, many);
   const key = [...(had?.chosen || []), ...shown]
     .map((t) => t.pictures?.[0])
@@ -155,6 +160,7 @@ export default function ClothesStore({ io = ROADS, signedIn, onSignIn }) {
           </button>
         ))}
       </div>
+      <ColorFilter colors={colorsOf(had?.things || [])} at={color} onColor={setColor} />
       <label className={LABEL}>
         What are you looking for?
         <input type="search" className={`${FIELD} focus:outline`} value={words} placeholder="Coat, or size 10" onChange={(e) => setWords(e.target.value)} />

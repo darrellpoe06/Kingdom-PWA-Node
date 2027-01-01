@@ -178,6 +178,8 @@ const LOOPS_ON_THE_WAY = {
   // it in its loops, its install path, its `service-hold:` cron prefix, and reds
   // when its stamp says the calendar could not be read.
   'service-hold': { witness: 'loops-health.yml' },
+  // The harvest (DR-2650): its fruit is the moments the Harvest page reads; the witness reads its `harvest:` line.
+  'service-harvest': { witness: 'loops-health.yml' },
   // The Funnel watchdog: a loop whose fruit is the public mounts; its witness
   // asks each one through the Funnel from outside (2026-10-20, the audit).
   funnel: { witness: 'funnel-health.yml' },

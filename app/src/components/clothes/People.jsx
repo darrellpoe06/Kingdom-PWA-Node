@@ -1,11 +1,12 @@
 // The people: who they are, how we know them, when they came, and what they were given each time.
 import React, { useState } from 'react';
-import { STAYING, dayWords, findPeople, fullName, longestWait, things } from '../../lib/clothes-ministry.js';
+import { STAYING, callName, dayWords, findPeople, fullName, longestWait, things } from '../../lib/clothes-ministry.js';
 import { BTN, CARD, FIELD, MAIN, ON } from '../wall/wall-look.js';
 import PersonForm, { LABEL } from './PersonForm.jsx';
 import { lastWords } from './GiveOut.jsx';
+import Notes from './Notes.jsx';
 
-function Person({ io, now, p, run, onGive, onBack }) {
+function Person({ io, now, p, run, onGive, onBack, church, notes, people }) {
   const [edit, setEdit] = useState(false);
   const [sure, setSure] = useState(null);
   if (edit)
@@ -23,10 +24,15 @@ function Person({ io, now, p, run, onGive, onBack }) {
       </div>
     );
   const about = [
+    ['Part of', p.from_church ? 'Our church' : 'The community'],
+    ['Phone', p.phone],
+    ['Email', p.email],
+    ['Address', [p.street, p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')],
     ['Staying', [p.staying !== 'unknown' && STAYING[p.staying], p.place].filter(Boolean).join(' · ')],
     ['How we know them', p.how_known],
     ['A way to reach them', p.reach],
     ['Wears', p.sizes],
+    ['What they need', p.needs],
     ['First came', dayWords(p.met_on)],
     ['Times they were given something', String(p.days.length)],
     ['Given in all', things(p.all)],
@@ -45,7 +51,7 @@ function Person({ io, now, p, run, onGive, onBack }) {
       </dl>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={`${MAIN} focus:outline`} onClick={() => onGive(p.id)}>
-          Give {p.first_name} something
+          Give {callName(p)} something
         </button>
         <button type="button" className={`${BTN} focus:outline`} onClick={() => setEdit(true)}>
           Change this
@@ -97,9 +103,12 @@ function Person({ io, now, p, run, onGive, onBack }) {
           </ul>
         </div>
       ))}
+      {io.addNote && <Notes io={io} church={church} notes={notes} people={people} run={run} now={now} about={p.id} />}
       {sure === 'forget' ? (
         <div className="border border-[#1A1815] p-3 space-y-2">
-          <p className="text-base">Their name and everything about them goes, and cannot come back. The count of what was given stays.</p>
+          <p className="text-base">
+            Their name, the notes about them and everything else about them goes, and cannot come back. The count of what was given stays.
+          </p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -125,13 +134,14 @@ function Person({ io, now, p, run, onGive, onBack }) {
   );
 }
 
-export default function People({ io, now, church, people, run, start, onGive }) {
+export default function People({ io, now, church, people, run, start, onGive, notes = [] }) {
   const [who, setWho] = useState(start || null);
   const [find, setFind] = useState('');
   const [adding, setAdding] = useState(false);
   const [many, setMany] = useState(50);
   const p = people.find((x) => x.id === who);
-  if (p) return <Person key={p.id} io={io} now={now} p={p} run={run} onGive={onGive} onBack={() => setWho(null)} />;
+  if (p)
+    return <Person key={p.id} io={io} now={now} p={p} church={church} notes={notes} people={people} run={run} onGive={onGive} onBack={() => setWho(null)} />;
   const found = findPeople(longestWait(people), find);
   return (
     <div className={`${CARD} space-y-3`}>
@@ -139,10 +149,15 @@ export default function People({ io, now, church, people, run, start, onGive }) 
       {adding ? (
         <PersonForm
           start={find}
+          people={people}
+          onThem={(id) => {
+            setAdding(false);
+            setWho(id);
+          }}
           saveWords="Save them"
           onCancel={() => setAdding(false)}
           onSave={async (x) => {
-            const r = await run(() => io.addPerson(church, x), `${x.first_name} is on the list.`);
+            const r = await run(() => io.addPerson(church, x), `${callName(x)} is on the list.`);
             if (!r.ok) return;
             setAdding(false);
             setWho(r.data.id);
@@ -151,7 +166,7 @@ export default function People({ io, now, church, people, run, start, onGive }) 
       ) : (
         <>
           <label className={LABEL}>
-            Find them by name or by where they are staying
+            Find them by name, phone or where they are staying
             <input className={`${FIELD} focus:outline`} value={find} autoComplete="off" onChange={(e) => setFind(e.target.value)} />
           </label>
           <button type="button" className={`${BTN} focus:outline`} onClick={() => setAdding(true)}>

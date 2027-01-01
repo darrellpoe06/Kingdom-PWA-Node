@@ -24,14 +24,14 @@
 // words after the reading are an answer to a question they now actually have.
 //
 // EVERY NUMBER IS COUNTED, NOT CLAIMED (DR-0121 / DR-0076). The courses and
-// lessons are counted live from the mounted catalog at render; there is no
+// lessons are counted from the mounted catalog when the app is built; there is no
 // hand-typed "50+ lessons" here to drift into a lie. If the catalog is empty,
 // the count line does not render at all rather than print a zero as a boast.
 //
 // It shows ONLY to a signed-out visitor on a public church link. A member who
 // is signed in never sees it, and it never covers the content.
 import React, { useMemo, useState, useEffect } from 'react';
-import { LEARN_SHELF } from '../lib/learn-shelf.js';
+import { ALL_LIBRARIES, LEARN_SHELF } from '../lib/learn-shelf.js';
 import AuthModal from './AuthModal.jsx';
 
 const SERIF = { fontFamily: '"Fraunces", serif' };
@@ -53,6 +53,19 @@ export function catalogTotals(catalog = LEARN_SHELF) {
     lessons += Array.isArray(rows) ? rows.length : 0;
   }
   return { courses: list.length, lessons };
+}
+
+const some = (n, one, many = `${one}s`) => (n > 0 ? `${n.toLocaleString('en-US')} ${n === 1 ? one : many}` : '');
+/** What there is, in plain words: here, and in our other apps. Anything there is none of is left out (DR-2647). */
+export function libraryWords(totals, all = ALL_LIBRARIES) {
+  const join = (...a) => a.filter(Boolean).join(' · ');
+  const here = join(some(totals.courses, 'course'), some(totals.lessons, 'lesson'), some(all?.kids?.books, 'children’s storybook'), some(all?.kids?.shows, 'children’s show'));
+  const more = all ? [['TLC Therapy', all.tlc, 'lesson'], ['Poe Properties Academy', all.academy, 'chapter']].filter(([, x]) => x?.courses > 0) : [];
+  return {
+    here,
+    more: more.map(([name, x, unit]) => `${name}: ${join(some(x.courses, 'course'), some(x.lessons, unit))}`),
+    courses: more.length ? totals.courses + more.reduce((n, [, x]) => n + x.courses, 0) : 0,
+  };
 }
 
 // How long the top line stays before it steps aside on its own.
@@ -102,7 +115,9 @@ export default function PublicWelcome({ catalog = LEARN_SHELF, placement = 'top'
   // nothing left to invite. Separate from the top line's rest state, which is
   // about room on the page rather than about having signed up.
   const [signedUp, setSignedUp] = useState(false);
-  const totals = useMemo(() => catalogTotals(catalog), [catalog]);
+  // What Learn opens, as the build counted it; a catalog handed in is counted as it is.
+  const totals = useMemo(() => (catalog === LEARN_SHELF && ALL_LIBRARIES?.learn) || catalogTotals(catalog), [catalog]);
+  const words = libraryWords(totals);
 
   useEffect(() => {
     if (placement === 'end' || retreated || asked) return undefined;
@@ -187,9 +202,15 @@ export default function PublicWelcome({ catalog = LEARN_SHELF, placement = 'top'
         </p>
 
         {totals.lessons > 0 && (
-          <p className="text-[0.6875rem] uppercase tracking-wider text-[#5A6E3D] font-semibold" style={MONO}>
-            {totals.courses} courses · {totals.lessons} lessons — counted live, right now
-          </p>
+          <div className="text-sm text-[#5A6E3D] space-y-1" data-testid="library-counts">
+            <p className="font-semibold">Here: {words.here}.</p>
+            {words.more.length > 0 && (
+              <p>
+                <span className="font-semibold">In all our apps: {words.courses} courses.</span> {words.more.join('. ')}. Some of those are for their own members.
+              </p>
+            )}
+            <p>Counted from the lessons themselves each time the app is updated.</p>
+          </div>
         )}
 
         <div className="border-t border-[#E8E4DC] pt-2 flex items-center gap-3 flex-wrap">

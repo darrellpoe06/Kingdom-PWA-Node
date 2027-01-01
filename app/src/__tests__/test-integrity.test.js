@@ -166,17 +166,13 @@ describe('understood is mastery: the lesson read in full AND the exam at 100% (D
     const r = { lessonId: 'x', completedAt: day(0), quizHistory: [{ at: day(10), pct: 80, passed: true, taken: { reading: 'after', readPct: 92 } }, { at: day(30), pct: 100, passed: true, taken: { reading: 'after', readPct: 100 } }] };
     expect(testIntegrityKpis([r])).toMatchObject({ understood: 1, readAndPassed: 1, lessonsTested: 1, taken: 2 });
   });
-  it('PROVEN TO CATCH: 100% reached by a retake within a minute, or answered faster than the questions can be read, is not understood', () => {
+  it('PROVEN TO CATCH: a fast reader, and somebody who takes it again at once, are not marked down (Darrell, DR-2654)', () => {
     const quick = { lessonId: 'q', completedAt: day(0), quizHistory: [{ at: day(20), pct: 60, passed: false, taken: { reading: 'after', readPct: 100 } }, { at: new Date(Date.parse(day(20)) + 30000).toISOString(), pct: 100, passed: true, taken: { reading: 'after', readPct: 100 } }] };
-    expect(testIntegrityKpis([quick])).toMatchObject({ understood: 0, readAndPassed: 1, quickRetakes: 1, passed: 1 });
-    const slow = { ...quick, quizHistory: [quick.quizHistory[0], { ...quick.quizHistory[1], at: day(30) }] };
-    expect(testIntegrityKpis([slow]).understood).toBe(1);
-    expect(testIntegrityKpis([one(100, { reading: 'after', readPct: 100, rushed: true })])).toMatchObject({ understood: 0, readAndPassed: 1, rushed: 1 });
-    expect(isMastery({ pct: 100, readPct: 100, rushed: true })).toBe(false);
-    expect(isMastery({ pct: 100, readPct: 100, quickRetake: true })).toBe(false);
+    expect(testIntegrityKpis([quick])).toMatchObject({ understood: 1, quickRetakes: 1 });
+    expect(testIntegrityKpis([one(100, { reading: 'after', readPct: 100, rushed: true })])).toMatchObject({ understood: 1, rushed: 1 });
     const line = attemptIntegrityLine(attemptIntegrity({ reached: 1, ms: 8000, questions: 8 }), 100);
-    expect(line).toMatch(/this try was answered very quickly, so take it once more at your own pace/);
-    expect(line).not.toMatch(/Understood: the lesson read in full and every answer right/);
+    expect(line).toMatch(/Understood: the lesson read in full and every answer right/);
+    expect(line).not.toMatch(/quickly/);
   });
 
   it('the line under the score says where understanding stands, and never scolds', () => {

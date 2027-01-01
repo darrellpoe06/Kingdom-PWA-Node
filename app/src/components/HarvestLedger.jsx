@@ -30,7 +30,9 @@ import SectionTabs from './SectionTabs.jsx';
 import RecordsLog from './RecordsLog.jsx';
 import { onAuthChange } from '../lib/supabase.js';
 import { getChoirAccess } from '../lib/choir-sync.js';
-import { HARVEST_TYPES, harvestMapFor, harvestType, TRANSCRIPT_DERIVED_KEYS, ledgerBanner } from '../lib/video-harvest.js';
+import { HARVEST_TYPES, harvestMapFor, harvestType, TRANSCRIPT_DERIVED_KEYS } from '../lib/video-harvest.js';
+import { serviceDayLabel, weekdayName } from '../lib/service-day.js';
+import { FindSaid, WhatItGave } from './ServiceFinds.jsx';
 import { aboutFor } from '../lib/surface-help.js';
 
 // LIGHT inline self-explanation — declared centrally in surface-help.js so the
@@ -54,7 +56,6 @@ const fmtDate = (d) => {
   try { return new Date(d + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); }
   catch { return d; }
 };
-const serviceLabel = (t) => (t === 'wednesday' ? 'Wednesday Bible study' : t === 'sunday' ? 'Sunday service' : t || 'service');
 
 // Status -> AA-on-light visual (inline). complete = green, partial = amber,
 // na = muted strike, none = the honest gap.
@@ -79,40 +80,56 @@ function CoverageBar({ pct, flag }) {
   );
 }
 
-// One harvest-type chip. In edit mode, clicking opens record actions.
-function TypeChip({ typeKey, record, canEdit, onRecord, onNa }) {
-  const [open, setOpen] = useState(false);
+// One harvest-type chip. Tapping it opens what was found.
+function TypeChip({ typeKey, record, onOpen }) {
   const t = harvestType(typeKey);
   const st = STATUS_STYLE[record.status] || STATUS_STYLE.none;
-  const evidence = record.evidenced ? ' · verified' : '';
   const label = `${t.short}${record.count ? ` ${record.count}` : ''}`;
-  const title = `${t.label}: ${record.status}${evidence}${record.status === 'none' ? ' — not yet harvested' : ''}`;
+  const says = { complete: 'found', partial: record.note || 'partly found', na: 'none in this service', none: 'not read yet' }[record.status];
+  const title = `${t.label}: ${says}${record.evidenced ? ' · verified' : ''}`;
   return (
-    <span className="relative inline-block">
-      <button
-        type="button"
-        onClick={() => canEdit && setOpen((o) => !o)}
-        className="text-[0.625rem] px-1.5 py-0.5 border rounded mr-1 mb-1 focus:outline focus:outline-2 focus:outline-[#B85838]"
-        style={{ color: st.color, borderColor: st.border, background: st.bg, cursor: canEdit ? 'pointer' : 'default', textDecoration: record.status === 'na' ? 'line-through' : 'none' }}
-        title={title}
-        aria-label={title}
-      >
-        {st.glyph} {label}{record.evidenced ? ' ✦' : ''}
+    <button
+      type="button"
+      onClick={onOpen}
+      className="text-xs min-h-[36px] px-2 border rounded mr-1 mb-1 focus:outline focus:outline-2 focus:outline-[#B85838]"
+      style={{ color: st.color, borderColor: st.border, background: st.bg, textDecoration: record.status === 'na' ? 'line-through' : 'none' }}
+      title={title}
+      aria-label={title}
+    >
+      {st.glyph} {label}{record.evidenced ? ' ✦' : ''}
+    </button>
+  );
+}
+
+// A steward can still say by hand what a recording gave. What is marked here stays; the house never writes over it.
+function MarkByHand({ map, onRecord, onNa }) {
+  const [open, setOpen] = useState(false);
+  const B = 'min-h-[44px] px-3 border border-[#E8E4DC] bg-white text-sm focus:outline focus:outline-2 focus:outline-[#B85838]';
+  return (
+    <div className="mt-3">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={`${B} border-[#1A1815] text-[#1A1815]`}>
+        {open ? 'Hide marking by hand' : 'Mark by hand'}
       </button>
-      {open && canEdit && (
-        <span className="absolute z-10 left-0 top-full mt-1 flex flex-col bg-white border border-[#1A1815] shadow text-left min-w-[150px]" role="menu">
-          <span className="px-2 py-1 text-[0.5625rem] uppercase tracking-wider text-[#5A5751] border-b border-[#E8E4DC]">{t.label}</span>
-          <button type="button" role="menuitem" className="px-2 py-1.5 text-left text-[0.6875rem] hover:bg-[#FAF8F4]" style={{ color: '#166534' }} onClick={() => { onRecord('complete'); setOpen(false); }}>✓ Mark fully harvested</button>
-          <button type="button" role="menuitem" className="px-2 py-1.5 text-left text-[0.6875rem] hover:bg-[#FAF8F4]" style={{ color: '#92400E' }} onClick={() => { onRecord('partial'); setOpen(false); }}>◐ Mark partly harvested</button>
-          <button type="button" role="menuitem" className="px-2 py-1.5 text-left text-[0.6875rem] hover:bg-[#FAF8F4] text-[#5A5751]" onClick={() => { onNa(); setOpen(false); }}>— Not in this video</button>
-        </span>
+      {open && (
+        <ul className="list-none p-0 mt-2 space-y-2">
+          {HARVEST_TYPES.map((t) => (
+            <li key={t.key}>
+              <p className="text-sm font-semibold text-[#1A1815]">{t.label}</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" aria-pressed={map[t.key].status === 'complete'} className={`${B} text-[#166534]`} onClick={() => onRecord(t.key, 'complete')}>✓ Mark fully harvested</button>
+                <button type="button" aria-pressed={map[t.key].status === 'partial'} className={`${B} text-[#B85838]`} onClick={() => onRecord(t.key, 'partial')}>◐ Mark partly harvested</button>
+                <button type="button" aria-pressed={map[t.key].status === 'na'} className={`${B} text-[#5A5751]`} onClick={() => onNa(t.key)}>— Not in this video</button>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
-    </span>
+    </div>
   );
 }
 
 function VideoRow({ video, canEdit, onRecord, onNa }) {
-  const [open, setOpen] = useState(video.flag === 'orphan');
+  const [open, setOpen] = useState(false);
   const map = harvestMapFor(video.harvests);
   const fs = FLAG_STYLE[video.flag] || FLAG_STYLE.partial;
   const gaps = video.coverage.untouchedTypes;
@@ -122,7 +139,7 @@ function VideoRow({ video, canEdit, onRecord, onNa }) {
         <div className="flex items-baseline justify-between gap-2 flex-wrap">
           <div className="flex items-baseline gap-2 flex-wrap">
             <span style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }} className="text-[#1A1815]">{video.title || 'Untitled service'}</span>
-            <span className="text-[0.6875rem] text-[#5A5751]">{fmtDate(video.serviceDate)} · {serviceLabel(video.serviceType)}</span>
+            <span className="text-[0.6875rem] text-[#5A5751]">{fmtDate(video.serviceDate)} · {serviceDayLabel(video.serviceType, video.serviceDate)}</span>
           </div>
           <span className="text-[0.625rem] px-2 py-0.5 border rounded" style={{ color: fs.color, background: fs.bg, borderColor: fs.border }}>{fs.label} · {video.coverage.pct}%</span>
         </div>
@@ -133,14 +150,12 @@ function VideoRow({ video, canEdit, onRecord, onNa }) {
               key={t.key}
               typeKey={t.key}
               record={map[t.key]}
-              canEdit={canEdit}
-              onRecord={(status) => onRecord(video, t.key, status)}
-              onNa={() => onNa(video, t.key)}
+              onOpen={() => setOpen(true)}
             />
           ))}
         </div>
-        <button type="button" onClick={() => setOpen((o) => !o)} className="mt-1 text-[0.6875rem] text-[#B85838] hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" aria-expanded={open}>
-          {open ? '▾ Hide detail' : `▸ ${gaps.length ? `${gaps.length} harvest${gaps.length === 1 ? '' : 's'} still owed` : 'Detail'}`}
+        <button type="button" onClick={() => setOpen((o) => !o)} className="mt-1 min-h-[44px] text-sm font-semibold text-[#B85838] hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" aria-expanded={open}>
+          {open ? '▾ Hide what it gave' : '▸ See what it gave, and hear it'}
         </button>
       </div>
       {open && (
@@ -148,24 +163,16 @@ function VideoRow({ video, canEdit, onRecord, onNa }) {
           {video.youtubeUrl && (
             <a href={video.youtubeUrl} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-[0.6875rem] text-[#B85838] underline hover:text-[#1A1815]">▶ Source recording</a>
           )}
-          {gaps.length === 0 ? (
-            <p className="mt-2 text-[0.75rem]" style={{ fontFamily: '"Fraunces", serif', color: '#166534' }}>Every applicable harvest is settled. Nothing lost from this service.</p>
+          {video.words?.has === false || (!video.words && !video.hasLedgerRow) ? (
+            <p className="mt-2 text-base text-[#1A1815]">YouTube has given no words for this recording yet, so there is nothing to read. It is asked again every month.</p>
           ) : (
-            <div className="mt-2">
-              <p className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] mb-1">Still to harvest from this recording</p>
-              <ul className="space-y-1">
-                {gaps.map((k) => {
-                  const t = harvestType(k);
-                  return (
-                    <li key={k} className="text-[0.75rem] text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>
-                      <span className="font-semibold">{t.label}</span> — <span className="text-[#5A5751]">{t.description}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            <WhatItGave videoId={video.videoId} />
           )}
-          {!canEdit && <p className="mt-2 text-[0.6875rem] text-[#5A5751] italic">A church steward records harvests as each recording is mined.</p>}
+          {gaps.length > 0 && video.words?.read && (
+            <p className="mt-2 text-sm text-[#5A5751]">Still to come from this one: {gaps.map((k) => harvestType(k).label.toLowerCase()).join(', ')}.</p>
+          )}
+          {canEdit && <MarkByHand map={map} onRecord={(k, status) => onRecord(video, k, status)} onNa={(k) => onNa(video, k)} />}
+          {!canEdit && <p className="mt-2 text-[0.6875rem] text-[#5A5751] italic">The house reads each recording by itself once its words arrive.</p>}
         </div>
       )}
     </div>
@@ -287,6 +294,25 @@ function Stat({ label, value, tone }) {
   );
 }
 
+/** Pure. Our own count beside the channel's, with the day the channel was counted said plainly. */
+export function wholenessWords(w) {
+  if (!w.manifestReady) return `${w.livePresent} service videos are in the app. ${w.note}`;
+  if (w.missing.length) return `${w.livePresent} service videos are in the app. ${w.missing.length} that were on our channel on ${fmtDate(w.generatedAt)} are missing. ${w.note}`;
+  const since = w.livePresent - w.expected;
+  return `${w.livePresent} service videos are in the app: all ${w.expected} that were on our channel when it was last counted in full, ${fmtDate(w.generatedAt)}${since > 0 ? `, and ${since} added since` : ''}.`;
+}
+/** Pure. Where the harvest stands, in one true line. */
+export function ledgerSays(l) {
+  const has = l.transcribedVideos ?? 0;
+  const read = l.read ?? 0;
+  if (l.boardRead === false) return { good: false, text: 'We could not read the harvest just now. The services are listed below.', more: '' };
+  const none = l.videos - has;
+  const more = none ? `${none} ${none === 1 ? 'has' : 'have'} no words on YouTube yet, and ${none === 1 ? 'is' : 'are'} asked for again every month.` : '';
+  return read >= has
+    ? { good: true, text: `Every service that has words has been read: ${read} of ${l.videos}.`, more }
+    : { good: false, text: `${read} of the ${has} services that have words have been read. The house reads more every 15 minutes.`, more };
+}
+
 export default function HarvestLedger() {
   const [access, setAccess] = useState(null);
   const [ledger, setLedger] = useState(null);
@@ -381,7 +407,7 @@ export default function HarvestLedger() {
           >
             <p className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] mb-1">Corpus wholeness — channel vs app</p>
             <p className="text-[0.75rem] text-[#1A1815] leading-relaxed">
-              {wholeness.livePresent} service videos live in the app. {wholeness.note}
+              {wholenessWords(wholeness)}
             </p>
           </div>
 
@@ -393,12 +419,12 @@ export default function HarvestLedger() {
             about={HARVEST_ABOUT}
             facets={[
               { key: 'flag', label: 'coverage', getValue: (v) => (v.flag === 'orphan' ? 'orphans' : v.flag === 'partial' ? 'partial' : 'covered') },
-              { key: 'type', label: 'services', getValue: (v) => (v.serviceType === 'wednesday' ? 'Wednesday' : 'Sunday') },
+              { key: 'type', label: 'services', getValue: (v) => weekdayName(v.serviceDate) || (v.serviceType === 'wednesday' ? 'Wednesday' : 'Sunday') },
             ]}
             renderRow={(v) => <VideoRow video={v} canEdit={!!access.canEdit} onRecord={onRecord} onNa={onNa} />}
           />
           <p className="mt-3 text-[0.6875rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>
-            ✦ marks a harvest verified against real app data. The <span className="font-semibold not-italic">now</span> harvests — message, Scripture cited, worship songs, and the service event — are mined in-app the moment a recording is ingested. The <span className="font-semibold not-italic">caption</span> harvests — transcript, lessons, discernment, testimony, trivia — are mined from the service transcript, sourced automatically from the video’s YouTube auto-captions (no GPU). Whisper-on-NAS is only the fallback for a video that has no captions at all.
+            ✦ marks what was really found, in the service’s own words or our own records. A line through a name means this service had none of it. Songs stay partly found until each has its name. The house reads a new service within minutes of its words arriving, about two days after the service, by plain rules and with no AI.
           </p>
         </>
       ),
@@ -460,7 +486,7 @@ export default function HarvestLedger() {
       <SectionTitle>Harvest Ledger</SectionTitle>
       <p className="text-sm text-[#5A5751] mb-3" style={{ fontFamily: '"Fraunces", serif' }}>
         “No video should be lost to that Sunday or Wednesday — we need each video to give us new content and context to something.”
-        Every ingested recording is one source mined into many harvests. This ledger shows what each video has produced and surfaces, first, the ones still owed.
+        Every service we have is read by our own house from its own words. Tap one to see its points, its scriptures, its stories and its music, and hear each where it was said.
       </p>
 
       {l.videos === 0 ? (
@@ -478,37 +504,25 @@ export default function HarvestLedger() {
               PAIRED (the light card reads AA in every theme); the sub-line is
               inline too so it never remaps light onto the light band. */}
           {(() => {
-            const banner = ledgerBanner(l);
-            const tone = banner.state === 'lost'
-              ? { border: '#991B1B', bg: '#FCEDEC', color: '#991B1B' }
-              : banner.state === 'done'
-                ? { border: '#166534', bg: '#F0FAF1', color: '#166534' }
-                : { border: '#B8893B', bg: '#FBF6EC', color: '#92400E' };
+            const banner = ledgerSays(l);
+            const tone = banner.good ? { border: '#166534', bg: '#F0FAF1', color: '#166534' } : { border: '#B8893B', bg: '#FBF6EC', color: '#92400E' };
             return (
               <div className="mb-3 p-3 border" style={{ borderColor: tone.border, background: tone.bg }}>
-                <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                  <span className="text-sm font-semibold" style={{ color: tone.color, fontFamily: '"Fraunces", serif' }}>
-                    {banner.text}
-                  </span>
-                  <span className="text-[0.6875rem]" style={{ color: tone.color }}>
-                    {l.fullyHarvested}/{l.videos} fully harvested · avg {l.avgPct}% · {l.transcribedVideos ?? 0}/{l.videos} transcribed
-                  </span>
-                </div>
+                <p className="text-base font-semibold" style={{ color: tone.color, fontFamily: '"Fraunces", serif' }}>{banner.text}</p>
+                {banner.more && <p className="text-sm" style={{ color: tone.color }}>{banner.more}</p>}
               </div>
             );
           })()}
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">
-            <Stat label="Videos ingested" value={l.videos} />
-            <Stat label="Fully mined" value={l.fullyHarvested} tone="good" />
-            <Stat label="Partly mined" value={l.partiallyHarvested} />
-            <Stat label="Not yet mined" value={l.orphans} tone={l.orphans ? 'bad' : 'good'} />
-            {/* The stall signal the wiring promised the surface would show
-                (harvest-ledger.js transcribedVideos) — until 2026-08-05 it was
-                fetched and never rendered, so a month-long pipeline stall was
-                invisible in-app. */}
-            <Stat label="Transcribed" value={l.transcribedVideos ?? 0} tone={l.videos > 0 && l.transcribedVideos === l.videos ? 'good' : undefined} />
+            <Stat label="Service videos" value={l.videos} />
+            <Stat label="Have words" value={l.transcribedVideos ?? 0} />
+            <Stat label="Read by the house" value={l.read ?? 0} tone={l.read && l.read === l.transcribedVideos ? 'good' : undefined} />
+            <Stat label="Play at the minute" value={l.timed ?? 0} />
+            <Stat label="No words yet" value={l.videos - (l.transcribedVideos ?? 0)} />
           </div>
+
+          <FindSaid />
 
           <SectionTabs sections={sections} ariaLabel="Harvest ledger sections" idBase="harvest" defaultId="recordings" />
         </>

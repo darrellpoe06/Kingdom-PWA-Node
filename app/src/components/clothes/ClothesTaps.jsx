@@ -4,17 +4,23 @@ import { START, loadChoices, sizesFor, thingsLike } from '../../lib/clothes-choi
 import { BTN, ON } from '../wall/wall-look.js';
 
 const FEW = 12;
-/** The church's own list, or the one we start with until it is read. */
+/** [choices, setChoices, list, reload]: the church's own list, or the one we start with until it is read; `list` is how it was read, for keeping a change. */
 export function useChoices(load = loadChoices) {
   const [choices, setChoices] = useState(START);
+  const [list, setList] = useState(null);
+  const [turn, setTurn] = useState(0);
   useEffect(() => {
     let here = true;
-    load().then((r) => here && setChoices(r.choices));
+    load().then((r) => {
+      if (!here) return;
+      setChoices(r.choices);
+      setList(r);
+    });
     return () => {
       here = false;
     };
-  }, [load]);
-  return choices;
+  }, [load, turn]);
+  return [choices, setChoices, list, () => setTurn((n) => n + 1)];
 }
 function Row({ label, list, at, onTap, more }) {
   return (

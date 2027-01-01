@@ -65,7 +65,7 @@ export function walkedLine(w) {
   const levels = w.byLevel.filter((l) => l.level !== 'unsaid').map((l) => `${l.n} at ${l.level}`);
   if (levels.length) parts.push(`levels: ${levels.join(', ')}`);
   const b = c.bands;
-  const bandBits = [['mastered', 'mastered'], ['strong', 'strong'], ['passing', 'passing'], ['working', 'working at it']].filter(([k]) => b[k] > 0).map(([k, label]) => `${b[k]} ${label}`);
+  const bandBits = [['mastered', 'scored 90% or more'], ['strong', 'scored 80% or more'], ['passing', 'passed'], ['working', 'working at it']].filter(([k]) => b[k] > 0).map(([k, label]) => `${b[k]} ${label}`);
   parts.push(bandBits.length ? `tested ${c.tested} (${bandBits.join(', ')}; ${c.attempts} ${c.attempts === 1 ? 'attempt' : 'attempts'})` : 'none tested yet');
   if (w.lastAt) parts.push(`last ${w.lastAt}`);
   return `${parts.join(' · ')}.`;

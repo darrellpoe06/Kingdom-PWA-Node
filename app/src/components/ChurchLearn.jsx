@@ -59,7 +59,7 @@ import {
 import { GENERATIVE_VISUAL_PIPELINE } from '../lib/venue-cast.js';
 import { buildEternalProcessingCourses, wordFirstLead } from '../lib/eternal-algorithms-course.js';
 import { buildLessonArc, sessionMinutesFromFlow, readAloudTextFromArc, LESSON_ARC } from '../lib/lesson-flow.js';
-import { courseDuration, formatDuration, lessonDuration } from '../lib/course-duration.js'; import { READ_WPM, readBarWords } from '../lib/read-time.js';
+import { useReadingClock } from '../lib/reading-clock.js'; import { courseDuration, formatDuration, lessonDuration } from '../lib/course-duration.js'; import { READ_WPM, readBarWords } from '../lib/read-time.js';
 import { formatLessonText, lessonPoints, lessonSectionPlan } from '../lib/lesson-format.js'; import { withClearNames } from '../lib/clear-names.js';
 import { walkState, stepParagraph, stepPoint } from '../lib/lesson-walk.js';
 import { useOpenWithTheWord } from '../lib/show-the-word.js';
@@ -2063,7 +2063,7 @@ function CourseView({
   // the page top, where it always shows) — the 'poetech:lesson-step' event
   // the pagers send; landStep then says where it landed and the chrome
   // decides once from that, never from the landing's own scroll.
-  const reading = !!(focusModule && openTutorId === focusModule.id);
+  const reading = !!(focusModule && openTutorId === focusModule.id); const clocked = focusModule && !(experienceId === focusModule.id && isExperienceLesson(focusModule, course)) ? focusModule.id : ''; const clockWords = React.useMemo(() => (clocked ? lessonDuration(focusModule, { ageBand, levelOverride }).spokenWords : 0), [clocked, focusModule, ageBand, levelOverride]); useReadingClock(clocked, { courseKey: course.key, band: ageBand, words: clockWords, reached: () => readingReached(getPlaceFor(course.key, clocked)) }); // how long it really had (DR-2654); the new look keeps its own clock
   const stickyRef = React.useRef(null);
   const chromeState = useChromeAutoHide(reading, undefined, () => stickyRef.current);
   React.useEffect(() => {

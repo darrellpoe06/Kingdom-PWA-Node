@@ -148,7 +148,7 @@ describe('at the table', () => {
     expect(button('Save and choose clothes').disabled).toBe(true);
     await type(field('First name'), ' Cy ');
     await press(button('Save and choose clothes'));
-    expect(addPerson.mock.calls[0][1]).toEqual({ first_name: 'Cy', last_name: '', reach: '', staying: 'unknown', place: '', how_known: '', sizes: '' });
+    expect(addPerson.mock.calls[0][1]).toMatchObject({ first_name: 'Cy', last_name: '', nickname: '', phone: '', street: '', staying: 'unknown', from_church: false });
     expect(box.textContent).toContain('What is Cy taking?');
   });
   it('writes down what came in, and the next bag starts with who brought it', async () => {

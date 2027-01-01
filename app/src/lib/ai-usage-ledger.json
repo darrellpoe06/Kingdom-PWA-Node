@@ -4683,6 +4683,21 @@
       "notes": ""
     },
     {
+      "id": "dr-2654",
+      "date": "2027-01-01",
+      "task": "Time really spent on each lesson is kept, and a person's page says which lessons were read, skimmed or only answered, with every sort and pick",
+      "drs": [
+        "DR-2654"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 30,
+      "notes": ""
+    },
+    {
       "id": "l684-he-shall-stand-before-kings",
       "date": "2026-12-30",
       "task": "Lesson train 34: L684 from an app row (Raye Montague)",
@@ -10940,6 +10955,21 @@
       "notes": ""
     },
     {
+      "id": "clothes-ministry-speaks",
+      "date": "2027-01-01",
+      "task": "The clothes ministry speaks it and keeps the record",
+      "drs": [
+        "DR-2648"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 30,
+      "notes": ""
+    },
+    {
       "id": "dr-2025-the-61-quiz-questions",
       "date": "2026-12-17",
       "task": "61 quiz questions in 18 tower lessons now rest on a verse",
@@ -11946,6 +11976,22 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 6,
       "notes": "Measured the voice gate against its own repair: three shapes are refused AND left untouched, so a row burns every remaining attempt rather than one. The church name is the one of them decided by the rule already in force (DR-1672); the other three are Darrell's open ruling on #3026."
+    },
+    {
+      "id": "every-library-is-counted",
+      "date": "2027-01-01",
+      "task": "The day by the clock; every library counted",
+      "drs": [
+        "DR-2645",
+        "DR-2647"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
     },
     {
       "id": "sov97-the-staff-of-this-broken-reed",
@@ -13572,6 +13618,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 4,
       "notes": "Proven to catch: pressing View all puts every card in the grid; on the real largest topic one press draws all."
+    },
+    {
+      "id": "own-harvest",
+      "date": "2027-01-01",
+      "task": "The harvest comes from our own words",
+      "drs": [
+        "DR-2650"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 40,
+      "notes": ""
     },
     {
       "id": "ll512-this-is-my-infirmity-psalm-77-as-a-pattern-of-lament-sorrow",
@@ -16840,6 +16901,21 @@
       "costUsd": null,
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "type-or-speak",
+      "date": "2027-01-01",
+      "task": "Type or speak in every box",
+      "drs": [
+        "DR-2649"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 12,
       "notes": ""
     },
     {

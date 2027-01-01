@@ -45,9 +45,9 @@ export const SURFACE_HELP = {
     helpTopic: 'books:legal',
   },
   'church:harvest': {
-    what: 'The coverage ledger — every ingested service recording and what it has (and has not yet) been mined into, so no Sunday or Wednesday is wasted.',
-    where: 'The video_harvests ledger joined over your real corpus (choir_sermons + choir_songs); every ✦ is a harvest verified against actual app data, never painted.',
-    how: 'Recordings are filed by service date, newest first; orphans (nothing pulled yet) surface so you can confirm coverage. Jump to any month to audit a period.',
+    what: 'Every service we have on video and what each one gave: its points, the scriptures read, stories, questions, music and the call to give, each to be heard where it was said.',
+    where: 'The words of each service, kept in our own database, read by our own house with plain rules. No AI and nobody outside reads them.',
+    how: 'Tap a service to see what it gave, and a time to hear it. Use Find what was said to look through every service at once.',
     helpTopic: 'church:harvest',
   },
 };

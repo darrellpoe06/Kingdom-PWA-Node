@@ -9,25 +9,18 @@
 // never the goal; it is how far along the way a person has walked.
 import React, { useEffect, useMemo, useState } from 'react';
 import { fetchLearnerRecords } from '../lib/learner-records-sync.js';
+import { fetchReadingDays } from '../lib/reading-clock.js';
+import LessonsReport from './LessonsReport.jsx';
 import { recordedLessonTitle } from '../lib/recorded-lesson-title.js';
-import { lessonHere } from '../lib/lesson-here.js';
 import { lessonsWalked, walkedLine } from '../lib/lessons-walked.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 
-// The first rows shown before the reader asks for every one.
-const FIRST = 12;
 // After a read that did not get through, how long before each next try.
 export const WALK_RETRY_MS = Object.freeze([1500, 5000, 15000]);
 
 export default function LessonsWalked({ userId, compact = false }) {
-  const [st, setSt] = useState({ phase: 'loading', records: [], reason: '' });
-  // EVERY RECORD CAN BE SEEN (Darrell 2026-12-19, on a person's record with
-  // 151 lessons: "The 139 records I want to be able to see!!!!!!"). The rows
-  // were all read already; the list showed the first 12 and said "and 139
-  // more" as words with nothing to press. Now that line opens the whole list,
-  // and a line at its end folds it back to the first 12.
-  const [all, setAll] = useState(false);
+  const [st, setSt] = useState({ phase: 'loading', records: [], days: [], reason: '' });
   // ONE PERSON'S ROWS, TRIED AGAIN BY ITSELF (DR-2399). Darrell 2026-12-25, on
   // his son's page: "We had a lot of reading done for both kids!!!!" The read
   // asked for everyone's records, gave up once, and the page then said "No
@@ -40,10 +33,12 @@ export default function LessonsWalked({ userId, compact = false }) {
     let timer = null;
     const attempt = async (n) => {
       let r;
-      try { r = await fetchLearnerRecords({ userId, light: true }); } catch (e) { r = { error: e }; }
+      let days = [];
+      // The whole report needs every try and the reading time; the one line needs neither (DR-2654).
+      try { [r, days] = await Promise.all([fetchLearnerRecords({ userId, light: compact }), compact ? [] : fetchReadingDays(userId)]); } catch (e) { r = { error: e }; }
       if (!alive) return;
       const reason = r && r.error ? String(r.error.message || r.error) : ((r && r.skipped) || '');
-      if (!reason) { setSt({ phase: 'ready', records: (r && r.records) || [], reason: '' }); return; }
+      if (!reason) { setSt({ phase: 'ready', records: (r && r.records) || [], days, reason: '' }); return; }
       const again = n < WALK_RETRY_MS.length;
       setSt({ phase: again ? 'again' : 'failed', records: [], reason });
       if (again) timer = setTimeout(() => attempt(n + 1), WALK_RETRY_MS[n]);
@@ -53,7 +48,7 @@ export default function LessonsWalked({ userId, compact = false }) {
     const online = () => { if (alive) setRound((v) => v + 1); };
     window.addEventListener('online', online);
     return () => { alive = false; clearTimeout(timer); window.removeEventListener('online', online); };
-  }, [userId, round]);
+  }, [userId, round, compact]);
   const w = useMemo(() => (st.phase === 'ready' ? lessonsWalked(st.records, userId, { titleOf: recordedLessonTitle }) : null), [st, userId]);
   return (
     <div className="mt-1 border-l-2 border-[#E8E4DC] pl-2" data-testid="lessons-walked">
@@ -72,29 +67,7 @@ export default function LessonsWalked({ userId, compact = false }) {
       {w ? (
         <>
           <p className="text-[0.625rem] text-[#1A1815]" data-testid="lessons-walked-line">{walkedLine(w)}</p>
-          {w.counts.lessons > 0 && !compact ? (
-            <ul className="mt-0.5 space-y-0.5">
-              {(all ? w.lessons : w.lessons.slice(0, FIRST)).map((l) => (
-                <li key={`${l.courseKey}/${l.lessonId}`} className="text-[0.625rem] text-[#1A1815]" data-testid="lessons-walked-row" data-band={l.band}>
-                  <a href={lessonHere({ courseKey: l.courseKey, lessonId: l.lessonId })} className="font-bold underline focus:outline focus:outline-2 focus:outline-[#B85838]">{l.title}</a> <span className="text-[#5A5751]">· {l.courseKey}{l.ageBand ? ` · ${l.ageBand}` : ''} · {l.completed ? 'completed' : 'open'} · {l.attempts > 0 ? `${l.bandLabel} (${l.quizPct}%, ${l.attempts} ${l.attempts === 1 ? 'attempt' : 'attempts'})` : 'not yet tested'}{l.lastAt ? ` · ${l.lastAt}` : ''}</span>
-                </li>
-              ))}
-              {w.lessons.length > FIRST ? (
-                <li>
-                  <button
-                    type="button"
-                    data-testid="lessons-walked-all"
-                    aria-expanded={all}
-                    onClick={() => setAll((v) => !v)}
-                    className="text-[0.625rem] underline text-[#B85838] hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838] py-1"
-                  >
-                    {all ? `Show the first ${FIRST} only` : `Show all ${w.lessons.length} (and ${w.lessons.length - FIRST} more)`}
-                  </button>
-                </li>
-              ) : null}
-            </ul>
-          ) : null}
-          {w.counts.lessons > 0 ? <p className="text-[0.625rem] text-[#5A5751] mt-0.5">Times here are times tested and completed. Each opening is under Everything they opened.</p> : null}
+          {!compact && (w.counts.lessons > 0 || (st.days || []).length > 0) ? <LessonsReport userId={userId} records={st.records} days={st.days} /> : null}
         </>
       ) : null}
     </div>

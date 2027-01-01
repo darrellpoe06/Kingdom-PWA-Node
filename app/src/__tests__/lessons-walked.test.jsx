@@ -10,6 +10,7 @@ import { lessonsWalked, walkedLine } from '../lib/lessons-walked.js';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const H = vi.hoisted(() => ({ records: [], error: null, asked: [] }));
 vi.mock('../lib/learner-records-sync.js', () => ({ fetchLearnerRecords: async (o) => (H.asked.push(o), H.error ? { records: [], error: H.error } : { records: H.records }) }));
+vi.mock('../lib/reading-clock.js', () => ({ fetchReadingDays: async () => [] }));
 vi.mock('../lib/lesson-pipeline.js', () => ({ findLessonInCatalog: (id) => (String(id).endsWith('l197') ? { lessonId: 'l197', courseKey: 'living-lessons', title: 'Think Soberly', number: 'L197' } : null) }));
 
 import LessonsWalked from '../components/LessonsWalked.jsx';
@@ -32,7 +33,7 @@ describe('the walk (pure)', () => {
     expect(w.counts).toEqual({ lessons: 3, completed: 2, attempts: 3, tested: 2, bands: { mastered: 1, strong: 0, passing: 1, working: 0, 'not-yet': 1 } });
     expect(w.byCourse).toEqual([{ courseKey: 'living-lessons', lessons: 2, completed: 1, attempts: 3 }, { courseKey: 'sovereign-ai', lessons: 1, completed: 1, attempts: 0 }]);
     expect(w.byLevel).toEqual([{ level: 'adult', n: 2 }, { level: 'teen', n: 1 }]);
-    expect(walkedLine(w)).toBe('3 lessons walked, 2 completed, across 2 courses · levels: 2 at adult, 1 at teen · tested 2 (1 mastered, 1 passing; 3 attempts) · last 2026-10-08.');
+    expect(walkedLine(w)).toBe('3 lessons walked, 2 completed, across 2 courses · levels: 2 at adult, 1 at teen · tested 2 (1 scored 90% or more, 1 passed; 3 attempts) · last 2026-10-08.');
     expect(walkedLine(lessonsWalked(ROWS, 'u-nobody'))).toBe('No lesson walked yet.');
     expect(lessonsWalked(ROWS, null).counts.lessons).toBe(4);
   });
@@ -52,9 +53,10 @@ describe('the fold, rendered', () => {
     expect(container.textContent).toContain('filled with Yahweh’s perspectives, explicitly, the Highest Authority and Level');
     expect(container.querySelector('[data-testid="lessons-walked-line"]').textContent).toContain('3 lessons walked, 2 completed');
     const rows = Array.from(container.querySelectorAll('[data-testid="lessons-walked-row"]'));
-    expect(rows.map((r) => r.getAttribute('data-band'))).toEqual(['mastered', 'passing', 'not-yet']);
-    expect(rows[0].textContent).toContain('L197 Think Soberly · living-lessons · adult · completed · Mastered (92%, 2 attempts) · 2026-10-08');
-    expect(container.textContent).toContain('Each opening is under Everything they opened');
+    expect(rows.map((r) => r.getAttribute('data-test'))).toEqual(['passed', 'passed', 'none']);
+    expect(rows[0].textContent).toContain('L197 Think Soberly');
+    expect(rows[0].textContent).toContain('Reading not measured');
+    expect(rows[0].textContent).toContain('marked finished');
     await act(async () => root.unmount()); root = null; container.remove();
     await mount({ userId: 'u-me', compact: true });
     expect(container.querySelectorAll('[data-testid="lessons-walked-row"]').length).toBe(0);
@@ -62,20 +64,13 @@ describe('the fold, rendered', () => {
   });
   // Darrell 2026-12-19: "The 139 records I want to be able to see!!!!!!" The
   // list showed 12 of 151 and "and 139 more" was words, not a door.
-  it('every record can be opened: the more-line shows them all and folds back', async () => {
+  it('every record is on the screen, with nothing to press', async () => {
     H.records = Array.from({ length: 30 }, (_, i) => ({ user_id: 'u-me', lesson_id: `x${i}`, course_key: 'living-lessons', age_band: 'adult', completed_at: '2026-10-01T10:00:00Z', quiz_attempts: 0, updated_at: `2026-10-${String(30 - i).padStart(2, '0')}T10:00:00Z` }));
     await mount({ userId: 'u-me' });
     const rows = () => container.querySelectorAll('[data-testid="lessons-walked-row"]').length;
-    expect(rows()).toBe(12);
-    const btn = container.querySelector('[data-testid="lessons-walked-all"]');
-    expect(btn.textContent).toBe('Show all 30 (and 18 more)');
-    expect(btn.getAttribute('aria-expanded')).toBe('false');
-    await act(async () => btn.click());
     expect(rows()).toBe(30);
-    expect(btn.getAttribute('aria-expanded')).toBe('true');
-    expect(btn.textContent).toBe('Show the first 12 only');
-    await act(async () => btn.click());
-    expect(rows()).toBe(12);
+    // Darrell 2027-01-01: "Stop only showing certain sections. Show all of it in when I'm doing reports."
+    expect(container.querySelector('[data-testid="lessons-walked-all"]')).toBe(null);
   });
   it('a short list has no more-line', async () => {
     H.records = ROWS;
@@ -95,10 +90,10 @@ describe('the fold, rendered', () => {
     expect(container.querySelector('[data-testid="lessons-walked-line"]').textContent).toContain('3 lessons walked');
     expect(container.querySelector('[data-testid="lessons-walked-reason"]')).toBeNull();
   });
-  it('asks for this one person, without the exam ledger, and tries again by itself', async () => {
+  it('asks for this one person, with every try, and tries again by itself', async () => {
     H.error = new Error('down');
     await mount({ userId: 'u-me' });
-    expect(H.asked[0]).toEqual({ userId: 'u-me', light: true });
+    expect(H.asked[0]).toEqual({ userId: 'u-me', light: false });
     H.error = null; H.records = ROWS;
     await act(async () => { await new Promise((r) => setTimeout(r, 1700)); });
     expect(H.asked.length).toBe(2);

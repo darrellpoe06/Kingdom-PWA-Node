@@ -11,6 +11,7 @@ import { installGlobalErrorCapture, onRecordedError } from './lib/error-journal.
 import { noteTrouble } from './lib/usage-events.js';
 import { initTextSize } from './lib/text-size.js';
 import { wireDatePickerTap } from './lib/date-picker-tap.js';
+import { watchForBoxes } from './lib/speak-anywhere-boot.js';
 import { captureInstallPrompt } from './lib/install-app.js';
 import { startDmNotifications } from './lib/dm-notify.js';
 import { startArrivalsWatch } from './lib/arrivals-watch.js';
@@ -104,6 +105,11 @@ initTextSize();
 // delegated listener covers every date/datetime field on every surface and
 // every standalone boot, current and future. See lib/date-picker-tap.js.
 wireDatePickerTap();
+
+// Tap any box and a Speak button is there beside typing, in every app, current
+// and future, except for passwords and numbers nobody should say out loud
+// (DR-2649). Nothing loads until somebody goes into a box.
+watchForBoxes(window);
 
 // New-message awareness beyond the Messages tab (Darrell 2026-08-22: "do the
 // users get notifications?"): the tab title carries a "(N)" unread badge and

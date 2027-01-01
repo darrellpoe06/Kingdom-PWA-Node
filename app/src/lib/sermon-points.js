@@ -90,6 +90,9 @@ export function sayPoint(text) {
 // =============================================================================
 export function pointsFromHarvest(harvestRow, { limit = 8 } = {}) {
   const lessons = harvestRow?.harvests?.lessons;
+  // Read by the house (DR-2650): the outline as it was heard, with its verses and the second each point began.
+  if (Array.isArray(lessons?.points) && lessons.points.length)
+    return lessons.points.slice(0, 12).map((p, i) => ({ n: i + 1, text: tidyClaim(p.text, 200), scriptures: Array.isArray(p.scriptures) ? p.scriptures : [], at: Number.isFinite(p.at) ? p.at : null }));
   const refs = Array.isArray(lessons?.refs) ? lessons.refs.filter((r) => typeof r === 'string' && r.trim()) : [];
   if (!refs.length) return [];
   const out = [];

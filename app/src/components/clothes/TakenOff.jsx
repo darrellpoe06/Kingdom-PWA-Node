@@ -1,7 +1,7 @@
 // Everything that was ever taken off: what it was, who took it off and when. One tap puts it back. Nothing leaves this list (DR-2644).
 import React, { useCallback, useEffect, useState } from 'react';
 import { WHO_FOR, dayWords, plainWhy, putBack, takenOff } from '../../lib/clothes-ministry.js';
-import { SIZED, START, WHOSE, loadChoices, keepChoices, missingFromStart, withThing } from '../../lib/clothes-choices.js';
+import { SIZED, START, WHOSE, colorsMissingFromStart, loadChoices, keepChoices, missingFromStart, withColor, withThing } from '../../lib/clothes-choices.js';
 import { churchDateKey } from '../../lib/home-week.js';
 import { BTN, CARD } from '../wall/wall-look.js';
 
@@ -17,6 +17,8 @@ export function offWords({ kind, was, who }) {
     const [s, k] = String(was.k).split('.');
     return `Size ${was.w} (${[WHOSE[k], SIZED[s]].filter(Boolean).join(', ')})`;
   }
+  if (kind === 'note') return `A note from ${dayWords(was.noted_on)}: ${was.body.length > 120 ? `${was.body.slice(0, 120)}…` : was.body || 'a picture'}`;
+  if (kind === 'color') return `${was.w}, a color on the list`;
   return `${was.w}, on the list to tap`;
 }
 
@@ -55,6 +57,12 @@ export default function TakenOff({ io = ROADS, onBack }) {
   // What the list began with and no longer shows, where no record was kept yet (before today).
   const waits = new Set(rows.filter((r) => r.kind === 'thing' && !r.back_at).map((r) => r.was.w.toLowerCase()));
   const first = list?.ok ? missingFromStart(list.choices, START).filter((t) => !waits.has(t.w.toLowerCase())) : [];
+  const offColors = new Set(rows.filter((r) => r.kind === 'color' && !r.back_at).map((r) => r.was.w.toLowerCase()));
+  const colors = list?.ok ? colorsMissingFromStart(list.choices).filter((c) => !offColors.has(c.toLowerCase())) : [];
+  const began = [
+    ...first.map((t) => ({ w: t.w, kind: 'thing', with: withThing(list.choices, t.w, t.s) })),
+    ...colors.map((w) => ({ w, kind: 'color', with: withColor(list.choices, w) })),
+  ];
   return (
     <div className={`${CARD} space-y-3`} data-testid="taken-off">
       <h3 className="text-lg font-bold">Taken off</h3>
@@ -62,7 +70,7 @@ export default function TakenOff({ io = ROADS, onBack }) {
       <p role="status" className={said ? 'text-base font-semibold' : 'sr-only'}>
         {said}
       </p>
-      {!rows.length && !first.length && <p className="text-base">Nothing has been taken off.</p>}
+      {!rows.length && !began.length && <p className="text-base">Nothing has been taken off.</p>}
       <ul className="space-y-2 list-none p-0">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#5A5751] pb-2">
@@ -79,17 +87,17 @@ export default function TakenOff({ io = ROADS, onBack }) {
                 disabled={busy}
                 className={`${BTN} focus:outline`}
                 aria-label={`Put back ${offWords(r)}`}
-                onClick={() => back(() => io.putBack(r.id), r.was.what || r.was.w)}
+                onClick={() => back(() => io.putBack(r.id), r.was.what || r.was.w || 'Your note')}
               >
                 Put it back
               </button>
             )}
           </li>
         ))}
-        {first.map((t) => (
-          <li key={t.w} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#5A5751] pb-2">
+        {began.map((t) => (
+          <li key={t.kind + t.w} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#5A5751] pb-2">
             <span className="text-base">
-              <span className="block font-semibold">{t.w}, on the list to tap</span>
+              <span className="block font-semibold">{offWords({ kind: t.kind, was: t })}</span>
               <span className="block">It was on the list we started with.</span>
             </span>
             <button
@@ -97,7 +105,7 @@ export default function TakenOff({ io = ROADS, onBack }) {
               disabled={busy}
               className={`${BTN} focus:outline`}
               aria-label={`Put back ${t.w}`}
-              onClick={() => back(() => io.keepChoices({ church: list.church, choices: withThing(list.choices, t.w, t.s), at: list.at }), t.w)}
+              onClick={() => back(() => io.keepChoices({ church: list.church, choices: t.with, at: list.at }), t.w)}
             >
               Put it back
             </button>
