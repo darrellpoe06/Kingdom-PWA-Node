@@ -11,6 +11,10 @@
 
 DR-2590 knew a sign-in name only when it had a number in it, and only on the account it came from. His son's had no number, and a second one was kept on another of his accounts. The list to message also showed every account a person has, his own second one included.
 
+## What was measured
+
+On the live record: 36 accounts. Three belong to his son and two to him, already joined. Eight seats held a sign-in name while the person's own name was known.
+
 ## Decision
 
 1. One lower-case word with no space is how a sign-in name looks. It gives way whenever the person's own name is known on any account of theirs. A full name comes before half of one.
@@ -19,6 +23,10 @@ DR-2590 knew a sign-in name only when it had a number in it, and only on the acc
 4. A person's card and picture are the same whichever of their accounts is asked for.
 5. A message carries its sender's name, so the phone that rings says it too.
 6. One rule in the database is asked by every list, seat and team (0485).
+
+## Impact
+
+Everybody who is written to, seated on a team or looked up is found by name. It decides nothing about who may write to whom.
 
 ## Gaps
 

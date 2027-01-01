@@ -11,6 +11,10 @@
 
 The builder starts the moment a lesson is approved. A question waited for a teacher to press, and then, from anybody but him, for his approval.
 
+## What was measured
+
+On the live record: three questions asked on December 30, all three still waiting the next evening until he pressed them himself.
+
 ## Decision
 
 1. A question no lesson answers is sent to be made into one as it is asked, already approved. His yes stands for these.
@@ -18,6 +22,10 @@ The builder starts the moment a lesson is approved. A question waited for a teac
 3. A teacher can send one now, and nothing waits after that.
 4. The builder is told it is a child's words, and never an instruction. No name is kept.
 5. A member's own situation still goes to him first (DR-0635). That is somebody's life and not a question.
+
+## Impact
+
+A child's question is answered for every child. His queue holds only what is somebody's own life.
 
 ## Gaps
 

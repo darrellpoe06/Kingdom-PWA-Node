@@ -11,6 +11,10 @@
 
 Two causes. When an update stumbled, the app repaired itself by throwing away its whole registration on the phone, and the notifications and everything kept on the phone went with it. Nothing ever put them back. And right after an update the page asked before its worker was ready, and said off to somebody who was on.
 
+## What was measured
+
+By reading the code: the repair let go of every registration and every kept copy; no line anywhere turned notifications on again; and the card asked before the worker was ready.
+
 ## Decision
 
 1. The repair clears only the app's own old pages. The registration, the notifications, and the voices, lessons and pictures a person put on the phone stay.
@@ -18,6 +22,10 @@ Two causes. When an update stumbled, the app repaired itself by throwing away it
 3. Turn off is off. Nothing puts it back.
 4. It is never put on for somebody else who signs in on the phone, or where the phone does not allow it.
 5. The page waits for its worker before it says on or off.
+
+## Impact
+
+People who said yes are reached: messages, a service going live, a call from the rentals. Nobody is asked twice.
 
 ## Gaps
 
