@@ -384,43 +384,11 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  # Probe: what landed, and the speed of a learned voice. Counts and seconds only. Sealed.
-  echo "---LANDED---"
-  psql_q "SELECT string_agg(left(fname,4), ' ' ORDER BY fname) FROM public._sovereign_replay WHERE fname >= '0497'"
-  psql_q "DO \$w\$ DECLARE cal jsonb; u uuid; BEGIN
-    SELECT m.user_id INTO u FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE m.role='owner' GROUP BY m.user_id ORDER BY count(*) DESC LIMIT 1;
-    PERFORM set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true); PERFORM set_config('role','authenticated',true);
-    cal := public.calendar_things('2027-01-01','2027-12-31'); PERFORM set_config('role','none',true);
-    PERFORM set_config('probe.out', (SELECT string_agg(k||'='||n, ' ') FROM (SELECT x->>'kind' k, count(*) n FROM jsonb_array_elements(cal->'things') x GROUP BY 1 ORDER BY 1) q)||' not_read='||(cal->>'not_read'), true); END \$w\$; SELECT current_setting('probe.out')"
-  echo "---VOICE---"; T=$(mktemp -d); cat > $T/t.py <<'PYE'
-import json,glob,os,time,threading,urllib.request,io,wave
-H='/volume1/PoeTech/voice-clone'
-se=sorted([p for p in glob.glob(H+'/se/*.pt') if '_base' not in p],key=os.path.getmtime)
-J=json.load(open('/volume1/PoeTech/repos/Kingdom-PWA-Node/app/public/bible/kjv/Proverbs.json'))['chapters']
-V=[v for v in J[14] if v][:20]
-sha=os.path.basename(se[0])[:-3]
-done=[None]*len(V); dur=[0]*len(V); nxt=[0]; L=threading.Lock(); t0=time.time(); bad=[0]
-def lane():
-    while True:
-        with L:
-            i=nxt[0]; nxt[0]+=1
-        if i>=len(V): return
-        for k in range(8):
-            try:
-                r=urllib.request.Request('http://127.0.0.1:8774/speak',data=json.dumps({'text':V[i],'speed':1.5,'reference_sha':sha}).encode(),headers={'Content-Type':'application/json'})
-                w=wave.open(io.BytesIO(urllib.request.urlopen(r,timeout=60).read())); dur[i]=w.getnframes()/w.getframerate(); break
-            except Exception as e: bad[0]+=1; time.sleep(.5)
-        done[i]=time.time()-t0
-th=[threading.Thread(target=lane) for _ in range(2)]; [t.start() for t in th]; [t.join() for t in th]
-for lead in (1,2,3):
-    at=max(done[:lead]); g=[]
-    for i in range(len(V)):
-        if done[i]>at: g.append(round(done[i]-at,1)); at=done[i]
-        at+=dur[i]
-    print('lead',lead,'start',round(max(done[:lead]),1),'silences',g)
-print('voices',len(se),'speech',round(sum(dur),1),'work',round(max(done),1),'refused',bad[0])
-PYE
-  timeout 110 python3 $T/t.py; rm -rf $T; uptime
+  echo "---FLYERS---"
+  psql_q "SELECT max(fname) FROM public._sovereign_replay"
+  psql_q "SELECT o.title||' | days='||count(*)||' with flyer='||count(o.picture_site)||' | '||min(o.week_of)||' to '||max(o.week_of) FROM public.ministry_ops o WHERE o.ministry='calendar' AND o.archived_at IS NULL AND (o.title ~* 'griefshare|reading program|family fun') GROUP BY o.title ORDER BY 1"
+  psql_q "SELECT 'open to everybody, Jan 22: '||coalesce(string_agg(x->>'title','; '),'none') FROM jsonb_array_elements(public.community_calendar('colg','2027-01-22','2027-01-22')) x"
+  ls -la --time-sync=x /dev/null >/dev/null 2>&1; ls -lt /volume1/PoeTech/*/church-site.seen /volume1/PoeTech/*/*/church-site.seen 2>/dev/null | head -3; date
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
