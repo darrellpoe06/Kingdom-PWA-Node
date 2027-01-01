@@ -11,6 +11,7 @@ import struct
 import tempfile
 import threading
 import time
+import types
 import unittest
 
 import live_eye
@@ -143,7 +144,7 @@ class TheLine(unittest.TestCase):
         self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SlowComputer)
         self.srv.asked, self.srv.let_go_at = 0, None
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
-        self.base = "http://127.0.0.1:%d" % self.srv.server_port
+        self.base = f"http://127.0.0.1:{self.srv.server_port}"
         self.was, live_eye.place = live_eye.place, lambda url: True
         self.streaming = False
         self.eye = live_eye.Eye(
@@ -205,13 +206,15 @@ class EveryRoad(unittest.TestCase):
     """No road may reach a church computer without the eye. A new one that forgets fails here."""
 
     # These name a church computer and never ask it for work, each with why.
-    NO_WORK = {
-        "gpu-scheduler/live_eye.py": "the eye itself",
-        "nas-research/install.sh": "asks which address answers; the forwarder does the work, through the eye",
-        "voice-studio/install.sh": "asks which address answers; the forwarder does the work, through the eye",
-        "nas-lesson-voice/install.sh": "says where the words are made; the python does it, through the eye",
-        "nas-loops/loops/scribe-transcribe.sh": "hands the address to the consumer, which goes through the eye",
-    }
+    NO_WORK = types.MappingProxyType(
+        {
+            "gpu-scheduler/live_eye.py": "the eye itself",
+            "nas-research/install.sh": "asks which address answers; the forwarder does the work, through the eye",
+            "voice-studio/install.sh": "asks which address answers; the forwarder does the work, through the eye",
+            "nas-lesson-voice/install.sh": "says where the words are made; the python does it, through the eye",
+            "nas-loops/loops/scribe-transcribe.sh": "hands the address to the consumer, which goes through the eye",
+        }
+    )
 
     def test_PROVEN_TO_CATCH_every_road_that_names_a_church_computer_goes_through_the_eye(
         self,
