@@ -14,14 +14,31 @@ const sub = (endpoint, key = POINT) => ({
   getKey: () => new Uint8Array([1]).buffer,
 });
 const phone = (held, permission = 'granted') => {
-  const w = { localStorage: window.localStorage, navigator: { serviceWorker: {}, userAgent: 'phone' }, PushManager: function P() {}, Notification: { permission, requestPermission: vi.fn(async () => permission) } };
+  const w = {
+    localStorage: window.localStorage,
+    navigator: { serviceWorker: {}, userAgent: 'phone' },
+    PushManager: function P() {},
+    Notification: { permission, requestPermission: vi.fn(async () => permission) },
+  };
   w.Notification.permission = permission;
-  const reg = { scope: 'https://poetech.us/lovecorner/app/', pushManager: { getSubscription: vi.fn(async () => held), subscribe: vi.fn(async () => sub('new')) } };
+  const reg = {
+    scope: 'https://poetech.us/lovecorner/app/',
+    pushManager: { getSubscription: vi.fn(async () => held), subscribe: vi.fn(async () => sub('new')) },
+  };
   return { w, reg };
 };
 const db = (rows = []) => {
   const saved = [];
-  const q = { select: () => q, eq: () => q, limit: async () => ({ data: rows, error: null }), upsert: (r) => { saved.push(r); return Object.assign(Promise.resolve({ error: null, data: [r] }), { select: async () => ({ data: [r], error: null }) }); }, delete: () => q };
+  const q = {
+    select: () => q,
+    eq: () => q,
+    limit: async () => ({ data: rows, error: null }),
+    upsert: (r) => {
+      saved.push(r);
+      return Object.assign(Promise.resolve({ error: null, data: [r] }), { select: async () => ({ data: [r], error: null }) });
+    },
+    delete: () => q,
+  };
   return { saved, from: () => q };
 };
 const go = (p, supabase, userId = 'me') => keepPushOn({ registration: p.reg, supabase, vapidPublicKey: KEY, instanceId: 'church', userId, win: p.w });
