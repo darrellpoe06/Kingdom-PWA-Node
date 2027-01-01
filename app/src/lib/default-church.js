@@ -99,7 +99,7 @@ export const weeklyServices = (church) => {
   const own = (church?.services || []).filter(placed);
   return own.length || !isOurs(church) ? own : COLG_DEFAULT_CHURCH.services;
 };
-// Announced since that record was written. Ari's own book of what is coming takes this over (DR-2628).
+// Announced since that record was written. Ari's own book of what is coming takes this over.
 const SINCE = [
   { id: 'evt-new-years-eve-2026', name: 'New Year’s Eve Service', date: '2026-12-31', time: '10:30 PM', place: '312 E. Bradley Ave, Champaign', detail: '' },
 ];
