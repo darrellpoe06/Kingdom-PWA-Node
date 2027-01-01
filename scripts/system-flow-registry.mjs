@@ -956,6 +956,13 @@ const NODES = [
     writes: [{ res: 'db:choir_songs', token: 'choir_songs' }],
     seeds: ['songbook'],
   }),
+  rider('service:service-harvest', 'infra/nas-harvest/harvest.py', {
+    id: 'service-harvest', name: 'The house harvests its own services (DR-2650)',
+    purpose: 'Reads each service once from its own words, by plain rules, and keeps its points, scriptures, stories, questions and music with the second each was said.',
+    reads: [{ res: 'db:video_transcripts', token: 'service_harvest_owed' }, { res: 'db:choir_sermons', token: 'service_harvest_owed' }],
+    writes: [{ res: 'db:service_moments', token: 'service_harvest_keep' }, { res: 'db:video_harvests', token: 'service_harvest_keep' }],
+    seeds: ['harvest-ledger', 'sermon-reader'],
+  }),
   // DR-1132: email stops being the one lesson lane that bypasses the app's own
   // inbox. A sibling of church-mail below, deliberately — same brakes, same
   // shape, a different mailbox and a different table.
@@ -1209,8 +1216,8 @@ const NODES = [
   }),
   app('app/src/components/HarvestLedger.jsx', {
     id: 'harvest-ledger', name: 'Harvest ledger',
-    purpose: 'What each service yielded — songs, points, words — recorded against its video.',
-    reads: [{ res: 'db:video_transcripts', file: 'app/src/lib/harvest-ledger.js' }, { res: 'db:video_harvests', file: 'app/src/lib/harvest-ledger.js' }],
+    purpose: 'What each service gave, heard where it was said, and finding what was said in any of them.',
+    reads: [{ res: 'db:video_transcripts', file: 'app/src/lib/service-finds.js', token: "'service_words_find'" }, { res: 'db:service_moments', file: 'app/src/lib/service-finds.js' }, { res: 'db:video_harvests', file: 'app/src/lib/harvest-ledger.js' }],
     writes: [{ res: 'db:video_harvests', file: 'app/src/lib/harvest-ledger.js', token: "from('video_harvests').insert" }],
     seeds: ['sermon-reader'],
   }),
@@ -3465,7 +3472,7 @@ const CHAINS = [
   { id: 'prompts', name: 'Prompt history', nodes: ['one-voice', 'prompt-history'] },
   { id: 'ops', name: 'Operations queue', nodes: ['ops-queue', 'ops-runner', 'ops-queue-health', 'ops-surface'] },
   { id: 'models', name: 'Ask the models', nodes: ['chat-pane', 'agent-consumer'] },
-  { id: 'sermons', name: 'Transcripts → sermons → The Word', nodes: ['choir-dates', 'transcript-trickle', 'transcript-backfill', 'video-stats', 'service-views', 'content-sync', 'sermon-store', 'sermon-reader', 'harvest-ledger', 'scripture-web', 'library', 'songbook', 'harvest-health', 'corpus-reconcile'] },
+  { id: 'sermons', name: 'Transcripts → sermons → The Word', nodes: ['choir-dates', 'transcript-trickle', 'transcript-backfill', 'video-stats', 'service-views', 'content-sync', 'sermon-store', 'sermon-reader', 'service-harvest', 'harvest-ledger', 'scripture-web', 'library', 'songbook', 'harvest-health', 'corpus-reconcile'] },
   { id: 'family-key', name: 'The family key', nodes: ['family-key', 'bridge-provision', 'nas-photos', 'voice-studio', 'books-taxes'] },
   { id: 'health', name: 'Site health → incidents → operations readout', nodes: ['site-health', 'level-witness', 'node-availability', 'harvest-health', 'ops-queue-health', 'ops-surface', 'ops-board', 'openclaw-tower', 'openclaw-tower-surface'] },
   { id: 'decisions', name: 'Decision readouts, the flow proof and the operations board', nodes: ['decision-board', 'flow-proof', 'ops-board', 'flow-surface'] },

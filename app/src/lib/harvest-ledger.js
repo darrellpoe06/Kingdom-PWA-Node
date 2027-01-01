@@ -66,35 +66,38 @@ export function transcriptsByVideo(rows) {
 // rest. Returns the full harvestLedgerSummary plus the raw harvest rows (so the
 // surface can edit a row by id).
 export async function fetchLedger() {
-  const [sermonsRes, harvestsRes, songsRes, transcriptsRes] = await Promise.all([
+  // NO TRANSCRIPT CROSSES TO A PHONE TO BE COUNTED (DR-2650). The house reads each
+  // service once and keeps what it found (0495); this asks for that, in one light
+  // read. It used to pull every word of every service and mine them here, each time.
+  const churchId = await churchInstanceId().catch(() => null);
+  const [sermonsRes, boardRes, songsRes] = await Promise.all([
     supabase.from('choir_sermons').select('*'),
-    supabase.from('video_harvests').select('*'),
+    churchId ? supabase.rpc('service_harvest_board', { p_instance: churchId }) : { data: null, error: { message: 'no church' } },
     supabase.from('choir_songs').select('*'),
-    // The transcript source (0058). Select only what buildLedger needs. Degrades
-    // to [] if the table isn't migrated yet (older cloud) — the ledger then shows
-    // the fromRow harvests exactly as before (the ~22% floor), never throwing.
-    supabase.from('video_transcripts').select('video_id,text'),
   ]);
   if (sermonsRes.error) console.warn('[harvest-ledger] sermons fetch failed:', sermonsRes.error);
-  if (harvestsRes.error) console.warn('[harvest-ledger] harvests fetch failed:', harvestsRes.error);
+  if (boardRes.error) console.warn('[harvest-ledger] harvest board fetch failed:', boardRes.error);
   if (songsRes.error) console.warn('[harvest-ledger] songs fetch failed:', songsRes.error);
-  if (transcriptsRes.error) console.warn('[harvest-ledger] transcripts fetch failed:', transcriptsRes.error);
 
   const sermons = (sermonsRes.data || []).map(toSermonShape);
-  const harvestRows = (harvestsRes.data || []).map(toHarvestShape);
+  const harvestRows = (boardRes.data?.rows || []).map(toHarvestShape);
   const songs = (songsRes.data || []).map(toLinkedSongShape);
-  const transcripts = transcriptsByVideo(transcriptsRes.data);
-
-  // Passing transcripts is what un-freezes the % past 22%: buildLedger ->
-  // deriveSignals lights the fromTranscript harvests for every video that has one.
-  const summary = buildLedger({ sermons, harvests: harvestRows, songs, transcripts });
+  const summary = buildLedger({ sermons, harvests: harvestRows, songs });
   // Index raw harvest rows by video so the surface can resolve an existing row id.
   const rawByVideo = {};
   for (const h of harvestRows) rawByVideo[h.videoId] = h;
-  // Corpus-wide transcript coverage — the observable stall signal (how many
-  // videos still owe a transcript). Never a silent hang: the surface shows it.
-  const transcribedVideos = Object.keys(transcripts).length;
-  return { ...summary, rawByVideo, transcribedVideos };
+  const known = new Map((boardRes.data?.words || []).map((w) => [w.v, w]));
+  const rows = summary.rows.map((r) => ({ ...r, words: known.get(r.videoId) || null }));
+  const count = (f) => rows.filter(f).length;
+  return {
+    ...summary,
+    rows,
+    rawByVideo,
+    boardRead: !boardRes.error, // the counts below mean something only when it was
+    transcribedVideos: count((r) => r.words?.has),
+    read: count((r) => r.words?.read),
+    timed: count((r) => r.words?.has && r.words.timed),
+  };
 }
 
 // Subscribe to the ledger: initial load + a live recompute whenever any of the
@@ -105,6 +108,12 @@ export function subscribeLedger(onChange) {
   const refresh = () => {
     fetchLedger().then((ledger) => { if (!cancelled) onChange(ledger); });
   };
+  // The house may keep many services in one pass: many changes are one look again.
+  let soon = null;
+  const refreshSoon = () => {
+    clearTimeout(soon);
+    soon = setTimeout(() => { if (!cancelled) refresh(); }, 3000);
+  };
   (async () => {
     const session = await currentSession();
     if (!session || cancelled) return;
@@ -112,13 +121,14 @@ export function subscribeLedger(onChange) {
     for (const table of ['video_harvests', 'choir_sermons', 'choir_songs', 'video_transcripts']) {
       const ch = supabase
         .channel(`harvest-ledger-${table}`)
-        .on('postgres_changes', { event: '*', schema: 'public', table }, refresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table }, refreshSoon)
         .subscribe();
       channels.push(ch);
     }
   })();
   return function unsubscribe() {
     cancelled = true;
+    clearTimeout(soon);
     for (const ch of channels) supabase.removeChannel(ch);
   };
 }

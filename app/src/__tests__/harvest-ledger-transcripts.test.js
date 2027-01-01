@@ -41,20 +41,14 @@ describe('transcriptsByVideo — only real transcripts count', () => {
   });
 });
 
-describe('fetchLedger wiring guard — the un-freeze must stay wired', () => {
-  it('fetchLedger selects the transcript source (video_transcripts)', () => {
-    expect(LEDGER_SRC).toMatch(/from\(['"]video_transcripts['"]\)/);
+describe('fetchLedger wiring guard — the words reach the ledger (DR-2650)', () => {
+  // The house reads each service once (0495) and the ledger asks for what it found. Pulling
+  // every transcript to a phone to mine it there, each time, is the thing that must not return.
+  it('asks for what the house found, and never pulls the words themselves', () => {
+    expect(LEDGER_SRC).toMatch(/rpc\('service_harvest_board'/);
+    expect(LEDGER_SRC).not.toMatch(/from\(['"]video_transcripts['"]\)/);
   });
-
-  it('fetchLedger hands transcripts to buildLedger (not the frozen 3-arg call)', () => {
-    // The regression that froze the % was buildLedger({ sermons, harvests, songs })
-    // with no transcripts. Require the transcripts key in the buildLedger call.
-    const call = LEDGER_SRC.match(/buildLedger\(\{[^}]*\}\)/s);
-    expect(call, 'buildLedger call not found').toBeTruthy();
-    expect(call[0]).toMatch(/transcripts/);
-  });
-
-  it('the transcript table is streamed live (subscribeLedger)', () => {
-    expect(LEDGER_SRC).toMatch(/'video_transcripts'/);
+  it('the harvest and the words are both followed live', () => {
+    expect(LEDGER_SRC).toMatch(/'video_harvests', 'choir_sermons', 'choir_songs', 'video_transcripts'/);
   });
 });

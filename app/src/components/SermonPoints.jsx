@@ -6,6 +6,7 @@
 import React from 'react';
 import VerseChips from './VerseChips.jsx';
 import { sayPoint } from '../lib/sermon-points.js';
+import { hearAt, mmss } from '../lib/service-finds.js';
 
 const SERIF = { fontFamily: '"Fraunces", serif' };
 const BTN =
@@ -27,7 +28,8 @@ export function PointsButton({ bundle, open, onToggle }) {
   );
 }
 
-export default function SermonPoints({ bundle }) {
+/** `videoId`: where a point that carries its second can be heard. The app's own player opens it (DR-2643). */
+export default function SermonPoints({ bundle, videoId = '' }) {
   const points = (bundle && bundle.points) || [];
   if (!points.length) return null;
   return (
@@ -54,6 +56,15 @@ export default function SermonPoints({ bundle }) {
                     </li>
                   ))}
                 </ul>
+              )}
+              {videoId && Number.isFinite(p.at) && (
+                <a
+                  href={hearAt(videoId, p.at)}
+                  aria-label={`Hear it at ${mmss(p.at)}: ${sayPoint(p.text)}`}
+                  className="inline-flex items-center min-h-[44px] text-sm underline text-[#5A6E3D] focus:outline focus:outline-2 focus:outline-[#B85838]"
+                >
+                  Hear it at {mmss(p.at)}
+                </a>
               )}
               <VerseChips className="mt-2" refs={[...new Set([...(p.scriptures || []), ...(p.subpoints || []).flatMap((s) => s.scriptures || [])])]} />
             </div>

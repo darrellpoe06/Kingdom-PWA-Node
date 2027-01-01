@@ -758,11 +758,12 @@ export const HELP = {
   'church:harvest': {
     title: 'Harvest',
     tag: 'No service recording lost — every video fans out.',
-    what: 'Harvest is the coverage ledger that makes sure no service recording is wasted. From one transcript a single recording fans out into sermon, songs, lessons, Scripture, testimony, and more — and the ledger flags anything that was missed.',
+    what: 'Harvest reads every service we have from its own words, in our own house, and keeps what it gave: points, scriptures, stories, questions, music and the call to give, each with the minute it happened.',
     how: [
-      'Watch the ledger for recordings that have been harvested.',
-      'Spot orphans — recordings whose pieces have not been pulled yet.',
-      'Confirm coverage so the value of each Sunday is fully captured.',
+      'Tap a service, then tap a time to hear it right there.',
+      'Type or speak into Find what was said to look through every service at once.',
+      'A new service is read by itself within minutes of its words arriving, about two days after the service.',
+      'Whoever runs it can still mark something by hand, and that mark stays.',
     ],
     why: 'Every recording is seed. Harvesting all of it — and proving none was dropped — multiplies one service into a week of nourishment.',
     section: 'church',

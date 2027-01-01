@@ -100,6 +100,10 @@ CAPTION_GRACE_DAYS = 4
 # RECHECK_HOURS old, so a late caption track is picked up the day it lands.
 RECHECK_DAYS = 30
 RECHECK_HOURS = 20
+# AND AFTER THAT MONTH, ONCE A MONTH FOR GOOD (DR-2650). 122 services still had no
+# words on 2027-01-01, most last asked weeks before. One ask a month costs four
+# requests a day, and a track YouTube adds later is never missed.
+LATE_RECHECK_HOURS = 30 * 24
 
 # Exception class names that are durable verdicts about the video itself
 # (mirrors transcript-backfill-ci.py; verified against youtube-transcript-api's
@@ -181,7 +185,8 @@ def within_caption_grace(service_date, now_ms=None, grace_days=CAPTION_GRACE_DAY
 
 def recheck_due(service_date, fetched_at, now_s=None, days=RECHECK_DAYS, hours=RECHECK_HOURS):
     """True when a recorded no-caption verdict should be asked again: the video
-    is at most `days` old and the last ask is at least `hours` old (an unknown
+    is at most `days` old and the last ask is at least `hours` old, or it is
+    older and was last asked a month ago (an unknown
     last ask counts as old). An unknown or unparseable service date is False --
     an undated video never loops. `now_s` is epoch seconds (tests inject it)."""
     if not service_date:
@@ -192,7 +197,7 @@ def recheck_due(service_date, fetched_at, now_s=None, days=RECHECK_DAYS, hours=R
         return False
     now = now_s if now_s is not None else time.time()
     if now - vid_epoch > days * 86400:
-        return False
+        hours = max(hours, LATE_RECHECK_HOURS)
     if not fetched_at:
         return True
     try:
