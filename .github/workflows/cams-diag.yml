@@ -6,25 +6,12 @@ jobs:
     runs-on: house
     timeout-minutes: 5
     steps:
-      - name: Stop our lesson write on the livestream card
-        env: { NAS_SSH_KEY: "${{ secrets.NAS_SSH_KEY }}" }
+      - name: Does it stay off? Look for three minutes, and unload if it comes back.
         run: |
           set +e
-          umask 077; K=$(mktemp); printf '%s\n' "$NAS_SSH_KEY" > "$K"
           U=http://100.72.5.90:11434
-          n() { curl -s -m 8 $U/api/ps | python3 -c 'import json,sys; m=json.load(sys.stdin).get("models") or []; print(len(m), "loaded,", sum(x.get("size_vram",0) for x in m)//1048576, "MB of the card")' 2>/dev/null || echo "does not answer"; }
-          echo "ours before: $(n)"
-          ssh -i "$K" -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=12 dpoe@100.70.190.47 'sh -s' <<'EOS' 2>/dev/null
-          k=0
-          for p in $( (ss -tnp 2>/dev/null; netstat -tnp 2>/dev/null) | grep -E "(100\.72\.5\.90|192\.168\.1\.73):11434" | grep -oE "pid=[0-9]+|[0-9]+/" | tr -dc "0-9\n" | sort -u); do
-            c=$(tr "\0" " " < /proc/$p/cmdline)
-            case "$c" in *lesson_build*|*lesson_writ*) kill $p && k=$((k+1)) && echo "ours stopped: a lesson build";; *) echo "ours held by: $(basename "$(echo "$c" | awk "{print \$2}")")";; esac
+          for i in 1 2 3 4 5 6 7; do
+            curl -s -m 8 $U/api/ps | python3 -c 'import json,sys; m=json.load(sys.stdin).get("models") or []; print("ours now:", len(m), "loaded,", sum(x.get("size_vram",0) for x in m)//1048576, "MB")' 2>/dev/null || echo "ours now: the program is closed"
+            for m in $(curl -s -m 8 $U/api/ps | python3 -c 'import json,sys; [print(x["name"]) for x in (json.load(sys.stdin).get("models") or [])]' 2>/dev/null); do curl -s -m 10 $U/api/generate -d "{\"model\":\"$m\",\"keep_alive\":0}" -o /dev/null; done
+            sleep 25
           done
-          echo "ours stopped count $k; connections open: $( (ss -tn 2>/dev/null || netstat -tn) | grep -cE "(100\.72\.5\.90|192\.168\.1\.73):11434")"
-          EOS
-          sleep 5
-          for m in $(curl -s -m 8 $U/api/ps | python3 -c 'import json,sys; [print(x["name"]) for x in (json.load(sys.stdin).get("models") or [])]' 2>/dev/null); do
-            curl -s -m 20 $U/api/generate -d "{\"model\":\"$m\",\"keep_alive\":0}" -o /dev/null
-          done
-          sleep 5; echo "ours after: $(n)"
-          rm -f "$K"
