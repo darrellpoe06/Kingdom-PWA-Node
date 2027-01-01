@@ -49,6 +49,7 @@ import AudienceSlide from './AudienceSlide.jsx';
 import ScreenSides, { CleanControls, leaveWholeScreen, sideTapped, wholeScreen } from './ScreenSides.jsx';
 import { addStood, leaveOut, withStood } from '../lib/word-stood.js';
 import WordPicker from './WordPicker.jsx';
+import { useMonitorChoice } from './ChooseMonitor.jsx';
 import { useSlideSize, sizeSays, SLIDE_SIZE_STEPS } from '../lib/slide-size.js';
 import {
   FOLLOW_ALONG_ENABLED, makeFollowCode, createFollowBroadcaster, followLink,
@@ -568,6 +569,14 @@ export default function Presenter({
     // {ready} handshake is the real sync; this is a belt for slow first paint).
     [250, 750, 1500].forEach((ms) => setTimeout(() => sendCurrent(), ms));
   }, [sendCurrent]);
+  // With more than one monitor, the class screen goes to the one chosen (DR-2613).
+  const [pickAudience, chooseMonitor] = useMonitorChoice({
+    what: 'the class screen',
+    address: `${window.location.origin}${window.location.pathname}?audience=1`,
+    name: 'poe-audience',
+    onHere: openAudience,
+    onOpened: (w) => { winRef.current = w; setAudienceState('open'); },
+  });
 
   const blankAudience = useCallback(() => {
     blankRef.current = true;
@@ -1031,20 +1040,20 @@ export default function Presenter({
           {slidesOrWord}
           {wordPicker}
           <strong style={{ flexBasis: '100%', fontFamily: '"Fraunces", serif', fontSize: '0.875rem', marginTop: 4 }}>Two screens? Class screen (projector):</strong>
-          {audienceState === 'closed' && <button type="button" onClick={openAudience} style={btn.ghost}>Open class screen →</button>}
+          {audienceState === 'closed' && <button type="button" onClick={pickAudience} style={btn.ghost}>Open class screen →</button>}
           {audienceState !== 'closed' && audienceState !== 'blocked' && (
             <>
               <span style={{ fontSize: '0.8125rem', color: '#5A6E3D' }}>● {audienceState === 'blank' ? 'holding slide up' : 'live & synced'}</span>
               {audienceState === 'blank'
                 ? <button type="button" onClick={resumeAudience} style={btn.base}>Resume</button>
                 : <button type="button" onClick={blankAudience} style={btn.ghost}>Blank screen</button>}
-              <button type="button" onClick={openAudience} style={btn.ghost}>Re-open</button>
+              <button type="button" onClick={pickAudience} style={btn.ghost}>Re-open</button>
             </>
           )}
           {audienceState === 'blocked' && (
             <span style={{ fontSize: '0.8125rem', color: '#7A1F1F' }}>
               Popup blocked — allow popups for this site, then{' '}
-              <button type="button" onClick={openAudience} style={{ ...btn.ghost, display: 'inline' }}>try again</button>.
+              <button type="button" onClick={pickAudience} style={{ ...btn.ghost, display: 'inline' }}>try again</button>.
             </span>
           )}
           <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: '#5A5751', fontFamily: '"JetBrains Mono", monospace' }}>
@@ -1301,6 +1310,7 @@ export default function Presenter({
           <button type="button" onClick={() => go(1)} disabled={atEnd} style={{ ...btn.base, flex: 2, minHeight: 56, fontSize: '0.875rem', opacity: atEnd ? 0.4 : 1 }}>Next →</button>
         </div>
       </div>
+      {chooseMonitor}
     </div>
   );
 }

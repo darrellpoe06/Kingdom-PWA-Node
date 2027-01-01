@@ -12,6 +12,7 @@ import { useSlideSize, sizeSays, SLIDE_SIZE_STEPS } from '../lib/slide-size.js';
 import WordPicker from './WordPicker.jsx';
 import ScreenSides, { CleanControls, leaveWholeScreen, sideTapped, wholeScreen } from './ScreenSides.jsx';
 import WordSlide from './WordSlide.jsx';
+import { useMonitorChoice } from './ChooseMonitor.jsx';
 
 const BTN = 'min-h-[44px] px-3 text-sm font-semibold border focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
 
@@ -99,11 +100,22 @@ function Panel({ passage, onClose }) {
     return () => window.removeEventListener('keydown', key);
   }, []);
 
+  const audience = `${window.location.origin}${window.location.pathname}?audience=1`;
   const openScreen = () => {
-    const w = window.open(`${window.location.origin}${window.location.pathname}?audience=1`, 'poe-audience', 'width=1280,height=720');
+    const w = window.open(audience, 'poe-audience', 'width=1280,height=720');
     win.current = w;
     setScreen(w ? 'open' : 'blocked');
   };
+  const [pickScreen, chooseMonitor] = useMonitorChoice({
+    what: 'the Word',
+    address: audience,
+    name: 'poe-audience',
+    onHere: openScreen,
+    onOpened: (w) => {
+      win.current = w;
+      setScreen('open');
+    },
+  });
   const sizeAt = SLIDE_SIZE_STEPS.findIndex((s) => s.key === room.size);
   const sizes = (dark) => (
     <span className="flex items-center gap-1">
@@ -146,7 +158,7 @@ function Panel({ passage, onClose }) {
       </div>
       <WordPicker start={passage} onSlide={setSlide} stepRef={step} />
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={openScreen} data-testid="project-word-screen" className={`${BTN} border-[#1A1815] bg-[#1A1815] text-white`}>
+        <button type="button" onClick={pickScreen} data-testid="project-word-screen" className={`${BTN} border-[#1A1815] bg-[#1A1815] text-white`}>
           {screen === 'live' ? 'Open the screen again' : 'Second screen'}
         </button>
         <button type="button" onClick={() => setHere(true)} data-testid="project-word-here" className={`${BTN} border-[#1A1815] bg-white`}>
@@ -160,6 +172,7 @@ function Panel({ passage, onClose }) {
           {says}
         </span>
       </div>
+      {chooseMonitor}
       {here && slide && (
         <div
           className="fixed inset-0 z-[70] flex flex-col bg-[#14110E] text-[#FAF8F4]"
