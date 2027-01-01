@@ -17,7 +17,10 @@ await step('flyer', async () => {
   await p.getByRole('button', { name: 'List' }).first().click(); await wait(1500);
   await p.evaluate(() => [...document.querySelectorAll('main button')].find((b) => /Haircuts/.test(b.textContent)).click()); await wait(1500);
   await p.screenshot({ path: 'look/thing.png' });
-  link = await p.evaluate(() => (document.body.innerHTML.match(/\/lovecorner\/flyer\/[\w-]+/) || [''])[0]);
+  console.log('thing:', await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /Send this flyer/.test(x.textContent)); return (b ? b.closest('section,article,div').innerText : 'no send button; ' + document.querySelector('main').innerText.slice(300, 1500)).replace(/\n+/g, ' / '); }));
+  await p.evaluate(() => { navigator.share = undefined; window.__c = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.__c = t; } } }); [...document.querySelectorAll('button')].find((x) => /Send this flyer/.test(x.textContent))?.click(); });
+  await wait(1500);
+  link = await p.evaluate(() => ((window.__c + document.body.innerHTML).match(/\/lovecorner\/flyer\/[\w-]+/) || [''])[0]);
   const html = await (await fetch(`https://poetech.us${link}`)).text();
   return `${link} ${(html.match(/<meta property="og:[^>]+>/g) || []).join(' ')}`;
 });
