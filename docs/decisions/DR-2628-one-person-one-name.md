@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-31
 - **Declared by:** Darrell
-- **Extends:** DR-2473 (one person, one account), DR-2590 (the list says their names), DR-0342 (profiles)
+- **Extends:** DR-2473 (one person, one account), DR-2590 (the list says their names), DR-0342 (profiles), DR-2328 (who may write to whom)
 
 ## Context
 
@@ -15,7 +15,7 @@ DR-2590 knew a sign-in name only when it had a number in it, and only on the acc
 
 1. One lower-case word with no space is how a sign-in name looks. It gives way whenever the person's own name is known on any account of theirs. A full name comes before half of one.
 2. A name somebody wrote is never replaced, and a name nobody gave is never made up.
-3. The list to message shows each person once, on the account they used last, and never the reader's own other account.
+3. Who may write to whom is DR-2328's rule, unchanged. The list to message shows each person once, on the account they used last, and never the reader's own other account.
 4. A person's card and picture are the same whichever of their accounts is asked for.
 5. A message carries its sender's name, so the phone that rings says it too.
 6. One rule in the database is asked by every list, seat and team (0485).

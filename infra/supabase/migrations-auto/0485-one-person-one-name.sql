@@ -40,8 +40,9 @@ REVOKE ALL ON FUNCTION public.name_for_a_seat(uuid, text, text) FROM PUBLIC, ano
 
 -- The list Access and every team are picked from (0470) asks the same one rule.
 DO $$
-DECLARE src text := pg_get_functiondef('public.list_instance_members(uuid)'::regprocedure); is_now text;
+DECLARE src text := pg_get_functiondef(to_regprocedure('public.list_instance_members(uuid)')); is_now text;
 BEGIN
+  IF src IS NULL THEN RETURN; END IF;
   IF position('name_for_a_seat' IN src) = 0 THEN
     is_now := regexp_replace(src, 'CASE WHEN public\.invited_name_ok\(im\.display_name, u\.email::text\) THEN im\.display_name ELSE coalesce\(public\.name_they_gave\(im\.user_id\), im\.display_name\) END',
       'public.name_for_a_seat(im.user_id, im.display_name, im.honor_title)');
@@ -69,8 +70,9 @@ GRANT EXECUTE ON FUNCTION public.list_dm_contacts() TO authenticated;
 
 /* A person's card is the same whichever of their accounts is asked for: the picture and the words of the one that has them. */
 DO $$
-DECLARE src text := pg_get_functiondef('public.get_profile(uuid)'::regprocedure); is_now text;
+DECLARE src text := pg_get_functiondef(to_regprocedure('public.get_profile(uuid)')); is_now text;
 BEGIN
+  IF src IS NULL THEN RETURN; END IF;
   IF position('accounts_of_person' IN src) = 0 THEN
     is_now := replace(src, 'SELECT * INTO p FROM profiles WHERE profiles.user_id = other;',
       'SELECT * INTO p FROM profiles WHERE profiles.user_id = ANY (accounts_of_person(other)) ORDER BY (profiles.photo_thumb IS NULL), (profiles.user_id = other) DESC, profiles.updated_at DESC LIMIT 1;');
@@ -88,8 +90,11 @@ BEGIN
   RETURN NEW;
 END $$;
 REVOKE ALL ON FUNCTION public.a_message_says_their_name() FROM PUBLIC, anon, authenticated;
-DROP TRIGGER IF EXISTS a_message_says_their_name ON public.direct_messages;
-CREATE TRIGGER a_message_says_their_name BEFORE INSERT ON public.direct_messages FOR EACH ROW EXECUTE FUNCTION public.a_message_says_their_name();
+DO $$ BEGIN
+  IF to_regclass('public.direct_messages') IS NULL THEN RETURN; END IF;
+  DROP TRIGGER IF EXISTS a_message_says_their_name ON public.direct_messages;
+  CREATE TRIGGER a_message_says_their_name BEFORE INSERT ON public.direct_messages FOR EACH ROW EXECUTE FUNCTION public.a_message_says_their_name();
+END $$;
 
 -- Every seat that still holds a sign-in name today, and each team row that copied it.
 UPDATE public.instance_members m SET display_name = m.display_name WHERE public.name_for_a_seat(m.user_id, m.display_name, m.honor_title) IS DISTINCT FROM m.display_name;
@@ -135,8 +140,11 @@ EXCEPTION WHEN OTHERS THEN
   RETURN NULL; -- the question is kept whatever happens here, and is waiting where the teachers see it
 END $$;
 REVOKE ALL ON FUNCTION public.a_question_starts_a_lesson() FROM PUBLIC, anon, authenticated;
-DROP TRIGGER IF EXISTS a_question_starts_a_lesson ON public.lesson_questions;
-CREATE TRIGGER a_question_starts_a_lesson AFTER INSERT ON public.lesson_questions FOR EACH STATEMENT EXECUTE FUNCTION public.a_question_starts_a_lesson();
+DO $$ BEGIN
+  IF to_regclass('public.lesson_questions') IS NULL THEN RETURN; END IF;
+  DROP TRIGGER IF EXISTS a_question_starts_a_lesson ON public.lesson_questions;
+  CREATE TRIGGER a_question_starts_a_lesson AFTER INSERT ON public.lesson_questions FOR EACH STATEMENT EXECUTE FUNCTION public.a_question_starts_a_lesson();
+END $$;
 
 /* A teacher sends one now. It is approved as it goes: nothing waits for a second yes. */
 CREATE OR REPLACE FUNCTION public.question_to_lesson(p_id uuid) RETURNS boolean
@@ -156,6 +164,6 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.question_to_lesson(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.question_to_lesson(uuid) TO authenticated;
-SELECT public.questions_start_lessons();
+DO $$ BEGIN IF to_regclass('public.lesson_questions') IS NOT NULL AND to_regprocedure('public.lesson_governor_emails()') IS NOT NULL THEN PERFORM public.questions_start_lessons(); END IF; END $$;
 COMMIT;
 NOTIFY pgrst, 'reload schema';
