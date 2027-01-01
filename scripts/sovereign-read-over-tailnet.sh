@@ -385,22 +385,11 @@ elif [ "$MODE" = "church" ]; then
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
   # Probe: what our lesson writer did on New Year's Eve. Sealed. No words of anybody's teaching.
-  python3 - <<'PY'
-import json,glob,os,time
-D='/volume1/PoeTech/lesson-builder/'
-def small(o,d=0):
-    if isinstance(o,dict): return {k:small(v,d+1) for k,v in list(o.items())[:40]} if d<4 else '{%d}'%len(o)
-    if isinstance(o,list): return [small(x,d+1) for x in o[:3]]+(['+%d'%(len(o)-3)] if len(o)>3 else []) if d<4 else '[%d]'%len(o)
-    return (o[:110]+'~') if isinstance(o,str) and len(o)>110 else o
-for f in sorted(glob.glob(D+'versions/*.json'),key=os.path.getmtime):
-    m=os.path.getmtime(f)
-    if 1798756000<m<1798792000:
-        j=json.load(open(f)); print('##',time.strftime('%H:%M:%S',time.localtime(m)),os.path.basename(f)[:8]); print(json.dumps(small(j))[:2600])
-b=json.load(open(D+'bell.json')); print('BELL',json.dumps(small(b))[:1500])
-print('LIMIT',open(D+'model-limited.json').read()[:200],open(D+'numbers.json').read()[:200])
-print(os.listdir(D+'worktrees'))
-PY
-  for p in $(pgrep -f lesson_builder.py); do ps -o pid,lstart,etime,args -p $p 2>/dev/null | tail -1 | cut -c1-200; done
+  cat /volume1/PoeTech/lesson-builder/status.json | cut -c1-1500
+  psql_q "SELECT left(id::text,8)||' | '||to_char(created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' | '||coalesce(array_to_string(tags,' '),'') FROM public.agent_inbox WHERE id::text LIKE ANY(ARRAY['9e07cc11%','1e66c23f%','6580ef00%'])"
+  psql_q "SELECT to_char(x.created_at AT TIME ZONE 'America/Chicago','HH24:MI:SS')||' '||x.writer||' '||left(x.build_id::text,8)||' '||left(x.teaching_row_id::text,8)||' '||coalesce(x.elapsed_ms,0)||' '||left(coalesce(x.error,''),120) FROM public.lesson_versions x WHERE x.created_at > '2026-12-31 17:30-06' ORDER BY x.created_at"
+  ls -la --time-style=full-iso /volume1/PoeTech/lesson-builder/worktrees | cut -c1-160
+  date; ps -ef 2>/dev/null | grep -i lesson | grep -v grep | cut -c1-200 | head
   ls -la /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/gpu-scheduler/state/
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
