@@ -1,0 +1,53 @@
+# keep-files (DR-2621): what Darrell sends goes to the house storage and onto his shelf in the app.
+# The parcel waits on its own branch, locked to a key only the house storage holds; scripts/keep-in-poetech.mjs sends it and
+# removes the branch after. This log is public: it says counts and nothing else. Started by hand or by a session, never a timer.
+name: keep-files
+on:
+  workflow_dispatch:
+    inputs:
+      parcel:
+        description: 'The parcel branch (kept/...), or empty to print the public key'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-files
+  cancel-in-progress: false
+
+jobs:
+  keep:
+    runs-on: house
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Join the tailnet (ephemeral)
+        uses: ./.github/actions/join-tailnet
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          authkey: ${{ secrets.TS_AUTHKEY }}
+      - name: Bring the parcel
+        if: inputs.parcel != ''
+        env:
+          PARCEL: ${{ inputs.parcel }}
+        run: |
+          case "$PARCEL" in kept/*[!a-z0-9/-]*) echo "::error::not a parcel branch"; exit 1 ;; kept/?*) ;; *) echo "::error::not a parcel branch"; exit 1 ;; esac
+          git fetch -q --depth 1 origin "refs/heads/$PARCEL"
+          mkdir -p "$RUNNER_TEMP/parcel"
+          git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/parcel"
+      - name: Keep it on the house storage
+        env:
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+          PARCEL: ${{ inputs.parcel }}
+        run: |
+          set -o pipefail
+          umask 077
+          K="$RUNNER_TEMP/keep_key"; trap 'rm -rf "$K" "$RUNNER_TEMP/parcel"' EXIT
+          printf '%s\n' "$NAS_SSH_KEY" > "$K"
+          SSH="ssh -i $K -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 dpoe@poetech.tail5a2f35.ts.net"
+          $SSH 'umask 077; mkdir -p /volume1/PoeTech/kept && cat > /volume1/PoeTech/kept/.keep.py' < infra/nas-kept/keep.py
+          RUN='PATH=/usr/local/bin:/opt/bin:/usr/bin:/bin:$PATH python3 /volume1/PoeTech/kept/.keep.py'
+          if [ -z "$PARCEL" ]; then $SSH "$RUN key"; else cat "$RUNNER_TEMP"/parcel/part-* | $SSH "$RUN keep"; fi
