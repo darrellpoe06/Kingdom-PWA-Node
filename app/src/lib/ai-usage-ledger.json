@@ -2476,6 +2476,21 @@
       "notes": "Scaffolded by new-lesson.mjs; 122 verses filled from the corpus; band shares fixed after first draft failed."
     },
     {
+      "id": "chairs-already-there-2026-12-31",
+      "date": "2026-12-31",
+      "task": "A movie night opens with the chairs already set",
+      "drs": [
+        "DR-2625"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "dev9-hidden-coupling-review",
       "date": "2026-12-01",
       "task": "Development lesson 9 on hidden coupling, and a measured review of the six kinds in this house",
@@ -3505,6 +3520,21 @@
       "wallClockHours": 0.36,
       "estimateWithoutAiHours": 8,
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
+      "id": "regular-calendar-2026-12-31",
+      "date": "2026-12-31",
+      "task": "A regular calendar: month squares, 7 days, 5 days, a day",
+      "drs": [
+        "DR-2626"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
     },
     {
       "id": "ll284-credit-where-credit-is-due",

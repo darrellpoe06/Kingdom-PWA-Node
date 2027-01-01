@@ -1,6 +1,6 @@
-// The four ways to look at it: month, week, list and timeline (DR-2618).
-import React from 'react';
-import { addDays, laneOf, marks, monthGrid, nowAt, onDay, partsOf, timeline, weekStart } from '../../lib/live-calendar.js';
+// The ways to look at it: a regular calendar (month, seven days, five days, a day; DR-2626), a list and a timeline (DR-2618).
+import React, { useEffect, useRef, useState } from 'react';
+import { addDays, allDayOf, blocksOf, clockWords, daysOf, hoursOf, laneOf, marks, minutesOf, monthGrid, nowAt, onDay, partsOf, timeline } from '../../lib/live-calendar.js';
 import { DAY_NAMES, longDate } from '../../lib/church-calendar.js';
 import { RING } from '../wall/wall-look.js';
 import { flags, timeWords } from './CalendarThing.jsx';
@@ -43,76 +43,187 @@ export function DayList({ list, day, onPick, empty = 'Nothing on this day.' }) {
   );
 }
 
+/** A month of squares. What is on a day is in its square; tap the square and the day drops open under its week. */
 export function MonthView({ list, day, today, onDay: pickDay, onPick }) {
   const rows = monthGrid(partsOf(day));
+  const [shut, setShut] = useState(false);
+  const tap = (k) => {
+    setShut(k === day && !shut);
+    pickDay(k);
+  };
   return (
-    <div>
-      <table className="w-full table-fixed border-collapse bg-white" data-testid="calendar-month">
-        <thead>
-          <tr>
-            {DAY_NAMES.map((d) => (
-              <th key={d} scope="col" className="text-sm font-semibold text-[#1A1815] py-1">
-                <abbr title={d} className="no-underline">
-                  {d.slice(0, 3)}
-                </abbr>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={r.find(Boolean) || i}>
+    <table className="w-full table-fixed border-collapse bg-white" data-testid="calendar-month">
+      <thead>
+        <tr>
+          {DAY_NAMES.map((d) => (
+            <th key={d} scope="col" className="text-sm font-semibold text-[#1A1815] py-2">
+              <abbr title={d} className="no-underline">
+                {d.slice(0, 3)}
+              </abbr>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <React.Fragment key={r.find(Boolean) || i}>
+            <tr>
               {r.map((k, j) => {
                 if (!k) return <td key={j} className="border border-[#E8E4DC] bg-[#FAF8F4]" />;
                 const here = onDay(list, k);
+                const open = k === day && !shut;
                 return (
-                  <td key={k} className="border border-[#E8E4DC] p-0 align-top">
+                  <td key={k} className="border border-[#E8E4DC] p-0 align-top h-px">
                     <button
                       type="button"
-                      aria-pressed={k === day}
+                      aria-expanded={open}
                       aria-label={`${longDate(k)}, ${here.length === 1 ? '1 thing' : `${here.length} things`}`}
-                      className={`w-full min-h-[64px] md:min-h-[112px] p-1 text-left align-top flex flex-col ${k === day ? 'bg-[#1A1815] text-white' : 'bg-white text-[#1A1815]'} ${RING} focus:outline`}
-                      onClick={() => pickDay(k)}
+                      className={`w-full h-full min-h-[72px] sm:min-h-[108px] p-1 text-left flex flex-col text-[#1A1815] ${open ? 'bg-[#FAF8F4] border-2 border-[#1A1815]' : 'bg-white border-2 border-transparent'} ${RING} focus:outline`}
+                      onClick={() => tap(k)}
                     >
-                      <span className={`text-base ${k === today ? 'font-bold underline' : ''}`}>{partsOf(k).day}</span>
-                      {here.length > 0 && <span className="text-sm md:hidden">{here.length}</span>}
-                      <span className="hidden md:block w-full">
+                      <span
+                        className={`inline-flex items-center justify-center min-w-[28px] h-7 px-1 text-base ${k === today ? 'bg-[#1A1815] text-white font-bold rounded-full' : ''}`}
+                      >
+                        {partsOf(k).day}
+                      </span>
+                      {/* A phone's square has no room for names: a bar for each thing, and how many. */}
+                      <span className="sm:hidden w-full mt-auto" aria-hidden="true">
                         {here.slice(0, 3).map((o) => (
-                          <span key={`${o.key}:${o.on}`} className={`block text-sm truncate pl-1 ${faded(o)}`} style={look(o)}>
+                          <span key={`${o.key}:${o.on}`} data-bar className="block h-[5px] mb-[3px]" style={{ background: COLOR[o.group] }} />
+                        ))}
+                        {here.length > 3 && <span className="block text-sm leading-none">+{here.length - 3}</span>}
+                      </span>
+                      <span className="hidden sm:block w-full mt-1">
+                        {here.slice(0, 3).map((o) => (
+                          <span key={`${o.key}:${o.on}`} className={`block text-sm truncate pl-1 mb-0.5 ${faded(o)}`} style={look(o)}>
+                            {o.clock ? `${clockWords(o.clock).replace(':00', '').replace(' ', '').toLowerCase()} ` : ''}
                             {o.title}
                           </span>
                         ))}
-                        {here.length > 3 && <span className="block text-sm">and {here.length - 3} more</span>}
+                        {here.length > 3 && <span className="block text-sm font-semibold">and {here.length - 3} more</span>}
                       </span>
                     </button>
                   </td>
                 );
               })}
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <h3 className="text-lg font-semibold text-[#1A1815] mt-4 mb-2">{longDate(day)}</h3>
-      <DayList list={list} day={day} onPick={onPick} />
-    </div>
+            {r.includes(day) && !shut && (
+              <tr>
+                <td colSpan={7} className="border-2 border-[#1A1815] p-3" data-testid="calendar-open-day">
+                  <h3 className="text-lg font-semibold text-[#1A1815] mb-2">{longDate(day)}</h3>
+                  <DayList list={list} day={day} onPick={onPick} />
+                </td>
+              </tr>
+            )}
+          </React.Fragment>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
-export function WeekView({ list, day, today, onPick }) {
-  const start = weekStart(day);
+const TALL = 60; // one hour
+/** Hours down the side and days across, as on any calendar. `look`: 'day', 'five' (Monday to Friday) or 'seven'. */
+export function HoursView({ list, look: which, day, today, clock, onDay: pickDay, onPick }) {
+  const days = daysOf(which, day);
+  const [first, last] = hoursOf(list, days);
+  const top = (m) => ((Math.max(first * 60, Math.min(last * 60, m)) - first * 60) / 60) * TALL;
+  const now = minutesOf(clock);
+  const box = useRef(null);
+  const at = days.indexOf(day);
+  useEffect(() => {
+    const el = box.current?.querySelectorAll('[data-day-head]')[at];
+    // Only when the chosen day is out of sight: a week that fits is never pushed aside.
+    if (el && el.offsetLeft + el.offsetWidth > box.current.clientWidth) box.current.scrollLeft = Math.max(0, el.offsetLeft - 64);
+  }, [at, which]);
+  // A day with things side by side is given more room, so each name can be read; the page itself never moves sideways.
+  const room = (k) => Math.max(which === 'seven' ? 5 : 3.75, Math.min(9, 4.5 * Math.max(0, ...blocksOf(list, k).map((b) => (b.cols > 1 ? b.cols : 0)))));
+  const grid = { gridTemplateColumns: `3.5rem ${days.map((k) => `minmax(${room(k)}rem, 1fr)`).join(' ')}` };
+  const wide = days.some((k) => allDayOf(list, k).length);
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-7 gap-3" data-testid="calendar-week">
-      {DAY_NAMES.map((name, i) => {
-        const k = addDays(start, i);
-        return (
-          <section key={k} aria-label={longDate(k)}>
-            <h3 className={`text-base font-semibold mb-1 px-2 py-1 ${k === today ? 'bg-[#1A1815] text-white' : 'text-[#1A1815]'}`}>
-              {name} {partsOf(k).day}
-            </h3>
-            <DayList list={list} day={k} onPick={onPick} empty="Nothing." />
-          </section>
-        );
-      })}
+    <div>
+      <div
+        ref={box}
+        className="overflow-x-auto bg-white border border-[#1A1815] relative"
+        data-testid={`calendar-${which}`}
+        tabIndex={0}
+        role="region"
+        aria-label="Hours of the day"
+      >
+        <div className="grid" style={grid}>
+          <span className="sticky left-0 z-20 bg-white border-b border-[#1A1815]" />
+          {days.map((k) => (
+            <button
+              key={k}
+              type="button"
+              data-day-head
+              aria-pressed={k === day}
+              aria-label={longDate(k)}
+              className={`min-h-[52px] border-l border-b border-[#1A1815] text-center ${k === day ? 'bg-[#1A1815] text-white' : 'bg-white text-[#1A1815]'} ${RING} focus:outline`}
+              onClick={() => pickDay(k)}
+            >
+              <span className="block text-sm">{DAY_NAMES[new Date(`${k}T00:00:00Z`).getUTCDay()].slice(0, 3)}</span>
+              <span className={`block text-lg leading-tight ${k === today ? 'font-bold underline' : 'font-semibold'}`}>{partsOf(k).day}</span>
+            </button>
+          ))}
+          {wide && <span className="sticky left-0 z-20 bg-white border-b border-[#1A1815] text-sm text-[#1A1815] p-1">All day</span>}
+          {wide &&
+            days.map((k) => (
+              <span key={k} className="border-l border-b border-[#1A1815] p-0.5 min-w-0">
+                {allDayOf(list, k).map((o) => (
+                  <button
+                    key={`${o.key}:${o.on}`}
+                    type="button"
+                    className={`block w-full min-h-[36px] text-left text-sm px-1 mb-0.5 truncate bg-white text-[#1A1815] border border-[#E8E4DC] ${faded(o)} ${RING} focus:outline`}
+                    style={look(o)}
+                    onClick={() => onPick(o)}
+                  >
+                    {o.title}
+                  </button>
+                ))}
+              </span>
+            ))}
+          <span className="sticky left-0 z-20 bg-white relative" style={{ height: (last - first) * TALL }}>
+            {Array.from({ length: last - first }, (_, i) => (
+              <span key={i} className="absolute right-1 text-sm text-[#1A1815] whitespace-nowrap" style={{ top: i * TALL + 1 }}>
+                {clockWords(`${String(first + i).padStart(2, '0')}:00`).replace(':00', '')}
+              </span>
+            ))}
+          </span>
+          {days.map((k) => (
+            <div key={k} className={`relative border-l border-[#1A1815] ${k === today ? 'bg-[#FAF8F4]' : ''}`} style={{ height: (last - first) * TALL }} data-column={k}>
+              {Array.from({ length: last - first }, (_, i) => (
+                <span key={i} aria-hidden="true" className="absolute left-0 right-0 border-t border-[#E8E4DC]" style={{ top: i * TALL }} />
+              ))}
+              {k === today && now !== null && now >= first * 60 && now <= last * 60 && (
+                <span aria-hidden="true" data-testid="calendar-now" className="absolute left-0 right-0 border-t-2 border-[#B85838] z-10" style={{ top: top(now) }} />
+              )}
+              {blocksOf(list, k).map((b) => (
+                <button
+                  key={b.o.key}
+                  type="button"
+                  aria-label={`${b.o.title}, ${longDate(k)}, ${timeWords(b.o)}`}
+                  className={`absolute flex flex-col justify-start text-left text-white text-sm leading-tight px-1 py-0.5 overflow-hidden ${faded(b.o)} ${RING} focus:outline`}
+                  style={{
+                    top: top(b.from) + 1,
+                    height: Math.max(32, top(b.to) - top(b.from) - 2),
+                    left: `calc(${(b.col / b.cols) * 100}% + 1px)`,
+                    width: `calc(${100 / b.cols}% - 2px)`,
+                    background: COLOR[b.o.group],
+                    border: b.o.team ? '2px dashed #fff' : 0,
+                  }}
+                  onClick={() => onPick(b.o)}
+                >
+                  <span className="block font-semibold hyphens-auto">{b.o.title}</span>
+                  <span className="block whitespace-nowrap">{clockWords(b.o.clock)}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <h3 className="text-lg font-semibold text-[#1A1815] mt-4 mb-2">{longDate(day)}</h3>
+      <DayList list={list} day={day} onPick={onPick} />
     </div>
   );
 }
