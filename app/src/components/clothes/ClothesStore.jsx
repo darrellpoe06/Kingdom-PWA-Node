@@ -5,7 +5,9 @@ import * as store from '../../lib/clothes-store.js';
 import { WHO_FOR, dayWords } from '../../lib/clothes-ministry.js';
 import { churchDateKey } from '../../lib/home-week.js';
 import { BTN, CARD, FIELD, MAIN, ON } from '../wall/wall-look.js';
+import { whoToWrite } from '../../lib/clothes-giving.js';
 import { LABEL } from './PersonForm.jsx';
+import WriteTo from './WriteTo.jsx';
 
 const FEW = 24;
 const KINDS = [['all', 'Everything'], ...Object.entries(WHO_FOR).filter(([k]) => k !== 'anyone')];
@@ -55,8 +57,11 @@ function Thing({ t, look, onWant, busy }) {
   );
 }
 
-export default function ClothesStore({ io = store, signedIn, onSignIn }) {
+const ROADS = { ...store, whoToWrite };
+
+export default function ClothesStore({ io = ROADS, signedIn, onSignIn }) {
   const [had, setHad] = useState(null);
+  const [write, setWrite] = useState({ people: [] });
   const [looks, setLooks] = useState({});
   const [who, setWho] = useState('all');
   const [words, setWords] = useState('');
@@ -65,6 +70,7 @@ export default function ClothesStore({ io = store, signedIn, onSignIn }) {
   const [busy, setBusy] = useState(false);
   const read = useCallback(async () => {
     const got = await io.readStore();
+    if (got?.chosen.length) io.whoToWrite?.().then((w) => w && setWrite(w));
     if (got) setHad(got);
     else setSaid('We could not open the store. Please try again.');
   }, [io]);
@@ -139,6 +145,7 @@ export default function ClothesStore({ io = store, signedIn, onSignIn }) {
               </li>
             ))}
           </ul>
+          <WriteTo people={write.people} church={write.church} about="About what I chose in the store: " />
         </div>
       )}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Who is it for?">

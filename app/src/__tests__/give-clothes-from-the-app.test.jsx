@@ -113,7 +113,7 @@ describe('what the giver is told', () => {
     await type(field('How many?'), '2');
     await press(button(/I am giving this/));
     expect(io.offerClothes).toHaveBeenCalledWith(
-      { what: 'Winter coat', who_for: 'anyone', size: '', how_many: 2, how: 'dropped_off', note: '', shown: 'church-first' },
+      { what: 'Winter coat', who_for: 'anyone', size: '', how_many: 2, how: 'dropped_off', note: '', shown: 'church-first', day: '', clock: '', where: '' },
       []
     );
     expect(box.querySelector('[role=status]').textContent).toContain('Thank you');

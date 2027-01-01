@@ -70,6 +70,10 @@ const NOTE = {
   servesoon: { title: 'You are serving soon', body: 'Tap to see when and where.', to: '/lovecorner/app/?view=church&sub=ministries' },
   serveoff: { title: 'A time you were serving is called off', body: 'Tap to see your day.', to: '/lovecorner/app/?view=church&sub=ministries' },
   clothespickup: { title: 'We have a time to pick up what you are giving', body: 'Tap to see when.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  clotheswhen: { title: 'A day and place for what you are giving', body: 'Tap to say if it works.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  clothesok: { title: 'The day you chose works', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  clothesplan: { title: 'Somebody giving clothes chose a day', body: 'Tap to say if it works.', to: '/lovecorner/app/?view=church&sub=clothes' },
+  clothesyes: { title: 'The day you chose for clothes works', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=clothes' },
   clotheschosen: {
     title: 'Somebody chose clothes in the store',
     body: 'Tap to see what to keep, and for whom.',

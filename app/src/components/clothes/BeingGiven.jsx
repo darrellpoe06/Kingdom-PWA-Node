@@ -1,23 +1,16 @@
 // What people in the app say they are giving, waiting for whoever runs the ministry to say it came (DR-2608). A yes puts it on the shelf.
 import React, { useEffect, useState } from 'react';
 import { pickupWords } from '../../lib/clothes-giving.js';
-import { WHO_FOR, dayWords } from '../../lib/clothes-ministry.js';
-import { churchDateKey } from '../../lib/home-week.js';
+import { WHO_FOR } from '../../lib/clothes-ministry.js';
 import { BTN, CARD, FIELD, MAIN } from '../wall/wall-look.js';
+import MeetPlan from './MeetPlan.jsx';
 import { LABEL } from './PersonForm.jsx';
+import WriteTo from './WriteTo.jsx';
 
-function Gift({ g, looks, io, run }) {
+function Gift({ g, looks, io, run, church }) {
   const [many, setMany] = useState(String(g.how_many));
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const [day, setDay] = useState('');
-  const [clock, setClock] = useState('');
-  const pickup = async () => {
-    setBusy(true);
-    const r = await run(() => io.setPickup(g.id, day, clock), `${g.name} is told when we are coming.`);
-    setBusy(false);
-    if (r?.ok) (setDay(''), setClock(''));
-  };
   const n = /^\d+$/.test(many.trim()) ? Number(many) : 0;
   const answer = async (yes) => {
     setBusy(true);
@@ -37,7 +30,7 @@ function Gift({ g, looks, io, run }) {
       </p>
       <p className="text-sm">
         {[
-          dayWords(churchDateKey(new Date(g.offered_at))),
+          `Put in ${pickupWords(g.offered_at)}`,
           WHO_FOR[g.who_for],
           g.size && `size ${g.size}`,
           g.how === 'picked_up' ? 'Asks us to pick it up' : 'Bringing it',
@@ -53,24 +46,8 @@ function Gift({ g, looks, io, run }) {
           ) : null
         )}
       </div>
-      {g.how === 'picked_up' && (
-        <div className="space-y-2 border border-[#5A5751] p-3">
-          <p>{g.pickup_at ? `Pickup is ${pickupWords(g.pickup_at)}.` : 'No pickup time yet.'}</p>
-          <div className="grid grid-cols-2 gap-3">
-            <label className={LABEL}>
-              Day
-              <input type="date" className={`${FIELD} focus:outline`} value={day} min={churchDateKey(new Date())} onChange={(e) => setDay(e.target.value)} />
-            </label>
-            <label className={LABEL}>
-              Time
-              <input type="time" className={`${FIELD} focus:outline`} value={clock} onChange={(e) => setClock(e.target.value)} />
-            </label>
-          </div>
-          <button type="button" className={`${BTN} focus:outline`} disabled={busy || !day || !clock} onClick={pickup}>
-            {g.pickup_at ? 'Change the pickup' : 'Set the pickup'}
-          </button>
-        </div>
-      )}
+      <MeetPlan g={g} io={io} run={run} other={g.name} />
+      <WriteTo people={g.giver ? [{ id: g.giver, name: g.name }] : []} church={church} about={`About the ${g.what} you are giving: `} />
       <div className="grid grid-cols-2 gap-3">
         <label className={LABEL}>
           How many came?
@@ -93,7 +70,7 @@ function Gift({ g, looks, io, run }) {
   );
 }
 
-export default function BeingGiven({ gifts, io, run }) {
+export default function BeingGiven({ gifts, io, run, church }) {
   const [looks, setLooks] = useState({});
   const key = gifts.flatMap((g) => g.pictures || []).join('|');
   useEffect(() => {
@@ -107,11 +84,11 @@ export default function BeingGiven({ gifts, io, run }) {
     <div className={`${CARD} space-y-3`}>
       <h3 className="text-lg font-bold">Being given</h3>
       {gifts.length === 0 ? (
-        <p className="text-base">Nothing is waiting. Anybody in the app can give from Ministries, under Clothes Ministry.</p>
+        <p className="text-base">Nothing is waiting. Anybody in the app can give from Ministries, under Clothes Ministry, or here under Give something.</p>
       ) : (
         <ul className="space-y-4">
           {gifts.map((g) => (
-            <Gift key={g.id} g={g} looks={looks} io={io} run={run} />
+            <Gift key={g.id} g={g} looks={looks} io={io} run={run} church={church} />
           ))}
         </ul>
       )}
