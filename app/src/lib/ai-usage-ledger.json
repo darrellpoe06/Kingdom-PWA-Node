@@ -19,6 +19,9 @@
     "claude-opus-5-5": {
       "note": "The Claude Code session model after a mid-session switch (Anthropic). Per-task tokens are not exposed by the harness."
     },
+    "claude-opus-5-6": {
+      "note": "The Claude session model from 2027-01-01 (Anthropic). Per-task tokens are not exposed by the harness."
+    },
     "claude-fable-5-2": {
       "note": "The Claude session model on 2026-11-10 (Anthropic). Per-task tokens are not exposed by the harness."
     },
@@ -13679,6 +13682,21 @@
       "wallClockHours": 0.7,
       "estimateWithoutAiHours": 24,
       "notes": "Darrell asked whether the Square account works too. developer.squareup.com is reachable from the sandbox, so the payment-link, order, webhook-signature and payment shapes were read from Square's reference rather than memory; the one page that did not answer (webhook validation steps) was confirmed by DR-1438's earlier reading. The live round trip waits on a token only the account owner mints."
+    },
+    {
+      "id": "a-flyer-has-its-own-link",
+      "date": "2027-01-01",
+      "task": "A link for each flyer that opens it in the Love Corner app",
+      "drs": [
+        "DR-2638"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll490-treasure-in-the-dwelling-of-the-wise-the-five-thousand",

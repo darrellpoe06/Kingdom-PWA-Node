@@ -31,12 +31,18 @@ The office can put our link in the texts it already sends, and each one brings p
 
 ## Gaps
 
-| where it is used | before | after |
+| Where | What | Next |
 | --- | --- | --- |
-| A flyer in a text | a page with one picture and no way on | the flyer, in the church app; closed |
-| The calendar's open thing | no way to send it | Send this flyer; closed |
-| A flyer that is not on the website | no picture on the calendar | open: the office adds a picture from the phone, re-review 2027-01-02 |
-| Texting the whole list | the texting service | open: ours costs money to send, his to decide, re-review 2027-01-15 |
+| Every surface | The church calendar, in both apps that show it, and the page a text shows | done |
+| Every person | Visitor, member, leader, office | done |
+| Not in the app yet | A flyer that is not on the website: the office adds its picture from the phone | open; re-review: 2027-01-02 |
+| Not in the app yet | Texting a whole list from the app; sending texts costs money, so it is his to decide | open; re-review: 2027-01-15 |
+| What was already there | The calendar opens as it always did with no flyer in the address | kept |
+| What could be lost | Nothing is taken away; the texting service’s own links still work | done |
+| Every road in | The text, the share sheet, a copied link, an old link | done |
+| When it fails | The calendar opens on the day and says so | done |
+| Who watches it | `a-flyer-has-its-own-link.test.jsx` | done |
+| Signed in as them | A visitor on a phone, from a real text, after it lands | open; re-review: 2027-01-02 |
 
 ## Verification
 
