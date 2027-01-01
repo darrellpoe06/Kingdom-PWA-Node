@@ -17,6 +17,7 @@ import {
   seatsWords,
 } from '../../lib/movie-night.js';
 import { BTN, CARD, FIELD, MAIN, ON, RING } from '../wall/wall-look.js';
+import { Practice, SeeTheSeats } from './BeforeANight.jsx';
 import MovieOffice from './MovieOffice.jsx';
 import MovieVote from './MovieVote.jsx';
 import MovieVoteOffice from './MovieVoteOffice.jsx';
@@ -50,7 +51,7 @@ export function HowToGive({ code, cents }) {
   );
 }
 
-function MySeats({ codes, api, onChanged }) {
+function MySeats({ codes, api, onChanged, practice = false }) {
   const [rows, setRows] = useState([]);
   const [typed, setTyped] = useState('');
   const [said, setSaid] = useState('');
@@ -69,7 +70,7 @@ function MySeats({ codes, api, onChanged }) {
     if (!r.data) return setSaid('We do not see that code. Please check it.');
     setSaid('');
     setTyped('');
-    onChanged(keepCode(r.data.code));
+    onChanged(practice ? codes : keepCode(r.data.code));
   };
   const letGo = async (code) => {
     const r = await api.letSeatsGo(code);
@@ -78,7 +79,12 @@ function MySeats({ codes, api, onChanged }) {
       r.ok && r.data ? 'Those seats are open for somebody else now.' : 'That did not go through. If you already gave, please speak with the church office.'
     );
     await load();
-    onChanged(keptCodes());
+    onChanged(practice ? codes : keptCodes());
+  };
+  // On a real night the office marks this when the gift comes.
+  const giftCame = async (code) => {
+    await api.giftCame(code);
+    await load();
   };
   return (
     <section className={`${CARD} mt-4`} aria-label="My seats">
@@ -100,7 +106,17 @@ function MySeats({ codes, api, onChanged }) {
             {STATE[r.state]}
             {r.state === 'waiting' && r.until ? ` Give by ${nightWords(r.until)}.` : ''}
           </p>
-          {r.state === 'waiting' && <HowToGive code={r.code} cents={r.gift_cents} />}
+          {r.state === 'waiting' && !practice && <HowToGive code={r.code} cents={r.gift_cents} />}
+          {r.state === 'waiting' && practice && (
+            <div>
+              <p className="text-base">
+                On a real night, the church’s ways to give show here, with {money(r.gift_cents)} and the code {r.code}.
+              </p>
+              <button type="button" className={`${BTN} focus:outline my-2`} onClick={() => giftCame(r.code)}>
+                Practice: the gift came
+              </button>
+            </div>
+          )}
           {(r.state === 'waiting' || r.state === 'kept') &&
             (sure === r.code ? (
               <div className="flex flex-wrap gap-2 mt-2">
@@ -118,7 +134,7 @@ function MySeats({ codes, api, onChanged }) {
             ))}
         </div>
       ))}
-      <form onSubmit={find} className="flex flex-wrap gap-2 items-end mt-2">
+      <form onSubmit={find} className="flex flex-wrap gap-2 items-end mt-2" hidden={practice}>
         <label className="text-sm font-semibold text-[#1A1815] flex-1 min-w-[180px]">
           Have a code? Look it up
           <input className={FIELD} value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" autoComplete="off" />
@@ -364,6 +380,8 @@ export default function MovieNight({ canRun = false, church = null, isOffice = f
         </div>
       )}
       {nights?.length === 0 && <p className="text-base text-[#1A1815] my-3">No movie night is open yet. When the church sets one, you pick your seats here.</p>}
+      {nights?.length === 0 && <SeeTheSeats />}
+      {canRun && <Practice Night={OneNight} Tickets={MySeats} />}
       <div className="space-y-4">
         {(nights || []).map((n) => (
           <OneNight key={n.id} night={n} api={api} onHeld={onHeld} reload={load} />
