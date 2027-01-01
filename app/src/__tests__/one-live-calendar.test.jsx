@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../lib/supabase.js', () => ({ default: { rpc: async () => ({ data: null }) }, supabase: {} }));
 import LiveCalendar from '../components/calendar/LiveCalendar.jsx';
+import { announcedBy, weeklyServices } from '../lib/default-church.js';
 import * as cal from '../lib/live-calendar.js';
 import { fromOfficeRows } from '../lib/church-calendar.js';
 
@@ -252,10 +253,33 @@ describe('the page', () => {
     expect(by('calendar-month')).toBeTruthy();
     await press(el('[aria-label^="Sunday, January 3, 2027"]'));
     expect(by('live-calendar').textContent).toMatch(/Sunday Worship.*Choir concert/s);
-    for (const v of ['Week', 'List', 'Timeline']) {
+    for (const v of ['7 days', 'List', 'Timeline']) {
       await press(button(v));
       expect(by('live-calendar').textContent, v).toContain('Bible Study');
     }
+  });
+  it('a regular calendar: a square opens its day under its week and closes again, and days stand side by side by the hour', async () => {
+    await show();
+    const sunday = () => el('[aria-label^="Sunday, January 3, 2027"]');
+    await press(sunday());
+    expect(sunday().closest('tr').nextSibling.textContent).toMatch(/Sunday, January 3, 2027.*Sunday Worship/s);
+    await press(sunday());
+    expect(by('calendar-open-day')).toBeNull();
+    await press(button('7 days'));
+    expect(by('calendar-seven').querySelectorAll('[data-column]')).toHaveLength(7);
+    await press(button('5 days'));
+    expect([...by('calendar-five').querySelectorAll('[data-column]')].map((c) => c.dataset.column)).toEqual(['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08']);
+    expect(by('calendar-five').textContent).toContain('Bible Study');
+    await press(button('Day'));
+    expect(by('calendar-day').querySelectorAll('[data-column]')).toHaveLength(1);
+  });
+  it('things at one time stand side by side and none is hidden', () => {
+    const t = (id, clock, clockTo = '') => ({ ...readThing({ kind: 'event', id, title: id, day: '2027-01-06', clock, clock_to: clockTo }), on: '2027-01-06', ends: '2027-01-06' });
+    const list = [t('a', '18:00', '20:00'), t('b', '18:30'), t('c', '19:45'), t('d', '20:30'), t('e', '')];
+    expect(cal.blocksOf(list, '2027-01-06').map((b) => [b.o.id, b.col, b.cols])).toEqual([['a', 0, 2], ['b', 1, 2], ['c', 1, 2], ['d', 0, 2]]);
+    expect(cal.allDayOf(list, '2027-01-06').map((o) => o.id)).toEqual(['e']);
+    expect(cal.hoursOf([t('x', '22:30', '23:45')], ['2027-01-06'])).toEqual([8, 24]);
+    expect(weeklyServices({ services: [] }).filter((s) => s.day === 'Wednesday')).toHaveLength(2);
   });
   it('a Wednesday by the hour is one press, and how it was left is how it opens', async () => {
     await show();
@@ -265,7 +289,7 @@ describe('the page', () => {
     expect(by('calendar-timeline').textContent).toMatch(/7:00 PM/);
     act(() => root.unmount());
     await show();
-    expect([button('Timeline'), button('Day')].map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'true']);
+    expect([button('Timeline'), button('One day')].map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'true']);
   });
   it('a bill says where it comes from, opens there, and cannot be changed here', async () => {
     const go = vi.fn(() => true);
@@ -350,5 +374,25 @@ describe('the page', () => {
     rows.push({ kind: 'event', id: 'z', inst: 'f', title: 'Dentist', day: '2027-01-04', repeats: 'none', mine: true });
     await show({ events });
     expect(document.body.textContent.match(/Dentist/g)).toHaveLength(1);
+  });
+});
+
+// Darrell 2026-12-31, 7:36 PM: "How could nothing be going on this day when we're literally about to go to an event tonight?"
+describe('what the church has on is on the calendar', () => {
+  const day = (things, church, d) => happening(things, weeklyServices(church), d, d, announcedBy(church)).map((o) => `${o.clock} ${o.title}`);
+  it('New Year’s Eve is there when its order of service is not published, and once when it is', () => {
+    expect(day([], undefined, '2026-12-31')).toEqual(['22:30 New Year’s Eve Service']);
+    const order = readThing({ kind: 'service', id: 's', title: "New Year's Eve Service", day: '2026-12-31', clock: '11:00' });
+    expect(day([order], undefined, '2026-12-31')).toEqual(["22:30 New Year's Eve Service"]);
+  });
+  it('a phone with an old copy of the church still has Sunday worship, both Bible Studies and what was announced', () => {
+    for (const old of [undefined, {}, { name: 'The Church of the Living God', services: [] }, { name: 'The Church of the Living God', services: [{ name: 'Sunday', time: '' }], announcedEvents: [] }]) {
+      expect(day([], old, '2026-12-27')).toEqual(['11:00 Sunday Worship']);
+      expect(day([], old, '2026-12-30')).toEqual(['13:00 Bible Study', '18:00 Bible Study']);
+      expect(day([], old, '2026-12-31')).toHaveLength(1);
+    }
+  });
+  it('another church is never given our times', () => {
+    expect(day([], { name: 'Another Church', services: [] }, '2026-12-27')).toEqual([]);
   });
 });
