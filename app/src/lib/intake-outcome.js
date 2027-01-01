@@ -205,12 +205,16 @@ export function ledgerIndex(ledger) {
 // giv 31 rare, with church 131 and link 133 far above (cap <= 130). 80 is taken:
 // 12 clear of switch, 51 below church. Same direction, same reason: a decided
 // number, re-read on its date.
+// RE-REVIEWED 2026-12-31 (DR-1623, DR-2619). At 2270 decided records `loop` reached 81 (the record of a lesson on a network
+// loop) and `switch` 87, so the kill-switch note fell to two rare words and DR-0110 answered again. Measured window: MUST match
+// needs kill 43, deterministic 44, loop 81 (cap >= 81); MUST NOT match has website 8 and giv 53 rare, with link 220 and church
+// 239 far above (cap <= 219). 150 is taken: 69 clear of loop, 70 below link.
 // AS THE LEDGER GROWS, `df` only rises, so matching gets HARDER over time, not
 // easier. That is the intended failure direction, and it is the reason this is
 // a decided number with a re-review rather than a derived one.
 // `rareShare` is kept only so a reader can see what the derived form was;
 // nothing reads it.
-export const DECIDED_MATCH = Object.freeze({ minShared: 4, minRareShared: 3, minCoverage: 0.6, minTitleShared: 2, rareMaxDocs: 80, rareShare: 0.1, newerWithin: 0.1 });
+export const DECIDED_MATCH = Object.freeze({ minShared: 4, minRareShared: 3, minCoverage: 0.6, minTitleShared: 2, rareMaxDocs: 150, rareShare: 0.1, newerWithin: 0.1 });
 
 const drNum = (id) => parseInt(String(id || '').replace(/\D/g, ''), 10) || 0;
 

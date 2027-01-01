@@ -22,6 +22,8 @@ He asked for a lesson on the network loop: how it shut the church’s network do
 5. **Read in place:** the forty years were a judgment for unbelief (Hebrews 3:19) and Achan was found because of sin (Joshua 7). The cable was a mistake. The lesson says each.
 6. **Outside facts:** CIO magazine’s All Systems Down for the Boston hospital in November 2002; Radia Perlman and spanning tree, 1985.
 
+7. **The request matcher’s rare-word cap is 150 (was 80, DR-1623).** This record’s own words made “loop” too common for the old cap. Re-measured the way DR-1623 says; the window is 81 to 219.
+
 ## What was measured
 
 | what | measured |
