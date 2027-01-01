@@ -1225,6 +1225,21 @@ const NODES = [
     writes: [{ res: 'db:ministry_ops', file: 'app/src/lib/church-calendar-sync.js', token: "rpc('church_calendar_remove'" }],
     seeds: [],
   }),
+  app('app/src/components/calendar/LiveCalendar.jsx', {
+    id: 'live-calendar', name: 'The live calendar (every app)',
+    purpose: 'Month, week, list and timeline of everything with a day that a person may read, filled from the lists that keep it; each ministry adds its own, the office puts any of it right (DR-2618).',
+    reads: [
+      { res: 'db:ministry_ops', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_things'" },
+      { res: 'db:events', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_things'" },
+    ],
+    writes: [
+      { res: 'db:ministry_ops', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_save'" },
+      { res: 'db:events', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_save'" },
+      { res: 'db:calendar_sends', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_save'" },
+    ],
+    seeds: [],
+    ends: 'A person reads what is on a day, and goes; each thing on it is worked in the list it came from, which hands on from there.',
+  }),
   app('app/src/components/lovecorner/ChurchCalendarOffice.jsx', {
     id: 'church-calendar-office', name: 'Church calendar: who adds, and pictures from before (Times)',
     purpose: 'The office names the unit leaders who may send in events for their unit, and uploads a flyer, calendar or letter the website no longer shows; a leader or the office adds one event, or uses a past one again (DR-1644).',
@@ -3185,6 +3200,8 @@ const RESOURCES = {
   'file:kids-episode-script': { label: 'Bible Adventures episode script', source: 'Written by hand into the repo (scripts/kids-episode/<id>.episode.json); every KJV line in it is copied from app/public/bible/kjv by the episode builder, never typed.' },
   'db:church_site_archive': { label: 'the church office\u2019s calendars, letters and flyers, kept', sink: 'Members of the church read it in the archive under Times, by year and month (DR-1596).' },
   'db:church_calendar_leads': { label: 'the unit leaders the church office names', sink: 'A named leader may add events for their unit; the office reads and changes the list under Times (DR-1644).' },
+  'db:calendar_sends': { label: 'each send to the live calendar, by its own name', sink: 'calendar_save reads it, so a thing sent twice by a weak signal is added once (DR-2618).' },
+  'db:events': { label: 'a family\u2019s and a business\u2019s own events', sink: 'The live calendar shows them to the people of that space (DR-2618).' },
   'db:church_calendar_sends': { label: 'each send of a calendar event, by its own name', sink: 'church_calendar_post_once reads it, so an event sent twice by a weak signal is added once.' },
   'db:church_calendar_reads': { label: 'which office pictures have been read onto the calendar', sink: 'The daily reader reads each kept calendar and flyer once; this is its memory, read by its next pull (DR-1644).' },
   'db:ministry_ops': { label: 'the church office\u2019s calendar events and ministry operations', sink: 'Members read the calendar and the office reads its operations in the app; an archived event is read in the archive (DR-1596).' },

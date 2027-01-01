@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 446,
+    "tables": 447,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1110,6 +1110,12 @@
       "definedIn": "infra/supabase/migrations-auto/0091-business-messages.sql",
       "rls": true,
       "policies": 4
+    },
+    {
+      "table": "calendar_sends",
+      "definedIn": "infra/supabase/migrations-auto/0483-one-live-calendar.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "change_requests",

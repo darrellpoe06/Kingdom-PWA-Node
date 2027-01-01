@@ -3028,6 +3028,21 @@
       "notes": "Measured first commit 19:37:26Z to the ledger commit on claude/measure-growth-yahwehs-way; the reading of the thread, the repository-wide unbuilt-passage measurement, the primary-source checking and the authoring before that first commit are NOT on the record, so 0.3 understates the real elapsed time. Estimate is this session's own, for a 14th course lesson carrying five reader versions (child 705, youth 1102, teen 1604, senior 2833, adult 1114 words), two authored stories, 51 pinned references fetched verbatim from the KJV corpus, a 43-case pinned gate proven to catch twice, a decision record, a session note, and a trust-but-verify audit of a benchmark newsletter whose primary sources were unreachable."
     },
     {
+      "id": "l692-they-twain-shall-be-one-flesh",
+      "date": "2026-12-31",
+      "task": "Lesson train 38: L692 from an app row (two homes brought into one)",
+      "drs": [
+        "DR-2615"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov69-at-his-day-or-at-evening",
       "date": "2026-11-05",
       "task": "Lesson sov69: at his day, or at evening - the latency requirement is in the Word as law, and our own watchman runs on the wrong mechanism",
@@ -11243,6 +11258,21 @@
       "wallClockHours": 0.25,
       "estimateWithoutAiHours": 1.5,
       "notes": "Darrell: lessons in both still; access is what is paid for"
+    },
+    {
+      "id": "one-live-calendar-2026-12-31",
+      "date": "2026-12-31",
+      "task": "One live calendar in every app",
+      "drs": [
+        "DR-2618"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 60,
+      "notes": ""
     },
     {
       "id": "DR-2577",

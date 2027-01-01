@@ -76,6 +76,7 @@ export const SURFACES = [
   // The store's public face (DR-1449): anyone browses; buying a seat or a
   // membership signs in; a book may be bought as a guest and is delivered
   // to the device that bought it.
+  { id: 'calendar',     label: 'Calendar',         nav: 'top', view: 'calendar',     sub: null,          requires: 'anyone', whenDenied: 'hide', gate: 'anyone signed in: it shows what the database already lets that person read (0483, DR-2618)', load: () => import('./components/calendar/LiveCalendar.jsx') },
   { id: 'store',        label: 'Store',            nav: 'top', view: 'store',        sub: null,          requires: 'anyone', whenDenied: 'hide', gate: 'anyone — a public shelf; the server says what can be bought (DR-1449)', load: () => import('./components/Storefront.jsx') },
   { id: 'study',        label: 'Study',            nav: 'top', view: 'study',        sub: null,          requires: 'study-circle', whenDenied: 'hide', gate: 'isStudyCircle',                              load: () => import('./components/Study.jsx') },
   { id: 'center',       label: 'Command & Serve',  nav: 'top', view: 'center',       sub: null,          requires: 'family', whenDenied: 'hide', gate: 'family/governor',                            load: () => import('./components/CommandServeCenter.jsx') },
@@ -134,6 +135,7 @@ export const SURFACES = [
   { id: 'event-center',     label: 'Event Center',  nav: 'church', view: 'church', sub: 'conference', load: pick(() => import('./components/EventCenterModule.jsx'), 'EventCenterModule') },
   { id: 'events',           label: 'Campus Rentals', nav: 'church', view: 'church', sub: 'events',     load: () => import('./components/EventManagement.jsx') },
   { id: 'posts',            label: 'From the Office', nav: 'church', view: 'church', sub: 'posts',     requires: 'anyone', whenDenied: 'lock', gate: 'public: what the church office puts on its own website (DR-2587)', load: () => import('./components/lovecorner/OfficePosts.jsx') },
+  { id: 'church-calendar',  label: 'Calendar',      nav: 'church', view: 'church', sub: 'calendar',   requires: 'anyone', whenDenied: 'lock', gate: 'a member sees what everybody sees, a team its own, the office all of it, and the DB is the gate (0483, DR-2618)', load: () => import('./components/calendar/LiveCalendar.jsx') },
   { id: 'movies',           label: 'Movie Night',   nav: 'church', view: 'church', sub: 'movies',     requires: 'anyone', whenDenied: 'lock', gate: 'anybody picks a seat; running the night is write:events, a gift amount is the church office, and the DB is the wall (0465)', load: () => import('./components/movie/MovieNight.jsx') },
   { id: 'church-projects',  label: 'Projects',      nav: 'church', view: 'church', sub: 'projects',   requires: 'anyone', whenDenied: 'lock', gate: 'any church viewer reads the one board; names and notes are for members; the church office (owner/admin) changes it, and the DB is the wall (0385)', load: () => import('./components/ChurchProjects.jsx') },
   { id: 'classes',          label: 'Classes',       nav: 'church', view: 'church', sub: 'classes',    requires: 'signed-in', whenDenied: 'lock', gate: 'the office sees every class, a teacher their own, a parent or child one child (0408 row rules)', load: () => import('./components/ChurchClasses.jsx') },
@@ -266,3 +268,4 @@ export const FamilyPlan       = surfaceById['plan'].component;
 export const Obligations      = surfaceById['owed'].component;
 export const MoneySurfaces    = surfaceById['money-overview'].component;
 export const Storefront       = surfaceById['store'].component;
+export const LiveCalendar     = surfaceById['calendar'].component;

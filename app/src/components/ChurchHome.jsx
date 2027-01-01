@@ -1090,6 +1090,9 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
       render: () => (
         <>
       {/* FROM THE CHURCH OFFICE (DR-1550): the month's calendar, the letter, the flyers */}
+      {setChurchView && signedIn && (
+        <button type="button" onClick={() => setChurchView('calendar')} className="min-h-[44px] px-4 mb-4 border border-[#1A1815] bg-white text-[#1A1815] text-sm font-semibold focus:outline focus:outline-2 focus:outline-[#B85838]" data-testid="open-live-calendar">See every ministry’s calendar: month, week and timeline</button>
+      )}
       <ChurchCalendar
         events={calendarEvents}
         services={c.services || []}
