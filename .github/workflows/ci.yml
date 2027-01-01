@@ -381,7 +381,7 @@ jobs:
       - name: NAS Python 3.8 guard — every infra/nas-*/ file compiles, checks and imports on 3.8
         run: bash scripts/nas-py38.sh 'python3 scripts/nas-python38-guard.py'
       - name: nas-loops unit tests on the NAS's Python
-        run: bash scripts/nas-py38.sh 'cd infra/nas-loops && python3 -m unittest test_heartbeat test_lesson_queue_census test_bg_message_lessons test_funnel_watchdog test_house_devices test_clock_guard test_research_day_scan && (cd ../house-runner && python3 -m unittest test_house_runner_pull test_install_tower) && (cd ../nas-roads && python3 -m unittest test_roads_router)'
+        run: bash scripts/nas-py38.sh 'cd infra/nas-loops && python3 -m unittest test_heartbeat test_lesson_queue_census test_bg_message_lessons test_funnel_watchdog test_house_devices test_clock_guard test_research_day_scan && (cd ../house-runner && python3 -m unittest test_house_runner_pull test_install_tower) && (cd ../nas-roads && python3 -m unittest test_roads_router) && python3 ../gpu-scheduler/service_hold.py --selftest'
 
   # Python selftests, the repo-root guards, the real production build and the
   # browser probes that judge it (SW navigation, read-highlight, scripture).

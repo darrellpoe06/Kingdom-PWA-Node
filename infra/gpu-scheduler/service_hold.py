@@ -28,7 +28,7 @@ import json
 import os
 import re
 import sys
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "state")
@@ -56,7 +56,7 @@ def chicago(utc):
         first = datetime(y, m, 1)
         return 1 + (6 - first.weekday()) % 7 + 7 * (n - 1)
 
-    naive = utc.astimezone(UTC).replace(tzinfo=None)
+    naive = utc.astimezone(timezone.utc).replace(tzinfo=None)
     on = datetime(naive.year, 3, nth(naive.year, 3, 2), 8)
     off = datetime(naive.year, 11, nth(naive.year, 11, 1), 7)
     return naive - timedelta(hours=5 if on <= naive < off else 6)
@@ -189,7 +189,7 @@ def held_for_service(state=STATE, now=None, hold_file=None):
     try:
         with open(os.path.join(os.path.dirname(hold), STAMP), encoding="utf-8") as f:
             stamp = json.load(f)
-        age = (now if now is not None else datetime.now(UTC).timestamp()) - float(
+        age = (now if now is not None else datetime.now(timezone.utc).timestamp()) - float(
             stamp["at"]
         )
     except (OSError, ValueError, KeyError, TypeError):
@@ -224,7 +224,7 @@ def read_calendar(now):
 
 
 def main():
-    utc = datetime.now(UTC)
+    utc = datetime.now(timezone.utc)
     things = read_calendar(chicago(utc))
     held, _ = settle(STATE, things, utc)
     # Its reason stays in the stamp on the NAS: this line is read in public.
@@ -240,7 +240,7 @@ def main():
 def selftest():
     import tempfile
 
-    utc = lambda s: datetime.fromisoformat(s + "-06:00").astimezone(UTC)
+    utc = lambda s: datetime.fromisoformat(s + "-06:00").astimezone(timezone.utc)
     eve = [
         {
             "title": "New Year's Eve service",

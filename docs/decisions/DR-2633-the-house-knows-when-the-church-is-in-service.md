@@ -45,3 +45,5 @@ Lessons wait for services. The left tower writes again by itself when nothing is
 ## Verification
 
 By the self-test: that Thursday night is held from 7:30 PM until 2:30 AM. By the builder's tests: a held card is not asked by either road. Seen working on the house: after it lands.
+
+**Corrected 2027-01-01, 5:58 AM.** It failed on every look from its landing at 3:31 AM: the NAS runs Python 3.8 and the file asked for a name that came in 3.11. No stamp was left, and no stamp means HELD, so our work stayed off the church’s computers. Fixed; its self-test now runs on the NAS’s own Python before any merge.
