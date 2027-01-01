@@ -6,6 +6,7 @@ import {
   blocksOf,
   clockWords,
   daysOf,
+  faceOf,
   hoursOf,
   laneOf,
   marks,
@@ -64,9 +65,9 @@ export function DayList({ list, day, onPick, empty = 'Nothing on this day.' }) {
 
 /** A day's events as cards, side by side: slide across to see each, with its flyer, its time and its place (DR-2630). */
 export function DayCards({ list, day, onPick, empty = 'Nothing on this day.' }) {
-  const all = onDay(list, day);
-  const here = [...all.filter((o) => o.picture), ...all.filter((o) => !o.picture)]; // what has a flyer is met first
-  const some = here[0]?.picture;
+  const here = onDay(list, day); // by the clock, left to right (DR-2645)
+  const faces = here.map((o) => faceOf(o, here));
+  const some = faces.some(Boolean);
   const strip = useRef(null);
   const [open, setOpen] = useOpenRow();
   if (!here.length) return <p className="text-base text-[#5A5751]">{empty}</p>;
@@ -94,15 +95,22 @@ export function DayCards({ list, day, onPick, empty = 'Nothing on this day.' }) 
         className={open ? 'flex flex-wrap gap-3 pb-2' : 'flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2'}
         aria-label={`What is on ${longDate(day)}`}
       >
-        {here.map((o) => (
+        {here.map((o, i) => (
           <li key={`${o.key}:${o.on}`} className={`snap-start shrink-0 ${here.length > 1 ? `${open ? 'w-full' : 'w-[78%]'} sm:w-72` : 'w-full sm:w-80'}`}>
             <button
               type="button"
               className={`w-full h-full text-left flex flex-col bg-white text-[#1A1815] border border-[#1A1815] overflow-hidden ${RING} focus:outline`}
               onClick={() => onPick(o)}
             >
-              {o.picture ? (
-                <img src={o.picture} alt={`Flyer for ${o.title}`} loading="lazy" decoding="async" className="block w-full h-64 object-contain bg-[#1A1815]" />
+              {faces[i] ? (
+                <img
+                  src={faces[i].src}
+                  alt={faces[i].alt}
+                  loading="lazy"
+                  decoding="async"
+                  data-face={faces[i].kind}
+                  className={`block w-full h-64 bg-[#1A1815] ${{ flyer: 'object-contain', person: 'object-cover object-top', seal: 'object-contain p-6' }[faces[i].kind]}`}
+                />
               ) : (
                 <span
                   className={`flex items-center justify-center w-full ${some ? 'h-64' : 'h-24'} text-white text-2xl font-semibold px-3 text-center`}

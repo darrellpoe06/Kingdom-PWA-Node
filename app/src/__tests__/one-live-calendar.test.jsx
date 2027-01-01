@@ -16,13 +16,18 @@ const { choose, clashes, happening, marks, nextWeekday, occurrences, phoneEvents
 const T = (raw) => readThing({ kind: 'event', id: raw.title, ...raw });
 const days = (t, a, b) => occurrences(t, a, b).map((o) => o.on);
 
+import { existsSync } from 'node:fs';
+import { BISHOP, SEAL, faceOf } from '../lib/live-calendar.js';
+
 describe('a service that runs past midnight', () => {
   const at = (ends_at) => readThing({ kind: 'event', id: 'n', title: 'Watch Night', starts_at: '2027-01-01T04:30:00Z', ends_at });
   const days = (t) => ['2026-12-31', '2027-01-01', '2027-01-02'].filter((d) => occurrences(t, d, d).length);
   it('is on its own night and not on the next day, and says when it ends', () => {
     expect(at('2027-01-01T06:15:00Z')).toMatchObject({ day: '2026-12-31', clock: '22:30', clockTo: '00:15' });
     expect(days(at('2027-01-01T06:15:00Z'))).toEqual(['2026-12-31']);
-    expect(days(readThing({ kind: 'event', title: 'Watch Night', day: '2026-12-31', last: '2027-01-01', clock: '22:30', clock_to: '00:15' }))).toEqual(['2026-12-31']);
+    expect(days(readThing({ kind: 'event', title: 'Watch Night', day: '2026-12-31', last: '2027-01-01', clock: '22:30', clock_to: '00:15' }))).toEqual([
+      '2026-12-31',
+    ]);
   });
   it('one that goes on through the next day, or for days, is on each of them', () => {
     expect(days(at('2027-01-01T20:00:00Z'))).toEqual(['2026-12-31', '2027-01-01']);
@@ -480,7 +485,7 @@ describe('what the church has on is on the calendar', () => {
 describe('a flyer is on its day', () => {
   const pic = '/uploads/6/0/6/7/1/night.jpg';
   const NIGHT = { kind: 'church-event', id: 'n', title: 'New Year’s Eve Worship Celebration', day: '2026-12-31', detail: 'Time: 10:30 PM', picture: pic };
-  it('fills its square, and comes first when the day is opened', async () => {
+  it('fills its square, and the day goes by the clock, left to right (DR-2645)', async () => {
     const io = {
       readCalendar: async () => ({
         ok: true,
@@ -495,8 +500,23 @@ describe('a flyer is on its day', () => {
     expect(box.querySelector('[data-flyer]').getAttribute('src')).toContain(encodeURIComponent(pic));
     const cards = [...box.querySelectorAll('[data-testid="day-cards"] li')].map((c) => c.textContent);
     expect(cards).toHaveLength(2);
-    expect(cards[0]).toMatch(/New Year’s Eve.*10:30 PM/);
+    expect(cards[0]).toMatch(/Office opens.*7:30 PM/);
+    expect(cards[1]).toMatch(/New Year’s Eve.*10:30 PM/);
+    expect([...box.querySelectorAll('[data-face]')].map((i) => i.dataset.face)).toEqual(['seal', 'flyer']);
     await act(async () => r.unmount());
+  });
+  it('a service shows its own flyer, a guest’s set for that hour, or Bishop Gwin; never a blank card', () => {
+    const SUNDAY = { kind: 'weekly', group: 'church', title: 'Sunday Worship', clock: '11:00', picture: '' };
+    const cuts = { kind: 'church-event', group: 'church', title: 'Haircuts', clock: '12:30', picture: 'cuts.jpg' };
+    const guest = { kind: 'church-event', group: 'church', title: 'Pastor Guest', clock: '11:00', picture: 'guest.jpg' };
+    expect(faceOf(SUNDAY, [SUNDAY, cuts])).toBe(BISHOP);
+    expect(faceOf(SUNDAY, [SUNDAY, cuts, guest]).src).toBe('guest.jpg');
+    expect(faceOf(SUNDAY, [SUNDAY, { ...guest, off: true }])).toBe(BISHOP);
+    expect(faceOf(cuts, []).src).toBe('cuts.jpg');
+    expect(faceOf({ kind: 'church-event', group: 'church', title: 'Office closed', picture: '' })).toBe(SEAL);
+    expect(faceOf({ kind: 'bill', group: 'money', title: 'Rent', picture: '' })).toBeNull();
+    for (const f of [BISHOP, SEAL])
+      expect(existsSync(`${process.cwd().endsWith('app') ? '' : 'app/'}public/${f.src.slice(f.src.indexOf('lovecorner/'))}`)).toBe(true);
   });
   it('the announced one and the one on record are one event, with the flyer', () => {
     const list = happening([readThing(NIGHT)], [], '2026-12-31', '2026-12-31', announcedBy());

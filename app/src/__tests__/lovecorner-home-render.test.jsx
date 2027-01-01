@@ -7,6 +7,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createElement } from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ALL_LIBRARIES } from '../lib/learn-shelf.js';
 import LoveCornerHome, { LOVE_CORNER_ASSETS, QUICK_DOORS, MINISTRY_GROUPS, CONNECT_DOOR } from '../components/lovecorner/LoveCornerHome.jsx';
 import { ChurchHome } from '../components/ChurchHome.jsx';
 import { COLG_DEFAULT_CHURCH } from '../lib/default-church.js';
@@ -112,7 +113,7 @@ describe('every door opens something that exists', () => {
 describe('no number is painted', () => {
   it('the course and ministry counts are the registries’ lengths', () => {
     mount();
-    expect(container.textContent).toContain(`${LEARN_CATALOG.length} courses`);
+    expect(container.textContent).toContain(`${ALL_LIBRARIES.learn.courses} courses`);
     expect(container.textContent).toContain(`All ${CHURCH_MINISTRIES.length} →`);
   });
   it('the Institute card carries the credential note and no dead-end copy', () => {
