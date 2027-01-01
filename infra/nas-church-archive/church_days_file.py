@@ -11,6 +11,7 @@ person took off is never put back. Stdlib only.
     python3 church_days_file.py days.json
     python3 church_days_file.py --selftest
 """
+
 import json
 import sys
 
@@ -45,14 +46,14 @@ def main(path):
         status, answer = call("POST", "/rest/v1/rpc/" + name, key, body)
         text = answer.decode("utf-8", "replace")[:200]
         if status in (200, 204):
-            print("filed: {} {}".format(name, text))
+            print(f"filed: {name} {text}")
         else:
             bad += 1
-            print("NOT READ: {} answered {} {}".format(name, status, text))
+            print(f"NOT READ: {name} answered {status} {text}")
     for n in (got.get("not_dated") or [])[:20]:
-        print("not read: no day on it that could be read: {}".format(n))
+        print(f"not read: no day on it that could be read: {n}")
     for n in (got.get("trouble") or [])[:20]:
-        print("not read: {}".format(n))
+        print(f"not read: {n}")
     return 1 if bad else 0
 
 
