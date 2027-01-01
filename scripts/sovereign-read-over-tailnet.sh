@@ -388,7 +388,7 @@ elif [ "$MODE" = "accounts" ]; then
   psql_q "SELECT max(fname) FROM public._sovereign_replay"
   psql_q "SELECT o.title||' | days='||count(*)||' with flyer='||count(o.picture_site)||' | '||min(o.week_of)||' to '||max(o.week_of) FROM public.ministry_ops o WHERE o.ministry='calendar' AND o.archived_at IS NULL AND (o.title ~* 'griefshare|reading program|family fun') GROUP BY o.title ORDER BY 1"
   psql_q "SELECT 'open to everybody, Jan 22: '||coalesce(string_agg(x->>'title','; '),'none') FROM jsonb_array_elements(public.community_calendar('colg','2027-01-22','2027-01-22')) x"
-  D=/volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-church-archive; ls -la --time-style=full-iso $D/state; ls -t $D/*.log $D/state/*.log $D/logs/* /volume1/PoeTech/logs/*church* 2>/dev/null | head; cat $D/state/church-site.stuck | head -c 300; journalctl --no-pager -n 60 2>/dev/null | grep -i church | tail -20; for f in $(ls -t $D/*.log $D/state/*.log $D/logs/* /volume1/PoeTech/logs/*church* 2>/dev/null | head -2); do echo "== $f"; tail -30 $f | cut -c1-240; done; date
+  cat /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-church-archive/state/church-archive.out; date
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
