@@ -384,13 +384,12 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  # Probe: is how-it-was-taken reaching the record at all. Counts only. Sealed.
-  psql_q "SELECT to_char((e->>'at')::timestamptz,'YYYY-MM') m, count(*), count(*) FILTER (WHERE e ? 'taken'), count(DISTINCT r.user_id) FROM learner_lesson_records r, jsonb_array_elements(quiz_history) e GROUP BY 1 ORDER BY 1"
-  psql_q "SELECT 'rows '||count(*)||' evid '||count(read_evidence_at)||' done '||count(completed_at)||' taken '||count(quiz_taken)||' versions '||count(*) FILTER (WHERE cardinality(versions_read)>0) FROM learner_lesson_records"
-  psql_q "SELECT age_band, count(*), count(read_evidence_at), count(quiz_taken), max(read_evidence_at) FROM learner_lesson_records WHERE updated_at > now()-interval '30 days' GROUP BY 1"
-  psql_q "SELECT prosrc LIKE '%learner_attempt_taken%' FROM pg_proc WHERE proname='learner_lesson_records_exam_ledger'"
-  psql_q "SELECT kind, count(*), count(DISTINCT owner), max(at) FROM usage_events GROUP BY 1"
-  psql_q "SELECT r.age_band, e->'taken' FROM learner_lesson_records r, jsonb_array_elements(quiz_history) e WHERE e ? 'taken' ORDER BY (e->>'at') DESC LIMIT 12"
+  # Probe, look only: the guard as the house runs it now. Sealed.
+  cd /volume1/PoeTech/repos/Kingdom-PWA-Node && git log -1 --format='%h %cd %s' | cut -c1-120; ls -la infra/gpu-scheduler/live_eye.py; python3 infra/gpu-scheduler/live_eye.py
+  cat infra/gpu-scheduler/state/SERVICE_CALENDAR.json; echo
+  ps -eo lstart,cmd | grep -E "lesson_builder|voice_forwarder|research_forwarder" | grep -v grep | cut -c1-130
+  for h in 100.69.19.13 100.72.5.90; do curl -s -m 6 -w " $h %{http_code}" http://$h:11434/api/version; echo; done
+  ssh -n -i ~/.ssh/poetech-towers -o BatchMode=yes -o ConnectTimeout=6 poetech-svc@100.69.19.13 'curl -s -m 5 http://127.0.0.1:11434/api/tags & netsh advfirewall firewall show rule name=ollama.exe verbose & netsh advfirewall firewall show rule name="PoeTech Ollama (tailnet only)" verbose' 2>&1 | grep -v "^ *$" | cut -c1-600 | head -60
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
