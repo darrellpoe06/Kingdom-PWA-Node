@@ -30,6 +30,8 @@ import sys
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# What a page, a picture or a reading can fail with. Anything else is a fault in this file, and stops the run.
+FAULTS = (OSError, ValueError, IndexError, subprocess.SubprocessError)
 SITE = "https://www.thechurchofthelivinggod.com"
 AGENT = {"User-Agent": "PoeTech-LoveCorner-Archive/1.0 (+https://poetech.us)"}
 MONTHS = [m.lower() for m in calendar.month_name]
@@ -502,33 +504,31 @@ def key_of(e):
 
 def put_together(events, seen=None):
     """One of each: the calendar's line and the flyer for the same event become one, with the flyer on it."""
-    common = set(
-        [
-            "the",
-            "a",
-            "an",
-            "and",
-            "of",
-            "in",
-            "at",
-            "our",
-            "church",
-            "service",
-            "worship",
-            "celebration",
-            "praise",
-            "annual",
-            "day",
-            "meeting",
-        ]
-    )
+    common = {
+        "the",
+        "a",
+        "an",
+        "and",
+        "of",
+        "in",
+        "at",
+        "our",
+        "church",
+        "service",
+        "worship",
+        "celebration",
+        "praise",
+        "annual",
+        "day",
+        "meeting",
+    }
 
     def telling(s):
-        return set(
+        return {
             w
             for w in re.sub(r"['’]", "", s.lower()).replace("-", " ").split()
             if w not in common
-        )
+        }
 
     out = []
     for e in events:
@@ -579,12 +579,12 @@ def read_site(today):
                 )
                 for e in found
             ]
-    except Exception as e:  # the flyers are still read, and the run says what was not
+    except FAULTS as e:  # the flyers are still read, and the run says what was not
         trouble.append(f"calendar: {e}")
     for page in ("/current-events.html", "/previous-events.html"):
         try:
             paths = pictures(get(SITE + page))
-        except Exception as e:
+        except FAULTS as e:
             trouble.append(f"{page}: {e}")
             continue
         for p in paths:
@@ -597,7 +597,7 @@ def read_site(today):
                 text = read_words(
                     Image.open(io.BytesIO(get(SITE + p, True))).convert("L")
                 )
-            except Exception as e:
+            except FAULTS as e:
                 trouble.append(f"{name}: {e}")
                 continue
             day, when = flyer_day(text, name, today)
@@ -636,7 +636,7 @@ def read_site(today):
                     sheets.append(one)
                 else:
                     trouble.append("the study sheet did not read: " + p.split("/")[-1])
-    except Exception as e:
+    except FAULTS as e:
         trouble.append(f"study sheet: {e}")
     return {
         "things": put_together(events),
@@ -737,13 +737,12 @@ def main():
     if a.selftest:
         return selftest()
     if a.month:
-        found = read_month(
-            open(a.month[0], "rb").read(), int(a.month[1]), int(a.month[2])
-        )
+        with open(a.month[0], "rb") as f:
+            found = read_month(f.read(), int(a.month[1]), int(a.month[2]))
         print(json.dumps(found, indent=1, ensure_ascii=False))
         return None
     if a.site:
-        out = read_site(dt.date.today())
+        out = read_site(dt.datetime.now(tz=dt.UTC).date())
         print(json.dumps(out, ensure_ascii=False))
         said = [
             "Read {} events, {} with a flyer, and {} study sheet(s).".format(
