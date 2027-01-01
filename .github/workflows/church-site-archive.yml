@@ -81,7 +81,7 @@ jobs:
   witness:
     if: github.event_name != 'pull_request' && !startsWith(github.event.inputs.mode, 'x')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       MODE: ${{ inputs.mode || 'site' }}
     steps:
