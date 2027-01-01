@@ -30,7 +30,7 @@ import { parseChurchPage } from '../app/src/lib/church-site.js';
 import { ARCHIVE_PAGES, archiveCandidates, dedupeByContent, sniffType } from '../app/src/lib/church-archive.js';
 
 export const TIMEOUT_MS = 20000;
-export const DEFAULTS = Object.freeze({ site: { maxItems: 60, maxSnapshots: 0 }, wayback: { maxItems: 400, maxSnapshots: 40 } });
+export const DEFAULTS = Object.freeze({ site: { maxItems: 300, maxSnapshots: 0 }, wayback: { maxItems: 900, maxSnapshots: 200 } });
 const UA = 'PoeTech-LoveCorner-Archive/1.0 (+https://poetech.us)';
 const EXT = { 'image/jpeg': 'jpeg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp' };
 

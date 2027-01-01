@@ -89,5 +89,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: What the church website holds (the app's own parser; nothing is sent anywhere)
-        run: node scripts/church-site-archive-collect.mjs --out "$RUNNER_TEMP/archive" --mode "$MODE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Collect flyers and calendars only
+        run: |
+          node scripts/church-site-archive-collect.mjs --out "$RUNNER_TEMP/archive" --mode "$MODE" || true
+          cd "$RUNNER_TEMP/archive"; node -e "const fs=require('fs');const m=JSON.parse(fs.readFileSync('manifest.json'));const k=m.items.filter(i=>i.kind!=='letter');const keep=new Set(k.map(i=>i.file));for(const f of fs.readdirSync('files'))if(!keep.has(f))fs.unlinkSync('files/'+f);m.items=k;fs.writeFileSync('manifest.json',JSON.stringify(m))"; ls files | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flyers-${{ inputs.mode }}
+          path: ${{ runner.temp }}/archive
+          retention-days: 1
