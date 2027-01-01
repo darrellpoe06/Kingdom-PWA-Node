@@ -21,6 +21,7 @@ import calendar
 import datetime as dt
 import difflib
 import io
+import itertools
 import json
 import os
 import re
@@ -291,7 +292,7 @@ def read_month(data, year, month):
 
     rows = lines(dark.mean(1), 0.75)
     weeks = []
-    for top, bottom in zip(rows, rows[1:]):
+    for top, bottom in itertools.pairwise(rows):
         if bottom - top < page.height * 0.05:
             continue
         cols = lines(dark[top + 3 : bottom - 3].mean(0), 0.85)
