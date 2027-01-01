@@ -38,9 +38,9 @@ import CalendarThing from './CalendarThing.jsx';
 import SendToEverybody from './SendToEverybody.jsx';
 import ComesAround from './ComesAround.jsx';
 import ServiceParts, { isService } from './ServiceParts.jsx';
-import { HoursView, ListView, MonthView, TimelineView } from './CalendarViews.jsx';
+import { FlyersView, HoursView, ListView, MonthView, TimelineView } from './CalendarViews.jsx';
 
-const VIEWS = { month: 'Month', seven: '7 days', five: '5 days', day: 'Day', list: 'List', timeline: 'Timeline' };
+const VIEWS = { month: 'Month', seven: '7 days', five: '5 days', day: 'Day', list: 'List', flyers: 'Flyers', timeline: 'Timeline' };
 const STEP = { seven: 7, five: 7, day: 1 };
 const LOOK = 'poetech.calendar.look';
 const kept = (id) => {
@@ -109,6 +109,7 @@ export default function LiveCalendar({
 
   const range = useMemo(() => {
     if (view === 'timeline') return rangeOf(scale, day);
+    if (view === 'flyers') return rangeOf('year', day);
     if (STEP[view]) return view === 'day' ? { from: day, to: day } : rangeOf('week', day);
     if (view === 'list') return { from: day, to: addDays(day, LIST_DAYS) };
     const cells = monthGrid(partsOf(day)).flat().filter(Boolean);
@@ -193,14 +194,15 @@ export default function LiveCalendar({
   const move = (dir) => {
     setOpen(null);
     if (view === 'timeline') setDay(stepDay(scale, day, dir));
+    else if (view === 'flyers') setDay(stepDay('year', day, dir));
     else if (view === 'month') setDay(stepDay('month', day, dir));
     else setDay(addDays(day, (STEP[view] || LIST_DAYS) * dir));
   };
   const words =
     view === 'timeline'
       ? rangeWords(scale, day)
-      : view === 'month'
-        ? rangeWords('month', day)
+      : view === 'month' || view === 'flyers'
+        ? rangeWords(view === 'month' ? 'month' : 'year', day)
         : STEP[view]
           ? rangeWords(view === 'seven' ? 'week' : view, day)
           : `${rangeWords('day', range.from)} to ${rangeWords('day', range.to)}`;
@@ -272,16 +274,18 @@ export default function LiveCalendar({
       )}
       {office && got.at === 'ok' && <SendToEverybody instance={office.instance} flyers={flyersToSend(all, today)} today={today} />}
       <div className="flex flex-wrap gap-2" role="group" aria-label="How to look at it">
-        {Object.entries(VIEWS).map(([k, w]) =>
-          chip(
-            view === k,
-            () => {
-              setView(k);
-              setOpen(null);
-            },
-            w
-          )
-        )}
+        {Object.entries(VIEWS)
+          .filter(([k]) => k !== 'flyers' || view === k || services.length > 0 || groups.includes('church'))
+          .map(([k, w]) =>
+            chip(
+              view === k,
+              () => {
+                setView(k);
+                setOpen(null);
+              },
+              w
+            )
+          )}
       </div>
       {view === 'timeline' && (
         <div className="flex flex-wrap gap-2" role="group" aria-label="How much time">
@@ -482,6 +486,7 @@ export default function LiveCalendar({
           }}
         />
       )}
+      {got.at !== 'loading' && view === 'flyers' && <FlyersView list={list} today={today} onPick={setOpen} />}
       {got.at !== 'loading' && view === 'list' && <ListView list={list} from={range.from} to={range.to} onPick={setOpen} />}
       {got.at !== 'loading' && view === 'timeline' && (
         <TimelineView

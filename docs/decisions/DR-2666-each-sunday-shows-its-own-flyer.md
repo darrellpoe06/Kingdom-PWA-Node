@@ -24,7 +24,7 @@
 2. **Six Sundays carry their own,** October 18 to December 20, 2026, copied from the emails as they were sent.
 3. **Anywhere his portrait stands, it is the whole picture.**
 4. **Every 15 minutes the NAS looks at the church’s pages.** A picture that was not there starts the full reading right then. A reading that fails is tried again in an hour.
-5. The Youth Christmas flyer is left out of this public repository because children’s faces are on it; that Sunday shows the basic one.
+5. The Youth Christmas flyer stands on its Sunday like the rest (Darrell, 4:36 PM; DR-2667).
 
 ## Impact
 

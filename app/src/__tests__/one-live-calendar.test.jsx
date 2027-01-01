@@ -17,7 +17,8 @@ const T = (raw) => readThing({ kind: 'event', id: raw.title, ...raw });
 const days = (t, a, b) => occurrences(t, a, b).map((o) => o.on);
 
 import { existsSync } from 'node:fs';
-import { BISHOP, SEAL, SUNDAY as BASIC, SUNDAYS, faceOf } from '../lib/live-calendar.js';
+import { BISHOP, SEAL, SUNDAY as BASIC, faceOf, flyersOf } from '../lib/live-calendar.js';
+import { PUT_OUT } from '../lib/church-flyers-put-out.js';
 
 describe('a service that runs past midnight', () => {
   const at = (ends_at) => readThing({ kind: 'event', id: 'n', title: 'Watch Night', starts_at: '2027-01-01T04:30:00Z', ends_at });
@@ -505,6 +506,48 @@ describe('a flyer is on its day', () => {
     expect([...box.querySelectorAll('[data-face]')].map((i) => i.dataset.face)).toEqual(['seal', 'flyer']);
     await act(async () => r.unmount());
   });
+  it('every flyer the church put out is on its day, several on a day that had several, and none twice (DR-2667)', () => {
+    const visitor = { name: 'Your home church', services: [] };
+    const at = (d, things = []) => happening(things, weeklyServices(visitor), d, d);
+    const names = (d, things) =>
+      at(d, things)
+        .filter((o) => o.picture)
+        .map((o) => o.title);
+    expect(names('2026-05-30')).toEqual(['The Love Clinic', 'Men’s Fellowship']);
+    expect(names('2026-05-31')).toEqual(['Sunday Worship', 'Communion Sunday']);
+    expect(at('2026-08-30').find((o) => o.kind === 'weekly').said).toContain('Ken McCray');
+    const sweater = readThing({ kind: 'church-event', id: 's', title: 'Church Sweater Day', day: '2026-12-20' });
+    expect(
+      at('2026-12-20', [sweater])
+        .filter((o) => o.picture)
+        .map((o) => o.title)
+    ).toEqual(['Sunday Worship']);
+    // The one the office already has on its day keeps its own flyer and is not shown again.
+    const theirs = readThing({
+      kind: 'church-event',
+      id: 'g',
+      title: 'Meet and Greet for High School Teens',
+      day: '2026-11-22',
+      clock: '12:30',
+      picture: 'https://x.test/own.jpg',
+    });
+    expect(
+      at('2026-11-22', [theirs])
+        .filter((o) => /meet and greet/i.test(o.title))
+        .map((o) => o.picture)
+    ).toEqual([theirs.picture]);
+    // What is coming is the calendar's: taken off there, this list does not put it back.
+    expect(names('2027-01-22')).toEqual([]);
+    const chess = readThing({ kind: 'church-event', id: 'c', title: 'Friday Family Fun Night: Chess Night', day: '2027-01-22', clock: '18:00' });
+    expect(at('2027-01-22', [chess])[0].picture).toContain('friday-family-fun-nights');
+    // No church on this calendar, no church flyers on it.
+    expect(happening([], [], '2026-05-30', '2026-05-31')).toEqual([]);
+    for (const f of PUT_OUT) if (f.sunday) expect(new Date(`${f.day}T12:00:00Z`).getUTCDay(), f.day).toBe(0);
+    const wall = flyersOf([...happening([], weeklyServices(visitor), '2026-01-01', '2026-12-31'), ...at('2027-01-22', [chess])], '2027-01-01');
+    expect(wall.coming.map((x) => x.o.title)).toEqual(['Friday Family Fun Night: Chess Night']);
+    expect(wall.been[0].o.on).toBe('2026-12-27');
+    expect(new Set(wall.been.map((x) => x.o.picture)).size).toBe(wall.been.length);
+  });
   it('a service shows its own flyer, a guest’s set for that hour, or Bishop Gwin; never a blank card', () => {
     const SUNDAY = { kind: 'weekly', group: 'church', title: 'Sunday Worship', clock: '11:00', picture: '' };
     const cuts = { kind: 'church-event', group: 'church', title: 'Haircuts', clock: '12:30', picture: 'cuts.jpg' };
@@ -513,7 +556,7 @@ describe('a flyer is on its day', () => {
     expect(faceOf({ ...SUNDAY, on: '2026-12-20' }).alt).toContain('Pastor Ken McCray');
     expect(faceOf({ ...SUNDAY, title: 'Bible Study' })).toBe(BISHOP);
     expect(BISHOP.src).toContain('1200'); // the whole picture, not the close crop
-    for (const f of [BASIC.src, ...Object.keys(SUNDAYS).map((d) => `/lovecorner/sundays/${d}.webp`)]) expect(existsSync(`public${f}`), f).toBe(true);
+    for (const f of [BASIC.src, ...PUT_OUT.map((x) => `/lovecorner/sundays/${x.file}.webp`)]) expect(existsSync(`public${f}`), f).toBe(true);
     expect(faceOf(SUNDAY, [SUNDAY, cuts, guest]).src).toBe('guest.jpg');
     expect(faceOf(SUNDAY, [SUNDAY, { ...guest, off: true }])).toBe(BASIC);
     expect(faceOf(cuts, []).src).toBe('cuts.jpg');
