@@ -385,18 +385,22 @@ elif [ "$MODE" = "church" ]; then
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
   # Probe: what our lesson writer did on New Year's Eve. Sealed. No words of anybody's teaching.
-  echo "---ROWS---"
-  psql_q "SELECT left(id::text,8)||' | made '||to_char(created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' | touched '||to_char(updated_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' | '||coalesce(array_to_string(tags,' '),'') FROM public.agent_inbox WHERE 'lesson'=ANY(tags) AND updated_at > '2026-12-31 18:00-06' ORDER BY updated_at"
-  echo "---VERSIONS---"
-  psql_q "SELECT to_json(x)::text FROM (SELECT * FROM public.lesson_versions ORDER BY 1 DESC LIMIT 0) x"
-  echo "---STATUS---"
-  psql_q "SELECT service_status_at||' '||left(service_status::text,6000) FROM public.lesson_builder_settings"
-  echo "---FILES---"
-  D=/volume1/PoeTech/lesson-builder
-  find $D -newermt '2026-12-31 17:00' -not -newermt '2027-01-01 02:30' -type f -not -path '*/.git/*' 2>/dev/null | head -400 | while read -r f; do date -r "$f" "+%m-%d %H:%M:%S $(stat -c %s "$f") ${f#$D/}"; done | grep -vE "worktree|node_modules|app/src" | sort | tail -150
-  ls -la $D $D/locks 2>/dev/null | tail -40
-  echo "---JOURNAL---"
-  (journalctl -u poetech-lesson-builder --since '2026-12-31 17:30' --until '2027-01-01 02:30' --no-pager -o short-iso 2>/dev/null || sudo -n journalctl -u poetech-lesson-builder --since '2026-12-31 17:30' --no-pager -o short-iso 2>&1) | cut -c1-300 | tail -250
+  python3 - <<'PY'
+import json,glob,os,time
+D='/volume1/PoeTech/lesson-builder/'
+def small(o,d=0):
+    if isinstance(o,dict): return {k:small(v,d+1) for k,v in list(o.items())[:40]} if d<4 else '{%d}'%len(o)
+    if isinstance(o,list): return [small(x,d+1) for x in o[:3]]+(['+%d'%(len(o)-3)] if len(o)>3 else []) if d<4 else '[%d]'%len(o)
+    return (o[:110]+'~') if isinstance(o,str) and len(o)>110 else o
+for f in sorted(glob.glob(D+'versions/*.json'),key=os.path.getmtime):
+    m=os.path.getmtime(f)
+    if 1798756000<m<1798792000:
+        j=json.load(open(f)); print('##',time.strftime('%H:%M:%S',time.localtime(m)),os.path.basename(f)[:8]); print(json.dumps(small(j))[:2600])
+b=json.load(open(D+'bell.json')); print('BELL',json.dumps(small(b))[:1500])
+print('LIMIT',open(D+'model-limited.json').read()[:200],open(D+'numbers.json').read()[:200])
+print(os.listdir(D+'worktrees'))
+PY
+  for p in $(pgrep -f lesson_builder.py); do ps -o pid,lstart,etime,args -p $p 2>/dev/null | tail -1 | cut -c1-200; done
   ls -la /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/gpu-scheduler/state/
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
