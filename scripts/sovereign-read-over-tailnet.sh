@@ -386,15 +386,14 @@ elif [ "$MODE" = "church" ]; then
 elif [ "$MODE" = "accounts" ]; then
   # Probe, look only. Sealed.
   S="dcbe7fe4-31c1-47f8-b75b-2db40d487883"; W="737f5d3b-b710-4197-991e-42285bfbe2c5"; O="c2a6c39a-ae99-4ff7-83c6-b927e2e7f1cc"
-  echo "---DAU---"
-  psql_q "WITH x AS (SELECT user_id,'t' k,(e->>'at')::timestamptz t,lesson_id l FROM public.learner_lesson_records, jsonb_array_elements(quiz_history) e WHERE e->>'at' IS NOT NULL UNION SELECT user_id,'c',completed_at,lesson_id FROM public.learner_lesson_records WHERE completed_at IS NOT NULL UNION SELECT user_id,'r',read_evidence_at,lesson_id FROM public.learner_lesson_records WHERE read_evidence_at IS NOT NULL)
-   SELECT x.t AT TIME ZONE 'America/Chicago'||' '||x.k||' '||left(x.l,30)||' also='||coalesce(string_agg(DISTINCT left(y.user_id::text,4)||y.k,','),'') FROM x LEFT JOIN x y ON y.user_id<>x.user_id AND y.l=x.l AND y.t=x.t WHERE x.user_id='548ee625-7fe6-4093-a0e6-231044cb962a' GROUP BY x.t,x.k,x.l ORDER BY 1"
-  echo "---SON---"
-  psql_q "WITH x AS (SELECT user_id,'t' k,(e->>'at')::timestamptz t,lesson_id l FROM public.learner_lesson_records, jsonb_array_elements(quiz_history) e WHERE e->>'at' IS NOT NULL)
-   SELECT x.t AT TIME ZONE 'America/Chicago'||' '||left(x.l,30)||' also='||coalesce(string_agg(DISTINCT left(y.user_id::text,4),','),'') FROM x LEFT JOIN x y ON y.user_id<>x.user_id AND y.l=x.l AND y.t=x.t WHERE x.user_id='$S' AND x.t>'2026-11-07' AND x.t<'2026-11-27' GROUP BY x.t,x.l ORDER BY 1"
-  echo "---USE---"
-  psql_q "SELECT left(e.owner::text,4)||' first='||min(e.at)::date||' days='||string_agg(DISTINCT to_char(e.at AT TIME ZONE 'America/Chicago','MMDD'),',') FROM public.usage_events e WHERE e.owner IN ('$S','548ee625-7fe6-4093-a0e6-231044cb962a') GROUP BY e.owner"
-  psql_q "SELECT left(u.id::text,4)||' made='||u.created_at::date||' last='||u.last_sign_in_at FROM auth.users u WHERE u.id IN ('$S','548ee625-7fe6-4093-a0e6-231044cb962a','9d204f2f-86ef-48c7-839a-7ad383d00d8c')"
+  echo "---REQ---"
+  psql_q "SELECT r.id||' | '||r.instance_id||' | '||coalesce(r.title,'')||' | '||r.status||' | to='||coalesce(r.assigned_to::text,'NOBODY')||' | label='||coalesce(r.assigned_to_label,'-')||' | '||(r.created_at AT TIME ZONE 'America/Chicago') FROM public.tenant_maintenance_requests r ORDER BY r.created_at DESC LIMIT 30"
+  echo "---EV---"
+  psql_q "SELECT to_jsonb(e) FROM public.door_events e ORDER BY e.created_at DESC LIMIT 25"
+  echo "---INV---"
+  psql_q "SELECT i.instance_id||' | '||coalesce(i.display_name,'-')||' | '||i.role_label||' | revoked='||i.revoked||' | claimed='||coalesce(i.claimed_by::text,'NO')||' at '||coalesce(i.claimed_at::text,'-')||' | '||coalesce(array_to_string(i.capabilities,','),'')||' | last='||coalesce((SELECT max(at)::text FROM public.usage_events u WHERE u.owner=i.claimed_by),'-') FROM public.property_access_invites i WHERE i.role_label IN ('field_worker','manager') ORDER BY 1"
+  echo "---PUSH---"
+  psql_q "SELECT table_name||': '||string_agg(column_name,',') FROM information_schema.columns WHERE table_schema='public' AND table_name ~ 'push' GROUP BY table_name"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
