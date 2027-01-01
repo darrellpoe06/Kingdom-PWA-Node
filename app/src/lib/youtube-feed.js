@@ -18,7 +18,7 @@ export function youtubeThumb(videoId) {
   return id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : null;
 }
 
-// parseYoutubeFeed(xml, limit) -> [{ videoId, title, published, url, thumbnail, replaces? }]
+// parseYoutubeFeed(xml, limit) -> [{ videoId, title, published, url, thumbnail, live?, views?, startedAt?, endedAt?, seconds?, part?, parts?, replaces? }]
 // newest-first (the feed's own order), at most `limit` entries. Returns [] on
 // empty/garbage input — the caller renders nothing rather than throwing. Pure.
 export function parseYoutubeFeed(xml, limit = 5) {
@@ -42,9 +42,28 @@ export function parseYoutubeFeed(xml, limit = 5) {
       published,
       url: `https://www.youtube.com/watch?v=${videoId}`,
       thumbnail: youtubeThumb(videoId),
+      ...whatItIs(chunk),
     });
   }
   return foldTwins(out).slice(0, cap);
+}
+
+// What the relay says of one video (api/church-recent.js writes `<tlc:now .../>`
+// into the entry) and the views the feed itself carries. A field nobody said is
+// left off, never guessed.
+function whatItIs(chunk) {
+  const o = {};
+  const views = (chunk.match(/<media:statistics[^>]*\bviews="(\d+)"/) || [])[1];
+  if (views != null) o.views = Number(views);
+  const now = (chunk.match(/<tlc:now\b([^>]*)\/>/) || [])[1];
+  if (now == null) return o;
+  const at = (k) => (now.match(new RegExp(`\\b${k}="([^"]*)"`)) || [])[1] || '';
+  o.state = at('state');
+  o.live = o.state === 'live';
+  if (at('start')) o.startedAt = at('start');
+  if (at('end')) o.endedAt = at('end');
+  if (Number(at('seconds')) > 0) o.seconds = Number(at('seconds'));
+  return o;
 }
 
 // ONE MESSAGE, ONE ENTRY (Darrell 2026-12-07: "We also have the livestream link
@@ -56,35 +75,60 @@ export function parseYoutubeFeed(xml, limit = 5) {
 // church posts it every week, 270 views). The feed lists every video, and
 // every surface showed each one.
 //
-// THE RULE. Two entries with the same title, published within three days of
-// each other, are one message posted twice. The LATER posting is the one the
-// church means to stand (it is the weekly upload; the earlier is the stream it
-// was cut from), so the newer entry is kept and carries the older one's id in
-// `replaces`, and the older is left out. A title used again weeks later is a
-// different day's service and is kept.
+// CORRECTED 2027-01-01 (DR-2637). The one with 0 views that day was not an old
+// copy. It was the EMPTY link YouTube makes for the next broadcast, three
+// seconds after one ends, with the last title still on it. The rule written here
+// ("the later posting stands") then kept the empty link of New Year's Eve and
+// hid both real videos of the service. So:
+//
+// THE RULE. What decides is whether there is anything to watch.
+//   1. A link that is only waiting is never an entry. The relay says so; when it
+//      could not ask, a link nobody has watched beside a same-title video people
+//      have watched is the waiting one.
+//   2. A start under a minute is not a service.
+//   3. Two that both streamed are two parts of one service. Both stay, in order.
+//   4. Otherwise (an upload of the same message) the later posting stands.
+// What is left out is carried in `replaces`, so an archive copy of it hides too.
 export const TWIN_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+/** Parts of one service begin within this of each other. */
+export const PARTS_WINDOW_MS = 8 * 60 * 60 * 1000;
+export const TOO_SHORT_SECONDS = 60;
 const titleKey = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const timeOf = (v) => Date.parse(String((v && (v.startedAt || v.published)) || ''));
+const sameMessage = (a, b) => {
+  const key = titleKey(a.title);
+  return !!key && key === titleKey(b.title) && Math.abs(timeOf(a) - timeOf(b)) <= TWIN_WINDOW_MS;
+};
 
-/** The feed with each twice-posted message folded into its newest entry. Pure; order kept. */
+/** Is there nothing to watch at this link? `others` are the feed's entries. Pure. */
+export function onlyWaiting(v, others = []) {
+  if (!v || v.live) return false;
+  if (v.state) return v.state === 'waiting' || (v.state === 'ended' && v.seconds > 0 && v.seconds < TOO_SHORT_SECONDS);
+  return v.views === 0 && others.some((o) => o && o.videoId !== v.videoId && o.views > 0 && sameMessage(o, v));
+}
+
+// Both streamed, close together: two parts. When the relay could not ask, two
+// that people have watched are kept: showing one twice is a smaller wrong than
+// hiding half a service.
+const twoParts = (a, b) => {
+  const near = Math.abs(timeOf(a) - timeOf(b)) <= PARTS_WINDOW_MS;
+  if (a.state && b.state) return near && !!a.startedAt && !!b.startedAt;
+  return near && a.views > 0 && b.views > 0;
+};
+
+/** The feed with empty links left out, twice-posted messages folded, and the parts of one service numbered. Pure; order kept. */
 export function foldTwins(items) {
+  const all = (Array.isArray(items) ? items : []).filter((v) => v && v.videoId);
+  const gone = [];
   const kept = [];
-  for (const v of Array.isArray(items) ? items : []) {
-    if (!v || !v.videoId) continue;
-    const key = titleKey(v.title);
-    const at = Date.parse(String(v.published || ''));
-    const twin = key
-      ? kept.find((k) => {
-          const kAt = Date.parse(String(k.published || ''));
-          return titleKey(k.title) === key && Number.isFinite(at) && Number.isFinite(kAt) && Math.abs(kAt - at) <= TWIN_WINDOW_MS;
-        })
-      : null;
+  for (const v of all) {
+    if (onlyWaiting(v, all)) { gone.push(v.videoId); continue; }
+    const twin = kept.find((k) => sameMessage(k, v) && !twoParts(k, v));
     if (twin) {
       // The feed is newest first, so `twin` is the later posting. If a feed ever
       // arrives out of order, the later one still stands.
-      const twinAt = Date.parse(String(twin.published || ''));
-      if (at > twinAt) {
-        const i = kept.indexOf(twin);
-        kept[i] = { ...v, replaces: [...(twin.replaces || []), twin.videoId] };
+      if (timeOf(v) > timeOf(twin)) {
+        kept[kept.indexOf(twin)] = { ...v, replaces: [...(twin.replaces || []), twin.videoId] };
       } else {
         twin.replaces = [...(twin.replaces || []), v.videoId];
       }
@@ -92,7 +136,40 @@ export function foldTwins(items) {
     }
     kept.push({ ...v });
   }
+  for (const v of kept) {
+    const parts = kept.filter((k) => k === v || (sameMessage(k, v) && twoParts(k, v))).sort((a, b) => timeOf(a) - timeOf(b));
+    if (parts.length > 1) Object.assign(v, { part: parts.indexOf(v) + 1, parts: parts.length });
+  }
+  if (gone.length && kept.length) kept[0].replaces = [...(kept[0].replaces || []), ...gone];
   return kept;
+}
+
+/** The title a person reads: the same title twice says which part each one is. */
+export function titleWithPart(v) {
+  const t = String((v && v.title) || '').trim();
+  return v && v.part ? `${t} · Part ${v.part}` : t;
+}
+
+/** "1 hr 17 min", "24 min", or '' when the length is not known. */
+export function lengthWords(seconds) {
+  const m = Math.round(Number(seconds) / 60);
+  if (!(m > 0)) return '';
+  const h = Math.floor(m / 60);
+  return [h ? `${h} hr` : '', m % 60 ? `${m % 60} min` : ''].filter(Boolean).join(' ');
+}
+
+/** The church's own day (Champaign) a video belongs to: when it began, else when it was posted. */
+export function churchDay(v) {
+  const t = timeOf(v);
+  return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }) : null;
+}
+
+/** How long to wait before asking again: a stream's end is seen within half a minute. */
+export function askAgainMs(feed, now = Date.now()) {
+  const list = Array.isArray(feed) ? feed : [];
+  if (list.some((v) => v && v.live)) return 20 * 1000;
+  const newest = Math.max(0, ...list.map((v) => Date.parse(String((v && (v.endedAt || v.published)) || '')) || 0));
+  return now - newest < 3 * 60 * 60 * 1000 ? 60 * 1000 : 5 * 60 * 1000;
 }
 
 /** Every video id a folded feed left out, as a Set. */

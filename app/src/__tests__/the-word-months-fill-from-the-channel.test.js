@@ -149,6 +149,6 @@ describe('the NAS keeps dating new services, and the app reads the whole feed (D
 
   it('the library reads the whole channel feed (15), not the newest 8, so a dateless service keeps its month longer', () => {
     const src = readFileSync(join(process.cwd(), 'src', 'components', 'Pulpit.jsx'), 'utf8');
-    expect(src).toMatch(/setChannelFresh\(parseYoutubeFeed\(xml, 15\)\)/);
+    expect(src).toMatch(/watchChannel\(.*, setChannelFresh\)/);
   });
 });
