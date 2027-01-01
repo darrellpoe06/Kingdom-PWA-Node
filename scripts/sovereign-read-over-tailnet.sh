@@ -384,11 +384,13 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  # Probe, a parent asks how long his child spent on yesterday's lessons. Sealed; times only.
-  U="(SELECT user_id FROM learner_lesson_records WHERE quiz_attempts=10 AND age_band='child' AND updated_at > '2027-01-01 06:00+00' ORDER BY updated_at DESC LIMIT 1)"
-  psql_q "SELECT to_char(at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS')||' '||kind||' '||name||' '||coalesce(door,'') FROM usage_events WHERE owner=$U AND at > '2026-12-30' ORDER BY at LIMIT 200"
-  echo ---R
-  psql_q "SELECT row_to_json(r)::text FROM (SELECT lesson_id,age_band,to_char(completed_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS') done,to_char(updated_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS') upd,quiz_attempts,quiz_pct,to_char(read_evidence_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS') read_at,quiz_history FROM learner_lesson_records WHERE user_id=$U AND updated_at > '2026-12-28' ORDER BY updated_at) r" | cut -c1-6000
+  # Probe: is how-it-was-taken reaching the record at all. Counts only. Sealed.
+  psql_q "SELECT to_char((e->>'at')::timestamptz,'YYYY-MM') m, count(*), count(*) FILTER (WHERE e ? 'taken'), count(DISTINCT r.user_id) FROM learner_lesson_records r, jsonb_array_elements(quiz_history) e GROUP BY 1 ORDER BY 1"
+  psql_q "SELECT 'rows '||count(*)||' evid '||count(read_evidence_at)||' done '||count(completed_at)||' taken '||count(quiz_taken)||' versions '||count(*) FILTER (WHERE cardinality(versions_read)>0) FROM learner_lesson_records"
+  psql_q "SELECT age_band, count(*), count(read_evidence_at), count(quiz_taken), max(read_evidence_at) FROM learner_lesson_records WHERE updated_at > now()-interval '30 days' GROUP BY 1"
+  psql_q "SELECT prosrc LIKE '%learner_attempt_taken%' FROM pg_proc WHERE proname='learner_lesson_records_exam_ledger'"
+  psql_q "SELECT kind, count(*), count(DISTINCT owner), max(at) FROM usage_events GROUP BY 1"
+  psql_q "SELECT r.age_band, e->'taken' FROM learner_lesson_records r, jsonb_array_elements(quiz_history) e WHERE e ? 'taken' ORDER BY (e->>'at') DESC LIMIT 12"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
