@@ -386,14 +386,16 @@ elif [ "$MODE" = "church" ]; then
 elif [ "$MODE" = "accounts" ]; then
   # Probe, look only. Sealed.
   S="dcbe7fe4-31c1-47f8-b75b-2db40d487883"; W="737f5d3b-b710-4197-991e-42285bfbe2c5"; O="c2a6c39a-ae99-4ff7-83c6-b927e2e7f1cc"
-  echo "---REQ---"
-  psql_q "SELECT r.id||' | '||r.instance_id||' | '||coalesce(r.title,'')||' | '||r.status||' | to='||coalesce(r.assigned_to::text,'NOBODY')||' | label='||coalesce(r.assigned_to_label,'-')||' | '||(r.created_at AT TIME ZONE 'America/Chicago') FROM public.tenant_maintenance_requests r ORDER BY r.created_at DESC LIMIT 30"
-  echo "---EV---"
-  psql_q "SELECT to_jsonb(e) FROM public.door_events e ORDER BY e.created_at DESC LIMIT 25"
-  echo "---INV---"
-  psql_q "SELECT i.instance_id||' | '||coalesce(i.display_name,'-')||' | '||i.role_label||' | revoked='||i.revoked||' | claimed='||coalesce(i.claimed_by::text,'NO')||' at '||coalesce(i.claimed_at::text,'-')||' | '||coalesce(array_to_string(i.capabilities,','),'')||' | last='||coalesce((SELECT max(at)::text FROM public.usage_events u WHERE u.owner=i.claimed_by),'-') FROM public.property_access_invites i WHERE i.role_label IN ('field_worker','manager') ORDER BY 1"
-  echo "---PUSH---"
-  psql_q "SELECT table_name||': '||string_agg(column_name,',') FROM information_schema.columns WHERE table_schema='public' AND table_name ~ 'push' GROUP BY table_name"
+  echo "---TEN---"
+  psql_q "SELECT i.slug||' '||(to_jsonb(t) - 'id' - 'instance_id' - 'tenant_email' - 'tenant_phone')::text FROM public.rental_tenancies t JOIN public.instances i ON i.id=t.instance_id ORDER BY 1"
+  echo "---RENT---"
+  psql_q "SELECT (to_jsonb(r) - 'id' - 'instance_id')::text FROM public.rent_records r ORDER BY r.created_at DESC LIMIT 15"
+  echo "---TASKS---"
+  psql_q "SELECT i.slug||' | '||coalesce(b.board_slug,'')||' | '||coalesce(b.title,'')||' | '||b.status||' | '||coalesce(b.owner,'-')||' | '||coalesce(b.start_date::text,'-')||' '||coalesce(b.due_date::text,'-') FROM public.board_tasks b JOIN public.instances i ON i.id=b.instance_id WHERE b.board_slug LIKE '%rop%' AND b.status<>'done' LIMIT 20"
+  echo "---INC---"
+  psql_q "SELECT i.slug||' | '||b.slug||' | '||left(coalesce(b.description,''),60)||' | '||b.status||' | '||coalesce(b.due_date::text,'-') FROM public.incidents b JOIN public.instances i ON i.id=b.instance_id ORDER BY b.created_at DESC LIMIT 15"
+  echo "---TOLD---"
+  psql_q "SELECT title||' | '||body||' | sent='||coalesce(sent_at::text,'no') FROM public.push_outbox ORDER BY created_at DESC LIMIT 6"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
