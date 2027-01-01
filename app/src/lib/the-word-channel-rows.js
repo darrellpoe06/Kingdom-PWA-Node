@@ -27,7 +27,7 @@
 // PURE. No window, no network.
 // =============================================================================
 import { parseServiceTitle, extractYoutubeId } from './youtube-title-parse.js';
-import { replacedIds } from './youtube-feed.js';
+import { replacedIds, churchDay } from './youtube-feed.js';
 
 const isoDay = (s) => (/^\d{4}-\d{2}-\d{2}/.test(String(s || '')) ? String(s).slice(0, 10) : null);
 const vidOf = (s) => (s && (s.videoId || extractYoutubeId(s.youtubeUrl || ''))) || null;
@@ -39,8 +39,8 @@ export function channelRow(v) {
     id: `yt-${v.videoId}`,
     videoId: v.videoId,
     youtubeUrl: v.url || `https://www.youtube.com/watch?v=${v.videoId}`,
-    title: p.title || String((v && v.title) || '').trim() || 'Untitled message',
-    serviceDate: p.serviceDate || isoDay(v && v.published),
+    title: `${p.title || String((v && v.title) || '').trim() || 'Untitled message'}${v.part ? ` · Part ${v.part}` : ''}`,
+    serviceDate: p.serviceDate || (v.startedAt ? churchDay(v) : isoDay(v && v.published)),
     serviceType: p.serviceType,
     speaker: p.speaker,
     status: 'active',

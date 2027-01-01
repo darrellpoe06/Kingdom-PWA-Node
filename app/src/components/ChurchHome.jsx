@@ -24,7 +24,8 @@ import VideoSkip from './VideoSkip.jsx';
 import { withJsApi } from '../lib/youtube-embed-control.js';
 import { liveStatus, worshipPlayerSrc } from '../lib/church-live.js';
 import { useLivePlayerPrefs, setLivePlayerScale } from '../lib/live-player-prefs.js';
-import { parseYoutubeFeed } from '../lib/youtube-feed.js';
+import { titleWithPart, lengthWords } from '../lib/youtube-feed.js';
+import { useChannelFeed, liveNowFrom } from '../lib/channel-watch.js';
 import { resolveChurch } from '../lib/resolve-church.js';
 import { ChurchOneVoice } from './ChurchOneVoice.jsx';
 import AppShareQR from './AppShareQR.jsx';
@@ -330,8 +331,11 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
   // Honest, no-API-key window gate — used ONLY for the "Live service"/"Latest
   // message" label and heading, never to swap the source (the one embed covers
   // both states). Inside a published online-service window we call it live.
-  const liveNow = liveStatus(onlineServices);
-  const showLive = liveNow.live;
+  // YouTube's own word decides when it could be asked (DR-2637), so a service on
+  // any night is called live and one that ended stops being called live.
+  const channelFeed = useChannelFeed(liveChannelId);
+  const onAir = liveNowFrom(channelFeed);
+  const showLive = onAir.known ? !!onAir.video : liveStatus(onlineServices).live;
 
   // Recent livestreams straight from the channel (Darrell 2026-07-19: "keep each of
   // the 5 last livestreams right below the current livestream... whenever the other
@@ -341,21 +345,26 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
   // newest item is what the player above is showing, so the strip lists the ones
   // BELOW it. Degrades to nothing on any failure — never blocks the page.
   const [recentVids, setRecentVids] = useState([]);
+  const [topId, setTopId] = useState(null);
+  const frameRef = useRef(null);
   const churchSite = c.site;
   useEffect(() => {
-    if (!/^UC[A-Za-z0-9_-]{22}$/.test(liveChannelId)) { setRecentVids([]); return undefined; }
+    if (!channelFeed) { setRecentVids([]); return undefined; }
     let cancelled = false;
-    fetch(`/api/church-recent?channel=${encodeURIComponent(liveChannelId)}`)
-      .then((r) => (r.ok ? r.text() : ''))
-      .then((xml) => parseYoutubeFeed(xml, 15))
-      .catch(() => [])
+    Promise.resolve(channelFeed)
       // YouTube's feed goes quiet at times (2026-12-27). Our own records hold the same services.
       .then((vids) => (vids.length || !siteIsTheChurchs(churchSite) ? vids : fetchPublicSermons().then((rows) => fromOurRecords(rows)).catch(() => [])))
-      .then((vids) => { if (!cancelled) setRecentVids(vids); });
+      .then((vids) => {
+        if (cancelled) return;
+        setRecentVids(vids);
+        // A newer video takes the top, never out from under someone watching.
+        const top = (vids.find((v) => v.live) || vids[0] || {}).videoId || null;
+        setTopId((cur) => (cur && frameRef.current && document.activeElement === frameRef.current ? cur : top));
+      });
     return () => { cancelled = true; };
-  }, [liveChannelId, churchSite]);
+  }, [channelFeed, churchSite]);
   // The 5 BELOW the one now playing (the player shows the newest item).
-  const priorStreams = recentVids.slice(1, 6);
+  const priorStreams = recentVids.filter((v) => v.videoId !== topId).slice(0, 5);
   // PAST SERVICES PLAY (DR-1506; Darrell 2026-11-13, from the live door's Past
   // sermons tab: "Past services don't have any.... fix it"). The tab used to be
   // prose about a pipeline; it now lists the channel's own recordings, and a
@@ -365,13 +374,12 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
   const playHere = (v) => {
     setChosenVideoId(v.videoId);
     markArrivalsSeen(SCREEN_KINDS.church); // playing a recording is looking at it
-    openFloating({ src: worshipPlayerSrc(liveChannelId, v.videoId), title: v.title || 'Past service' });
+    openFloating({ src: worshipPlayerSrc(liveChannelId, v.videoId), title: titleWithPart(v) || 'Past service' });
   };
-  const playerSrc = worshipPlayerSrc(liveChannelId, chosenVideoId || recentVids[0]?.videoId);
+  const playerSrc = worshipPlayerSrc(liveChannelId, chosenVideoId || topId);
   // `enablejsapi=1` is what lets our own skip buttons drive the embed at all
   // (lib/youtube-embed-control.js). The KEY stays the bare playerSrc so adding
   // the parameter can never look like a different video and remount the frame.
-  const frameRef = useRef(null);
   const playerEmbedSrc = withJsApi(playerSrc, typeof window !== 'undefined' ? window.location.origin : '');
   // Render the section whenever we have a source at all.
   const hasWorshipPlayer = !!playerSrc;
@@ -687,7 +695,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
                           type="button"
                           onClick={() => playHere(v)}
                           className="block w-full text-left group focus:outline focus:outline-2 focus:outline-[#B85838]"
-                          aria-label={`Play: ${v.title || 'Livestream'}`}
+                          aria-label={`Play: ${titleWithPart(v) || 'Livestream'}`}
                           data-testid={`recent-${v.videoId}`}
                         >
                           <div className="relative aspect-video bg-[#1A1815] overflow-hidden border border-[#E8E4DC]">
@@ -697,7 +705,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
                             <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-white text-2xl drop-shadow">▶</span>
                           </div>
                           <div className="mt-1 text-[0.6875rem] leading-tight text-[#1A1815] line-clamp-2 group-hover:text-[#B85838]" style={{ fontFamily: '"Fraunces", serif' }}>
-                            {v.title || 'Livestream'}
+                            {titleWithPart(v) || 'Livestream'}
                           </div>
                         </button>
                       </li>
@@ -757,7 +765,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
                       type="button"
                       onClick={() => playHere(v)}
                       className="flex items-center gap-3 flex-1 min-w-0 text-left group focus:outline focus:outline-2 focus:outline-[#B85838]"
-                      aria-label={`Play: ${v.title || 'Past service'}`}
+                      aria-label={`Play: ${titleWithPart(v) || 'Past service'}`}
                       data-testid={`past-service-${v.videoId}`}
                     >
                       <span className="relative w-24 shrink-0 aspect-video bg-[#1A1815] overflow-hidden border border-[#E8E4DC]">
@@ -765,9 +773,9 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
                         <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-white text-lg drop-shadow">▶</span>
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[0.6875rem] uppercase tracking-wider text-[#5A5751]">{serviceDate(v.published)}</span>
+                        <span className="block text-[0.6875rem] uppercase tracking-wider text-[#5A5751]">{[serviceDate(v.startedAt || v.published), v.live ? 'Live now' : lengthWords(v.seconds)].filter(Boolean).join(' · ')}</span>
                         <span className="block text-sm leading-snug text-[#1A1815] line-clamp-2 group-hover:text-[#B85838]" style={{ fontFamily: '"Fraunces", serif' }}>
-                          {v.title || 'Past service'}
+                          {titleWithPart(v) || 'Past service'}
                         </span>
                       </span>
                     </button>

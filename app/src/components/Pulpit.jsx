@@ -38,7 +38,7 @@ import {
 } from '../lib/choir-sync.js';
 import { corpusPrep, speakerRoster, theWordTabs } from '../lib/pulpit-prep.js';
 import { extractYoutubeId } from '../lib/youtube-title-parse.js';
-import { parseYoutubeFeed } from '../lib/youtube-feed.js';
+import { watchChannel } from '../lib/channel-watch.js';
 import { COLG_DEFAULT_CHURCH } from '../lib/default-church.js';
 import GoLiveControl from './GoLiveControl.jsx'; import WordLatestMessage from './WordLatestMessage.jsx'; import { landOnTheList, fromOurRecords } from '../lib/past-sermons.js'; import { useOpenWithTheWord } from '../lib/show-the-word.js'; import SermonPoints, { PointsButton } from './SermonPoints.jsx'; import VerseChips from './VerseChips.jsx'; // one line: L317 cites this file by line number (DR-1639)
 import { pointsForVideo, pointsSearchText } from '../lib/sermon-points.js';
@@ -616,14 +616,7 @@ export default function Pulpit() {
   // the same-origin RSS proxy, so a video shows here the day it lands on
   // YouTube even before the archive import runs. Failure degrades to nothing.
   useEffect(() => {
-    let alive = true;
-    const ch = (COLG_DEFAULT_CHURCH.youtubeChannelId || '').trim();
-    if (!/^UC[A-Za-z0-9_-]{22}$/.test(ch)) return undefined;
-    fetch(`/api/church-recent?channel=${encodeURIComponent(ch)}`)
-      .then((r) => (r.ok ? r.text() : ''))
-      .then((xml) => { if (alive) setChannelFresh(parseYoutubeFeed(xml, 15)); })
-      .catch(() => { if (alive) setChannelFresh([]); });
-    return () => { alive = false; };
+    return watchChannel((COLG_DEFAULT_CHURCH.youtubeChannelId || '').trim(), setChannelFresh);
   }, [reloadKey]);
 
   // MANAGER AUTO-REFRESH of the archive — the import the button used to gate,
