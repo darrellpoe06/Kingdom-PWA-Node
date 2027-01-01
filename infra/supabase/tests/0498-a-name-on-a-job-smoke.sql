@@ -95,5 +95,5 @@ BEGIN
   IF jsonb_array_length(my_work()) <> 0 OR EXISTS (SELECT 1 FROM work_given) THEN RAISE EXCEPTION 'let go, and still reading our jobs'; END IF;
   PERFORM set_config('role', 'postgres', true);
 END $$;
-SELECT '0498 A NAME ON A JOB IS HIS JOB: PASS';
+SELECT '0498 A NAME ON A JOB SMOKE: PASS';
 ROLLBACK;
