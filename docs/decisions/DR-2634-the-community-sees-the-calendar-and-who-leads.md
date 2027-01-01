@@ -21,6 +21,8 @@ Signed out, the calendar was one sentence asking for a sign-in, though the same 
 4. Each ministry names who leads and who assists, to everybody. A name only: no number, no address, no picture, and nobody else on the team. A name that is only a sign-in is left off.
 5. The Ministries page names the pastor and the office's number for whoever does not know who to ask.
 
+**Corrected 2027-01-01, 3:29 AM:** the weekly services were missing for a visitor, who holds a blank church record. In the church's own app it is always this church.
+
 ## Impact
 
 A visitor can plan a Sunday and know who to ask for, before having an account.

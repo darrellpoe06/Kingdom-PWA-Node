@@ -296,6 +296,18 @@ describe('the page', () => {
     expect(cal.allDayOf(list, '2027-01-06').map((o) => o.id)).toEqual(['e']);
     expect(cal.hoursOf([t('x', '22:30', '23:45')], ['2027-01-06'])).toEqual([8, 24]);
     expect(weeklyServices({ services: [] }).filter((s) => s.day === 'Wednesday')).toHaveLength(2);
+    // A visitor's blank church, and the church's own app whatever the phone holds (2027-01-01).
+    const visitor = { name: 'Your home church', services: [] };
+    expect(weeklyServices(visitor).map((s) => s.day)).toEqual(['Sunday', 'Wednesday', 'Wednesday']);
+    expect(happening([], weeklyServices(visitor), '2027-01-03', '2027-01-06').map((o) => `${o.on} ${o.clock} ${o.title}`)).toEqual([
+      '2027-01-03 11:00 Sunday Worship',
+      '2027-01-06 13:00 Bible Study',
+      '2027-01-06 18:00 Bible Study',
+    ]);
+    expect(weeklyServices({ name: 'Another Church', services: [] })).toEqual([]);
+    window.history.replaceState(null, '', '/lovecorner/app/');
+    expect(weeklyServices({ name: 'Home', services: [] })).toHaveLength(3);
+    window.history.replaceState(null, '', '/');
   });
   it('a Wednesday by the hour is one press, and how it was left is how it opens', async () => {
     await show();
