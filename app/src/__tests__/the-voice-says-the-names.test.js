@@ -77,7 +77,15 @@ describe('a lesson saved before is never made quiet', () => {
     const spoken = forVoice('And Nathanael said.');
     const old = new Blob(['old'], { type: 'audio/wav' });
     store.set(olderKey(clipKey({ voice: 'male', text: spoken, speed: 1 })), old);
-    const clip = liteClipFor('male', { synth: async () => ({ error: 'voice-lite-timeout' }), cache: () => store, markMiss: () => {}, mayAsk: () => true, kept: () => false, onDevice: async () => null, makeUrl: (b) => b });
+    const clip = liteClipFor('male', {
+      synth: async () => ({ error: 'voice-lite-timeout' }),
+      cache: () => store,
+      markMiss: () => {},
+      mayAsk: () => true,
+      kept: () => false,
+      onDevice: async () => null,
+      makeUrl: (b) => b,
+    });
     expect((await clip('And Nathanael said.', 0, 1)).url).toBe(old);
   });
 });
@@ -86,7 +94,11 @@ describe('"Third John", in every voice', () => {
   it('his own voice is handed the spoken form in the lesson player', async () => {
     const said = [];
     vi.resetModules();
-    vi.doMock('../lib/voice-service.js', async (real) => ({ ...(await real()), probeVoiceService: async () => {}, synthesizeSpeech: async (o) => (said.push(o.text), { url: 'x' }) }));
+    vi.doMock('../lib/voice-service.js', async (real) => ({
+      ...(await real()),
+      probeVoiceService: async () => {},
+      synthesizeSpeech: async (o) => (said.push(o.text), { url: 'x' }),
+    }));
     vi.doMock('../lib/voice-reference.js', () => ({ loadReference: async () => new Blob(['me']), blobToDataUri: async () => 'data:audio/wav;base64,AA==' }));
     vi.doMock('../lib/nas-photos.js', async (real) => ({ ...(await real()), hasBridgeToken: () => true }));
     const { liveClipFor } = await import('../lib/chosen-voice-narrator.js');
@@ -101,7 +113,11 @@ describe('"Third John", in every voice', () => {
   it('the Bible read in many voices says it too, and the lit word stays on the page’s own letters', () => {
     const spoken = [];
     const at = [];
-    class U { constructor(t) { this.text = t; } }
+    class U {
+      constructor(t) {
+        this.text = t;
+      }
+    }
     const synth = { speak: (u) => spoken.push(u), cancel() {}, pause() {}, resume() {}, speaking: false, pending: false };
     const written = 'Read 3 John 1:5';
     createCastPlayer({ synth, Utterance: U }).play([{ text: written, voice: 'x' }], null, null, { onBoundary: (i, c) => at.push(c) });
@@ -115,10 +131,16 @@ describe('"Third John", in every voice', () => {
     expect(forVoice('The US church grew. The US FDA said so.')).toBe('The US church grew. The US FDA said so.');
   });
   it('no file in the app hands a voice the raw page', () => {
-    const files = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.name === '__tests__' ? [] : e.isDirectory() ? files(join(d, e.name)) : /\.jsx?$/.test(e.name) ? [join(d, e.name)] : []));
+    const files = (d) =>
+      readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+        e.name === '__tests__' ? [] : e.isDirectory() ? files(join(d, e.name)) : /\.jsx?$/.test(e.name) ? [join(d, e.name)] : []
+      );
     const speaks = /(?<!function )\b(synthesizeSpeech|synthesizeLite)\(\{|new (window\.)?(SpeechSynthesis)?Utterance\(|new this\.Utterance\(/;
     const shaped = /toSpokenForm|forVoice|forSynthesis/;
-    const raw = files(join(process.cwd(), 'src')).filter((f) => { const s = readFileSync(f, 'utf8'); return speaks.test(s) && !shaped.test(s); });
+    const raw = files(join(process.cwd(), 'src')).filter((f) => {
+      const s = readFileSync(f, 'utf8');
+      return speaks.test(s) && !shaped.test(s);
+    });
     expect(raw.map((f) => f.split('/src/')[1])).toEqual([]);
   });
 });
