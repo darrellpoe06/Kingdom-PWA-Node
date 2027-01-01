@@ -41,7 +41,13 @@ People watch the service here the moment it ends, and the live link never leads 
 
 ## Gaps
 
-- The choir's part lives in a local copy at the church; joining it is work with him. re-review: 2027-01-08
+| where it is used | before | after |
+| --- | --- | --- |
+| Church home player and lists | the empty link on top, both videos hidden | both parts, the newest on top; closed |
+| The Word and its months | one row, for the empty link | a row for each part on December 31; closed |
+| Live bar | the published times only, so dark on a Thursday | YouTube's word; closed |
+| The bell | rang for the empty link | never rings for one; closed |
+| The choir's part | in a local copy at the church | open: joined with him, re-review 2027-01-08 |
 
 ## Verification
 
