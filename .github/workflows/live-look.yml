@@ -1,0 +1,15 @@
+name: live-look
+on:
+  push:
+    branches: [probe/live-look]
+concurrency: { group: live-look, cancel-in-progress: true }
+permissions:
+  contents: read
+jobs:
+  look:
+    uses: ./.github/workflows/_browser-probe.yml
+    with:
+      script: scripts/live-look.mjs
+      title: The live church app, signed out, on a phone
+      artifact: look
+      timeout-minutes: 8
