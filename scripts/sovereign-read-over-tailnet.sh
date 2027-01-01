@@ -388,7 +388,7 @@ elif [ "$MODE" = "accounts" ]; then
   psql_q "SELECT max(fname) FROM public._sovereign_replay"
   psql_q "SELECT o.title||' | days='||count(*)||' with flyer='||count(o.picture_site)||' | '||min(o.week_of)||' to '||max(o.week_of) FROM public.ministry_ops o WHERE o.ministry='calendar' AND o.archived_at IS NULL AND (o.title ~* 'griefshare|reading program|family fun') GROUP BY o.title ORDER BY 1"
   psql_q "SELECT 'open to everybody, Jan 22: '||coalesce(string_agg(x->>'title','; '),'none') FROM jsonb_array_elements(public.community_calendar('colg','2027-01-22','2027-01-22')) x"
-  cat /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-church-archive/state/church-archive.out; date
+  R=/volume1/PoeTech/repos/Kingdom-PWA-Node; date; timeout 190 sudo -n "$DOCKER" run --rm --memory 700m -e OMP_THREAD_LIMIT=2 -v "$R/scripts/church-days:/days:ro" poetech/church-days:1 python /days/read_days.py --site 2>\&1 | tail -c 1500; echo "exit ${PIPESTATUS[0]}"; date
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
