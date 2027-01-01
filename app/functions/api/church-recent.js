@@ -48,7 +48,7 @@ export function stateOf(player) {
   return null;
 }
 
-async function askOne(id) {
+async function askOnce(id) {
   try {
     const r = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
       method: 'POST',
@@ -60,6 +60,21 @@ async function askOne(id) {
   } catch {
     return null;
   }
+}
+
+// What is over does not change, so once YouTube has said it, it is remembered
+// and not asked again (DR-2646). New Year's Day at 11:00 AM YouTube did not
+// answer for a moment, and a five-second start became "Part 2" of a service.
+const MEMORY = 'https://poetech.us/_video-facts/';
+/** Ask once, and once more when nothing came; an ended video's answer is kept a month. */
+export async function askOne(id, { memory = caches.default, ask = askOnce } = {}) {
+  const key = new Request(`${MEMORY}${id}`);
+  const had = await memory.match(key).catch(() => null);
+  if (had) return had.json();
+  const s = (await ask(id)) || (await ask(id));
+  if (s && s.state === 'ended' && s.seconds > 0)
+    await memory.put(key, new Response(JSON.stringify(s), { headers: { 'Cache-Control': 'public, max-age=2592000' } })).catch(() => null);
+  return s;
 }
 
 const safe = (v) => String(v).replace(/[^\w:+.-]/g, '');
@@ -75,7 +90,10 @@ export async function withStates(xml, { now = Date.now(), ask = askOne } = {}) {
     if (!id || !(now - at < ASK_DAYS * 86400000) || asked >= ASK_MOST) return e;
     asked += 1;
     const s = await ask(id);
-    if (!s) return e;
+    if (!s) {
+      fresh = true; // not answered: nobody is left with this guess for five minutes
+      return e;
+    }
     if (s.state === 'live' || now - Date.parse(s.end || '') < JUST_ENDED_MS) fresh = true;
     return e.replace('</entry>', `<tlc:now state="${safe(s.state)}" start="${safe(s.start)}" end="${safe(s.end)}" seconds="${Number(s.seconds) || 0}"/></entry>`);
   }));

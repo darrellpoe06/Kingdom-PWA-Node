@@ -83,7 +83,7 @@ describe('the relay', () => {
     const { xml, hold } = await told(NOW, async () => null);
     expect(xml).not.toContain('<tlc:now');
     expect(xml.match(/<entry/g)).toHaveLength(5);
-    expect(hold).toBe(300);
+    expect(hold).toBe(15);
   });
   it('live is live, and asked again every 20 seconds', async () => {
     const live = async (id) =>
