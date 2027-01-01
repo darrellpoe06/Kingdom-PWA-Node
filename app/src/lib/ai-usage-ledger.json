@@ -11400,6 +11400,21 @@
       "notes": ""
     },
     {
+      "id": "every-video-plays-here",
+      "date": "2027-01-01",
+      "task": "Every video link plays in the app",
+      "drs": [
+        "DR-2643"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "DR-2577",
       "date": "2026-12-30",
       "task": "A home's messages stay on that home",
@@ -12070,6 +12085,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "Thread 1a250720e00b0154. Word first on Haggai 1:4 and 1:9, unused by any earlier week. House measured: a trial merge of one waiting lesson branch hit six shared files; the resolver settles three. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, and a band without the semantic conflict."
+    },
+    {
+      "id": "every-part-of-a-service-plays",
+      "date": "2027-01-01",
+      "task": "Both New Year's Eve videos in the church app; the second a stream ends is known",
+      "drs": [
+        "DR-2637"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "2026-12-31-feedback-shows-its-words",

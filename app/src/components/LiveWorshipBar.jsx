@@ -33,6 +33,7 @@
 // instead of behind it. When the bar is hidden the var is 0 and nothing shifts.
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { liveStatus, worshipPlayerSrc } from '../lib/church-live.js';
+import { useChannelFeed, liveNowFrom } from '../lib/channel-watch.js';
 import { resolveChurch } from '../lib/resolve-church.js';
 import { useLivePlayerPrefs, setLiveBarCollapsed, setLiveBarMini, barFrameStyle, MINI_FRAME_STYLE, clampMiniOffset, readMiniOffset, saveMiniOffset } from '../lib/live-player-prefs.js';
 
@@ -46,8 +47,8 @@ const DISMISS_KEY = 'poe.liveWorshipBar.dismissedSession';
 // "unavailable" even while the channel IS live — the 2026-07-19 outage), so it
 // broke exactly when it appeared. It now rides worshipPlayerSrc, the same
 // proven uploads-playlist embed the Church tab plays.
-export function livePlayerSrc(channelId) {
-  const base = worshipPlayerSrc(channelId);
+export function livePlayerSrc(channelId, videoId) {
+  const base = worshipPlayerSrc(channelId, videoId);
   if (!base) return null;
   const sep = base.includes('?') ? '&' : '?';
   return `${base}${sep}autoplay=1&mute=1&playsinline=1&rel=0`;
@@ -156,14 +157,18 @@ export function LiveWorshipBar({ church, view, churchView, onOpenChurch, now }) 
   const evalNow = now || new Date();
   // `tick` is read only to re-evaluate the window on the interval above.
   void tick;
-  const live = liveStatus(onlineServices, evalNow);
-  const src = livePlayerSrc(channelId);
+  // YouTube's own word when it could be asked: the bar is up exactly while the
+  // church is live, whatever the day, and gone within half a minute of the end
+  // (DR-2637). When it could not, the published service times decide.
+  const onAir = liveNowFrom(useChannelFeed(channelId));
+  const isLive = onAir.known ? !!onAir.video : liveStatus(onlineServices, evalNow).live;
+  const src = livePlayerSrc(channelId, onAir.video && onAir.video.videoId);
   const channelUrl =
     c.media?.youtube || (channelId ? `https://www.youtube.com/channel/${channelId}` : null);
 
   // Honest gate: show ONLY with a resolvable live source, inside a real service
   // window, and not dismissed for this session.
-  const visible = !!src && live.live && !dismissed;
+  const visible = !!src && isLive && !dismissed;
 
   // Publish the bar's height to `--lwb-h` so the shell offsets the sticky header
   // and pads content beneath the fixed bar. Reset to 0 whenever it is not shown.
@@ -331,7 +336,7 @@ export function LiveWorshipBar({ church, view, churchView, onOpenChurch, now }) 
             rel="noopener noreferrer"
             className="text-[0.625rem] sm:text-xs uppercase tracking-wider text-white/70 underline hover:text-white focus:outline focus:outline-2 focus:outline-white"
           >
-            Watch on YouTube
+            All our videos
           </a>
         </div>
       )}

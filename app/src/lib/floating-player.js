@@ -24,7 +24,7 @@
 // OWNED: the portal's contents still unmount with the component that rendered
 // them. It would have looked right until the moment it mattered.
 
-let state = { src: '', title: '', pos: null };
+let state = { src: '', title: '', pos: null, big: false };
 const subscribers = new Set();
 
 function emit() {
@@ -45,18 +45,24 @@ export function isFloating() { return !!state.src; }
  * would re-render the iframe's key and restart it — the exact failure the
  * original in-place version had already learned to avoid.
  */
-export function openFloating({ src, title = '' } = {}) {
+export function openFloating({ src, title = '', big = false } = {}) {
   const next = String(src || '');
   if (!next) return;
-  if (state.src === next) { state = { ...state, title }; emit(); return; }
-  state = { src: next, title, pos: null };
+  if (state.src === next) { state = { ...state, title, big: big || state.big }; emit(); return; }
+  state = { src: next, title, pos: null, big };
   emit();
 }
 
 /** Dock it — the tab that owns it takes the picture back. */
 export function closeFloating() {
   if (!state.src) return;
-  state = { src: '', title: '', pos: null };
+  state = { src: '', title: '', pos: null, big: false };
+  emit();
+}
+
+/** Large or small. The picture keeps playing. */
+export function setFloatingBig(big) {
+  state = { ...state, big: !!big, pos: null };
   emit();
 }
 
@@ -75,6 +81,6 @@ export function subscribeFloating(fn) {
 
 /** Tests only — drop every subscriber and reset. */
 export function resetFloating() {
-  state = { src: '', title: '', pos: null };
+  state = { src: '', title: '', pos: null, big: false };
   subscribers.clear();
 }

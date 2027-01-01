@@ -31,6 +31,7 @@ import { BTN, FIELD, MAIN, ON } from '../wall/wall-look.js';
 import CalendarForm from './CalendarForm.jsx';
 import CalendarRecord from './CalendarRecord.jsx';
 import CalendarThing from './CalendarThing.jsx';
+import ComesAround from './ComesAround.jsx';
 import ServiceParts, { isService } from './ServiceParts.jsx';
 import { HoursView, ListView, MonthView, TimelineView } from './CalendarViews.jsx';
 
@@ -401,6 +402,9 @@ export default function LiveCalendar({
           }}
           onPick={setOpen}
         />
+      )}
+      {community && got.at === 'ok' && view === 'month' && day.slice(0, 7) >= today.slice(0, 7) && (
+        <ComesAround month={day.slice(0, 7)} now={all} read={io.readCommunity} />
       )}
       {got.at !== 'loading' && STEP[view] && (
         <HoursView

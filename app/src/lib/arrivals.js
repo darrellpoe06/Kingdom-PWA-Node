@@ -60,6 +60,7 @@
 // thread is read.
 // =============================================================================
 import { ARRIVALS_EVENT } from './arrivals-event.js';
+import { titleWithPart } from './youtube-feed.js';
 import { arrivalText } from './notify-readiness.js';
 import { buildStageTimes } from './lesson-stage-times.js';
 import { currentDoor, messageLandingHere } from './app-doors.js';
@@ -167,7 +168,7 @@ export function serviceArrivals(videos, { since = '' } = {}) {
       kind: 'service-new',
       id: `service-new:${v.videoId}`,
       at: new Date(at).toISOString(),
-      title: `New service to watch: ${String(v.title || '').trim() || 'a new recording'}`,
+      title: v.live ? `The church is live now: ${titleWithPart(v) || 'come and watch'}` : `New service to watch: ${titleWithPart(v) || 'a new recording'}`,
       detail: 'On the church channel. Opens in Church, where it plays.',
       screen: 'church',
       videoId: v.videoId,
