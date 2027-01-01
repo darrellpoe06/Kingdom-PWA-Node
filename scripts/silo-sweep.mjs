@@ -16,6 +16,7 @@ export const PUBLIC = {
   institute_cores: 'which lessons make up a program',
   institute_settings: 'the Institute\u2019s name and filing, shown to students',
   sermon_video_stats: 'views and likes, as YouTube shows them',
+  study_sheets: 'each week\u2019s Bible Study points, as the church posts them on its own website',
   stay_wall_wordings: 'the words a person agrees to before sharing a picture',
 };
 /** A person who works at one home of Poe Properties reaches that space's list of names for pictures, and no other space's. */

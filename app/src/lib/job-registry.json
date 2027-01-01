@@ -1,7 +1,7 @@
 {
   "derivedFrom": ".github/workflows",
   "derivedBy": "scripts/derive-job-registry.mjs",
-  "scheduled": 42,
+  "scheduled": 43,
   "jobs": [
     {
       "file": "announce-health.yml",
@@ -15,6 +15,14 @@
       "name": "camera-health",
       "crons": [
         "7,37 * * * *"
+      ]
+    },
+    {
+      "file": "church-days.yml",
+      "name": "Church days (Ari fills the calendar)",
+      "crons": [
+        "25 11 * * *",
+        "40 18,22 * * 3"
       ]
     },
     {

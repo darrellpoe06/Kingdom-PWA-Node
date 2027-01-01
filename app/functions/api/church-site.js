@@ -163,6 +163,9 @@ export async function onRequestGet(context) {
         let up;
         try {
           up = await upstream(target, 'image/*');
+          // The site keeps a picture in more than one size, and lets one of them go: the other is asked for (DR-2630).
+          const other = /_orig(\.[a-z]+)$/i.test(target) ? target.replace(/_orig(\.[a-z]+)$/i, '$1') : target.replace(/(\.[a-z]+)$/i, '_orig$1');
+          if (up.status === 404) up = await upstream(other, 'image/*');
         } catch {
           return err({ error: 'site-unreachable' }, 502);
         }

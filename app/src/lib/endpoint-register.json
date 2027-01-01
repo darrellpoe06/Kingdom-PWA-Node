@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 448,
+    "tables": 452,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1110,6 +1110,18 @@
       "definedIn": "infra/supabase/migrations-auto/0091-business-messages.sql",
       "rls": true,
       "policies": 4
+    },
+    {
+      "table": "calendar_book",
+      "definedIn": "infra/supabase/migrations-auto/0486-ari-keeps-the-calendar.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "calendar_log",
+      "definedIn": "infra/supabase/migrations-auto/0486-ari-keeps-the-calendar.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "calendar_sends",
@@ -3036,6 +3048,18 @@
       "definedIn": "infra/supabase/migrations-auto/0070-study-sync.sql",
       "rls": true,
       "policies": 8
+    },
+    {
+      "table": "study_notes",
+      "definedIn": "infra/supabase/migrations-auto/0487-the-study-sheet-is-filled-in-on-the-phone.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "study_sheets",
+      "definedIn": "infra/supabase/migrations-auto/0487-the-study-sheet-is-filled-in-on-the-phone.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "study_spaces",

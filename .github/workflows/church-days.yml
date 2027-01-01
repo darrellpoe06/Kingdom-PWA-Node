@@ -1,0 +1,52 @@
+# Ari keeps the church calendar (DR-2630). Once a day he reads what the church has put out (its month, its flyers), on a runner, with
+# Tesseract: no outside service and no cost. What is new goes on its day. What a person changed or took off is left as they left it (0486).
+# THE BRAKES (CLAUDE.md): budget, one pass over four pages, 20 minutes; lock, one at a time; kill, the variable CHURCH_DAYS='off'.
+name: Church days (Ari fills the calendar)
+
+on:
+  schedule:
+    - cron: '25 11 * * *' # before the church office opens
+    - cron: '40 18,22 * * 3' # Wednesday, before each Bible Study, for that week's sheet
+  workflow_dispatch: {}
+
+concurrency:
+  group: church-days
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    if: ${{ vars.CHURCH_DAYS != 'off' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr python3-pil python3-numpy > /dev/null
+      - run: /usr/bin/python3 scripts/church-days/read_days.py --selftest
+      - run: /usr/bin/python3 scripts/church-days/read_days.py --site > days.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: church-days
+          path: days.json
+          retention-days: 7
+  write:
+    needs: read
+    runs-on: house
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: church-days
+      - name: Join the tailnet
+        uses: ./.github/actions/join-tailnet
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          authkey: ${{ secrets.TS_AUTHKEY }}
+      - name: Put each on its day
+        env:
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+        run: bash scripts/church-days-over-tailnet.sh days.json
