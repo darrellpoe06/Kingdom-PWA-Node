@@ -7,7 +7,15 @@ import { BTN } from '../wall/wall-look.js';
 export const timeWords = (o) => (o.clock ? `${clockWords(o.clock)}${o.clockTo ? ` to ${clockWords(o.clockTo)}` : ''}` : 'All day');
 /** The small words beside a name: called off, still asked for, short of people. */
 export const flags = (o) =>
-  [o.off && 'Called off', o.done && 'Done', o.asked && 'Asked for, not settled', o.stuck && 'Held up', o.short > 0 && `Needs ${o.short} more`, o.me && 'You', o.waiting && 'Waiting for a signal']
+  [
+    o.off && 'Called off',
+    o.done && 'Done',
+    o.asked && 'Asked for, not settled',
+    o.stuck && 'Held up',
+    o.short > 0 && `Needs ${o.short} more`,
+    o.me && 'You',
+    o.waiting && 'Waiting for a signal',
+  ]
     .filter(Boolean)
     .join(' · ');
 
@@ -43,13 +51,10 @@ export default function CalendarThing({ o, onClose, onOpen, onChange, onOff }) {
       )}
       {o.note && <p className="text-base whitespace-pre-wrap mt-1">{o.note}</p>}
       <p className="text-sm text-[#5A5751] mt-2">
-        {kind.words}. {laneOf(o)}. {o.kind === 'church-event' && (o.team ? 'Only this ministry’s team and the church office see it.' : 'Everybody in the church sees it.')}
+        {kind.words}. {laneOf(o)}.{' '}
+        {o.kind === 'church-event' && (o.team ? 'Only this ministry’s team and the church office see it.' : 'Everybody in the church sees it.')}
       </p>
-      {kind.from && (
-        <p className="text-sm text-[#5A5751]">
-          This comes from {kind.from}. Change it there, and it changes here.
-        </p>
-      )}
+      {kind.from && <p className="text-sm text-[#5A5751]">This comes from {kind.from}. Change it there, and it changes here.</p>}
       <div className="flex flex-wrap gap-2 mt-3">
         {kind.open && onOpen && onOpen(kind.open, true) && (
           <button type="button" className={`${BTN} focus:outline`} onClick={() => onOpen(kind.open)}>

@@ -15,7 +15,12 @@ export function Row({ o, onPick }) {
   const more = [laneOf(o), o.place, flags(o)].filter(Boolean).join(' · ');
   return (
     <li>
-      <button type="button" className={`w-full text-left min-h-[52px] px-3 py-2 bg-white border border-[#E8E4DC] text-[#1A1815] ${RING} focus:outline`} style={look(o)} onClick={() => onPick(o)}>
+      <button
+        type="button"
+        className={`w-full text-left min-h-[52px] px-3 py-2 bg-white border border-[#E8E4DC] text-[#1A1815] ${RING} focus:outline`}
+        style={look(o)}
+        onClick={() => onPick(o)}
+      >
         <span className={`block text-base font-semibold ${faded(o)}`}>{o.title}</span>
         <span className="block text-sm">
           {timeWords(o)}
@@ -149,7 +154,11 @@ export function TimelineView({ list, scale, day, today, clock, onPick, onDay: pi
           <div className={`hidden sm:block ${NAME}`} />
           <div className="relative flex-1 h-7">
             {top.map((m, i) => (
-              <span key={m.at} className={`absolute top-0 text-sm text-[#1A1815] whitespace-nowrap ${top.length > 7 && i % 2 ? 'hidden sm:inline' : ''}`} style={last(m)}>
+              <span
+                key={m.at}
+                className={`absolute top-0 text-sm text-[#1A1815] whitespace-nowrap ${top.length > 7 && i % 2 ? 'hidden sm:inline' : ''}`}
+                style={last(m)}
+              >
                 {m.day && scale !== 'day' ? (
                   <button type="button" className={`underline ${RING} focus:outline`} onClick={() => pickDay(m.day)}>
                     {m.words}
@@ -166,7 +175,11 @@ export function TimelineView({ list, scale, day, today, clock, onPick, onDay: pi
             <h3 className="text-base font-bold text-[#1A1815] border-t border-[#1A1815] pt-2 mt-1">{l.lane}</h3>
             {l.rows.map((r) => (
               <div key={r.key} className="sm:flex items-stretch">
-                <button type="button" className={`${NAME} text-left text-sm text-[#1A1815] min-h-[44px] py-1 ${faded(r.o)} ${RING} focus:outline`} onClick={() => onPick(r.bars[0].o)}>
+                <button
+                  type="button"
+                  className={`${NAME} text-left text-sm text-[#1A1815] min-h-[44px] py-1 ${faded(r.o)} ${RING} focus:outline`}
+                  onClick={() => onPick(r.bars[0].o)}
+                >
                   {r.title}
                   {scale === 'day' && <span className="block font-semibold">{timeWords(r.o)}</span>}
                 </button>
@@ -174,7 +187,14 @@ export function TimelineView({ list, scale, day, today, clock, onPick, onDay: pi
                   {top.map((m) => (
                     <span key={m.at} aria-hidden="true" className="absolute top-0 bottom-0 border-l border-[#E8E4DC]" style={{ left: `${m.at * 100}%` }} />
                   ))}
-                  {now !== null && <span aria-hidden="true" data-testid="calendar-now" className="absolute top-0 bottom-0 border-l-2 border-[#B85838] z-10" style={{ left: `${now * 100}%` }} />}
+                  {now !== null && (
+                    <span
+                      aria-hidden="true"
+                      data-testid="calendar-now"
+                      className="absolute top-0 bottom-0 border-l-2 border-[#B85838] z-10"
+                      style={{ left: `${now * 100}%` }}
+                    />
+                  )}
                   {r.bars.map((b) => (
                     <button
                       key={`${b.o.key}:${b.o.on}`}
@@ -182,7 +202,17 @@ export function TimelineView({ list, scale, day, today, clock, onPick, onDay: pi
                       title={`${b.o.title}, ${longDate(b.o.on)}, ${timeWords(b.o)}`}
                       aria-label={`${b.o.title}, ${longDate(b.o.on)}, ${timeWords(b.o)}`}
                       className={`absolute text-white text-sm px-1 text-left overflow-hidden whitespace-nowrap ${RING} focus:outline`}
-                      style={{ left: `${b.left * 100}%`, width: `${b.width * 100}%`, minWidth: 12, top: 6, bottom: 6, background: COLOR[b.o.group], opacity: b.o.off || b.o.done ? 0.5 : 1, outlineOffset: 1, border: b.o.team ? '2px dashed #fff' : 0 }}
+                      style={{
+                        left: `${b.left * 100}%`,
+                        width: `${b.width * 100}%`,
+                        minWidth: 12,
+                        top: 6,
+                        bottom: 6,
+                        background: COLOR[b.o.group],
+                        opacity: b.o.off || b.o.done ? 0.5 : 1,
+                        outlineOffset: 1,
+                        border: b.o.team ? '2px dashed #fff' : 0,
+                      }}
                       onClick={() => onPick(b.o)}
                     >
                       {b.width > 0.12 ? (scale === 'day' ? timeWords(b.o) : b.o.title) : ''}

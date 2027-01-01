@@ -36,8 +36,14 @@ export async function readCalendar(from, to, instance = null) {
   });
   const got = r.ok ? (!r.kept && fresh) || r.value || {} : {};
   return {
-    ok: r.ok, reason: r.reason, at: r.kept ? r.at : null, left: r.kept === true && got.left === true,
-    things: withHeld(LIST, got.things || []).map(readThing).filter(Boolean), notRead: got.not_read || [],
+    ok: r.ok,
+    reason: r.reason,
+    at: r.kept ? r.at : null,
+    left: r.kept === true && got.left === true,
+    things: withHeld(LIST, got.things || [])
+      .map(readThing)
+      .filter(Boolean),
+    notRead: got.not_read || [],
   };
 }
 /** Where this person may add: [{ instance, name, kind, all, oversees, areas }]. */
@@ -54,10 +60,35 @@ const REFUSED = {
 /** `f` is what was typed. { ok, waiting } or { ok: false, words }. */
 export async function saveThing(f, { id = null, instance, church }) {
   const send = globalThis.crypto.randomUUID();
-  const thing = { title: f.title.trim(), day: f.day, last: f.last, from: f.from, to: f.to, place: f.place.trim(), note: f.note.trim(), area: f.area, repeats: f.repeats, until: f.repeats === 'none' ? '' : f.until, who: f.who };
+  const thing = {
+    title: f.title.trim(),
+    day: f.day,
+    last: f.last,
+    from: f.from,
+    to: f.to,
+    place: f.place.trim(),
+    note: f.note.trim(),
+    area: f.area,
+    repeats: f.repeats,
+    until: f.repeats === 'none' ? '' : f.until,
+    who: f.who,
+  };
   const row = {
-    ...(id ? { id } : {}), kind: church ? 'church-event' : 'event', inst: instance, title: thing.title, day: f.day, last: f.last, clock: f.from, clock_to: f.to, place: thing.place, note: thing.note,
-    area: f.area, repeats: f.repeats, until: thing.until, mine: true, team: church && f.who === 'team',
+    ...(id ? { id } : {}),
+    kind: church ? 'church-event' : 'event',
+    inst: instance,
+    title: thing.title,
+    day: f.day,
+    last: f.last,
+    clock: f.from,
+    clock_to: f.to,
+    place: thing.place,
+    note: thing.note,
+    area: f.area,
+    repeats: f.repeats,
+    until: thing.until,
+    mine: true,
+    team: church && f.who === 'team',
   };
   const res = await held.ask(LIST, 'calendar_save', { p_send: send, p_instance: instance, p_id: id, p_thing: thing }, row);
   if (!res.error) return { ok: true, waiting: res.held === true };

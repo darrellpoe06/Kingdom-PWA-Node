@@ -16,14 +16,37 @@ const days = (t, a, b) => occurrences(t, a, b).map((o) => o.on);
 
 describe('one shape for everything', () => {
   it('a moment lands on its day and clock in Champaign, across midnight in London', () => {
-    expect(readThing({ kind: 'serving', id: 's', title: 'Ushers', area: 'ushers', starts_at: '2027-01-04T01:00:00Z', ends_at: '2027-01-04T03:30:00Z', needs: 4, has: 1 })).toMatchObject({ day: '2027-01-03', clock: '19:00', clockTo: '21:30', short: 3 });
+    expect(
+      readThing({
+        kind: 'serving',
+        id: 's',
+        title: 'Ushers',
+        area: 'ushers',
+        starts_at: '2027-01-04T01:00:00Z',
+        ends_at: '2027-01-04T03:30:00Z',
+        needs: 4,
+        has: 1,
+      })
+    ).toMatchObject({ day: '2027-01-03', clock: '19:00', clockTo: '21:30', short: 3 });
   });
   it('a church event is read from its own lines, whatever clock it was typed in', () => {
-    expect(readThing({ kind: 'church-event', id: 'e', title: 'Concert', day: '2027-01-03', detail: 'Time: 6:00 PM – 8:00 PM\nPlace: Sanctuary\nThrough: 2027-01-04\nBring a friend' })).toMatchObject({ clock: '18:00', clockTo: '20:00', place: 'Sanctuary', last: '2027-01-04', note: 'Bring a friend' });
+    expect(
+      readThing({
+        kind: 'church-event',
+        id: 'e',
+        title: 'Concert',
+        day: '2027-01-03',
+        detail: 'Time: 6:00 PM – 8:00 PM\nPlace: Sanctuary\nThrough: 2027-01-04\nBring a friend',
+      })
+    ).toMatchObject({ clock: '18:00', clockTo: '20:00', place: 'Sanctuary', last: '2027-01-04', note: 'Bring a friend' });
     expect(readThing({ kind: 'church-event', id: 'e', title: 'Prayer', day: '2027-01-03', detail: 'Time: After service' }).note).toContain('After service');
   });
   it('with no name, no real day, or a kind nobody knows, it is left out and not guessed', () => {
-    expect([T({ title: '', day: '2027-01-01' }), T({ title: 'x', day: '2027-02-30' }), readThing({ kind: 'zebra', title: 'x', day: '2027-01-01' })]).toEqual([null, null, null]);
+    expect([T({ title: '', day: '2027-01-01' }), T({ title: 'x', day: '2027-02-30' }), readThing({ kind: 'zebra', title: 'x', day: '2027-01-01' })]).toEqual([
+      null,
+      null,
+      null,
+    ]);
   });
 });
 
@@ -39,11 +62,26 @@ describe('what repeats lands on each of its days', () => {
     expect(days(T({ title: 'd', day: '2027-01-15', repeats: 'one-time' }), '2027-01-01', '2027-12-31')).toHaveLength(1);
   });
   it('one that runs three days shows when only its last day is in sight', () => {
-    expect(occurrences(T({ title: 'Trip', day: '2026-12-30', last: '2027-01-01' }), '2027-01-01', '2027-01-07')).toMatchObject([{ on: '2026-12-30', ends: '2027-01-01' }]);
-    expect(occurrences(T({ title: 'Camp', day: '2026-12-25', last: '2026-12-27', repeats: 'weekly' }), '2027-01-03', '2027-01-03')).toMatchObject([{ on: '2027-01-01' }]);
+    expect(occurrences(T({ title: 'Trip', day: '2026-12-30', last: '2027-01-01' }), '2027-01-01', '2027-01-07')).toMatchObject([
+      { on: '2026-12-30', ends: '2027-01-01' },
+    ]);
+    expect(occurrences(T({ title: 'Camp', day: '2026-12-25', last: '2026-12-27', repeats: 'weekly' }), '2027-01-03', '2027-01-03')).toMatchObject([
+      { on: '2027-01-01' },
+    ]);
   });
   it('the page everybody already reads draws a repeating church event too, and never a team’s own', () => {
-    const row = { id: '1', ministry: 'calendar', title: 'Prayer', week_of: '2027-01-06', detail: '', member_visible: true, area: null, repeats: 'weekly', repeat_until: '2027-01-27', skips: ['2027-01-13'] };
+    const row = {
+      id: '1',
+      ministry: 'calendar',
+      title: 'Prayer',
+      week_of: '2027-01-06',
+      detail: '',
+      member_visible: true,
+      area: null,
+      repeats: 'weekly',
+      repeat_until: '2027-01-27',
+      skips: ['2027-01-13'],
+    };
     expect(fromOfficeRows([row]).events.map((e) => e.date)).toEqual(['2027-01-06', '2027-01-20', '2027-01-27']);
     expect(fromOfficeRows([{ ...row, area: 'choir', member_visible: false }]).events).toEqual([]);
     expect(fromOfficeRows([{ id: '2', ministry: 'calendar', title: 'Old', week_of: '2027-01-06', detail: '' }]).events).toHaveLength(1);
@@ -55,7 +93,12 @@ const SERVICES = [
   { id: 'wed', day: 'Wednesday', label: 'Bible Study', time: '7:00 PM' },
 ];
 describe('every Sunday and every Wednesday', () => {
-  const list = happening([readThing({ kind: 'serving', id: 'u', title: 'Ushers', area: 'ushers', starts_at: '2027-01-03T16:30:00Z', ends_at: '2027-01-03T19:00:00Z' })], SERVICES, '2027-01-01', '2027-01-31');
+  const list = happening(
+    [readThing({ kind: 'serving', id: 'u', title: 'Ushers', area: 'ushers', starts_at: '2027-01-03T16:30:00Z', ends_at: '2027-01-03T19:00:00Z' })],
+    SERVICES,
+    '2027-01-01',
+    '2027-01-31'
+  );
   it('the services take their place by themselves', () => {
     expect(list.filter((o) => o.title === 'Sunday Worship').map((o) => o.on)).toEqual(['2027-01-03', '2027-01-10', '2027-01-17', '2027-01-24', '2027-01-31']);
     expect(list.filter((o) => o.title === 'Bible Study')).toHaveLength(4);
@@ -84,13 +127,22 @@ describe('the timeline as a project plan', () => {
   });
   it('steps and measures every length of time', () => {
     expect(rangeOf('quarter', '2026-12-31')).toEqual({ from: '2026-12-01', to: '2027-02-28' });
-    expect([stepDay('month', '2026-12-31', 1), stepDay('year', '2026-12-31', 1), stepDay('day', '2026-12-31', 1)]).toEqual(['2027-01-01', '2027-01-01', '2027-01-01']);
+    expect([stepDay('month', '2026-12-31', 1), stepDay('year', '2026-12-31', 1), stepDay('day', '2026-12-31', 1)]).toEqual([
+      '2027-01-01',
+      '2027-01-01',
+      '2027-01-01',
+    ]);
     for (const s of ['day', 'week', 'month', 'quarter', 'year']) expect(marks(s, '2027-01-15').length).toBeGreaterThan(3);
   });
 });
 
 describe('who sees what, and what runs into what', () => {
-  const list = happening([T({ title: 'A', day: '2027-01-03' }), { ...readThing({ kind: 'church-event', id: 'b', title: 'B', day: '2027-01-03', area: 'media', team: true }) }], [], '2027-01-03', '2027-01-03');
+  const list = happening(
+    [T({ title: 'A', day: '2027-01-03' }), { ...readThing({ kind: 'church-event', id: 'b', title: 'B', day: '2027-01-03', area: 'media', team: true }) }],
+    [],
+    '2027-01-03',
+    '2027-01-03'
+  );
   it('the layers', () => {
     expect(choose(list, { who: 'everybody' }).map((o) => o.title)).toEqual(['A']);
     expect(choose(list, { who: 'team' }).map((o) => o.title)).toEqual(['B']);
@@ -104,8 +156,16 @@ describe('who sees what, and what runs into what', () => {
     expect([T({ title: 'x', day: '2027-01-03', area: 'tlc' })].filter(cal.onlyTlc)).toHaveLength(1);
   });
   it('two things in one place at one time are said; one after the other are not', () => {
-    const at = (title, clock, clock_to, place = 'Fellowship Hall') => ({ ...T({ title, day: '2027-01-03', clock, clock_to, place }), on: '2027-01-03', ends: '2027-01-03' });
-    expect(clashes([at('A', '10:00', '12:00'), at('B', '11:00', '13:00', 'fellowship hall'), at('C', '13:00', '14:00'), at('D', '11:00', '12:00', 'Gym')]).map(([a, b]) => a.title + b.title)).toEqual(['AB']);
+    const at = (title, clock, clock_to, place = 'Fellowship Hall') => ({
+      ...T({ title, day: '2027-01-03', clock, clock_to, place }),
+      on: '2027-01-03',
+      ends: '2027-01-03',
+    });
+    expect(
+      clashes([at('A', '10:00', '12:00'), at('B', '11:00', '13:00', 'fellowship hall'), at('C', '13:00', '14:00'), at('D', '11:00', '12:00', 'Gym')]).map(
+        ([a, b]) => a.title + b.title
+      )
+    ).toEqual(['AB']);
   });
   it('what is wrong is said in plain words', () => {
     const f = { title: 'x', day: '2027-01-03', last: '', from: '', to: '', until: '', area: '', who: 'church' };
@@ -124,7 +184,8 @@ let root, io, rows;
 const el = (q) => document.querySelector(q);
 const by = (id) => el(`[data-testid="${id}"]`);
 const wait = () => act(async () => new Promise((r) => setTimeout(r, 0)));
-const button = (words, within = document) => [...within.querySelectorAll('button')].find((b) => (words instanceof RegExp ? words.test(b.textContent) : b.textContent.trim() === words));
+const button = (words, within = document) =>
+  [...within.querySelectorAll('button')].find((b) => (words instanceof RegExp ? words.test(b.textContent) : b.textContent.trim() === words));
 const press = async (x) => {
   if (!x) throw new Error('nothing there to press');
   await act(async () => x.click());
@@ -145,8 +206,32 @@ const show = async (props = {}) => {
 beforeEach(() => {
   window.localStorage.clear();
   rows = [
-    { kind: 'church-event', id: 'e1', inst: 'c', title: 'Choir concert', day: '2027-01-03', detail: 'Time: 6:00 PM', area: 'choir', repeats: 'none', skips: [], mine: true, team: false },
-    { kind: 'church-event', id: 'e2', inst: 'c', title: 'Robes', day: '2027-01-06', detail: '', area: 'choir', repeats: 'weekly', skips: [], mine: true, team: true },
+    {
+      kind: 'church-event',
+      id: 'e1',
+      inst: 'c',
+      title: 'Choir concert',
+      day: '2027-01-03',
+      detail: 'Time: 6:00 PM',
+      area: 'choir',
+      repeats: 'none',
+      skips: [],
+      mine: true,
+      team: false,
+    },
+    {
+      kind: 'church-event',
+      id: 'e2',
+      inst: 'c',
+      title: 'Robes',
+      day: '2027-01-06',
+      detail: '',
+      area: 'choir',
+      repeats: 'weekly',
+      skips: [],
+      mine: true,
+      team: true,
+    },
     { kind: 'bill', id: 'b1', inst: 'f', title: 'Water bill', day: '2027-01-05', repeats: 'monthly' },
   ];
   io = {
@@ -249,7 +334,10 @@ describe('the page', () => {
     expect(io.readCalendar).not.toHaveBeenCalled();
   });
   it('one written on this phone is marked, shared only by his own press, and shown once after', async () => {
-    const events = [{ id: 'x', title: 'Dentist', date: '2027-01-04', allDay: true }, { id: 'y', title: 'Done one', date: '2027-01-04', completedAt: 'z' }];
+    const events = [
+      { id: 'x', title: 'Dentist', date: '2027-01-04', allDay: true },
+      { id: 'y', title: 'Done one', date: '2027-01-04', completedAt: 'z' },
+    ];
     expect(phoneEvents(events)).toHaveLength(1);
     await show({ events });
     await press(button('List'));

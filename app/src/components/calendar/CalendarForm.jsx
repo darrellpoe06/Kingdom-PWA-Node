@@ -15,7 +15,20 @@ export default function CalendarForm({ places, day, from = null, area = '', io, 
   const areas = church ? (spot.all ? shownMinistries().map((m) => m.id) : spot.areas) : [];
   const [f, setF] = useState(() =>
     from
-      ? { ...blank(day), title: from.title, day: from.day, last: from.last, from: from.clock, to: from.clockTo, place: from.place, note: from.note, area: from.area, repeats: from.repeats, until: from.until, who: from.team ? 'team' : 'church' }
+      ? {
+          ...blank(day),
+          title: from.title,
+          day: from.day,
+          last: from.last,
+          from: from.clock,
+          to: from.clockTo,
+          place: from.place,
+          note: from.note,
+          area: from.area,
+          repeats: from.repeats,
+          until: from.until,
+          who: from.team ? 'team' : 'church',
+        }
       : { ...blank(day), area: area || (church && !spot.all && spot.areas.length === 1 ? spot.areas[0] : '') }
   );
   const [said, setSaid] = useState('');
@@ -54,7 +67,9 @@ export default function CalendarForm({ places, day, from = null, area = '', io, 
         save();
       }}
     >
-      <h3 className="text-lg font-semibold text-[#1A1815]">{from?.id ? `Change ${from.title}` : from ? `Put ${from.title} on the shared calendar` : 'Put something on the calendar'}</h3>
+      <h3 className="text-lg font-semibold text-[#1A1815]">
+        {from?.id ? `Change ${from.title}` : from ? `Put ${from.title} on the shared calendar` : 'Put something on the calendar'}
+      </h3>
       {!from?.id && places.length > 1 && (
         <label className={LABEL}>
           Which calendar?
@@ -103,7 +118,13 @@ export default function CalendarForm({ places, day, from = null, area = '', io, 
             ['team', 'Only this ministry’s own team and the church office'],
           ].map(([k, words]) => (
             <label key={k} className="flex items-center gap-3 min-h-[44px] text-base text-[#1A1815]">
-              <input type="radio" name="calendar-who" className="w-5 h-5 focus:outline" checked={f.who === k} onChange={() => setF((x) => ({ ...x, who: k }))} />
+              <input
+                type="radio"
+                name="calendar-who"
+                className="w-5 h-5 focus:outline"
+                checked={f.who === k}
+                onChange={() => setF((x) => ({ ...x, who: k }))}
+              />
               {words}
             </label>
           ))}

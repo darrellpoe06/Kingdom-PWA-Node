@@ -39,9 +39,30 @@ export const KINDS = Object.freeze({
   build: { group: 'projects', words: 'Build', from: 'Dev/Ops', open: { view: 'opportunities' } },
   class: { group: 'classes', words: 'Class', from: 'Classes' },
 });
-export const GROUPS = Object.freeze({ church: 'Church', ours: 'Family and business', money: 'Money', homes: 'Homes', projects: 'Projects', classes: 'Classes' });
-export const REPEATS = Object.freeze({ none: 'Does not repeat', weekly: 'Every week', biweekly: 'Every two weeks', monthly: 'Every month', yearly: 'Every year' });
-const REPEAT_WORDS = { ...REPEATS, none: '', daily: 'Every day', quarterly: 'Every three months', 'semi-annual': 'Twice a year', annual: 'Every year', biennial: 'Every two years' };
+export const GROUPS = Object.freeze({
+  church: 'Church',
+  ours: 'Family and business',
+  money: 'Money',
+  homes: 'Homes',
+  projects: 'Projects',
+  classes: 'Classes',
+});
+export const REPEATS = Object.freeze({
+  none: 'Does not repeat',
+  weekly: 'Every week',
+  biweekly: 'Every two weeks',
+  monthly: 'Every month',
+  yearly: 'Every year',
+});
+const REPEAT_WORDS = {
+  ...REPEATS,
+  none: '',
+  daily: 'Every day',
+  quarterly: 'Every three months',
+  'semi-annual': 'Twice a year',
+  annual: 'Every year',
+  biennial: 'Every two years',
+};
 export const repeatWords = (r) => REPEAT_WORDS[r] || '';
 
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -60,7 +81,15 @@ function onTheWall(iso) {
   const at = new Date(iso);
   if (!iso || Number.isNaN(at.getTime())) return { day: '', clock: '' };
   const p = Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', { timeZone: CHURCH_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: CHURCH_TIME_ZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
       .formatToParts(at)
       .map((x) => [x.type, x.value])
   );
@@ -175,7 +204,15 @@ export function happening(things, services, from, to) {
   for (let d = from; d <= to; d = addDays(d, 1))
     for (const s of servicesOnDate(services, d)) {
       const [a, b] = s.time.split(/\s*[–-]\s*/);
-      const t = readThing({ kind: 'weekly', id: s.id.replace(`-${d}`, ''), title: s.name, day: d, clock: toClock(parseServiceTime(a)), clock_to: b ? toClock(parseServiceTime(b)) : '', note: s.detail });
+      const t = readThing({
+        kind: 'weekly',
+        id: s.id.replace(`-${d}`, ''),
+        title: s.name,
+        day: d,
+        clock: toClock(parseServiceTime(a)),
+        clock_to: b ? toClock(parseServiceTime(b)) : '',
+        note: s.detail,
+      });
       if (t) out.push({ ...t, on: d, ends: d });
     }
   return out.sort(byWhen);
@@ -196,7 +233,11 @@ export function choose(list, { who = 'all', groups = [], area = '', inst = '' } 
 /** The lane a thing sits in: its ministry, or its group. */
 export const laneOf = (o) => (o.group === 'church' ? (o.area ? ministryName(o.area) : 'The whole church') : GROUPS[o.group]);
 
-const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const norm = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
 /** Two things in one place at one time: [[a, b]]. Only where both say the place and the clock. */
 export function clashes(list) {
   const said = list.filter((o) => o.place && o.clock && !o.off);
@@ -247,7 +288,8 @@ const HOUR = [6, 23]; // six in the morning to eleven at night; a thing outside 
 /** The marks across the top: [{ at: 0–1, words, day }]. */
 export function marks(scale, day) {
   const { from, to } = rangeOf(scale, day);
-  if (scale === 'day') return Array.from({ length: 9 }, (_, i) => ({ at: (i * 2) / (HOUR[1] - HOUR[0]), words: clockWords(`${pad(HOUR[0] + i * 2)}:00`).replace(':00', '') }));
+  if (scale === 'day')
+    return Array.from({ length: 9 }, (_, i) => ({ at: (i * 2) / (HOUR[1] - HOUR[0]), words: clockWords(`${pad(HOUR[0] + i * 2)}:00`).replace(':00', '') }));
   const n = between(from, to) + 1;
   const out = [];
   for (let i = 0; i < n; i += 1) {
@@ -307,7 +349,17 @@ export const nextWeekday = (day, dow) => addDays(day, (dow - dayOfWeek(day) + 7)
 export function phoneEvents(events = []) {
   return (Array.isArray(events) ? events : [])
     .filter((e) => e && !e.completedAt)
-    .map((e) => readThing({ kind: 'phone', id: e.id, title: e.title, day: e.date, clock: e.allDay ? '' : e.time, note: e.description || e.notes || '', repeats: e.repeat || 'none' }))
+    .map((e) =>
+      readThing({
+        kind: 'phone',
+        id: e.id,
+        title: e.title,
+        day: e.date,
+        clock: e.allDay ? '' : e.time,
+        note: e.description || e.notes || '',
+        repeats: e.repeat || 'none',
+      })
+    )
     .filter(Boolean);
 }
 

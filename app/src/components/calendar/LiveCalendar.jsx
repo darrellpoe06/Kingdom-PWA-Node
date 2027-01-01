@@ -6,7 +6,21 @@
 // =============================================================================
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as cloud from '../../lib/live-calendar-sync.js';
-import { GROUPS, SCALES, addDays, choose, clashes, happening, monthGrid, nextWeekday, partsOf, phoneEvents, rangeOf, rangeWords, stepDay } from '../../lib/live-calendar.js';
+import {
+  GROUPS,
+  SCALES,
+  addDays,
+  choose,
+  clashes,
+  happening,
+  monthGrid,
+  nextWeekday,
+  partsOf,
+  phoneEvents,
+  rangeOf,
+  rangeWords,
+  stepDay,
+} from '../../lib/live-calendar.js';
 import { ministryName } from '../../lib/church-ministries.js';
 import { longDate } from '../../lib/church-calendar.js';
 import { churchClock, churchDateKey } from '../../lib/home-week.js';
@@ -36,7 +50,19 @@ const clockNow = () => {
  * `id`: which app this is ('poetech', 'church', 'properties', 'moore', 'tlc'); how it was left is kept for each.
  * `only`: a rule for what belongs in this app. `placeOk`: which of a person's calendars it adds to. `area`: this app's own mark on what it adds.
  */
-export default function LiveCalendar({ id = 'poetech', title = 'Calendar', services = [], events = [], only = null, placeOk = null, area = '', onOpen = null, signedIn = true, io = cloud, now = null }) {
+export default function LiveCalendar({
+  id = 'poetech',
+  title = 'Calendar',
+  services = [],
+  events = [],
+  only = null,
+  placeOk = null,
+  area = '',
+  onOpen = null,
+  signedIn = true,
+  io = cloud,
+  now = null,
+}) {
   const today = now || churchDateKey(new Date());
   const was = useMemo(() => kept(id), [id]);
   const [view, setView] = useState(VIEWS[was.view] ? was.view : 'month');
@@ -72,7 +98,11 @@ export default function LiveCalendar({ id = 'poetech', title = 'Calendar', servi
     const mine = turn.current;
     io.readCalendar(range.from, range.to).then((r) => {
       if (mine !== turn.current) return; // a later press asked for other days
-      setGot((g) => (r.ok ? { at: 'ok', things: r.things, notRead: r.notRead, kept: r.at, left: r.left } : { ...g, at: 'failed', things: r.things.length ? r.things : g.things }));
+      setGot((g) =>
+        r.ok
+          ? { at: 'ok', things: r.things, notRead: r.notRead, kept: r.at, left: r.left }
+          : { ...g, at: 'failed', things: r.things.length ? r.things : g.things }
+      );
     });
   }, [io, range.from, range.to, tick, signedIn]);
   useEffect(() => {
@@ -106,7 +136,9 @@ export default function LiveCalendar({ id = 'poetech', title = 'Calendar', servi
   const double = useMemo(() => clashes(list), [list]);
   const mayAdd = useMemo(() => places.filter((p) => (p.all || p.areas.length > 0) && (!placeOk || placeOk(p))), [places, placeOk]);
   const groups = [...new Set(all.map((o) => o.group))];
-  const areas = [...new Set(all.filter((o) => o.group === 'church' && o.area).map((o) => o.area))].sort((a, b) => ministryName(a).localeCompare(ministryName(b)));
+  const areas = [...new Set(all.filter((o) => o.group === 'church' && o.area).map((o) => o.area))].sort((a, b) =>
+    ministryName(a).localeCompare(ministryName(b))
+  );
   const spots = places.filter((p) => all.some((o) => o.inst === p.instance));
 
   const move = (dir) => {
@@ -115,7 +147,14 @@ export default function LiveCalendar({ id = 'poetech', title = 'Calendar', servi
     else if (view === 'month') setDay(stepDay('month', day, dir));
     else setDay(addDays(day, (view === 'week' ? 7 : LIST_DAYS) * dir));
   };
-  const words = view === 'timeline' ? rangeWords(scale, day) : view === 'month' ? rangeWords('month', day) : view === 'week' ? rangeWords('week', day) : `${rangeWords('day', range.from)} to ${rangeWords('day', range.to)}`;
+  const words =
+    view === 'timeline'
+      ? rangeWords(scale, day)
+      : view === 'month'
+        ? rangeWords('month', day)
+        : view === 'week'
+          ? rangeWords('week', day)
+          : `${rangeWords('day', range.from)} to ${rangeWords('day', range.to)}`;
   const chip = (on, press, text) => (
     <button key={text} type="button" aria-pressed={on} className={`${on ? ON : BTN} focus:outline`} onClick={press}>
       {text}
@@ -169,16 +208,44 @@ export default function LiveCalendar({ id = 'poetech', title = 'Calendar', servi
         />
       )}
       <div className="flex flex-wrap gap-2" role="group" aria-label="How to look at it">
-        {Object.entries(VIEWS).map(([k, w]) => chip(view === k, () => { setView(k); setOpen(null); }, w))}
+        {Object.entries(VIEWS).map(([k, w]) =>
+          chip(
+            view === k,
+            () => {
+              setView(k);
+              setOpen(null);
+            },
+            w
+          )
+        )}
       </div>
       {view === 'timeline' && (
         <div className="flex flex-wrap gap-2" role="group" aria-label="How much time">
-          {Object.entries(SCALES).map(([k, w]) => chip(scale === k, () => { setScale(k); setOpen(null); }, w))}
+          {Object.entries(SCALES).map(([k, w]) =>
+            chip(
+              scale === k,
+              () => {
+                setScale(k);
+                setOpen(null);
+              },
+              w
+            )
+          )}
           {(services.length > 0 || groups.includes('church')) &&
             [
               [0, 'This Sunday'],
               [3, 'This Wednesday'],
-            ].map(([dow, w]) => chip(scale === 'day' && day === nextWeekday(today, dow), () => { setScale('day'); setDay(nextWeekday(today, dow)); setOpen(null); }, w))}
+            ].map(([dow, w]) =>
+              chip(
+                scale === 'day' && day === nextWeekday(today, dow),
+                () => {
+                  setScale('day');
+                  setDay(nextWeekday(today, dow));
+                  setOpen(null);
+                },
+                w
+              )
+            )}
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
@@ -191,7 +258,14 @@ export default function LiveCalendar({ id = 'poetech', title = 'Calendar', servi
         <button type="button" className={`${BTN} focus:outline`} aria-label="Later" onClick={() => move(1)}>
           →
         </button>
-        <button type="button" className={`${BTN} focus:outline`} onClick={() => { setDay(today); setOpen(null); }}>
+        <button
+          type="button"
+          className={`${BTN} focus:outline`}
+          onClick={() => {
+            setDay(today);
+            setOpen(null);
+          }}
+        >
           Today
         </button>
       </div>
@@ -208,7 +282,13 @@ export default function LiveCalendar({ id = 'poetech', title = 'Calendar', servi
           </div>
           {groups.length > 1 && (
             <div className="flex flex-wrap gap-2" role="group" aria-label="What kind">
-              {groups.map((g) => chip(pick.groups.includes(g), () => setPick((p) => ({ ...p, groups: p.groups.includes(g) ? p.groups.filter((x) => x !== g) : [...p.groups, g] })), GROUPS[g]))}
+              {groups.map((g) =>
+                chip(
+                  pick.groups.includes(g),
+                  () => setPick((p) => ({ ...p, groups: p.groups.includes(g) ? p.groups.filter((x) => x !== g) : [...p.groups, g] })),
+                  GROUPS[g]
+                )
+              )}
             </div>
           )}
           {areas.length > 1 && (
@@ -253,7 +333,11 @@ export default function LiveCalendar({ id = 'poetech', title = 'Calendar', servi
           No signal just now. This is what your phone last had, {asOf(got.kept)}.{got.left ? ' Money and homes show when the signal is back.' : ''}
         </p>
       )}
-      {got.at === 'ok' && got.notRead.length > 0 && <p role="status" className="text-sm font-semibold">Not read just now: {got.notRead.join(', ')}. The rest is here.</p>}
+      {got.at === 'ok' && got.notRead.length > 0 && (
+        <p role="status" className="text-sm font-semibold">
+          Not read just now: {got.notRead.join(', ')}. The rest is here.
+        </p>
+      )}
       {double.length > 0 && (
         <div role="status" className="border-l-4 border-[#8A5A00] pl-3" data-testid="calendar-clash">
           {double.slice(0, 5).map(([a, b]) => (
@@ -269,14 +353,44 @@ export default function LiveCalendar({ id = 'poetech', title = 'Calendar', servi
           onClose={() => setOpen(null)}
           onOpen={onOpen}
           onOff={off}
-          onChange={mayAdd.length || open.mine ? (o) => { setForm({ from: o.kind === 'phone' ? { ...o, id: null, inst: '' } : o }); setOpen(null); } : null}
+          onChange={
+            mayAdd.length || open.mine
+              ? (o) => {
+                  setForm({ from: o.kind === 'phone' ? { ...o, id: null, inst: '' } : o });
+                  setOpen(null);
+                }
+              : null
+          }
         />
       )}
-      {got.at !== 'loading' && view === 'month' && <MonthView list={list} day={day} today={today} onDay={(k) => { setDay(k); setOpen(null); }} onPick={setOpen} />}
+      {got.at !== 'loading' && view === 'month' && (
+        <MonthView
+          list={list}
+          day={day}
+          today={today}
+          onDay={(k) => {
+            setDay(k);
+            setOpen(null);
+          }}
+          onPick={setOpen}
+        />
+      )}
       {got.at !== 'loading' && view === 'week' && <WeekView list={list} day={day} today={today} onPick={setOpen} />}
       {got.at !== 'loading' && view === 'list' && <ListView list={list} from={range.from} to={range.to} onPick={setOpen} />}
       {got.at !== 'loading' && view === 'timeline' && (
-        <TimelineView list={list} scale={scale} day={day} today={today} clock={clockNow()} onPick={setOpen} onDay={(k) => { setScale('day'); setDay(k); setOpen(null); }} />
+        <TimelineView
+          list={list}
+          scale={scale}
+          day={day}
+          today={today}
+          clock={clockNow()}
+          onPick={setOpen}
+          onDay={(k) => {
+            setScale('day');
+            setDay(k);
+            setOpen(null);
+          }}
+        />
       )}
     </section>
   );
