@@ -28,7 +28,9 @@ export default function WhatTheyDid({ userId, name = null }) {
   const list = useMemo(() => {
     if (!got) return [];
     const since = Date.now() - DAYS * 864e5;
-    return sittings(got.visits?.visits || [], got.rows || [], got.days || [], { titleOf: recordedLessonTitle, pageOf: (n) => saidOf({ name: n }) }).filter((s) => s.to >= since);
+    return sittings(got.visits?.visits || [], got.rows || [], got.days || [], { titleOf: recordedLessonTitle, pageOf: (n) => saidOf({ name: n }) }).filter(
+      (s) => s.to >= since
+    );
   }, [got]);
   if (!got) return <p className={SMALL}>Reading what they did&hellip;</p>;
   const shown = name ? list.filter((s) => s.pages.includes(usedLabel(name))) : list;

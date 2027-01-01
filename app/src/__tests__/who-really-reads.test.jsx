@@ -16,8 +16,15 @@ vi.mock('../lib/lesson-pipeline.js', () => ({ findLessonInCatalog: () => null })
 const at = (clock, day = '2027-01-01') => `${day}T${clock}-06:00`;
 const t = (clock, pct, taken) => ({ at: at(clock), pct, passed: pct >= 70, ...(taken ? { taken } : {}) });
 const row = (lessonId, quizHistory, more = {}) => ({
-  userId: 'u', lessonId, courseKey: 'living-lessons', ageBand: 'child', quizPct: quizHistory.length ? Math.max(...quizHistory.map((x) => x.pct)) : null,
-  quizPassed: quizHistory.some((x) => x.passed), quizHistory, updatedAt: quizHistory.at(-1)?.at || null, ...more,
+  userId: 'u',
+  lessonId,
+  courseKey: 'living-lessons',
+  ageBand: 'child',
+  quizPct: quizHistory.length ? Math.max(...quizHistory.map((x) => x.pct)) : null,
+  quizPassed: quizHistory.some((x) => x.passed),
+  quizHistory,
+  updatedAt: quizHistory.at(-1)?.at || null,
+  ...more,
 });
 const A = row('ll17-a', [t('10:40:11', 80), t('10:40:22', 100)]);
 const B = row('ll18-b', [t('10:41:17', 0), t('10:41:21', 0), t('10:41:22', 0), t('10:41:23', 0), t('10:41:44', 100), t('10:41:45', 100), t('10:41:46', 100)]);
@@ -47,7 +54,11 @@ describe('what the record adds up to', () => {
   });
   it('a lesson read in full and then all right is understood', () => {
     const good = row('ll20-c', [t('12:00:00', 100, { reading: 'after', readPct: 100, rushed: false })]);
-    const r = readingReport([good], [{ lesson_id: 'll20-c', seconds: 400, listened: 0, words: 900, reached: 100, first_at: at('11:50:00'), last_at: at('11:58:00') }], { userId: 'u' });
+    const r = readingReport(
+      [good],
+      [{ lesson_id: 'll20-c', seconds: 400, listened: 0, words: 900, reached: 100, first_at: at('11:50:00'), last_at: at('11:58:00') }],
+      { userId: 'u' }
+    );
     expect(r.lessons[0]).toMatchObject({ verdict: 'read', test: 'understood' });
   });
   it('every sort orders, and every pick picks', () => {
@@ -60,7 +71,15 @@ describe('what the record adds up to', () => {
     expect(new Set(SORTS.map((s) => s.key)).size).toBe(SORTS.length);
   });
   it('a sitting says when they came, how long, and what they did', () => {
-    const [s, older] = sittings([{ at: at('10:38:12'), name: 'church', door: 'lovecorner' }, { at: at('08:00:00'), name: 'church' }], [A, B], [], { pageOf: () => 'Church' });
+    const [s, older] = sittings(
+      [
+        { at: at('10:38:12'), name: 'church', door: 'lovecorner' },
+        { at: at('08:00:00'), name: 'church' },
+      ],
+      [A, B],
+      [],
+      { pageOf: () => 'Church' }
+    );
     expect(s.tests.map((x) => x.pct)).toEqual([80, 100, 0, 100]);
     expect((s.to - s.from) / 1000).toBe(214);
     expect(older.tests).toEqual([]);
@@ -72,7 +91,11 @@ describe('the clock', () => {
   afterEach(() => vi.useRealTimers());
   const run = (facts = {}) => {
     const sent = [];
-    const stop = startReadingClock({ lessonId: 'll1', facts: () => ({ words: 900, band: 'child', courseKey: 'c', reached: 0.5, ...facts }), send: async (r) => (sent.push(r), 'sent') });
+    const stop = startReadingClock({
+      lessonId: 'll1',
+      facts: () => ({ words: 900, band: 'child', courseKey: 'c', reached: 0.5, ...facts }),
+      send: async (r) => (sent.push(r), 'sent'),
+    });
     return { sent, stop, total: () => sent.reduce((n, r) => n + r.p_seconds, 0) };
   };
   it('PROVEN TO CATCH: a phone left open on a table stops counting', async () => {

@@ -43,7 +43,8 @@ export function realTries(history = []) {
   const out = [];
   let end = NaN;
   for (const h of all) {
-    if (ms(h.at) - end < ONE_TRY_MS) out[out.length - 1] = { ...h, pressed: out[out.length - 1].pressed + 1, at: out[out.length - 1].at, pct: h.pct, until: h.at };
+    if (ms(h.at) - end < ONE_TRY_MS)
+      out[out.length - 1] = { ...h, pressed: out[out.length - 1].pressed + 1, at: out[out.length - 1].at, pct: h.pct, until: h.at };
     else out.push({ ...h, pressed: 1, until: h.at });
     end = ms(h.at);
   }
@@ -62,7 +63,8 @@ export function verdictOf({ seconds = 0, listened = 0, need = 0, reached = 0, tr
   }
   const how = tries.map((t) => t.taken).filter((t) => t && Number.isFinite(t.readPct));
   const most = how.length ? Math.max(...how.map((t) => t.readPct)) : null;
-  if (most !== null) return { key: most >= 90 ? 'read' : most >= 25 ? 'part' : 'answers', why: `${most}% read when the test was taken; the time was not kept then` };
+  if (most !== null)
+    return { key: most >= 90 ? 'read' : most >= 25 ? 'part' : 'answers', why: `${most}% read when the test was taken; the time was not kept then` };
   if (rushedIn) return { key: 'answers', why: 'the test came less than 90 seconds after the one before it' };
   if (evidence) return { key: 'read', why: 'read to the end; the time was not kept then' };
   return { key: 'unknown', why: 'nothing was kept about the reading' };
@@ -70,13 +72,18 @@ export function verdictOf({ seconds = 0, listened = 0, need = 0, reached = 0, tr
 
 /** One row a lesson, and the figures over all of them. `days` null: the time could not be read. */
 export function readingReport(rows = [], days = [], { userId = null, titleOf = () => null } = {}) {
-  const records = rows.map((r) => (r && r.lessonId !== undefined ? r : rowToRecord(r || {}))).filter((r) => r && r.lessonId && !isActivityId(r.lessonId) && (!userId || r.userId === userId));
+  const records = rows
+    .map((r) => (r && r.lessonId !== undefined ? r : rowToRecord(r || {})))
+    .filter((r) => r && r.lessonId && !isActivityId(r.lessonId) && (!userId || r.userId === userId));
   const byLesson = new Map(records.map((r) => [r.lessonId, { record: r, days: [] }]));
   for (const d of days || []) {
-    if (!byLesson.has(d.lesson_id)) byLesson.set(d.lesson_id, { record: { lessonId: d.lesson_id, courseKey: d.course_key, ageBand: d.age_band, quizHistory: [] }, days: [] });
+    if (!byLesson.has(d.lesson_id))
+      byLesson.set(d.lesson_id, { record: { lessonId: d.lesson_id, courseKey: d.course_key, ageBand: d.age_band, quizHistory: [] }, days: [] });
     byLesson.get(d.lesson_id).days.push(d);
   }
-  const everyTry = records.flatMap((r) => realTries(r.quizHistory).map((t) => ({ lessonId: r.lessonId, at: ms(t.at), until: ms(t.until) }))).sort((a, b) => a.at - b.at);
+  const everyTry = records
+    .flatMap((r) => realTries(r.quizHistory).map((t) => ({ lessonId: r.lessonId, at: ms(t.at), until: ms(t.until) })))
+    .sort((a, b) => a.at - b.at);
   const lessons = [...byLesson.values()].map(({ record: r, days: mine }) => {
     const tries = realTries(r.quizHistory);
     const sum = (k) => mine.reduce((n, d) => n + (d[k] || 0), 0);
@@ -87,7 +94,13 @@ export function readingReport(rows = [], days = [], { userId = null, titleOf = (
     const rushedIn = tries.length > 0 && tries.every((t) => before(t) && ms(t.at) - before(t).until < NO_TIME_MS);
     const facts = { seconds: sum('seconds'), listened: sum('listened'), need, reached: Math.max(0, ...mine.map((d) => d.reached || 0)) };
     const verdict = verdictOf({ ...facts, tries, rushedIn, evidence: !!r.readEvidenceAt });
-    const lastAt = [r.completedAt, tries.length ? tries[tries.length - 1].until : null, ...mine.map((d) => d.last_at)].filter(Boolean).sort((a, b) => ms(a) - ms(b)).pop() || r.updatedAt || null;
+    const lastAt =
+      [r.completedAt, tries.length ? tries[tries.length - 1].until : null, ...mine.map((d) => d.last_at)]
+        .filter(Boolean)
+        .sort((a, b) => ms(a) - ms(b))
+        .pop() ||
+      r.updatedAt ||
+      null;
     const understood = verdict.key !== 'answers' && verdict.key !== 'skim' && testIntegrityKpis([r]).understood > 0;
     return {
       ...facts,
@@ -157,7 +170,9 @@ export function sittings(visits = [], rows = [], days = [], { titleOf = () => nu
   const name = (id, c) => titleOf(id, c) || id;
   const events = [
     ...visits.map((v) => ({ at: ms(v.at), page: pageOf(v.name), door: v.door || null })),
-    ...records.flatMap((r) => realTries(r.quizHistory).map((t) => ({ at: ms(t.at), until: ms(t.until), test: { title: name(r.lessonId, r.courseKey), pct: t.pct } }))),
+    ...records.flatMap((r) =>
+      realTries(r.quizHistory).map((t) => ({ at: ms(t.at), until: ms(t.until), test: { title: name(r.lessonId, r.courseKey), pct: t.pct } }))
+    ),
     ...(days || []).map((d) => ({ at: ms(d.first_at), until: ms(d.last_at), read: { title: name(d.lesson_id, d.course_key), seconds: d.seconds } })),
   ]
     .filter((e) => Number.isFinite(e.at))

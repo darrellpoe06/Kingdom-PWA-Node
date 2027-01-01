@@ -56,7 +56,8 @@ export default function LessonsReport({ userId, records, days }) {
   const report = useMemo(() => readingReport(records, days, { userId, titleOf: recordedLessonTitle }), [records, days, userId]);
   const [by, setBy] = useState({ verdict: '', test: '', course: '', level: '', sort: 'newest' });
   const set = (k) => (v) => setBy((b) => ({ ...b, [k]: v }));
-  const tap = (patch) => setBy((b) => ({ ...b, ...(Object.entries(patch).every(([k, v]) => b[k] === v) ? Object.fromEntries(Object.keys(patch).map((k) => [k, ''])) : patch) }));
+  const tap = (patch) =>
+    setBy((b) => ({ ...b, ...(Object.entries(patch).every(([k, v]) => b[k] === v) ? Object.fromEntries(Object.keys(patch).map((k) => [k, ''])) : patch) }));
   const f = report.figures;
   const shown = pickLessons(report.lessons, by);
   const counted = (key, words) => {
@@ -76,8 +77,18 @@ export default function LessonsReport({ userId, records, days }) {
         <Figure n={f.lessons} label="lessons opened" on={!by.verdict && !by.test} onPick={() => setBy((b) => ({ ...b, verdict: '', test: '' }))} />
         <Figure n={f.timed ? sayTime(f.seconds) : 'Not yet'} label={f.timed ? `in ${f.timed} timed lessons` : 'time kept from January 1, 2027'} />
         <Figure n={f.read} label="read it through" on={by.verdict === 'read'} onPick={() => tap({ verdict: 'read' })} />
-        <Figure n={report.lessons.filter((l) => l.verdict === 'answers').length} label="went to the answers" on={by.verdict === 'answers'} onPick={() => tap({ verdict: 'answers' })} />
-        <Figure n={report.lessons.filter((l) => l.verdict === 'skim').length} label="skimmed" on={by.verdict === 'skim'} onPick={() => tap({ verdict: 'skim' })} />
+        <Figure
+          n={report.lessons.filter((l) => l.verdict === 'answers').length}
+          label="went to the answers"
+          on={by.verdict === 'answers'}
+          onPick={() => tap({ verdict: 'answers' })}
+        />
+        <Figure
+          n={report.lessons.filter((l) => l.verdict === 'skim').length}
+          label="skimmed"
+          on={by.verdict === 'skim'}
+          onPick={() => tap({ verdict: 'skim' })}
+        />
         <Figure n={f.unknown} label="reading not measured" on={by.verdict === 'unknown'} onPick={() => tap({ verdict: 'unknown' })} />
         <Figure n={f.understood} label={`understood, of ${f.tested} tested`} on={by.test === 'understood'} onPick={() => tap({ test: 'understood' })} />
         <Figure n={f.firstTry} label="all right on the first try" />
@@ -94,8 +105,17 @@ export default function LessonsReport({ userId, records, days }) {
       </p>
       <ul>
         {shown.map((l) => (
-          <li key={`${l.courseKey}/${l.lessonId}`} className="border-t border-[#E8E4DC] py-2" data-testid="lessons-walked-row" data-verdict={l.verdict} data-test={l.test}>
-            <a href={lessonHere({ courseKey: l.courseKey, lessonId: l.lessonId })} className={`text-[0.8125rem] font-semibold underline text-[#1A1815] ${FOCUS}`}>
+          <li
+            key={`${l.courseKey}/${l.lessonId}`}
+            className="border-t border-[#E8E4DC] py-2"
+            data-testid="lessons-walked-row"
+            data-verdict={l.verdict}
+            data-test={l.test}
+          >
+            <a
+              href={lessonHere({ courseKey: l.courseKey, lessonId: l.lessonId })}
+              className={`text-[0.8125rem] font-semibold underline text-[#1A1815] ${FOCUS}`}
+            >
               {l.title}
             </a>
             <span className={`block text-[0.8125rem] font-semibold ${tone(l.verdict)}`}>

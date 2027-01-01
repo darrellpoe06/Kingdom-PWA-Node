@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 459,
+    "tables": 460,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -2378,6 +2378,12 @@
       "definedIn": "infra/supabase/migrations-auto/0410-a-question-becomes-a-lesson.sql",
       "rls": true,
       "policies": 3
+    },
+    {
+      "table": "lesson_reading_days",
+      "definedIn": "infra/supabase/migrations-auto/0496-how-long-a-lesson-was-really-read.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "lesson_redo_items",
