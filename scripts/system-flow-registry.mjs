@@ -1238,6 +1238,7 @@ const NODES = [
       { res: 'db:calendar_sends', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_save'" },
     ],
     seeds: [],
+    ends: 'A person reads what is on a day, and goes; each thing on it is worked in the list it came from, which hands on from there.',
   }),
   app('app/src/components/lovecorner/ChurchCalendarOffice.jsx', {
     id: 'church-calendar-office', name: 'Church calendar: who adds, and pictures from before (Times)',
