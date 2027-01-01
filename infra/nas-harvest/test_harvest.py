@@ -82,7 +82,9 @@ class Harvest(unittest.TestCase):
         self.assertEqual(out[0]["harvests"]["songs"]["status"], "na")
 
     def test_the_road_ends_well_when_there_is_no_node(self):
-        r = subprocess.run(["/bin/sh", "-n", os.path.join(HERE, "install.sh")])
+        r = subprocess.run(
+            ["/bin/sh", "-n", os.path.join(HERE, "install.sh")], check=False
+        )
         self.assertEqual(r.returncode, 0)
 
 

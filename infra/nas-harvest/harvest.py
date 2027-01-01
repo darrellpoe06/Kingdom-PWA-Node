@@ -29,8 +29,8 @@ def ask_node(node, args, body=None, timeout=90):
     r = subprocess.run(
         [node, os.path.join(HERE, "harvest.mjs")] + args,
         input=body,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
+        check=False,  # said below, in its own words
         timeout=timeout,
     )
     if r.returncode != 0:
