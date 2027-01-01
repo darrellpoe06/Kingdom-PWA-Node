@@ -194,7 +194,7 @@ export function MonthView({ list, day, today, onDay: pickDay, onPick }) {
                           onClick={() => tap(k)}
                         >
                           <span
-                            className={`self-start inline-flex items-center justify-center min-w-[28px] h-7 px-1 text-base relative z-10 ${k === today ? 'bg-[#1A1815] text-white font-bold rounded-full' : flyer ? 'font-semibold max-sm:bg-white' : ''}`}
+                            className={`self-start inline-flex items-center justify-center min-w-[28px] h-7 px-1 text-base relative z-10 ${k === today ? 'bg-[#1A1815] text-white font-bold rounded-full' : flyer ? 'font-semibold bg-white' : ''}`}
                           >
                             {partsOf(k).day}
                           </span>
