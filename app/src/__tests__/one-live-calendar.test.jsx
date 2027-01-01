@@ -16,6 +16,20 @@ const { choose, clashes, happening, marks, nextWeekday, occurrences, phoneEvents
 const T = (raw) => readThing({ kind: 'event', id: raw.title, ...raw });
 const days = (t, a, b) => occurrences(t, a, b).map((o) => o.on);
 
+describe('a service that runs past midnight', () => {
+  const at = (ends_at) => readThing({ kind: 'event', id: 'n', title: 'Watch Night', starts_at: '2027-01-01T04:30:00Z', ends_at });
+  const days = (t) => ['2026-12-31', '2027-01-01', '2027-01-02'].filter((d) => occurrences(t, d, d).length);
+  it('is on its own night and not on the next day, and says when it ends', () => {
+    expect(at('2027-01-01T06:15:00Z')).toMatchObject({ day: '2026-12-31', clock: '22:30', clockTo: '00:15' });
+    expect(days(at('2027-01-01T06:15:00Z'))).toEqual(['2026-12-31']);
+    expect(days(readThing({ kind: 'event', title: 'Watch Night', day: '2026-12-31', last: '2027-01-01', clock: '22:30', clock_to: '00:15' }))).toEqual(['2026-12-31']);
+  });
+  it('one that goes on through the next day, or for days, is on each of them', () => {
+    expect(days(at('2027-01-01T20:00:00Z'))).toEqual(['2026-12-31', '2027-01-01']);
+    expect(days(readThing({ kind: 'event', title: 'Revival', day: '2026-12-31', last: '2027-01-02' }))).toHaveLength(3);
+  });
+});
+
 describe('one shape for everything', () => {
   it('a moment lands on its day and clock in Champaign, across midnight in London', () => {
     expect(
