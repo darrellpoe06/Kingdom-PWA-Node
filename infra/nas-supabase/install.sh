@@ -95,6 +95,24 @@ set_kv GOOGLE_ENABLED "false"
 set_kv GOOGLE_CLIENT_ID ""
 set_kv GOOGLE_SECRET ""
 set_kv GOOGLE_REDIRECT_URI "https://poetech.us/sb/auth/v1/callback"
+# GOOGLE ON, WITH NO SECRET (2027-01-01, DR-2521; Darrell: "Yes"). The server
+# checks Google's signature on the note the browser brings, so it needs only the
+# public key's name. Filled in ONLY where nobody has: a key an operator put here
+# stands, and so does a GOOGLE_ENABLED=false beside it (that is the off switch).
+GOOGLE_PUBLIC_KEY=$(tr -d '[:space:]' < "$SRC/google-public-key.txt" 2>/dev/null || true)
+if [ -n "$GOOGLE_PUBLIC_KEY" ] && grep -q '^GOOGLE_CLIENT_ID=$' "$ENV_FILE"; then
+  python3 - "$ENV_FILE" "$GOOGLE_PUBLIC_KEY" <<'PYEOF'
+import io, sys
+path, key = sys.argv[1], sys.argv[2]
+new = {'GOOGLE_CLIENT_ID': key, 'GOOGLE_ENABLED': 'true'}
+out = []
+for ln in io.open(path, encoding='utf-8').read().splitlines(True):
+    name = ln.split('=', 1)[0]
+    out.append('%s=%s\n' % (name, new[name]) if name in new else ln)
+io.open(path, 'w', encoding='utf-8').writelines(out)
+PYEOF
+  echo "nas-supabase: Google sign-in is on (public key, no secret)"
+fi
 
 # The allow-list had to converge, and set_kv cannot do it -- it refuses to
 # touch a key that already exists, which is right for an operator's edit and

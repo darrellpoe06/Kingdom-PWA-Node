@@ -6,8 +6,9 @@
 //
 // The person comes back to the exact page they left. Asked for: name, email and picture. Never mail or files.
 
-/** The public key of the PoeTech-Family-OS project at Google. Public by design; it only works for poetech.us. */
-export const GOOGLE_CLIENT_ID = '';
+/** The public key of our sign-in project at Google. Public by design; it only works for poetech.us. The NAS reads the same one
+ *  (infra/nas-supabase/google-public-key.txt). */
+export const GOOGLE_CLIENT_ID = '602594586041-b2ej0q4n41r29kmojdp78ddb39p13ig1.apps.googleusercontent.com';
 export const GOOGLE_HOST = 'poetech.us';
 /** Where Google may send a person back. Google holds the same list; an address not on it is refused there. */
 export const GOOGLE_RETURNS = Object.freeze(['/poetech-app/', '/lovecorner/app/', '/properties/app/', '/moore/app/', '/tlc/app/']);
