@@ -60,7 +60,7 @@ export default function SpeakAnywhere() {
   return (
     <div className="fixed right-3 z-[2147483000] flex flex-col items-end gap-1 pointer-events-none" style={{ bottom: up + 64 }}>
       {words && (
-        <p role="status" className="max-w-[75vw] bg-white text-[#1A1815] border border-[#1A1815] px-3 py-2 text-sm">
+        <p role="status" className="ml-16 bg-white text-[#1A1815] border border-[#1A1815] px-3 py-2 text-sm">
           {words.slice(-120)}
         </p>
       )}

@@ -1,5 +1,6 @@
 // What one service gave, each thing heard where it was said; and finding what was said in any service we have (DR-2650).
 import React, { useEffect, useState } from 'react';
+import { useOpenWithTheWord } from '../lib/show-the-word.js';
 import { KINDS } from '../lib/service-harvest-kinds.js';
 import { findSaid, hearAt, mmss, momentsOf } from '../lib/service-finds.js';
 import WordInline from './WordInline.jsx';
@@ -11,7 +12,7 @@ const HEAR =
 const FEW = 5;
 
 function Kind({ videoId, title, list }) {
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useOpenWithTheWord();
   const shown = all ? list : list.slice(0, FEW);
   return (
     <section aria-label={title}>
