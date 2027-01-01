@@ -15,6 +15,7 @@ What a flyer's picture cannot say plainly is in known.json, read by eye, by the
 picture's own name. A flyer nobody can date is named and left off: a day is
 never guessed.
 """
+
 import argparse
 import calendar
 import datetime as dt
@@ -33,25 +34,27 @@ AGENT = {"User-Agent": "PoeTech-LoveCorner-Archive/1.0 (+https://poetech.us)"}
 MONTHS = [m.lower() for m in calendar.month_name]
 TIME = r"\d{1,2}:\d{2}\s?[AP]M"
 # The weekly services are on the calendar already, from the church's own record.
-STANDING = re.compile(r"^(worship|(the )?love corner worship|rap bible study|bible study|rap)$", re.I)
+STANDING = re.compile(
+    r"^(worship|(the )?love corner worship|rap bible study|bible study|rap)$", re.IGNORECASE
+)
 KEEP = {"na", "tlc", "rap", "ed", "bg", "ii", "iii", "ymca", "emeg", "e-meg", "cogic"}
 SMALL = {"of", "the", "and", "a", "an", "in", "at", "to", "for", "with"}
-WORDS = (
-    "baptism communion anniversary fellowship ensemble meeting meetings classes nursery youth christian worship bible study "
-    "office closed opens carle mobile national assembly staff women's men's service christmas easter sweater celebration "
-    "hospitality deacons mission brothers bonding king's kids café zoom sanctuary rehearsal revival conference picnic"
-).split()
+WORDS = ["baptism", "communion", "anniversary", "fellowship", "ensemble", "meeting", "meetings", "classes", "nursery", "youth", "christian", "worship", "bible", "study", "office", "closed", "opens", "carle", "mobile", "national", "assembly", "staff", "women's", "men's", "service", "christmas", "easter", "sweater", "celebration", "hospitality", "deacons", "mission", "brothers", "bonding", "king's", "kids", "café", "zoom", "sanctuary", "rehearsal", "revival", "conference", "picnic"]
 
 
 def clock(words):
-    """ '40:30 PM' is a 1 read as a 4. An hour no clock has is put right only that way, else dropped. """
-    m = re.match(r"(\d{1,2}):(\d{2})\s?([AP])M", words, re.I)
+    """'40:30 PM' is a 1 read as a 4. An hour no clock has is put right only that way, else dropped."""
+    m = re.match(r"(\d{1,2}):(\d{2})\s?([AP])M", words, re.IGNORECASE)
     if not m:
         return ""
     hour, minute = int(m.group(1)), int(m.group(2))
     if 40 <= hour <= 42:
         hour -= 30
-    return "{}:{:02d} {}M".format(hour, minute, m.group(3).upper()) if 1 <= hour <= 12 and minute < 60 else ""
+    return (
+        f"{hour}:{minute:02d} {m.group(3).upper()}M"
+        if 1 <= hour <= 12 and minute < 60
+        else ""
+    )
 
 
 def spell(word):
@@ -72,40 +75,69 @@ def titled(text):
         elif i and bare in SMALL:
             out.append(low)
         else:
-            out.append(re.sub(r"(^|[\s(/-])([a-zé])", lambda m: m.group(1) + m.group(2).upper(), low))
-    return " ".join(out).replace("’", "'").replace("Ed Classes", "Education classes").replace("Cafe", "Café").replace("Office Closed", "Office closed").replace("Office Opens", "Office opens")
+            out.append(
+                re.sub(
+                    r"(^|[\s(/-])([a-zé])",
+                    lambda m: m.group(1) + m.group(2).upper(),
+                    low,
+                )
+            )
+    return (
+        " ".join(out)
+        .replace("’", "'")
+        .replace("Ed Classes", "Education classes")
+        .replace("Cafe", "Café")
+        .replace("Office Closed", "Office closed")
+        .replace("Office Opens", "Office opens")
+    )
 
 
 def event(words, when):
-    """ One line of a square: its name, its time, and the room if it says one. """
+    """One line of a square: its name, its time, and the room if it says one."""
     words = re.sub(r"[*~|_<>“”\"]+", " ", words)
     words = " ".join(spell(w) for w in words.split()).strip(" -–—.,:&")
     place = ""
     for room in ("café", "cafe", "zoom", "sanctuary"):
-        m = re.search(r"(^|[\s-]+)" + room + r"\b", words, re.I)
+        m = re.search(r"(^|[\s-]+)" + room + r"\b", words, re.IGNORECASE)
         if m:
-            place = {"cafe": "Café", "café": "Café", "zoom": "Zoom", "sanctuary": "Sanctuary"}[room]
-            words = (words[: m.start()] + " " + words[m.end():]).strip(" -–—.,:&")
+            place = {
+                "cafe": "Café",
+                "café": "Café",
+                "zoom": "Zoom",
+                "sanctuary": "Sanctuary",
+            }[room]
+            words = (words[: m.start()] + " " + words[m.end() :]).strip(" -–—.,:&")
     words = re.sub(r"\s+", " ", words)
     if len(re.sub(r"[^A-Za-z]", "", words)) < 4 or STANDING.match(words):
         return None
     # A square with a picture in it reads as scraps. Scraps are not a name: three in ten short or strange words, and it is left off.
     bits = words.split()
-    odd = [w for w in bits if not re.fullmatch(r"[A-Za-zé][A-Za-zé'’.&/-]*|&|\d{1,4}(ST|ND|RD|TH)?", w, re.I) or (len(w) < 3 and w.lower() not in SMALL | KEEP | {"&", "vs"} and not w.isdigit())]
+    odd = [
+        w
+        for w in bits
+        if not re.fullmatch(
+            r"[A-Za-zé][A-Za-zé'’.&/-]*|&|\d{1,4}(ST|ND|RD|TH)?", w, re.IGNORECASE
+        )
+        or (
+            len(w) < 3
+            and w.lower() not in SMALL | KEEP | {"&", "vs"}
+            and not w.isdigit()
+        )
+    ]
     if len(odd) > len(bits) * 0.3:
         return None
     return {"title": titled(words), "time": when, "place": place}
 
 
 def square(text, number=None):
-    """ The words of one square, as its events. """
+    """The words of one square, as its events."""
     lines = [x.strip() for x in text.splitlines() if x.strip()]
     if number is not None and lines and re.fullmatch(r"\W*[\dilIoO]{1,2}\W*", lines[0]):
         lines = lines[1:]
     flat = " ".join(lines)
-    flat = re.sub(r"({0})\s*[&-]\s*(?={0})".format(TIME), r"\1 ", flat, flags=re.I)
+    flat = re.sub(rf"({TIME})\s*[&-]\s*(?={TIME})", r"\1 ", flat, flags=re.IGNORECASE)
     out = []
-    parts = re.split("({})".format(TIME), flat, flags=re.I)
+    parts = re.split(f"({TIME})", flat, flags=re.IGNORECASE)
     before = parts[0]
     found = [("", before)] if before.strip() else []
     i = 1
@@ -116,14 +148,30 @@ def square(text, number=None):
     for when, words in found:
         words = words.strip(" -–—&*")
         # What stands every Sunday is taken by name, and what is left of the square is what is special about that day.
-        m = re.search(r"CHRISTIAN\s+ED\s+CLASSES(\s*\(ADULTS[^)]*\))?", words, re.I)
+        m = re.search(r"CHRISTIAN\s+ED\s+CLASSES(\s*\(ADULTS[^)]*\))?", words, re.IGNORECASE)
         if m:
-            out.append({"title": "Christian Education classes", "time": when, "place": "", "note": "Adults 1 and 2"})
-            words = words[: m.start()] + " " + words[m.end():]
-        m = re.search(r"(WORSHIP\s+)?NURSERY\s*&?\s*YOUTH\s+CLASSES(\s*\([^)]*\))?", words, re.I)
+            out.append(
+                {
+                    "title": "Christian Education classes",
+                    "time": when,
+                    "place": "",
+                    "note": "Adults 1 and 2",
+                }
+            )
+            words = words[: m.start()] + " " + words[m.end() :]
+        m = re.search(
+            r"(WORSHIP\s+)?NURSERY\s*&?\s*YOUTH\s+CLASSES(\s*\([^)]*\))?", words, re.IGNORECASE
+        )
         if m:
-            out.append({"title": "Nursery and youth classes", "time": when, "place": "", "note": "Kindergarten to teens"})
-            rest = event(words[: m.start()] + " " + words[m.end():], "")
+            out.append(
+                {
+                    "title": "Nursery and youth classes",
+                    "time": when,
+                    "place": "",
+                    "note": "Kindergarten to teens",
+                }
+            )
+            rest = event(words[: m.start()] + " " + words[m.end() :], "")
         else:
             rest = event(words, when)
         if rest:
@@ -132,29 +180,46 @@ def square(text, number=None):
 
 
 def standing_meetings(text, year, month):
-    """ '3RD SUNDAY MEETINGS: 12:30 PM -DEACONS -HOSPITALITY' in an empty square: put on that Sunday. """
+    """'3RD SUNDAY MEETINGS: 12:30 PM -DEACONS -HOSPITALITY' in an empty square: put on that Sunday."""
     flat = " ".join(text.split())
-    m = re.match(r"\W*([1-5])\S{{0,3}}\s+SUNDAY\s+MEETINGS?:?\s*({})(.*)".format(TIME), flat, re.I)
+    m = re.match(
+        rf"\W*([1-5])\S{{0,3}}\s+SUNDAY\s+MEETINGS?:?\s*({TIME})(.*)",
+        flat,
+        re.IGNORECASE,
+    )
     if not m:
         return []
-    sundays = [d for d in range(1, calendar.monthrange(year, month)[1] + 1) if dt.date(year, month, d).weekday() == 6]
+    sundays = [
+        d
+        for d in range(1, calendar.monthrange(year, month)[1] + 1)
+        if dt.date(year, month, d).weekday() == 6
+    ]
     nth = int(m.group(1)) - 1
     if nth >= len(sundays):
         return []
     day = dt.date(year, month, sundays[nth]).isoformat()
-    names = [event(x, clock(m.group(2))) for x in re.split(r"(?:^|\s)[-–]", m.group(3)) if x.strip()]
+    names = [
+        event(x, clock(m.group(2)))
+        for x in re.split(r"(?:^|\s)[-–]", m.group(3))
+        if x.strip()
+    ]
     return [dict(e, day=day, title=e["title"] + " meeting") for e in names if e]
 
 
 def read_words(image):
     b = io.BytesIO()
     image.save(b, "PNG")
-    r = subprocess.run(["tesseract", "-", "-", "--psm", "6"], input=b.getvalue(), capture_output=True, timeout=90)
+    r = subprocess.run(
+        ["tesseract", "-", "-", "--psm", "6"],
+        input=b.getvalue(),
+        capture_output=True,
+        timeout=90,
+    )
     return r.stdout.decode("utf-8", "replace")
 
 
 def read_month(data, year, month):
-    """ The office's month, a square at a time. """
+    """The office's month, a square at a time."""
     import numpy as np
     from PIL import Image
 
@@ -179,19 +244,21 @@ def read_month(data, year, month):
     for top, bottom in zip(rows, rows[1:]):
         if bottom - top < page.height * 0.05:
             continue
-        cols = lines(dark[top + 3: bottom - 3].mean(0), 0.85)
+        cols = lines(dark[top + 3 : bottom - 3].mean(0), 0.85)
         if len(cols) == 8:
             weeks.append((top, bottom, cols))
     first = (dt.date(year, month, 1).weekday() + 1) % 7
     days = calendar.monthrange(year, month)[1]
     if len(weeks) < 4 or len(weeks) * 7 < first + days - 7:
-        raise ValueError("that does not read as a month: {} weeks".format(len(weeks)))
+        raise ValueError(f"that does not read as a month: {len(weeks)} weeks")
     out = []
     for w, (top, bottom, cols) in enumerate(weeks):
         for c in range(7):
             cell = page.crop((cols[c] + 3, top + 3, cols[c + 1] - 2, bottom - 2))
             scale = max(1, round(560 / max(1, cell.width)))
-            text = read_words(cell.resize((cell.width * scale, cell.height * scale), Image.LANCZOS))
+            text = read_words(
+                cell.resize((cell.width * scale, cell.height * scale), Image.LANCZOS)
+            )
             n = w * 7 + c - first + 1
             if 1 <= n <= days:
                 day = dt.date(year, month, n).isoformat()
@@ -199,28 +266,47 @@ def read_month(data, year, month):
             else:
                 out += standing_meetings(text, year, month)
                 after = dt.date(year, month, 1) + dt.timedelta(days=n - 1)
-                if n > days and re.search(r"OFFICE\s+CLOSED", text, re.I):
-                    out.append({"title": "Office closed", "time": "", "place": "", "day": after.isoformat()})
+                if n > days and re.search(r"OFFICE\s+CLOSED", text, re.IGNORECASE):
+                    out.append(
+                        {
+                            "title": "Office closed",
+                            "time": "",
+                            "place": "",
+                            "day": after.isoformat(),
+                        }
+                    )
     return out
 
 
 def flyer_day(text, name, today):
-    """ The day a flyer is for, when it says one and its weekday agrees. (day, time) or (None, ''). """
-    when = re.search(TIME, text, re.I)
+    """The day a flyer is for, when it says one and its weekday agrees. (day, time) or (None, '')."""
+    when = re.search(TIME, text, re.IGNORECASE)
     when = clock(when.group(0)) if when else ""
     m = re.search(r"(?:^|[-_])(\d{2})(\d{2})(20\d{2})(?=[-_.]|$)", name)
     if m and 1 <= int(m.group(1)) <= 12:
         try:
-            return dt.date(int(m.group(3)), int(m.group(1)), int(m.group(2))).isoformat(), when
+            return dt.date(
+                int(m.group(3)), int(m.group(1)), int(m.group(2))
+            ).isoformat(), when
         except ValueError:
             pass
     flat = " ".join(text.split())
-    hit = re.search(r"(?:(SUN|MON|TUES|WEDNES|THURS|FRI|SATUR)DAY\W{0,4})?\b(" + "|".join(MONTHS[1:]) + r")\W{1,4}(\d{1,2})(?:ST|ND|RD|TH)?\b(?:\W{1,3}(20\d{2}))?", flat, re.I)
+    hit = re.search(
+        r"(?:(SUN|MON|TUES|WEDNES|THURS|FRI|SATUR)DAY\W{0,4})?\b("
+        + "|".join(MONTHS[1:])
+        + r")\W{1,4}(\d{1,2})(?:ST|ND|RD|TH)?\b(?:\W{1,3}(20\d{2}))?",
+        flat,
+        re.IGNORECASE,
+    )
     if not hit:
         return None, when
     month, number = MONTHS.index(hit.group(2).lower()), int(hit.group(3))
     week = ["MON", "TUES", "WEDNES", "THURS", "FRI", "SATUR", "SUN"]
-    years = [int(hit.group(4))] if hit.group(4) else [today.year, today.year + 1, today.year - 1]
+    years = (
+        [int(hit.group(4))]
+        if hit.group(4)
+        else [today.year, today.year + 1, today.year - 1]
+    )
     for y in years:
         try:
             d = dt.date(y, month, number)
@@ -233,13 +319,18 @@ def flyer_day(text, name, today):
 
 
 def flyer_name(path):
-    name = re.sub(r"(_orig|_\d)?\.[a-z]+$", "", path.split("/")[-1], flags=re.I)
-    name = re.sub(r"[-_](\d{6,8}|\d{1,2}|x|in|landscaped|flyer|final|copy|orig|image|web)(?=[-_]|$)", "", name, flags=re.I)
+    name = re.sub(r"(_orig|_\d)?\.[a-z]+$", "", path.split("/")[-1], flags=re.IGNORECASE)
+    name = re.sub(
+        r"[-_](\d{6,8}|\d{1,2}|x|in|landscaped|flyer|final|copy|orig|image|web)(?=[-_]|$)",
+        "",
+        name,
+        flags=re.IGNORECASE,
+    )
     return titled(re.sub(r"[-_]+", " ", name).replace(" s ", "'s ").strip())
 
 
 def study_sheet(text, path):
-    """ The week's Bible study points, as words: { day, title, passage, points }, or None when it does not read as one. """
+    """The week's Bible study points, as words: { day, title, passage, points }, or None when it does not read as one."""
     lines = [re.sub(r"[_—=~]{2,}|[|]", " ", x).strip() for x in text.splitlines()]
     lines = [x for x in lines if len(re.sub(r"[^A-Za-z0-9]", "", x)) > 1]
     m = re.search(r"(\d{1,2})-(\d{1,2})-(20\d{2})", path.split("/")[-1])
@@ -255,26 +346,47 @@ def study_sheet(text, path):
         if points:
             points[-1] += " " + x  # a point that runs to a second line
             continue
-        if re.search(r"BIBLE STUDY", x, re.I):
+        if re.search(r"BIBLE STUDY", x, re.IGNORECASE):
             title = re.split(r"\s[^\w\s(]{1,2}\s|\s\d", x)[0].strip()
-        at = re.search(r"((?:[1-3]\s)?[A-Z][a-z]+(?:\s(?:of|the)\s[A-Z][a-z]+)*\s\d{1,3}:\d{1,3}(?:\s?[-–]\s?\d{1,3})?)", x)
+        at = re.search(
+            r"((?:[1-3]\s)?[A-Z][a-z]+(?:\s(?:of|the)\s[A-Z][a-z]+)*\s\d{1,3}:\d{1,3}(?:\s?[-–]\s?\d{1,3})?)",
+            x,
+        )
         if at:
             passage = at.group(1).replace("–", "-")
-        was = re.search(r"FROM\s+(\d{1,2})-(\d{1,2})-(20\d{2})", x, re.I)
+        was = re.search(r"FROM\s+(\d{1,2})-(\d{1,2})-(20\d{2})", x, re.IGNORECASE)
         if was:
-            preached = dt.date(int(was.group(3)), int(was.group(1)), int(was.group(2))).isoformat()
+            preached = dt.date(
+                int(was.group(3)), int(was.group(1)), int(was.group(2))
+            ).isoformat()
     points = [re.sub(r"\s+", " ", p).strip(" -") for p in points]
     if len(points) < 2:
         return None
     points = [p[0].upper() + p[1:].lower() if p.isupper() else p for p in points]
-    names = "nehemiah god jesus christ yahweh lord moses david paul peter john abraham jacob joseph joshua elijah elisha daniel esther ruth israel jerusalem holy spirit bible word".split()
-    points = [p[0] + re.sub(r"\b(" + "|".join(names) + r")\b", lambda w: w.group(0).capitalize(), p[1:]) for p in points]
+    names = ["nehemiah", "god", "jesus", "christ", "yahweh", "lord", "moses", "david", "paul", "peter", "john", "abraham", "jacob", "joseph", "joshua", "elijah", "elisha", "daniel", "esther", "ruth", "israel", "jerusalem", "holy", "spirit", "bible", "word"]
+    points = [
+        p[0]
+        + re.sub(
+            r"\b(" + "|".join(names) + r")\b", lambda w: w.group(0).capitalize(), p[1:]
+        )
+        for p in points
+    ]
     speaker = "Senior Bishop Lloyd E. Gwin" if re.search(r"Gwin", text) else ""
-    return {"day": day, "title": title, "passage": passage, "preached_on": preached, "speaker": speaker, "points": points, "picture": path}
+    return {
+        "day": day,
+        "title": title,
+        "passage": passage,
+        "preached_on": preached,
+        "speaker": speaker,
+        "points": points,
+        "picture": path,
+    }
 
 
 def get(url, binary=False):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=30) as r:
+    with urllib.request.urlopen(
+        urllib.request.Request(url, headers=AGENT), timeout=30
+    ) as r:
         data = r.read(12 * 1024 * 1024 + 1)
     if len(data) > 12 * 1024 * 1024:
         raise ValueError("too big")
@@ -283,10 +395,21 @@ def get(url, binary=False):
 
 def pictures(html):
     html = html.replace("\\/", "/")
-    out = re.findall(r"/uploads/\d/\d/\d/\d/\d+/[A-Za-z0-9._\-/]+\.(?:jpe?g|png|gif|webp)", html, re.I)
+    out = re.findall(
+        r"/uploads/\d/\d/\d/\d/\d+/[A-Za-z0-9._\-/]+\.(?:jpe?g|png|gif|webp)",
+        html,
+        re.IGNORECASE,
+    )
     for show in re.split(r"wSlideshow\.render\(", html)[1:]:
-        out += ["/uploads/" + p for p in re.findall(r'"url":"([0-9/]+/[A-Za-z0-9._\-/]+\.(?:jpe?g|png|gif|webp))"', show[:60000].split("</script>")[0], re.I)]
-    skip = re.compile(r"/published/icons8|/editor/|/background-images/|na-logo", re.I)
+        out += [
+            "/uploads/" + p
+            for p in re.findall(
+                r'"url":"([0-9/]+/[A-Za-z0-9._\-/]+\.(?:jpe?g|png|gif|webp))"',
+                show[:60000].split("</script>")[0],
+                re.IGNORECASE,
+            )
+        ]
+    skip = re.compile(r"/published/icons8|/editor/|/background-images/|na-logo", re.IGNORECASE)
     return [p for i, p in enumerate(out) if p not in out[:i] and not skip.search(p)]
 
 
@@ -296,11 +419,17 @@ def key_of(e):
 
 
 def put_together(events, seen=None):
-    """ One of each: the calendar's line and the flyer for the same event become one, with the flyer on it. """
-    common = set("the a an and of in at our church service worship celebration praise annual day meeting".split())
+    """One of each: the calendar's line and the flyer for the same event become one, with the flyer on it."""
+    common = set(
+        ["the", "a", "an", "and", "of", "in", "at", "our", "church", "service", "worship", "celebration", "praise", "annual", "day", "meeting"]
+    )
 
     def telling(s):
-        return set(w for w in re.sub(r"['’]", "", s.lower()).replace("-", " ").split() if w not in common)
+        return set(
+            w
+            for w in re.sub(r"['’]", "", s.lower()).replace("-", " ").split()
+            if w not in common
+        )
 
     out = []
     for e in events:
@@ -323,7 +452,11 @@ def put_together(events, seen=None):
 
 def known():
     path = os.path.join(HERE, "known.json")
-    return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {"flyers": {}, "days": []}
+    return (
+        json.load(open(path, encoding="utf-8"))
+        if os.path.exists(path)
+        else {"flyers": {}, "days": []}
+    )
 
 
 def read_site(today):
@@ -331,19 +464,27 @@ def read_site(today):
     not_dated, trouble = [], []
     try:
         for p in pictures(get(SITE + "/calendar.html")):
-            m = re.search(r"(\d{1,2})-(" + "|".join(MONTHS[1:]) + r")-(20\d{2})", p, re.I) or re.search(r"()(" + "|".join(MONTHS[1:]) + r")[-_]?(20\d{2})", p, re.I)
+            m = re.search(
+                r"(\d{1,2})-(" + "|".join(MONTHS[1:]) + r")-(20\d{2})", p, re.IGNORECASE
+            ) or re.search(r"()(" + "|".join(MONTHS[1:]) + r")[-_]?(20\d{2})", p, re.IGNORECASE)
             if not m:
                 continue
             year, month = int(m.group(3)), MONTHS.index(m.group(2).lower())
             found = read_month(get(SITE + p, True), year, month)
-            events += [dict(e, found_in="the church calendar for {} {}".format(calendar.month_name[month], year)) for e in found]
+            events += [
+                dict(
+                    e,
+                    found_in=f"the church calendar for {calendar.month_name[month]} {year}",
+                )
+                for e in found
+            ]
     except Exception as e:  # the flyers are still read, and the run says what was not
-        trouble.append("calendar: {}".format(e))
+        trouble.append(f"calendar: {e}")
     for page in ("/current-events.html", "/previous-events.html"):
         try:
             paths = pictures(get(SITE + page))
         except Exception as e:
-            trouble.append("{}: {}".format(page, e))
+            trouble.append(f"{page}: {e}")
             continue
         for p in paths:
             name = p.split("/")[-1].lower()
@@ -352,67 +493,136 @@ def read_site(today):
             try:
                 from PIL import Image
 
-                text = read_words(Image.open(io.BytesIO(get(SITE + p, True))).convert("L"))
+                text = read_words(
+                    Image.open(io.BytesIO(get(SITE + p, True))).convert("L")
+                )
             except Exception as e:
-                trouble.append("{}: {}".format(name, e))
+                trouble.append(f"{name}: {e}")
                 continue
             day, when = flyer_day(text, name, today)
             if day:
-                events.append({"title": flyer_name(p), "day": day, "time": when, "place": "", "picture": p, "found_in": "its flyer"})
+                events.append(
+                    {
+                        "title": flyer_name(p),
+                        "day": day,
+                        "time": when,
+                        "place": "",
+                        "picture": p,
+                        "found_in": "its flyer",
+                    }
+                )
             else:
                 not_dated.append(name)
     for f in told["flyers"].values():
         if f.get("day"):
             events.append(dict(f, found_in="its flyer"))
-    events += [dict(e, found_in=e.get("found_in", "the church calendar")) for e in told["days"]]
+    events += [
+        dict(e, found_in=e.get("found_in", "the church calendar")) for e in told["days"]
+    ]
     sheets = []
     try:
         from PIL import Image
 
         for p in pictures(get(SITE + "/bible-study-class-points1.html")):
             if re.search(r"\d{1,2}-\d{1,2}-20\d{2}", p.split("/")[-1]):
-                one = study_sheet(read_words(Image.open(io.BytesIO(get(SITE + p, True))).convert("L")), p)
+                one = study_sheet(
+                    read_words(
+                        Image.open(io.BytesIO(get(SITE + p, True))).convert("L")
+                    ),
+                    p,
+                )
                 if one:
                     sheets.append(one)
                 else:
                     trouble.append("the study sheet did not read: " + p.split("/")[-1])
     except Exception as e:
-        trouble.append("study sheet: {}".format(e))
-    return {"things": put_together(events), "sheets": sheets, "not_dated": not_dated, "trouble": trouble}
+        trouble.append(f"study sheet: {e}")
+    return {
+        "things": put_together(events),
+        "sheets": sheets,
+        "not_dated": not_dated,
+        "trouble": trouble,
+    }
 
 
 def selftest():
     def names(text, n=1):
         return [(e["title"], e["time"], e["place"]) for e in square(text, n)]
 
-    assert names("2\n9:00 AM-\nCARLE\nMOBILE\n1:00 PM &\n6:00 PM RAP\nBIBLE STUDY") == [("Carle Mobile", "9:00 AM", "")]
-    assert names("8\n9:00 AM\nNA MEETING -\nCAFE") == [("NA Meeting", "9:00 AM", "Café")]
+    assert names("2\n9:00 AM-\nCARLE\nMOBILE\n1:00 PM &\n6:00 PM RAP\nBIBLE STUDY") == [
+        ("Carle Mobile", "9:00 AM", "")
+    ]
+    assert names("8\n9:00 AM\nNA MEETING -\nCAFE") == [
+        ("NA Meeting", "9:00 AM", "Café")
+    ]
     sunday = "6\n9:30 AM CHRISTIAN\nED CLASSES\n(ADULTS 1 & 2)\n11:00 AM WORSHIP\nNURSERY & YOUTH\nCLASSES (K-TEENS)\nRAPTISM"
-    assert names(sunday) == [("Christian Education classes", "9:30 AM", ""), ("Nursery and youth classes", "11:00 AM", ""), ("Baptism", "", "")], names(sunday)
-    assert names("31\n7:30 PM\nOFFICE OPENS\n**40:30 PM**\nNEW YEAR’S\nEVE WORSHIP\nCELEBRATION") == [("Office opens", "7:30 PM", ""), ("New Year's Eve Worship Celebration", "10:30 PM", "")]
-    assert names("14\n7:30 PM - ZOOM\nNATIONAL\nASSEMBLY\nMEETING") == [("National Assembly Meeting", "7:30 PM", "Zoom")]
+    assert names(sunday) == [
+        ("Christian Education classes", "9:30 AM", ""),
+        ("Nursery and youth classes", "11:00 AM", ""),
+        ("Baptism", "", ""),
+    ], names(sunday)
+    assert names(
+        "31\n7:30 PM\nOFFICE OPENS\n**40:30 PM**\nNEW YEAR’S\nEVE WORSHIP\nCELEBRATION"
+    ) == [
+        ("Office opens", "7:30 PM", ""),
+        ("New Year's Eve Worship Celebration", "10:30 PM", ""),
+    ]
+    assert names("14\n7:30 PM - ZOOM\nNATIONAL\nASSEMBLY\nMEETING") == [
+        ("National Assembly Meeting", "7:30 PM", "Zoom")
+    ]
     assert names("5") == [] and names("ii") == [] and names("-") == []
-    assert names("25\nMe yew\n. < ~y\nMery,\nChusinas\n“ <\na s —,") == [], "a picture is not an event"
+    assert names("25\nMe yew\n. < ~y\nMery,\nChusinas\n“ <\na s —,") == [], (
+        "a picture is not an event"
+    )
     assert clock("77:10 PM") == "" and clock("12:30 PM") == "12:30 PM"
-    third = standing_meetings("3°° SUNDAY MEETINGS:\n12:30 PM\n-DEACONS\n-HOSPITALITY", 2026, 12)
-    assert [(e["day"], e["title"], e["time"]) for e in third] == [("2026-12-20", "Deacons meeting", "12:30 PM"), ("2026-12-20", "Hospitality meeting", "12:30 PM")], third
+    third = standing_meetings(
+        "3°° SUNDAY MEETINGS:\n12:30 PM\n-DEACONS\n-HOSPITALITY", 2026, 12
+    )
+    assert [(e["day"], e["title"], e["time"]) for e in third] == [
+        ("2026-12-20", "Deacons meeting", "12:30 PM"),
+        ("2026-12-20", "Hospitality meeting", "12:30 PM"),
+    ], third
     now = dt.date(2026, 12, 31)
-    assert flyer_day("THURSDAY, DECEMBER : 31ST 10:30 PM", "new-year-s-eve-2.jpg", now) == ("2026-12-31", "10:30 PM")
-    assert flyer_day("JOIN US JULY 4TH", "x.jpg", now)[0] is None, "no year and no weekday is not a day"
+    assert flyer_day(
+        "THURSDAY, DECEMBER : 31ST 10:30 PM", "new-year-s-eve-2.jpg", now
+    ) == ("2026-12-31", "10:30 PM")
+    assert flyer_day("JOIN US JULY 4TH", "x.jpg", now)[0] is None, (
+        "no year and no weekday is not a day"
+    )
     assert flyer_day("FRIDAY, JULY 4TH", "x.jpg", now)[0] == "2025-07-04"
     assert flyer_day("", "battle-cry-sunday-11092025-x.jpg", now)[0] == "2025-11-09"
-    one = put_together([
-        {"title": "New Year's Eve Worship Celebration", "day": "2026-12-31", "time": "10:30 PM", "place": ""},
-        {"title": "New Year's Eve", "day": "2026-12-31", "time": "10:30 PM", "place": "", "picture": "/uploads/x.jpg"},
-    ])
+    one = put_together(
+        [
+            {
+                "title": "New Year's Eve Worship Celebration",
+                "day": "2026-12-31",
+                "time": "10:30 PM",
+                "place": "",
+            },
+            {
+                "title": "New Year's Eve",
+                "day": "2026-12-31",
+                "time": "10:30 PM",
+                "place": "",
+                "picture": "/uploads/x.jpg",
+            },
+        ]
+    )
     assert len(one) == 1 and one[0]["picture"] == "/uploads/x.jpg", one
     sheet = study_sheet(
         "Reflections and Praise (RAP) Bible Study © 12-30-2026\nPoints From 12-27-2026 * Nehemiah 6:1-3 (NKJV)+ Senior Bishop Lloyd E. Gwin\n"
         "1. NEHEMIAH CHOSE PRAYER OVER PERIL\n________\n2. PLAN WHILE YOU PRAY\n4. DON’T LET THE OPPOSITION INTERRUPT YOUR\nMISSION!",
         "/uploads/12-30-2026-rap-bible-study-quiz_orig.jpg",
     )
-    assert sheet["points"][0] == "Nehemiah chose prayer over peril" and len(sheet["points"]) == 2, sheet
-    assert (sheet["title"], sheet["passage"], sheet["preached_on"]) == ("Reflections and Praise (RAP) Bible Study", "Nehemiah 6:1-3", "2026-12-27"), sheet
+    assert (
+        sheet["points"][0] == "Nehemiah chose prayer over peril"
+        and len(sheet["points"]) == 2
+    ), sheet
+    assert (sheet["title"], sheet["passage"], sheet["preached_on"]) == (
+        "Reflections and Praise (RAP) Bible Study",
+        "Nehemiah 6:1-3",
+        "2026-12-27",
+    ), sheet
     assert study_sheet("nothing here", "/uploads/12-30-2026-x.jpg") is None
     print("church-days: SELFTEST PASS")
 
@@ -426,14 +636,24 @@ def main():
     if a.selftest:
         return selftest()
     if a.month:
-        found = read_month(open(a.month[0], "rb").read(), int(a.month[1]), int(a.month[2]))
+        found = read_month(
+            open(a.month[0], "rb").read(), int(a.month[1]), int(a.month[2])
+        )
         print(json.dumps(found, indent=1, ensure_ascii=False))
         return None
     if a.site:
         out = read_site(dt.date.today())
         print(json.dumps(out, ensure_ascii=False))
-        said = ["Read {} events, {} with a flyer, and {} study sheet(s).".format(len(out["things"]), sum(1 for t in out["things"] if t.get("picture")), len(out["sheets"]))]
-        said += ["No day on it that could be read: " + n for n in out["not_dated"]] + ["Did not read: " + n for n in out["trouble"]]
+        said = [
+            "Read {} events, {} with a flyer, and {} study sheet(s).".format(
+                len(out["things"]),
+                sum(1 for t in out["things"] if t.get("picture")),
+                len(out["sheets"]),
+            )
+        ]
+        said += ["No day on it that could be read: " + n for n in out["not_dated"]] + [
+            "Did not read: " + n for n in out["trouble"]
+        ]
         print("\n".join(said), file=sys.stderr)
         # Nothing read at all is a fault, never an empty church.
         sys.exit(0 if out["things"] else 1)

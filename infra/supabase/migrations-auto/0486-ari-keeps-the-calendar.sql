@@ -162,6 +162,46 @@ BEGIN
   IF (length(is_now) - length(replace(is_now, '''draft'',', ''))) < 16 OR position('sees AND s.status' IN is_now) = 0 OR position('sees AND n.status' IN is_now) = 0 OR position('picture_site' IN is_now) = 0 THEN RAISE EXCEPTION '0486: calendar_church is not the one this knows'; END IF;
   EXECUTE is_now;
 END $$;
+-- December as the church printed it, so nobody waits for the morning's run.
+DO $$ BEGIN IF EXISTS (SELECT 1 FROM instances WHERE slug = 'colg' AND instance_type = 'church') THEN PERFORM public.calendar_gather('colg', $days$[
+  {"title": "Deacons meeting", "time": "12:30 PM", "day": "2026-12-20", "found_in": "the church calendar for December 2026", "key": "day:2026-12-20:deacons-meeting"},
+  {"title": "Hospitality meeting", "time": "12:30 PM", "day": "2026-12-20", "found_in": "the church calendar for December 2026", "key": "day:2026-12-20:hospitality-meeting"},
+  {"title": "Brothers Bonding meeting", "time": "12:30 PM", "day": "2026-12-27", "found_in": "the church calendar for December 2026", "key": "day:2026-12-27:brothers-bonding-meeting"},
+  {"title": "The King's Kids meeting", "time": "12:30 PM", "day": "2026-12-27", "found_in": "the church calendar for December 2026", "key": "day:2026-12-27:the-king-s-kids-meeting"},
+  {"title": "Mission meeting", "time": "12:30 PM", "day": "2026-12-27", "found_in": "the church calendar for December 2026", "key": "day:2026-12-27:mission-meeting"},
+  {"title": "NA Meeting", "time": "9:00 AM", "place": "Café", "day": "2026-12-01", "found_in": "the church calendar for December 2026", "key": "day:2026-12-01:na-meeting"},
+  {"title": "Carle Mobile", "time": "9:00 AM", "day": "2026-12-02", "found_in": "the church calendar for December 2026", "key": "day:2026-12-02:carle-mobile"},
+  {"title": "TLC Ensemble", "time": "5:30 PM", "day": "2026-12-03", "found_in": "the church calendar for December 2026", "key": "day:2026-12-03:tlc-ensemble"},
+  {"title": "Christian Education classes", "time": "9:30 AM", "note": "Adults 1 and 2", "day": "2026-12-06", "found_in": "the church calendar for December 2026", "key": "day:2026-12-06:christian-education-classes"},
+  {"title": "Nursery and youth classes", "time": "11:00 AM", "note": "Kindergarten to teens", "day": "2026-12-06", "found_in": "the church calendar for December 2026", "key": "day:2026-12-06:nursery-and-youth-classes"},
+  {"title": "Baptism", "day": "2026-12-06", "found_in": "the church calendar for December 2026", "key": "day:2026-12-06:baptism"},
+  {"title": "NA Meeting", "time": "9:00 AM", "place": "Café", "day": "2026-12-08", "found_in": "the church calendar for December 2026", "key": "day:2026-12-08:na-meeting"},
+  {"title": "TLC Ensemble", "time": "5:30 PM", "day": "2026-12-10", "found_in": "the church calendar for December 2026", "key": "day:2026-12-10:tlc-ensemble"},
+  {"title": "Christian Education classes", "time": "9:30 AM", "note": "Adults 1 and 2", "day": "2026-12-13", "found_in": "the church calendar for December 2026", "key": "day:2026-12-13:christian-education-classes"},
+  {"title": "Nursery and youth classes", "time": "11:00 AM", "note": "Kindergarten to teens", "day": "2026-12-13", "found_in": "the church calendar for December 2026", "key": "day:2026-12-13:nursery-and-youth-classes"},
+  {"title": "Youth Christmas Service", "day": "2026-12-13", "found_in": "the church calendar for December 2026", "key": "day:2026-12-13:youth-christmas-service"},
+  {"title": "National Assembly Meeting", "time": "7:30 PM", "place": "Zoom", "day": "2026-12-14", "found_in": "the church calendar for December 2026", "key": "day:2026-12-14:national-assembly-meeting"},
+  {"title": "NA Meeting", "time": "9:00 AM", "place": "Café", "day": "2026-12-15", "found_in": "the church calendar for December 2026", "key": "day:2026-12-15:na-meeting"},
+  {"title": "Carle Mobile", "time": "9:00 AM", "day": "2026-12-16", "found_in": "the church calendar for December 2026", "key": "day:2026-12-16:carle-mobile"},
+  {"title": "TLC Ensemble", "time": "5:30 PM", "day": "2026-12-17", "found_in": "the church calendar for December 2026", "key": "day:2026-12-17:tlc-ensemble"},
+  {"title": "Women's Fellowship", "time": "10:30 AM", "place": "Café", "day": "2026-12-19", "found_in": "the church calendar for December 2026", "key": "day:2026-12-19:women-s-fellowship"},
+  {"title": "Christian Education classes", "time": "9:30 AM", "note": "Adults 1 and 2", "day": "2026-12-20", "found_in": "the church calendar for December 2026", "key": "day:2026-12-20:christian-education-classes"},
+  {"title": "Nursery and youth classes", "time": "11:00 AM", "note": "Kindergarten to teens", "day": "2026-12-20", "found_in": "the church calendar for December 2026", "key": "day:2026-12-20:nursery-and-youth-classes"},
+  {"title": "Church Sweater Day", "day": "2026-12-20", "found_in": "the church calendar for December 2026", "key": "day:2026-12-20:church-sweater-day"},
+  {"title": "TLC Staff Meeting", "time": "6:30 PM", "place": "Zoom", "day": "2026-12-21", "found_in": "the church calendar for December 2026", "key": "day:2026-12-21:tlc-staff-meeting"},
+  {"title": "NA Meeting", "time": "9:00 AM", "place": "Café", "day": "2026-12-22", "found_in": "the church calendar for December 2026", "key": "day:2026-12-22:na-meeting"},
+  {"title": "Office closed", "day": "2026-12-24", "found_in": "the church calendar for December 2026", "key": "day:2026-12-24:office-closed"},
+  {"title": "Christian Education classes", "time": "9:30 AM", "note": "Adults 1 and 2", "day": "2026-12-27", "found_in": "the church calendar for December 2026", "key": "day:2026-12-27:christian-education-classes"},
+  {"title": "Nursery and youth classes", "time": "11:00 AM", "note": "Kindergarten to teens", "day": "2026-12-27", "found_in": "the church calendar for December 2026", "key": "day:2026-12-27:nursery-and-youth-classes"},
+  {"title": "NA Meeting", "time": "9:00 AM", "place": "Café", "day": "2026-12-29", "found_in": "the church calendar for December 2026", "key": "day:2026-12-29:na-meeting"},
+  {"title": "Office opens", "time": "7:30 PM", "day": "2026-12-31", "found_in": "the church calendar for December 2026", "key": "day:2026-12-31:office-opens"},
+  {"title": "New Year's Eve Worship Celebration", "time": "10:30 PM", "place": "Sanctuary", "day": "2026-12-31", "found_in": "the church calendar for December 2026", "note": "Bryan Andrew Wilson, national recording artist. Bishop Lloyd E. Gwin speaking. Dr. Candace Gwin and the TLC Ensemble.", "picture": "/uploads/6/0/6/7/6067835/new-year-s-eve-2.jpg", "key": "day:2026-12-31:new-year-s-eve-worship-celebration"},
+  {"title": "Office closed", "day": "2027-01-01", "found_in": "the church calendar for December 2026", "key": "day:2027-01-01:office-closed"},
+  {"title": "Office closed", "day": "2026-12-25", "found_in": "the church calendar for December 2026", "key": "day:2026-12-25:office-closed"},
+  {"title": "Christmas Day", "day": "2026-12-25", "found_in": "the church calendar for December 2026", "key": "day:2026-12-25:christmas-day"},
+  {"title": "New Year's Day", "day": "2027-01-01", "found_in": "the church calendar for December 2026", "key": "day:2027-01-01:new-year-s-day"},
+  {"title": "Battle Cry Sunday", "day": "2025-11-09", "picture": "/uploads/6/0/6/7/6067835/battle-cry-sunday-11092025-11-x-8-5-in-landscaped.jpg", "found_in": "its flyer", "key": "day:2025-11-09:battle-cry-sunday"}
+]$days$::jsonb); END IF; END $$;
 SELECT public.apply_viewer_readonly_overlay();
 SELECT public.apply_assistant_scope_overlay();
 COMMIT;

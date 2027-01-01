@@ -59,6 +59,7 @@ export default function LiveCalendar({
   title = 'Calendar',
   services = [],
   announced = NONE,
+  foot = '',
   events = [],
   only = null,
   placeOk = null,
@@ -415,6 +416,7 @@ export default function LiveCalendar({
         !open &&
         (view === 'day' || (view === 'timeline' && scale === 'day')) &&
         list.filter((o) => o.on === day && !o.off && isService(o)).map((o) => <ServiceParts key={o.key} o={o} />)}
+      {foot && <p className="text-base text-[#1A1815]">{foot}</p>}
       {signedIn &&
         places.filter((p) => p.oversees && (!placeOk || placeOk(p))).map((p) => <CalendarRecord key={p.instance} instance={p.instance} />)}
     </section>

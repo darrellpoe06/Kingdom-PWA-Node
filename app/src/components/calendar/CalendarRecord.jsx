@@ -5,7 +5,8 @@ import { readRecord } from '../../lib/live-calendar-sync.js';
 import { longDate } from '../../lib/church-calendar.js';
 import { BTN } from '../wall/wall-look.js';
 
-const when = (iso) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const when = (iso) =>
+  new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 export default function CalendarRecord({ instance, read = readRecord }) {
   const [open, setOpen] = useState(false);
@@ -46,7 +47,8 @@ export default function CalendarRecord({ instance, read = readRecord }) {
             <ul className="mt-2">
               {got.map((r) => (
                 <li key={r.id} className="border-t border-[#E8E4DC] py-2 text-base">
-                  <span className="font-semibold">{r.who}</span> {r.did === 'left off' ? 'left it off' : r.did}: <span className="font-semibold">{r.title}</span>
+                  <span className="font-semibold">{r.who}</span> {r.did === 'left off' ? 'left it off' : r.did}:{' '}
+                  <span className="font-semibold">{r.title}</span>
                   {r.day ? `, ${longDate(r.day)}` : ''}.{r.words ? ` ${r.words[0].toUpperCase()}${r.words.slice(1)}${/[.]$/.test(r.words) ? '' : '.'}` : ''}
                   <span className="block text-sm text-[#5A5751]">{when(r.at)}</span>
                 </li>

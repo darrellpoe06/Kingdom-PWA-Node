@@ -99,6 +99,10 @@ export function DayCards({ list, day, onPick, empty = 'Nothing on this day.' }) 
 /** A month of squares. What is on a day is in its square; tap the square and the day drops open under its week. */
 export function MonthView({ list, day, today, onDay: pickDay, onPick }) {
   const rows = monthGrid(partsOf(day));
+  // What comes once in the month stands out from what comes every week, as it does on the church's own page. Never in true red (DR-0099).
+  const times = new Map();
+  list.forEach((o) => times.set(o.title, (times.get(o.title) || 0) + 1));
+  const once = (o) => o.group === 'church' && o.kind !== 'weekly' && times.get(o.title) === 1;
   const [shut, setShut] = useState(false);
   const tap = (k) => {
     setShut(k === day && !shut);
@@ -135,15 +139,15 @@ export function MonthView({ list, day, today, onDay: pickDay, onPick }) {
                       className={`w-full h-full min-h-[72px] sm:min-h-[108px] p-1 text-left flex flex-col relative overflow-hidden text-[#1A1815] ${open ? 'bg-[#F0EBDF] border-2 border-[#1A1815]' : 'bg-white border-2 border-transparent'} ${RING} focus:outline`}
                       onClick={() => tap(k)}
                     >
-                      {flyer && <img src={flyer} alt="" loading="lazy" decoding="async" data-flyer className="absolute inset-0 w-full h-full object-cover" />}
                       <span
-                        className={`relative self-start inline-flex items-center justify-center min-w-[28px] h-7 px-1 text-base ${k === today ? 'bg-[#1A1815] text-white font-bold rounded-full' : flyer ? 'bg-white font-semibold' : ''}`}
+                        className={`self-start inline-flex items-center justify-center min-w-[28px] h-7 px-1 text-base relative z-10 ${k === today ? 'bg-[#1A1815] text-white font-bold rounded-full' : flyer ? 'font-semibold max-sm:bg-white' : ''}`}
                       >
                         {partsOf(k).day}
                       </span>
-                      {/* A phone's square has no room for names: a bar for each thing, and how many. */}
+                      {/* A phone held upright has no room for words: the flyer fills the square, or a bar for each thing. Tapped, it opens in words. */}
+                      {flyer && <img src={flyer} alt="" loading="lazy" decoding="async" data-flyer className="sm:hidden absolute inset-0 w-full h-full object-cover" />}
                       {flyer && here.length > 1 && (
-                        <span className="relative mt-auto self-end bg-white text-[#1A1815] text-sm font-semibold px-1" aria-hidden="true">
+                        <span className="sm:hidden relative mt-auto self-end bg-white text-[#1A1815] text-sm font-semibold px-1" aria-hidden="true">
                           +{here.length - 1}
                         </span>
                       )}
@@ -153,14 +157,15 @@ export function MonthView({ list, day, today, onDay: pickDay, onPick }) {
                         ))}
                         {here.length > 3 && <span className="block text-sm leading-none">+{here.length - 3}</span>}
                       </span>
-                      <span className={`hidden ${flyer ? '' : 'sm:block'} w-full mt-1`}>
-                        {here.slice(0, 3).map((o) => (
-                          <span key={`${o.key}:${o.on}`} className={`block text-sm truncate pl-1 mb-0.5 ${faded(o)}`} style={look(o)}>
-                            {o.clock ? `${clockWords(o.clock).replace(':00', '').replace(' ', '').toLowerCase()} ` : ''}
-                            {o.title}
+                      {/* Anywhere wider it reads as the church's printed month does: the time, then the whole name, one under the other. */}
+                      <span className="hidden sm:block w-full mt-1" data-words>
+                        {here.map((o) => (
+                          <span key={`${o.key}:${o.on}`} className={`block text-sm leading-snug mb-1.5 [overflow-wrap:anywhere] hyphens-auto ${faded(o)}`} lang="en">
+                            {o.clock && <span className="block font-semibold">{clockWords(o.clock)}</span>}
+                            <span className={once(o) ? 'font-semibold text-[#8A3A1E]' : ''}>{o.title}</span>
+                            {o.picture && !o.off && <img src={o.picture} alt="" decoding="async" data-flyer className="block w-full h-auto mt-1" />}
                           </span>
                         ))}
-                        {here.length > 3 && <span className="block text-sm font-semibold">and {here.length - 3} more</span>}
                       </span>
                     </button>
                   </td>

@@ -25,7 +25,12 @@ const write = (k, v) => {
 /** Every week there is, newest first. With no signal, the ones this phone has seen. */
 export async function loadSheets(client = supabase) {
   const r = await Promise.race([
-    client.from('study_sheets').select('id, day, title, preached_on, passage, speaker, points, picture').eq('church', 'colg').order('day', { ascending: false }).limit(200),
+    client
+      .from('study_sheets')
+      .select('id, day, title, preached_on, passage, speaker, points, picture')
+      .eq('church', 'colg')
+      .order('day', { ascending: false })
+      .limit(200),
     slow(),
   ]).catch((e) => ({ error: e }));
   if (!r.error && Array.isArray(r.data)) {
@@ -60,7 +65,10 @@ export const keepHere = (sheet, uid, notes) => write(mineKey(uid, sheet), { note
 /** To their account. 'saved', 'here' (not signed in: it stays on this phone) or 'waiting' (no signal yet). */
 export async function sendNotes(sheet, uid, notes, client = supabase) {
   if (!uid) return 'here';
-  const r = await Promise.race([client.from('study_notes').upsert({ sheet_id: sheet, user_id: uid, notes, updated_at: new Date().toISOString() }, { onConflict: 'sheet_id,user_id' }), slow()]).catch((e) => ({ error: e }));
+  const r = await Promise.race([
+    client.from('study_notes').upsert({ sheet_id: sheet, user_id: uid, notes, updated_at: new Date().toISOString() }, { onConflict: 'sheet_id,user_id' }),
+    slow(),
+  ]).catch((e) => ({ error: e }));
   if (r.error) return 'waiting';
   const now = read(mineKey(uid, sheet));
   // Something typed while this was on its way is still waiting.
