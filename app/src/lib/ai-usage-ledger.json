@@ -7063,6 +7063,21 @@
       "notes": ""
     },
     {
+      "id": "a-home-says-pending-2026-12-31",
+      "date": "2026-12-31",
+      "task": "A home for rent says Pending",
+      "drs": [
+        "DR-2620"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "ll543-judgment-begins-at-his-house",
       "date": "2026-12-22",
       "task": "L543 Judgment Begins at His House (DR-2161)",

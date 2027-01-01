@@ -39,7 +39,8 @@ import { loadPublicVacancies, loadVacancyPhotos, submitApplication, loadMyLandlo
 import { heroSlides, heroFallbackWhy } from '../modules/properties/hero-slides.js';
 import { readWhoIntent, withWhoIntent, withoutWhoIntent, LANDLORD_PATHS, landingFor, holdsSeat, navigate } from '../modules/properties/own-space.js';
 import { VacancyCard } from '../modules/properties/Storefront.jsx';
-import { vacancyUnits, readFailureLine } from '../modules/properties/vacancy-unit.js';
+import { vacancyUnit, vacancyUnits, readFailureLine } from '../modules/properties/vacancy-unit.js';
+import { PENDING_LINE } from '../modules/properties/waiting-list.js';
 import { validateApplication, missingInWords } from '../modules/properties/intake.js';
 import { MyPapers, PickPapers } from '../modules/properties/ApplicationPapers.jsx';
 import { sendPapers } from '../modules/properties/application-papers.js';
@@ -1048,9 +1049,10 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
       {vacancies.length > 0 && (
         <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Which unit" className="mb-4" {...(place ? {} : { 'data-field': 'unit.door' })}>
           <option value="">Which home are you applying for?</option>
-          {vacancies.map((v) => <option key={v.id} value={v.id}>{v.label}{v.unit ? ` · ${v.unit}` : ''}</option>)}
+          {vacancies.map((v) => <option key={v.id} value={v.id}>{v.label}{v.unit ? ` · ${v.unit}` : ''}{vacancyUnit(v)?.pending ? ' (Pending)' : ''}</option>)}
         </select>
       )}
+      {home && vacancyUnit(home)?.pending && <p className="pp-panel-note" data-testid="apply-pending"><strong>Pending.</strong> {PENDING_LINE}</p>}
       {!preview && kept.length > 0 && (
         <p className="pp-panel-note" data-testid="kept-applications">{kept.length === 1 ? 'You sent one from this phone. ' : `You sent ${kept.length} from this phone. `}
           {kept.map((k, i) => <a key={k.id} className="underline mr-3 inline-flex items-center min-h-[44px]" href={statusUrl(k.id)}>{k.place ? `Where ${k.place} stands` : kept.length > 1 ? `Where number ${kept.length - i} stands` : 'See where it stands'}</a>)}

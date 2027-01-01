@@ -55,6 +55,8 @@ export function vacancyUnit(v) {
     // THE FAMILY'S OWN ORDER AND WORDS (DR-2307); null is the usual card.
     lines: Array.isArray(v.listing_lines) ? v.listing_lines : null,
     note: str(v.note || v.listed_note || v.blurb),
+    // Somebody is approved and getting the money together (DR-2620). Only a lease waits on that; a stay by the night does not.
+    pending: v.pending === true && str(v.offering) !== 'short-term',
     // Undefined (an older RPC) reads as SHOWN, because that is what the old
     // behaviour actually was — claiming a door is protected when the
     // database has not been migrated yet would be the same lie in reverse.
