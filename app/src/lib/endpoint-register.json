@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 451,
+    "tables": 452,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -2106,6 +2106,12 @@
       "definedIn": "infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "house_files",
+      "definedIn": "infra/supabase/migrations-auto/0484-the-house-has-a-private-shelf.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "household_openers",

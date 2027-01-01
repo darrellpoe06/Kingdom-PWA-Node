@@ -35,14 +35,14 @@ The church sees its whole month without anybody typing it, and its flyers stay o
 | --- | --- | --- |
 | Every surface | The church's calendar in both apps, and Movie Night | done |
 | Every person | Everybody in the church sees the events; the office and those who oversee it see the record | done |
-| Not in the app yet | The daily run. It was written to reach the house from a runner, which DR-1360 refuses, so it is taken out: the house's own clock will run it, beside the archive keeper | open; re-review: 2027-01-02 |
+| Not in the app yet | The daily run. The house does it on its own clock (DR-1360), four times a day and every two hours on Wednesdays, beside the archive keeper of DR-1650 (`church_days_file.py`). Seen doing it on the house | open; re-review: 2027-01-02 |
 | Not in the app yet | Letters from Bishop Gwin, and dates inside other posts | open; re-review: 2027-01-07 |
 | Not in the app yet | The pictures come through from the church's website. Before that website is retired they have to be kept on the house | open; re-review: 2027-01-14 |
 | What was already there | Every event anybody typed, every look | kept |
 | What could be lost | Nothing | done |
 | Every road in | The website's month, current events, previous events, and its past copies | done |
 | When it fails | The calendar stands as it was | done |
-| Who watches it | `0486-ari-keeps-the-calendar-smoke.sql`, `read_days.py --selftest`, `one-live-calendar.test.jsx` | done |
+| Who watches it | `0486-ari-keeps-the-calendar-smoke.sql`, `read_days.py --selftest`, `one-live-calendar.test.jsx`, `church-archive-on-the-nas.test.js` | done |
 | Signed in as them | Darrell, on his phone | open: Darrell; re-review: 2027-01-02 |
 
 ## Verification

@@ -27,6 +27,7 @@
 
 import { bridgeToken } from './nas-photos.js';
 import { FAMILY_VOICES } from './our-voices.js';
+import { sayNames } from './say-names.js';
 import { preferredClipFormat, formatOfType } from './clip-format.js';
 
 const BRIDGE_PATH = '/api/voice-speak';
@@ -538,7 +539,7 @@ export function residualRate(rate, speed) {
 }
 
 async function synthesizeLiteOnce({ text, voice = 'male', format, speed = 1, timeoutMs = LITE_TIMEOUT_MS, fetchImpl, origin } = {}) {
-  const body = String(text || '').trim();
+  const body = sayNames(String(text || '').trim(), voice); // the names, in letters this voice says right (DR-2621)
   if (!body) return { error: 'empty-text' };
   const f = fetchImpl || (typeof fetch === 'function' ? fetch : null);
   if (!f) return { error: 'no-fetch' };

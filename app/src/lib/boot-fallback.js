@@ -133,14 +133,18 @@ export async function clearAppCaches(nav, cachesApi) {
   const caches_ = cachesApi || (typeof caches !== 'undefined' ? caches : null);
   try {
     if (navigator_ && navigator_.serviceWorker && navigator_.serviceWorker.getRegistrations) {
+      // THE WORKER IS KEPT (DR-2627). Letting go of it let go of the phone's notifications with it, and a person had to turn them on
+      // again after an update. Its pages come from the network first, so what was stale is the kept copies below; a newer worker is asked for.
       const regs = await navigator_.serviceWorker.getRegistrations();
-      await Promise.all((regs || []).map((r) => { try { return r.unregister(); } catch (_) { return null; } }));
+      await Promise.all((regs || []).map((r) => { try { return Promise.resolve(r.update && r.update()).catch(() => null); } catch (_) { return null; } }));
     }
   } catch (_) { /* ignore */ }
   try {
     if (caches_ && caches_.keys) {
       const keys = await caches_.keys();
-      await Promise.all((keys || []).map((k) => { try { return caches_.delete(k); } catch (_) { return null; } }));
+      // What the person put on this phone (a reading voice, lessons, pictures) is not the app's stale copy, and stays.
+      const stale = (keys || []).filter((k) => !String(k).startsWith('poetech-keep-'));
+      await Promise.all(stale.map((k) => { try { return caches_.delete(k); } catch (_) { return null; } }));
     }
   } catch (_) { /* ignore */ }
 }

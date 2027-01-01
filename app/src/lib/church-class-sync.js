@@ -172,6 +172,11 @@ export async function loadQuestions(instanceId) {
   );
   return r.ok ? { ok: true, questions: r.value || [] } : { ok: false, reason: r.reason };
 }
+/** Its lesson starts now, already approved (0485, DR-2629). */
+export const questionToLesson = async (id) => {
+  const { data, error } = await supabase.rpc('question_to_lesson', { p_id: id });
+  return { ok: !error && data === true };
+};
 export const decideQuestion = async (id, state, me) => done(await held.from('lesson_questions').update({ state, decided_by: me }).eq('id', id));
 
 const done = ({ error }) => (error ? { ok: false, message: error.message } : { ok: true });

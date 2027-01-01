@@ -41,6 +41,7 @@ import ortWasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import workerUrl from './device-voice.worker.js?worker&url';
 import { DEVICE_VOICES } from './our-voices.js';
 import { forSynthesis } from './synthesis-text.js';
+import { sayNames } from './say-names.js';
 
 export const DEVICE_VOICE_CACHE = 'poetech-keep-device-voice-v1';
 // Must match the onnxruntime-web version in package.json (a cached runtime
@@ -385,7 +386,7 @@ async function workerFor(voice, { cachesImpl, workerFactory } = {}) {
  */
 export async function synthesizeOnDevice({ text, voice = 'male', speed = 1, cachesImpl, workerFactory } = {}) {
   // Short, closed sentences only (DR-0851): the same shaping the NAS voice gets.
-  const body = forSynthesis(String(text || '').trim());
+  const body = sayNames(forSynthesis(String(text || '').trim()), voice); // the names too (DR-2621)
   if (!body) return { error: 'empty-text' };
   let entry;
   try { entry = await workerFor(voice, { cachesImpl, workerFactory }); } catch (e) { return { error: (e && e.message) || 'device-voice-error' }; }
