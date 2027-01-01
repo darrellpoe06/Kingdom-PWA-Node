@@ -159,6 +159,8 @@ import LessonFigures from './LessonFigures.jsx';
 import { countWords as countReadingWords, wordsBefore, wordsIn, fractionOf, seenFraction, leftLabel, witnessLabel, minutesLeft, timeLeftLabel, READER_PROGRESS_EVENT } from '../lib/reading-progress.js';
 import LessonAnchorReference from './LessonAnchorReference.jsx';
 import LearnSquares from './LearnSquares.jsx';
+import LessonDays from './LessonDays.jsx';
+import { isIsolatedPreview } from '../lib/preview-isolation.js';
 import VerseChips from './VerseChips.jsx';
 import LessonTeacher from './LessonTeacher.jsx';
 import { useTextToSpeech } from '../lib/tts.js';
@@ -4945,6 +4947,7 @@ function ChurchLearn({
             <LatestLessons courses={courses} scope="every course" onOpen={openLessonFromList} onPlay={playLesson} onContinue={continueAndRead} recordFor={myRecordFor} onReadVersion={readVersion} ageBand={ageBand} />
           </div>
         )}
+        {!lessonFocus && learnArea === 'browse' && <LessonDays brief demo={isIsolatedPreview()} />}
         {!lessonFocus && learnArea === 'browse' && <LearnSquares courses={courses} ctx={sortCtx} onOpenLesson={openLessonFromList} onOpenCourse={openCourseDoor} />}
         {!lessonFocus && learnArea === 'latest' && (
           <LatestLessons

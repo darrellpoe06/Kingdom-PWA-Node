@@ -282,8 +282,8 @@ jobs:
           # learner's and writes none, anon reads nothing, and a score outside
           # 0-100 is refused at the wall.
           - feature: learner-records
-            migrations: "0250-a-learners-record-reaches-the-governor.sql 0496-how-long-a-lesson-was-really-read.sql"
-            smokes: "0250-learner-records-smoke.sql 0496-how-long-a-lesson-was-really-read-smoke.sql"
+            migrations: "0250-a-learners-record-reaches-the-governor.sql 0496-how-long-a-lesson-was-really-read.sql 0497-a-day-without-a-lesson.sql 0499-how-people-sign-in.sql"
+            smokes: "0250-learner-records-smoke.sql 0496-how-long-a-lesson-was-really-read-smoke.sql 0497-a-day-without-a-lesson-smoke.sql 0499-how-people-sign-in-smoke.sql"
           # Added 2026-11-13 (DR-1460): the Institute's roll; the smoke's header
           # names its ten walls. Only 0325 is listed: the real database already
           # carries 0250, which the completion standard reads.

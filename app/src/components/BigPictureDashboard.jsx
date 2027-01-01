@@ -23,6 +23,8 @@ import { CapacityPanel } from './CapacityPanel.jsx';
 import { LifeGallery } from './LifeGallery.jsx';
 import { PhoneBackup } from './PhoneBackup.jsx';
 import HomeAccounts from './HomeAccounts.jsx';
+import LessonDays from './LessonDays.jsx';
+import { isIsolatedPreview } from '../lib/preview-isolation.js';
 import CamerasTile from './CamerasTile.jsx';
 import { fmt, fmtCompact } from '../lib/format.js';
 import { relativeWhen } from '../lib/calendar-shared.js';
@@ -71,8 +73,12 @@ const URGENCY_ACCENT_CLS = {
 // siblings, each with its own unconditional hooks, cannot do that.
 export function Home(props) {
   const { homeView } = useHomePrefs();
+  // What each child owes, the first thing on either home (DR-2655).
+  const balances = <LessonDays brief demo={isIsolatedPreview()} />;
   if (homeView === 'lifehub') {
     return (
+      <>
+      {balances}
       <LifeHub
         welcomeName={props.welcomeName || ''}
         data={props.data}
@@ -84,9 +90,11 @@ export function Home(props) {
         surfaces={props.surfaces || null}
         workOrderOps={{ updateIncident: props.updateIncident || null, addIncident: props.addIncident || null, workerOps: props.workerOps || null, contractors: props.contractors || [], movers: { poetech: props.sendToPoeTech || null, pastor: props.addChurchVoice || null, prayer: props.addPrayerRequest || null, private: props.addNote || null } }}
       />
+      <LessonDays demo={isIsolatedPreview()} />
+      </>
     );
   }
-  return <BigPictureDashboard {...props} />;
+  return <>{balances}<BigPictureDashboard {...props} /></>;
 }
 
 // The way IN to the Life Hub, offered once on the current home rather than
@@ -593,6 +601,7 @@ export function BigPictureDashboard({ data = {}, snowballExtra = 0, totals, pres
               />
             ),
           },
+          { id: 'lessons', label: 'Lessons', icon: 'book', render: () => <LessonDays demo={isIsolatedPreview()} /> },
           {
             id: 'money',
             label: 'Money',

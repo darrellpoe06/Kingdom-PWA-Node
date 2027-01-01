@@ -13,8 +13,8 @@ August, and never put on again. Nothing read the calendar.
 WHAT THIS DOES, on the house's own 15-minute clock, with no AI in it:
   1. reads the church's own calendar (community_calendar, 0488) from the box;
   2. puts the switch on from three hours before anything at the church until
-     four hours after it starts (or two after it ends), and all day for a thing
-     with no time; Sunday and Wednesday are always held, calendar or none;
+     four hours after it starts (or two after it ends), and a thing with no
+     hour holds nothing, since a stream is seen by itself (live_eye.py, DR-2653); Sunday and Wednesday are always held, calendar or none;
   3. takes off only what it put on, or a person's that is a day old, so a
      forgotten switch can never again teach everybody to ignore it;
   4. leaves a stamp. A stamp that is old or says the calendar was not read means
@@ -125,8 +125,7 @@ def spans(things, now):
                 )
                 c, e = clock_of(said[0]), clock_of(said[1]) if len(said) > 1 else None
                 if c is None:
-                    out.append((at((0, 0)), at((23, 59)), t.get("title") or "an event"))
-                    continue
+                    continue  # a holiday or a day with no hour: a stream on it is seen by live_eye.py (DR-2653)
                 begin, end = at(c), at(e) if e else at(c)
                 if end < begin:
                     end += timedelta(days=1)
@@ -225,9 +224,48 @@ def read_calendar(now):
     return got if isinstance(got, list) else None
 
 
+def stream_for_calendar(stream, things):
+    """What to put on the calendar for a stream nobody put there, or None (DR-2653). A funeral, a concert, anything we send
+    out is on its day, by its own name. Ari's own rules stand (calendar_gather, 0486): taken off by a person, it stays off."""
+    try:
+        begin = chicago(datetime.fromisoformat(stream["start"].replace("Z", "+00:00")))  # noqa: FURB162
+    except (TypeError, KeyError, ValueError, AttributeError):
+        return None
+    if things is None or why_held(things, begin):
+        return None  # something is on the calendar at that hour already, or the calendar could not be read
+    return {
+        "key": "stream-" + stream["id"],
+        "title": stream["title"][:200],
+        "day": begin.date().isoformat(),
+        "time": begin.strftime("%I:%M %p").lstrip("0"),
+        "note": "Streamed to the community.",
+        "found_in": "our own channel",
+    }
+
+
+def keep_stream(things):
+    """Look at our channel; file what the calendar does not have. Words safe for a public log."""
+    import live_eye
+
+    thing = stream_for_calendar(live_eye.stream_on(live_eye.channel_page()), things)
+    if not thing:
+        return "no stream the calendar does not have"
+    sys.path.insert(0, os.path.join(HERE, "..", "nas-church-archive"))
+    from church_archive_keep import SUPA_ENV, call, env_value
+
+    with open(SUPA_ENV, encoding="utf-8") as f:
+        key = env_value(f.read(), "SERVICE_ROLE_KEY")
+    status, _ = call("POST", "/rest/v1/rpc/calendar_gather", key, {"p_slug": "colg", "p_things": [thing]})
+    return "a stream was put on the calendar" if status in (200, 204) else "a stream could NOT be put on the calendar"
+
+
 def main():
     utc = datetime.now(timezone.utc)
     things = read_calendar(chicago(utc))
+    try:
+        print("service-hold: " + keep_stream(things))
+    except (OSError, ValueError, ImportError) as e:
+        print("service-hold: a stream could NOT be looked for: " + type(e).__name__)
     held, _ = settle(STATE, things, utc)
     # Its reason stays in the stamp on the NAS: this line is read in public.
     print(
@@ -270,9 +308,8 @@ def selftest():
         }
     ]
     assert held(weekly, "2027-01-08T18:10") and not held(weekly, "2027-01-07T18:10")
-    assert held(
-        [{"title": "Conference", "day": "2027-02-01", "detail": "Through: 2027-02-03"}],
-        "2027-02-02T09:00",
+    assert not held([{"title": "New Year's Day", "day": "2027-01-01"}], "2027-01-01T12:00"), (
+        "a holiday with no hour holds nothing: a stream on it is seen by itself"
     )
     assert held(
         [{"title": "Movie", "starts_at": "2027-01-09T01:00:00+00:00", "minutes": 120}],
@@ -285,6 +322,17 @@ def selftest():
     assert not held([{"title": "Office closed", "day": "2027-01-01"}], "2027-01-01T12:00"), (
         "a closed office is not a service"
     )
+    funeral = {"id": "abcdefghijk", "title": "Homegoing Service", "start": "2027-01-08T17:00:12+00:00", "live": True}
+    assert stream_for_calendar(funeral, []) == {
+        "key": "stream-abcdefghijk",
+        "title": "Homegoing Service",
+        "day": "2027-01-08",
+        "time": "11:00 AM",
+        "note": "Streamed to the community.",
+        "found_in": "our own channel",
+    }, "a funeral nobody put on the calendar goes on its day"
+    assert not stream_for_calendar({**funeral, "start": "2027-01-03T17:00:00+00:00"}, []), "Sunday service is there already"
+    assert not stream_for_calendar(funeral, None) and not stream_for_calendar(None, [])
     with tempfile.TemporaryDirectory() as d:
         now = utc("2026-12-31T23:08")
         assert held_for_service(d, now.timestamp()), "nobody has looked: held"

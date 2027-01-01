@@ -2284,6 +2284,13 @@ const NODES = [
     seeds: [],
     ends: 'The days are on the one calendar for the office and the worker (calendar_things), and the answer is read on the work order itself by whoever runs the job.',
   }),
+  app('app/src/lib/lesson-days.js', {
+    id: 'lesson-days', name: 'A lesson every day (DR-2655)', purpose: 'The family sees each day a child did or did not do a lesson, what is owed, and what was paid or given as grace or mercy.',
+    reads: [{ res: 'db:lesson_day_people', token: "'family_lesson_days'" }, { res: 'db:lesson_day_settled', token: "'family_lesson_days'" }],
+    writes: [{ res: 'db:lesson_day_people', token: "'family_lesson_days_set'" }, { res: 'db:lesson_day_settled', token: "'family_lesson_days_settle'" }],
+    seeds: [],
+    ends: 'The family reads the balance on the PoeTech home and at the top of Learn; money changes hands in person, never in the app.',
+  }),
   app('app/src/modules/properties/doc-reading.js', {
     id: 'document-reading', name: 'Every opening of a paper (DR-2275)', purpose: 'Keeps a row each time a tenant or the family opens a paper, and how far they read; a tenant\u2019s signature rests on one.',
     reads: [{ res: 'db:property_document_reads', token: "from('property_document_reads')" }],
