@@ -28,6 +28,7 @@ import { KEPT_CHANGED, asOf } from '../../lib/kept.js';
 import { watchHeld } from '../../lib/held.js';
 import { BTN, FIELD, MAIN, ON } from '../wall/wall-look.js';
 import CalendarForm from './CalendarForm.jsx';
+import CalendarRecord from './CalendarRecord.jsx';
 import CalendarThing from './CalendarThing.jsx';
 import ServiceParts, { isService } from './ServiceParts.jsx';
 import { HoursView, ListView, MonthView, TimelineView } from './CalendarViews.jsx';
@@ -414,6 +415,8 @@ export default function LiveCalendar({
         !open &&
         (view === 'day' || (view === 'timeline' && scale === 'day')) &&
         list.filter((o) => o.on === day && !o.off && isService(o)).map((o) => <ServiceParts key={o.key} o={o} />)}
+      {signedIn &&
+        places.filter((p) => p.oversees && (!placeOk || placeOk(p))).map((p) => <CalendarRecord key={p.instance} instance={p.instance} />)}
     </section>
   );
 }

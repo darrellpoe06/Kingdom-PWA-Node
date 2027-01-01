@@ -13223,6 +13223,21 @@
       "notes": "Each cause read from the lesson's own pull request checks."
     },
     {
+      "id": "ari-calendar-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Ari keeps the calendar; flyers on their days",
+      "drs": [
+        "DR-2630"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "learning-products-store",
       "date": "2026-11-12",
       "task": "One teaching, three ways to hold it: the course book line measured on the live registry (which courses are a book), the self-paced course with a walk-through video slot per section, the in-person workshop seat priced by knowledge type, place, format and demand, sold through the existing Stripe seam at the event row's price; the book entitlement the webhook never granted is now handed over",

@@ -101,7 +101,7 @@ export const weeklyServices = (church) => {
 };
 // Announced since that record was written. Ari's own book of what is coming takes this over.
 const SINCE = [
-  { id: 'evt-new-years-eve-2026', name: 'New Year’s Eve Service', date: '2026-12-31', time: '10:30 PM', place: '312 E. Bradley Ave, Champaign', detail: '' },
+  { id: 'evt-new-years-eve-2026', name: 'New Year’s Eve Service', date: '2026-12-31', time: '10:30 PM', place: '312 E. Bradley Ave, Champaign', detail: '', picture: '/uploads/6/0/6/7/6067835/new-year-s-eve-2.jpg' },
 ];
 /** What the church has announced, newest on record first; a phone's older copy never hides one (DR-2626). */
 export const announcedBy = (church) => {

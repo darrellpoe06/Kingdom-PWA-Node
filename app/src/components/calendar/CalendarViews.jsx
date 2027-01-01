@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { addDays, allDayOf, blocksOf, clockWords, daysOf, hoursOf, laneOf, marks, minutesOf, monthGrid, nowAt, onDay, partsOf, timeline } from '../../lib/live-calendar.js';
 import { DAY_NAMES, longDate } from '../../lib/church-calendar.js';
-import { RING } from '../wall/wall-look.js';
+import { BTN, RING } from '../wall/wall-look.js';
 import { flags, timeWords } from './CalendarThing.jsx';
 
 // Each group has its own mark, and its name is always beside it, so nothing is told by color alone. True red is never used (DR-0099).
@@ -17,10 +17,11 @@ export function Row({ o, onPick }) {
     <li>
       <button
         type="button"
-        className={`w-full text-left min-h-[52px] px-3 py-2 bg-white border border-[#E8E4DC] text-[#1A1815] ${RING} focus:outline`}
+        className={`w-full text-left min-h-[52px] px-3 py-2 bg-white border border-[#E8E4DC] text-[#1A1815] flow-root ${RING} focus:outline`}
         style={look(o)}
         onClick={() => onPick(o)}
       >
+        {o.picture && <img src={o.picture} alt="" loading="lazy" decoding="async" className="float-right ml-2 w-16 h-20 object-cover" />}
         <span className={`block text-base font-semibold ${faded(o)}`}>{o.title}</span>
         <span className="block text-sm">
           {timeWords(o)}
@@ -40,6 +41,58 @@ export function DayList({ list, day, onPick, empty = 'Nothing on this day.' }) {
     </ul>
   ) : (
     <p className="text-base text-[#5A5751]">{empty}</p>
+  );
+}
+
+/** A day's events as cards, side by side: slide across to see each, with its flyer, its time and its place (DR-2630). */
+export function DayCards({ list, day, onPick, empty = 'Nothing on this day.' }) {
+  const all = onDay(list, day);
+  const here = [...all.filter((o) => o.picture), ...all.filter((o) => !o.picture)]; // what has a flyer is met first
+  const some = here[0]?.picture;
+  const strip = useRef(null);
+  if (!here.length) return <p className="text-base text-[#5A5751]">{empty}</p>;
+  const slide = (by) => strip.current?.scrollBy?.({ left: by * strip.current.clientWidth * 0.8, behavior: 'smooth' });
+  return (
+    <div data-testid="day-cards">
+      {here.length > 1 && (
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <span className="text-base text-[#1A1815]">{here.length} on this day. Slide to see each.</span>
+          <span className="hidden sm:flex gap-2">
+            <button type="button" aria-label="Back" className={`${BTN} focus:outline`} onClick={() => slide(-1)}>
+              ←
+            </button>
+            <button type="button" aria-label="Next" className={`${BTN} focus:outline`} onClick={() => slide(1)}>
+              →
+            </button>
+          </span>
+        </div>
+      )}
+      <ul ref={strip} className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2" aria-label={`What is on ${longDate(day)}`}>
+        {here.map((o) => (
+          <li key={`${o.key}:${o.on}`} className={`snap-start shrink-0 ${here.length > 1 ? 'w-[78%] sm:w-72' : 'w-full sm:w-80'}`}>
+            <button
+              type="button"
+              className={`w-full h-full text-left flex flex-col bg-white text-[#1A1815] border border-[#1A1815] overflow-hidden ${RING} focus:outline`}
+              onClick={() => onPick(o)}
+            >
+              {o.picture ? (
+                <img src={o.picture} alt={`Flyer for ${o.title}`} loading="lazy" decoding="async" className="block w-full h-64 object-contain bg-[#1A1815]" />
+              ) : (
+                <span className={`flex items-center justify-center w-full ${some ? 'h-64' : 'h-24'} text-white text-2xl font-semibold px-3 text-center`} style={{ background: COLOR[o.group] }}>
+                  {o.clock ? clockWords(o.clock) : 'All day'}
+                </span>
+              )}
+              <span className="block p-3">
+                <span className={`block text-lg font-semibold ${faded(o)}`}>{o.title}</span>
+                <span className="block text-base">{timeWords(o)}</span>
+                {o.place && <span className="block text-base">{o.place}</span>}
+                <span className="block text-sm text-[#5A5751]">{[laneOf(o), flags(o)].filter(Boolean).join(' · ')}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -72,28 +125,35 @@ export function MonthView({ list, day, today, onDay: pickDay, onPick }) {
                 if (!k) return <td key={j} className="border border-[#E8E4DC] bg-[#FAF8F4]" />;
                 const here = onDay(list, k);
                 const open = k === day && !shut;
+                const flyer = here.find((o) => o.picture && !o.off)?.picture;
                 return (
                   <td key={k} className="border border-[#E8E4DC] p-0 align-top h-px">
                     <button
                       type="button"
                       aria-expanded={open}
                       aria-label={`${longDate(k)}, ${here.length === 1 ? '1 thing' : `${here.length} things`}`}
-                      className={`w-full h-full min-h-[72px] sm:min-h-[108px] p-1 text-left flex flex-col text-[#1A1815] ${open ? 'bg-[#F0EBDF] border-2 border-[#1A1815]' : 'bg-white border-2 border-transparent'} ${RING} focus:outline`}
+                      className={`w-full h-full min-h-[72px] sm:min-h-[108px] p-1 text-left flex flex-col relative overflow-hidden text-[#1A1815] ${open ? 'bg-[#F0EBDF] border-2 border-[#1A1815]' : 'bg-white border-2 border-transparent'} ${RING} focus:outline`}
                       onClick={() => tap(k)}
                     >
+                      {flyer && <img src={flyer} alt="" loading="lazy" decoding="async" data-flyer className="absolute inset-0 w-full h-full object-cover" />}
                       <span
-                        className={`inline-flex items-center justify-center min-w-[28px] h-7 px-1 text-base ${k === today ? 'bg-[#1A1815] text-white font-bold rounded-full' : ''}`}
+                        className={`relative self-start inline-flex items-center justify-center min-w-[28px] h-7 px-1 text-base ${k === today ? 'bg-[#1A1815] text-white font-bold rounded-full' : flyer ? 'bg-white font-semibold' : ''}`}
                       >
                         {partsOf(k).day}
                       </span>
                       {/* A phone's square has no room for names: a bar for each thing, and how many. */}
-                      <span className="sm:hidden w-full mt-auto" aria-hidden="true">
+                      {flyer && here.length > 1 && (
+                        <span className="relative mt-auto self-end bg-white text-[#1A1815] text-sm font-semibold px-1" aria-hidden="true">
+                          +{here.length - 1}
+                        </span>
+                      )}
+                      <span className={`${flyer ? 'hidden' : 'sm:hidden'} w-full mt-auto`} aria-hidden="true">
                         {here.slice(0, 3).map((o) => (
                           <span key={`${o.key}:${o.on}`} data-bar className="block h-[5px] mb-[3px]" style={{ background: COLOR[o.group] }} />
                         ))}
                         {here.length > 3 && <span className="block text-sm leading-none">+{here.length - 3}</span>}
                       </span>
-                      <span className="hidden sm:block w-full mt-1">
+                      <span className={`hidden ${flyer ? '' : 'sm:block'} w-full mt-1`}>
                         {here.slice(0, 3).map((o) => (
                           <span key={`${o.key}:${o.on}`} className={`block text-sm truncate pl-1 mb-0.5 ${faded(o)}`} style={look(o)}>
                             {o.clock ? `${clockWords(o.clock).replace(':00', '').replace(' ', '').toLowerCase()} ` : ''}
@@ -111,7 +171,7 @@ export function MonthView({ list, day, today, onDay: pickDay, onPick }) {
               <tr>
                 <td colSpan={7} className="border-2 border-[#1A1815] p-3" data-testid="calendar-open-day">
                   <h3 className="text-lg font-semibold text-[#1A1815] mb-2">{longDate(day)}</h3>
-                  <DayList list={list} day={day} onPick={onPick} />
+                  <DayCards list={list} day={day} onPick={onPick} />
                 </td>
               </tr>
             )}
@@ -223,7 +283,7 @@ export function HoursView({ list, look: which, day, today, clock, onDay: pickDay
         </div>
       </div>
       <h3 className="text-lg font-semibold text-[#1A1815] mt-4 mb-2">{longDate(day)}</h3>
-      <DayList list={list} day={day} onPick={onPick} />
+      <DayCards list={list} day={day} onPick={onPick} />
     </div>
   );
 }
