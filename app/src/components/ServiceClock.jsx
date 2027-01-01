@@ -6,6 +6,8 @@ import { clockFace, pastClocks, readClock, setClock, speakersPart, startClock, s
 import { endPlan, goTo, readControls } from '../lib/church-wall.js';
 import { loadPlans, stepFrom } from '../lib/church-wall-plan.js';
 import { useScreenAwake } from '../lib/screen-awake.js';
+import { letItFill } from '../lib/monitors.js';
+import { useMonitorChoice } from './ChooseMonitor.jsx';
 import { BTN, CARD, FIELD, MAIN } from './wall/wall-look.js';
 
 const LIVE = { readClock, setClock, startClock, stopClock, pastClocks, church: churchInstanceId, readControls, loadPlans, goTo, endPlan };
@@ -167,19 +169,30 @@ function HowItWent({ rows }) {
   );
 }
 
-export default function ServiceClock({ segments = [], io = LIVE }) {
+/** The clock by itself, on the monitor it was sent to (DR-2613). `part`: whose time it is, carried from the page that sent it. */
+const clockAddress = (part, loc = window.location) =>
+  `${loc.origin}/lovecorner/app/?clock=1&part=${encodeURIComponent(part.title)}&minutes=${encodeURIComponent(part.minutes)}`;
+export function ClockWindow({ search = window.location.search, io }) {
+  const from = new URLSearchParams(search);
+  const segments = [{ title: from.get('part') || '', sector: 'pulpit', plannedMinutes: from.get('minutes') }];
+  useEffect(() => letItFill(), []);
+  return <ServiceClock segments={segments} io={io} alone />;
+}
+
+export default function ServiceClock({ segments = [], io = LIVE, alone = false }) {
   const [church, setChurch] = useState(null);
   const [clock, setIt] = useState(null);
   const [away, setAway] = useState(false);
   const [now, setNow] = useState(Date.now());
-  const [big, setBig] = useState(false);
+  const [big, setBig] = useState(alone);
   const [past, setPast] = useState(null);
   const [said, setSaid] = useState('');
   const [busy, setBusy] = useState(false);
   const part = speakersPart(segments);
   const [minutes, setMinutes] = useState('');
   const skew = useRef(0);
-  const closeBig = useCallback(() => setBig(false), []);
+  const closeBig = useCallback(() => (alone ? window.close() : setBig(false)), [alone]);
+  const [showBig, chooseMonitor] = useMonitorChoice({ what: 'the clock', address: clockAddress(part), name: 'church-clock', onHere: () => setBig(true) });
 
   useEffect(() => {
     let on = true;
@@ -237,7 +250,13 @@ export default function ServiceClock({ segments = [], io = LIVE }) {
   };
   const at = (dir) => wall && wall.plan.parts.find((p) => p.id === stepFrom(wall.plan, wall.run.part, dir));
   const along = wall && { back: at(-1), next: at(1), go: (part) => go(() => io.goTo(church, wall.run.plan, part)) };
-  if (!clock) return null;
+  if (!clock) {
+    return alone ? (
+      <p role="status" className="fixed inset-0 grid place-items-center text-2xl" style={{ background: '#14110E', color: '#FAF8F4' }}>
+        {away ? 'No signal. The clock shows as soon as it is back.' : 'Opening the clock…'}
+      </p>
+    ) : null;
+  }
   const given = Number(minutes) > 0 ? Number(minutes) : part.minutes;
   const face = clockFace(clock, now);
   const more =
@@ -259,7 +278,7 @@ export default function ServiceClock({ segments = [], io = LIVE }) {
             {face.left} <span className="text-sm font-normal text-[#5A5751]">{face.note}</span>
           </span>
         )}
-        <button type="button" className={`${BTN} ml-auto`} onClick={() => setBig(true)}>
+        <button type="button" className={`${BTN} ml-auto`} onClick={showBig}>
           Full screen
         </button>
       </div>
@@ -326,6 +345,7 @@ export default function ServiceClock({ segments = [], io = LIVE }) {
         </p>
       )}
       {may && <HowItWent rows={past} />}
+      {chooseMonitor}
       {big && <ForTheSpeaker face={face} onClose={closeBig} along={along} more={more} busy={busy} />}
     </section>
   );

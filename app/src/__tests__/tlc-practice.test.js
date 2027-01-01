@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 import { TLC_TEAM, TLC_INSURANCE } from '../lib/tlc-practice.js';
+import { lettersOf, mergeRoster } from '../lib/tlc-roster-cards.js';
 
 describe('the TLC clinical-team record', () => {
   it('every therapist card is complete: name, role, specialty, portal link, photo', () => {
@@ -29,6 +30,29 @@ describe('the TLC clinical-team record', () => {
       expect(TLC_INSURANCE).toContain(carrier);
     }
     expect(TLC_INSURANCE).toContain('Self-pay');
+  });
+
+  it('every clinician shows the letters the practice prints on its own page (DR-2616)', () => {
+    expect(Object.fromEntries(TLC_TEAM.map((t) => [t.name.split(',')[0], lettersOf(t.name)]))).toEqual({
+      'Christina Poe': 'LCSW',
+      'Sheronda Smith-Williams': 'LCSW',
+      'Carolyn Nicole Johnson': 'LSW',
+      'Candace Godbolt': 'LCSW',
+      'Dr. Wamaitha Sullivan': 'DNP, FNP-BC, PMHNP-BC',
+      'Dr. Candace Gwin': 'Ph.D.',
+      'Dr. Carileigh Jones': 'Ph.D.',
+      'Jeffrey Boyd': 'LCSW',
+    });
+  });
+
+  it('one person stays one card, with or without a title or letters, and never loses the letters', () => {
+    const merged = mergeRoster(TLC_TEAM, [
+      { id: 'r1', name: 'Carolyn Nicole Johnson, LCSW', specialty: 'x' },
+      { id: 'r2', name: 'candace gwin', specialty: 'y' },
+    ]);
+    expect(merged).toHaveLength(TLC_TEAM.length);
+    expect(merged.map((c) => c.name)).toContain('Carolyn Nicole Johnson, LCSW');
+    expect(merged.map((c) => c.name)).toContain('Dr. Candace Gwin, Ph.D.');
   });
 
   it('nothing clinical rides in the record — public marketing fields only', () => {
