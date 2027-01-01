@@ -7,17 +7,17 @@ import { BTN, FIELD, MAIN } from '../wall/wall-look.js';
 import { LABEL } from './PersonForm.jsx';
 
 /** Three fields, wherever a plan is written: day, clock and where. */
-export function PlanFields({ plan, set, how }) {
+export function PlanFields({ plan, set, how, must = false }) {
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
         <label className={LABEL}>
           {how === 'picked_up' ? 'Come which day?' : 'Bring it which day?'}
-          <input type="date" className={`${FIELD} focus:outline`} value={plan.day} min={churchDateKey(new Date())} onChange={set('day')} />
+          <input type="date" className={`${FIELD} focus:outline`} value={plan.day} required={must} min={churchDateKey(new Date())} onChange={set('day')} />
         </label>
         <label className={LABEL}>
           What time?
-          <input type="time" className={`${FIELD} focus:outline`} value={plan.clock} onChange={set('clock')} />
+          <input type="time" className={`${FIELD} focus:outline`} value={plan.clock} required={must} onChange={set('clock')} />
         </label>
       </div>
       <label className={LABEL}>

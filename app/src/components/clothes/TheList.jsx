@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import * as list from '../../lib/clothes-choices.js';
 import { BTN, CARD, FIELD, MAIN } from '../wall/wall-look.js';
+import { Swatch } from './ColorTaps.jsx';
 import { LABEL } from './PersonForm.jsx';
 
 const WHY = {
@@ -24,6 +25,7 @@ export default function TheList({ io = list }) {
   const [sized, setSized] = useState('clothes');
   const [look, setLook] = useState({ s: 'clothes', k: 'men' });
   const [size, setSize] = useState('');
+  const [color, setColor] = useState('');
   const [sure, setSure] = useState(''); // the one being asked about
   const read = useCallback(async () => {
     const r = await io.loadChoices();
@@ -66,6 +68,12 @@ export default function TheList({ io = list }) {
     await keep(next.sizes[key].length === c.sizes[key].length ? c : next, `${size.trim()} is on the list.`);
     setSize('');
   };
+  const addColor = async (e) => {
+    e.preventDefault();
+    const next = list.withColor(c, color);
+    await keep(next.colors.length === c.colors.length ? c : next, `${color.trim()} is on the list.`);
+    setColor('');
+  };
   const chip = (w, off) => (
     <li key={w}>
       {sure === w ? (
@@ -88,7 +96,7 @@ export default function TheList({ io = list }) {
         </span>
       ) : (
         <button type="button" disabled={busy} className={`${BTN} focus:outline`} aria-label={`Take ${w} off the list`} onClick={() => setSure(w)}>
-          {w} <span aria-hidden="true">×</span>
+          <Swatch color={w} /> {w} <span aria-hidden="true">×</span>
         </button>
       )}
     </li>
@@ -115,6 +123,17 @@ export default function TheList({ io = list }) {
           </select>
         </label>
         <button type="submit" className={`${MAIN} focus:outline`} disabled={busy || !what.trim()}>
+          Add it
+        </button>
+      </form>
+      <form className={`${CARD} space-y-3`} onSubmit={addColor}>
+        <h3 className="text-lg font-bold">Colors</h3>
+        <ul className="flex flex-wrap gap-2 list-none p-0">{c.colors.map((x) => chip(x, list.withoutColor(c, x)))}</ul>
+        <label className={LABEL}>
+          Add a color
+          <input className={`${FIELD} focus:outline`} value={color} maxLength={40} placeholder="Teal" onChange={(e) => setColor(e.target.value)} />
+        </label>
+        <button type="submit" className={`${MAIN} focus:outline`} disabled={busy || !color.trim()}>
           Add it
         </button>
       </form>

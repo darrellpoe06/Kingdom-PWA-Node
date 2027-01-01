@@ -17,8 +17,9 @@ const ask = async (fn, args) => {
     return { ok: false, why: 'offline' };
   }
 };
-/** Pictures go up first, made small, with the place and time a phone writes in them left out. If one does not go, nothing is offered. */
-export async function offerClothes(gift, files = []) {
+/** Pictures go up first, made small, with the place and time a phone writes in them left out. If one does not go, nothing is offered.
+ *  `gift.later`: kept for the giver, who sends everything together when they know the day. */
+export async function offerClothes(gift, files = [], onStep = () => {}) {
   const church = await churchInstanceId().catch(() => null);
   const who = (await supabase.auth.getSession().catch(() => null))?.data?.session?.user?.id;
   if (!church || !who) return { ok: false, why: who ? 'offline' : 'signed-out' };
@@ -26,6 +27,7 @@ export async function offerClothes(gift, files = []) {
   const pictures = [];
   const clear = () => (pictures.length ? shelf.remove(pictures).catch(() => null) : null);
   for (const f of files) {
+    onStep(pictures.length + 1, files.length);
     const path = `${church}/gifts/${who}/${crypto.randomUUID()}.jpg`;
     try {
       const { error } = await shelf.upload(path, await compressImageToFile(f, 1280, 0.75), { contentType: 'image/jpeg' });
@@ -37,9 +39,34 @@ export async function offerClothes(gift, files = []) {
     pictures.push(path);
   }
   const r = await ask('clothes_offer', { p_instance: church, p_gift: { ...gift, pictures } });
-  if (r.ok && r.data) ringFor('clothes', r.data);
-  else await clear();
+  if (r.ok && r.data) {
+    if (!gift.later) ringFor('clothes', r.data);
+  } else await clear();
   return r;
+}
+/** Send everything I put in and was keeping, with one day, one time and one place (0494). */
+export async function sendReady(ids, plan) {
+  const church = await churchInstanceId().catch(() => null);
+  if (!church) return { ok: false, why: 'offline' };
+  const r = await ask('clothes_send', { p_instance: church, p_gifts: ids, p_plan: plan });
+  if (r.ok && r.data) ringFor('clothes', r.data);
+  return r.ok && !r.data ? { ok: false, why: 'answered' } : r;
+}
+export const AT_CHURCH = 'The church';
+/** Pure. What a plan starts with: today, the next full hour, at the church. From 8 at night it is tomorrow at 10. Every part can be changed. */
+export function startPlan(now = new Date()) {
+  const at = (d) =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+      .formatToParts(d)
+      .reduce((o, x) => ({ ...o, [x.type]: x.value }), {});
+  const t = at(now);
+  const day = `${t.year}-${t.month}-${t.day}`;
+  const hour = Number(t.hour);
+  if (hour < 8) return { day, clock: '09:00', where: AT_CHURCH };
+  if (hour < 20) return { day, clock: `${String(hour + 1).padStart(2, '0')}:00`, where: AT_CHURCH };
+  const next = new Date(`${day}T12:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return { day: next.toISOString().slice(0, 10), clock: '10:00', where: AT_CHURCH };
 }
 /** What I have given, newest first; null when it could not be read. */
 export async function myGifts() {
@@ -101,6 +128,7 @@ export function planWords(g, { mine = true, other = 'the clothes ministry' } = {
 }
 /** Pure. Where a gift stands, in words for the person who gave it. */
 export function whereItIs(g) {
+  if (g.status === 'ready') return 'Kept here for you. The clothes ministry does not see it until you send it.';
   if (g.status === 'offered' && g.chosen > 0)
     return `Somebody chose ${g.how_many > 1 ? `${g.chosen} of them` : 'it'}. Please ${g.how === 'picked_up' ? 'have it ready for us' : 'bring it to the church'}.`;
   if (g.status === 'offered') return 'Waiting for the clothes ministry to say it came.';

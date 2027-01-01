@@ -1,7 +1,9 @@
 // Give something: who it is, then what they are taking. It comes off the shelf when it is saved.
 import React, { useState } from 'react';
-import { WHO_FOR, agoWords, findPeople, fullName, longestWait, things } from '../../lib/clothes-ministry.js';
+import { WHO_FOR, agoWords, callName, findPeople, fullName, longestWait, things } from '../../lib/clothes-ministry.js';
+import { colorsOf } from '../../lib/clothes-choices.js';
 import { BTN, CARD, FIELD, MAIN, ON } from '../wall/wall-look.js';
+import { ColorFilter } from './ColorTaps.jsx';
 import PersonForm, { LABEL } from './PersonForm.jsx';
 
 export const lastWords = (p, now) => (p.last ? `Last here ${agoWords(p.last, now)} · ${things(p.month)} in the last 30 days` : 'Not given anything yet');
@@ -30,11 +32,12 @@ export default function GiveOut({ io, now, church, shelf, people, run, start, on
   const [other, setOther] = useState([]);
   const [word, setWord] = useState('');
   const [kind, setKind] = useState('all');
+  const [color, setColor] = useState('');
   const [day, setDay] = useState(now);
   const [busy, setBusy] = useState(false);
   const person = people.find((p) => p.id === who);
   const here = shelf.filter((t) => t.left > 0);
-  const shown = here.filter((t) => kind === 'all' || t.who_for === kind);
+  const shown = here.filter((t) => (kind === 'all' || t.who_for === kind) && (!color || (t.colors || []).includes(color)));
   const inBag = [
     ...here.filter((t) => bag[t.id] > 0).map((t) => ({ thing: t.id, what: t.what, how_many: Math.min(bag[t.id], t.left) })),
     ...other.filter((o) => o.how_many > 0).map((o) => ({ thing: null, ...o })),
@@ -49,17 +52,19 @@ export default function GiveOut({ io, now, church, shelf, people, run, start, on
         {adding ? (
           <PersonForm
             start={find}
+            people={people}
+            onThem={(id) => setWho(id)}
             saveWords="Save and choose clothes"
             onCancel={() => setAdding(false)}
             onSave={async (p) => {
-              const r = await run(() => io.addPerson(church, p), `${p.first_name} is on the list.`);
+              const r = await run(() => io.addPerson(church, p), `${callName(p)} is on the list.`);
               if (r.ok) setWho(r.data.id);
             }}
           />
         ) : (
           <>
             <label className={LABEL}>
-              Find them by name or by where they are staying
+              Find them by name, phone or where they are staying
               <input className={`${FIELD} focus:outline`} value={find} autoComplete="off" onChange={(e) => setFind(e.target.value)} />
             </label>
             <button type="button" className={`${MAIN} focus:outline`} onClick={() => setAdding(true)}>
@@ -102,7 +107,7 @@ export default function GiveOut({ io, now, church, shelf, people, run, start, on
   return (
     <div className={`${CARD} space-y-4`}>
       <div>
-        <h3 className="text-lg font-bold">What is {person.first_name} taking?</h3>
+        <h3 className="text-lg font-bold">What is {callName(person)} taking?</h3>
         <p className="text-base">{lastWords(person, now)}</p>
         {person.sizes && <p className="text-base">Wears: {person.sizes}</p>}
         <div className="flex flex-wrap gap-2 mt-2">
@@ -127,11 +132,12 @@ export default function GiveOut({ io, now, church, shelf, people, run, start, on
       ) : (
         <p className="text-base">Nothing is written down as on the shelf. You can still write what you gave below.</p>
       )}
+      <ColorFilter colors={colorsOf(here)} at={color} onColor={setColor} />
       <ul className="space-y-2">
         {shown.map((t) => (
           <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#5A5751] pb-2">
             <span className="text-base">
-              <strong>{t.what}</strong> {[WHO_FOR[t.who_for], t.size && `size ${t.size}`].filter(Boolean).join(' · ')} · {t.left} left
+              <strong>{t.what}</strong> {[WHO_FOR[t.who_for], t.size && `size ${t.size}`, ...(t.colors || [])].filter(Boolean).join(' · ')} · {t.left} left
             </span>
             <Count n={Math.min(bag[t.id] || 0, t.left)} most={t.left} name={t.what} onCount={(n) => setBag((b) => ({ ...b, [t.id]: n }))} />
           </li>
@@ -159,7 +165,7 @@ export default function GiveOut({ io, now, church, shelf, people, run, start, on
         <input type="date" className={`${FIELD} focus:outline`} value={day} max={now} onChange={(e) => setDay(e.target.value || now)} />
       </label>
       <button type="button" className={`${MAIN} w-full focus:outline`} disabled={busy || !total} onClick={save}>
-        {busy ? 'Saving…' : total ? `Give ${person.first_name} ${things(total)}` : 'Choose what they are taking'}
+        {busy ? 'Saving…' : total ? `Give ${callName(person)} ${things(total)}` : 'Choose what they are taking'}
       </button>
     </div>
   );

@@ -3,9 +3,9 @@ import React, { useState } from 'react';
 import { WHO_FOR, agoWords, fullName, howItIsSpread, longestWait, things } from '../../lib/clothes-ministry.js';
 import { BTN, CARD, ON } from '../wall/wall-look.js';
 
-export default function HowItIsSpread({ came, people, given, now, withPeople, onPerson }) {
+export default function HowItIsSpread({ came, people, given, takes = [], now, withPeople, onPerson }) {
   const [days, setDays] = useState(30);
-  const s = howItIsSpread({ came, people, given }, days, now);
+  const s = howItIsSpread({ came, people, given, takes }, days, now);
   const waiting = longestWait(withPeople).slice(0, 10);
   const numbers = [
     ['Came in', s.in],

@@ -2,11 +2,13 @@
 import React, { useEffect, useMemo } from 'react';
 import { BTN, RING } from '../wall/wall-look.js';
 
-export default function ClothesPictures({ files, setFiles }) {
+/** As many as there are (DR-2648). A hundred is only so a mistake cannot fill the shelf. */
+export const MOST = 100;
+export default function ClothesPictures({ files, setFiles, hint = 'As many as you need. The clothes only, never the person.' }) {
   const add = (e) => {
     const more = [...e.target.files];
     e.target.value = '';
-    setFiles((f) => [...f, ...more].slice(0, 6));
+    setFiles((f) => [...f, ...more].slice(0, MOST));
   };
   const seen = useMemo(() => files.map((f) => ({ f, url: URL.createObjectURL(f) })), [files]);
   useEffect(() => () => seen.forEach((s) => URL.revokeObjectURL(s.url)), [seen]);
@@ -22,7 +24,10 @@ export default function ClothesPictures({ files, setFiles }) {
           <input type="file" accept="image/*,.heic,.heif" multiple className={`sr-only focus:outline ${RING}`} onChange={add} />
         </label>
       </div>
-      <p className="text-sm mt-1">Up to 6. The clothes only, never the person.</p>
+      <p className="text-sm mt-1">
+        {hint}
+        {files.length > 0 && ` ${files.length} ${files.length === 1 ? 'picture' : 'pictures'} so far.`}
+      </p>
       <div className="flex flex-wrap gap-2 mt-2">
         {seen.map((s, i) => (
           <span key={s.url} className="inline-flex flex-col items-center gap-1">
