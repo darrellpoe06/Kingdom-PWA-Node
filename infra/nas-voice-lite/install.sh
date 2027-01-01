@@ -199,6 +199,7 @@ done
 chmod +x "$VM/zonos3-cli" 2>/dev/null || true
 RT="$SRC/runtime-ubuntu-24.04.tgz" # Ubuntu 24.04's own C library, in the repository: the box's is older than the voice maker needs
 [ -x "$VM/rt/ld-linux-x86-64.so.2" ] || { [ -s "$RT" ] && tar xzf "$RT" -C "$VM" && echo "  its own C library is beside it"; } || true
+python3 "$SRC/get_voices.py" || true # from the house's own private shelf (DR-2624)
 echo "  voices here: $(ls "$VM/voices" 2>/dev/null | wc -l) of 12"
 
 echo "== voice-lite install: systemd unit, once more now the downloads have run =="

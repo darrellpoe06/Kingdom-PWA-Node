@@ -2775,6 +2775,12 @@ const NODES = [
     id: 'voice-clone', name: 'My voice on the NAS (Piper + OpenVoice converter)', purpose: 'Makes the reading in the listener’s own recorded voice on the NAS CPU when the tower’s studio is dark, behind the same /voice door (DR-1538).',
     reads: [{ res: 'nas:services', file: 'infra/nas-loops/services.json', token: 'voice-clone' }], writes: [{ res: 'nas:voice-clone', token: '8774' }], seeds: ['voice-transport'],
   }),
+  rider('service:voice-lite', 'infra/nas-voice-lite/get_voices.py', {
+    id: 'house-picks-up-our-voices', name: 'The house picks up the family’s voices (DR-2624)',
+    purpose: 'Each cycle the house reads its own private shelf and keeps any of the twelve voices it does not have yet, each checked by its fingerprint.',
+    reads: [{ res: 'db:house_files', token: 'house_files' }],
+    writes: [], seeds: ['voice-lite-server'],
+  }),
   rider('service:voice-lite', 'infra/nas-voice-lite/voice_lite_server.py', {
     id: 'voice-lite', name: 'NAS audio voice (Piper)', purpose: 'Speaks a paragraph as a real audio clip on the NAS CPU, so the stand-in voice keeps playing in the background (DR-0627).',
     reads: [{ res: 'nas:services', file: 'infra/nas-loops/services.json', token: 'voice-lite' }], writes: [{ res: 'http:voice-lite', token: '/voice-lite' }], seeds: ['reader-audio-voice'],

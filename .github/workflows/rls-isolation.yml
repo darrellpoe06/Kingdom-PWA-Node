@@ -63,6 +63,10 @@ jobs:
       max-parallel: 1
       matrix:
         include:
+          # The house's private shelf (DR-2624): no person in the app reads or writes it; the house's key only reads.
+          - feature: house-shelf
+            migrations: "0484-the-house-has-a-private-shelf.sql"
+            smokes: "0484-the-house-has-a-private-shelf-smoke.sql"
           # The church office's posts are kept (DR-1596): a member reads only
           # their church's archive, only the reader's service role writes it,
           # one row per content, and a past calendar event is archived, never deleted.
