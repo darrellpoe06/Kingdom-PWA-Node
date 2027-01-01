@@ -29,9 +29,11 @@ import { watchHeld } from '../../lib/held.js';
 import { BTN, FIELD, MAIN, ON } from '../wall/wall-look.js';
 import CalendarForm from './CalendarForm.jsx';
 import CalendarThing from './CalendarThing.jsx';
-import { ListView, MonthView, TimelineView, WeekView } from './CalendarViews.jsx';
+import ServiceParts, { isService } from './ServiceParts.jsx';
+import { HoursView, ListView, MonthView, TimelineView } from './CalendarViews.jsx';
 
-const VIEWS = { month: 'Month', week: 'Week', list: 'List', timeline: 'Timeline' };
+const VIEWS = { month: 'Month', seven: '7 days', five: '5 days', day: 'Day', list: 'List', timeline: 'Timeline' };
+const STEP = { seven: 7, five: 7, day: 1 };
 const LOOK = 'poetech.calendar.look';
 const kept = (id) => {
   try {
@@ -41,6 +43,7 @@ const kept = (id) => {
   }
 };
 const LIST_DAYS = 60;
+const NONE = [];
 const clockNow = () => {
   const c = churchClock(new Date());
   return `${String(c.hour).padStart(2, '0')}:${String(c.minute).padStart(2, '0')}`;
@@ -54,6 +57,7 @@ export default function LiveCalendar({
   id = 'poetech',
   title = 'Calendar',
   services = [],
+  announced = NONE,
   events = [],
   only = null,
   placeOk = null,
@@ -65,7 +69,7 @@ export default function LiveCalendar({
 }) {
   const today = now || churchDateKey(new Date());
   const was = useMemo(() => kept(id), [id]);
-  const [view, setView] = useState(VIEWS[was.view] ? was.view : 'month');
+  const [view, setView] = useState(VIEWS[was.view] ? was.view : was.view === 'week' ? 'seven' : 'month');
   const [scale, setScale] = useState(SCALES[was.scale] ? was.scale : 'week');
   const [day, setDay] = useState(today);
   const [pick, setPick] = useState({ who: 'all', groups: [], area: '', inst: '' });
@@ -85,7 +89,7 @@ export default function LiveCalendar({
 
   const range = useMemo(() => {
     if (view === 'timeline') return rangeOf(scale, day);
-    if (view === 'week') return rangeOf('week', day);
+    if (STEP[view]) return view === 'day' ? { from: day, to: day } : rangeOf('week', day);
     if (view === 'list') return { from: day, to: addDays(day, LIST_DAYS) };
     const cells = monthGrid(partsOf(day)).flat().filter(Boolean);
     return { from: cells[0], to: cells.at(-1) };
@@ -130,8 +134,8 @@ export default function LiveCalendar({
     // One written on this phone and since put on the shared calendar is shown once.
     const shared = new Set(got.things.map((t) => `${t.title}|${t.day}`));
     const things = [...got.things, ...phoneEvents(events).filter((t) => !shared.has(`${t.title}|${t.day}`))].filter((t) => !only || only(t));
-    return happening(things, services, range.from, range.to);
-  }, [got.things, events, services, only, range]);
+    return happening(things, services, range.from, range.to, announced);
+  }, [got.things, events, services, announced, only, range]);
   const list = useMemo(() => choose(all, pick), [all, pick]);
   const double = useMemo(() => clashes(list), [list]);
   const mayAdd = useMemo(() => places.filter((p) => (p.all || p.areas.length > 0) && (!placeOk || placeOk(p))), [places, placeOk]);
@@ -145,15 +149,15 @@ export default function LiveCalendar({
     setOpen(null);
     if (view === 'timeline') setDay(stepDay(scale, day, dir));
     else if (view === 'month') setDay(stepDay('month', day, dir));
-    else setDay(addDays(day, (view === 'week' ? 7 : LIST_DAYS) * dir));
+    else setDay(addDays(day, (STEP[view] || LIST_DAYS) * dir));
   };
   const words =
     view === 'timeline'
       ? rangeWords(scale, day)
       : view === 'month'
         ? rangeWords('month', day)
-        : view === 'week'
-          ? rangeWords('week', day)
+        : STEP[view]
+          ? rangeWords(view === 'seven' ? 'week' : view, day)
           : `${rangeWords('day', range.from)} to ${rangeWords('day', range.to)}`;
   const chip = (on, press, text) => (
     <button key={text} type="button" aria-pressed={on} className={`${on ? ON : BTN} focus:outline`} onClick={press}>
@@ -375,7 +379,20 @@ export default function LiveCalendar({
           onPick={setOpen}
         />
       )}
-      {got.at !== 'loading' && view === 'week' && <WeekView list={list} day={day} today={today} onPick={setOpen} />}
+      {got.at !== 'loading' && STEP[view] && (
+        <HoursView
+          list={list}
+          look={view}
+          day={day}
+          today={today}
+          clock={clockNow()}
+          onPick={setOpen}
+          onDay={(k) => {
+            setDay(k);
+            setOpen(null);
+          }}
+        />
+      )}
       {got.at !== 'loading' && view === 'list' && <ListView list={list} from={range.from} to={range.to} onPick={setOpen} />}
       {got.at !== 'loading' && view === 'timeline' && (
         <TimelineView
@@ -392,6 +409,11 @@ export default function LiveCalendar({
           }}
         />
       )}
+      {/* One day, looked at by itself: the service is opened up, part by part. */}
+      {got.at !== 'loading' &&
+        !open &&
+        (view === 'day' || (view === 'timeline' && scale === 'day')) &&
+        list.filter((o) => o.on === day && !o.off && isService(o)).map((o) => <ServiceParts key={o.key} o={o} />)}
     </section>
   );
 }

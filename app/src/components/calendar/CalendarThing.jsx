@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { KINDS, clockWords, laneOf, repeatWords } from '../../lib/live-calendar.js';
 import { longDate } from '../../lib/church-calendar.js';
+import ServiceParts, { isService } from './ServiceParts.jsx';
 import { BTN } from '../wall/wall-look.js';
 
 export const timeWords = (o) => (o.clock ? `${clockWords(o.clock)}${o.clockTo ? ` to ${clockWords(o.clockTo)}` : ''}` : 'All day');
@@ -50,6 +51,11 @@ export default function CalendarThing({ o, onClose, onOpen, onChange, onOff }) {
         </p>
       )}
       {o.note && <p className="text-base whitespace-pre-wrap mt-1">{o.note}</p>}
+      {isService(o) && (
+        <div className="mt-2">
+          <ServiceParts o={o} named={false} />
+        </div>
+      )}
       <p className="text-sm text-[#5A5751] mt-2">
         {kind.words}. {laneOf(o)}.{' '}
         {o.kind === 'church-event' && (o.team ? 'Only this ministry’s team and the church office see it.' : 'Everybody in the church sees it.')}
