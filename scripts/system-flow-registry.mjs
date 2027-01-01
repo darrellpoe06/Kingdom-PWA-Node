@@ -1548,6 +1548,18 @@ const NODES = [
     writes: [{ res: 'db:church_clothes_gifts', token: "'clothes_offer'" }, { res: 'db:church_clothes_in', token: "'clothes_gift_answer'" }],
     seeds: [], ends: 'The clothes are on the shelf, and the giver knows they came.',
   }),
+  app('app/src/lib/clothes-choices.js', {
+    id: 'clothes-list', name: 'The list of clothes and sizes to tap (DR-2639)', purpose: 'Whoever gives or writes down clothes taps what it is and its size; the clothes ministry changes the list.',
+    reads: [{ res: 'db:church_clothes_choices', token: "'clothes_choices'" }],
+    writes: [{ res: 'db:church_clothes_choices', token: "'clothes_choices_put'" }],
+    seeds: [], ends: 'Nobody types the same coat twice.',
+  }),
+  app('app/src/lib/church-word.js', {
+    id: 'church-word', name: 'A word from the church to everybody, with each flyer (DR-2640)', purpose: 'The office, or Bishop Gwin, sends each new flyer with a short word to everybody in the church’s app.',
+    reads: [{ res: 'db:church_words', token: "'church_words_now'" }, { res: 'db:church_word_rules', token: "'church_words_office'" }],
+    writes: [{ res: 'db:church_words', token: "'church_word_send'" }, { res: 'db:church_word_rules', token: "'church_word_rule'" }],
+    seeds: [], ends: 'Everybody sees the flyer and its word, and the phones that said yes ring.',
+  }),
   app('app/src/lib/clothes-store.js', {
     id: 'clothes-store', name: 'The clothing store with no prices (DR-2610)', purpose: 'People of the church choose first from what others gave, then the community does; whoever runs the clothes ministry hands it over and says so.',
     reads: [{ res: 'db:church_clothes_gifts', token: "'clothes_store'" }, { res: 'db:church_clothes_takes', token: "'clothes_i_chose'" }],
