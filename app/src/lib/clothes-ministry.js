@@ -85,6 +85,10 @@ export const give = (person, things, day) => work(() => supabase.rpc('clothes_gi
 export const takeBack = (id) => work(() => supabase.rpc('clothes_take_back', { p_out: id }));
 export const forget = (person) => work(() => supabase.rpc('neighbor_forget', { p_neighbor: person }));
 
+/** Everything ever taken off, and putting one back just as it was (0493). Nothing is erased. */
+export const takenOff = (church) => work(() => supabase.rpc('clothes_taken_off', { p_instance: church }));
+export const putBack = (id) => work(() => supabase.rpc('clothes_put_back', { p_off: id }));
+
 const shelf = () => supabase.storage.from(BUCKET);
 /** The pictures go up first, made small, with the place and time a phone writes in them left out. */
 export async function addThing(church, thing, files = []) {
@@ -113,9 +117,7 @@ export async function addThing(church, thing, files = []) {
 export async function dropThing(t) {
   const r = await work(() => supabase.from('church_clothes_in').delete().eq('id', t.id).select('id'));
   if (!r.ok || !r.data?.length) return { ok: false, why: r.why || 'offline' };
-  // A picture its giver sent stays with their gift, which waits for an answer again (0477).
-  const ours = (t.pictures || []).filter((p) => !p.includes('/gifts/'));
-  if (ours.length) await work(() => shelf().remove(ours));
+  // Its pictures stay, so it can be put back whole (0493).
   return r;
 }
 /** An hour's look at each picture, by its path. One that cannot be read is left out. */
@@ -130,6 +132,8 @@ export function plainWhy(why = '') {
   if (/^fewer/.test(why)) return 'More than that was already given out, so the count cannot go that low.';
   if (/^day/.test(why)) return 'That day has not come yet.';
   if (/^who/.test(why)) return 'That person asked not to be kept. Add them again if they come back and say it is all right.';
+  if (/^first/.test(why)) return 'Put back what came in first, then what was given from it.';
+  if (/^again/.test(why)) return 'That gift was answered again since, so it is already on the shelf or sent back.';
   if (/^what/.test(why)) return 'Choose what you gave, and how many.';
   if (why === 'picture') return 'The picture did not go through, so nothing was saved. Try again, or save it without the picture.';
   if (/foreign key/.test(why)) return 'Some of it was already given, so it stays on the list.';

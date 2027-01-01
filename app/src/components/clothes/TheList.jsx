@@ -24,6 +24,7 @@ export default function TheList({ io = list }) {
   const [sized, setSized] = useState('clothes');
   const [look, setLook] = useState({ s: 'clothes', k: 'men' });
   const [size, setSize] = useState('');
+  const [sure, setSure] = useState(''); // the one being asked about
   const read = useCallback(async () => {
     const r = await io.loadChoices();
     setHad(r);
@@ -65,11 +66,31 @@ export default function TheList({ io = list }) {
     await keep(next.sizes[key].length === c.sizes[key].length ? c : next, `${size.trim()} is on the list.`);
     setSize('');
   };
-  const chip = (w, off, words) => (
+  const chip = (w, off) => (
     <li key={w}>
-      <button type="button" disabled={busy} className={`${BTN} focus:outline`} aria-label={`Take ${w} off the list`} onClick={() => keep(off, words)}>
-        {w} <span aria-hidden="true">×</span>
-      </button>
+      {sure === w ? (
+        <span className="flex flex-wrap items-center gap-2 border border-current p-2">
+          <span className="text-base">Take {w} off the list?</span>
+          <button
+            type="button"
+            disabled={busy}
+            className={`${MAIN} focus:outline`}
+            onClick={() => {
+              setSure('');
+              keep(off, `${w} is off the list. It is kept under Taken off.`);
+            }}
+          >
+            Yes, take it off
+          </button>
+          <button type="button" className={`${BTN} focus:outline`} onClick={() => setSure('')}>
+            Keep it
+          </button>
+        </span>
+      ) : (
+        <button type="button" disabled={busy} className={`${BTN} focus:outline`} aria-label={`Take ${w} off the list`} onClick={() => setSure(w)}>
+          {w} <span aria-hidden="true">×</span>
+        </button>
+      )}
     </li>
   );
   return (
@@ -79,8 +100,10 @@ export default function TheList({ io = list }) {
       </p>
       <form className={`${CARD} space-y-3`} onSubmit={add}>
         <h3 className="text-lg font-bold">What comes in</h3>
-        <p className="text-base">This is what people tap when they give, and what you tap when something comes in. Tap one to take it off.</p>
-        <ul className="flex flex-wrap gap-2 list-none p-0">{c.things.map((x) => chip(x.w, list.withoutThing(c, x.w), `${x.w} is off the list.`))}</ul>
+        <p className="text-base">
+          This is what people tap when they give, and what you tap when something comes in. Tap one to take it off; it asks first, and you can put it back.
+        </p>
+        <ul className="flex flex-wrap gap-2 list-none p-0">{c.things.map((x) => chip(x.w, list.withoutThing(c, x.w)))}</ul>
         <label className={LABEL}>
           Add to the list
           <input className={`${FIELD} focus:outline`} value={what} maxLength={120} placeholder="Choir robe" onChange={(e) => setWhat(e.target.value)} />
@@ -111,7 +134,7 @@ export default function TheList({ io = list }) {
             </select>
           </label>
         </div>
-        <ul className="flex flex-wrap gap-2 list-none p-0">{c.sizes[key].map((x) => chip(x, list.withoutSize(c, key, x), `${x} is off the list.`))}</ul>
+        <ul className="flex flex-wrap gap-2 list-none p-0">{c.sizes[key].map((x) => chip(x, list.withoutSize(c, key, x)))}</ul>
         <label className={LABEL}>
           Add a size
           <input className={`${FIELD} focus:outline`} value={size} maxLength={40} placeholder="6XL" onChange={(e) => setSize(e.target.value)} />
