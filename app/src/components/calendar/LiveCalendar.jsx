@@ -23,6 +23,7 @@ import {
 } from '../../lib/live-calendar.js';
 import { ministryName } from '../../lib/church-ministries.js';
 import { longDate } from '../../lib/church-calendar.js';
+import { isFlyer, readFlyerCode } from '../../lib/flyer-link.js';
 import { churchClock, churchDateKey } from '../../lib/home-week.js';
 import { KEPT_CHANGED, asOf } from '../../lib/kept.js';
 import { watchHeld } from '../../lib/held.js';
@@ -76,7 +77,9 @@ export default function LiveCalendar({
   const was = useMemo(() => kept(id), [id]);
   const [view, setView] = useState(VIEWS[was.view] ? was.view : was.view === 'week' ? 'seven' : 'month');
   const [scale, setScale] = useState(SCALES[was.scale] ? was.scale : 'week');
-  const [day, setDay] = useState(today);
+  // Somebody tapped a flyer's own link (DR-2638): open on its day, with it up.
+  const [sent, setSent] = useState(() => (community ? readFlyerCode(new URLSearchParams(window.location.search).get('flyer')) : null));
+  const [day, setDay] = useState(sent ? sent.day : today);
   const [pick, setPick] = useState({ who: 'all', groups: [], area: '', inst: '' });
   const [got, setGot] = useState({ at: 'loading', things: [], notRead: [] });
   const [places, setPlaces] = useState([]);
@@ -149,6 +152,13 @@ export default function LiveCalendar({
     return happening(things, services, range.from, range.to, announced);
   }, [got.things, events, services, announced, only, range]);
   const list = useMemo(() => choose(all, pick), [all, pick]);
+  useEffect(() => {
+    if (!sent || got.at !== 'ok') return;
+    const it = all.find((o) => isFlyer(o, sent) && o.on === sent.day) || all.find((o) => isFlyer(o, sent));
+    if (it) setOpen(it);
+    else setSaid(`That one is no longer on the calendar. Here is what is on around ${longDate(sent.day)}.`);
+    setSent(null);
+  }, [sent, got.at, all]);
   const double = useMemo(() => clashes(list), [list]);
   const mayAdd = useMemo(() => places.filter((p) => (p.all || p.areas.length > 0) && (!placeOk || placeOk(p))), [places, placeOk]);
   const groups = [...new Set(all.map((o) => o.group))];

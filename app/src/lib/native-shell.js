@@ -42,6 +42,7 @@ export const REHOMED_ROUTES = Object.freeze([
   '/l/',
   '/libraries/',
   '/llm/',
+  '/lovecorner/flyer/',
   '/lovecorner/lesson/',
   '/n8n/',
   '/nas-photos/',
