@@ -1224,6 +1224,21 @@ def hold_says(hold):
             sys.path.pop(0)
         return service_hold.held_for_service(hold_file=hold)
     return "the streaming hold is engaged: the towers are the stream's (DR-0012)" if os.path.exists(hold) else ""
+
+
+def _eyed(opener):
+    """The tower's own opener: the live eye's, which looks for a stream before it asks and cuts the line when one
+    appears (DR-2653). A test's opener stays the test's."""
+    if opener is not urllib.request.urlopen:
+        return opener
+    sys.path.insert(0, os.path.dirname(os.path.dirname(STREAMING_HOLD_FILE)))
+    try:
+        import live_eye
+    finally:
+        sys.path.pop(0)
+    return live_eye.urlopen
+
+
 TOWERS = (
     ("tower-left", ("http://192.168.1.75:11434", "http://100.69.19.13:11434",
                     "http://tlcmediadpt.tail5a2f35.ts.net:11434")),
@@ -1232,20 +1247,9 @@ TOWERS = (
 )
 
 
-# THE RIGHT TOWER IS THE SERVICE'S, ALWAYS (DR-2632, over DR-1933). Darrell
-# 2026-12-31, with OBS failing in the New Year's Eve service: we are "supposed to
-# never be using it while we have a service ever". The rule knew one window,
-# Sunday 10 to 1, and that service was a Thursday night. A list of hours is only
-# as good as the last service somebody thought of, so there is no list: nothing
-# asks that tower for a lesson on any day. Its seat is still named, so the
-# record of what it wrote stays true.
-SERVICE_ONLY = ("tower-right",)
-SERVICE_REST_SAYS = "this tower is the livestream's and writes no lessons"
-
-
-def service_rest(name):
-    """Why `name` is never asked, or ''."""
-    return SERVICE_REST_SAYS if name in SERVICE_ONLY else ""
+# BOTH TOWERS WRITE, AND A STREAM COMES FIRST (DR-2653, over DR-2632). Darrell 2027-01-01:
+# "We're not going to be wasting that tower's resources." So no tower is banned. Every call to
+# one goes through the live eye, which asks OBS itself whether a stream is going out.
 
 
 class OllamaTower(Ollama):
@@ -1257,6 +1261,7 @@ class OllamaTower(Ollama):
 
     def __init__(self, cfg, **kw):
         super().__init__(cfg, **kw)
+        self.opener = _eyed(self.opener)
         self._picked = None
         self.label = self.cfg.get("label") or self.name
         # ONE LESSON AT A TIME ON A CARD. Builds are separate processes and a
@@ -1330,9 +1335,6 @@ class OllamaTower(Ollama):
         why = hold_says(hold)
         if why:
             return False, why
-        rest = service_rest(self.name)
-        if rest:
-            return False, rest
         self.busy = False
         if not self.patient:
             fh = self._take(0)
@@ -1346,6 +1348,8 @@ class OllamaTower(Ollama):
                 with self.opener(url + "/api/tags", timeout=TOWER_PROBE_SECONDS) as res:
                     tags = json.loads(res.read().decode("utf-8"))
             except Exception as e:  # noqa: BLE001
+                if type(e).__name__ == "LiveSession":  # the live eye's word, not a dark tower's
+                    return False, "the streaming hold: " + str(e).replace("transient: ", "")
                 whys.append(f"{url} did not answer: {e}")
                 continue
             got = self._choose([m for m in (tags.get("models") or []) if isinstance(m, dict)])
@@ -1412,10 +1416,7 @@ class OllamaTower(Ollama):
     def _stream_holds(self):
         hold = self.cfg.get("hold_file", STREAMING_HOLD_FILE)
         why = hold_says(hold)
-        if why:
-            return "transient: " + why
-        rest = service_rest(self.name)  # a lesson in progress stops at the next part
-        return "transient: " + rest if rest else ""
+        return "transient: " + why if why else ""
 
     def in_turn(self, fn):
         """Run `fn` holding this tower's lock: one lesson at a time on a card (DR-2341)."""
@@ -1920,8 +1921,6 @@ def probe_cause(ok, why):
         return "not-set-up"
     if why.startswith("the streaming hold"):
         return "stream-hold"
-    if why.startswith(SERVICE_REST_SAYS):
-        return "stream-hold"  # the same cause the census, the database and the app already carry
     if why.endswith("is writing another lesson"):
         return "busy"
     if why.startswith("probe raised"):

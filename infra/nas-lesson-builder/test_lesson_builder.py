@@ -3819,26 +3819,36 @@ class TheTowersWrite(unittest.TestCase):
                 w.cfg["lock_dir"] = tempfile.mkdtemp()
         _, status = lb.readiness(env=self.NONE, writers=ws, token_file="/nonexistent")
         house = [(e.get("seat"), e["cause"]) for e in status["writers"] if e.get("seat")]
-        self.assertEqual(house, [("tower-left", "unreachable"), ("tower-right", "stream-hold"), ("house-model", "unreachable")])
+        self.assertEqual(house, [("tower-left", "unreachable"), ("tower-right", "unreachable"), ("house-model", "unreachable")])
         self.assertTrue(all("cause" in e for e in status["writers"]))
         self.assertTrue(all(e["cause"] in lw.PROBE_CAUSES for e in status["writers"]))
         self.assertFalse([e for e in status["writers"] if e["kind"] != "ollama" and e.get("seat")],
                          "a vendor writer has no seat in the house")
         self.assertEqual(lw.SEATS, ("tower-left", "tower-right", "house-model"))
 
-    def test_PROVEN_TO_CATCH_the_livestream_tower_is_never_asked(self):
-        # DR-2632. New Year's Eve 2026 was a Thursday night: no list of service hours held it.
-        self.assertTrue(lw.service_rest("tower-right"))
-        self.assertEqual(lw.service_rest("tower-left"), "")
-        w, op = self.tower({self.RIGHT: [{"name": "general:14b", "size": 9}]}, which=1)
-        w.patient = True
-        ok, why = w.probe()
-        self.assertFalse(ok)
-        self.assertEqual(lw.probe_cause(ok, why), "stream-hold")
-        self.assertTrue(w._stream_holds().startswith("transient: "), "a lesson in progress stops at its next part")
-        with self.assertRaises(RuntimeError):
-            w.transmit("p", 5)
-        self.assertEqual(op.asked, [], "the tower is not even asked")
+    def test_PROVEN_TO_CATCH_both_towers_write_and_both_give_way_to_a_stream(self):
+        # DR-2653, over DR-2632: the livestream's tower is not thrown away. It writes, and a stream comes first.
+        sys.path.insert(0, os.path.dirname(os.path.dirname(lw.STREAMING_HOLD_FILE)))
+        import live_eye
+        for which, url in ((0, self.LEFT), (1, self.RIGHT)):
+            w, op = self.tower({url: [{"name": "general:14b", "size": 9}]}, which=which)
+            self.assertTrue(w.probe()[0], "no stream: it writes")
+            asked = len(op.asked)
+
+            def streaming(req, timeout=0):
+                raise live_eye.LiveSession("transient: a stream is going out to the community: our work gives way (DR-0012)")
+
+            w.opener = streaming
+            with self.assertRaises(OSError) as got:
+                w.transmit("p", 5)
+            self.assertIn("transient: ", str(got.exception))
+            ok, why = w.probe()
+            self.assertFalse(ok)
+            self.assertEqual(lw.probe_cause(ok, why), "stream-hold")
+            self.assertEqual(len(op.asked), asked)
+
+    def test_PROVEN_TO_CATCH_a_tower_is_reached_only_through_the_live_eye(self):
+        self.assertEqual(lw.OllamaTower({"name": "tower-right", "url": self.RIGHT}).opener.__module__, "live_eye")
 
     def test_PROVEN_TO_CATCH_no_road_asks_a_held_card(self):
         # DR-2633: the redo road called ask_part with nobody asking about the hold.

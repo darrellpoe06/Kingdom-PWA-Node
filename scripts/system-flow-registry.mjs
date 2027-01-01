@@ -510,7 +510,7 @@ const NODES = [
   }),
   rider('service:service-hold', 'infra/gpu-scheduler/service_hold.py', {
     id: 'service-hold', name: 'The church’s computers are left alone for every service',
-    purpose: 'Every 15 minutes the house reads the church’s calendar and keeps our own work off the church’s computers from before a service until after it; a calendar it cannot read holds (DR-2633).',
+    purpose: 'Every 15 minutes the house reads the church’s calendar and keeps our own work off the church’s computers from before a service until after it (DR-2633), and looks whether a stream is going out, which every road also asks for itself all the time it works (DR-2653).',
     reads: [
       { res: 'nas:clock', file: 'infra/gpu-scheduler/service-hold-install.sh', token: 'services-sync' },
       { res: 'db:ministry_ops', token: 'community_calendar' },

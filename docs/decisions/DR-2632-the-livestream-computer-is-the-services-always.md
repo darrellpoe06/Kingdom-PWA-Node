@@ -1,6 +1,6 @@
 # DR-2632 — The livestream computer is the service's, always
 
-- **Status:** Accepted
+- **Status:** superseded by DR-2653
 - **Date:** 2026-12-31
 - **Declared by:** Darrell
 - **Supersedes:** DR-1933 (the right tower rests for the Sunday service)
@@ -44,3 +44,5 @@ Lessons come from the left tower, the house and the cloud writer, so some wait l
 ## Verification
 
 By the builder's own tests: no request is sent to that computer, for a first look, for a part, or for a build that waits.
+
+**Corrected 2027-01-01.** Darrell said that night it was "supposed to never be using it while we have a service ever." This record dropped "while we have a service" and wrote never. He did not decide that.
