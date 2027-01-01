@@ -64,7 +64,7 @@ const fmtTime = (iso) => {
 // optional list of { inviteId, email } — people whose invite is out but who
 // have not signed in yet, shown as visible-but-pending (0124), never hidden.
 // `title` labels the panel.
-export default function DirectMessages({ roster = [], invited = [], displayName = '', title = 'Direct messages', openWithUserId = null }) {
+export default function DirectMessages({ roster = [], invited = [], displayName = '', title = 'Direct messages', openWithUserId = null, startWith = '' }) {
   const [signedIn, setSignedIn] = useState(false);
   const [me, setMe] = useState(null);
   // The people I cut off (DR-2328). Mine alone to see.
@@ -176,7 +176,8 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
     if (deepLinkedRef.current || !openWithUserId || !signedIn) return;
     deepLinkedRef.current = true;
     openThread(openWithUserId);
-  }, [openWithUserId, signedIn]);
+    if (startWith) setDraft((d) => d || startWith); // what it is about, for them to change or clear
+  }, [openWithUserId, signedIn, startWith]);
 
   const convo = useMemo(() => (openWith ? threadMessages(rows, openWith) : []), [rows, openWith]);
   // "Seen 8:57 PM" / "Delivered" under the last of MY messages — a real row

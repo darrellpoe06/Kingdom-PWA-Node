@@ -3028,6 +3028,21 @@
       "notes": "Measured first commit 19:37:26Z to the ledger commit on claude/measure-growth-yahwehs-way; the reading of the thread, the repository-wide unbuilt-passage measurement, the primary-source checking and the authoring before that first commit are NOT on the record, so 0.3 understates the real elapsed time. Estimate is this session's own, for a 14th course lesson carrying five reader versions (child 705, youth 1102, teen 1604, senior 2833, adult 1114 words), two authored stories, 51 pinned references fetched verbatim from the KJV corpus, a 43-case pinned gate proven to catch twice, a decision record, a session note, and a trust-but-verify audit of a benchmark newsletter whose primary sources were unreachable."
     },
     {
+      "id": "l692-they-twain-shall-be-one-flesh",
+      "date": "2026-12-31",
+      "task": "Lesson train 38: L692 from an app row (two homes brought into one)",
+      "drs": [
+        "DR-2615"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov69-at-his-day-or-at-evening",
       "date": "2026-11-05",
       "task": "Lesson sov69: at his day, or at evening - the latency requirement is in the Word as law, and our own watchman runs on the wrong mechanism",
@@ -7063,6 +7078,21 @@
       "notes": ""
     },
     {
+      "id": "a-home-says-pending-2026-12-31",
+      "date": "2026-12-31",
+      "task": "A home for rent says Pending",
+      "drs": [
+        "DR-2620"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "ll543-judgment-begins-at-his-house",
       "date": "2026-12-22",
       "task": "L543 Judgment Begins at His House (DR-2161)",
@@ -7613,6 +7643,21 @@
       "notes": "Reserved L333 and DR-1573 on origin with new-lesson.mjs. Verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. The name and two lines are Darrell's; video not watched; re-review 2026-12-18."
     },
     {
+      "id": "movie-night-seats-before-a-night",
+      "date": "2026-12-31",
+      "task": "The seats shown before a movie night is set, and a practice night",
+      "drs": [
+        "DR-2622"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 5,
+      "notes": "claude-opus-5-6"
+    },
+    {
       "id": "l558-know-the-state-of-thy-flocks",
       "date": "2026-12-22",
       "task": "L558: be thou diligent to know the state of thy flocks",
@@ -7927,6 +7972,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 3,
       "notes": "Darrell: Pace and depth should be sustained unless it is changed."
+    },
+    {
+      "id": "give-something-of-mine",
+      "date": "2026-12-31",
+      "task": "Give clothes with pictures, size, a plan for the day and place, and messages with the ministry leader",
+      "drs": [
+        "DR-2617"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
     },
     {
       "id": "dr-1407-one-person-one-house",
@@ -8992,6 +9052,21 @@
       "notes": "Editor-first in every build plus a two-a-sweep repair pass; 12 cases, two mutations caught."
     },
     {
+      "id": "choose-monitor-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Choose which monitor, full width everywhere, and a page that does not reset",
+      "drs": [
+        "DR-2613"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 16,
+      "notes": "claude-opus-5-6"
+    },
+    {
       "id": "money-proof-prep-2026-12-19",
       "date": "2026-12-19",
       "task": "Withhold Safe to Spend on missing minimums; small test batch",
@@ -9020,6 +9095,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 24,
       "notes": "Reserved L329 and DR-1566 on origin with new-lesson.mjs. 104 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. Placed in Living Lessons (devotional teaching); names L248 for the manna. Recap timeline reported, adaptation established; re-review 2026-12-02. Found sov94's clock drift while building; DR-1564 landed the same pin first, so main's copy was taken."
+    },
+    {
+      "id": "lesson-l693-2026-12-31",
+      "date": "2026-12-31",
+      "task": "L693, the network loop lesson",
+      "drs": [
+        "DR-2619"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "the-app-fits-the-wall",
@@ -9110,6 +9200,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 6,
       "notes": "Proven to catch on main (4 of 6 fail); ll383 and ll407 measured unchanged."
+    },
+    {
+      "id": "sanctuary-chairs-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The sanctuary's chairs counted from photos, and its limit of 903",
+      "drs": [
+        "DR-2614"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 4,
+      "notes": "claude-opus-5-6"
     },
     {
       "id": "ll660-ethiopian-woman",
@@ -11183,6 +11288,21 @@
       "wallClockHours": 0.25,
       "estimateWithoutAiHours": 1.5,
       "notes": "Darrell: lessons in both still; access is what is paid for"
+    },
+    {
+      "id": "one-live-calendar-2026-12-31",
+      "date": "2026-12-31",
+      "task": "One live calendar in every app",
+      "drs": [
+        "DR-2618"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 60,
+      "notes": ""
     },
     {
       "id": "DR-2577",

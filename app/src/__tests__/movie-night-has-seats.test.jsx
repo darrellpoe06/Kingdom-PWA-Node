@@ -4,8 +4,11 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MovieNight from '../components/movie/MovieNight.jsx';
 import MovieOffice from '../components/movie/MovieOffice.jsx';
+import SeatMap, { WhereYouSit } from '../components/movie/SeatMap.jsx';
+import { planOf } from '../lib/room-plan.js';
 import { bookingConflicts } from '../lib/venue-rental.js';
 import {
+  COUNTED,
   dayBeside,
   heldAsBookings,
   nightsAsEvents,
@@ -301,17 +304,26 @@ describe('running it', () => {
     expect(sent[1]).toMatchObject({ starts_at: '2027-01-13T01:00:00.000Z', min_cents: 500, status: 'open', room: { wheel: ['1-1-1', '1-1-2'] } });
     expect(sent[1].room.sections[2]).toEqual({ name: 'Middle', rows: [4, 4] });
   });
-  it('starts the sanctuary with the rows counted from the picture, and leaves the right side to be counted', async () => {
-    await show(<MovieOffice api={office({ nightsWeKeep: async () => ({ ok: true, data: [] }) })} isOffice />);
+  it('starts the sanctuary with the chairs counted from his pictures, and chairs can be added up to what the sign on the wall allows', async () => {
+    const api = office({ nightsWeKeep: async () => ({ ok: true, data: [] }) });
+    await show(<MovieOffice api={api} isOffice />);
     await press(button('Plan a movie night'));
     await press(button('Start with those rows'));
-    expect(box.textContent).toContain('The room: 356 seats');
+    expect(box.textContent).toContain('The room: 513 seats');
+    expect(box.textContent).toContain('The sign on the wall allows 903 people in this room, balcony included.');
     expect(button('Start with those rows')).toBeUndefined();
-    expect([...box.querySelectorAll('[aria-label="Which part of the room"] button')].map((b) => b.textContent)).toEqual(['Left side · 105 open', 'Left middle · 126 open', 'Right middle · 125 open']);
-    const sides = [...box.querySelectorAll('input')].filter((i) => i.placeholder === '10, 10, 12' && i.value === '');
-    expect(sides).toHaveLength(1);
-    await type(sides[0], '7, 7');
-    expect(box.textContent).toContain('The room: 370 seats');
+    expect([...box.querySelectorAll('[aria-label="Which part of the room"] button')].map((b) => b.textContent)).toEqual(['Left side · 101 open', 'Left middle · 126 open', 'Right middle · 124 open', 'Right side · 102 open', 'Balcony left · 31 open', 'Balcony right · 29 open']);
+    const rows = [...box.querySelectorAll('input')].filter((i) => i.placeholder === '10, 10, 12');
+    await type(rows[5], '10, 10, 9, 5');
+    expect(box.textContent).toContain('The room: 518 seats');
+    await type(rows[5], Array(8).fill(60).join(', '));
+    expect(box.textContent).toContain('Take out 61 seats.');
+    await type(field('The movie'), 'The Movie');
+    await type(field('Day'), '2027-01-12');
+    api.saveNight.mockClear();
+    await press(button('Open it for seats'));
+    expect(api.saveNight).not.toHaveBeenCalled();
+    expect(box.textContent).toContain('more seats than the 903 people');
   });
   it('shows the day, says when a room is taken, and picks another day', async () => {
     const church = { services: [{ id: 'w', day: 'Wednesday', time: '6:00 PM', label: 'Bible Study' }] };
@@ -347,5 +359,98 @@ describe('running it', () => {
     expect(button('Mark it received')).toBeUndefined();
     expect(button('They are here')).toBeTruthy();
     expect(box.querySelector('[data-testid="who-is-coming"]').textContent).not.toContain('$');
+  });
+});
+
+describe('the sanctuary is drawn as it looks (DR-2614)', () => {
+  const room = COUNTED['north-sanctuary'];
+  it('every chair has its own place, none on another, and the parts stand where they do in the room', () => {
+    const plan = planOf(room);
+    const seats = plan.parts.flatMap((p) => p.seats);
+    expect(seats).toHaveLength(513);
+    let near = Infinity;
+    seats.forEach((a, i) => seats.slice(i + 1).forEach((b) => (near = Math.min(near, Math.hypot(a.x - b.x, a.y - b.y)))));
+    expect(near).toBeGreaterThan(0.99);
+    const x = plan.parts.map((p) => p.box.x);
+    expect(x[0] < x[1] && x[1] < x[2] && x[2] < x[3]).toBe(true);
+    const lowest = Math.max(...plan.parts.slice(0, 4).flatMap((p) => p.seats.map((s) => s.y)));
+    expect(plan.parts[4].seats[0].y).toBeGreaterThan(lowest);
+    // The main doors, where most people come in: at the back on both sides, touching no chair.
+    const main = plan.around.filter((o) => o.words === 'Main doors');
+    expect(main.map((o) => Math.sign(o.x + o.w / 2))).toEqual([-1, 1]);
+    for (const o of main) expect(o.y).toBeGreaterThan(lowest);
+    // Three doors on each side, the restrooms, and nothing drawn on a chair.
+    expect(plan.around.filter((o) => o.is === 'door')).toHaveLength(6);
+    const rest = plan.around.filter((o) => o.words === 'Restrooms');
+    expect(rest).toHaveLength(4);
+    // The front two are outside the side doors, farther from the middle than the door and beside it, never behind the platform.
+    const beside = plan.around.filter((o) => o.words === 'Door' && o.turn);
+    rest.slice(0, 2).forEach((r, k) => {
+      expect(Math.abs(r.x + r.w / 2)).toBeGreaterThan(Math.abs(beside[k].x + beside[k].w / 2));
+      expect(r.y < beside[k].y + beside[k].h && r.y + r.h > beside[k].y).toBe(true);
+      expect(r.y).toBeGreaterThan(plan.around.find((o) => o.is === 'floor').y + 5.4);
+    });
+    for (const o of plan.around) {
+      expect(seats.some((s) => s.x > o.x - 0.5 && s.x < o.x + o.w + 0.5 && s.y > o.y - 0.5 && s.y < o.y + o.h + 0.5), o.words || o.is).toBe(false);
+    }
+  });
+  it('a part the office adds still shows, and a room nobody described is drawn as before', () => {
+    const more = planOf({ ...room, sections: [...room.sections, { name: 'Folding chairs', rows: [8] }] });
+    expect(more.parts[6].seats).toHaveLength(8);
+    expect(more.top + more.high).toBeGreaterThan(more.parts[6].seats[0].y);
+    expect(planOf({ sections: [{ name: 'Left', rows: [4] }] })).toBeNull();
+  });
+  it('a tap on a part of the picture opens its rows, and the ticket shows the same room', async () => {
+    await show(<SeatMap room={room} />);
+    await act(async () => box.querySelector('[data-part="4"]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    expect(seat('5-1-1')).toBeTruthy();
+    await show(<WhereYouSit room={room} seats={['4-2-3']} />);
+    expect(box.querySelector('[data-testid="room-picture"]')).toBeTruthy();
+    expect(box.querySelectorAll('[data-around]').length).toBeGreaterThan(8);
+  });
+});
+
+describe('before a movie night is set (DR-2622)', () => {
+  const none = () => make({ openNights: vi.fn(async () => ({ ok: true, data: [] })) });
+  it('anybody can see the seats and what one is called, and nothing is asked for', async () => {
+    const api = none();
+    await show(<MovieNight api={api} />);
+    expect(box.textContent).toContain('513 seats in the main sanctuary');
+    expect(box.querySelector('[data-testid="practice-night"]')).toBeNull();
+    await press(button('See the seats'));
+    await press(seat('2-1-1'));
+    expect(box.textContent).toContain('You would sit in Left middle, row A, seat 1');
+    expect(api.askForSeats).not.toHaveBeenCalled();
+  });
+  it('the room is not shown twice once a night is open', async () => {
+    await show(<MovieNight api={make()} />);
+    expect(box.querySelector('[data-testid="see-the-seats"]')).toBeNull();
+  });
+  it('whoever runs it goes from a seat to a ticket, and nothing leaves the page', async () => {
+    const api = none();
+    const office = new Proxy({}, { get: () => async () => ({ ok: true, data: [] }) });
+    await show(<MovieNight api={api} canRun office={office} />);
+    await press(button('Practice with a $5 gift'));
+    const near = () => box.querySelector('[data-testid="practice-night"]');
+    const inside = (words) => [...near().querySelectorAll('button')].find((b) => b.textContent.trim() === words);
+    await press(near().querySelector('[data-seat="2-1-1"]'));
+    await press(inside('Continue'));
+    await press(inside('Hold my seats'));
+    expect(near().textContent).toContain('Please give your name');
+    const fields = near().querySelectorAll('input');
+    await type(field('Your name'), 'Sis. Example');
+    await type(field('Your cell number'), '217-555-0100');
+    expect(fields.length).toBeGreaterThan(0);
+    await press(inside('Hold my seats'));
+    expect(near().querySelector('[data-testid="ticket"]').textContent).toContain('TRY001');
+    expect(near().querySelectorAll('a')).toHaveLength(0);
+    await press(inside('Practice: the gift came'));
+    expect(near().textContent).toContain('Your gift came. The seats are yours.');
+    expect(near().querySelector('[data-seat="2-1-1"]').disabled).toBe(true);
+    await press(inside('End the practice'));
+    expect(near().querySelector('[data-testid="ticket"]')).toBeNull();
+    expect(api.askForSeats).not.toHaveBeenCalled();
+    expect(api.mySeats).not.toHaveBeenCalled();
+    expect(keptCodes()).toEqual([]);
   });
 });

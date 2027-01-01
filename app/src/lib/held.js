@@ -44,6 +44,7 @@ export const HOLDS = Object.freeze({
   church_service_segments: named('Part of the service', 'title'),
   church_service_program_changes: named('Order of service note'),
   ministry_ops: named('Ministry work', 'title'),
+  events: named('Calendar', 'title'),
   ministry_meetings: named('Meeting', 'title'),
   church_classes: named('Class', 'name'),
   church_class_students: named('Class list'),

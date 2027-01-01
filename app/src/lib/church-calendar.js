@@ -118,6 +118,23 @@ export function decodeDetail(text) {
   return out;
 }
 
+const spanOf = (ev) => (ev.endDate ? Math.round((toDate(ev.endDate) - toDate(ev.date)) / 86400000) : 0);
+/** Each day an office event falls on: its own, or for one that repeats (DR-2618) the next year of them, without the days it was called off. */
+function againDays(r, date) {
+  const step = { weekly: 7, biweekly: 14 }[r.repeats];
+  if (!step && !['monthly', 'yearly'].includes(r.repeats)) return [date];
+  const stop = isDateKey(r.repeat_until) ? r.repeat_until : addDays([date, keyOf(new Date())].sort().at(-1), 366);
+  const out = [];
+  for (let n = 0; n < 1200; n += 1) {
+    const m = partsOf(date);
+    const { year, month } = shiftMonth(m, r.repeats === 'yearly' ? 12 * n : n);
+    const on = step ? addDays(date, step * n) : dateKey(year, month, Math.min(m.day, new Date(Date.UTC(year, month, 0)).getUTCDate()));
+    if (on > stop) break;
+    if (!(r.skips || []).includes(on)) out.push(on);
+  }
+  return out;
+}
+
 /**
  * Office rows (ministry_ops shape, snake or camel) as calendar records. Only
  * rows filed under the calendar ministry count; an undated one is dropped; an
@@ -129,6 +146,7 @@ export function fromOfficeRows(rows) {
   let dropped = 0;
   for (const r of Array.isArray(rows) ? rows : []) {
     if (!r || r.ministry !== CALENDAR_MINISTRY) continue;
+    if (r.area && r.member_visible === false) continue; // a team's own, kept behind the scenes (DR-2618): never on the page everybody reads
     const ev = makeEvent({ id: r.id ? `office-${r.id}` : '', name: r.title, date: r.week_of ?? r.weekOf, ...decodeDetail(r.detail), source: 'office' });
     if (!ev) {
       dropped += 1;
@@ -139,7 +157,7 @@ export function fromOfficeRows(rows) {
     const archivedAt = r.archived_at ?? r.archivedAt ?? null;
     const full = { ...ev, rowId: r.id || null, ...originOf(r) };
     if (archivedAt) archived.push({ ...full, archivedAt });
-    else events.push(full);
+    else for (const [n, on] of againDays(r, ev.date).entries()) events.push(n ? { ...full, id: `${full.id}-${on}`, date: on, endDate: ev.endDate ? addDays(on, spanOf(ev)) : null } : { ...full, date: on });
   }
   return { events, dropped, archived };
 }

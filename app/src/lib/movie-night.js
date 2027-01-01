@@ -94,19 +94,25 @@ export const WHY = Object.freeze({
 });
 
 const same = (seats, rows) => Array(rows).fill(seats);
+/** The most people a room may hold, from the sign on its wall: "Sanctuary and mezzanine total occupants 903" (photo, December 31, 2026). */
+export const MOST_PEOPLE = Object.freeze({ 'north-sanctuary': 903 });
 /**
- * The sanctuary as it was set up, counted seat by seat from photos taken at the front of the room (June 22, 2026). Sides are as
- * somebody in a seat sees them, facing the screen, and rows run front to back. The right side runs out of the photos.
+ * The sanctuary as it was set up on December 31, 2026, counted seat by seat from photos taken from both ends of the balcony (DR-2614).
+ * Sides are as somebody in a seat sees them, facing the screen, and rows run front to back. `up`: in the balcony, behind the rest.
+ * The loose chairs by the doors, on the platform and at the ends of the balcony are not counted.
  */
 export const COUNTED = Object.freeze({
   'north-sanctuary': {
     words:
-      'Counted from photos of the sanctuary: 356 seats in three of the four sections downstairs. The section on the right as you face the screen runs out of the photos, and the balcony cannot be seen well enough. Count those in the room and type them in.',
+      'Counted from photos of December 31, 2026: 513 chairs in rows, 453 downstairs and 60 in the balcony. Chairs can be added or taken out below, row by row.',
+    look: 'sanctuary', // drawn as it is: lib/room-plan.js
     sections: [
-      { name: 'Left side', rows: [7, 6, ...same(7, 10), 6, 4, 6, 6] },
-      { name: 'Left middle', rows: same(9, 14) },
-      { name: 'Right middle', rows: [...same(9, 6), 8, ...same(9, 7)] },
-      { name: 'Right side', rows: [] },
+      { name: 'Left side', rows: [7, 6, ...same(7, 10), 6, 6, 6], at: [-16.4, 1.6], turn: 9, cross: 13 },
+      { name: 'Left middle', rows: same(9, 14), at: [-6.3, 0], turn: 3 },
+      { name: 'Right middle', rows: [...same(9, 12), 8, 8], at: [6.3, 0], turn: -3 },
+      { name: 'Right side', rows: [...same(7, 12), 6, 6, 6], at: [16.4, 1.6], turn: -9, cross: 13 },
+      { name: 'Balcony left', rows: [10, 10, 11], at: [-6.6, 26.2], up: true },
+      { name: 'Balcony right', rows: [10, 10, 9], at: [6.6, 26.2], up: true },
     ],
   },
 });
@@ -120,6 +126,7 @@ export function drawRoom(room, taken = []) {
   const wheel = new Set(room?.wheel || []);
   return (room?.sections || []).map((s, si) => ({
     name: s.name || `Part ${si + 1}`,
+    up: !!s.up,
     rows: (s.rows || []).map((count, ri) => ({
       letter: rowLetter(ri),
       seats: Array.from({ length: count }, (_, k) => {

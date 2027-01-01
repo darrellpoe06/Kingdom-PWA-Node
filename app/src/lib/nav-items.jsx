@@ -50,6 +50,8 @@ export function navItems({
     ['rentals','Real Estate'],
     ['properties','Properties'],
     ['projects','Projects'],
+    // Calendar — everything with a day, from every list that keeps one, by what this person may see (DR-2618).
+    ['calendar', <><UiIcon name="calendar" /> Calendar</>],
     // TLC — the unified TLC Therapy Solutions office. Operators
     // (family/Governor or a business-tier account) get ONE entry that
     // holds all three TLC surfaces (Practice, Intake, Assistant) as
@@ -177,7 +179,7 @@ export function navItems({
 /** The plain words of a tab, for places that cannot render its JSX (aria, More). */
 export const NAV_WORDS = {
   overview: 'Big Picture', books: 'Money', inbound: 'Inbound', rentals: 'Real Estate', properties: 'Properties',
-  projects: 'Projects', 'tlc-assistant': 'Assistant', tlc: 'TLC', practice: 'Practice', opportunities: 'Dev/Ops',
+  projects: 'Projects', calendar: 'Calendar', 'tlc-assistant': 'Assistant', tlc: 'TLC', practice: 'Practice', opportunities: 'Dev/Ops',
   about: 'About', messages: 'Messages', notes: 'Notes', create: 'Create', voice: 'Voice', scribe: 'Scribe',
   library: 'Library', store: 'Store', recipes: "Chef's Corner", health: 'Road to 150', games: 'Games', tvtime: 'TV Time',
   advocacy: 'Advocacy', databack: 'Your Data', cameras: 'Cameras', vault: 'Vault', research: 'Research', study: 'Study', church: 'Church',
@@ -187,7 +189,7 @@ export const NAV_WORDS = {
 
 /** One UiIcon per tab, for the sidebar and the bottom bar (DR-0198: never a raw emoji in chrome). */
 export const NAV_ICONS = {
-  overview: 'chart', books: 'coins', inbound: 'phone', rentals: 'home', properties: 'home', projects: 'folder',
+  overview: 'chart', books: 'coins', inbound: 'phone', rentals: 'home', properties: 'home', projects: 'folder', calendar: 'calendar',
   'tlc-assistant': 'heart', tlc: 'heart', practice: 'heart', opportunities: 'tools', about: 'globe',
   messages: 'chat', notes: 'dove', create: 'palette', voice: 'volume', scribe: 'monitor', library: 'bookOpen', store: 'coins',
   recipes: 'chefHat', health: 'chart', games: 'dice', tvtime: 'monitor', advocacy: 'landmark', databack: 'landmark',
@@ -201,7 +203,7 @@ export const NAV_ICONS = {
  * so a tab added later is never dropped from the sidebar (navGroups proves it).
  */
 export const NAV_GROUPS = [
-  { key: 'family',   label: '',         ids: ['overview', 'books', 'messages', 'rentals', 'properties', 'projects', 'tlc', 'practice', 'tlc-assistant'] },
+  { key: 'family',   label: '',         ids: ['overview', 'calendar', 'books', 'messages', 'rentals', 'properties', 'projects', 'tlc', 'practice', 'tlc-assistant'] },
   { key: 'soul',     label: 'Soul',     ids: ['church', 'study', 'library', 'store', 'cohorts'] },
   { key: 'create',   label: 'Create',   ids: ['notes', 'create', 'voice', 'scribe', 'research'] },
   { key: 'life',     label: 'Life',     ids: ['recipes', 'health', 'games', 'tvtime', 'advocacy', 'databack', 'vault', 'cameras'] },

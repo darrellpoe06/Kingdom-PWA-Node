@@ -302,7 +302,9 @@ describe('reading the rows', () => {
     const r = await readCalendarRows({ client, resolveChurch: church });
     expect(r.status).toBe('ok');
     expect(client.calls.selects[0]).toContain('read_from, picture_path, sent_by_unit, reused_from');
-    expect(client.calls.selects[1]).not.toContain('read_from');
+    expect(client.calls.selects[0]).toContain('area, repeats, repeat_until, skips');
+    expect(client.calls.selects[1]).not.toContain('repeats'); // before 0483 (DR-2618)
+    expect(client.calls.selects.at(-1)).not.toContain('read_from');
   });
 });
 

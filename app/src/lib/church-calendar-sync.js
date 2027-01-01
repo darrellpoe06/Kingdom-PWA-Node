@@ -29,6 +29,8 @@ const ROW_COLUMNS = 'id, ministry, title, detail, week_of, member_visible';
 // 0343 (DR-1644): which office picture a row was read from, the picture
 // itself, the unit whose leadership sent it in, and the event it reuses.
 const SOURCE_COLUMNS = 'read_from, picture_path, sent_by_unit, reused_from';
+// 0483 (DR-2618): whose it is, and whether it repeats.
+const AGAIN_COLUMNS = 'area, repeats, repeat_until, skips';
 
 const timeout = (ms) => new Promise((resolve) => setTimeout(() => resolve({ timedOut: true }), ms));
 
@@ -58,7 +60,7 @@ async function readLive({ client = supabase, resolveChurch = churchInstanceResol
     // the app reads, the calendar still reads with what is there (DR-1596,
     // DR-1644): no source marks, then nothing archived.
     let res;
-    for (const cols of [`${ROW_COLUMNS}, archived_at, ${SOURCE_COLUMNS}`, `${ROW_COLUMNS}, archived_at`, ROW_COLUMNS]) {
+    for (const cols of [`${ROW_COLUMNS}, archived_at, ${SOURCE_COLUMNS}, ${AGAIN_COLUMNS}`, `${ROW_COLUMNS}, archived_at, ${SOURCE_COLUMNS}`, `${ROW_COLUMNS}, archived_at`, ROW_COLUMNS]) {
       res = await Promise.race([read(cols), timeout(timeoutMs)]);
       if (!res || res.timedOut || !res.error) break;
     }

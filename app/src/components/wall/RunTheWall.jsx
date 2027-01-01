@@ -5,6 +5,8 @@ import PlanAhead from './PlanAhead.jsx';
 import ServiceClock from '../ServiceClock.jsx';
 import RunningPlan from './RunningPlan.jsx';
 import WallChoices from './WallChoices.jsx';
+import { useMonitorChoice } from '../ChooseMonitor.jsx';
+import { severalMonitors } from '../../lib/monitors.js';
 import { churchInstanceId } from '../../lib/church-instance.js';
 import { extractYoutubeId } from '../../lib/youtube-title-parse.js';
 import { compressImageFile } from '../../lib/image.js';
@@ -111,14 +113,22 @@ function WordOnTheWall({ scene, busy, steer }) {
   );
 }
 
-function TheComputer({ screens, time, busy, onConnect, onStop, onTakeOff }) {
+function TheComputer({ screens, time, busy, onOpen, onConnect, onStop, onTakeOff }) {
   return (
     <details className={CARD} open={!screens.length}>
       <summary className={`text-base font-semibold text-[#1A1815] cursor-pointer min-h-[44px] ${RING}`}>The computer that feeds the wall</summary>
       <div className="space-y-3 mt-2">
         {wall.wallKey() ? (
           <>
-            <a href={wall.wallAddress()} className={`${MAIN} inline-flex items-center`}>
+            <a
+              href={wall.wallAddress()}
+              className={`${MAIN} inline-flex items-center`}
+              onClick={(e) => {
+                if (!severalMonitors()) return;
+                e.preventDefault();
+                onOpen();
+              }}
+            >
               Open the wall on this computer
             </a>
             <button type="button" className={`${BTN} ml-2`} disabled={busy} onClick={onStop}>
@@ -311,6 +321,12 @@ export default function RunTheWall() {
     wall.keepWallKey('');
     setSaid('This computer is not the wall any more. Press Take off beside its name to take it out of the list.');
   };
+  const [openWall, chooseMonitor] = useMonitorChoice({
+    what: 'the wall',
+    address: wall.wallAddress(),
+    name: wall.WALL_WINDOW,
+    onHere: () => window.location.assign(wall.wallAddress()),
+  });
   const connect = async () => {
     setBusy('connect');
     const got = await wall.connectThisComputer(church, /mac/i.test(navigator.platform || '') ? 'The iMac' : 'The wall computer');
@@ -320,7 +336,7 @@ export default function RunTheWall() {
       return;
     }
     wall.keepWallKey(got.data);
-    window.location.assign(wall.wallAddress());
+    openWall(); // asks which monitor where there is more than one
   };
 
   if (church === undefined || (church && now === undefined && !failed)) {
@@ -454,10 +470,12 @@ export default function RunTheWall() {
         screens={screens}
         time={time}
         busy={busy === 'connect'}
+        onOpen={openWall}
         onConnect={connect}
         onStop={stop}
         onTakeOff={async (s) => (await wall.takeScreenOff(s.id)).ok && read()}
       />
+      {chooseMonitor}
     </div>
   );
 }

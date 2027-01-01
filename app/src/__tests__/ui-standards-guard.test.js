@@ -56,7 +56,7 @@ function filePickers() {
 }
 
 // A picker is IMAGE-ONLY when its accept list is images and nothing else.
-const isImageOnly = (tag) => /accept="image\/\*"/.test(tag);
+const isImageOnly = (tag) => /accept="image\/\*[",]/.test(tag);
 
 // Pickers that legitimately take exactly one image, with the reason. Adding a
 // name here is a deliberate act with a justification, which is the point — the
