@@ -10,6 +10,7 @@
     "/libraries/*",
     "/link",
     "/llm/*",
+    "/lovecorner/flyer/*",
     "/lovecorner/lesson/*",
     "/n8n/*",
     "/nas-photos/*",
