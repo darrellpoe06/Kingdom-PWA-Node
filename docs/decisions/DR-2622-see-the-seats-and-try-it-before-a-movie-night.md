@@ -11,6 +11,11 @@
 
 The chart was drawn only inside an open movie night. None is set, so nobody could see it, and the only way to try it was to open a real one to the public.
 
+## What was measured
+
+- The live page, from his phone at 6:22 PM on December 31, 2026: "No movie night is open yet", and no picture of the room.
+- `MovieNight.jsx` drew `SeatMap` only inside an open night (`OneNight`), and on a ticket. The church's list had no movie night that day.
+
 ## Decision
 
 1. With no night open, the Movie Night page shows the sanctuary and its seats to anybody, signed in or not. A tap opens the rows, and says what a seat is called. Nothing is held.
@@ -25,7 +30,14 @@ The chart was drawn only inside an open movie night. None is set, so nobody coul
 
 | Where | What | Next |
 | --- | --- | --- |
+| Every surface | The Movie Night page on a phone and a computer. The church's home page still says nothing of the seats with no night set, as before | done |
 | Every person | A visitor sees the seats; whoever runs the night sees the practice too | done |
+| What was already there | The seat map, the picture of the room, the steps and the ticket, all used as they are and not copied | done |
+| What could be lost | Nothing was taken away. With a night open the page is as it was, with the practice added for whoever runs it | done |
+| Every road in | Church, then Movie Night, in both the church's app and PoeTech; the page is the same one | done |
+| When it fails | The seats and the practice need no answer from the church's list. When the list cannot be read, the page says so and does not claim there is no night | done |
+| Who watches it | `movie-night-has-seats.test.jsx`, on every change | done |
+| Signed in as them | Tried in a browser as a visitor sees it and as whoever runs it sees it, with the church's list stood in for. Not yet looked at signed in on the live site | open: look at it live; re-review: 2027-01-08 |
 | Not in the app yet | The practice does not try the real list, so two people asking for one seat at once is proven by the database's own test and not here | kept: a real night is the only place that happens; re-review: 2027-01-31 |
 
 ## Verification
