@@ -14,7 +14,7 @@ import { useWhatWeHave } from '../lib/what-we-have.js';
 import React, { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import FloatingPlayer from './FloatingPlayer.jsx';
 import MessageWords from './MessageWords.jsx';
-import supabase, { readPersistedSession, signOut, identityLabel } from '../lib/supabase.js';
+import supabase, { readPersistedSession, signOut, signOutHere, identityLabel } from '../lib/supabase.js';
 import { publicRpc } from '../lib/public-rpc.js';
 import { THEME_CSS, THEMES, useThemePref } from '../lib/theme-css.js';
 import { useTextSize } from '../lib/text-size.js';
@@ -665,7 +665,12 @@ function DoorAuth({ role, onRole }) {
     return () => { on = false; };
   }, [onRole]);
   if (checking) return null;
-  const signOutBtn = <button type="button" className="underline" onClick={() => signOut().then(() => window.location.reload())}>Sign out</button>;
+  const signOutBtn = (
+    <>
+      <button type="button" className="underline focus:outline" onClick={() => signOutHere()}>Sign out</button>{' '}
+      <button type="button" className="underline focus:outline" onClick={() => signOut().then(() => window.location.reload())}>Sign out of every app on this device</button>
+    </>
+  );
   if (role === 'owner' || role === 'admin') {
     return <p className="text-xs text-[#5A6E3D]">Signed in as the shop — your board is below. {signOutBtn}</p>;
   }

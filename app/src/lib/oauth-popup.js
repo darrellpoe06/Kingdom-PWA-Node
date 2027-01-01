@@ -25,6 +25,7 @@
 // a way in.
 // =============================================================================
 import supabase from './supabase.js';
+import { googleAddress, googleDirectHere, finishGoogle } from './google-direct.js';
 
 export const OAUTH_POPUP_PARAM = 'oauth_popup';
 const POPUP_NAME = 'poetech-oauth';
@@ -54,9 +55,14 @@ export async function signInWithGooglePopup(opts = {}) {
   const sep = base.includes('?') ? '&' : '?';
   const redirectTo = `${base}${sep}${OAUTH_POPUP_PARAM}=1`;
 
+  // The road with no secret (DR-2521). On a phone, and in an installed app, the page itself goes and comes back.
+  const direct = opts.direct ?? googleDirectHere(win);
+  if (direct && win.matchMedia?.('(display-mode: standalone), (pointer: coarse)').matches) return { unsupported: true };
+
   let urlRes;
   try {
-    urlRes = await client.auth.signInWithOAuth({
+    if (direct) urlRes = { data: { url: await googleAddress({ win, popup: true }) } };
+    else urlRes = await client.auth.signInWithOAuth({
       provider: 'google',
       options: { skipBrowserRedirect: true, redirectTo },
     });
@@ -152,6 +158,7 @@ function waitForPopup({ client, win, popup }) {
  */
 export async function completeOAuthPopup(opts = {}) {
   const client = opts.client || supabase;
+  if (opts.came) await finishGoogle(client, opts.came).catch(() => {});
   const win = opts.win || (typeof window !== 'undefined' ? window : null);
   if (!win) return false;
 

@@ -23,6 +23,7 @@ import { markTvDevice } from './lib/tv-device.js';
 import { markDeviceClass } from './lib/device-roles.js';
 import { installNativeShell, isNativeShell } from './lib/native-shell.js';
 import { registerDoorWorker, rowMoverFor } from './lib/sw-door-scope.js';
+import { backFromGoogle } from './lib/google-direct.js';
 import { watchTypedIntake, watchUse } from './lib/intake-guard.js';
 
 // The local app (the native shell, DR-0570) carries the house's address: the
@@ -156,6 +157,7 @@ captureInstallPrompt(window);
 // A camera access link (DR-0778): `?cams-grant=` is stored on this device and
 // taken out of the address before anything else reads it.
 try { adoptGrantFromUrl(window.location, window.localStorage, window.history); } catch (_) { /* no storage: the gate says so */ }
+const __fromGoogle = backFromGoogle(window); // read once, before anything else reads the address (DR-2521)
 const __params = new URLSearchParams(window.location.search);
 const __linkCode = __params.get('link') || (() => {
   // Only a return FROM Google (a token in the hash, or a PKCE ?code=) may
@@ -203,14 +205,31 @@ const __standalone = __params.get('join') === '1' || __params.get('invites') ===
   || __isAcademyDoor
   || !!__params.get('biz')
   || !!__params.get('room')
-  || __params.get('oauth_popup') === '1';
+  || __params.get('oauth_popup') === '1'
+  || !!__fromGoogle;
 // WHICH APP A SIGNED-IN PERSON OPENED (DR-1591): one usage row per person per
 // page load, for the doors that are member apps (the PoeTech shell and the
 // doors it boots as, and Poe Properties, which never loads the shell). Lazy,
 // fire-and-forget, never throws into a boot.
 const __noteDoor = () => { import('./lib/usage-events.js').then(({ noteDoorOpen }) => { noteDoorOpen(); }).catch(() => {}); };
 const __root = ReactDOM.createRoot(document.getElementById('root'));
-if (__params.get('oauth_popup') === '1') {
+if (__fromGoogle) {
+  // A person came back from Google (DR-2521). Our server checks the note, and they land on the page they left.
+  const say = (words, again) => __root.render(
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center" style={{ fontFamily: '"Fraunces", serif' }} aria-live="polite">
+      <p className="text-base text-[#1A1815]">{words}</p>
+      {again && <a className="underline min-h-[44px] inline-flex items-center focus:outline focus:outline-2" href={__fromGoogle.back}>Go back and use your PIN or try again</a>}
+    </div>
+  );
+  say('Signing you in.');
+  if (__fromGoogle.popup) import('./lib/oauth-popup.js').then(({ completeOAuthPopup }) => completeOAuthPopup({ came: __fromGoogle })).catch(() => {});
+  else {
+    Promise.all([import('./lib/supabase.js'), import('./lib/google-direct.js')])
+      .then(([{ supabase }, { finishGoogle }]) => finishGoogle(supabase, __fromGoogle))
+      .then((r) => { if (r.ok || __fromGoogle.refused === 'access_denied') window.location.replace(__fromGoogle.back); else say('Google did not sign you in this time. Nothing was changed.', true); })
+      .catch(() => say('Our sign-in server could not be reached. Nothing was changed.', true));
+  }
+} else if (__params.get('oauth_popup') === '1') {
   // We ARE the Google sign-in popup (see lib/oauth-popup.js). The session was
   // parsed out of the URL fragment by supabase on import; tell the opener and
   // close. The full PWA never loads here — this window exists only to complete

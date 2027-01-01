@@ -1,0 +1,68 @@
+// google-direct — Google sign-in with a public key and no secret (DR-2521).
+//
+// Google hands the browser a signed note that says who this is. Our own sign-in server checks Google's signature, that the
+// note was made for this app, and that it answers the question this device asked (the nonce). Nothing has to be kept secret,
+// so nothing has to be typed on the NAS. No script of Google's runs in our pages.
+//
+// The person comes back to the exact page they left. Asked for: name, email and picture. Never mail or files.
+
+/** The public key of the PoeTech-Family-OS project at Google. Public by design; it only works for poetech.us. */
+export const GOOGLE_CLIENT_ID = '';
+export const GOOGLE_HOST = 'poetech.us';
+/** Where Google may send a person back. Google holds the same list; an address not on it is refused there. */
+export const GOOGLE_RETURNS = Object.freeze(['/poetech-app/', '/lovecorner/app/', '/properties/app/', '/moore/app/', '/tlc/app/']);
+const KEY = 'poe-google-asked';
+const GOOD_FOR_MS = 10 * 60 * 1000;
+
+const text = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+const random = () => text(crypto.getRandomValues(new Uint8Array(24)));
+const sha256 = async (s) => text(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))));
+
+/** This road is open: the key is here, and this is the address Google knows. */
+export function googleDirectHere(win = window, clientId = GOOGLE_CLIENT_ID) {
+  return !!clientId && win.location.hostname === GOOGLE_HOST;
+}
+
+/** The address to send somebody to, with what to check when they come back kept on this device. */
+export async function googleAddress({ win = window, clientId = GOOGLE_CLIENT_ID, popup = false } = {}) {
+  const { pathname, search, origin } = win.location;
+  const back = GOOGLE_RETURNS.find((p) => pathname.startsWith(p)) || GOOGLE_RETURNS[0];
+  const nonce = random();
+  const state = random();
+  win.localStorage.setItem(KEY, JSON.stringify({ nonce, state, popup, back: pathname + search, at: Date.now() }));
+  const q = new URLSearchParams({
+    client_id: clientId,
+    response_type: 'id_token',
+    scope: 'openid email profile',
+    redirect_uri: origin + back,
+    nonce: await sha256(nonce),
+    state,
+    prompt: 'select_account',
+  });
+  return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
+}
+
+/** A person just came back from Google on this address: { token, nonce, back, popup, refused }, or null. Read once. */
+export function backFromGoogle(win = window) {
+  let h, asked;
+  try {
+    h = new URLSearchParams(String(win.location.hash || '').replace(/^#/, ''));
+    if (!h.get('state') || !(h.get('id_token') || h.get('error'))) return null;
+    asked = JSON.parse(win.localStorage.getItem(KEY) || 'null');
+  } catch {
+    return null;
+  }
+  // Only an answer to what this device asked, and only soon after.
+  if (!asked || asked.state !== h.get('state')) return null;
+  win.localStorage.removeItem(KEY);
+  win.history?.replaceState(null, '', win.location.pathname); // the note does not stay in the address
+  const late = Date.now() - asked.at > GOOD_FOR_MS;
+  return { token: late ? null : h.get('id_token'), nonce: asked.nonce, back: asked.back, popup: asked.popup === true, refused: late ? 'late' : h.get('error') };
+}
+
+/** Our own server checks the note and signs the person in. */
+export async function finishGoogle(client, came) {
+  if (!came?.token) return { ok: false, error: came?.refused || 'nothing came back' };
+  const { data, error } = await client.auth.signInWithIdToken({ provider: 'google', token: came.token, nonce: came.nonce });
+  return { ok: !error && !!data?.session, error: error?.message || null };
+}

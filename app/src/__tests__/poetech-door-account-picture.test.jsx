@@ -25,13 +25,15 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 let currentSession = null;
 const signOutSpy = vi.fn();
+const signOutAllSpy = vi.fn();
 vi.mock('../lib/supabase.js', () => ({
   default: {},
   onAuthChange: (cb) => {
     cb(currentSession);
     return () => {};
   },
-  signOut: (...a) => signOutSpy(...a),
+  signOut: (...a) => signOutAllSpy(...a),
+  signOutHere: (...a) => signOutSpy(...a),
 }));
 vi.mock('../components/AuthModal.jsx', () => ({
   default: ({ open }) => (open ? createElement('div', { 'data-testid': 'auth-modal' }) : null),
@@ -114,7 +116,7 @@ function door(tabs = FAMILY_TABS) {
 }
 
 describe('DR-1600 rows: each one has a real place on the PoeTech door, or it is not offered', () => {
-  it('a family reader with every tab gets the seven rows, in order', () => {
+  it('a family reader with every tab gets the eight rows, in order', () => {
     expect(poetechAccountRows(viewIdsOf(FAMILY_TABS)).map((r) => r.key)).toEqual([
       'profile',
       'church',
@@ -123,13 +125,14 @@ describe('DR-1600 rows: each one has a real place on the PoeTech door, or it is 
       'personalize',
       'admin',
       'logout',
+      'logout-all',
     ]);
   });
   it('a row whose view the reader is not drawn is left out (no Admin, no My Church for a member without them)', () => {
     const keys = poetechAccountRows(viewIdsOf(MEMBER_TABS)).map((r) => r.key);
     expect(keys).not.toContain('admin');
     expect(keys).not.toContain('church');
-    expect(keys).toEqual(['profile', 'messages', 'subscription', 'personalize', 'logout']);
+    expect(keys).toEqual(['profile', 'messages', 'subscription', 'personalize', 'logout', 'logout-all']);
   });
   it('every declared row has a proven place for the reader who has every tab: a row added with no place fails here', () => {
     const all = viewIdsOf(FAMILY_TABS);
@@ -173,6 +176,7 @@ describe('DR-1600 the picture: signed in, a round button at the top right opens 
       'Appearance & Accessibility',
       'Admin',
       'Log Out',
+      'Log out of every app on this device',
     ]);
   });
 
@@ -204,6 +208,7 @@ describe('DR-1600 the picture: signed in, a round button at the top right opens 
     expect(q('door-account-menu'), 'the menu holds while My profile is open').toBeTruthy();
     click(q('door-menu-logout'));
     expect(signOutSpy).toHaveBeenCalledTimes(1);
+    expect(signOutAllSpy).not.toHaveBeenCalled();
   });
 
   it('Escape closes the menu', async () => {
