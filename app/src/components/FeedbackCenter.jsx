@@ -166,6 +166,7 @@ export const FEEDBACK_AREAS = [
     ['voice', 'Voice · listen to anything (choose a voice · consent-gated enrollment)'],
     ['scribe', 'Scribe · record workflows on screen + meetings (consent-gated)'],
     ['library', 'Library · books from the corpus + in-app reader (companion deep-links)'],
+    ['calendar', 'Calendar · month, week, list and timeline, from every list that keeps a day'],
     ['store', 'Store · the public shelf (books, bundles, courses, workshops, membership · pay what you want · the book delivered on return from Stripe · reviews)'],
     ['recipes', "Chef's Corner · recipes (Poe Family Vegan, by Chef Mario · add + paste-import)"],
     ['health', 'Road to 150 · health program (dashboard · weight + graph · water)'],
@@ -239,6 +240,7 @@ export const FEEDBACK_AREAS = [
     ['church-events', '└ Campus Rentals · community use of the two campuses — North (the church) and South (the Event Center) (requests · calendar · responsibilities · revenue)'],
     ['church-posts', 'Church · From the Office (class points · Bible trivia · Bible reading · calendar, letter and flyers)'],
     ['church-movies', 'Church · Movie Night (pick a seat · gifts toward a cause · who is coming)'],
+    ['church-calendar', 'Church · Calendar (month, week, list, timeline)'],
     ['church-projects', 'Church · Projects (the Love Corner project board — video wall · ministries · Assembly · infra · door · outreach)'],
     ['church-engagement', 'Church · Engagement (trivia + messages)'],
     ['church-bus', 'Church · Bus Ministry (rides to service · drivers · routes · schedule · reminders)'],
@@ -409,6 +411,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
     if (currentView === 'books') return 'books-accounts';
     if (currentView === 'debts') return 'debts';
     if (currentView === 'projects') return 'projects';
+    if (currentView === 'calendar') return 'calendar';
     if (currentView === 'tlc') return 'tlc';
     if (currentView === 'practice') return 'practice';
     if (currentView === 'opportunities') return 'opportunities';

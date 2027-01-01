@@ -11185,6 +11185,21 @@
       "notes": "Darrell: lessons in both still; access is what is paid for"
     },
     {
+      "id": "one-live-calendar-2026-12-31",
+      "date": "2026-12-31",
+      "task": "One live calendar in every app",
+      "drs": [
+        "DR-2618"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 60,
+      "notes": ""
+    },
+    {
       "id": "DR-2577",
       "date": "2026-12-30",
       "task": "A home's messages stay on that home",

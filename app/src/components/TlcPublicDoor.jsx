@@ -33,6 +33,8 @@ import TlcWelcome from './TlcWelcome.jsx';
 import TlcDoorDock from './TlcDoorDock.jsx';
 import { readEntered, writeEntered, welcomeShows } from '../lib/tlc-welcome.js';
 import SectionTabs from './SectionTabs.jsx';
+import LiveCalendar from './calendar/LiveCalendar.jsx';
+import { notChurch, onlyTlc } from '../lib/live-calendar.js';
 import TlcAssistant from './TlcAssistant.jsx';
 import { useTextSize } from '../lib/text-size.js';
 import { THEME_CSS, TLC_DEFAULT_THEME, useThemePref } from '../lib/theme-css.js';
@@ -376,6 +378,7 @@ export default function TlcPublicDoor() {
       { id: 'team', label: 'Team', icon: 'book', render: () => <TlcTeamResources staff={!!staff} onOpen={(id) => setActiveTab(id)} roleState={roleState} userId={sessionUserId} /> },
     ] : []),
     ...(staff ? [
+      { id: 'calendar', label: 'Calendar', icon: 'calendar', render: () => <LiveCalendar id="tlc" title="Practice calendar" only={onlyTlc} placeOk={notChurch} area="tlc" /> },
       { id: 'assistant', label: 'Assistant', icon: 'chat', render: () => <TlcAssistant isGovernor={operatorRole} /> },
     ] : []),
     ...(!staff && !newHire ? [
