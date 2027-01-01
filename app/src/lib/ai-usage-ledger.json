@@ -13559,6 +13559,21 @@
       "notes": "Darrell's two screenshots from the Teams tab: a strip of empty squares under a 33-picture note, and an orange frame around the tapped card. Both read from the code: per-id thumbnail asks and a focus: ring on a touch target."
     },
     {
+      "id": "voice-says-the-names-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The voice says the names, and every voice reads the page as words",
+      "drs": [
+        "DR-2621"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lane-rules-in-context",
       "date": "2026-11-19",
       "task": "The delivery lane's rules as one section of docs/CONTEXT.md, with the session note of measurements",

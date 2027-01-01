@@ -50,7 +50,7 @@ import { segmentByReferences } from './verse-refs.js';
 // below widens, so it carries weight it did not carry before.
 const KEEP_CAPS = new Set([
   'ESV', 'KJV', 'NIV', 'AMP', 'NASB', 'NLT', 'CSB', 'LXX',
-  'AI', 'PWA', 'SOP', 'USA', 'US', 'OK', 'TV', 'CEO', 'DNA', 'PHD',
+  'AI', 'PWA', 'SOP', 'USA', 'OK', 'TV', 'CEO', 'DNA', 'PHD',
   'LORD', 'GOD', 'I', 'A',
   // Dates and the ledger: "586 BC", "DR-0076", "AD 70".
   'BC', 'AD', 'DR',
@@ -197,6 +197,9 @@ export function softenShouting(text) {
         if (i % 2 === 1) return part;
         nth += 1;
         if (keepAsIs(part)) return part;
+        // "FOR THE REST OF US" is us. Before letters that are read as letters ("US FDA") it is the country, and
+        // a lone "US" in ordinary prose never reaches here (DR-2621; 62 headings said "U.S.").
+        if (bareLetters(part) === 'US' && /^(US[A-Z]|FDA|FBI|AI|TV|CEO|DNA|EEOC|NPR|BC|AD|HR|BLS)/.test(bareLetters(parts[i + 2] || ''))) return part;
         const lower = part.toLowerCase();
         return nth === 0 && opens ? lower.charAt(0).toUpperCase() + lower.slice(1) : lower;
       })

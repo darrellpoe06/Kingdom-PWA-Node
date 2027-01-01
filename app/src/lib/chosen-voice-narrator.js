@@ -36,7 +36,7 @@ import { voiceKeyOfPick, phoneVoiceFor } from './whose-voice.js';
 import { hasBridgeToken } from './nas-photos.js';
 import { deviceVoiceKept, deviceVoiceReady } from './device-voice-piece.js';
 import { keepVoiceOnWifi } from './keep-voice-on-wifi.js';
-import { liteClipFor, deviceVoiceNote } from './lesson-audio-voice.js';
+import { forVoice, liteClipFor, deviceVoiceNote } from './lesson-audio-voice.js';
 import { myVoiceLine, myVoiceStatus, MY_VOICE } from './my-voice.js';
 import { silentWavDataUri } from './background-audio.js';
 import { joinClipBlobs, pieceAt } from './joined-clip.js';
@@ -622,7 +622,8 @@ export function liveClipFor(personKey) {
     const [referenceDataUri] = await Promise.all([ref, ready]);
     if (!referenceDataUri) return { error: 'no-voice-sample' };
     return synthesizeSpeech({
-      text,
+      // "3 John 1:5" is handed over as "3rd John chapter 1 verse 5", as every other road does (DR-2621).
+      text: forVoice(text),
       voiceId: `voice-${personKey}`,
       personKey,
       referenceDataUri,
