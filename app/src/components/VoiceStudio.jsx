@@ -46,6 +46,7 @@ import SectionTabs from './SectionTabs.jsx';
 import { buildVoiceChecks, overallVerdict, VOICE_SYSTEM_DOCS, PASS, FAIL } from '../lib/voice-system-check.js';
 import { detectVoiceDevice, deviceVoiceRoute } from '../lib/device-voice-route.js';
 import { isNativeShell } from '../lib/native-shell.js';
+import { toSpokenForm } from '../lib/speech-text.js';
 import DeviceVoiceCard from './DeviceVoiceCard.jsx';
 
 const SAMPLE = 'Welcome. This is your chosen reading voice. Paste any message, lesson, or passage below and press Read to hear it aloud in this voice.';
@@ -334,7 +335,7 @@ export default function VoiceStudio({ personaKey = null, isOwner = false, review
       }
       const referenceDataUri = await blobToDataUri(refBlob);
       setBusy(true);
-      const { url, error } = await synthesizeSpeech({ text: clean, voiceId: voice.id, personKey: voice.personKey, referenceDataUri });
+      const { url, error } = await synthesizeSpeech({ text: toSpokenForm(clean), voiceId: voice.id, personKey: voice.personKey, referenceDataUri });
       setBusy(false);
       if (!error && url) {
         try {

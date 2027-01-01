@@ -17,6 +17,7 @@ import { isSystemVoiceId, HOUSE_MAN_ID, HOUSE_WOMAN_ID } from '../lib/reading-vo
 import { genderOfPick } from '../lib/whose-voice.js';
 import KeepVoiceButton from './KeepVoiceButton.jsx';
 import VoiceShelf from './VoiceShelf.jsx';
+import { voiceGroupsIn } from '../lib/our-voices.js';
 
 const SAMPLE = 'This is your reading voice. The Lord is my shepherd; I shall not want.';
 
@@ -37,8 +38,7 @@ export default function ReadingVoiceControl({ variant = 'header', isOwner = fals
     (acc[item.group] = acc[item.group] || []).push(item);
     return acc;
   }, {});
-  const order = ['Default', 'Your voices', 'Voices & accents'];
-  const orderedGroups = order.filter((g) => groups[g] && groups[g].length);
+  const orderedGroups = voiceGroupsIn(groups);
 
   const onChange = (e) => {
     const item = ra.catalog.find((c) => c.id === e.target.value);

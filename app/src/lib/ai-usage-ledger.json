@@ -5743,6 +5743,23 @@
       "notes": "Teen read above its 6.0 ceiling on first build; bands shortened by hand. Agency site and podcast refused by the proxy; reported tier held. re-review 2026-12-16."
     },
     {
+      "id": "names-push-questions-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Notifications stay on; one person one name; a child's question starts its lesson",
+      "drs": [
+        "DR-2627",
+        "DR-2628",
+        "DR-2629"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "dr-2025-the-quiz-tests-the-word",
       "date": "2026-12-17",
       "task": "Quiz questions must rest on a verse; L423 quiz corrected",
@@ -13694,6 +13711,21 @@
       "notes": "Darrell's two screenshots from the Teams tab: a strip of empty squares under a 33-picture note, and an orange frame around the tapped card. Both read from the code: per-id thumbnail asks and a focus: ring on a touch target."
     },
     {
+      "id": "voice-says-the-names-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The voice says the names, and every voice reads the page as words",
+      "drs": [
+        "DR-2621"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lane-rules-in-context",
       "date": "2026-11-19",
       "task": "The delivery lane's rules as one section of docs/CONTEXT.md, with the session note of measurements",
@@ -14893,6 +14925,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 4,
       "notes": "lesson rebuild runs in its own session"
+    },
+    {
+      "id": "house-gets-our-voices-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The house gets the family's twelve voices by a private road",
+      "drs": [
+        "DR-2624"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
     },
     {
       "id": "a-check-narrower-than-its-name",

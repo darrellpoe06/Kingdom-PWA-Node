@@ -46,6 +46,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { onAuthChange } from '../lib/supabase.js';
 import { pushStatus } from '../lib/push-subscribe.js';
+import { doorReady } from '../lib/push-stays.js';
 import { useVapidPublicKey } from '../lib/push-key.js';
 import { messageLandingHere } from '../lib/app-doors.js';
 import {
@@ -92,7 +93,8 @@ export default function AppAlerts({
   // Live browser state, never a saved preference (PushNotifications rule 1).
   const refresh = useCallback(async () => {
     if (!win) return;
-    setStatus(await pushStatus({ registration, win }));
+    // The worker is waited for: asked before it is ready, a phone that is on was offered 'turn on' after every update (DR-2627).
+    setStatus(await pushStatus({ registration: registration || (await doorReady(win)), win }));
   }, [registration, win]);
 
   useEffect(() => { refresh(); }, [refresh]);

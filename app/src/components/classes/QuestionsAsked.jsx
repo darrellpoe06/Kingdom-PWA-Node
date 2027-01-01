@@ -1,17 +1,12 @@
 // What the children asked Ari that no lesson answers yet (DR-2447). Each one can become a lesson.
 import React, { useCallback, useEffect, useState } from 'react';
-import { loadQuestions, decideQuestion } from '../../lib/church-class-sync.js';
-import { relayThought } from '../../lib/agent-inbox-sync.js';
+import { loadQuestions, decideQuestion, questionToLesson } from '../../lib/church-class-sync.js';
 import { BANDS } from '../../lib/church-class.js';
 import { Btn, Card, Note, Say } from './ui.jsx';
 
 const age = (band) => (BANDS.find((b) => b.key === band) || { label: band === 'senior' ? 'Seniors' : 'Adults' }).label;
 
-/** The words sent to the lesson door. It waits there for Darrell, as every member's lesson does (DR-0635). */
-export const lessonRequest = (q) =>
-  `A question asked in our classes, ages ${age(q.band)}, that no lesson answers yet: ${q.question}\n\nPlease make a lesson that answers it, the Word first.`;
-
-export default function QuestionsAsked({ instanceId, me, load = loadQuestions, decide = decideQuestion, send = relayThought, classes = [], onMake = null }) {
+export default function QuestionsAsked({ instanceId, me, load = loadQuestions, decide = decideQuestion, send = questionToLesson, classes = [], onMake = null }) {
   const [rows, setRows] = useState(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState('');
@@ -34,11 +29,12 @@ export default function QuestionsAsked({ instanceId, me, load = loadQuestions, d
     setNote('');
     try {
       if (state === 'lesson') {
-        const sent = await send({ body: lessonRequest(q), tags: ['lesson'], source: 'class-question' });
+        const sent = await send(q.id);
         if (!sent || !sent.ok) throw new Error('not sent');
+      } else {
+        const r = await decide(q.id, state, me);
+        if (!r.ok) throw new Error('not saved');
       }
-      const r = await decide(q.id, state, me);
-      if (!r.ok) throw new Error('not saved');
       setRows((was) => was.filter((x) => x.id !== q.id));
       setNote(said);
     } catch {
@@ -49,7 +45,10 @@ export default function QuestionsAsked({ instanceId, me, load = loadQuestions, d
   if (rows === null) return null;
   return (
     <Card title="Questions the children asked" data-testid="questions-asked">
-      <Say>Ari had no lesson that answers these. No name is kept with a question.</Say>
+      <Say>
+        When Ari has no lesson that answers a child, he sends the question to be made into one by himself. What is left here is for you to look at. No name is
+        kept with a question.
+      </Say>
       <Note>{note}</Note>
       {rows === false && <Say>The questions could not be read just now. Open this page again to see them.</Say>}
       {rows && !rows.length && <Say>None are waiting.</Say>}
@@ -70,7 +69,7 @@ export default function QuestionsAsked({ instanceId, me, load = loadQuestions, d
               <Btn
                 main={!onMake || !classes.length}
                 disabled={!!busy}
-                onClick={() => act(q, 'lesson', 'Sent to become a lesson. It waits for approval first.')}
+                onClick={() => act(q, 'lesson', 'Its lesson is being made.')}
               >
                 Ask for a lesson for everyone
               </Btn>

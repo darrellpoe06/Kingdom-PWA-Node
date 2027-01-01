@@ -25,7 +25,7 @@ import { NO_SUCH_VOICE, synthesizeLite, markLiteVoiceMiss, mayTryLiteVoice, voic
 import { FAMILY_VOICES, OUR_VOICES } from './our-voices.js';
 import { deviceVoiceKept, deviceVoicePiece } from './device-voice-piece.js';
 import { hasBridgeToken } from './nas-photos.js';
-import { clipKey, deviceClipCache } from './clip-cache.js';
+import { clipKey, olderKey, deviceClipCache } from './clip-cache.js';
 import { toSpokenForm } from './speech-text.js';
 import { forSynthesis } from './synthesis-text.js';
 
@@ -100,6 +100,11 @@ export function liteClipFor(
       ? await synth({ text: spoken, voice, speed, timeoutMs: index === 0 ? firstTimeoutFor(voice) : LITE_TIMEOUT_MS })
       : { error: 'voice-lite-401' };
     const miss = !got || !got.url ? (got && got.error) || 'voice-lite-empty' : '';
+    if (miss && store && typeof store.get === 'function' && olderKey(key)) {
+      // The sentence as it was kept before its names were said right is better than no sentence (DR-2621).
+      const before = await withTimeout(store.get(olderKey(key)), cacheMs, null);
+      if (before && before.size) return { url: makeUrl(before), blob: before, saved: true };
+    }
     if (miss) {
       // Only a server that was asked can have missed.
       try {

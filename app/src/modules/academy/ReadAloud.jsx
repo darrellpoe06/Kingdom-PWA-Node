@@ -1,5 +1,6 @@
 // Reads a lesson in the device's own offline voice. Offline only, so paid lesson text never leaves the device.
 import React, { useEffect, useState } from 'react';
+import { toSpokenForm } from '../../lib/speech-text.js';
 
 const synth = () => (typeof window !== 'undefined' ? window.speechSynthesis : undefined);
 
@@ -24,7 +25,7 @@ export default function ReadAloud({ text }) {
     synth().cancel();
     const all = pieces(text);
     all.forEach((part, i) => {
-      const u = new window.SpeechSynthesisUtterance(part);
+      const u = new window.SpeechSynthesisUtterance(toSpokenForm(part));
       u.voice = voice;
       u.lang = voice.lang;
       if (i === all.length - 1) u.onend = () => setReading(false);

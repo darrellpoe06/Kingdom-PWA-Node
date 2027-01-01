@@ -5,6 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import PushNotifications from '../../components/PushNotifications.jsx';
 import { pushStatus } from '../../lib/push-subscribe.js';
+import { doorReady } from '../../lib/push-stays.js';
 import { useVapidPublicKey } from '../../lib/push-key.js';
 
 const KEY = 'poe-properties-ring-answered';
@@ -31,7 +32,9 @@ export default function RingMyPhone({ status = pushStatus, Control = PushNotific
   useEffect(() => {
     let here = true;
     if (works && !answered())
-      status({ registration: window.__pwaReg || null }).then(
+      doorReady()
+        .then((registration) => status({ registration }))
+        .then(
         (s) => here && setAsk(s.supported && s.permission !== 'denied' && !s.subscribed),
         () => {}
       );

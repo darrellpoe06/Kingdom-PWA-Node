@@ -91,6 +91,7 @@ import { useTextSize } from '../lib/text-size.js';
 import { TextSizeQuick } from './TextSizeControl.jsx';
 import { countWords, fractionOf, createPaceMeter, announceReaderProgress } from '../lib/reading-progress.js';
 import { themesForScope, useThemePref, THEMES } from '../lib/theme-css.js';
+import { voiceGroupsIn } from '../lib/our-voices.js';
 
 // After the page comes back from dark, the engine's own foreground recovery
 // (lib/tts.js _recoverForeground) gets this long to bring the audio back before
@@ -1865,7 +1866,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
   // Grouped voice options (System / Your voices / Voices & accents) — same global
   // preference the header picker and Voice tab write.
   const groups = catalog.reduce((acc, item) => { (acc[item.group] = acc[item.group] || []).push(item); return acc; }, {});
-  const order = ['Default', 'Your voices', 'Voices & accents'].filter((g) => groups[g] && groups[g].length);
+  const order = voiceGroupsIn(groups);
   const onVoice = (e) => { const item = catalog.find((c) => c.id === e.target.value); if (item && !item.usable) return; setVoiceId(e.target.value); };
   // WHICH VOICE, AND WHY, on the status line (Darrell 2026-09-23: "No
   // headaches!!!!"). A dark studio is not a message to dismiss; it is a

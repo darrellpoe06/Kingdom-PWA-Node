@@ -10,7 +10,7 @@ import { FIRST_QUESTIONS, firstAnswer } from '../lib/first-questions.js';
 import { askAri, mayBeLeft, lessonBook } from '../lib/ask-ari.js';
 import { GROWN_UP_NOW } from '../lib/ask-the-lessons.js';
 import { AriChat } from '../components/kids/KidsAdventure.jsx';
-import QuestionsAsked, { lessonRequest } from '../components/classes/QuestionsAsked.jsx';
+import QuestionsAsked from '../components/classes/QuestionsAsked.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const corpus = (book) => JSON.parse(readFileSync(join(__dirname, '../../public/bible/kjv', `${book.replace(/ /g, '')}.json`), 'utf8'));
@@ -152,9 +152,9 @@ describe('the screens', () => {
     await act(async () => {});
     expect(box.textContent).toContain('asked 3 times');
     await act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent === 'Ask for a lesson for everyone').click());
-    expect(send).toHaveBeenCalledWith({ body: lessonRequest(row), tags: ['lesson'], source: 'class-question' });
-    expect(decide).toHaveBeenCalledWith('q1', 'lesson', 't');
-    expect(box.textContent).toContain('It waits for approval first.');
+    expect(send).toHaveBeenCalledWith('q1');
+    expect(decide).not.toHaveBeenCalled();
+    expect(box.textContent).toContain('Its lesson is being made.');
     expect(box.textContent).toContain('None are waiting.');
   });
   it('a question that could not be sent stays on the list', async () => {
