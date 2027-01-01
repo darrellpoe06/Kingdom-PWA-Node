@@ -25,7 +25,7 @@ DR-0012 decided on 2026-06-09 that our AI gives up the card the moment live work
 2. **Every road asks it** before it starts and every second while it works. Its line is cut when a stream starts, and the card is let go. Ten quiet minutes later the work comes back by itself.
 3. **Neither look could be made: the answer is no.**
 4. **No computer is banned.** Both towers write lessons. DR-2632 is superseded: Darrell said never "while we have a service", and it was written down as never.
-5. **The calendar (DR-2633) stays as the second guard,** and a day marked closed no longer holds.
+5. **The calendar (DR-2633) stays as the second guard,** and a closed day, a holiday, or anything with no hour holds nothing: "when the stream is happening... that’s the only time."
 6. No AI is in it.
 
 ## Impact

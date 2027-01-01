@@ -13,8 +13,8 @@ August, and never put on again. Nothing read the calendar.
 WHAT THIS DOES, on the house's own 15-minute clock, with no AI in it:
   1. reads the church's own calendar (community_calendar, 0488) from the box;
   2. puts the switch on from three hours before anything at the church until
-     four hours after it starts (or two after it ends), and all day for a thing
-     with no time; Sunday and Wednesday are always held, calendar or none;
+     four hours after it starts (or two after it ends), and a thing with no
+     hour holds nothing, since a stream is seen by itself (live_eye.py, DR-2653); Sunday and Wednesday are always held, calendar or none;
   3. takes off only what it put on, or a person's that is a day old, so a
      forgotten switch can never again teach everybody to ignore it;
   4. leaves a stamp. A stamp that is old or says the calendar was not read means
@@ -125,8 +125,7 @@ def spans(things, now):
                 )
                 c, e = clock_of(said[0]), clock_of(said[1]) if len(said) > 1 else None
                 if c is None:
-                    out.append((at((0, 0)), at((23, 59)), t.get("title") or "an event"))
-                    continue
+                    continue  # a holiday or a day with no hour: a stream on it is seen by live_eye.py (DR-2653)
                 begin, end = at(c), at(e) if e else at(c)
                 if end < begin:
                     end += timedelta(days=1)
@@ -270,9 +269,8 @@ def selftest():
         }
     ]
     assert held(weekly, "2027-01-08T18:10") and not held(weekly, "2027-01-07T18:10")
-    assert held(
-        [{"title": "Conference", "day": "2027-02-01", "detail": "Through: 2027-02-03"}],
-        "2027-02-02T09:00",
+    assert not held([{"title": "New Year's Day", "day": "2027-01-01"}], "2027-01-01T12:00"), (
+        "a holiday with no hour holds nothing: a stream on it is seen by itself"
     )
     assert held(
         [{"title": "Movie", "starts_at": "2027-01-09T01:00:00+00:00", "minutes": 120}],
