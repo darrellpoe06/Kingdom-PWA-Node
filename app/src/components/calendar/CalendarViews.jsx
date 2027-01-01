@@ -17,6 +17,8 @@ import {
   timeline,
 } from '../../lib/live-calendar.js';
 import { DAY_NAMES, longDate } from '../../lib/church-calendar.js';
+import OpenRow from '../OpenRow.jsx';
+import { useOpenRow } from '../../lib/open-rows.js';
 import { motionBehavior } from '../../lib/gentle-motion.js';
 import { BTN, RING } from '../wall/wall-look.js';
 import { flags, timeWords } from './CalendarThing.jsx';
@@ -66,14 +68,18 @@ export function DayCards({ list, day, onPick, empty = 'Nothing on this day.' }) 
   const here = [...all.filter((o) => o.picture), ...all.filter((o) => !o.picture)]; // what has a flyer is met first
   const some = here[0]?.picture;
   const strip = useRef(null);
+  const [open, setOpen] = useOpenRow();
   if (!here.length) return <p className="text-base text-[#5A5751]">{empty}</p>;
   const slide = (by) => strip.current?.scrollBy?.({ left: by * strip.current.clientWidth * 0.8, behavior: motionBehavior() });
   return (
     <div data-testid="day-cards">
       {here.length > 1 && (
         <div className="flex items-center justify-between gap-2 mb-2">
-          <span className="text-base text-[#1A1815]">{here.length} on this day. Slide to see each.</span>
-          <span className="hidden sm:flex gap-2">
+          <span className="text-base text-[#1A1815]">
+            {here.length} on this day.{open ? '' : ' Slide to see each.'}
+          </span>
+          <OpenRow n={here.length} what={`what is on ${longDate(day)}`} open={open} setOpen={setOpen} className="ml-auto text-[#1A1815]" />
+          <span className={open ? 'hidden' : 'hidden sm:flex gap-2'}>
             <button type="button" aria-label="Back" className={`${BTN} focus:outline`} onClick={() => slide(-1)}>
               ←
             </button>
@@ -83,9 +89,13 @@ export function DayCards({ list, day, onPick, empty = 'Nothing on this day.' }) 
           </span>
         </div>
       )}
-      <ul ref={strip} className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2" aria-label={`What is on ${longDate(day)}`}>
+      <ul
+        ref={strip}
+        className={open ? 'flex flex-wrap gap-3 pb-2' : 'flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2'}
+        aria-label={`What is on ${longDate(day)}`}
+      >
         {here.map((o) => (
-          <li key={`${o.key}:${o.on}`} className={`snap-start shrink-0 ${here.length > 1 ? 'w-[78%] sm:w-72' : 'w-full sm:w-80'}`}>
+          <li key={`${o.key}:${o.on}`} className={`snap-start shrink-0 ${here.length > 1 ? `${open ? 'w-full' : 'w-[78%]'} sm:w-72` : 'w-full sm:w-80'}`}>
             <button
               type="button"
               className={`w-full h-full text-left flex flex-col bg-white text-[#1A1815] border border-[#1A1815] overflow-hidden ${RING} focus:outline`}
