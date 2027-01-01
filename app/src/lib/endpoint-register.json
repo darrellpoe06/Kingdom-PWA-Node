@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 466,
+    "tables": 468,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -3098,6 +3098,18 @@
       "definedIn": "infra/supabase/migrations-auto/0092-moore-showcase.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "speaker_plan_film_parts",
+      "definedIn": "infra/supabase/migrations-auto/0501-a-speakers-videos-come-too.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "speaker_plan_films",
+      "definedIn": "infra/supabase/migrations-auto/0501-a-speakers-videos-come-too.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "speaker_plan_pictures",
