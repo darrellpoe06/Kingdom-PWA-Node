@@ -1,4 +1,4 @@
-# DR-2658: The reader never waits for a voice to be made
+# DR-2668: The reader never waits for a voice to be made
 
 **Date:** 2027-01-01
 **Status:** Accepted

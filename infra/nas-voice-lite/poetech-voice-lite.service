@@ -15,7 +15,7 @@ WorkingDirectory=@SRC@
 ExecStart=@PYTHON@ @SRC@/voice_lite_server.py --port @PORT@ --home @HOME@
 Restart=on-failure
 RestartSec=5
-# Somebody is listening when this runs (DR-2658). What is made ahead of time runs last: nice 15 and up, in the server.
+# Somebody is listening when this runs (DR-2668). What is made ahead of time runs last: nice 15 and up, in the server.
 Nice=-5
 
 [Install]

@@ -42,7 +42,7 @@
 # Brakes (this is NOT the timer-driven class -- it does nothing until a browser
 # asks -- but a public door still needs bounds):
 #   * MAX_INFLIGHT concurrent syntheses; the (N+1)th waits GATE_WAIT_S
-#     for its turn, then gets 503 (DR-2658).
+#     for its turn, then gets 503 (DR-2668).
 #   * MAX_BODY bytes of request (a cloned voice carries a base64 sample;
 #     16 MB carries an imported minute-long WAV sample; DR-0721).
 #   * UPSTREAM_TIMEOUT seconds per synthesis; a hung studio hangs nobody.
@@ -75,7 +75,7 @@ NAS_CLONE_DEFAULT = os.environ.get("VOICE_NAS_CLONE_UPSTREAM", "http://127.0.0.1
 # again: a dark tower costs one 5-second probe a minute, never one per piece.
 STUDIO_RECHECK_S = float(os.environ.get("VOICE_STUDIO_RECHECK", "60"))
 MAX_INFLIGHT = int(os.environ.get("VOICE_MAX_INFLIGHT", "2"))
-# A third piece waits its turn this long before it is told busy: a reading asks for the next while two are being made (DR-2658).
+# A third piece waits its turn this long before it is told busy: a reading asks for the next while two are being made (DR-2668).
 GATE_WAIT_S = float(os.environ.get("VOICE_GATE_WAIT", "20"))
 # 16 MB (DR-0721): a cloned piece carries the whole recording as base64, and an
 # imported WAV sample of a minute is ~5 MB raw, ~7 MB encoded; 2 MB refused it.

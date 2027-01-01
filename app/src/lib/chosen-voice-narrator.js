@@ -49,7 +49,7 @@ const UNLOCK_WAV = silentWavDataUri(0.05);
 
 /** Sentences kept ready ahead of the one playing: the rest of the lesson, so nothing has to arrive once the app is left (DR-2533). */
 export const HOUSE_AHEAD = 600;
-/** And in a person's own voice, which the house makes as it goes: about five minutes' worth, two at a time (DR-2658). */
+/** And in a person's own voice, which the house makes as it goes: about five minutes' worth, two at a time (DR-2668). */
 export const MINE_AHEAD = 80;
 /** Sentences in one joined recording at most: about ten minutes, so a phone's memory is never asked for a whole book. */
 export const JOIN_MOST = 80;
@@ -322,7 +322,7 @@ export function createCloneNarrator({
     }
   }
 
-  let begun = null; // what was settled before the first word: which voice can read all of it with no waiting (DR-2658)
+  let begun = null; // what was settled before the first word: which voice can read all of it with no waiting (DR-2668)
   async function run(myGen) {
     if (!begun && typeof fetchClip.begin === 'function') {
       begun = Promise.resolve()

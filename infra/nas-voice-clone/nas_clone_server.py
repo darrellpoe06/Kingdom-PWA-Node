@@ -32,7 +32,7 @@
 #                   413 too long, 503 busy or not ready, 500 synthesis-failed.
 #
 # Brakes (request-driven, not the timer class; a door still has bounds):
-#   * TWO syntheses at a time (DR-2658); a third waits up to WAIT_S, then 503.
+#   * TWO syntheses at a time (DR-2668); a third waits up to WAIT_S, then 503.
 #   * MAX_CHARS per request (the reader sends pieces of ~200 characters).
 #   * SYNTH_TIMEOUT for Piper and ffmpeg; the converter runs under the same lock.
 #   * CACHE_MAX_BYTES of clips on disk, oldest pruned first; one embedding per
@@ -69,7 +69,7 @@ SYNTH_TIMEOUT = float(os.environ.get("VOICE_CLONE_TIMEOUT", "120"))
 WAIT_S = float(os.environ.get("VOICE_CLONE_WAIT", "90"))
 CACHE_MAX_BYTES = int(os.environ.get("VOICE_CLONE_CACHE_BYTES", str(300 * 1024 * 1024)))
 SPEED_MIN, SPEED_MAX = 0.5, 2.0
-# Two sentences at once, four threads each (DR-2658, measured on this box 2027-01-01: one sentence of 4.2 s takes 3.9 s alone;
+# Two sentences at once, four threads each (DR-2668, measured on this box 2027-01-01: one sentence of 4.2 s takes 3.9 s alone;
 # two together take 3.5 s plus Piper's 0.9 s, so the voice is made more than twice as fast as it is heard).
 TOGETHER = int(os.environ.get("VOICE_CLONE_TOGETHER", "2"))
 THREADS = 4

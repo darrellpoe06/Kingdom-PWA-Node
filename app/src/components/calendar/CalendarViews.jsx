@@ -7,6 +7,7 @@ import {
   clockWords,
   daysOf,
   faceOf,
+  flyersOf,
   hoursOf,
   laneOf,
   marks,
@@ -130,6 +131,7 @@ export function DayCards({ list, day, onPick, empty = 'Nothing on this day.' }) 
               )}
               <span className="block p-3">
                 <span className={`block text-lg font-semibold ${faded(o)}`}>{o.title}</span>
+                {o.said && <span className="block text-base">{o.said}</span>}
                 <span className="block text-base">{timeWords(o)}</span>
                 {o.place && <span className="block text-base">{o.place}</span>}
                 <span className="block text-sm text-[#5A5751]">{[laneOf(o), flags(o)].filter(Boolean).join(' · ')}</span>
@@ -200,7 +202,8 @@ export function MonthView({ list, day, today, onDay: pickDay, onPick }) {
                     if (!k) return <td key={j} className="border border-[#E8E4DC] bg-[#FAF8F4]" />;
                     const here = onDay(list, k);
                     const open = k === day && !shut;
-                    const flyer = here.find((o) => o.picture && !o.off)?.picture;
+                    const flyers = [...new Set(here.filter((o) => o.picture && !o.off).map((o) => o.picture))]; // every one put out for that day (DR-2667)
+                    const flyer = flyers[0];
                     return (
                       <td key={k} className="border border-[#E8E4DC] p-0 align-top h-px">
                         <button
@@ -217,14 +220,13 @@ export function MonthView({ list, day, today, onDay: pickDay, onPick }) {
                           </span>
                           {/* A phone held upright has no room for words: the flyer fills the square, or a bar for each thing. Tapped, it opens in words. */}
                           {flyer && (
-                            <img
-                              src={flyer}
-                              alt=""
-                              loading="lazy"
-                              decoding="async"
-                              data-flyer
-                              className={`${small} absolute inset-0 w-full h-full object-cover`}
-                            />
+                            <span
+                              className={`${small} absolute inset-0 grid ${flyers.length > 2 ? 'grid-cols-2' : ''} ${flyers.length > 1 ? 'grid-rows-2' : ''}`}
+                            >
+                              {flyers.slice(0, 4).map((src) => (
+                                <img key={src} src={src} alt="" loading="lazy" decoding="async" data-flyer className="w-full h-full min-h-0 object-cover" />
+                              ))}
+                            </span>
                           )}
                           {flyer && here.length > 1 && (
                             <span className={`${small} relative mt-auto self-end bg-white text-[#1A1815] text-sm font-semibold px-1`} aria-hidden="true">
@@ -385,6 +387,44 @@ export function HoursView({ list, look: which, day, today, clock, onDay: pickDay
       </div>
       <h3 className="text-lg font-semibold text-[#1A1815] mt-4 mb-2">{longDate(day)}</h3>
       <DayCards list={list} day={day} onPick={onPick} />
+    </div>
+  );
+}
+
+/** Every flyer the church put out, once each: what is coming, then what has been (DR-2667). */
+export function FlyersView({ list, today, onPick }) {
+  const { coming, been } = flyersOf(list, today);
+  if (!coming.length && !been.length) return <p className="text-base text-[#5A5751]">No flyers in this year.</p>;
+  const wall = (title, all) =>
+    all.length > 0 && (
+      <section key={title}>
+        <h3 className="text-lg font-semibold text-[#1A1815] mb-2">
+          {title} ({all.length})
+        </h3>
+        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {all.map(({ o, days }) => (
+            <li key={`${o.key}:${o.on}`}>
+              <button
+                type="button"
+                className={`w-full h-full text-left flex flex-col bg-white text-[#1A1815] border border-[#1A1815] overflow-hidden ${RING} focus:outline`}
+                onClick={() => onPick(o)}
+              >
+                <img src={o.picture} alt={faceOf(o).alt} loading="lazy" decoding="async" className="block w-full h-44 sm:h-64 object-contain bg-[#1A1815]" />
+                <span className="block p-2">
+                  <span className={`block text-base font-semibold ${faded(o)}`}>{o.said || o.title}</span>
+                  <span className="block text-sm">{longDate(o.on)}</span>
+                  {days > 1 && <span className="block text-sm">{days} days</span>}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  return (
+    <div className="space-y-5" data-testid="calendar-flyers">
+      {wall('Coming up', coming)}
+      {wall('What we have done', been)}
     </div>
   );
 }

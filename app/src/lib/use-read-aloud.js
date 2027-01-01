@@ -618,7 +618,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     const chunks = chunkForClips(clean);
     if (!chunks.length || typeof Audio === 'undefined') return false;
     trip().setPieces(chunks.length);
-    const now = await voiceForReading(voice, chunks.map((c) => forVoice(c.text)), { cache: deviceClipCache(), pace: rateRef.current }); // no waiting (DR-2658)
+    const now = await voiceForReading(voice, chunks.map((c) => forVoice(c.text)), { cache: deviceClipCache(), pace: rateRef.current }); // no waiting (DR-2668)
     if (gen !== readGenRef.current) return false;
     if (now.note) setNotice(now.note);
     voice = now.voice; if (readingPinRef.current) readingPinRef.current.key = voice;

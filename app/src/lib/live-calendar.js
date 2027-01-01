@@ -11,12 +11,14 @@ import { addDays, dateKey, dayOfWeek, decodeDetail, isDateKey, monthGrid, partsO
 import { CHURCH_TIME_ZONE, parseServiceTime } from './church-live.js';
 import { assetSrc } from './church-site.js';
 import { ministryName } from './church-ministries.js';
+import { PUT_OUT } from './church-flyers-put-out.js';
 
 /** What each kind is called, the group it sits under, and where it is changed ({ view, sub }), if that is somewhere else. */
 export const KINDS = Object.freeze({
   'church-event': { group: 'church', words: 'Church event' },
   weekly: { group: 'church', words: 'Weekly service', from: 'the church’s service times', open: { view: 'church', sub: 'home' } },
   announced: { group: 'church', words: 'Church event', from: 'the church’s announcements', open: { view: 'church', sub: 'home' } },
+  flyer: { group: 'church', words: 'Church event' },
   service: { group: 'church', words: 'Special service', from: 'Order of Service', open: { view: 'church', sub: 'program' } },
   movie: { group: 'church', words: 'Movie night', from: 'Movie Night', open: { view: 'church', sub: 'movies' } },
   serving: { group: 'church', words: 'Serving', from: 'Ministries', open: { view: 'church', sub: 'ministries' } },
@@ -235,7 +237,7 @@ const same = (a, b) => {
   const [few, many] = [telling(a), telling(b)].sort((x, y) => x.length - y.length);
   return few.length ? few.every((w) => many.includes(w)) : String(a).toLowerCase() === String(b).toLowerCase();
 };
-export function happening(things, services, from, to, announced = []) {
+export function happening(things, services, from, to, announced = [], flyers = services.length ? PUT_OUT : []) {
   const said = fromAnnounced(announced)
     .map((e) =>
       readThing({
@@ -272,7 +274,37 @@ export function happening(things, services, from, to, announced = []) {
       });
       if (t) out.push({ ...t, on: d, ends: d });
     }
-  return out.sort(byWhen);
+  return withFlyers(out, flyers, from, to).sort(byWhen);
+}
+/** Every flyer the church put out, on its day (DR-2667). An event that is there gains its flyer; one that is not gets its own card; none is shown twice. */
+function withFlyers(list, flyers, from, to) {
+  const out = [...list];
+  for (const f of flyers) {
+    if (f.day < from || f.day > to) continue;
+    const picture = `${SITE}sundays/${f.file}.webp`;
+    if (f.sunday) {
+      const i = out.findIndex((o) => o.kind === 'weekly' && o.on === f.day && SUNDAY_WORSHIP.test(o.title));
+      if (i >= 0 && !guestOf(out[i], out)) out[i] = { ...out[i], picture, said: f.title, note: [f.title, out[i].note].filter(Boolean).join('. ') };
+      continue;
+    }
+    const i = out.findIndex((o) => o.group === 'church' && o.kind !== 'weekly' && o.on === f.day && same(o.title, f.title));
+    if (i >= 0) {
+      if (!out[i].picture) out[i] = { ...out[i], picture };
+    } else if (!f.lent) {
+      const t = readThing({
+        kind: 'flyer',
+        id: `${f.file}-${f.day}`,
+        title: f.title,
+        day: f.day,
+        clock: f.clock,
+        clock_to: f.clockTo,
+        note: f.note,
+        off: f.off,
+      });
+      out.push({ ...t, picture, on: f.day, ends: f.day });
+    }
+  }
+  return out;
 }
 export const onDay = (list, day) => list.filter((o) => o.on <= day && o.ends >= day);
 
@@ -508,29 +540,43 @@ export { addDays, dayOfWeek, monthGrid, partsOf, weekStart };
 // face (DR-2666). Bible Study and the rest of the services show his whole portrait, and the church's seal stands for the church's other days.
 const SITE = `${import.meta.env?.BASE_URL || '/'}lovecorner/`;
 export const BISHOP = Object.freeze({ src: `${SITE}bishop-lloyd-e-gwin-1200.jpg`, alt: 'Bishop Lloyd E. Gwin, Senior Pastor', kind: 'person' });
-/** The office's own flyers, sent with its weekly emails, by the Sunday each was made for. One made later comes from the calendar itself. */
-export const SUNDAYS = Object.freeze({
-  '2026-10-18': 'Pastor Ken McCray, guest speaker',
-  '2026-11-01': '80th Church Anniversary and Community Day',
-  '2026-11-15': 'Battle Cry Sunday, in honor of Veterans Day',
-  '2026-11-22': 'Evangelist JaDawn Bryant, guest speaker, and Phil Bryant, guest artist',
-  '2026-11-29': 'Senior Assistant Pastor James Harden, morning message',
-  '2026-12-20': 'Church Sweater Sunday, Pastor Ken McCray, guest speaker',
-});
+const SUNDAY_WORSHIP = /sunday worship/i;
 export const SUNDAY = Object.freeze({
   src: `${SITE}sundays/sunday-worship-service.webp`,
   alt: 'Sunday Worship Service at 11:00 AM with Senior Bishop Lloyd E. Gwin, in person and online',
   kind: 'flyer',
 });
-const sundayOf = (day) => (SUNDAYS[day] ? { src: `${SITE}sundays/${day}.webp`, alt: `Sunday Worship Service flyer: ${SUNDAYS[day]}`, kind: 'flyer' } : SUNDAY);
+const sundayOf = (day) => {
+  const f = PUT_OUT.find((x) => x.sunday && x.day === day);
+  return f ? { src: `${SITE}sundays/${f.file}.webp`, alt: `Sunday Worship Service flyer: ${f.title}`, kind: 'flyer' } : SUNDAY;
+};
+// Whatever is set for that same hour, a guest, has the say over what a service shows.
+const guestOf = (o, sameDay) =>
+  sameDay.find((x) => x.kind === 'church-event' && x.picture && !x.off && x.clock && x.clock === o.clock && (x.on || x.day) === (o.on || o.day));
 export const SEAL = Object.freeze({ src: `${SITE}love-corner-experience-logo-512.png`, alt: '', kind: 'seal' });
 
 /** Pure. The picture a card shows: its own flyer; else, for a service, the flyer of whatever is set for that same hour (a guest); else that Sunday's own; else the Bishop. */
 export function faceOf(o, sameDay = []) {
-  if (o.picture) return { src: o.picture, alt: `Flyer for ${o.title}`, kind: 'flyer' };
+  if (o.picture) return { src: o.picture, alt: `Flyer for ${o.title}${o.said ? `: ${o.said}` : ''}`, kind: 'flyer' };
   if (o.kind === 'weekly') {
-    const guest = sameDay.find((x) => x.kind === 'church-event' && x.picture && !x.off && x.clock && x.clock === o.clock);
-    return guest ? { src: guest.picture, alt: `Flyer for ${guest.title}`, kind: 'flyer' } : /sunday worship/i.test(o.title) ? sundayOf(o.on || o.day) : BISHOP;
+    const guest = guestOf(o, sameDay);
+    return guest ? { src: guest.picture, alt: `Flyer for ${guest.title}`, kind: 'flyer' } : SUNDAY_WORSHIP.test(o.title) ? sundayOf(o.on || o.day) : BISHOP;
   }
   return o.group === 'church' ? SEAL : null;
+}
+
+/** Every flyer once: { o, days }. What is coming first, soonest at the top; then what has been, latest at the top (DR-2667). */
+export function flyersOf(list, today) {
+  const by = new Map();
+  for (const o of list) {
+    if (!o.picture || o.group !== 'church') continue;
+    if (!by.has(o.picture)) by.set(o.picture, []);
+    by.get(o.picture).push(o);
+  }
+  const all = [...by.values()].map((os) => {
+    const next = os.find((o) => o.ends >= today && !o.off);
+    return { o: next || os.at(-1), days: new Set(os.map((o) => o.on)).size, next: !!next };
+  });
+  const when = (a, b) => a.o.on.localeCompare(b.o.on);
+  return { coming: all.filter((x) => x.next).sort(when), been: all.filter((x) => !x.next).sort((a, b) => when(b, a)) };
 }
