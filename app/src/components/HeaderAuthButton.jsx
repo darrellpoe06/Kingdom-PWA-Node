@@ -41,7 +41,7 @@
 // `door` (TLC's public door) the chip is exactly what it was.
 // =============================================================================
 import React, { useEffect, useRef, useState } from 'react';
-import { onAuthChange, signOut } from '../lib/supabase.js';
+import { onAuthChange, signOut, signOutHere } from '../lib/supabase.js';
 import AuthModal from './AuthModal.jsx';
 import Modal from './Modal.jsx';
 import MyProfile from './MyProfile.jsx';
@@ -102,7 +102,7 @@ function DoorAccount({ door, compact, session, profile, profileOpen, setProfileO
     if (to.dialog === 'profile') { setProfileOpen(true); return; }
     close();
     if (to.sheet === 'personalize') { setPersonalizeOpen(true); return; }
-    if (to.signOut) { try { signOut(); } catch (_) { /* ignore */ } return; }
+    if (to.signOut) { try { (to.every ? signOut : signOutHere)(); } catch (_) { /* ignore */ } return; }
     if (to.view) {
       if (to.churchView && door.setChurchView) door.setChurchView(to.churchView);
       if (door.setView) door.setView(to.view);
@@ -201,13 +201,16 @@ export default function HeaderAuthButton({ door = null, compact = false } = {}) 
           <span className="truncate font-semibold" style={{ maxWidth: '9rem' }}>{name}</span>
           {!hasPicture && <span className="text-[#B85838]" aria-hidden="true">+ photo</span>}
         </button>
-        <button type="button" onClick={() => { try { signOut(); } catch (_) { /* ignore */ } }} className={BTN}>
+        <button type="button" onClick={() => { try { signOutHere(); } catch (_) { /* ignore */ } }} className={BTN}>
           Log out
         </button>
         <Modal open={profileOpen} onClose={() => setProfileOpen(false)} label="My profile">
           <div className="p-4 bg-white text-[#1A1815]">
             <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold mb-2">My profile · picture, name, house, ministries, testimony</div>
             <MyProfile initialName={name} />
+            <button type="button" onClick={() => { try { signOut(); } catch (_) { /* ignore */ } }} className={`${BTN} mt-4 min-h-[44px]`}>
+              Log out of every app on this device
+            </button>
           </div>
         </Modal>
       </div>

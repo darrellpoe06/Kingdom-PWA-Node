@@ -6490,6 +6490,22 @@
       "notes": "From a run of Darrell's messages on 2026-11-10 after DR-1384 shipped."
     },
     {
+      "id": "each-app-signs-out",
+      "date": "2027-01-01",
+      "task": "Each app signs out on its own; Google sign-in with no secret",
+      "drs": [
+        "DR-2642",
+        "DR-2521"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 20,
+      "notes": ""
+    },
+    {
       "id": "l618-the-word-was-made-flesh",
       "date": "2026-12-24",
       "task": "L618 lesson from app row de62ed99",

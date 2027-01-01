@@ -58,6 +58,7 @@ vi.mock('../lib/supabase.js', () => {
       return () => {};
     },
     signOut: vi.fn(async () => {}),
+    signOutHere: vi.fn(async () => {}),
   };
 });
 vi.mock('../lib/profiles-sync.js', async (orig) => ({
@@ -290,7 +291,8 @@ const ROWS = {
   all: { opens: 'the All features sheet', check: () => expect(q('[data-testid="lch-all-features"]')).toBeTruthy() },
   personalize: { opens: 'the Personalize sheet', check: () => expect(q('[data-testid="lch-personalize-sheet"]')).toBeTruthy() },
   admin: { opens: 'the Admin view', check: () => expect(q('[data-testid="view-admin"]')).toBeTruthy() },
-  logout: { opens: 'sign-out', check: (spies) => expect(spies.signOut).toHaveBeenCalled() },
+  logout: { opens: 'sign-out of this app', check: (spies) => (expect(spies.signOutHere).toHaveBeenCalled(), expect(spies.signOut).not.toHaveBeenCalled()) },
+  'logout-all': { opens: 'sign-out of every app', check: (spies) => expect(spies.signOut).toHaveBeenCalled() },
 };
 
 describe('the menu under the picture', () => {
@@ -304,15 +306,16 @@ describe('the menu under the picture', () => {
 
   for (const [id, row] of Object.entries(ROWS)) {
     it(`${id} opens ${row.opens}`, async () => {
-      const { signOut } = await import('../lib/supabase.js');
+      const { signOut, signOutHere } = await import('../lib/supabase.js');
       signOut.mockClear();
+      signOutHere.mockClear();
       await openMenu();
       const bellBtn = q('[data-testid="lch-bell"] button');
       const bell = vi.fn();
       if (bellBtn) bellBtn.addEventListener('click', bell);
       click(q(`[data-testid="lch-menu-${id}"]`));
       await settle();
-      row.check({ bell, signOut });
+      row.check({ bell, signOut, signOutHere });
     });
   }
 

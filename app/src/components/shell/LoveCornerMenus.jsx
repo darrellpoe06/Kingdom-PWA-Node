@@ -17,7 +17,7 @@ import HelpButton from '../HelpButton.jsx';
 import AppDoorControls from '../AppDoorControls.jsx';
 import { ChurchGivePanel } from '../ChurchGiving.jsx';
 import UiIcon from '../UiIcon.jsx';
-import { signOut } from '../../lib/supabase.js';
+import { signOut, signOutHere } from '../../lib/supabase.js';
 import { churchTabGroups, CHURCH_TAB_ICONS } from '../../lib/church-tabs.jsx';
 import { requestChurchHomeSection } from '../../lib/church-home-section.js';
 import { LEARN_SHELF } from '../../lib/learn-shelf.js';
@@ -78,6 +78,15 @@ export function ProfileMenu({
   const who = isOffice ? 'Church office' : 'Member';
   // The rows as data, drawn by the shared frame (AccountMenu, DR-1600): the
   // PoeTech door's picture uses the same frame with its own rows.
+  // Log Out leaves this app; the row under it leaves every app on the device (DR-2642).
+  const leave = (out) => {
+    try {
+      out();
+    } catch (_) {
+      /* ignore */
+    }
+    onClose();
+  };
   const rows = [
     { key: 'profile', label: 'My Profile', onSelect: () => setProfileOpen(true) },
     { key: 'church', label: 'My Church', chip: isOffice ? 'office' : null, onSelect: () => onGo('my-record') },
@@ -103,19 +112,8 @@ export function ProfileMenu({
     { key: 'all', label: 'Share Our App · Install · Help', onSelect: onAll },
     { key: 'personalize', label: 'Appearance & Accessibility', onSelect: onPersonalize },
     ...(canAdmin ? [{ key: 'admin', label: 'Admin', onSelect: onAdmin }] : []),
-    {
-      key: 'logout',
-      label: 'Log Out',
-      out: true,
-      onSelect: () => {
-        try {
-          signOut();
-        } catch (_) {
-          /* ignore */
-        }
-        onClose();
-      },
-    },
+    { key: 'logout', label: 'Log Out', out: true, onSelect: () => leave(signOutHere) },
+    { key: 'logout-all', label: 'Log out of every app on this device', out: true, onSelect: () => leave(signOut) },
   ];
   return (
     <>

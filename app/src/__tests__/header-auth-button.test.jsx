@@ -18,7 +18,8 @@ const signOutSpy = vi.fn();
 vi.mock('../lib/supabase.js', () => ({
   default: {},
   onAuthChange: (cb) => { cb(currentSession); return () => {}; },
-  signOut: (...a) => signOutSpy(...a),
+  signOut: vi.fn(),
+  signOutHere: (...a) => signOutSpy(...a),
 }));
 // AuthModal is heavy (focus trap, supabase auth UI); stub it to a marker so this
 // test stays about the button, not the modal.
@@ -71,7 +72,7 @@ describe('HeaderAuthButton — obvious top-right Log in / Log out', () => {
     expect(container.querySelector('[data-testid="auth-modal"]')).toBeTruthy();
   });
 
-  it('signed IN: shows "Log out" and calls signOut on click', () => {
+  it('signed IN: shows "Log out" and signs out of this app on click', () => {
     currentSession = { user: { email: 'someone@example.com' } };
     mount();
     const btn = button(/^log out$/i);

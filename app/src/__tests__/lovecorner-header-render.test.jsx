@@ -47,6 +47,7 @@ vi.mock('../lib/supabase.js', () => {
       return () => {};
     },
     signOut: vi.fn(async () => {}),
+    signOutHere: vi.fn(async () => {}),
   };
 });
 vi.mock('../lib/profiles-sync.js', () => ({
@@ -137,7 +138,7 @@ describe('the header bar', () => {
     const menu = q('[data-testid="lch-profile-menu"]');
     expect(menu).toBeTruthy();
     expect(menu.textContent).toContain('Darrell');
-    for (const id of ['profile', 'church', 'notifications', 'subscription', 'contact', 'give', 'all', 'personalize', 'admin', 'logout']) {
+    for (const id of ['profile', 'church', 'notifications', 'subscription', 'contact', 'give', 'all', 'personalize', 'admin', 'logout', 'logout-all']) {
       expect(q(`[data-testid="lch-menu-${id}"]`), id).toBeTruthy();
     }
     click(q('[data-testid="lch-menu-church"]'));

@@ -23,11 +23,13 @@
 //     ("…/poetech-app/#access_token=…") boots the user straight in
 // =============================================================================
 
+import { googleAddress, googleDirectHere } from './google-direct.js';
 import { createClient } from '@supabase/supabase-js';
 import { ownChannels } from './own-channel.js';
 import { createFailoverFetch } from './sb-failover.js';
 import { resolveAuthSession, isPossibleLogout } from './auth-session-guard.js';
-import { recordSignOut } from './sign-out-record.js';
+import { recordSignOut, SIGN_OUT_CAUSES } from './sign-out-record.js';
+import { deafWhenLeft, enterAllDoors, hereDoor, keepsPerDoor, leaveDoor, leftHere } from './door-session.js';
 import { resolveSupabaseConfig, currentHostname, purgePreviewForeignState } from './preview-isolation.js';
 import { normalizePhone, formatPhoneDisplay } from './phone-number.js';
 import { signupApp } from './app-doors.js';
@@ -85,7 +87,7 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     // and nothing red. Undefined here is not a downgrade: supabase-js falls
     // back to its own in-memory store, which is the right thing in every
     // context that has no browser to persist to.
-    storage: (typeof window !== 'undefined' && window.localStorage) ? window.localStorage : undefined,
+    storage: (typeof window !== 'undefined' && window.localStorage) ? keepsPerDoor(window.localStorage) : undefined, // each app can be left on its own (DR-2642)
 
     // Refresh the access token automatically in the background so a phone
     // left signed-in for a week still has a valid token when picked up.
@@ -140,6 +142,7 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   },
 });
 ownChannels(supabase); // a second watcher of a list hears its changes too
+deafWhenLeft(supabase); // another app renewing its sign-in is not a sign-in here (DR-2642)
 
 
 // -----------------------------------------------------------------------------
@@ -449,6 +452,10 @@ export async function promoteEmailToLogin(email) {
  * without a Google account.
  */
 export async function signInWithGoogle() {
+  if (googleDirectHere()) {
+    window.location.assign(await googleAddress()); // no secret, and back to this very page (DR-2521)
+    return { data: {}, error: null };
+  }
   const redirectTo = window.location.origin + window.location.pathname;
   return supabase.auth.signInWithOAuth({
     provider: 'google',
@@ -524,6 +531,7 @@ export function readPersistedSession(store, ownKey) {
   // THE FAMILY SAMPLE HAS NO SESSION (DR-1638): a family member's real sign-in
   // stays stored, but the sample tab never reads it into the app.
   if (!store && SUPABASE_ISOLATED && !SUPABASE_CONFIG.preview) return null;
+  if (!store && leftHere()) return null; // signed out of this app, still signed in to the others (DR-2642)
   try {
     const ls = store || (typeof window !== 'undefined' ? window.localStorage : null);
     if (!ls || typeof ls.length !== 'number') return null;
@@ -623,8 +631,21 @@ export function isDeliberateSignOutActive(now = Date.now()) {
 /** Sign-out ends this device's session only (DR-1779). Exported for tests. */
 export const SIGN_OUT_SCOPE = 'local';
 
-/** Sign the user out. Returns the supabase-js result. */
+/**
+ * Sign out of the app you are in, and only it (DR-2642). The other apps on this
+ * device stay signed in. The page opens again signed out.
+ */
+export function signOutHere({ reload = () => window.location.reload() } = {}) {
+  forgetAllKept();
+  if (!leaveDoor(hereDoor())) return signOut().then(reload, reload); // a phone that keeps nothing: the whole way out
+  recordSignOut({ cause: SIGN_OUT_CAUSES.mine });
+  reload();
+  return Promise.resolve();
+}
+
+/** Sign the user out of every app on this device. Returns the supabase-js result. */
 export async function signOut() {
+  enterAllDoors(); // no app is left remembering an old goodbye
   forgetAllKept(); // a shared phone keeps nothing of the person who left (DR-2452)
   // Open the window BEFORE calling signOut() so the SIGNED_OUT event it emits
   // is treated as deliberate by every subscriber (no recovery attempt).
