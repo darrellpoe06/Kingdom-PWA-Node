@@ -18,7 +18,7 @@ Both forms (Give clothes, and What came in) had one empty box for what it is and
 
 ## Decision
 
-1. **Tap what it is, then the size.** 32 things to begin with. The sizes change with the thing and with who it is for: waists for pants, shoe sizes for shoes, months for a baby.
+1. **Tap what it is, then the size.** 33 things to begin with. The sizes change with the thing and with who it is for: waists for pants, shoe sizes for shoes, months for a baby.
 2. **Typing still works.** It narrows the list, and anything not on the list is kept as it was typed.
 3. **The ministry changes the list:** Clothes, then "Change the list". Add a thing, say how it is sized, take one off, add or take off a size. Each change is kept at once and everybody who gives sees it.
 4. **Two people changing it at once never write over each other.** The second is shown the newer list.
