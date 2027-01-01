@@ -20,6 +20,10 @@
 2. Each cycle the house picks up any of the twelve it does not have, and keeps one only when the name, the size and the fingerprint are right.
 3. The voices themselves are put on the shelf directly and are never in this repository.
 
+## Impact
+
+The twelve voices of our family can be chosen again on every phone. The files stay off the public repository.
+
 ## Gaps
 
 | Where | What | Next |
