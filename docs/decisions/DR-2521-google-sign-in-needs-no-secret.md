@@ -46,3 +46,5 @@ People use the account they already have, and nobody has to carry a secret.
 ## Verification
 
 `google-sign-in-works.test.js`.
+
+**Turned on 2027-01-01, 10:45 AM Central,** on Darrell’s yes: the project “The Love Corner”, one public key, five return addresses, published. The NAS fills the key in by itself where none was set (`install.sh`). To turn it off, set `GOOGLE_ENABLED=false` there; that stands. What we keep is said at poetech.us/privacy; the attorney’s full policy is still to come.
