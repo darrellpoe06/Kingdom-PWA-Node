@@ -21,6 +21,8 @@
 // cannot open means "not cached", never a broken reading.
 // =============================================================================
 
+import { sayNames } from './say-names.js';
+
 /** The models behind the NAS voices (infra/nas-voice-lite/install.sh). */
 export const LITE_MODELS = Object.freeze({ male: 'en_US-ryan-medium', female: 'en_US-amy-medium' });
 export const CAP_KEY = 'poe-voice-cache-cap-mb';
@@ -83,9 +85,22 @@ export function clipKey({ voice = 'male', model, text, speed = 1 }) {
   const m = model || LITE_MODELS[voice] || voice;
   const sp = Number(speed);
   const pace = Number.isFinite(sp) && sp > 0 && sp !== 1 ? `|@${sp}` : '';
-  const s = `${voice}|${m}${pace}|${String(text || '').replace(/\s+/g, ' ').trim()}`;
-  return `v1-${cyrb53(s, 1)}${cyrb53(s, 2)}`;
+  const keyOf = (t) => {
+    const s = `${voice}|${m}${pace}|${t.replace(/\s+/g, ' ').trim()}`;
+    return `v1-${cyrb53(s, 1)}${cyrb53(s, 2)}`;
+  };
+  // A sentence whose names are now said right is a new sentence (DR-2621). The one kept before is remembered
+  // beside it: it still plays where the voice cannot be reached, so nobody's saved lesson goes quiet.
+  const written = String(text || '');
+  const said = sayNames(written, voice);
+  const key = keyOf(said);
+  if (said !== written) OLDER.set(key, keyOf(written));
+  return key;
 }
+const OLDER = new Map();
+/** The key this sentence was kept under before its names were said right, or ''. */
+export const olderKey = (key) => OLDER.get(key) || '';
+const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 
 export function loadCapMb(storage) {
   try {
@@ -229,7 +244,8 @@ export function createClipCache({ backend, capBytes, now = () => Date.now(), sch
   const api = {
     async get(key) {
       try {
-        const blob = await store.get(key);
+        let blob = await store.get(key);
+        if (!blob && olderKey(key) && offline()) { key = olderKey(key); blob = await store.get(key); }
         // The clip goes to the player NOW; "last played" is written in a batch.
         if (blob) queueTouch(key);
         return blob || null;
@@ -346,7 +362,7 @@ export function createClipCache({ backend, capBytes, now = () => Date.now(), sch
         const all = await store.list();
         const byKey = new Map(all.map((m) => [m.key, m]));
         let saved = 0; let bytes = 0;
-        for (const k of keys) { const m = byKey.get(k); if (m) { saved += 1; bytes += m.bytes || 0; } }
+        for (const k of keys) { const m = byKey.get(k) || byKey.get(olderKey(k)); if (m) { saved += 1; bytes += m.bytes || 0; } }
         return { saved, total: keys.length, bytes };
       } catch { return { saved: 0, total: keys.length, bytes: 0 }; }
     },
@@ -460,7 +476,11 @@ export function createClipSource({ keys, fetchBlob, cache, makeUrl, isAudio = lo
         await forget(i); // a kept blob that is not audio is dropped, and the piece asked for again
       }
       const got = await fromNetwork(i, timeoutMs);
-      if (!got || got.error || !got.blob) return { error: (got && got.error) || 'voice-lite-empty' };
+      if (!got || got.error || !got.blob) {
+        const before = olderKey(keys[i]) ? await cache.get(olderKey(keys[i])) : null;
+        if (before && (await isAudio(before))) return { url: makeUrl(before), cached: true };
+        return { error: (got && got.error) || 'voice-lite-empty' };
+      }
       return { url: makeUrl(got.blob) };
     },
     /**

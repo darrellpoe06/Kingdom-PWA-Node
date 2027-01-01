@@ -34,3 +34,9 @@ export const FAMILY_VOICES = Object.freeze({
 });
 /** Every voice that is ours, wherever it is spoken. */
 export const OUR_VOICES = Object.freeze({ ...FAMILY_VOICES, ...DEVICE_VOICES });
+
+/** The order every voice list is drawn in: our family first (DR-2539). A group that is not named here is still drawn, last. */
+export const VOICE_GROUPS = Object.freeze(['Our family', 'Default', 'Your voices', 'Voices & accents']);
+/** The groups that have something in them, in that order. None is ever dropped: that hid the family's twelve (DR-2621). */
+export const voiceGroupsIn = (groups) =>
+  [...VOICE_GROUPS, ...Object.keys(groups || {}).filter((g) => !VOICE_GROUPS.includes(g))].filter((g) => groups && groups[g] && groups[g].length);

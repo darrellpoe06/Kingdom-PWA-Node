@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildCast, castVoiceURI, castPitch } from './scripture-voice-cast.js';
 import { myPhoneVoice } from './whose-voice.js';
 import { segmentText, loadTTSPrefs, subscribeTTSPrefs, saveTTSRate, clampRate } from './tts.js';
+import { toSpokenForm } from './speech-text.js';
 
 /**
  * A pure, injectable cast player, HARDENED like the main engine (DR-0138 — the
@@ -116,11 +117,15 @@ export function createCastPlayer({ synth, Utterance }) {
         if (i >= segs.length) { playing = false; _current = null; at = -1; if (onDone) onDone(); return; }
         at = i;
         note(i);
-        const u = new Utterance(segs[i].text);
+        // "3rd John chapter 1 verse 5", never "3 John" (DR-2621). The page keeps its own letters, so a place in
+        // the spoken words is carried back to the same place in the written ones.
+        const spoken = toSpokenForm(segs[i].text) || segs[i].text;
+        const onPage = segs[i].text.length / spoken.length;
+        const u = new Utterance(spoken);
         // The device's one speed (DR-1575), read as each piece starts.
         const r = typeof rate === 'function' ? Number(rate()) : Number(rate);
         if (Number.isFinite(r) && r > 0) u.rate = r;
-        if (onBoundary) u.onboundary = (e) => { if (run === gen) { try { onBoundary(i, Number(e && e.charIndex) || 0); } catch (_) { /* ignore */ } } };
+        if (onBoundary) u.onboundary = (e) => { if (run === gen) { try { onBoundary(i, Math.round((Number(e && e.charIndex) || 0) * onPage)); } catch (_) { /* ignore */ } } };
         const v = typeof voiceForKey === 'function' ? voiceForKey(segs[i].voice) : null;
         // voiceForKey may return a plain voice OR { voice, pitch } — the pitch is
         // the prosody diversifier for one-voice devices (a man reads LOW even when
