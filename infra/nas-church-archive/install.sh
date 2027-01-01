@@ -12,26 +12,24 @@
 # day the office's own picture filled. The house does the whole pass now:
 #   1. collect  read the church's public website with the app's own parser
 #   2. keep     each new picture into the private church-archive bucket + a row
-#   3. pull     the kept calendars and flyers not yet read onto the calendar
-#   4. read     each one ONCE into dated events (vision model), checked
-#   5. file     the events on their days (church_calendar_keep_read, 0343)
+#   3. read     the month, the flyers and the week's study sheet, with
+#               Tesseract in a container of the house's own (DR-2630). Free:
+#               no outside service, no key. The paid reader of DR-1644 is gone.
+#   4. file     each on its day (calendar_gather, 0486) and the sheet in its
+#               place (study_sheet_put, 0487). What a person changed or took
+#               off is left as they left it.
 #
 # BRAKES.
-#   budget  stamp-gated to one pass per 6 hours (4/day). Per step: collect 60 s,
-#           keep 90 s, pull 45 s, read 210 s (at most 3 pictures a pass, 60 s a
-#           request, stop after 2 failures with nothing read), file 45 s --
-#           450 s, under the 480 s each rider gets. A picture is read once ever
-#           (church_calendar_reads), so the model is asked once per picture the
-#           office posts; the backlog (Wayback, uploads) drains 3 a pass.
+#   budget  stamp-gated to one pass per 6 hours, 2 on Wednesdays. Per step:
+#           collect 60 s, keep 90 s, read 200 s, file 45 s -- 395 s, under the
+#           480 s each rider gets. The first pass makes the container instead
+#           of reading (280 s), and the next comes 15 minutes later.
 #   lock    the nas-loops runner's lock and cycle timeout above this rider,
 #           and a lock directory on this pass (a second pass that finds it skips;
 #           one older than an hour is stale and taken over).
 #   stop    services.json "enabled": false (a PR) stops the whole pass;
 #           CHURCH_CALENDAR_READ=off in church-archive.env stops only the read
-#           (pictures are still kept). No key file = the read is a named no-op.
-# The Anthropic key is the file the NAS lesson builder already reads
-# (/volume1/PoeTech/secrets/anthropic-api-key.txt); it is handed to the reader
-# in its environment and never printed.
+#           (pictures are still kept).
 set -u
 
 REPO="${POETECH_REPO:-/volume1/PoeTech/repos/Kingdom-PWA-Node}"
@@ -39,7 +37,9 @@ DIR="$REPO/infra/nas-church-archive"
 STATE="$DIR/state"
 STAMP="$STATE/church-archive.last"
 EVERY_SECONDS="${CHURCH_ARCHIVE_EVERY_SECONDS:-21600}"
-KEY_FILE="${CHURCH_ARCHIVE_KEY_FILE:-/volume1/PoeTech/secrets/anthropic-api-key.txt}"
+# Wednesday is Bible Study: the week's sheet goes up that day, so it is looked for every two hours.
+[ "$(date +%u)" = 3 ] && [ "$EVERY_SECONDS" -gt 7200 ] && EVERY_SECONDS=7200
+EYES="poetech/church-days:1"
 mkdir -p "$STATE"
 [ -f "$DIR/church-archive.env" ] && . "$DIR/church-archive.env"
 
@@ -58,6 +58,12 @@ PY=$(command -v python3 2>/dev/null || true)
 if [ -z "$NODE" ] || [ -z "$PY" ]; then
   echo "church-archive: node or python3 not found on the NAS -- nothing done" >&2
   exit 4
+fi
+# DSM keeps docker off the PATH of a non-login shell; plain when it may be used, sudo -n when it is granted.
+BIN=${DOCKER_BIN:-$(command -v docker 2>/dev/null || true)}
+DOCKER="$BIN"
+if [ -n "$BIN" ] && ! "$BIN" ps >/dev/null 2>&1; then
+  if sudo -n "$BIN" ps >/dev/null 2>&1; then DOCKER="sudo -n $BIN"; else DOCKER=""; fi
 fi
 # Stamp BEFORE the pass: a failing pass is retried on the next slot, never
 # every 15 minutes (the budget holds on failure too).
@@ -92,20 +98,22 @@ trap 'rm -rf "$T" "$LOCK"' EXIT
   if [ -f "$T/archive/manifest.json" ]; then
     step keep 90 "$PY" infra/nas-church-archive/church_archive_keep.py "$T/archive"
   fi
-  step pull 45 "$PY" infra/nas-church-archive/church_calendar_reads.py pull "$T/reads" --max 3
   if [ "${CHURCH_CALENDAR_READ:-on}" = "off" ]; then
     echo "church-archive: reading is OFF (CHURCH_CALENDAR_READ=off); pictures are still kept" >> "$LOG"
-  elif [ ! -r "$KEY_FILE" ]; then
-    echo "church-archive: no Anthropic key file at $KEY_FILE -- pictures kept, none read" >> "$LOG"
+  elif [ -z "$DOCKER" ]; then
+    echo "church-archive: docker not found -- pictures kept, none read" >> "$LOG"
+  elif ! $DOCKER image inspect "$EYES" >/dev/null 2>&1; then
+    # The first time only: the eyes are made, and the next pass reads with them, soon.
+    step eyes 280 $DOCKER build -q -t "$EYES" infra/nas-church-archive
+    echo "$((now - EVERY_SECONDS + 900))" > "$STAMP"
   else
-    ANTHROPIC_API_KEY=$(cat "$KEY_FILE"); export ANTHROPIC_API_KEY
-    CHURCH_CALENDAR_READ_MAX=3; CHURCH_CALENDAR_READ_TIMEOUT_MS=60000
-    export CHURCH_CALENDAR_READ_MAX CHURCH_CALENDAR_READ_TIMEOUT_MS
-    step read 210 "$NODE" scripts/church-calendar-read.mjs "$T/reads"
-    unset ANTHROPIC_API_KEY
-  fi
-  if [ -f "$T/reads/reads.json" ]; then
-    step file 45 "$PY" infra/nas-church-archive/church_calendar_reads.py file "$T/reads"
+    timeout 200 $DOCKER run --rm --memory 700m --cpus 2 -v "$REPO/scripts/church-days:/days:ro" "$EYES" python /days/read_days.py --site > "$T/days.json" 2>> "$LOG"
+    s=$?
+    if [ "$s" -eq 0 ]; then
+      step file 45 "$PY" infra/nas-church-archive/church_days_file.py "$T/days.json"
+    else
+      echo "NOT READ: the days did not read (exit $s); the calendar stands as it was" >> "$LOG"; [ "$rc" -eq 0 ] && rc=$s
+    fi
   fi
   exit "$rc"
 )
