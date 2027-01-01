@@ -15,8 +15,8 @@ He asked for a lesson on the network loop: how it shut the church’s network do
 
 ## Decision
 
-1. **Told from the record of the day** (December 30, 2026): both booth computers unreachable by 3:57 PM; Darrell found two loops on the top switch, pulled the cables and restarted both switches; answering again at 4:09 PM; the offices after that. The technician’s part is Darrell’s account. Which ports were used was not written down, and the lesson says so.
-2. **The technician is not named**, and neither are makes, models or addresses.
+1. **Told from the record of the day** (December 30, 2026): both booth computers unreachable by 3:57 PM; Brother Clifton found two loops on the top switch, pulled the cables and restarted both switches; answering again at 4:09 PM; the offices after that. That account is Darrell’s. Which ports were used was not written down, and the lesson says so.
+2. **Corrected 2027-01-01, in Darrell’s words (“Give credit where credit is due”):** the team talked it over in Bishop Gwin’s office, an AI was asked, Darrell raised the loop, and Brother Clifton went upstairs and found it. Who put the cable in is not told, and neither are makes, models or addresses.
 3. **The sound board was a different fault.** It was already off the network at 3:21 PM, before the loop. The lesson teaches that instead of blaming the loop.
 4. **Its own angle (DR-0610):** the circle and the turn. L537 (one offering), L549 (restoring in meekness) and L613 (testing what we hear) are named once and not taught again. No earlier lesson file held Deuteronomy 2:3.
 5. **Read in place:** the forty years were a judgment for unbelief (Hebrews 3:19) and Achan was found because of sin (Joshua 7). The cable was a mistake. The lesson says each.

@@ -323,7 +323,7 @@ describe('the page', () => {
     await press(button('Save'));
     expect(el('[role="alert"]').textContent).toBe('Give it a name.');
     await type('What is it?', 'Sectionals');
-    await press([...document.querySelectorAll('input[type=radio]')][1]);
+    await press([...document.querySelectorAll('input[type=radio]')][2]);
     await press(button('Save'));
     expect(io.saveThing.mock.calls[0][0]).toMatchObject({ title: 'Sectionals', area: 'choir', who: 'team', day: NOW });
     expect(io.saveThing.mock.calls[0][1]).toEqual({ id: null, instance: 'c', church: true });

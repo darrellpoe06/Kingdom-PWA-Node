@@ -28,7 +28,7 @@ import json
 import os
 import re
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "state")
@@ -56,7 +56,7 @@ def chicago(utc):
         first = datetime(y, m, 1)
         return 1 + (6 - first.weekday()) % 7 + 7 * (n - 1)
 
-    naive = utc.astimezone(timezone.utc).replace(tzinfo=None)
+    naive = utc.astimezone(UTC).replace(tzinfo=None)
     on = datetime(naive.year, 3, nth(naive.year, 3, 2), 8)
     off = datetime(naive.year, 11, nth(naive.year, 11, 1), 7)
     return naive - timedelta(hours=5 if on <= naive < off else 6)
@@ -111,13 +111,16 @@ def spans(things, now):
                 continue
             starts = t.get("starts_at")
             if starts:
-                begin = chicago(datetime.fromisoformat(starts.replace("Z", "+00:00")))
+                # The house runs an older Python, which does not read a trailing Z.
+                begin = chicago(datetime.fromisoformat(starts.replace("Z", "+00:00")))  # noqa: FURB162
                 if begin.date() != day:
                     continue
                 end = begin + timedelta(minutes=t.get("minutes") or 0)
             elif falls_on(t, day):
                 m = re.search(r"Time: ([^\n]+)", t.get("detail") or "")
-                said = re.split(r"\s*[\u2013-]\s*", t.get("clock") or (m.group(1) if m else ""))
+                said = re.split(
+                    r"\s*[\u2013-]\s*", t.get("clock") or (m.group(1) if m else "")
+                )
                 c, e = clock_of(said[0]), clock_of(said[1]) if len(said) > 1 else None
                 if c is None:
                     out.append((at((0, 0)), at((23, 59)), t.get("title") or "an event"))
@@ -186,7 +189,7 @@ def held_for_service(state=STATE, now=None, hold_file=None):
     try:
         with open(os.path.join(os.path.dirname(hold), STAMP), encoding="utf-8") as f:
             stamp = json.load(f)
-        age = (now if now is not None else datetime.now(timezone.utc).timestamp()) - float(
+        age = (now if now is not None else datetime.now(UTC).timestamp()) - float(
             stamp["at"]
         )
     except (OSError, ValueError, KeyError, TypeError):
@@ -221,12 +224,14 @@ def read_calendar(now):
 
 
 def main():
-    utc = datetime.now(timezone.utc)
+    utc = datetime.now(UTC)
     things = read_calendar(chicago(utc))
     held, why = settle(STATE, things, utc)
     print(
         "service-hold: {} ({}; calendar {})".format(
-            "HELD" if held else "free", why, "read" if things is not None else "NOT READ"
+            "HELD" if held else "free",
+            why,
+            "read" if things is not None else "NOT READ",
         )
     )
     return 0 if things is not None else 1
@@ -235,7 +240,7 @@ def main():
 def selftest():
     import tempfile
 
-    utc = lambda s: datetime.fromisoformat(s + "-06:00").astimezone(timezone.utc)
+    utc = lambda s: datetime.fromisoformat(s + "-06:00").astimezone(UTC)
     eve = [
         {
             "title": "New Year's Eve service",
@@ -248,26 +253,52 @@ def selftest():
     assert not held(eve, "2026-12-31T18:00")
     assert held(eve, "2026-12-31T19:45") and held(eve, "2026-12-31T23:08")
     assert held(eve, "2027-01-01T01:30") and not held(eve, "2027-01-01T03:00")
-    assert held([], "2027-01-03T10:45") and held([], "2027-01-06T19:00"), "the weekly services need no calendar"
-    assert not held([], "2027-01-05T19:00") and held(None, "2027-01-05T19:00"), "not read is held"
-    weekly = [{"title": "Choir", "day": "2027-01-01", "detail": "Time: 6:00 PM", "repeats": "weekly"}]
+    assert held([], "2027-01-03T10:45") and held([], "2027-01-06T19:00"), (
+        "the weekly services need no calendar"
+    )
+    assert not held([], "2027-01-05T19:00") and held(None, "2027-01-05T19:00"), (
+        "not read is held"
+    )
+    weekly = [
+        {
+            "title": "Choir",
+            "day": "2027-01-01",
+            "detail": "Time: 6:00 PM",
+            "repeats": "weekly",
+        }
+    ]
     assert held(weekly, "2027-01-08T18:10") and not held(weekly, "2027-01-07T18:10")
-    assert held([{"title": "Conference", "day": "2027-02-01", "detail": "Through: 2027-02-03"}], "2027-02-02T09:00")
-    assert held([{"title": "Movie", "starts_at": "2027-01-09T01:00:00+00:00", "minutes": 120}], "2027-01-08T20:00")
-    assert not held([{"title": "Movie", "starts_at": "2027-01-09T01:00:00+00:00", "off": True}], "2027-01-08T20:00")
+    assert held(
+        [{"title": "Conference", "day": "2027-02-01", "detail": "Through: 2027-02-03"}],
+        "2027-02-02T09:00",
+    )
+    assert held(
+        [{"title": "Movie", "starts_at": "2027-01-09T01:00:00+00:00", "minutes": 120}],
+        "2027-01-08T20:00",
+    )
+    assert not held(
+        [{"title": "Movie", "starts_at": "2027-01-09T01:00:00+00:00", "off": True}],
+        "2027-01-08T20:00",
+    )
     with tempfile.TemporaryDirectory() as d:
         now = utc("2026-12-31T23:08")
         assert held_for_service(d, now.timestamp()), "nobody has looked: held"
         assert settle(d, eve, now)[0] and held_for_service(d, now.timestamp())
         later = utc("2027-01-01T04:00")
-        assert not settle(d, eve, later)[0] and not held_for_service(d, later.timestamp())
-        assert held_for_service(d, later.timestamp() + STALE_SECONDS + 1), "an old look is held"
+        assert not settle(d, eve, later)[0] and not held_for_service(
+            d, later.timestamp()
+        )
+        assert held_for_service(d, later.timestamp() + STALE_SECONDS + 1), (
+            "an old look is held"
+        )
         path = os.path.join(d, HOLD)
         with open(path, "w") as f:
             f.write("a person, by hand\n")
         os.utime(path, (later.timestamp(), later.timestamp()))
         assert settle(d, eve, later + timedelta(hours=5))[0], "a person's switch stands"
-        assert not settle(d, [], later + timedelta(hours=26))[0], "and is not left on for a month"
+        assert not settle(d, [], later + timedelta(hours=26))[0], (
+            "and is not left on for a month"
+        )
     print("service-hold: SELFTEST PASS")
 
 
