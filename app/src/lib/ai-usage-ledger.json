@@ -2476,6 +2476,21 @@
       "notes": "Scaffolded by new-lesson.mjs; 122 verses filled from the corpus; band shares fixed after first draft failed."
     },
     {
+      "id": "chairs-already-there-2026-12-31",
+      "date": "2026-12-31",
+      "task": "A movie night opens with the chairs already set",
+      "drs": [
+        "DR-2625"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "dev9-hidden-coupling-review",
       "date": "2026-12-01",
       "task": "Development lesson 9 on hidden coupling, and a measured review of the six kinds in this house",

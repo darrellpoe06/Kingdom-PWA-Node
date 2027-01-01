@@ -22,6 +22,9 @@ import {
   rowLetter,
   seatWords,
   seatsWords,
+  roomAsItIs,
+  usualRoom,
+  withExtraChairs,
 } from '../lib/movie-night.js';
 
 vi.mock('../lib/movie-vote.js', async (real) => ({ ...(await real()), picks: async () => ({ ok: true, data: [] }), allPicks: async () => ({ ok: true, data: [] }) }));
@@ -308,10 +311,11 @@ describe('running it', () => {
     const api = office({ nightsWeKeep: async () => ({ ok: true, data: [] }) });
     await show(<MovieOffice api={api} isOffice />);
     await press(button('Plan a movie night'));
-    await press(button('Start with those rows'));
+    // Nobody counts a chair: the room is there when the form opens, and so is its map (DR-2625).
     expect(box.textContent).toContain('The room: 513 seats');
     expect(box.textContent).toContain('The sign on the wall allows 903 people in this room, balcony included.');
-    expect(button('Start with those rows')).toBeUndefined();
+    expect(box.querySelector('[data-testid="movie-room"]').textContent).toContain('Left middle');
+    expect(button('Put the counted chairs back')).toBeUndefined();
     expect([...box.querySelectorAll('[aria-label="Which part of the room"] button')].map((b) => b.textContent)).toEqual(['Left side · 101 open', 'Left middle · 126 open', 'Right middle · 124 open', 'Right side · 102 open', 'Balcony left · 31 open', 'Balcony right · 29 open']);
     const rows = [...box.querySelectorAll('input')].filter((i) => i.placeholder === '10, 10, 12');
     await type(rows[5], '10, 10, 9, 5');
@@ -324,6 +328,30 @@ describe('running it', () => {
     await press(button('Open it for seats'));
     expect(api.saveNight).not.toHaveBeenCalled();
     expect(box.textContent).toContain('more seats than the 903 people');
+  });
+  it('the same chairs every week: extra chairs are one number, for one night, and the next night has the usual ones', async () => {
+    const api = office({ nightsWeKeep: async () => ({ ok: true, data: [] }) });
+    await show(<MovieOffice api={api} isOffice />);
+    await press(button('Plan a movie night'));
+    await type(field('Extra chairs brought in, if any'), '25');
+    expect(box.textContent).toContain('The room: 538 seats');
+    await type(field('The movie'), 'The Movie');
+    await type(field('Day'), '2027-01-12');
+    await press(button('Open it for seats'));
+    const room = api.saveNight.mock.calls[0][1].room;
+    expect(room.sections).toHaveLength(7);
+    expect(room.sections[6]).toEqual({ name: 'Extra chairs', rows: [10, 10, 5], extra: true });
+    expect(countRoom(roomAsItIs('north-sanctuary', room)).all).toBe(513);
+    expect(countRoom(withExtraChairs(room, 0)).all).toBe(513);
+    expect(countRoom(withExtraChairs(room, '')).all).toBe(513);
+    // A seat closed for good stays closed, and one closed among the extras goes with them.
+    expect(usualRoom({ sections: [{ name: 'x', rows: [3], extra: true }, { name: 'y', rows: [4] }], off: ['1-1-1', '2-1-4'] })).toMatchObject({ sections: [{ name: 'y' }], off: ['1-1-4'] });
+  });
+  it('a night saved with no chairs opens with the chairs that are there', async () => {
+    const api = office({ nightsWeKeep: async () => ({ ok: true, data: [{ ...kept, space: 'north-sanctuary', status: 'draft', room: { sections: [] } }] }) });
+    await show(<MovieOffice api={api} isOffice />);
+    await press(button('Change it'));
+    expect(box.textContent).toContain('The room: 513 seats');
   });
   it('shows the day, says when a room is taken, and picks another day', async () => {
     const church = { services: [{ id: 'w', day: 'Wednesday', time: '6:00 PM', label: 'Bible Study' }] };

@@ -13,6 +13,7 @@ import {
   churchTime,
   countRoom,
   dayBeside,
+  extraChairs,
   markHold,
   money,
   nightWords,
@@ -20,10 +21,13 @@ import {
   plainWhy,
   readMoney,
   readRows,
+  roomAsItIs,
   roomsHeld,
   saveNight,
   seatWords,
+  usualRoom,
   whoIsComing,
+  withExtraChairs,
 } from '../../lib/movie-night.js';
 import { BTN, CARD, FIELD, MAIN, ON } from '../wall/wall-look.js';
 import SeatMap from './SeatMap.jsx';
@@ -38,11 +42,18 @@ const SPACES = CAMPUSES.flatMap((c) =>
 const spaceWords = (id) => SPACES.find((s) => s.id === id)?.words || '';
 const STATUS = { draft: 'Not open yet', open: 'Open', called_off: 'Called off', over: 'Over' };
 
+/** The chairs are already there (DR-2625): the map first, extra chairs if any came in, and the usual chairs only for the day they really change. */
 function RoomRows({ room, onRoom, counted, most }) {
-  const [text, setText] = useState(() => (room.sections || []).map((s) => (s.rows || []).join(', ')));
+  const usual = (room.sections || []).filter((s) => !s.extra);
+  const rowsOf = (sections) => sections.filter((s) => !s.extra).map((s) => (s.rows || []).join(', '));
+  const [text, setText] = useState(() => rowsOf(room.sections || []));
+  const [extra, setExtra] = useState(() => String(extraChairs(room) || ''));
   const [rows, setRows] = useState('');
   const [seats, setSeats] = useState('');
-  const set = (i, change) => onRoom({ ...room, sections: room.sections.map((s, k) => (k === i ? { ...s, ...change } : s)) });
+  const all = countRoom(room).all;
+  // A change to the usual chairs keeps the extra ones, which always stand last.
+  const change = (sections) => onRoom(withExtraChairs({ ...usualRoom(room), sections }, extraChairs(room)));
+  const set = (i, more) => change(usual.map((s, k) => (k === i ? { ...s, ...more } : s)));
   const write = (i, value) => {
     setText((t) => t.map((x, k) => (k === i ? value : x)));
     set(i, { rows: readRows(value) });
@@ -50,15 +61,20 @@ function RoomRows({ room, onRoom, counted, most }) {
   const add = () => {
     const n = Math.min(60, Number(rows) || 0);
     const k = Math.min(60, Number(seats) || 0);
-    const made = n > 0 && k > 0 ? Array(n).fill(k) : [];
+    if (!n || !k) return;
+    const made = Array(n).fill(k);
     setText((t) => [...t, made.join(', ')]);
-    onRoom({
-      ...room,
-      sections: [
-        ...(room.sections || []),
-        { name: ['Left', 'Right', 'Middle'][room.sections?.length || 0] || `Part ${(room.sections?.length || 0) + 1}`, rows: made },
-      ],
-    });
+    change([...usual, { name: ['Left', 'Right', 'Middle'][usual.length] || `Part ${usual.length + 1}`, rows: made }]);
+  };
+  const bring = (e) => {
+    const value = e.target.value.replace(/\D/g, '').slice(0, 3);
+    setExtra(value);
+    onRoom(withExtraChairs(room, value));
+  };
+  const changed = counted && JSON.stringify(usual.map((s) => s.rows)) !== JSON.stringify(counted.sections.map((s) => s.rows));
+  const putBack = () => {
+    setText(rowsOf(counted.sections));
+    change(counted.sections.map((s) => ({ ...s, rows: [...s.rows] })));
   };
   // Open, then not used, then a wheelchair space, then open again.
   const tap = (s) => {
@@ -69,63 +85,61 @@ function RoomRows({ room, onRoom, counted, most }) {
     onRoom({ ...room, off, wheel });
   };
   return (
-    <fieldset className="min-w-0 border border-[#5A5751] p-3 my-3">
-      <legend className="px-1 text-base font-bold text-[#1A1815]">The room: {countRoom(room).all} seats</legend>
+    <fieldset className="min-w-0 border border-[#5A5751] p-3 my-3" data-testid="movie-room">
+      <legend className="px-1 text-base font-bold text-[#1A1815]">The room: {all} seats</legend>
       {most && (
-        <p role={countRoom(room).all > most ? 'alert' : undefined} className="text-base font-semibold text-[#1A1815] mb-2">
-          {countRoom(room).all > most
-            ? `The sign on the wall allows ${most} people in this room, balcony included. Take out ${countRoom(room).all - most} seats.`
+        <p role={all > most ? 'alert' : undefined} className="text-base font-semibold text-[#1A1815] mb-2">
+          {all > most
+            ? `The sign on the wall allows ${most} people in this room, balcony included. Take out ${all - most} seats.`
             : `The sign on the wall allows ${most} people in this room, balcony included.`}
         </p>
       )}
-      {counted && !(room.sections || []).length && (
-        <div className="mb-3">
-          <p className="text-base text-[#1A1815] mb-2">{counted.words}</p>
-          <button
-            type="button"
-            className={`${BTN} focus:outline`}
-            onClick={() => {
-              setText(counted.sections.map((s) => s.rows.join(', ')));
-              onRoom({ ...room, look: counted.look, sections: counted.sections.map((s) => ({ ...s, rows: [...s.rows] })) });
-            }}
-          >
-            Start with those rows
+      {all > 0 && <SeatMap room={room} onTap={tap} office />}
+      {all > 0 && <p className="text-sm text-[#1A1815] my-2">Tap a seat once if it is not used. Tap it again to make it a wheelchair space.</p>}
+      {usual.length > 0 && usual.length < 8 && (
+        <label className={LABEL}>
+          Extra chairs brought in, if any
+          <input className={FIELD} inputMode="numeric" value={extra} placeholder="0" onChange={bring} />
+        </label>
+      )}
+      <details open={usual.length ? undefined : true}>
+        <summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-[#1A1815]">
+          {usual.length ? 'Change the usual chairs' : 'Set the chairs once'}
+        </summary>
+        {counted && <p className="text-base text-[#1A1815] mb-2">{counted.words}</p>}
+        {changed && (
+          <button type="button" className={`${BTN} focus:outline`} onClick={putBack}>
+            Put the counted chairs back
           </button>
-        </div>
-      )}
-      {(room.sections || []).map((s, i) => (
-        <div key={i} className="border-b border-[#E8E4DC] pb-2 mb-2">
-          <label className={LABEL}>
-            Name of this part
-            <input className={FIELD} value={s.name} maxLength={40} onChange={(e) => set(i, { name: e.target.value })} />
-          </label>
-          <label className={LABEL}>
-            Seats in each row, front to back
-            <input className={FIELD} inputMode="text" value={text[i] ?? ''} placeholder="10, 10, 12" onChange={(e) => write(i, e.target.value)} />
-          </label>
-        </div>
-      ))}
-      {(room.sections || []).length < 8 && (
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="text-sm font-semibold text-[#1A1815] w-24">
-            Rows
-            <input className={FIELD} inputMode="numeric" value={rows} onChange={(e) => setRows(e.target.value)} />
-          </label>
-          <label className="text-sm font-semibold text-[#1A1815] w-28">
-            Seats in a row
-            <input className={FIELD} inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} />
-          </label>
-          <button type="button" className={BTN} onClick={add}>
-            Add this part of the room
-          </button>
-        </div>
-      )}
-      {countRoom(room).all > 0 && (
-        <div className="mt-3">
-          <p className="text-sm text-[#1A1815] mb-2">Tap a seat once if it is not used, such as the sound booth. Tap it again to make it a wheelchair space.</p>
-          <SeatMap room={room} onTap={tap} office />
-        </div>
-      )}
+        )}
+        {usual.map((s, i) => (
+          <div key={i} className="border-b border-[#E8E4DC] pb-2 mb-2">
+            <label className={LABEL}>
+              Name of this part
+              <input className={FIELD} value={s.name} maxLength={40} onChange={(e) => set(i, { name: e.target.value })} />
+            </label>
+            <label className={LABEL}>
+              Seats in each row, front to back
+              <input className={FIELD} inputMode="text" value={text[i] ?? ''} placeholder="10, 10, 12" onChange={(e) => write(i, e.target.value)} />
+            </label>
+          </div>
+        ))}
+        {usual.length < (extraChairs(room) ? 7 : 8) && (
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="text-sm font-semibold text-[#1A1815] w-24">
+              Rows
+              <input className={FIELD} inputMode="numeric" value={rows} onChange={(e) => setRows(e.target.value)} />
+            </label>
+            <label className="text-sm font-semibold text-[#1A1815] w-28">
+              Seats in a row
+              <input className={FIELD} inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} />
+            </label>
+            <button type="button" className={BTN} onClick={add}>
+              Add this part of the room
+            </button>
+          </div>
+        )}
+      </details>
     </fieldset>
   );
 }
@@ -180,7 +194,9 @@ function DayPlan({ n, held, church, onDay }) {
 
 function NightForm({ start, causes, held, church, lastRoom, onCause, onSave, onClose }) {
   const at = start.starts_at ? churchDayAndTime(start.starts_at) : { day: '', time: '19:00' };
-  const [n, setN] = useState({ ...start, day: at.day, time: at.time, gift: String((start.min_cents ?? 500) / 100) });
+  // A night saved before its chairs were set opens with the chairs that are there.
+  const room = start.room?.sections?.length ? start.room : lastRoom(start.space || 'north-sanctuary');
+  const [n, setN] = useState({ ...start, room, space: start.space || 'north-sanctuary', day: at.day, time: at.time, gift: String((start.min_cents ?? 500) / 100) });
   const [cause, setCause] = useState({ name: '', why: '', goal: '' });
   const [said, setSaid] = useState('');
   const [busy, setBusy] = useState(false);
@@ -257,6 +273,7 @@ function NightForm({ start, causes, held, church, lastRoom, onCause, onSave, onC
         How many minutes the room is needed, with setting up and cleaning
         <input className={FIELD} inputMode="numeric" value={n.minutes} onChange={set('minutes')} />
       </label>
+      <RoomRows key={n.space} counted={COUNTED[n.space]} most={MOST_PEOPLE[n.space]} room={n.room} onRoom={(room) => setN((x) => ({ ...x, room }))} />
       <DayPlan n={n} held={held} church={church} onDay={(day) => setN((x) => ({ ...x, day }))} />
       <label className={LABEL}>
         What people should know
@@ -299,7 +316,6 @@ function NightForm({ start, causes, held, church, lastRoom, onCause, onSave, onC
           Add this cause
         </button>
       </details>
-      <RoomRows key={n.space} counted={COUNTED[n.space]} most={MOST_PEOPLE[n.space]} room={n.room} onRoom={(room) => setN((x) => ({ ...x, room }))} />
       <label className={LABEL}>
         Who gave permission to show it
         <select className={FIELD} value={n.permission || ''} onChange={set('permission')}>
@@ -478,7 +494,8 @@ export default function MovieOffice({ isOffice = false, church = null, onChanged
   useEffect(() => {
     load();
   }, [load]);
-  const lastRoom = (space) => (nights || []).find((n) => (n.space || 'north-sanctuary') === space)?.room || { sections: [] };
+  const lastRoom = (space) => 
+    roomAsItIs(space, (nights || []).find((n) => (n.space || 'north-sanctuary') === space && n.room?.sections?.length)?.room);
   const save = async (n) => {
     const r = await api.saveNight(instance, n);
     if (r.ok) {
@@ -510,7 +527,7 @@ export default function MovieOffice({ isOffice = false, church = null, onChanged
         </p>
       )}
       {!form && nights && (
-        // The room carries over from the last night, so the rows are set once.
+        // The same chairs every week (DR-2625).
         <button
           type="button"
           className={`${MAIN} my-3`}
