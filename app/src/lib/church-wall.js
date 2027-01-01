@@ -31,6 +31,8 @@ export const wallKey = () => kept()?.getItem(WALL_KEY) || '';
 export const keepWallKey = (k) => (k ? kept()?.setItem(WALL_KEY, k) : kept()?.removeItem(WALL_KEY));
 /** This same app, as the wall. */
 export const wallAddress = (loc = window.location) => `${loc.origin}/lovecorner/app/?wall=1`;
+/** The window the wall has when it is opened on another monitor of the computer that runs it (DR-2613). */
+export const WALL_WINDOW = 'church-wall-monitor';
 
 const call = async (fn, args, client = supabase) => {
   try {

@@ -8992,6 +8992,21 @@
       "notes": "Editor-first in every build plus a two-a-sweep repair pass; 12 cases, two mutations caught."
     },
     {
+      "id": "choose-monitor-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Choose which monitor, full width everywhere, and a page that does not reset",
+      "drs": [
+        "DR-2613"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 16,
+      "notes": "claude-opus-5-6"
+    },
+    {
       "id": "money-proof-prep-2026-12-19",
       "date": "2026-12-19",
       "task": "Withhold Safe to Spend on missing minimums; small test batch",
@@ -9110,6 +9125,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 6,
       "notes": "Proven to catch on main (4 of 6 fail); ll383 and ll407 measured unchanged."
+    },
+    {
+      "id": "sanctuary-chairs-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The sanctuary's chairs counted from photos, and its limit of 903",
+      "drs": [
+        "DR-2614"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 4,
+      "notes": "claude-opus-5-6"
     },
     {
       "id": "ll660-ethiopian-woman",

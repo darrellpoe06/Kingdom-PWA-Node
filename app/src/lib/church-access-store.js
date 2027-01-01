@@ -58,11 +58,19 @@ export async function fetchChurchAccess() {
 }
 
 let wired = false;
+let who = null; // whose access this is
 function wireAuth() {
   if (wired) return;
   wired = true;
   try {
-    onAuthChange(() => { state = EMPTY; emit(); fetchChurchAccess(); });
+    // The same person heard from again (an hourly renewal, a second window of the app) is asked about quietly: what the office gave them
+    // stays while the answer comes, so the page they are running is not taken away and built again (DR-2613). A different person, or
+    // nobody, starts from nothing.
+    onAuthChange((session) => {
+      const now = session?.user?.id || '';
+      if (now !== who || !now) { who = now; state = EMPTY; emit(); }
+      fetchChurchAccess();
+    });
   } catch { /* non-browser (tests) — callers still work via fetchChurchAccess */ }
 }
 
