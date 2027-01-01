@@ -6,6 +6,7 @@ import { assetSrc, classPointsOf, loadChurchSite, readPage, triviaWeeks } from '
 import { churchDateKey } from '../../lib/home-week.js';
 import { longDate } from '../../lib/church-calendar.js';
 import { BTN, CARD, MAIN } from '../wall/wall-look.js';
+import StudySheet from './StudySheet.jsx';
 import ChurchOfficeBoard, { FullPicture, useChurchSite } from './ChurchOfficeBoard.jsx';
 
 const SITE = 'https://www.thechurchofthelivinggod.com';
@@ -70,6 +71,7 @@ function ClassPoints({ read, onOpen }) {
       <h3 id="posts-points" className="text-lg font-bold">
         Bible study class points
       </h3>
+      <StudySheet>
       {page === undefined && <p className="text-base">Opening…</p>}
       {page === null && <NotRead path="bible-study-class-points1.html" onAgain={again} />}
       {page && !points && <p className="text-base">The office has not put this week’s points up yet.</p>}
@@ -79,6 +81,7 @@ function ClassPoints({ read, onOpen }) {
           <Shot src={points.src} alt={`Bible study class points${points.date ? `, ${longDate(points.date)}` : ''}`} onOpen={onOpen} />
         </>
       )}
+      </StudySheet>
     </section>
   );
 }

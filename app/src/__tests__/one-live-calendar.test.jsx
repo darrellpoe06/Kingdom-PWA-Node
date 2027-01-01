@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../lib/supabase.js', () => ({ default: { rpc: async () => ({ data: null }) }, supabase: {} }));
+import CalendarRecord from '../components/calendar/CalendarRecord.jsx';
 import LiveCalendar from '../components/calendar/LiveCalendar.jsx';
 import { announcedBy, weeklyServices } from '../lib/default-church.js';
 import * as cal from '../lib/live-calendar.js';
@@ -395,4 +396,49 @@ describe('what the church has on is on the calendar', () => {
   it('another church is never given our times', () => {
     expect(day([], { name: 'Another Church', services: [] }, '2026-12-27')).toEqual([]);
   });
+});
+
+// Darrell 2026-12-31: "The calendar should be able to show the event flyer on that day... like a corral where you could just slide it."
+describe('a flyer is on its day', () => {
+  const pic = '/uploads/6/0/6/7/1/night.jpg';
+  const NIGHT = { kind: 'church-event', id: 'n', title: 'New Year’s Eve Worship Celebration', day: '2026-12-31', detail: 'Time: 10:30 PM', picture: pic };
+  it('fills its square, and comes first when the day is opened', async () => {
+    const io = { readCalendar: async () => ({ ok: true, things: [readThing({ kind: 'church-event', id: 'o', title: 'Office opens', day: '2026-12-31', detail: 'Time: 7:30 PM' }), readThing(NIGHT)], notRead: [] }), whereIMayAdd: async () => [] };
+    const box = document.createElement('div');
+    const r = createRoot(box);
+    await act(async () => r.render(<LiveCalendar now="2026-12-31" io={io} services={[]} />));
+    expect(box.querySelector('[data-flyer]').getAttribute('src')).toContain(encodeURIComponent(pic));
+    const cards = [...box.querySelectorAll('[data-testid="day-cards"] li')].map((c) => c.textContent);
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toMatch(/New Year’s Eve.*10:30 PM/);
+    await act(async () => r.unmount());
+  });
+  it('the announced one and the one on record are one event, with the flyer', () => {
+    const list = happening([readThing(NIGHT)], [], '2026-12-31', '2026-12-31', announcedBy());
+    expect(list).toHaveLength(1);
+    expect(list[0].picture).toContain('night.jpg');
+  });
+});
+
+it('whoever oversees it can read what Ari did and what people did', async () => {
+  const read = async () => ({ ok: true, rows: [{ id: 2, at: '2027-01-01T02:00:00Z', who: 'Ari', did: 'left off', title: 'Night of Praise', day: '2027-01-09', words: 'Somebody took it off, so it was not put back.' }, { id: 1, at: '2027-01-01T01:00:00Z', who: 'Olive', did: 'changed', title: 'Fest', day: '2027-01-08', words: 'was Gospel Fest' }] });
+  const box = document.createElement('div');
+  await act(async () => createRoot(box).render(<CalendarRecord instance="c" read={read} />));
+  expect(box.textContent).not.toContain('Olive');
+  await act(async () => box.querySelector('button').click());
+  expect(box.textContent).toMatch(/Ari left it off: Night of Praise.*not put back.*Olive changed: Fest.*Was Gospel Fest\./);
+});
+it('on a narrow phone the squares can be made big enough for the words, and it is remembered', async () => {
+  const io = { readCalendar: async () => ({ ok: true, things: [readThing({ kind: 'church-event', id: 'o', title: 'Women’s Fellowship', day: '2026-12-19', detail: 'Time: 10:30 AM' })], notRead: [] }), whereIMayAdd: async () => [] };
+  const box = document.createElement('div');
+  const r = createRoot(box);
+  await act(async () => r.render(<LiveCalendar now="2026-12-31" io={io} services={[]} />));
+  const words = () => box.querySelector('[data-words]').className;
+  expect(words()).toMatch(/^hidden sm:block/);
+  await act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent === 'Bigger squares').click());
+  expect(words()).toMatch(/^block/);
+  expect(window.localStorage.getItem('poetech.calendar.big')).toBe('yes');
+  await act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent === 'Fit the whole month').click());
+  expect(words()).toMatch(/^hidden/);
+  await act(async () => r.unmount());
 });

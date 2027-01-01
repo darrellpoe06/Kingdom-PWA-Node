@@ -2,14 +2,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { KINDS, clockWords, laneOf, repeatWords } from '../../lib/live-calendar.js';
 import { longDate } from '../../lib/church-calendar.js';
+import { FullPicture } from '../lovecorner/ChurchOfficeBoard.jsx';
 import ServiceParts, { isService } from './ServiceParts.jsx';
-import { BTN } from '../wall/wall-look.js';
+import { BTN, RING } from '../wall/wall-look.js';
 
 export const timeWords = (o) => (o.clock ? `${clockWords(o.clock)}${o.clockTo ? ` to ${clockWords(o.clockTo)}` : ''}` : 'All day');
 /** The small words beside a name: called off, still asked for, short of people. */
 export const flags = (o) =>
   [
     o.off && 'Called off',
+    o.draft && 'Not published yet',
     o.done && 'Done',
     o.asked && 'Asked for, not settled',
     o.stuck && 'Held up',
@@ -22,9 +24,12 @@ export const flags = (o) =>
 
 export default function CalendarThing({ o, onClose, onOpen, onChange, onOff }) {
   const [ask, setAsk] = useState(false);
+  const [big, setBig] = useState(false);
   const box = useRef(null);
+  const shut = useRef(null);
   useEffect(() => {
     setAsk(false);
+    setBig(false);
     box.current?.scrollIntoView?.({ block: 'nearest' });
   }, [o.key, o.on]);
   const kind = KINDS[o.kind];
@@ -42,6 +47,12 @@ export default function CalendarThing({ o, onClose, onOpen, onChange, onOff }) {
         {longDate(o.on)}
         {o.ends > o.on ? ` to ${longDate(o.ends)}` : ''}. {timeWords(o)}.
       </p>
+      {o.picture && (
+        <button type="button" className={`block mt-2 max-w-full border border-[#E8E4DC] ${RING} focus:outline`} onClick={() => setBig(true)} aria-label={`The flyer for ${o.title}, larger`}>
+          <img src={o.picture} alt={`Flyer for ${o.title}`} className="block max-h-[26rem] max-w-full object-contain" />
+        </button>
+      )}
+      {big && <FullPicture open={{ src: o.picture, alt: `Flyer for ${o.title}` }} onClose={() => setBig(false)} closeRef={shut} />}
       {o.place && <p className="text-base">{o.place}</p>}
       {flags(o) && <p className="text-base font-semibold">{flags(o)}</p>}
       {again && (

@@ -11715,6 +11715,21 @@
       "notes": "Spoken teaching, captured and shipped the same session. Tokens not metered in this session."
     },
     {
+      "id": "study-sheet-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Bible Study sheet filled in on the phone",
+      "drs": [
+        "DR-2631"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "l596-empty-swept-2252",
       "date": "2026-12-23",
       "task": "L596 Empty, Swept, and Garnished",
@@ -13251,6 +13266,21 @@
       "wallClockHours": 1.2,
       "estimateWithoutAiHours": 8,
       "notes": "Each cause read from the lesson's own pull request checks."
+    },
+    {
+      "id": "ari-calendar-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Ari keeps the calendar; flyers on their days",
+      "drs": [
+        "DR-2630"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
     },
     {
       "id": "learning-products-store",

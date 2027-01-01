@@ -100,3 +100,8 @@ export async function callOff(id, day = null) {
   if (r.ok && r.value === true) return { ok: true };
   return { ok: false, words: r.ok ? 'That one is not yours to take off.' : 'That did not go through. Nothing was taken off.' };
 }
+/** What was put on, changed and taken off, newest first, for whoever oversees it: { ok, rows } (0486). `before`: older than that one. */
+export async function readRecord(instance, before = null) {
+  const r = await call('calendar_record', { p_instance: instance, p_before: before });
+  return { ok: r.ok, rows: r.ok && Array.isArray(r.value) ? r.value : [] };
+}

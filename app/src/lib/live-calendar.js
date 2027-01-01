@@ -9,6 +9,7 @@
 // =============================================================================
 import { addDays, dateKey, dayOfWeek, decodeDetail, isDateKey, monthGrid, partsOf, servicesOnDate, weekStart, fromAnnounced } from './church-calendar.js';
 import { CHURCH_TIME_ZONE, parseServiceTime } from './church-live.js';
+import { assetSrc } from './church-site.js';
 import { ministryName } from './church-ministries.js';
 
 /** What each kind is called, the group it sits under, and where it is changed ({ view, sub }), if that is somewhere else. */
@@ -135,6 +136,8 @@ export function readThing(raw = {}) {
     place: String(place || ''),
     note: String(note || ''),
     area: String(raw.area || known.area || ''),
+    picture: raw.picture ? assetSrc(raw.picture) : '',
+    draft: raw.draft === true,
     inst: raw.inst || '',
     repeats: raw.repeats || 'none',
     until: isDateKey(raw.until) ? raw.until : '',
@@ -200,8 +203,21 @@ export function occurrences(thing, from, to) {
 
 const byWhen = (a, b) => a.on.localeCompare(b.on) || (minutesOf(a.clock) ?? -1) - (minutesOf(b.clock) ?? -1) || a.title.localeCompare(b.title);
 /** Everything that happens from one day through another, the weekly services with it, in order. */
-const same = (a, b) => plain(a) === plain(b);
-const plain = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+// One event told two ways: every telling word of the shorter name is in the longer (the same rule as same_event(), 0486).
+const COMMON = new Set('the a an and of in at our church service worship celebration praise annual day meeting'.split(' '));
+const telling = (s) => [
+  ...new Set(
+    String(s)
+      .toLowerCase()
+      .replace(/['’]/g, '')
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w && !COMMON.has(w))
+  ),
+];
+const same = (a, b) => {
+  const [few, many] = [telling(a), telling(b)].sort((x, y) => x.length - y.length);
+  return few.length ? few.every((w) => many.includes(w)) : String(a).toLowerCase() === String(b).toLowerCase();
+};
 export function happening(things, services, from, to, announced = []) {
   const said = fromAnnounced(announced)
     .map((e) => readThing({ kind: 'announced', id: e.id, title: e.name, day: e.date, last: e.endDate, clock: toClock(parseServiceTime(e.time)), place: e.place, note: e.detail }))
@@ -209,7 +225,10 @@ export function happening(things, services, from, to, announced = []) {
   // One event, told twice (announced, and its order of service or its own entry): shown once, at the time that was announced.
   const twin = (t) => said.find((e) => e.day === t.day && same(e.title, t.title));
   const told = new Set(things.map(twin).filter(Boolean));
-  const once = things.map((t) => (twin(t)?.clock ? { ...t, clock: twin(t).clock, clockTo: '' } : t));
+  const once = things.map((t) => {
+    const e = twin(t);
+    return e ? { ...t, ...(t.kind === 'service' && e.clock ? { clock: e.clock, clockTo: '' } : {}) } : t;
+  });
   const out = [...once, ...said.filter((e) => !told.has(e))].flatMap((t) => occurrences(t, from, to));
   for (let d = from; d <= to; d = addDays(d, 1))
     for (const s of servicesOnDate(services, d)) {
