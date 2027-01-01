@@ -2,9 +2,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { KINDS, clockWords, laneOf, repeatWords } from '../../lib/live-calendar.js';
 import { longDate } from '../../lib/church-calendar.js';
+import { flyerUrl, flyerWords } from '../../lib/flyer-link.js';
+import { shareLink } from '../../lib/lesson-links.js';
 import { FullPicture } from '../lovecorner/ChurchOfficeBoard.jsx';
 import ServiceParts, { isService } from './ServiceParts.jsx';
-import { BTN, RING } from '../wall/wall-look.js';
+import { BTN, MAIN, RING } from '../wall/wall-look.js';
 
 export const timeWords = (o) => (o.clock ? `${clockWords(o.clock)}${o.clockTo ? ` to ${clockWords(o.clockTo)}` : ''}` : 'All day');
 /** The small words beside a name: called off, still asked for, short of people. */
@@ -22,19 +24,28 @@ export const flags = (o) =>
     .filter(Boolean)
     .join(' · ');
 
+const SENT = { shared: 'Sent.', copied: 'The link is copied. Paste it in a text or a post.', failed: 'That did not copy. Press and hold the link to copy it.' };
+
 export default function CalendarThing({ o, onClose, onOpen, onChange, onOff }) {
   const [ask, setAsk] = useState(false);
   const [big, setBig] = useState(false);
+  const [sent, setSent] = useState('');
   const box = useRef(null);
   const shut = useRef(null);
   useEffect(() => {
     setAsk(false);
     setBig(false);
+    setSent('');
     box.current?.scrollIntoView?.({ block: 'nearest' });
   }, [o.key, o.on]);
   const kind = KINDS[o.kind];
   const ours = o.mine && ['event', 'church-event'].includes(o.kind) && !o.waiting;
   const again = repeatWords(o.repeats);
+  const link = flyerUrl(o, window.location.origin);
+  const send = async () => {
+    const r = await shareLink({ title: o.title, text: flyerWords(o, { when: `${longDate(o.on)}, ${timeWords(o)}`, url: link }), url: link });
+    setSent(SENT[r] || '');
+  };
   return (
     <section ref={box} className="border-2 border-[#1A1815] bg-white p-4 text-[#1A1815]" data-testid="calendar-thing" aria-label={o.title}>
       <div className="flex items-start justify-between gap-3">
@@ -74,9 +85,24 @@ export default function CalendarThing({ o, onClose, onOpen, onChange, onOff }) {
       )}
       <p className="text-sm text-[#5A5751] mt-2">
         {kind.words}. {laneOf(o)}.{' '}
-        {o.kind === 'church-event' && (o.team ? 'Only this ministry’s team and the church office see it.' : 'Everybody in the church sees it.')}
+        {o.kind === 'church-event' && (o.team ? 'Only this ministry’s team and the church office see it.' : o.community ? 'Everybody sees it, signed in or not.' : 'Everybody in the church sees it.')}
       </p>
       {kind.from && <p className="text-sm text-[#5A5751]">This comes from {kind.from}. Change it there, and it changes here.</p>}
+      {link && (
+        <div className="mt-3">
+          <button type="button" className={`${MAIN} focus:outline`} onClick={send}>
+            {o.picture ? 'Send this flyer' : 'Send this'}
+          </button>
+          <p className="text-sm text-[#5A5751] mt-1 break-all">
+            {sent && (
+              <strong role="status" className="block text-base text-[#1A1815]">
+                {sent}
+              </strong>
+            )}
+            {link.replace(/^https?:\/\//, '')} opens it here, with no sign-in.
+          </p>
+        </div>
+      )}
       <div className="flex flex-wrap gap-2 mt-3">
         {kind.open && onOpen && onOpen(kind.open, true) && (
           <button type="button" className={`${BTN} focus:outline`} onClick={() => onOpen(kind.open)}>
