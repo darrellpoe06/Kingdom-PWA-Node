@@ -214,13 +214,7 @@ function SetUp({ got, act, busy }) {
               key={m.user_id}
               type="button"
               aria-pressed={pick.has(m.user_id)}
-              onClick={() =>
-                setPick((s) => {
-                  const n = new Set(s);
-                  if (!n.delete(m.user_id)) n.add(m.user_id);
-                  return n;
-                })
-              }
+              onClick={() => setPick((s) => (s.has(m.user_id) ? new Set([...s].filter((x) => x !== m.user_id)) : new Set([...s, m.user_id])))}
               className={`${BTN} ${pick.has(m.user_id) ? 'bg-[#1A1815] text-white border-[#1A1815]' : 'bg-white text-[#1A1815] border-[#E8E4DC]'}`}
             >
               {m.name}
@@ -263,7 +257,7 @@ function SetUp({ got, act, busy }) {
   );
 }
 
-export default function LessonDays({ demo = false, brief = false, load = loadLessonDays }) {
+export default function LessonDays({ demo = false, brief = false, tab = false, load = loadLessonDays }) {
   const [got, setGot] = useState(null);
   const [trouble, setTrouble] = useState('');
   const [busy, setBusy] = useState(false);
@@ -293,7 +287,8 @@ export default function LessonDays({ demo = false, brief = false, load = loadLes
     }
   };
   // Only a family sees this, and a family that has not begun shows it only to whoever can begin it.
-  if (demo || !got || (!got.people.length && !got.can_change)) return null;
+  if (demo || !got || (!got.people.length && !got.can_change))
+    return tab ? <p className="text-[0.875rem] text-[#1A1815] my-3">{trouble || 'Nobody in this home has a lesson a day counted yet.'}</p> : null;
   if (brief)
     return got.people.length ? (
       <p className="text-[0.875rem] text-[#1A1815] my-2" data-testid="lesson-days-brief">

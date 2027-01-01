@@ -1094,7 +1094,7 @@
   margin: 0 0 4px;
   font-size: 0.95rem;
   font-weight: 700;
-  color: #cfa63c;
+  color: var(--le-ink);
 }
 .le-quiz-prompt {
   font-weight: 700;

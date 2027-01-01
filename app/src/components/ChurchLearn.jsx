@@ -479,7 +479,7 @@ export function QuizBlock({ module, saved, onRecord }) {
         {quiz.questions.map((q, qi) => (
           <li key={qi}>
             <fieldset>
-              <legend className="text-xs text-[#1A1815] mb-1" style={{ fontFamily: '"Fraunces", serif' }}>{q.allTrue && <b className="block text-[#7A5A12]">{q.allTrue === true ? ALL_TRUE : q.allTrue}</b>}{q.q}</legend>
+              <legend className="text-xs text-[#1A1815] mb-1" style={{ fontFamily: '"Fraunces", serif' }}>{q.allTrue && <b className="block text-[#B85838]">{q.allTrue === true ? ALL_TRUE : q.allTrue}</b>}{q.q}</legend>
               {/* THE READER MUST NOT SPEAK THE ANSWER OPTIONS (2026-09-14).
                   Captured from a real reading: the reader recited all four
                   options of every question as if they were teaching, WRONG

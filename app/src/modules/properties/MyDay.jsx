@@ -83,7 +83,7 @@ export default function MyDay({ work, alone = false, onDone = () => {}, answer =
           <button
             type="button"
             disabled={busy}
-            className={on ? FULL : LINE}
+            className={`${on ? FULL : LINE} focus:outline focus:outline-2`}
             onClick={() => send({ on }, on ? `Sent. ${dayWords(on)} is on your calendar.` : 'Sent.')}
             data-testid="send-day"
           >

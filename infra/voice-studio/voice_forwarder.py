@@ -41,8 +41,8 @@
 #
 # Brakes (this is NOT the timer-driven class -- it does nothing until a browser
 # asks -- but a public door still needs bounds):
-#   * MAX_INFLIGHT concurrent syntheses; the (N+1)th gets 503 immediately
-#     rather than queueing on the GPU.
+#   * MAX_INFLIGHT concurrent syntheses; the (N+1)th waits GATE_WAIT_S
+#     for its turn, then gets 503 (DR-2658).
 #   * MAX_BODY bytes of request (a cloned voice carries a base64 sample;
 #     16 MB carries an imported minute-long WAV sample; DR-0721).
 #   * UPSTREAM_TIMEOUT seconds per synthesis; a hung studio hangs nobody.
@@ -74,7 +74,9 @@ NAS_CLONE_DEFAULT = os.environ.get("VOICE_NAS_CLONE_UPSTREAM", "http://127.0.0.1
 # How long a studio that did not answer /health is skipped before it is asked
 # again: a dark tower costs one 5-second probe a minute, never one per piece.
 STUDIO_RECHECK_S = float(os.environ.get("VOICE_STUDIO_RECHECK", "60"))
-MAX_INFLIGHT = int(os.environ.get("VOICE_MAX_INFLIGHT", "4"))
+MAX_INFLIGHT = int(os.environ.get("VOICE_MAX_INFLIGHT", "2"))
+# A third piece waits its turn this long before it is told busy: a reading asks for the next while two are being made (DR-2658).
+GATE_WAIT_S = float(os.environ.get("VOICE_GATE_WAIT", "20"))
 # 16 MB (DR-0721): a cloned piece carries the whole recording as base64, and an
 # imported WAV sample of a minute is ~5 MB raw, ~7 MB encoded; 2 MB refused it.
 MAX_BODY = int(os.environ.get("VOICE_MAX_BODY", str(16 * 1024 * 1024)))
@@ -110,7 +112,7 @@ def bearer_ok(header_value, expected):
 
 
 # --- The handler -------------------------------------------------------------
-def make_handler(upstream, token, max_inflight=MAX_INFLIGHT, timeout=UPSTREAM_TIMEOUT, clone=None):
+def make_handler(upstream, token, max_inflight=MAX_INFLIGHT, timeout=UPSTREAM_TIMEOUT, clone=None, wait=GATE_WAIT_S):
     upstream = upstream.rstrip("/")
     clone = (NAS_CLONE_DEFAULT if clone is None else clone).rstrip("/")
     gate = threading.BoundedSemaphore(max_inflight)
@@ -209,7 +211,7 @@ def make_handler(upstream, token, max_inflight=MAX_INFLIGHT, timeout=UPSTREAM_TI
             if length > MAX_BODY:
                 return self._json(413, {"error": "body-too-large", "max": MAX_BODY})
             body = self.rfile.read(length)
-            if not gate.acquire(blocking=False):
+            if not gate.acquire(timeout=wait):
                 return self._json(503, {"error": "busy", "max_inflight": max_inflight})
             try:
                 # The tower first; the NAS's own clone when the tower is dark
@@ -322,7 +324,7 @@ def _selftest():
     threading.Thread(target=studio.serve_forever, daemon=True).start()
 
     token = "test-token-" + str(os.getpid())
-    fwd = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(f"http://127.0.0.1:{sp}", token, max_inflight=1, timeout=5, clone=""))
+    fwd = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(f"http://127.0.0.1:{sp}", token, max_inflight=1, timeout=5, clone="", wait=0.05))
     fp = fwd.server_address[1]
     threading.Thread(target=fwd.serve_forever, daemon=True).start()
 

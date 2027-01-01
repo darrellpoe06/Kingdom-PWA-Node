@@ -601,7 +601,7 @@ export function BigPictureDashboard({ data = {}, snowballExtra = 0, totals, pres
               />
             ),
           },
-          { id: 'lessons', label: 'Lessons', icon: 'book', render: () => <LessonDays demo={isIsolatedPreview()} /> },
+          { id: 'lessons', label: 'Lessons', icon: 'book', render: () => <LessonDays tab demo={isIsolatedPreview()} /> },
           {
             id: 'money',
             label: 'Money',
