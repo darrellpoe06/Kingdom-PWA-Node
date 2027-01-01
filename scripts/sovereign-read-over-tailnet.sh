@@ -385,7 +385,7 @@ elif [ "$MODE" = "church" ]; then
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
   # Probe: how long each step of a sentence takes. Sealed. Writes only in a temp folder it removes.
-  C=/volume1/PoeTech/voice-clone; PY=$(systemctl cat poetech-voice-clone.service | sed -n 's/^ExecStart=\([^ ]*\).*/\1/p'); SRC=$(systemctl cat poetech-voice-clone.service | sed -n 's/^WorkingDirectory=//p'); echo "$PY $SRC"; ls -la $C/se | awk '{print $5}' ; ls $C/../voice-lite/voices | head -20
+  C=/volume1/PoeTech/voice-clone; PY=$(ps -eo args | grep "[n]as_clone_server.py" | head -1 | cut -d" " -f1); SRC=$(ps -eo args | grep "[n]as_clone_server.py" | head -1 | tr " " "\n" | grep nas_clone_server.py | xargs dirname); echo "$PY $SRC"; ps -eo pid,ni,nlwp,args | grep "[n]as_clone\|[z]onos" | cut -c1-200
   T=$(mktemp -d); cat > $T/b.py <<'PYE'
 import sys,time,os,glob,subprocess,threading,wave
 sys.path.insert(0,sys.argv[1]); T=sys.argv[2]
