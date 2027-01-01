@@ -6,7 +6,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { googleAddress, backFromGoogle, finishGoogle, googleDirectHere, GOOGLE_CLIENT_ID, GOOGLE_RETURNS } from '../lib/google-direct.js';
+import { googleAgain } from '../../functions/google-again.js';
+import { googleAddress, backFromGoogle, finishGoogle, googleDirectHere, startGoogleIfAsked, GOOGLE_CLIENT_ID, GOOGLE_RETURNS } from '../lib/google-direct.js';
 
 const at = (pathname, search = '', hash = '') => ({
   location: { hostname: 'poetech.us', origin: 'https://poetech.us', pathname, search, hash },
@@ -76,5 +77,30 @@ describe('the key is in, and the house server turns itself on', () => {
     expect(on).toBe(`A=b=c\nGOOGLE_ENABLED=true\nGOOGLE_CLIENT_ID=${key}\nGOOGLE_SECRET=\nZ=1\n`);
     expect(run(on)).toBe(on);
     for (const theirs of ['GOOGLE_ENABLED=true\nGOOGLE_CLIENT_ID=other\n', `GOOGLE_ENABLED=false\nGOOGLE_CLIENT_ID=${key}\n`]) expect(run(theirs)).toBe(theirs);
+  });
+});
+
+describe('an older app on the phone is sent to the road that works', () => {
+  const old = (to) => googleAgain(`https://poetech.us/google-again?provider=google&redirect_to=${encodeURIComponent(to)}`);
+  it('goes back to the app it came from, and never to an address that is not ours', () => {
+    expect(old('https://poetech.us/lovecorner/app/')).toBe('https://poetech.us/lovecorner/app/?google_go=1');
+    expect(old('https://poetech.us/tlc/app/?oauth_popup=1')).toBe('https://poetech.us/tlc/app/?google_go=1&oauth_popup=1');
+    for (const bad of ['https://evil.example/lovecorner/app/', 'https://poetech.us.evil.example/', 'javascript:alert(1)', 'nothing', 'https://poetech.us/love-corner']) expect(old(bad)).toBe('https://poetech.us/poetech-app/?google_go=1');
+    expect(googleAgain('https://poetech.us/google-again')).toBe('https://poetech.us/poetech-app/?google_go=1');
+  });
+  it('starts once, in the small window too, and the page they come back to does not start it again', async () => {
+    window.localStorage.clear();
+    const win = at('/lovecorner/app/', '?google_go=1&oauth_popup=1');
+    win.history.replaceState = (_a, _b, p) => Object.assign(win.location, { pathname: p, search: '' });
+    win.location.replace = vi.fn();
+    expect(await startGoogleIfAsked(win)).toBe(true);
+    expect(new URL(win.location.replace.mock.calls[0][0]).origin).toBe('https://accounts.google.com');
+    expect(JSON.parse(window.localStorage.getItem('poe-google-asked'))).toMatchObject({ popup: true, back: '/lovecorner/app/' });
+    expect(await startGoogleIfAsked(win)).toBe(false);
+  });
+  it('the family server hands the old address over, ahead of the sign-in server', () => {
+    const kong = readFileSync(resolve(process.cwd(), process.cwd().endsWith('app') ? '..' : '.', 'infra/nas-supabase/kong.yml'), 'utf8');
+    expect(kong).toContain('url: https://poetech.us/google-again');
+    expect(kong).toContain('paths: [/auth/v1/authorize, /sb/auth/v1/authorize]');
   });
 });
