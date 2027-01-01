@@ -18,11 +18,26 @@ const show = async (r) => {
 };
 describe('how people sign in', () => {
   it('says what most use and where the trouble is', () => {
-    expect(inShort(ways)).toBe('Most people use cell number and pin: 8 people. Cell number and PIN has the most trouble: 10 of 30 tries did not get in.'.replace('and pin', 'and PIN'));
+    expect(inShort(ways)).toBe(
+      'Most people use cell number and pin: 8 people. Cell number and PIN has the most trouble: 10 of 30 tries did not get in.'.replace('and pin', 'and PIN')
+    );
     expect(inShort([])).toMatch(/Nobody/);
   });
   it('shows every way and every person', async () => {
-    const box = await show({ data: { ways, people: [{ name: 'Ann Test', ways: [{ way: 'phone', in: 2, not: 1 }, { way: 'google', in: 1, not: 0 }] }] } });
+    const box = await show({
+      data: {
+        ways,
+        people: [
+          {
+            name: 'Ann Test',
+            ways: [
+              { way: 'phone', in: 2, not: 1 },
+              { way: 'google', in: 1, not: 0 },
+            ],
+          },
+        ],
+      },
+    });
     expect(box.querySelectorAll('[data-testid="sign-in-way"]').length).toBe(2);
     expect(box.querySelector('[data-testid="sign-in-person"]').textContent).toBe('Ann Test: Cell number and PIN 2 times (1 try did not get in); Google 1 time');
   });

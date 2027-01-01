@@ -64,7 +64,9 @@ export default function HowPeopleSignIn({ load = read }) {
             {people.map((p, i) => (
               <li key={i} className="border-t border-[#E8E4DC] py-2" data-testid="sign-in-person">
                 <strong>{p.name}</strong>:{' '}
-                {p.ways.map((w) => `${WAYS[w.way]} ${many(w.in, 'time', 'times')}${w.not ? ` (${many(w.not, 'try', 'tries')} did not get in)` : ''}`).join('; ')}
+                {p.ways
+                  .map((w) => `${WAYS[w.way]} ${many(w.in, 'time', 'times')}${w.not ? ` (${many(w.not, 'try', 'tries')} did not get in)` : ''}`)
+                  .join('; ')}
               </li>
             ))}
           </ul>

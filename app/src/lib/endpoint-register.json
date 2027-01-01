@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 462,
+    "tables": 464,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -2348,6 +2348,18 @@
       "definedIn": "infra/supabase/migrations-auto/0240-a-tower-writer-is-measured-against-the-reference-until-it-matches.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "lesson_day_people",
+      "definedIn": "infra/supabase/migrations-auto/0497-a-day-without-a-lesson.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "lesson_day_settled",
+      "definedIn": "infra/supabase/migrations-auto/0497-a-day-without-a-lesson.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "lesson_decisions",
