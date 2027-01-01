@@ -388,9 +388,10 @@ elif [ "$MODE" = "accounts" ]; then
   echo "---PLACES---"
   psql_q "SELECT i.slug||' '||i.instance_type||' '||i.display_name||' | '||coalesce((SELECT string_agg(m.role,',') FROM instance_members m JOIN auth.users u ON u.id=m.user_id WHERE m.instance_id=i.id AND u.email ILIKE 'darrellpoe%'),'-')||' orders='||(SELECT count(*) FROM custom_orders c WHERE c.instance_id=i.id)||' clinicians='||(SELECT count(*) FROM clinicians c WHERE c.instance_id=i.id)||' ten='||(SELECT count(*) FROM rental_tenancies c WHERE c.instance_id=i.id AND c.status='active' AND c.tenant_from IS NOT NULL)||' wo='||(SELECT count(*) FROM tenant_maintenance_requests c WHERE c.instance_id=i.id) FROM instances i ORDER BY 1"
   echo "---CAL---"
-  psql_q "SELECT json_build_object('id',left(f.id::text,8),'at',f.submitted_at,'st',f.triage_status,'why',left(f.triage_notes,120),'i',(SELECT slug FROM instances WHERE id=f.instance_id),'area',f.which_tab,'b',left(f.feedback_text,300),'upd',f.outcome_at) FROM feedback f WHERE f.feedback_text NOT ILIKE '%[Learn engagement]%' ORDER BY f.submitted_at DESC LIMIT 40"
-  psql_q "SELECT triage_status, count(*), max(submitted_at), count(DISTINCT id) FROM feedback GROUP BY 1"
-  psql_q "SELECT 'door '||status||' '||count(*) FROM door_feedback GROUP BY status"
+  psql_q "SELECT 'applied '||string_agg(filename, ' ' ORDER BY filename) FROM public._sovereign_replay WHERE filename >= '0496'"
+  psql_q "SELECT left(title,30)||' | '||status||' | '||coalesce(assigned_to_label,'nobody')||' acct='||(assigned_to IS NOT NULL)||' crew='||(SELECT count(*) FROM work_order_crew c WHERE c.request_id=r.id AND c.ended_at IS NULL)||' due='||coalesce(expected_on::text,'-') FROM tenant_maintenance_requests r ORDER BY created_at DESC LIMIT 20"
+  psql_q "SELECT 'given '||kind||' '||name||' acct='||(user_id IS NOT NULL)||' ended='||(ended_at IS NOT NULL) FROM work_given LIMIT 20"
+  psql_q "BEGIN; SELECT set_config('request.jwt.claims', json_build_object('sub', u.id, 'role','authenticated')::text, true) IS NOT NULL FROM auth.users u WHERE u.email ILIKE 'darrellpoe%' ORDER BY u.last_sign_in_at DESC NULLS LAST LIMIT 1; SET LOCAL ROLE authenticated; SELECT y.k||' '||coalesce(i.slug,'?')||' '||y.n||' '||y.d FROM (SELECT x->>'kind' k, x->>'inst' t, count(*) n, min(x->>'day')||'..'||max(x->>'day') d FROM jsonb_array_elements(calendar_things('2027-01-01','2027-01-31')->'things') x GROUP BY 1,2) y LEFT JOIN instances i ON i.id=y.t::uuid ORDER BY 1; SELECT calendar_things('2027-01-01','2027-01-31')->'not_read'; ROLLBACK"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
