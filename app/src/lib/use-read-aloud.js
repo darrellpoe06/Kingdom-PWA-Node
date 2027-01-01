@@ -54,7 +54,7 @@ import { hasBridgeToken } from './nas-photos.js';
 import { provisionBridgeToken } from './bridge-provision.js';
 import { setDownloadVoice } from './lesson-downloads.js';
 import { genderOfPick, voiceKeyOfPick, houseVoiceURI, readingPitch } from './whose-voice.js';
-import { DEVICE_VOICES, FAMILY_VOICES } from './our-voices.js';
+import { DEVICE_VOICES, FAMILY_VOICES } from './our-voices.js'; import { voiceForReading } from './family-voice-ready.js';
 import { familyVoicesHere } from './family-voices-here.js';
 import { newReadingPin, deviceVoiceForPin, genderOfDeviceVoice } from './reading-voice-pin.js';
 import { createTripLog } from './reader-trip.js';
@@ -611,15 +611,17 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
   /** Play `clean` in the NAS audio voice. Resolves true once the first piece plays. */
   const playLiteVoice = useCallback(async (clean, gen = readGenRef.current) => {
     // The reading's pinned gender (DR-0654), never a fresh choice mid-reading.
-    const voice = (readingPinRef.current && readingPinRef.current.key) || liteVoiceFor();
+    let voice = (readingPinRef.current && readingPinRef.current.key) || liteVoiceFor();
     // Pieces are cut from the text AS WRITTEN, so piece i is highlight segment
     // i; each piece is turned into its spoken form on its own way out
-    // (DR-0653). Cutting the SPOKEN form moves the cuts wherever the spoken
-    // form drops a full stop ("2 Tim." -> "2nd Timothy"), and from there on
-    // the lit sentence is not the one being heard.
+    // (DR-0653): cutting the SPOKEN form would light the wrong sentence.
     const chunks = chunkForClips(clean);
     if (!chunks.length || typeof Audio === 'undefined') return false;
     trip().setPieces(chunks.length);
+    const now = await voiceForReading(voice, chunks.map((c) => forVoice(c.text)), { cache: deviceClipCache(), pace: rateRef.current }); // no waiting (DR-2658)
+    if (gen !== readGenRef.current) return false;
+    if (now.note) setNotice(now.note);
+    voice = now.voice; if (readingPinRef.current) readingPinRef.current.key = voice;
     // The NAS takes two syntheses at once and answers a third with 503 busy:
     // that is a wait, not a failure, so a busy piece is asked again shortly.
     // THE PACE THIS READING ASKS THE VOICE FOR (DR-0794; Darrell 2026-10-07:

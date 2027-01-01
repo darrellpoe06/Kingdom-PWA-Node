@@ -69,6 +69,7 @@ import sys
 import tempfile
 import threading
 import wave
+from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 TOKEN_FILE_DEFAULT = "/volume1/PoeTech/secrets/chat-bridge-token.txt"
@@ -132,6 +133,11 @@ def length_scale_for(speed):
 
 
 SPEAK_PATHS = {"/speak", "/voice-lite/speak"}
+# A family voice takes longer to make than to hear, so a lesson in one is made AHEAD, never while somebody listens (DR-2658).
+PREPARE_PATHS = {"/prepare", "/voice-lite/prepare"}
+MAX_PREPARE_BODY = 512 * 1024
+MAX_PREPARE_TEXTS = 1500
+MAX_WAITING = 3000
 HEALTH_PATHS = {"/health", "/voice-lite/health"}
 
 
@@ -240,6 +246,49 @@ class Family:
             try:
                 os.remove(made)
             except OSError:
+                pass
+
+
+    def tempo(self, src, dst, speed):
+        """The same words at another pace, from the one recording: a moment's work, where making them again is not."""
+        subprocess.run([self.ffmpeg, "-y", "-loglevel", "error", "-i", src, "-af", "atempo=%s" % clamp_speed(speed), "-ar", "44100", "-ac", "1", dst],
+                       check=True, timeout=SYNTH_TIMEOUT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+class Ahead:
+    """Sentences waiting to be made in a family voice, one at a time, the newest lesson first. Bounded, and never the same one twice."""
+
+    def __init__(self, make, limit=MAX_WAITING):
+        self.make = make
+        self.limit = limit
+        self.waiting = deque()
+        self.cv = threading.Condition()
+        self.busy = False
+        self.thread = None
+
+    def add(self, jobs):
+        with self.cv:
+            jobs = list(dict.fromkeys(jobs))
+            again = set(jobs)
+            self.waiting = deque(jobs + [j for j in self.waiting if j not in again])
+            while len(self.waiting) > self.limit:
+                self.waiting.pop()
+            if self.thread is None:
+                self.thread = threading.Thread(target=self.run, daemon=True)
+                self.thread.start()
+            self.cv.notify()
+
+    def run(self):
+        while True:
+            with self.cv:
+                while not self.waiting:
+                    self.busy = False
+                    self.cv.wait()
+                self.busy = True
+                job = self.waiting.popleft()
+            try:
+                self.make(*job)
+            except Exception:  # noqa: BLE001 -- one sentence that cannot be made never stops the rest
                 pass
 
 
@@ -403,6 +452,46 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
     os.makedirs(family_cache if family else cache_dir, exist_ok=True)
     formats = ["wav", "opus"] if encoder else ["wav"]
 
+    def family_key(voice, text, speed):
+        return cache_key("%s~%s" % (voice, FAMILY_SOUND), text, speed)
+
+    def kept(path):
+        return os.path.isfile(path) and os.path.getsize(path) > 44
+
+    def make_family(voice, text, fresh=False, wait=FAMILY_WAIT):
+        """The one recording of these words in this voice: where it is, made if it has to be. None when the maker stays busy."""
+        out = os.path.join(family_cache, family_key(voice, text, 1.0) + ".wav")
+        if not fresh and kept(out):
+            return out
+        if not family.one.acquire(timeout=wait):
+            return None
+        try:
+            if not fresh and kept(out):
+                return out  # somebody else asked for the same words while this one waited
+            fd, tmp = tempfile.mkstemp(suffix=".wav", dir=family_cache)
+            os.close(fd)
+            try:
+                for seed in (7, 1, 3):  # words lost or added show in the length: made again, differently
+                    raw = family.synthesize(text, voice, tmp, 1.0, seed)
+                    short = too_short_for_words(wav_seconds(tmp), text, 1.0) if raw is None else too_short_for_words(raw, text)
+                    if os.path.getsize(tmp) > 44 and not short:
+                        break
+                if os.path.getsize(tmp) <= 44:
+                    raise RuntimeError("empty clip")
+                os.replace(tmp, out)
+            finally:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+            return out
+        finally:
+            family.one.release()
+
+    def make_ahead(voice, text):
+        make_family(voice, text, wait=3600)
+        prune_cache(family_cache, FAMILY_CACHE_MAX_BYTES)
+
+    ahead = Ahead(make_ahead)
+
     class Handler(BaseHTTPRequestHandler):
         server_version = "poetech-voice-lite/1"
         protocol_version = "HTTP/1.1"
@@ -488,46 +577,59 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
             if voice not in family.available_voices():
                 return self._json(409, {"error": "no-such-voice"})
             self.speaking = voice
-            key = cache_key("%s~%s" % (voice, FAMILY_SOUND), text, speed)
+            key = family_key(voice, text, speed)
             out = os.path.join(family_cache, key + ".wav")
             opus = os.path.join(family_cache, key + ".opus")
             if not fresh:
                 if want == "opus" and os.path.isfile(opus) and os.path.getsize(opus) > 0:
                     os.utime(opus, None)
                     return self._audio(opus, "opus")
-                if os.path.isfile(out) and os.path.getsize(out) > 44:
+                if kept(out):
                     return self._opus_or_wav(out, key, family_cache) if want == "opus" else self._wav(out)
-            if not family.one.acquire(timeout=FAMILY_WAIT):
-                return self._json(503, {"error": "busy", "max_inflight": 1})
+            # One recording, at its own pace; every other pace is that same recording, moved (DR-2658).
             try:
-                if not fresh and os.path.isfile(out) and os.path.getsize(out) > 44:
-                    pass  # another reader asked for the same words while this one waited
-                else:
-                    fd, tmp = tempfile.mkstemp(suffix=".wav", dir=family_cache)
-                    os.close(fd)
+                whole = make_family(voice, text, fresh)
+            except Exception:  # noqa: BLE001 -- any failure is one honest 502
+                return self._json(502, {"error": "synthesis-failed"})
+            if whole is None:
+                return self._json(503, {"error": "busy", "max_inflight": 1})
+            if speed != 1.0:
+                fd, tmp = tempfile.mkstemp(suffix=".wav", dir=family_cache)
+                os.close(fd)
+                try:
+                    family.tempo(whole, tmp, speed)
+                    if os.path.getsize(tmp) <= 44:
+                        raise RuntimeError("empty clip")
+                    os.replace(tmp, out)
+                except Exception:  # noqa: BLE001
                     try:
-                        for seed in (7, 1, 3):  # words lost or added show in the length: made again, differently
-                            raw = family.synthesize(text, voice, tmp, speed, seed)
-                            short = too_short_for_words(wav_seconds(tmp), text, speed) if raw is None else too_short_for_words(raw, text)
-                            if os.path.getsize(tmp) > 44 and not short:
-                                break
-                        if os.path.getsize(tmp) <= 44:
-                            raise RuntimeError("empty clip")
-                        os.replace(tmp, out)
-                        try:
-                            os.remove(opus)
-                        except OSError:
-                            pass
-                    except Exception:  # noqa: BLE001 -- any failure is one honest 502
-                        try:
-                            os.remove(tmp)
-                        except OSError:
-                            pass
-                        return self._json(502, {"error": "synthesis-failed"})
-            finally:
-                family.one.release()
+                        os.remove(tmp)
+                    except OSError:
+                        pass
+                    return self._json(502, {"error": "synthesis-failed"})
+            if fresh:
+                try:
+                    os.remove(opus)
+                except OSError:
+                    pass
             prune_cache(family_cache, FAMILY_CACHE_MAX_BYTES)
             return self._opus_or_wav(out, key, family_cache) if want == "opus" else self._wav(out)
+
+        def _prepare(self, body):
+            """What of this lesson is already made in this voice; what is not is made from now on, while nobody waits."""
+            voice, texts = body.get("voice"), body.get("texts")
+            if not family or voice not in family.available_voices():
+                return self._json(409, {"error": "no-such-voice"})
+            if not isinstance(texts, list) or not texts or len(texts) > MAX_PREPARE_TEXTS:
+                return self._json(400, {"error": "texts-required"})
+            texts = [" ".join(str(t or "").split()) for t in texts]
+            if any(not t or len(t) > MAX_CHARS for t in texts):
+                return self._json(400, {"error": "texts-required"})
+            ready = [kept(os.path.join(family_cache, family_key(voice, t, 1.0) + ".wav")) for t in texts]
+            missing = [(voice, t) for t, r in zip(texts, ready) if not r]
+            if missing:
+                ahead.add(missing)
+            return self._json(200, {"ok": True, "ready": "".join("1" if r else "0" for r in ready), "waiting": len(missing)})
 
         def _opus_or_wav(self, wav_path, key, cache_dir=everyday_cache):
             """Serve the Opus shape of a cached WAV, encoding it once; WAV when it cannot be made."""
@@ -564,7 +666,7 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
 
         def do_POST(self):
             path = self.path.split("?", 1)[0]
-            if path not in SPEAK_PATHS:
+            if path not in SPEAK_PATHS and path not in PREPARE_PATHS:
                 return self._json(404, {"error": "not-found"})
             if not bearer_ok(self.headers.get("Authorization"), token):
                 return self._json(401, {"error": "unauthorized"})
@@ -574,12 +676,14 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
                 length = 0
             if length <= 0:
                 return self._json(400, {"error": "body-required"})
-            if length > MAX_BODY:
+            if length > (MAX_PREPARE_BODY if path in PREPARE_PATHS else MAX_BODY):
                 return self._json(413, {"error": "body-too-large"})
             try:
                 body = json.loads(self.rfile.read(length) or b"{}")
             except ValueError:
                 return self._json(400, {"error": "bad-json"})
+            if path in PREPARE_PATHS:
+                return self._prepare(body if isinstance(body, dict) else {})
             text = " ".join(str(body.get("text") or "").split())
             voice = body.get("voice") if body.get("voice") in VOICES else DEFAULT_VOICE
             if body.get("voice") in FAMILY and not family:
@@ -993,16 +1097,21 @@ def _selftest():
                 secs = 0.2 if len(self.calls) <= self.short else 0.3 * len(text.split())
                 w.writeframes(b"\x01\x00" * int(8000 * secs))
 
+        def tempo(self, src, dst, speed):
+            self.moved.append(speed)
+            shutil.copyfile(src, dst)
+
     fam = _Fam()
+    fam.moved = []
     tmpdir3 = tempfile.mkdtemp()
     srv3 = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(eng, "sekret", tmpdir3, max_inflight=1, family=fam))
     threading.Thread(target=srv3.serve_forever, daemon=True).start()
 
-    def ask(voice, text="Grace and peace to you and to all of your house"):
+    def ask(voice, text="Grace and peace to you and to all of your house", speed=1.0):
         import urllib.error
         import urllib.request
         req = urllib.request.Request("http://127.0.0.1:%d/speak" % srv3.server_address[1], method="POST",
-                                     data=json.dumps({"text": text, "voice": voice}).encode(),
+                                     data=json.dumps({"text": text, "voice": voice, "speed": speed}).encode(),
                                      headers={"Authorization": "Bearer sekret", "Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=10) as r:
@@ -1019,6 +1128,37 @@ def _selftest():
     check(len(os.listdir(os.path.join(tmpdir3, "family"))) == 1, "in a cache of its own")
     fam.short = 2
     check(ask("anice", "These are other words that nobody asked for before") == 200 and fam.calls[-1][2] == 1, "words that were lost are made again")
+    made = len(fam.calls)
+    check(ask("anice", speed=1.5) == 200 and len(fam.calls) == made and fam.moved == [1.5], "another pace is the same recording moved, never made again")
+    check(ask("anice", speed=1.5) == 200 and fam.moved == [1.5], "and it is kept")
+
+    def prepare(voice, texts, auth="Bearer sekret"):
+        import urllib.error
+        import urllib.request
+        req = urllib.request.Request("http://127.0.0.1:%d/voice-lite/prepare" % srv3.server_address[1], method="POST",
+                                     data=json.dumps({"voice": voice, "texts": texts}).encode(), headers={"Authorization": auth, "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, {}
+
+    lesson = ["Grace and peace to you and to all of your house", "A line that nobody has asked for yet today", "And one more line that is also new"]
+    fam.short = 0
+    first = prepare("anice", lesson)
+    check(first[0] == 200 and first[1]["ready"] == "100", "a lesson is answered at once, with what is already made")
+    for _ in range(200):
+        if prepare("anice", lesson)[1].get("ready") == "111":
+            break
+        time.sleep(0.02)
+    check(prepare("anice", lesson)[1]["ready"] == "111", "the rest is made by itself, while nobody waits")
+    check(len([c for c in fam.calls]) == made + 2, "each sentence once, however often the lesson is asked about")
+    check(prepare("bo", lesson)[0] == 409 and prepare("anice", [])[0] == 400 and prepare("anice", lesson, auth="Bearer no")[0] == 401, "no voice, no words, or no key: refused")
+    q = Ahead(lambda *_: None, limit=3)
+    q.thread = object()
+    q.add([("a", "1"), ("a", "2")])
+    q.add([("b", "1"), ("b", "1"), ("a", "2"), ("b", "2")])
+    check(list(q.waiting) == [("b", "1"), ("a", "2"), ("b", "2")], "the newest lesson first, nothing twice, and never more than it may hold")
     srv3.shutdown()
 
     srv.shutdown()
