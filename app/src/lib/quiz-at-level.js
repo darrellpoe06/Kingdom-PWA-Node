@@ -6,6 +6,7 @@
 // One set of questions was written for each lesson, from the grown-up text. Here a level keeps the ones its own text answers, and the
 // rest come out of that same text: a word as the lesson explained it, and a verse to finish. Pure, and the same every time.
 import { terms } from './ask-the-lessons.js';
+import { HOW_MANY, sittings, trueQuestions, turnAbout } from './quiz-all-true.js';
 
 /** How many questions a level is asked. */
 export const ASKS = { little: 4, child: 5, youth: 7, teen: 8, senior: 8 };
@@ -121,12 +122,34 @@ function whereItIs(text) {
   );
 }
 
+const plain = (t) =>
+  t
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
 const made = new WeakMap(); // module -> { band: quiz }
 
-/** The questions for one level of a lesson. The grown-up lesson keeps the questions written for it. */
+/** A grown-up's questions: the ones written for the lesson, and up to five where every choice is true (DR-2659). */
+function grownUp(module, quiz) {
+  const kept = made.get(module) || {};
+  if (kept.adult) return kept.adult;
+  const all = quiz.questions.some((q) => q.allTrue) ? [] : trueQuestions(module, HOW_MANY.adult, undefined, quiz.questions);
+  const sets = all.length
+    ? sittings(
+        quiz.questions.filter((_, i) => !all.some((q) => q.from === i)),
+        all
+      )
+    : null;
+  kept.adult = sets ? { ...quiz, questions: sets[0], sittings: sets } : quiz;
+  made.set(module, kept);
+  return kept.adult;
+}
+
+/** The questions for one level of a lesson. */
 export function quizAtLevel(module, band) {
   const quiz = module && module.quiz;
   if (!quiz || !Array.isArray(quiz.questions)) return quiz;
+  if ((!band || band === 'adult') && !module.readOptionsAloud && !(quiz.levels && quiz.levels.adult)) return grownUp(module, quiz);
   const at = band === 'little' ? 'child' : band;
   const text = module.levels && module.levels[at];
   if (!at || at === 'adult' || typeof text !== 'string' || !text || module.readOptionsAloud) return quiz;
@@ -139,8 +162,16 @@ export function quizAtLevel(module, band) {
   const questions = quiz.questions.filter((q) => answeredBy(q, text, has)).slice(0, want);
   for (const make of [wordsExplained, versesToFinish, saysToFinish, whereItIs])
     for (const q of questions.length < want ? make(text) : []) if (q && questions.length < want) questions.push(q);
+  // Some of them are the kind where every choice is true, when this level's own words hold the verses and the point (DR-2659).
+  const said = plain(text);
+  const allTrue = trueQuestions(
+    { benefits: module.benefits, text },
+    HOW_MANY[band] || 0,
+    (verse, point) => said.includes(plain(verse)) && (!point || share(terms(point), has) >= 0.6)
+  );
+  const mixed = questions.length > allTrue.length ? turnAbout(questions.slice(0, want - allTrue.length), allTrue) : questions;
   // A level with no verse and nothing to ask is left without a check, and never given one it cannot pass.
-  kept[band] = { ...quiz, questions };
+  kept[band] = { ...quiz, questions: mixed };
   made.set(module, kept);
   return kept[band];
 }

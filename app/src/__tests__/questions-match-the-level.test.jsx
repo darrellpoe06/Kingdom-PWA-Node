@@ -27,7 +27,8 @@ describe('the questions after a lesson are answered by the lesson that was read'
           asked += 1;
           if (new Set(q.options.map((o) => o.toLowerCase())).size !== q.options.length) faults.push(`${m.id} ${band}: two choices are the same`);
           const right = q.options[q.answer];
-          if (q.fromLevel ? !flat(text).includes(flat(right).trim()) : !answeredBy(q, text)) faults.push(`${m.id} ${band}: ${q.q}`);
+          const verse = (/^"([^"]+)"/.exec(right) || [])[1] || right; // a verse is shown with its place beside it
+          if (q.fromLevel || q.allTrue ? !flat(text).includes(flat(verse).trim()) : !answeredBy(q, text)) faults.push(`${m.id} ${band}: ${q.q}`);
         }
       }
     expect(faults).toEqual([]);
@@ -38,7 +39,8 @@ describe('the questions after a lesson are answered by the lesson that was read'
     expect(LETTER.quiz.questions[0].q).toMatch(/federal comment period/);
     expect(child.join(' ')).not.toMatch(/federal|bulletin|Achmetha|Caesar|Jeremiah/);
     expect(child).toContain('What did the builders do while the letter was on its way to the king?');
-    expect(quizAtLevel(LETTER, 'adult')).toBe(LETTER.quiz);
+    const grown = quizAtLevel(LETTER, 'adult');
+    expect(new Set(grown.sittings.flat().filter((q) => !q.allTrue))).toEqual(new Set(LETTER.quiz.questions)); // all of them, over the sittings (DR-2659)
   });
   it('questions written for a level come first', () => {
     const own = [{ q: 'What did they do?', options: ['a', 'b'], answer: 0 }];

@@ -172,13 +172,13 @@ export function importSummary(state) {
 // Inflate a raw-DEFLATE byte range with the platform DecompressionStream. No
 // external dependency, no network — CSP-safe. Returns '' on any failure so a
 // weird entry degrades to "skipped", never a thrown import.
-async function inflateRaw(bytes) {
+async function inflateRaw(bytes, raw = false) {
   try {
     if (typeof DecompressionStream === 'undefined') return '';
     const ds = new DecompressionStream('deflate-raw');
     const stream = new Blob([bytes]).stream().pipeThrough(ds);
     const buf = await new Response(stream).arrayBuffer();
-    return new TextDecoder('utf-8').decode(buf);
+    return raw ? new Uint8Array(buf) : new TextDecoder('utf-8').decode(buf);
   } catch { return ''; }
 }
 
@@ -188,7 +188,7 @@ const u32 = (dv, o) => dv.getUint32(o, true);
 // Extract named entries from a zip ArrayBuffer via the End-Of-Central-Directory
 // record → central directory (authoritative sizes/offsets). Only `wanted` names
 // are inflated (we need ~4 of 55 CSVs). Returns { filename: text }. Fail-soft.
-export async function unzipEntries(arrayBuffer, wanted) {
+export async function unzipEntries(arrayBuffer, wanted, { raw = false } = {}) { // raw: the bytes themselves, for a picture (DR-2660)
   const want = typeof wanted === 'function' ? { has: wanted } : wanted instanceof Set ? wanted : new Set(wanted || []);
   const out = {};
   try {
@@ -219,8 +219,8 @@ export async function unzipEntries(arrayBuffer, wanted) {
       const lhExtraLen = u16(dv, lhOffset + 28);
       const dataStart = lhOffset + 30 + lhNameLen + lhExtraLen;
       const data = bytes.subarray(dataStart, dataStart + compSize);
-      if (method === 0) out[name] = new TextDecoder('utf-8').decode(data);        // stored
-      else if (method === 8) out[name] = await inflateRaw(data);                  // deflate
+      if (method === 0) out[name] = raw ? data.slice() : new TextDecoder('utf-8').decode(data); // stored
+      else if (method === 8) out[name] = await inflateRaw(data, raw);             // deflate
       // other methods: skip (leaves the entry absent — honest, not a crash)
     }
   } catch { /* fail-soft: return whatever we got */ }

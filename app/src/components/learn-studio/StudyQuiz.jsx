@@ -17,6 +17,7 @@
 // Without a record to file to (signed out), it grades and says so.
 import React, { useRef, useState } from 'react';
 import { gradeQuiz } from '../../lib/learn-framework.js';
+import { ALL_TRUE } from '../../lib/quiz-all-true.js';
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CFA63C]';
 
@@ -29,7 +30,10 @@ export default function StudyQuiz({ lesson, tools = null }) {
   const [picked, setPicked] = useState({});
   const [result, setResult] = useState(null);
   const firstAt = useRef(null);
-  const quiz = lesson.quiz;
+  // Taken again, it asks the ones that were not asked the first time (DR-2659).
+  const [sitting, setSitting] = useState(0);
+  const sets = lesson.quiz && lesson.quiz.sittings;
+  const quiz = sets ? { ...lesson.quiz, questions: sets[sitting % sets.length] } : lesson.quiz;
   const questions = (quiz && quiz.questions) || [];
   if (questions.length === 0) return null;
   const saved = tools && tools.quizSaved ? tools.quizSaved : null;
@@ -54,6 +58,7 @@ export default function StudyQuiz({ lesson, tools = null }) {
     }
   };
   const again = () => {
+    setSitting((n) => n + 1);
     setPicked({});
     setResult(null);
     firstAt.current = null;
@@ -74,6 +79,11 @@ export default function StudyQuiz({ lesson, tools = null }) {
       <ol className="le-quiz">
         {questions.map((q, qi) => (
           <li key={qi} className="le-quiz-q">
+            {q.allTrue && (
+              <p className="le-quiz-true" data-testid="le-quiz-all-true">
+                {q.allTrue === true ? ALL_TRUE : q.allTrue}
+              </p>
+            )}
             <p className="le-quiz-prompt">{q.q}</p>
             <div className="le-quiz-opts" data-read-skip>
               {q.options.map((opt, oi) => {
@@ -91,7 +101,9 @@ export default function StudyQuiz({ lesson, tools = null }) {
                   >
                     {opt}
                     {show && correct && <span className="le-quiz-mark"> ✓ correct answer</span>}
-                    {show && picked[qi] === oi && !correct && <span className="le-quiz-mark"> (your answer)</span>}
+                    {show && picked[qi] === oi && !correct && (
+                      <span className="le-quiz-mark"> {q.allTrue ? '(your answer: true, and it answers another question)' : '(your answer)'}</span>
+                    )}
                   </button>
                 );
               })}
@@ -109,7 +121,7 @@ export default function StudyQuiz({ lesson, tools = null }) {
             {saves ? 'Saved to your record.' : 'Not saved: sign in to keep quiz grades on your record.'}
           </p>
           <button type="button" className={`le-quiz-again ${RING}`} onClick={again} data-testid="le-quiz-again">
-            Take it again
+            {sets && sets.length > 1 ? 'Take it again, with other questions' : 'Take it again'}
           </button>
         </div>
       )}

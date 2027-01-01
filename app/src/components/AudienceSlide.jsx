@@ -159,6 +159,11 @@ export default function AudienceSlide({ slide = null, hold = null, invite = null
         </p>
       )}
 
+      {/* A picture the speaker brought (DR-2660). */}
+      {slide.picture && (
+        <img src={slide.picture} alt={slide.lead || slide.title || 'A picture from the speaker'} data-testid="slide-picture" style={{ display: 'block', maxWidth: '100%', maxHeight: '60vh', objectFit: 'contain', marginTop: 'clamp(16px, 2.4vw, 32px)', borderRadius: 8 }} />
+      )}
+
       {/* Bullet / numbered points UNDER the main idea — details for the room and for
           note-takers (Darrell 2026-07-19). Each point is its OWN visual block (a tinted
           card with an accent marker) so it STANDS ALONE, and the uniform style + column
