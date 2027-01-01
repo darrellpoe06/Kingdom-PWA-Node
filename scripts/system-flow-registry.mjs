@@ -1553,6 +1553,12 @@ const NODES = [
     ],
     seeds: [], ends: 'The video plays on the wall inside its part of the service.',
   }),
+  app('app/src/lib/speaker-films.js', {
+    id: 'speaker-films', name: 'A speaker’s own videos and sound (DR-2660)', purpose: 'A speaker’s video goes up a piece at a time from any phone, and plays on their slide or behind their words.',
+    reads: [{ res: 'db:speaker_plan_films', token: "'speaker_film'" }, { res: 'db:speaker_plan_film_parts', token: 'p_n: n' }],
+    writes: [{ res: 'db:speaker_plan_films', token: "'speaker_film_begins'" }, { res: 'db:speaker_plan_film_parts', token: "'speaker_film_part'" }],
+    seeds: [], ends: 'It plays when the speaker’s lesson is presented.',
+  }),
   app('app/src/lib/service-clock.js', {
     id: 'service-clock', name: 'A clock for every service (DR-2570)', purpose: 'The wall counts down to each service, the speaker sees the time left, and what each one took is kept beside what was given.',
     reads: [{ res: 'db:church_clocks', token: "from('church_clocks')" }],
@@ -1626,7 +1632,7 @@ const NODES = [
   }),
   app('app/src/components/SpeakerPlans.jsx', {
     id: 'speaker-plans', name: 'A speaker brings their lesson (DR-2549)', purpose: 'Anyone who speaks writes or uploads a lesson, sees it as the room will, and sends it; the church opens it at the stage with its scriptures lined up.',
-    reads: [{ res: 'db:speaker_plans', token: "'speaker_plans_here'" }, { res: 'db:speaker_plan_pictures', token: "'speaker_plan_pictures_of'" }, { res: 'db:speaker_plan_films', token: 'speakerFilm' }], writes: [{ res: 'db:speaker_plans', token: "'speaker_plan_keep'" }, { res: 'db:speaker_plan_pictures', token: "'speaker_plan_look'" }, { res: 'db:speaker_plan_films', token: "'speaker_film_away'" }],
+    reads: [{ res: 'db:speaker_plans', token: "'speaker_plans_here'" }, { res: 'db:speaker_plan_pictures', token: "'speaker_plan_pictures_of'" }], writes: [{ res: 'db:speaker_plans', token: "'speaker_plan_keep'" }, { res: 'db:speaker_plan_pictures', token: "'speaker_plan_look'" }, { res: 'db:speaker_plan_films', token: "'speaker_film_away'" }],
     ends: 'The one who sent it, or those who run the wall, present it from the same page.',
   }),
   app('app/src/components/RequestTalk.jsx', {
@@ -3334,6 +3340,7 @@ const RESOURCES = {
   'device:family-key': { label: 'the family key on this device' },
   'code:lessons': { label: 'lessons written into the classes' },
   'db:lesson_versions': { label: 'every writer\u2019s version of a teaching, gated and kept (DR-0669)' },
+  'db:speaker_plan_film_parts': { label: 'the pieces a speaker’s video is sent and read in (DR-2660)' },
   'db:speaker_plan_films': { label: 'the videos and sound in a speaker’s lesson, and their pieces (DR-2660)' },
   'db:speaker_plan_pictures': { label: 'the pictures in a speaker’s lesson, seen by whoever may read that lesson (DR-2660)' },
   'db:speaker_plans': { label: 'lessons speakers wrote or uploaded, theirs until they send them (DR-2549)' },

@@ -117,7 +117,6 @@ export function quizFromAlgorithm(alg, catalog = GODHEAD_ALGORITHMS) {
       q: a.q,
       options: o.options,
       answer: o.answer,
-      allTrue: true, // each other choice is another pattern's own truth (DR-2659)
       explain: `From this pattern itself (${refs(alg)}): IF ${unquote(alg.condition)} THEN ${unquote(alg.consequence)}`,
     });
   }
