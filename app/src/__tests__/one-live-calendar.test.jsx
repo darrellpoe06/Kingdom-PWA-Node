@@ -414,9 +414,9 @@ describe('a flyer is on its day', () => {
     await act(async () => r.unmount());
   });
   it('the announced one and the one on record are one event, with the flyer', () => {
-    const list = happening([readThing({ ...NIGHT, picture: null })], [], '2026-12-31', '2026-12-31', announcedBy());
+    const list = happening([readThing(NIGHT)], [], '2026-12-31', '2026-12-31', announcedBy());
     expect(list).toHaveLength(1);
-    expect(list[0].picture).toContain('new-year-s-eve');
+    expect(list[0].picture).toContain('night.jpg');
   });
 });
 
@@ -427,4 +427,18 @@ it('whoever oversees it can read what Ari did and what people did', async () => 
   expect(box.textContent).not.toContain('Olive');
   await act(async () => box.querySelector('button').click());
   expect(box.textContent).toMatch(/Ari left it off: Night of Praise.*not put back.*Olive changed: Fest.*Was Gospel Fest\./);
+});
+it('on a narrow phone the squares can be made big enough for the words, and it is remembered', async () => {
+  const io = { readCalendar: async () => ({ ok: true, things: [readThing({ kind: 'church-event', id: 'o', title: 'Women’s Fellowship', day: '2026-12-19', detail: 'Time: 10:30 AM' })], notRead: [] }), whereIMayAdd: async () => [] };
+  const box = document.createElement('div');
+  const r = createRoot(box);
+  await act(async () => r.render(<LiveCalendar now="2026-12-31" io={io} services={[]} />));
+  const words = () => box.querySelector('[data-words]').className;
+  expect(words()).toMatch(/^hidden sm:block/);
+  await act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent === 'Bigger squares').click());
+  expect(words()).toMatch(/^block/);
+  expect(window.localStorage.getItem('poetech.calendar.big')).toBe('yes');
+  await act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent === 'Fit the whole month').click());
+  expect(words()).toMatch(/^hidden/);
+  await act(async () => r.unmount());
 });

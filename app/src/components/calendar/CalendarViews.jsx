@@ -1,7 +1,23 @@
 // The ways to look at it: a regular calendar (month, seven days, five days, a day; DR-2626), a list and a timeline (DR-2618).
 import React, { useEffect, useRef, useState } from 'react';
-import { addDays, allDayOf, blocksOf, clockWords, daysOf, hoursOf, laneOf, marks, minutesOf, monthGrid, nowAt, onDay, partsOf, timeline } from '../../lib/live-calendar.js';
+import {
+  addDays,
+  allDayOf,
+  blocksOf,
+  clockWords,
+  daysOf,
+  hoursOf,
+  laneOf,
+  marks,
+  minutesOf,
+  monthGrid,
+  nowAt,
+  onDay,
+  partsOf,
+  timeline,
+} from '../../lib/live-calendar.js';
 import { DAY_NAMES, longDate } from '../../lib/church-calendar.js';
+import { motionBehavior } from '../../lib/gentle-motion.js';
 import { BTN, RING } from '../wall/wall-look.js';
 import { flags, timeWords } from './CalendarThing.jsx';
 
@@ -51,7 +67,7 @@ export function DayCards({ list, day, onPick, empty = 'Nothing on this day.' }) 
   const some = here[0]?.picture;
   const strip = useRef(null);
   if (!here.length) return <p className="text-base text-[#5A5751]">{empty}</p>;
-  const slide = (by) => strip.current?.scrollBy?.({ left: by * strip.current.clientWidth * 0.8, behavior: 'smooth' });
+  const slide = (by) => strip.current?.scrollBy?.({ left: by * strip.current.clientWidth * 0.8, behavior: motionBehavior() });
   return (
     <div data-testid="day-cards">
       {here.length > 1 && (
@@ -78,7 +94,10 @@ export function DayCards({ list, day, onPick, empty = 'Nothing on this day.' }) 
               {o.picture ? (
                 <img src={o.picture} alt={`Flyer for ${o.title}`} loading="lazy" decoding="async" className="block w-full h-64 object-contain bg-[#1A1815]" />
               ) : (
-                <span className={`flex items-center justify-center w-full ${some ? 'h-64' : 'h-24'} text-white text-2xl font-semibold px-3 text-center`} style={{ background: COLOR[o.group] }}>
+                <span
+                  className={`flex items-center justify-center w-full ${some ? 'h-64' : 'h-24'} text-white text-2xl font-semibold px-3 text-center`}
+                  style={{ background: COLOR[o.group] }}
+                >
                   {o.clock ? clockWords(o.clock) : 'All day'}
                 </span>
               )}
@@ -96,6 +115,14 @@ export function DayCards({ list, day, onPick, empty = 'Nothing on this day.' }) 
   );
 }
 
+const BIG = 'poetech.calendar.big';
+const kept = () => {
+  try {
+    return window.localStorage.getItem(BIG) === 'yes';
+  } catch {
+    return false;
+  }
+};
 /** A month of squares. What is on a day is in its square; tap the square and the day drops open under its week. */
 export function MonthView({ list, day, today, onDay: pickDay, onPick }) {
   const rows = monthGrid(partsOf(day));
@@ -104,86 +131,118 @@ export function MonthView({ list, day, today, onDay: pickDay, onPick }) {
   list.forEach((o) => times.set(o.title, (times.get(o.title) || 0) + 1));
   const once = (o) => o.group === 'church' && o.kind !== 'weekly' && times.get(o.title) === 1;
   const [shut, setShut] = useState(false);
+  const [big, setBig] = useState(kept());
+  const words = big ? 'block' : 'hidden sm:block';
+  const small = big ? 'hidden' : 'sm:hidden';
+  const grow = () => {
+    setBig(!big);
+    try {
+      window.localStorage.setItem(BIG, big ? '' : 'yes');
+    } catch {
+      /* this visit only */
+    }
+  };
   const tap = (k) => {
     setShut(k === day && !shut);
     pickDay(k);
   };
   return (
-    <table className="w-full table-fixed border-collapse bg-white" data-testid="calendar-month">
-      <thead>
-        <tr>
-          {DAY_NAMES.map((d) => (
-            <th key={d} scope="col" className="text-sm font-semibold text-[#1A1815] py-2">
-              <abbr title={d} className="no-underline">
-                {d.slice(0, 3)}
-              </abbr>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, i) => (
-          <React.Fragment key={r.find(Boolean) || i}>
+    <div>
+      {/* Only where the squares are too narrow for words (a phone held upright). */}
+      <button type="button" aria-pressed={big} className={`sm:hidden ${BTN} focus:outline mb-2`} onClick={grow}>
+        {big ? 'Fit the whole month' : 'Bigger squares'}
+      </button>
+      <div className="overflow-x-auto">
+        <table className={`w-full table-fixed border-collapse bg-white ${big ? 'min-w-[800px]' : ''}`} data-testid="calendar-month">
+          <thead>
             <tr>
-              {r.map((k, j) => {
-                if (!k) return <td key={j} className="border border-[#E8E4DC] bg-[#FAF8F4]" />;
-                const here = onDay(list, k);
-                const open = k === day && !shut;
-                const flyer = here.find((o) => o.picture && !o.off)?.picture;
-                return (
-                  <td key={k} className="border border-[#E8E4DC] p-0 align-top h-px">
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      aria-label={`${longDate(k)}, ${here.length === 1 ? '1 thing' : `${here.length} things`}`}
-                      className={`w-full h-full min-h-[72px] sm:min-h-[108px] p-1 text-left flex flex-col relative overflow-hidden text-[#1A1815] ${open ? 'bg-[#FAF8F4] border-2 border-[#1A1815]' : 'bg-white border-2 border-transparent'} ${RING} focus:outline`}
-                      onClick={() => tap(k)}
-                    >
-                      <span
-                        className={`self-start inline-flex items-center justify-center min-w-[28px] h-7 px-1 text-base relative z-10 ${k === today ? 'bg-[#1A1815] text-white font-bold rounded-full' : flyer ? 'font-semibold max-sm:bg-white' : ''}`}
-                      >
-                        {partsOf(k).day}
-                      </span>
-                      {/* A phone held upright has no room for words: the flyer fills the square, or a bar for each thing. Tapped, it opens in words. */}
-                      {flyer && <img src={flyer} alt="" loading="lazy" decoding="async" data-flyer className="sm:hidden absolute inset-0 w-full h-full object-cover" />}
-                      {flyer && here.length > 1 && (
-                        <span className="sm:hidden relative mt-auto self-end bg-white text-[#1A1815] text-sm font-semibold px-1" aria-hidden="true">
-                          +{here.length - 1}
-                        </span>
-                      )}
-                      <span className={`${flyer ? 'hidden' : 'sm:hidden'} w-full mt-auto`} aria-hidden="true">
-                        {here.slice(0, 3).map((o) => (
-                          <span key={`${o.key}:${o.on}`} data-bar className="block h-[5px] mb-[3px]" style={{ background: COLOR[o.group] }} />
-                        ))}
-                        {here.length > 3 && <span className="block text-sm leading-none">+{here.length - 3}</span>}
-                      </span>
-                      {/* Anywhere wider it reads as the church's printed month does: the time, then the whole name, one under the other. */}
-                      <span className="hidden sm:block w-full mt-1" data-words>
-                        {here.map((o) => (
-                          <span key={`${o.key}:${o.on}`} className={`block text-sm leading-snug mb-1.5 [overflow-wrap:anywhere] hyphens-auto ${faded(o)}`} lang="en">
-                            {o.clock && <span className="block font-semibold">{clockWords(o.clock)}</span>}
-                            <span className={once(o) ? 'font-semibold text-[#B85838]' : ''}>{o.title}</span>
-                            {o.picture && !o.off && <img src={o.picture} alt="" decoding="async" data-flyer className="block w-full h-auto mt-1" />}
-                          </span>
-                        ))}
-                      </span>
-                    </button>
-                  </td>
-                );
-              })}
+              {DAY_NAMES.map((d) => (
+                <th key={d} scope="col" className="text-sm font-semibold text-[#1A1815] py-2">
+                  <abbr title={d} className="no-underline">
+                    {d.slice(0, 3)}
+                  </abbr>
+                </th>
+              ))}
             </tr>
-            {r.includes(day) && !shut && (
-              <tr>
-                <td colSpan={7} className="border-2 border-[#1A1815] p-3" data-testid="calendar-open-day">
-                  <h3 className="text-lg font-semibold text-[#1A1815] mb-2">{longDate(day)}</h3>
-                  <DayCards list={list} day={day} onPick={onPick} />
-                </td>
-              </tr>
-            )}
-          </React.Fragment>
-        ))}
-      </tbody>
-    </table>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <React.Fragment key={r.find(Boolean) || i}>
+                <tr>
+                  {r.map((k, j) => {
+                    if (!k) return <td key={j} className="border border-[#E8E4DC] bg-[#FAF8F4]" />;
+                    const here = onDay(list, k);
+                    const open = k === day && !shut;
+                    const flyer = here.find((o) => o.picture && !o.off)?.picture;
+                    return (
+                      <td key={k} className="border border-[#E8E4DC] p-0 align-top h-px">
+                        <button
+                          type="button"
+                          aria-expanded={open}
+                          aria-label={`${longDate(k)}, ${here.length === 1 ? '1 thing' : `${here.length} things`}`}
+                          className={`w-full h-full min-h-[72px] sm:min-h-[108px] p-1 text-left flex flex-col relative overflow-hidden text-[#1A1815] ${open ? 'bg-[#FAF8F4] border-2 border-[#1A1815]' : 'bg-white border-2 border-transparent'} ${RING} focus:outline`}
+                          onClick={() => tap(k)}
+                        >
+                          <span
+                            className={`self-start inline-flex items-center justify-center min-w-[28px] h-7 px-1 text-base relative z-10 ${k === today ? 'bg-[#1A1815] text-white font-bold rounded-full' : flyer ? 'font-semibold max-sm:bg-white' : ''}`}
+                          >
+                            {partsOf(k).day}
+                          </span>
+                          {/* A phone held upright has no room for words: the flyer fills the square, or a bar for each thing. Tapped, it opens in words. */}
+                          {flyer && (
+                            <img
+                              src={flyer}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              data-flyer
+                              className={`${small} absolute inset-0 w-full h-full object-cover`}
+                            />
+                          )}
+                          {flyer && here.length > 1 && (
+                            <span className={`${small} relative mt-auto self-end bg-white text-[#1A1815] text-sm font-semibold px-1`} aria-hidden="true">
+                              +{here.length - 1}
+                            </span>
+                          )}
+                          <span className={`${flyer ? 'hidden' : small} w-full mt-auto`} aria-hidden="true">
+                            {here.slice(0, 3).map((o) => (
+                              <span key={`${o.key}:${o.on}`} data-bar className="block h-[5px] mb-[3px]" style={{ background: COLOR[o.group] }} />
+                            ))}
+                            {here.length > 3 && <span className="block text-sm leading-none">+{here.length - 3}</span>}
+                          </span>
+                          {/* Anywhere wider it reads as the church's printed month does: the time, then the whole name, one under the other. */}
+                          <span className={`${words} w-full mt-1`} data-words>
+                            {here.map((o) => (
+                              <span
+                                key={`${o.key}:${o.on}`}
+                                className={`block text-sm leading-snug mb-1.5 [overflow-wrap:anywhere] hyphens-auto ${faded(o)}`}
+                                lang="en"
+                              >
+                                {o.clock && <span className="block font-semibold">{clockWords(o.clock)}</span>}
+                                <span className={once(o) ? 'font-semibold text-[#B85838]' : ''}>{o.title}</span>
+                                {o.picture && !o.off && <img src={o.picture} alt="" decoding="async" data-flyer className="block w-full h-auto mt-1" />}
+                              </span>
+                            ))}
+                          </span>
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+                {r.includes(day) && !shut && (
+                  <tr>
+                    <td colSpan={7} className="border-2 border-[#1A1815] p-3" data-testid="calendar-open-day">
+                      <h3 className="text-lg font-semibold text-[#1A1815] mb-2">{longDate(day)}</h3>
+                      <DayCards list={list} day={day} onPick={onPick} />
+                    </td>
+                  </tr>
+                )}
+              </React.Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }
 
@@ -256,12 +315,22 @@ export function HoursView({ list, look: which, day, today, clock, onDay: pickDay
             ))}
           </span>
           {days.map((k) => (
-            <div key={k} className={`relative border-l border-[#1A1815] ${k === today ? 'bg-[#FAF8F4]' : ''}`} style={{ height: (last - first) * TALL }} data-column={k}>
+            <div
+              key={k}
+              className={`relative border-l border-[#1A1815] ${k === today ? 'bg-[#FAF8F4]' : ''}`}
+              style={{ height: (last - first) * TALL }}
+              data-column={k}
+            >
               {Array.from({ length: last - first }, (_, i) => (
                 <span key={i} aria-hidden="true" className="absolute left-0 right-0 border-t border-[#E8E4DC]" style={{ top: i * TALL }} />
               ))}
               {k === today && now !== null && now >= first * 60 && now <= last * 60 && (
-                <span aria-hidden="true" data-testid="calendar-now" className="absolute left-0 right-0 border-t-2 border-[#B85838] z-10" style={{ top: top(now) }} />
+                <span
+                  aria-hidden="true"
+                  data-testid="calendar-now"
+                  className="absolute left-0 right-0 border-t-2 border-[#B85838] z-10"
+                  style={{ top: top(now) }}
+                />
               )}
               {blocksOf(list, k).map((b) => (
                 <button

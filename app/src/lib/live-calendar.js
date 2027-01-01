@@ -219,16 +219,15 @@ const same = (a, b) => {
   return few.length ? few.every((w) => many.includes(w)) : String(a).toLowerCase() === String(b).toLowerCase();
 };
 export function happening(things, services, from, to, announced = []) {
-  const pictures = new Map(announced.map((e) => [e?.id, e?.picture]));
   const said = fromAnnounced(announced)
-    .map((e) => readThing({ kind: 'announced', id: e.id, title: e.name, day: e.date, last: e.endDate, clock: toClock(parseServiceTime(e.time)), place: e.place, note: e.detail, picture: pictures.get(e.id) }))
+    .map((e) => readThing({ kind: 'announced', id: e.id, title: e.name, day: e.date, last: e.endDate, clock: toClock(parseServiceTime(e.time)), place: e.place, note: e.detail }))
     .filter(Boolean);
   // One event, told twice (announced, and its order of service or its own entry): shown once, at the time that was announced.
   const twin = (t) => said.find((e) => e.day === t.day && same(e.title, t.title));
   const told = new Set(things.map(twin).filter(Boolean));
   const once = things.map((t) => {
     const e = twin(t);
-    return e ? { ...t, ...(t.kind === 'service' && e.clock ? { clock: e.clock, clockTo: '' } : {}), picture: t.picture || e.picture } : t;
+    return e ? { ...t, ...(t.kind === 'service' && e.clock ? { clock: e.clock, clockTo: '' } : {}) } : t;
   });
   const out = [...once, ...said.filter((e) => !told.has(e))].flatMap((t) => occurrences(t, from, to));
   for (let d = from; d <= to; d = addDays(d, 1))
