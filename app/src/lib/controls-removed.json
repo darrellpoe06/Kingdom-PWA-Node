@@ -35,6 +35,11 @@
       "name": "Watch on YouTube",
       "why": "Darrell wants every video to play in the app (DR-2643).",
       "now": "“All our videos”, in the same place, plays them here, newest first."
+    },
+    {
+      "name": "lessons-walked-all",
+      "why": "Darrell wants the whole report on the screen, with nothing to press to see the rest (DR-2654).",
+      "now": "Every lesson is listed at once, with ten ways to sort and five picks."
     }
   ]
 }

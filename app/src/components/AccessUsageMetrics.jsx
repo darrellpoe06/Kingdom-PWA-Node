@@ -30,6 +30,7 @@ import UiIcon from './UiIcon.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import { usedLabel } from '../lib/used-words.js';
 import PersonVisits from './PersonVisits.jsx';
+import WhatTheyDid from './WhatTheyDid.jsx';
 import PeopleYouKnow from './PeopleYouKnow.jsx';
 import UsageCalendar from './UsageCalendar.jsx';
 import LessonsWalked from './LessonsWalked.jsx';
@@ -203,6 +204,8 @@ function UsageFold({ userId }) {
               </button>
             ))}
           </div>
+          {/* What they did each time they came, whichever count is tapped (DR-2654). */}
+          <WhatTheyDid userId={userId} name={picked || null} />
           {picked !== undefined ? <PersonVisits userId={userId} name={picked} /> : null}
         </>
       ) : null}

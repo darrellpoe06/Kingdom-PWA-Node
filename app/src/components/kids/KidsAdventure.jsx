@@ -31,6 +31,11 @@ import ColoringSheet from '../ColoringSheet.jsx';
 import { GuideBubble, ShotSlot, Shot, AriStar, KZ_FOCUS } from './GuideArt.jsx';
 import { latestTurnFirst } from '../../lib/newest-first.js';
 import { withLevelQuiz } from '../../lib/quiz-at-level.js';
+import { attemptIntegrity, READ_FLOOR } from '../../lib/test-integrity.js';
+import { countWords, useReadingClock } from '../../lib/reading-clock.js';
+
+/** The same score again this soon is the button pressed twice, not another try (DR-2654). */
+export const SAME_TRY_MS = 10000;
 
 /** Ari's meta for a child in the Kids Zone: child mode on, whichever course the lesson is from. */
 export function kidsTutorMeta(courseKey, band = 'child') {
@@ -231,6 +236,21 @@ export default function KidsAdventure({
   }, [ref, loadVerse]);
   const lesson = useMemo(() => lessonCards(plan ? plan.segments.map(segmentWords).filter(Boolean).join(' ') : '', band), [plan, band]);
   const check = useRef(null);
+  // How long this lesson really had, and how much of it was met (DR-2654).
+  const reached = useRef(0);
+  const lastTry = useRef({ at: 0, pct: null });
+  useEffect(() => {
+    reached.current = 0;
+    lastTry.current = { at: 0, pct: null };
+  }, [module && module.id, band]); // eslint-disable-line react-hooks/exhaustive-deps
+  const words = useMemo(() => lesson.pages.reduce((n, p) => n + countWords(p.text), 0), [lesson]);
+  useReadingClock(signedIn && module ? module.id : '', {
+    courseKey: pick ? pick.courseKey : null,
+    band,
+    words,
+    listening: !!(tts && tts.isReading),
+    reached: () => reached.current,
+  });
   if (!module || !plan)
     return (
       <p className="lc-notice" data-testid="adventure-missing">
@@ -284,9 +304,16 @@ export default function KidsAdventure({
             fallback={<ShotSlot id="home-hero" what="your guides in this week's story (a render from the collection)" />}
           />
         }
-        onHeard={() => record({ completedAt: new Date().toISOString() })}
+        onReach={(f) => {
+          reached.current = Math.max(reached.current, f);
+        }}
+        onHeard={() => {
+          reached.current = 1;
+          record({ completedAt: new Date().toISOString(), readEvidenceAt: new Date().toISOString() });
+        }}
         onFinish={() => {
-          record({ completedAt: new Date().toISOString() });
+          // Finished is the child's own word; that it was read is said only when the pages were met.
+          record({ completedAt: new Date().toISOString(), ...(reached.current >= READ_FLOOR ? { readEvidenceAt: new Date().toISOString() } : {}) });
           if (check.current && check.current.scrollIntoView) check.current.scrollIntoView({ block: 'start' });
         }}
       />
@@ -340,7 +367,15 @@ export default function KidsAdventure({
         <QuizBlock
           key={band}
           module={{ ...withLevelQuiz(module, band), readOptionsAloud: band === 'child' }}
-          onRecord={(id, q) => record({ quiz: { passed: q.passed, pct: q.pct, at: q.at, attempts: 1 } })}
+          onRecord={(id, q) => {
+            const before = lastTry.current;
+            lastTry.current = { at: Date.now(), pct: q.pct };
+            if (before.pct === q.pct && Date.now() - before.at < SAME_TRY_MS) return undefined;
+            // How it was taken reaches the record for a child too: until 2027-01-01 no child's ever did.
+            const taken = attemptIntegrity({ reached: reached.current, ms: q.ms, questions: q.questions });
+            record({ quiz: { passed: q.passed, pct: q.pct, at: q.at, attempts: 1, taken } });
+            return undefined;
+          }}
         />
         {saved === 'signed-out' && (
           <p className="lc-small" role="status" data-testid="adventure-saved">

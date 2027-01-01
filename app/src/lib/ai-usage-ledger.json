@@ -4683,6 +4683,21 @@
       "notes": ""
     },
     {
+      "id": "dr-2654",
+      "date": "2027-01-01",
+      "task": "Time really spent on each lesson is kept, and a person's page says which lessons were read, skimmed or only answered, with every sort and pick",
+      "drs": [
+        "DR-2654"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 30,
+      "notes": ""
+    },
+    {
       "id": "l684-he-shall-stand-before-kings",
       "date": "2026-12-30",
       "task": "Lesson train 34: L684 from an app row (Raye Montague)",

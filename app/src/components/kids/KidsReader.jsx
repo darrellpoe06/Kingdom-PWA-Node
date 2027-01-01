@@ -8,6 +8,8 @@ import { stepTextSizeKey, useTextSize } from '../../lib/text-size.js';
 import VerseChips from '../VerseChips.jsx';
 import { KidsIcon, KZ_FOCUS } from './GuideArt.jsx';
 import ReadBar from '../learn-studio/ReadBar.jsx';
+import { GRACE_WPM } from '../../lib/test-integrity.js';
+import { countWords } from '../../lib/reading-clock.js';
 
 const BASE = (import.meta.env && import.meta.env.BASE_URL) || '/';
 /** The reader made no sound at all when it "finished" sooner than this. */
@@ -100,7 +102,7 @@ function Page({ page, count, on, active, onHear, canHear }) {
   );
 }
 
-export default function KidsReader({ pages, title = '', lessonId = '', scroll = false, minutes = 0, tts, fallback = null, onPage = null, onFinish = null, onHeard = null }) {
+export default function KidsReader({ pages, title = '', lessonId = '', scroll = false, minutes = 0, tts, fallback = null, onPage = null, onFinish = null, onHeard = null, onReach = null }) {
   const [at, setAt] = useState(0);
   const [auto, setAuto] = useState(false);
   const [full, setFull] = useState(false);
@@ -220,6 +222,35 @@ export default function KidsReader({ pages, title = '', lessonId = '', scroll = 
     if (onFinish) onFinish();
   };
   const lit = reading ? tts.segmentIndex || 0 : -1;
+
+  // HOW MUCH WAS REALLY MET (DR-2654): a page counts once it has been on the screen as long as its words take at the fastest pace we
+  // credit (DR-1386), so tapping Next, Next, Next meets nothing.
+  const met = useRef({ at: 0, ms: {} });
+  const reach = useRef(null);
+  reach.current = onReach;
+  useEffect(() => {
+    if (!onReach || typeof window === 'undefined') return undefined;
+    const sizes = pages.map((p) => countWords(p.text));
+    const total = sizes.reduce((a, b) => a + b, 0) || 1;
+    met.current.at = Date.now();
+    const look = () => {
+      const t = Date.now();
+      const passed = Math.min(t - met.current.at, 2000);
+      met.current.at = t;
+      if (document.visibilityState === 'hidden' || !box.current) return;
+      const seen = scroll
+        ? [...box.current.querySelectorAll('.kz-rd-page')].flatMap((el, i) => {
+            const r = el.getBoundingClientRect();
+            return r.bottom > 0 && r.top < window.innerHeight * 0.75 ? [i] : [];
+          })
+        : [now];
+      for (const i of seen) met.current.ms[i] = (met.current.ms[i] || 0) + passed / seen.length;
+      const words = sizes.reduce((n, w, i) => n + ((met.current.ms[i] || 0) >= (w / GRACE_WPM) * 60000 - 250 ? w : 0), 0);
+      if (reach.current) reach.current(words / total);
+    };
+    const timer = window.setInterval(look, 1000);
+    return () => window.clearInterval(timer);
+  }, [pages.length, now, scroll, !onReach]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The words being heard stay on the screen when a page is longer than it.
   useEffect(() => {
