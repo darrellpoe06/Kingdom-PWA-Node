@@ -2066,6 +2066,14 @@ const NODES = [
     writes: [{ res: 'gh:secret', token: 'VITE_N8N_BEARER' }, { res: 'http:announce', token: 'ops-announce' }],
     seeds: ['site-health'],
   }),
+  app('app/functions/api/church-site.js', {
+    id: 'church-site-relay', name: 'The church’s website, read for the app (church-site)',
+    purpose: 'Reads the church’s own pages for the home page and its flyers, and leaves out every flyer the church deleted from its calendar (DR-2641).',
+    reads: [{ res: 'db:calendar_refused', file: 'app/functions/api/church-site.js', token: 'calendar_refused_pictures' }],
+    writes: [],
+    seeds: [],
+    ends: 'A person sees the church’s flyers on the home page; nothing is kept.',
+  }),
   app('app/functions/api/rental-alert.js', {
     id: 'rental-alert', name: 'Someone applied: the owners\u2019 and managers\u2019 phones ring (DR-2278)', purpose: 'Asks the database who may read one new application, or a message at a home or to the team (DR-2400), and rings their phones once; the words never carry the message or a person.',
     reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'db:rental_applications', token: 'landlord_alert_for' }, { res: 'db:tenant_messages', token: 'phones_to_ring' }, { res: 'db:application_messages', token: 'application_talk_to_ring' }, { res: 'db:home_question_messages', token: 'question_to_ring' }],
