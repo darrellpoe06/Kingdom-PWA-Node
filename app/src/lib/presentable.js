@@ -157,7 +157,7 @@ export function buildSlideForScene(scenes, index, opts = {}) {
     // the class screen, not just the location (Darrell 2026-07-16).
     scripture: a.scripture || null,
     // The closing list of everything the lesson stood on: references, in columns, not a wall of text (DR-2541).
-    refList: Array.isArray(a.refList) && a.refList.length ? a.refList : null,
+    refList: Array.isArray(a.refList) && a.refList.length ? a.refList : null, picture: a.picture || null,
     dateLabel: scene.dateLabel || null,
     kicker: opts.kicker || DEFAULT_KICKER,
     // THE LESSON'S OWN TITLE, ON EVERY SLIDE (Darrell 2026-09-17: "The title to

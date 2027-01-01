@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 462,
+    "tables": 466,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -2350,6 +2350,18 @@
       "policies": 1
     },
     {
+      "table": "lesson_day_people",
+      "definedIn": "infra/supabase/migrations-auto/0497-a-day-without-a-lesson.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "lesson_day_settled",
+      "definedIn": "infra/supabase/migrations-auto/0497-a-day-without-a-lesson.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
       "table": "lesson_decisions",
       "definedIn": "infra/supabase/migrations-auto/0243-the-lesson-builder-rings-on-the-words-keeps-every-version-and-reads-the-decision.sql",
       "rls": true,
@@ -3088,6 +3100,12 @@
       "policies": 1
     },
     {
+      "table": "speaker_plan_pictures",
+      "definedIn": "infra/supabase/migrations-auto/0500-a-speakers-pictures-come-too.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
       "table": "speaker_plans",
       "definedIn": "infra/supabase/migrations-auto/0457-a-speakers-plan-is-ready-before-they-stand-up.sql",
       "rls": true,
@@ -3480,6 +3498,12 @@
     {
       "table": "with_grace",
       "definedIn": "infra/supabase/migrations-auto/0386-with-grace.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "work_given",
+      "definedIn": "infra/supabase/migrations-auto/0498-a-name-on-a-job-is-his-job.sql",
       "rls": true,
       "policies": 1
     },

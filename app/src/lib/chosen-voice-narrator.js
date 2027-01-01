@@ -49,6 +49,8 @@ const UNLOCK_WAV = silentWavDataUri(0.05);
 
 /** Sentences kept ready ahead of the one playing: the rest of the lesson, so nothing has to arrive once the app is left (DR-2533). */
 export const HOUSE_AHEAD = 600;
+/** And in a person's own voice, which the house makes as it goes: about five minutes' worth, two at a time (DR-2658). */
+export const MINE_AHEAD = 80;
 /** Sentences in one joined recording at most: about ten minutes, so a phone's memory is never asked for a whole book. */
 export const JOIN_MOST = 80;
 /** With the app off the screen, a missing sentence is asked for again this often, this long, before the reading rests. */
@@ -106,7 +108,8 @@ export function createCloneNarrator({
   onEvent = () => {}, // what the road did, for the record of why a lesson stopped (DR-2443)
   noteFor = (error) => error,
   readyNote = '',
-  ahead = 1, // sentences made ready beyond the one playing, asked for one at a time
+  ahead = 1, // sentences made ready beyond the one playing
+  lanes = 1, // how many of them are asked for at once
   join = null, // (blobs) => one recording of them all, with where each sentence starts (joined-clip.js)
   makeUrl = (blob) => URL.createObjectURL(blob),
   pitch = () => DEFAULT_PITCH, // the pitch kept for this voice; a recording is changed to it on the phone (DR-2568)
@@ -235,7 +238,7 @@ export function createCloneNarrator({
   async function fillAhead(myGen) {
     if (filling === myGen) return;
     filling = myGen;
-    try {
+    const lane = async () => {
       for (;;) {
         let next = -1;
         for (let k = at + 1; k <= at + ahead && k < segments.length; k += 1)
@@ -251,6 +254,9 @@ export function createCloneNarrator({
           return;
         }
       }
+    };
+    try {
+      await Promise.all(Array.from({ length: lanes }, lane));
     } finally {
       if (filling === myGen) filling = null;
     }
@@ -316,7 +322,16 @@ export function createCloneNarrator({
     }
   }
 
+  let begun = null; // what was settled before the first word: which voice can read all of it with no waiting (DR-2658)
   async function run(myGen) {
+    if (!begun && typeof fetchClip.begin === 'function') {
+      begun = Promise.resolve()
+        .then(() => fetchClip.begin(segments.slice(at), clonePace(rate)))
+        .catch(() => null);
+      const settled = await begun;
+      if (settled && settled.note) onNote(settled.note);
+    } else if (begun) await begun;
+    if (myGen !== gen) return;
     while (at < segments.length) {
       const i = at;
       const part = block && block.from === i && block.pace === clonePace(rate) ? block : null;
@@ -425,6 +440,7 @@ export function createCloneNarrator({
       at = i + (part ? part.count : 1);
     }
     gen += 1; // finished: nothing more is made ahead for this reading
+    begun = null;
     at = 0;
     freeClips();
     report('idle');
@@ -516,6 +532,7 @@ export function createCloneNarrator({
       /* already quiet */
     }
     engine._spoke = false;
+    begun = null;
     held = false;
     anyVoice = false;
     startAt = 0;
@@ -621,7 +638,7 @@ export function liveClipFor(personKey) {
     }
     const [referenceDataUri] = await Promise.all([ref, ready]);
     if (!referenceDataUri) return { error: 'no-voice-sample' };
-    return synthesizeSpeech({
+    const ask = () => synthesizeSpeech({
       // "3 John 1:5" is handed over as "3rd John chapter 1 verse 5", as every other road does (DR-2621).
       text: forVoice(text),
       voiceId: `voice-${personKey}`,
@@ -630,6 +647,12 @@ export function liveClipFor(personKey) {
       speed: pace,
       timeoutMs: speakTimeoutFor(voiceServiceHealth()),
     });
+    let r = await ask();
+    for (let tries = 0; tries < 6 && r && r.error === 'voice-service-503'; tries += 1) {
+      await new Promise((go) => setTimeout(go, 700)); // busy for a moment is not a voice that is gone
+      r = await ask();
+    }
+    return r;
   };
 }
 
@@ -784,7 +807,8 @@ export function chosenVoiceNarrator({
     return createCloneNarrator({
       onEvent: opts.onEvent,
       fetchClip: mineOrHouse,
-      ahead: 10,
+      ahead: MINE_AHEAD,
+      lanes: 2,
       pitch,
       join: joinClipBlobs,
       fallback: base,

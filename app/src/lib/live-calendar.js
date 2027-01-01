@@ -33,6 +33,8 @@ export const KINDS = Object.freeze({
   owed: { group: 'money', words: 'Owed', from: 'Money', open: { view: 'books', sub: 'obligations' } },
   subscription: { group: 'money', words: 'Subscription', from: 'Money', open: { view: 'books', sub: 'cart' } },
   work: { group: 'homes', words: 'Work order', from: 'Poe Properties', open: { view: 'properties' } },
+  rent: { group: 'homes', words: 'Rent', from: 'Poe Properties', open: { view: 'properties' } },
+  application: { group: 'homes', words: 'Application', from: 'Poe Properties', open: { view: 'properties' } },
   stay: { group: 'homes', words: 'Stay', from: 'Poe Properties', open: { view: 'properties' } },
   lease: { group: 'homes', words: 'Lease', from: 'Poe Properties', open: { view: 'properties' } },
   paper: { group: 'homes', words: 'Paper', from: 'the documents', open: { view: 'properties' } },

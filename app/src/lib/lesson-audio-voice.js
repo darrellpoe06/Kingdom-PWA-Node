@@ -21,6 +21,7 @@
 // (markLiteVoiceMiss), so the next lesson goes straight to the device voice
 // instead of paying the same timeout again.
 // =============================================================================
+import { voiceForReading } from './family-voice-ready.js';
 import { NO_SUCH_VOICE, synthesizeLite, markLiteVoiceMiss, mayTryLiteVoice, voiceSpeedFor, firstTimeoutFor, LITE_TIMEOUT_MS } from './voice-service.js';
 import { FAMILY_VOICES, OUR_VOICES } from './our-voices.js';
 import { deviceVoiceKept, deviceVoicePiece } from './device-voice-piece.js';
@@ -72,11 +73,23 @@ export function liteClipFor(
     onDevice = deviceVoicePiece,
     makeUrl = (blob) => URL.createObjectURL(blob),
     cacheMs = CACHE_LOOKUP_MS,
+    choose = voiceForReading,
   } = {}
 ) {
+  const wanted = voice;
   let misses = 0;
   let ofItsKind = null; // the house's man or woman, when it has not got the voice picked by name (DR-2533)
-  return async (text, index, pace) => {
+  /** Before the first word of a family voice: does the house have enough of this reading? If not, our own man or woman reads all of it (DR-2658). */
+  const begin = async (texts, pace) => {
+    if (!FAMILY_VOICES[wanted]) return { note: '' };
+    ofItsKind = null;
+    const spoken = texts.map(forVoice).filter((t) => t.trim());
+    const store = cache();
+    const now = await choose(wanted, spoken, { cache: store && typeof store.get === 'function' ? store : null, pace });
+    if (now.voice !== wanted) ofItsKind = liteClipFor(now.voice, { synth, cache, markMiss, mayAsk, kept, onDevice, makeUrl, cacheMs });
+    return { note: now.note };
+  };
+  const clip = async (text, index, pace) => {
     if (ofItsKind) return ofItsKind(text, index, pace);
     const spoken = forVoice(text);
     if (!spoken.trim()) return { error: 'empty-text' };
@@ -134,6 +147,8 @@ export function liteClipFor(
     }
     return { url: got.url, blob: got.blob };
   };
+  clip.begin = begin;
+  return clip;
 }
 
 /** The one line the player shows when the System voice had to fall to the phone's own voice. */

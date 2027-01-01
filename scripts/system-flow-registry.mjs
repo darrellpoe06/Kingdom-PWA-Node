@@ -1626,7 +1626,7 @@ const NODES = [
   }),
   app('app/src/components/SpeakerPlans.jsx', {
     id: 'speaker-plans', name: 'A speaker brings their lesson (DR-2549)', purpose: 'Anyone who speaks writes or uploads a lesson, sees it as the room will, and sends it; the church opens it at the stage with its scriptures lined up.',
-    reads: [{ res: 'db:speaker_plans', token: "'speaker_plans_here'" }], writes: [{ res: 'db:speaker_plans', token: "'speaker_plan_keep'" }],
+    reads: [{ res: 'db:speaker_plans', token: "'speaker_plans_here'" }, { res: 'db:speaker_plan_pictures', token: "'speaker_plan_pictures_of'" }], writes: [{ res: 'db:speaker_plans', token: "'speaker_plan_keep'" }, { res: 'db:speaker_plan_pictures', token: "'speaker_plan_look'" }],
     ends: 'The one who sent it, or those who run the wall, present it from the same page.',
   }),
   app('app/src/components/RequestTalk.jsx', {
@@ -2276,6 +2276,20 @@ const NODES = [
     writes: [{ res: 'db:work_order_crew', token: "'add_to_job'" }, { res: 'db:job_facts', token: "'save_job_facts'" }],
     seeds: [],
     ends: 'What was paid goes to the family ledger through the books\' own writer (job-pay-reaches-the-books.test.jsx); the rest is read on the Work board by whoever runs the job.',
+  }),
+  app('app/src/lib/work-given.js', {
+    id: 'work-given', name: 'A job, the people on it, and the days (DR-2656)', purpose: 'Whoever runs a job gives it to as many people as they want with a word and a day; each worker reads it on their list, gives the day they expect or asks for more time, and says when their part is done.',
+    reads: [{ res: 'db:work_given', token: "from('work_given')" }, { res: 'db:work_given', token: "'my_work'" }],
+    writes: [{ res: 'db:work_given', token: "'give_work'" }, { res: 'db:work_given', token: "'answer_work'" }],
+    seeds: [],
+    ends: 'The days are on the one calendar for the office and the worker (calendar_things), and the answer is read on the work order itself by whoever runs the job.',
+  }),
+  app('app/src/lib/lesson-days.js', {
+    id: 'lesson-days', name: 'A lesson every day (DR-2655)', purpose: 'The family sees each day a child did or did not do a lesson, what is owed, and what was paid or given as grace or mercy.',
+    reads: [{ res: 'db:lesson_day_people', token: "'family_lesson_days'" }, { res: 'db:lesson_day_settled', token: "'family_lesson_days'" }],
+    writes: [{ res: 'db:lesson_day_people', token: "'family_lesson_days_set'" }, { res: 'db:lesson_day_settled', token: "'family_lesson_days_settle'" }],
+    seeds: [],
+    ends: 'The family reads the balance on the PoeTech home and at the top of Learn; money changes hands in person, never in the app.',
   }),
   app('app/src/modules/properties/doc-reading.js', {
     id: 'document-reading', name: 'Every opening of a paper (DR-2275)', purpose: 'Keeps a row each time a tenant or the family opens a paper, and how far they read; a tenant\u2019s signature rests on one.',
@@ -3320,6 +3334,7 @@ const RESOURCES = {
   'device:family-key': { label: 'the family key on this device' },
   'code:lessons': { label: 'lessons written into the classes' },
   'db:lesson_versions': { label: 'every writer\u2019s version of a teaching, gated and kept (DR-0669)' },
+  'db:speaker_plan_pictures': { label: 'the pictures in a speaker’s lesson, seen by whoever may read that lesson (DR-2660)' },
   'db:speaker_plans': { label: 'lessons speakers wrote or uploaded, theirs until they send them (DR-2549)' },
   'db:request_talk': { label: 'what was said about one request before it is built (DR-2548)' },
   'db:priority_people': { label: 'whose asking is the yes, chosen by the owners (DR-2343)' },

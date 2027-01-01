@@ -159,6 +159,8 @@ import LessonFigures from './LessonFigures.jsx';
 import { countWords as countReadingWords, wordsBefore, wordsIn, fractionOf, seenFraction, leftLabel, witnessLabel, minutesLeft, timeLeftLabel, READER_PROGRESS_EVENT } from '../lib/reading-progress.js';
 import LessonAnchorReference from './LessonAnchorReference.jsx';
 import LearnSquares from './LearnSquares.jsx';
+import LessonDays from './LessonDays.jsx';
+import { isIsolatedPreview } from '../lib/preview-isolation.js';
 import VerseChips from './VerseChips.jsx';
 import LessonTeacher from './LessonTeacher.jsx';
 import { useTextToSpeech } from '../lib/tts.js';
@@ -173,7 +175,7 @@ import PoeTechShowcase from './PoeTechShowcase.jsx'; // DR-1428: a PoeTech subje
 import LessonPeople, { HeardAcross } from './LessonPeople.jsx'; import LessonVideo from './LessonVideo.jsx'; // DR-1448: the lesson's walk-through, when one is recorded
 import { LESSON_DIAGRAMS } from './lesson-diagrams.jsx'; // DR-1611: lesson figures authored outside this file
 import { useReturnToNewLook } from '../lib/use-return-to-new-look.js';
-import { withLevelQuiz } from '../lib/quiz-at-level.js';
+import { withLevelQuiz } from '../lib/quiz-at-level.js'; import { ALL_TRUE } from '../lib/quiz-all-true.js';
 import LearnStudioPreview, { isLearnStudioOn } from './learn-studio/LearnStudioPreview.jsx'; // the redesigned Learn: owner preview, this device only
 import LessonExperienceDoor, { isExperienceLesson } from './learn-studio/LessonExperienceDoor.jsx'; import { experienceTools } from './learn-studio/LessonExperienceTools.jsx'; // the four-mode look for lessons with their own approved cover; the classic space's own tools travel with it
 
@@ -477,7 +479,7 @@ export function QuizBlock({ module, saved, onRecord }) {
         {quiz.questions.map((q, qi) => (
           <li key={qi}>
             <fieldset>
-              <legend className="text-xs text-[#1A1815] mb-1" style={{ fontFamily: '"Fraunces", serif' }}>{q.q}</legend>
+              <legend className="text-xs text-[#1A1815] mb-1" style={{ fontFamily: '"Fraunces", serif' }}>{q.allTrue && <b className="block text-[#B85838]">{q.allTrue === true ? ALL_TRUE : q.allTrue}</b>}{q.q}</legend>
               {/* THE READER MUST NOT SPEAK THE ANSWER OPTIONS (2026-09-14).
                   Captured from a real reading: the reader recited all four
                   options of every question as if they were teaching, WRONG
@@ -4945,6 +4947,7 @@ function ChurchLearn({
             <LatestLessons courses={courses} scope="every course" onOpen={openLessonFromList} onPlay={playLesson} onContinue={continueAndRead} recordFor={myRecordFor} onReadVersion={readVersion} ageBand={ageBand} />
           </div>
         )}
+        {!lessonFocus && learnArea === 'browse' && <LessonDays brief demo={isIsolatedPreview()} />}
         {!lessonFocus && learnArea === 'browse' && <LearnSquares courses={courses} ctx={sortCtx} onOpenLesson={openLessonFromList} onOpenCourse={openCourseDoor} />}
         {!lessonFocus && learnArea === 'latest' && (
           <LatestLessons

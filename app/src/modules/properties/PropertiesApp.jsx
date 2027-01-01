@@ -90,7 +90,7 @@ import { tenancyRowForDoor, tenancyForTenantInvite, advertisedPriceFollows } fro
 import { areaKeyFor, describeAddress, linkToAddress } from './addressing.js';
 import { addressNow, useAddress } from './use-address.js';
 import supabase from '../../lib/supabase.js';
-import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobFacts from './JobFacts.jsx'; import JobCrew from './JobCrew.jsx'; import { MyPayYear } from './WorkerYear.jsx'; import { MyWorkInfo } from './WorkerInfo.jsx'; import WhoLivesHere from './WhoLivesHere.jsx'; import { PaymentRecord } from './OnlineRent.jsx'; import { loadUnpostedPay, markPayPosted, payAlreadyInBooks, payToBookEntry } from './job-crew.js'; import TellTheTenant, { LastTold } from './TellTheTenant.jsx'; import { addToJob, crewText, partOf } from './job-crew.js';
+import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobFacts from './JobFacts.jsx'; import JobCrew from './JobCrew.jsx'; import JobPeople, { RentDay } from './JobPeople.jsx'; import { NOTHING, WhoWordDay, chosen } from '../../components/GiveWork.jsx'; import { giveWork } from '../../lib/work-given.js'; import { MyPayYear } from './WorkerYear.jsx'; import { MyWorkInfo } from './WorkerInfo.jsx'; import WhoLivesHere from './WhoLivesHere.jsx'; import { PaymentRecord } from './OnlineRent.jsx'; import { loadUnpostedPay, markPayPosted, payAlreadyInBooks, payToBookEntry } from './job-crew.js'; import TellTheTenant, { LastTold } from './TellTheTenant.jsx'; import { addToJob, crewText, partOf } from './job-crew.js';
 import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-work.js';
 import PortfolioTab from './PortfolioTab.jsx';
 import WhoFixedWhat from './WhoFixedWhat.jsx';
@@ -1024,6 +1024,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     if (res.ok && res.row && res.row.id) {
       for (const f of pics) { const a = await attachPicture(res.row.id, f, ''); if (a && a.ok) saved += 1; }
       for (const f of form.videos || []) await attachVideo(res.row.id, f, '');
+      if (form.give?.people.length) { const g = await giveWork({ kind: 'request', ref: res.row.id, ...form.give }); if (!g.ok) { say(`Work order filed, but it was not given to anybody: ${g.reason}`); refresh(); return; } }
     }
     say(res.waits ? NOT_SENT : res.ok ? `Work order filed${saved ? ` with ${saved} picture${saved === 1 ? '' : 's'}` : ''}.` : `Could not file it: ${res.reason}`);
     refresh();
@@ -1611,6 +1612,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           onOpen={(j) => { setActiveId(jobDoorId(j)); setTab('jobs'); }} post={postJobDoc} onDone={refresh} />
       )}
       {!preview && (realRole === 'field_worker' || (realRole === 'manager' && activeTab === 'jobs')) && showsMyWork(activeTab, face.tabs.find((t) => t.id === activeTab)?.locked) && <><MyWorkInfo instanceId={seat?.instance_id || activeDoor?.instance_id || null} /><MyPayYear /></>}
+      {!every && !preview && (role === 'owner' || role === 'manager') && activeTab === 'rent' && activeDoor?.id && <RentDay key={`day-${activeDoor.id}`} tenancy={activeDoor} onDone={() => boot()} />}
       {!every && (role === 'owner' || role === 'manager') && ['rent', 'documents', 'people'].includes(activeTab) && activeRental && !isOwnHome(activeRental) && <WhoLivesHere key={activeRental.id} tenancy={activeDoor} rental={activeRental} owner={role === 'owner' && !preview} go={(t) => face.tabs.some((x) => x.id === t && !x.locked) && setTab(t)} onChanged={() => { boot(); refresh(); }} />}
       {!every && activeTab === 'rent' && activeDoor?.id && ['owner', 'manager', 'tenant'].includes(role) && <PaymentRecord key={activeDoor.id} tenancyId={activeDoor.id} landed={typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('rent_payment')} />}
       {(() => {
@@ -2264,6 +2266,7 @@ function WorkTab({ door, place, requests, open, docs, role, canFile, canManage, 
   const [priority, setPriority] = useState('normal');
   const [pictures, setPictures] = useState([]);
   const [videos, setVideos] = useState([]);
+  const [give, setGive] = useState(NOTHING);
   const addPics = (e) => { const fs = Array.from((e.target.files) || []); if (fs.length) setPictures((p) => [...p, ...fs]); e.target.value = ''; };
   const docsFor = (id) => (docs || []).filter((d) => d.request_id === id);
   // A worker sees THEIR jobs on this door (assigned by user id or by the name
@@ -2278,6 +2281,7 @@ function WorkTab({ door, place, requests, open, docs, role, canFile, canManage, 
             className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
           <textarea value={detail} onChange={(e) => setDetail(e.target.value)} rows={2} placeholder="Anything that helps (optional)" aria-label="Detail"
             className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
+          {canManage && <div className="mb-2"><p className="text-[0.8125rem] text-[#1A1815] mb-1">Who is it for? As many as you want, or nobody yet</p><WhoWordDay id="file-work" people={workers} value={give} onChange={setGive} /></div>}
           <div className="flex flex-wrap items-center gap-2">
             <select value={priority} onChange={(e) => setPriority(e.target.value)} aria-label="How urgent"
               className="text-xs border border-[#E8E4DC] px-2 py-1 bg-white" style={serif}>
@@ -2302,7 +2306,7 @@ function WorkTab({ door, place, requests, open, docs, role, canFile, canManage, 
               </span>
             )}
             <Btn tone="primary" disabled={!title.trim() || !(door || place)}
-              onClick={() => { onFile({ title, detail, priority, pictures, videos }); setVideos([]); setTitle(''); setDetail(''); setPriority('normal'); setPictures([]); }}>
+              onClick={() => { onFile({ title, detail, priority, pictures, videos, give: { people: chosen(workers, give), word: give.word, by: give.by } }); setGive(NOTHING); setVideos([]); setTitle(''); setDetail(''); setPriority('normal'); setPictures([]); }}>
               File it
             </Btn>
           </div>
@@ -2371,10 +2375,10 @@ function WorkTab({ door, place, requests, open, docs, role, canFile, canManage, 
                 {(MAINTENANCE_TRANSITIONS[r.status] || []).map((next) => (
                   <Btn key={next} onClick={() => onStatus(r.id, next)}>{next}</Btn>
                 ))}
-                <AssignRow current={r.assigned_to_label} workers={workers} onAssign={(who) => onAssign(r.id, who)} />
                 {onProof && <ProofSetting request={r} onProof={onProof} />}
               </div>
             )}
+            {canManage && <JobPeople request={r} workers={workers} onDone={onTold} />}
             {canManage ? (r.tenancy_id ? <TellTheTenant request={r} notes={notes} onDone={onTold} /> : null) : <LastTold request={r} notes={notes} />}
             {canManage && <JobFacts request={r} />}
             {canManage && <JobCrew canPay={role === 'owner'} request={r} workers={workers} onAssign={(p) => onAssign(r.id, p.name)} />}
@@ -2383,30 +2387,6 @@ function WorkTab({ door, place, requests, open, docs, role, canFile, canManage, 
         ))}
       </Card>
     </>
-  );
-}
-
-function AssignRow({ current, onAssign, workers = [] }) {
-  const [open, setOpen] = useState(false);
-  const [who, setWho] = useState(current || '');
-  if (!open) return <Btn onClick={() => setOpen(true)}>{current ? 'Reassign' : 'Assign'}</Btn>;
-  return (
-    <span className="inline-flex flex-wrap items-center gap-1">
-      {workers.length > 0 && (
-        <select value={workers.some((w) => w.name === who) ? who : ''} onChange={(e) => setWho(e.target.value)} aria-label="Pick a worker"
-          className="text-xs border border-[#E8E4DC] px-2 py-1 bg-white" style={serif}>
-          <option value="">Pick a 1099 worker</option>
-          {workers.map((w) => <option key={w.key} value={w.name}>{w.name}</option>)}
-        </select>
-      )}
-      <input
-        value={who} onChange={(e) => setWho(e.target.value)} autoFocus={workers.length === 0}
-        placeholder={workers.length ? 'or type a name' : "Worker's name"} aria-label="Assign to which worker"
-        className="text-xs border border-[#E8E4DC] px-2 py-1 w-36" style={serif}
-      />
-      <Btn tone="primary" disabled={!who.trim()} onClick={() => { onAssign(who.trim()); setOpen(false); }}>Save</Btn>
-      <Btn onClick={() => { setWho(current || ''); setOpen(false); }}>Cancel</Btn>
-    </span>
   );
 }
 

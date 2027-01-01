@@ -243,7 +243,7 @@ describe('the Projects boards\' property work is in the same queue', () => {
     const tasks = [task('t1')];
     await mount(WorkOrderTriage, { incidents: [], rentals: DOORS, load: noCloud, useTasks: () => tasks, taskOps: { patch }, contractors: [{ id: 'c1', name: 'Fixture Worker' }] });
     await click(q('work-order').querySelector('button'));
-    await setValue(container.querySelector('#wo-worker-task-t1'), 'c1');
+    await click(q('give-person'));
     await click(q('work-order-assign'));
     expect(patch).toHaveBeenCalledWith(tasks[0], { owner: 'Fixture Worker' });
     await click(q('work-order-move-done'));

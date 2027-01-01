@@ -36,7 +36,7 @@ const choose = async (select, value) => {
 };
 const type = async (input, value) => {
   await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
+    Object.getOwnPropertyDescriptor((input.tagName === 'TEXTAREA' ? HTMLTextAreaElement : HTMLInputElement).prototype, 'value').set.call(input, value);
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
 };
@@ -116,11 +116,11 @@ describe('tap it, then act on it', () => {
     const onAssign = vi.fn();
     await mount({ incidents: [incident('i1')], updateIncident, workerOps: { onAssign }, contractors: [{ id: 'c1', name: 'Fixture Worker' }], load: noCloud });
     await click(q('work-order').querySelector('button'));
-    await choose(container.querySelector('#wo-worker-inc-i1'), 'c1');
+    await click(q('give-person'));
     await click(q('work-order-assign'));
     expect(onAssign).toHaveBeenCalledWith('i1', expect.objectContaining({ name: 'Fixture Worker' }), 'contractor');
-    await type(container.querySelector('#wo-note-inc-i1'), 'called the tenant');
-    await act(async () => { container.querySelector('#wo-note-inc-i1').form.requestSubmit(); });
+    await type(container.querySelector('#wo-inc-i1-word'), 'called the tenant');
+    await click(q('work-order-note-only'));
     expect(updateIncident).toHaveBeenCalledWith('i1', { _logNote: 'called the tenant' });
   });
   it('a Poe Properties work order moves through its own store, is re-read, and a refusal is said', async () => {

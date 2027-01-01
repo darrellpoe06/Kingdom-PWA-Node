@@ -27,6 +27,7 @@ import LessonExperience, {
 } from '../components/learn-studio/LessonExperience.jsx';
 import { segmentText } from '../lib/tts.js';
 import REAL_LESSON from '../lib/living-lessons/ll338-not-with-eyeservice.js';
+import { quizAtLevel } from '../lib/quiz-at-level.js';
 import { learnInventory } from '../lib/learn-presentation/integrity.js';
 
 class FakeUtterance {
@@ -1030,7 +1031,8 @@ describe('the Study quiz files to the member record from the new look', () => {
     openThe338();
     click(byText('Study').find((b) => b.getAttribute('role') === 'tab' || b.getAttribute('aria-selected') != null) || byText('Study')[0]);
     expect(container.querySelector('[data-testid="le-quiz-none"]')).toBeTruthy();
-    const qs = REAL_LESSON.quiz.questions;
+    // The ten that are asked: five where every choice is true, five of the usual kind (DR-2659).
+    const qs = quizAtLevel(REAL_LESSON, 'adult').questions;
     qs.forEach((qq, qi) => click(container.querySelector(`[data-testid="le-quiz-${qi}-${qq.answer}"]`)));
     expect(record).toHaveBeenCalledTimes(1);
     const [courseKey, id, r] = record.mock.calls[0];

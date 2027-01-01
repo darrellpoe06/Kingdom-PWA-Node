@@ -76,7 +76,17 @@ def channel_says(page):
     return bool(re.search(r'"isLiveNow"\s*:\s*true', page))
 
 
-def look_channel(opener=urllib.request.urlopen):
+def stream_on(page):
+    """The stream the channel's page shows, live now or set to come: {id, title, start, live}; None when it shows none."""
+    told = re.search(r'"liveBroadcastDetails"\s*:\s*\{[^}]*\}', page or "")
+    who = re.search(r'"videoDetails"\s*:\s*\{\s*"videoId"\s*:\s*"([\w-]{11})"\s*,\s*"title"\s*:\s*("(?:[^"\\]|\\.)*")', page or "")
+    start = re.search(r'"startTimestamp"\s*:\s*"([^"]+)"', told.group(0)) if told else None
+    if not (who and start) or '"endTimestamp"' in told.group(0):
+        return None
+    return {"id": who.group(1), "title": json.loads(who.group(2)).strip(), "start": start.group(1), "live": bool(re.search(r'"isLiveNow"\s*:\s*true', told.group(0)))}
+
+
+def channel_page(opener=urllib.request.urlopen):
     req = urllib.request.Request(
         CHANNEL_LIVE,
         headers={
@@ -87,9 +97,13 @@ def look_channel(opener=urllib.request.urlopen):
     )
     try:
         with opener(req, timeout=10) as r:
-            return channel_says(r.read().decode("utf-8", "replace"))
+            return r.read().decode("utf-8", "replace")
     except (OSError, ValueError, http.client.HTTPException):
-        return None
+        return ""
+
+
+def look_channel(opener=urllib.request.urlopen):
+    return channel_says(channel_page(opener))
 
 
 class _Obs:
@@ -375,6 +389,9 @@ def selftest():
         channel_says("") is None
         and channel_says("<html>Before you continue</html>") is None
     ), "another page is not a no"
+    told = '"videoDetails":{"videoId":"abcdefghijk","title":"A Homegoing \\"Service\\"","x":1},"liveBroadcastDetails":{"isLiveNow":true,"startTimestamp":"2027-01-08T17:00:12+00:00"}'
+    assert stream_on(told) == {"id": "abcdefghijk", "title": 'A Homegoing "Service"', "start": "2027-01-08T17:00:12+00:00", "live": True}
+    assert stream_on(page(False)) is None and stream_on(told.replace('"isLiveNow":true', '"isLiveNow":false,"endTimestamp":"x"')) is None
     # The worked example of OBS's own protocol book.
     assert (
         obs_answer(

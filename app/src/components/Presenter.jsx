@@ -471,7 +471,7 @@ export default function Presenter({
     if (ch) { try { ch.postMessage(payload); } catch (e) { /* non-fatal */ } }
     // 2) the congregation on their OWN devices (Supabase Realtime), when live
     const f = followRef.current;
-    if (f) { try { if (blankRef.current) f.hold(); else f.publish(payload); } catch (e) { /* non-fatal */ } }
+    if (f) { try { if (blankRef.current) f.hold(); else f.publish({ ...payload, picture: null }); /* too big for the road to the phones (DR-2660) */ } catch (e) { /* non-fatal */ } }
   }, [title, kicker]);
 
   // --- BroadcastChannel: own it, answer the audience's "ready" handshake ---
@@ -603,7 +603,7 @@ export default function Presenter({
     const payload = blankRef.current
       ? holdingSlide(title, kicker)
       : roomSlideRef.current({ idx: idxRef.current, age: ageRef.current, reveal: revealRef.current });
-    try { if (blankRef.current) followRef.current.hold(); else followRef.current.publish(payload); } catch (e) { /* non-fatal */ }
+    try { if (blankRef.current) followRef.current.hold(); else followRef.current.publish({ ...payload, picture: null }); } catch (e) { /* non-fatal */ }
   }, [title, kicker, sendCurrent]);
 
   const stopFollow = useCallback(() => {

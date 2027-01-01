@@ -8255,6 +8255,21 @@
       "notes": "Five real tower runs; each refused gate became a code mend with a proven-to-catch test."
     },
     {
+      "id": "dr-2660-speaker-lesson-fits",
+      "date": "2027-01-01",
+      "task": "A speaker's lesson fits the screen",
+      "drs": [
+        "DR-2660"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.25,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "a-link-hands-over-where-it-goes",
       "date": "2026-12-01",
       "task": "Learning Zone links did not navigate: they polled the DOM for a card to click and expired in silence, landing the reader nowhere specific",
@@ -10880,6 +10895,23 @@
       "notes": ""
     },
     {
+      "id": "lesson-days-2027-01-01",
+      "date": "2027-01-01",
+      "task": "A lesson every day with its whole history; how people sign in; our own presenter in the lesson",
+      "drs": [
+        "DR-2655",
+        "DR-2657",
+        "DR-2635"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "every-row-opens",
       "date": "2026-12-28",
       "task": "View all on every sideways row, and a guard that keeps what people tap",
@@ -13371,6 +13403,21 @@
       "notes": ""
     },
     {
+      "id": "work-given-2027-01-01",
+      "date": "2027-01-01",
+      "task": "A name on a job is his job: many people, a word, a day, the calendar",
+      "drs": [
+        "DR-2656"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "lesson-how-a-link-becomes-a-lesson",
       "date": "2026-12-01",
       "task": "One Technology lesson, dsi18 in Data Systems: how a link becomes a Word-first lesson, the whole road read off the code",
@@ -14205,6 +14252,21 @@
       "notes": "No token meter in this session; tokens and cost are null."
     },
     {
+      "id": "dr-2658-reader-never-waits",
+      "date": "2027-01-01",
+      "task": "The reader never waits",
+      "drs": [
+        "DR-2658"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "ll661-life-eternal",
       "date": "2026-12-26",
       "task": "L661 This Is Life Eternal, from Darrell's spoken word",
@@ -14890,6 +14952,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 9,
       "notes": "Darrell, spoken: some say they are righteous and Yahweh says no"
+    },
+    {
+      "id": "dr-2659-every-choice-true",
+      "date": "2027-01-01",
+      "task": "Half the questions have no false choice",
+      "drs": [
+        "DR-2659"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "no-lesson-says-it-twice",

@@ -19,6 +19,7 @@
 // ADMIN ACTIONS (prohibited-actions rule): this surface BUILDS the view of access
 // and surfaces pending invites; CHANGING access (revoke / adjust / grant) is a
 // deliberate human steward action, never auto-performed from here.
+import HowPeopleSignIn from './HowPeopleSignIn.jsx';
 import OurApps from './OurApps.jsx';
 import WhoTheyAre, { NotConnected } from './WhoTheyAre.jsx';
 import { knownAs, loadWhoIsWho } from '../lib/who-is-who.js';
@@ -817,11 +818,13 @@ export default function AccessUsageMetrics() {
         ]}
       />
 
+      <HowPeopleSignIn />
+
       {/* ── PRIVACY FOOTER ─────────────────────────────────────────────── */}
       <p className="text-[0.5625rem] text-[#5A5751] italic mt-3 leading-relaxed">
         Access governance, not surveillance. This shows who has access, their role and scope, aggregate
         engagement, and which build each session runs — for managing access and rollouts. It shows no
-        private content, no messages, and no per-person behavior. Steward-scoped (RLS): only governors
+        private content, no messages, and nothing about what one person does, only which way they sign in. Steward-scoped (RLS): only governors
         see it.
       </p>
     </div>
