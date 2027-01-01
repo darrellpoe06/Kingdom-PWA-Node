@@ -26,7 +26,7 @@ describe('nav-items: the list the shell used to hold inline', () => {
   it('a family steward sees every section the shell listed, in the shell order, ids unchanged', () => {
     const ids = navItems(FAMILY).map(([id]) => id);
     expect(ids).toEqual([
-      'overview', 'books', 'inbound', 'rentals', 'properties', 'projects', 'tlc', 'opportunities', 'about', '__sep__',
+      'overview', 'books', 'inbound', 'rentals', 'properties', 'projects', 'calendar', 'tlc', 'opportunities', 'about', '__sep__', // the calendar is new (DR-2618)
       'messages', 'notes', 'create', 'voice', 'scribe', 'research', 'library', 'store', 'recipes', 'health', 'games', 'tvtime', 'advocacy', 'databack',
       'cameras', 'vault', 'study', 'church', 'markets', 'center', 'crm', 'relationships', 'inventory', 'moore', 'forecast',
       'cohorts', 'admin',

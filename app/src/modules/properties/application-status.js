@@ -8,6 +8,7 @@
 import { CANONICAL_APP_ORIGIN } from '../../lib/app-share.js';
 import { POE_PROPERTIES } from './config.js';
 import { isRentedDoor } from '../../lib/door-occupancy.js';
+import { THE_RULE, waitingText } from './waiting-list.js';
 
 const KEPT = 'poe-properties:my-application';
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -43,6 +44,46 @@ export function keepMyApplication(id, place = '') {
   }
 }
 
+/** A question asked before applying (DR-2582): its own link, and the ones this phone sent. */
+export const questionUrl = (id) => `${CANONICAL_APP_ORIGIN}${POE_PROPERTIES.scope}?question=${id}`;
+export function readQuestionTarget(search = '') {
+  const id = new URLSearchParams(String(search || '')).get('question');
+  return ID.test(id || '') ? id.toLowerCase() : null;
+}
+const ASKED = 'poe-properties:my-questions';
+export function myKeptQuestions() {
+  try {
+    return JSON.parse(window.localStorage.getItem(ASKED) || '[]').filter((k) => ID.test(k?.id || ''));
+  } catch {
+    return [];
+  }
+}
+export function keepMyQuestion(id, place = '') {
+  try {
+    window.localStorage.setItem(ASKED, JSON.stringify([{ id, place }, ...myKeptQuestions().filter((k) => k.id !== id)].slice(0, 20)));
+  } catch {
+    /* a private window: the link itself still works */
+  }
+}
+
+const PROOFS = `${KEPT}-proof`;
+/** The cell number or email they applied with, kept on their own phone so their messages open without asking again (DR-2578). */
+export function myProof(id) {
+  try {
+    return String(JSON.parse(window.localStorage.getItem(PROOFS) || '{}')[id] || '');
+  } catch {
+    return '';
+  }
+}
+export function keepMyProof(id, proof) {
+  try {
+    const all = JSON.parse(window.localStorage.getItem(PROOFS) || '{}');
+    window.localStorage.setItem(PROOFS, JSON.stringify({ ...all, [id]: String(proof || '').trim() }));
+  } catch {
+    /* a private window: it is asked for again next time */
+  }
+}
+
 export const myKeptApplication = () => myKeptApplications()[0]?.id || null;
 
 /**
@@ -67,9 +108,16 @@ export const STANDS_AS = Object.freeze({
   submitted: { title: 'We have it', body: 'Your application is in, and it is safe with us. We read every one ourselves. When we start on yours, this page will say Being reviewed. You do not need to do anything else.' },
   reviewing: { title: 'Being reviewed', body: 'We are looking at your application now. We call your landlords and references, so please let them know to expect us. Then we call or text you.' },
   approved: { title: 'Approved', body: 'You are approved. We will call or text you about the lease and moving in, and send you the link that opens your home. That is when you make your login: your cell number and a PIN.' },
+  waitlisted: {
+    title: 'Approved, on the waiting list',
+    body: `You are approved. ${THE_RULE} We go by the same rule with everyone. The day you have both, call or text us.`,
+  },
   declined: { title: 'Not selected', body: `Thank you for applying. ${NOT_SELECTED} You are welcome to apply for another home.` },
   withdrawn: { title: 'Withdrawn', body: 'This application is closed. If that is not right, call us.' },
 });
+
+/** The home they were on the list for went to somebody else. */
+export const HOME_GONE = 'That home has gone to another approved person. You are still approved, and we will call or text you about another home.';
 
 /** Asking for what was left blank, with the link that opens those questions. */
 export function finishText(app = {}) {
@@ -84,6 +132,7 @@ export function statusText(app = {}, { chosen = false } = {}) {
   const first = String(app.applicant_name || '')
     .trim()
     .split(/\s+/)[0];
+  if (app.status === 'waitlisted') return waitingText(app, { gone: chosen, link: statusUrl(app.id) });
   if (app.status === 'declined') {
     return `Hi${first ? ` ${first}` : ''}, this is Poe Properties. Thank you for applying. ${chosen ? ANOTHER_SELECTED : NOT_SELECTED} You are welcome to apply for another home.`;
   }

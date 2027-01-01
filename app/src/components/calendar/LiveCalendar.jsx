@@ -1,0 +1,424 @@
+// =============================================================================
+// LiveCalendar — one calendar, drawn from what is on record (DR-2618)
+// =============================================================================
+// The same page in every app. What it shows is what the database lets this person read (0483), and nothing is typed twice: services,
+// serving times, the bus, bills, work orders and projects are put here by the lists that keep them.
+// =============================================================================
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import * as cloud from '../../lib/live-calendar-sync.js';
+import {
+  GROUPS,
+  SCALES,
+  addDays,
+  choose,
+  clashes,
+  happening,
+  monthGrid,
+  nextWeekday,
+  partsOf,
+  phoneEvents,
+  rangeOf,
+  rangeWords,
+  stepDay,
+} from '../../lib/live-calendar.js';
+import { ministryName } from '../../lib/church-ministries.js';
+import { longDate } from '../../lib/church-calendar.js';
+import { churchClock, churchDateKey } from '../../lib/home-week.js';
+import { KEPT_CHANGED, asOf } from '../../lib/kept.js';
+import { watchHeld } from '../../lib/held.js';
+import { BTN, FIELD, MAIN, ON } from '../wall/wall-look.js';
+import CalendarForm from './CalendarForm.jsx';
+import CalendarRecord from './CalendarRecord.jsx';
+import CalendarThing from './CalendarThing.jsx';
+import ServiceParts, { isService } from './ServiceParts.jsx';
+import { HoursView, ListView, MonthView, TimelineView } from './CalendarViews.jsx';
+
+const VIEWS = { month: 'Month', seven: '7 days', five: '5 days', day: 'Day', list: 'List', timeline: 'Timeline' };
+const STEP = { seven: 7, five: 7, day: 1 };
+const LOOK = 'poetech.calendar.look';
+const kept = (id) => {
+  try {
+    return JSON.parse(window.localStorage.getItem(`${LOOK}.${id}`) || '{}') || {};
+  } catch {
+    return {};
+  }
+};
+const LIST_DAYS = 60;
+const NONE = [];
+const clockNow = () => {
+  const c = churchClock(new Date());
+  return `${String(c.hour).padStart(2, '0')}:${String(c.minute).padStart(2, '0')}`;
+};
+
+/**
+ * `id`: which app this is ('poetech', 'church', 'properties', 'moore', 'tlc'); how it was left is kept for each.
+ * `only`: a rule for what belongs in this app. `placeOk`: which of a person's calendars it adds to. `area`: this app's own mark on what it adds.
+ */
+export default function LiveCalendar({
+  id = 'poetech',
+  title = 'Calendar',
+  services = [],
+  announced = NONE,
+  foot = '',
+  events = [],
+  only = null,
+  placeOk = null,
+  area = '',
+  onOpen = null,
+  signedIn = true,
+  io = cloud,
+  now = null,
+}) {
+  const today = now || churchDateKey(new Date());
+  const was = useMemo(() => kept(id), [id]);
+  const [view, setView] = useState(VIEWS[was.view] ? was.view : was.view === 'week' ? 'seven' : 'month');
+  const [scale, setScale] = useState(SCALES[was.scale] ? was.scale : 'week');
+  const [day, setDay] = useState(today);
+  const [pick, setPick] = useState({ who: 'all', groups: [], area: '', inst: '' });
+  const [got, setGot] = useState({ at: 'loading', things: [], notRead: [] });
+  const [places, setPlaces] = useState([]);
+  const [tick, setTick] = useState(0);
+  const [open, setOpen] = useState(null);
+  const [form, setForm] = useState(null); // null, or { from }
+  const [said, setSaid] = useState('');
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(`${LOOK}.${id}`, JSON.stringify({ view, scale }));
+    } catch {
+      /* this visit only */
+    }
+  }, [id, view, scale]);
+
+  const range = useMemo(() => {
+    if (view === 'timeline') return rangeOf(scale, day);
+    if (STEP[view]) return view === 'day' ? { from: day, to: day } : rangeOf('week', day);
+    if (view === 'list') return { from: day, to: addDays(day, LIST_DAYS) };
+    const cells = monthGrid(partsOf(day)).flat().filter(Boolean);
+    return { from: cells[0], to: cells.at(-1) };
+  }, [view, scale, day]);
+  const again = useCallback(() => setTick((n) => n + 1), []);
+  const turn = useRef(0);
+  useEffect(() => {
+    if (!signedIn) return;
+    turn.current += 1;
+    const mine = turn.current;
+    io.readCalendar(range.from, range.to).then((r) => {
+      if (mine !== turn.current) return; // a later press asked for other days
+      setGot((g) =>
+        r.ok
+          ? { at: 'ok', things: r.things, notRead: r.notRead, kept: r.at, left: r.left }
+          : { ...g, at: 'failed', things: r.things.length ? r.things : g.things }
+      );
+    });
+  }, [io, range.from, range.to, tick, signedIn]);
+  useEffect(() => {
+    if (!signedIn) return;
+    io.whereIMayAdd().then((p) => setPlaces(p));
+  }, [io, tick, signedIn]);
+  // It keeps itself true: another person's change, a sent one, the signal, coming back to it, and every two minutes while it is open.
+  useEffect(() => {
+    const seen = () => document.visibilityState !== 'hidden' && again();
+    const stop = watchHeld(cloud.LIST, again);
+    window.addEventListener('online', again);
+    window.addEventListener(KEPT_CHANGED, again);
+    document.addEventListener('visibilitychange', seen);
+    const t = setInterval(seen, 120000);
+    return () => {
+      stop();
+      window.removeEventListener('online', again);
+      window.removeEventListener(KEPT_CHANGED, again);
+      document.removeEventListener('visibilitychange', seen);
+      clearInterval(t);
+    };
+  }, [again]);
+
+  const all = useMemo(() => {
+    // One written on this phone and since put on the shared calendar is shown once.
+    const shared = new Set(got.things.map((t) => `${t.title}|${t.day}`));
+    const things = [...got.things, ...phoneEvents(events).filter((t) => !shared.has(`${t.title}|${t.day}`))].filter((t) => !only || only(t));
+    return happening(things, services, range.from, range.to, announced);
+  }, [got.things, events, services, announced, only, range]);
+  const list = useMemo(() => choose(all, pick), [all, pick]);
+  const double = useMemo(() => clashes(list), [list]);
+  const mayAdd = useMemo(() => places.filter((p) => (p.all || p.areas.length > 0) && (!placeOk || placeOk(p))), [places, placeOk]);
+  const groups = [...new Set(all.map((o) => o.group))];
+  const areas = [...new Set(all.filter((o) => o.group === 'church' && o.area).map((o) => o.area))].sort((a, b) =>
+    ministryName(a).localeCompare(ministryName(b))
+  );
+  const spots = places.filter((p) => all.some((o) => o.inst === p.instance));
+
+  const move = (dir) => {
+    setOpen(null);
+    if (view === 'timeline') setDay(stepDay(scale, day, dir));
+    else if (view === 'month') setDay(stepDay('month', day, dir));
+    else setDay(addDays(day, (STEP[view] || LIST_DAYS) * dir));
+  };
+  const words =
+    view === 'timeline'
+      ? rangeWords(scale, day)
+      : view === 'month'
+        ? rangeWords('month', day)
+        : STEP[view]
+          ? rangeWords(view === 'seven' ? 'week' : view, day)
+          : `${rangeWords('day', range.from)} to ${rangeWords('day', range.to)}`;
+  const chip = (on, press, text) => (
+    <button key={text} type="button" aria-pressed={on} className={`${on ? ON : BTN} focus:outline`} onClick={press}>
+      {text}
+    </button>
+  );
+  const off = async (o, only1) => {
+    const r = await io.callOff(o.id, only1);
+    setSaid(r.ok ? `${o.title} is off the calendar${only1 ? ` for ${longDate(only1)}` : ''}.` : r.words);
+    if (r.ok) setOpen(null);
+    again();
+  };
+
+  if (!signedIn)
+    return (
+      <section className="p-3" data-testid="live-calendar">
+        <h2 className="text-2xl font-semibold text-[#1A1815]">{title}</h2>
+        <p className="text-base text-[#1A1815] mt-2">Sign in to see the calendar for the ministries and places you belong to.</p>
+      </section>
+    );
+  return (
+    <section className="space-y-4 text-[#1A1815]" data-testid="live-calendar">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-semibold">{title}</h2>
+        {mayAdd.length > 0 && !form && (
+          <button type="button" className={`${MAIN} focus:outline`} onClick={() => setForm({ from: null })}>
+            Add to the calendar
+          </button>
+        )}
+      </div>
+      {said && (
+        <p role="status" className="text-base font-semibold border-l-4 border-[#2F5D50] pl-3">
+          {said}
+        </p>
+      )}
+      {form && (
+        <CalendarForm
+          key={form.from ? form.from.key : 'new'}
+          places={mayAdd}
+          day={day}
+          from={form.from}
+          area={area}
+          io={io}
+          onCancel={() => setForm(null)}
+          onDone={(w, on) => {
+            setSaid(w);
+            setForm(null);
+            setOpen(null);
+            setDay(on);
+            again();
+          }}
+        />
+      )}
+      <div className="flex flex-wrap gap-2" role="group" aria-label="How to look at it">
+        {Object.entries(VIEWS).map(([k, w]) =>
+          chip(
+            view === k,
+            () => {
+              setView(k);
+              setOpen(null);
+            },
+            w
+          )
+        )}
+      </div>
+      {view === 'timeline' && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="How much time">
+          {Object.entries(SCALES).map(([k, w]) =>
+            chip(
+              scale === k,
+              () => {
+                setScale(k);
+                setOpen(null);
+              },
+              w
+            )
+          )}
+          {(services.length > 0 || groups.includes('church')) &&
+            [
+              [0, 'This Sunday'],
+              [3, 'This Wednesday'],
+            ].map(([dow, w]) =>
+              chip(
+                scale === 'day' && day === nextWeekday(today, dow),
+                () => {
+                  setScale('day');
+                  setDay(nextWeekday(today, dow));
+                  setOpen(null);
+                },
+                w
+              )
+            )}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className={`${BTN} focus:outline`} aria-label="Earlier" onClick={() => move(-1)}>
+          ←
+        </button>
+        <strong className="text-lg min-w-[9rem] text-center" aria-live="polite">
+          {words}
+        </strong>
+        <button type="button" className={`${BTN} focus:outline`} aria-label="Later" onClick={() => move(1)}>
+          →
+        </button>
+        <button
+          type="button"
+          className={`${BTN} focus:outline`}
+          onClick={() => {
+            setDay(today);
+            setOpen(null);
+          }}
+        >
+          Today
+        </button>
+      </div>
+      <details className="border border-[#E8E4DC] bg-white px-3">
+        <summary className="min-h-[44px] flex items-center text-base font-semibold cursor-pointer focus:outline">What to show</summary>
+        <div className="space-y-3 pb-3">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Whose">
+            {[
+              ['all', 'All I can see'],
+              ['everybody', 'What everybody sees'],
+              ['team', 'Behind the scenes'],
+              ['me', 'Where I serve'],
+            ].map(([k, w]) => chip(pick.who === k, () => setPick((p) => ({ ...p, who: k })), w))}
+          </div>
+          {groups.length > 1 && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="What kind">
+              {groups.map((g) =>
+                chip(
+                  pick.groups.includes(g),
+                  () => setPick((p) => ({ ...p, groups: p.groups.includes(g) ? p.groups.filter((x) => x !== g) : [...p.groups, g] })),
+                  GROUPS[g]
+                )
+              )}
+            </div>
+          )}
+          {areas.length > 1 && (
+            <label className="block text-sm font-semibold">
+              Ministry
+              <select className={`${FIELD} focus:outline font-normal`} value={pick.area} onChange={(e) => setPick((p) => ({ ...p, area: e.target.value }))}>
+                <option value="">Every ministry</option>
+                {areas.map((a) => (
+                  <option key={a} value={a}>
+                    {ministryName(a)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {spots.length > 1 && (
+            <label className="block text-sm font-semibold">
+              Calendar
+              <select className={`${FIELD} focus:outline font-normal`} value={pick.inst} onChange={(e) => setPick((p) => ({ ...p, inst: e.target.value }))}>
+                <option value="">All of them</option>
+                {spots.map((s) => (
+                  <option key={s.instance} value={s.instance}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      </details>
+      {got.at === 'loading' && <p role="status">Reading the calendar…</p>}
+      {got.at === 'failed' && (
+        <div role="alert" className="border-l-4 border-[#8C2F2F] pl-3">
+          <p className="text-base">The calendar could not be read just now, so something may be missing here.</p>
+          <button type="button" className={`${BTN} focus:outline mt-2`} onClick={again}>
+            Try again
+          </button>
+        </div>
+      )}
+      {got.at === 'ok' && got.kept && (
+        <p className="text-sm text-[#5A5751]">
+          No signal just now. This is what your phone last had, {asOf(got.kept)}.{got.left ? ' Money and homes show when the signal is back.' : ''}
+        </p>
+      )}
+      {got.at === 'ok' && got.notRead.length > 0 && (
+        <p role="status" className="text-sm font-semibold">
+          Not read just now: {got.notRead.join(', ')}. The rest is here.
+        </p>
+      )}
+      {double.length > 0 && (
+        <div role="status" className="border-l-4 border-[#8A5A00] pl-3" data-testid="calendar-clash">
+          {double.slice(0, 5).map(([a, b]) => (
+            <p key={`${a.key}${b.key}${a.on}`} className="text-base">
+              <strong>Same place, same time:</strong> {a.title} and {b.title}, {a.place}, {longDate(a.on)}.
+            </p>
+          ))}
+        </div>
+      )}
+      {open && (
+        <CalendarThing
+          o={open}
+          onClose={() => setOpen(null)}
+          onOpen={onOpen}
+          onOff={off}
+          onChange={
+            mayAdd.length || open.mine
+              ? (o) => {
+                  setForm({ from: o.kind === 'phone' ? { ...o, id: null, inst: '' } : o });
+                  setOpen(null);
+                }
+              : null
+          }
+        />
+      )}
+      {got.at !== 'loading' && view === 'month' && (
+        <MonthView
+          list={list}
+          day={day}
+          today={today}
+          onDay={(k) => {
+            setDay(k);
+            setOpen(null);
+          }}
+          onPick={setOpen}
+        />
+      )}
+      {got.at !== 'loading' && STEP[view] && (
+        <HoursView
+          list={list}
+          look={view}
+          day={day}
+          today={today}
+          clock={clockNow()}
+          onPick={setOpen}
+          onDay={(k) => {
+            setDay(k);
+            setOpen(null);
+          }}
+        />
+      )}
+      {got.at !== 'loading' && view === 'list' && <ListView list={list} from={range.from} to={range.to} onPick={setOpen} />}
+      {got.at !== 'loading' && view === 'timeline' && (
+        <TimelineView
+          list={list}
+          scale={scale}
+          day={day}
+          today={today}
+          clock={clockNow()}
+          onPick={setOpen}
+          onDay={(k) => {
+            setScale('day');
+            setDay(k);
+            setOpen(null);
+          }}
+        />
+      )}
+      {/* One day, looked at by itself: the service is opened up, part by part. */}
+      {got.at !== 'loading' &&
+        !open &&
+        (view === 'day' || (view === 'timeline' && scale === 'day')) &&
+        list.filter((o) => o.on === day && !o.off && isService(o)).map((o) => <ServiceParts key={o.key} o={o} />)}
+      {foot && <p className="text-base text-[#1A1815]">{foot}</p>}
+      {signedIn &&
+        places.filter((p) => p.oversees && (!placeOk || placeOk(p))).map((p) => <CalendarRecord key={p.instance} instance={p.instance} />)}
+    </section>
+  );
+}

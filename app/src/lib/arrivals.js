@@ -309,9 +309,30 @@ export function tenantFormArrivals(rows, homes = {}) {
     }));
 }
 
+/** Approved and on the waiting list, and the day they said they would have the money is here (DR-2566). */
+const moneyDayIsHere = (r, rows) =>
+  r.status === 'waitlisted' &&
+  r.money_on &&
+  r.money_on <= new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date()) &&
+  !rows.some((o) => o && o.id !== r.id && o.rental_id && o.rental_id === r.rental_id && o.status === 'approved' && !o.imported_from);
+
 /** Applications to rent still marked New, for the landlord who may read them (loadApplications rows). */
 export function applicationArrivals(rows, homes = {}) {
-  return (Array.isArray(rows) ? rows : [])
+  const all = Array.isArray(rows) ? rows : [];
+  const due = all
+    .filter((r) => r && r.id && moneyDayIsHere(r, all))
+    .map((r) => ({
+      kind: 'application-new',
+      id: `application-money:${r.id}:${r.money_on}`,
+      at: iso(`${r.money_on}T14:00:00Z`),
+      title: 'The day they said they would have the money is here',
+      detail: `${String(r.applicant_name || '').trim() || 'No name given'}${placeOf(r, homes) ? `, ${placeOf(r, homes)}` : ''}. Opens in Applications.`,
+      waiting: true, // until they have paid, or the day is changed
+      who: String(r.applicant_name || '').trim() || 'No name given',
+      place: placeOf(r, homes),
+      screen: 'properties-applications',
+    }));
+  const came = all
     .filter((r) => r && r.id && r.status === 'submitted' && !r.imported_from) // history does not ring (0359)
     .map((r) => ({
       kind: 'application-new',
@@ -321,6 +342,39 @@ export function applicationArrivals(rows, homes = {}) {
       detail: `${String(r.applicant_name || '').trim() || 'No name given'}${placeOf(r, homes) ? `, ${placeOf(r, homes)}` : ''}. Opens in Applications.`,
       waiting: true, // until it is marked reviewed or decided (DR-2278)
       who: String(r.applicant_name || '').trim() || 'No name given',
+      place: placeOf(r, homes),
+      screen: 'properties-applications',
+    }));
+  const wrote = all
+    .filter((r) => r && r.id && r.talk)
+    .map((r) => ({
+      kind: 'application-new',
+      id: `application-talk:${r.talk.id}`,
+      at: iso(r.talk.at),
+      title: 'An applicant wrote to you',
+      detail: `${String(r.applicant_name || '').trim() || 'No name given'}${placeOf(r, homes) ? `, ${placeOf(r, homes)}` : ''}. Opens in Applications.`,
+      waiting: true, // until it is answered, or marked as needing no answer (DR-2578)
+      wrote: true,
+      who: String(r.applicant_name || '').trim() || 'No name given',
+      place: placeOf(r, homes),
+      screen: 'properties-applications',
+    }));
+  return [...due, ...wrote, ...came];
+}
+
+/** Questions about a home from people who have not applied (DR-2582), waiting until they are answered. */
+export function questionArrivals(rows, homes = {}) {
+  return (Array.isArray(rows) ? rows : [])
+    .filter((r) => r && r.id)
+    .map((r) => ({
+      kind: 'application-new',
+      id: `home-question:${r.id}`,
+      at: iso(r.at),
+      title: 'Someone asked about a home',
+      detail: `${String(r.name || '').trim() || 'No name given'}${placeOf(r, homes) ? `, ${placeOf(r, homes)}` : ''}. Opens in Applications.`,
+      waiting: true,
+      wrote: true,
+      who: String(r.name || '').trim() || 'No name given',
       place: placeOf(r, homes),
       screen: 'properties-applications',
     }));
@@ -421,8 +475,8 @@ export function claimArrivals(rows) {
 }
 
 /** Every arrival, newest first. An item with no time sorts last, never first. */
-export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [], tenantForms = [], graceHelp = [], newcomers = [], shop = [], claims = [] } = {}) {
-  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications, ...tenantForms, ...graceHelp, ...newcomers, ...shop, ...claims];
+export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [], questions = [], tenantForms = [], graceHelp = [], newcomers = [], shop = [], claims = [] } = {}) {
+  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications, ...questions, ...tenantForms, ...graceHelp, ...newcomers, ...shop, ...claims];
   return all.sort((a, b) => {
     if (a.at && b.at) return a.at < b.at ? 1 : a.at > b.at ? -1 : 0;
     if (a.at) return -1;

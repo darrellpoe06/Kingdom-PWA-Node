@@ -20,10 +20,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { buildPropertyTimeline, turnPhotos, latestAtDoor, doorEvents } from './timeline.js';
 import { cadenceChoice } from './cadence.js';
-import {
-  liveRooms, archivedRooms, buildRoom, seedRooms, archiveRoom, restoreRoom,
-  roomBoard, unitSize, sizeChange, ROOM_KINDS, STARTER_SETS,
-} from './rooms.js';
+import { liveRooms } from './rooms.js';
+import { Btn, Card, Empty } from './tab-kit.jsx';
+// The Rooms tab has its own file (DR-2114); it is still reached from here.
+export { default as RoomsTab } from './RoomsTab.jsx';
 import { paymentLedger, gaps, discrepancies, accuracy, totals } from './payments.js';
 import { buildEdit } from './staging.js';
 import { applyUrl, applyUrlDisplay, cardCaption } from './apply-link.js';
@@ -32,6 +32,7 @@ import { shelfOrder, doorLabel } from './showcase.js';
 import { sameApartment, buildingKey } from './apartment.js';
 import { moneyLine, dollarsLong } from './door-money.js';
 import { AreaEditor } from './AreaMap.jsx';
+import RoomCount from './RoomCount.jsx';
 import { buildingOptions, pickedBuilding, formatAddress } from './address.js';
 import { fetchChannels, hasBridgeToken, nasRoad } from '../../lib/nas-photos.js';
 import { stampImage, stampFileName } from '../../lib/brand-stamp.js';
@@ -73,32 +74,6 @@ export function statusWord(x) {
   if (x.rented) return 'Rented';
   return x.listed ? 'Advertised' : 'Available';
 }
-
-const Btn = ({ children, onClick, tone = 'ghost', disabled, ...rest }) => (
-  <button
-    type="button" onClick={onClick} disabled={disabled}
-    className={`text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[36px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40 ${
-      tone === 'primary' ? 'bg-[#2F5D50] text-white border-[#2F5D50] hover:bg-[#1A1815] hover:border-[#1A1815]'
-        : 'bg-white text-[#1A1815] border-[#E8E4DC] hover:border-[#1A1815]'}`}
-    {...rest}
-  >{children}</button>
-);
-
-const Card = ({ title, children, right }) => (
-  <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3">
-    {(title || right) && (
-      <div className="flex items-baseline justify-between gap-3 mb-2">
-        {title && <h3 className="text-[0.625rem] uppercase tracking-[0.25em] font-semibold text-[#2F5D50]">{title}</h3>}
-        {right}
-      </div>
-    )}
-    {children}
-  </section>
-);
-
-const Empty = ({ children }) => (
-  <p className="text-[0.8125rem] text-[#6B665E] leading-relaxed">{children}</p>
-);
 
 const when = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'no date recorded');
 
@@ -270,151 +245,6 @@ export function TimelineTab({ tenancies = [], events = [], photos = [], docs = [
 }
 
 /**
- * Rooms. Adding one is a row, not a deploy — and the bed/bath figure in the
- * header is COUNTED from the list below it, so the two cannot disagree.
- */
-export function RoomsTab({
-  door, rooms = [], photos = [], canManage = false, canRemove = false, onAdd, onPatch, busy = false,
-}) {
-  const [name, setName] = useState('');
-  const [kind, setKind] = useState('');
-  const [error, setError] = useState('');
-
-  const board = useMemo(() => roomBoard(rooms, photos), [rooms, photos]);
-  const size = useMemo(() => unitSize(rooms), [rooms]);
-  const live = useMemo(() => liveRooms(rooms), [rooms]);
-  const archived = useMemo(() => archivedRooms(rooms), [rooms]);
-
-  const preview = useMemo(() => {
-    if (!name.trim()) return null;
-    try {
-      const next = buildRoom({ instanceId: door?.instance_id, rentalRef: door?.id, name, kind: kind || undefined }, rooms);
-      return sizeChange(rooms, [...rooms, { ...next, id: '__preview__' }]);
-    } catch { return null; }
-  }, [name, kind, rooms, door]);
-
-  const add = () => {
-    setError('');
-    try {
-      const row = buildRoom({ instanceId: door?.instance_id, rentalRef: door?.id, name, kind: kind || undefined }, rooms);
-      onAdd?.(row);
-      setName('');
-      setKind('');
-    } catch (e) { setError(e.message); }
-  };
-
-  const remove = (room) => {
-    setError('');
-    try {
-      const r = archiveRoom(room, { photos });
-      if (typeof window !== 'undefined' && !window.confirm(r.statement)) return;
-      onPatch?.(room.id, r.patch);
-    } catch (e) { setError(e.message); }
-  };
-
-  const restore = (room) => {
-    setError('');
-    try { onPatch?.(room.id, restoreRoom(room, rooms)); } catch (e) { setError(e.message); }
-  };
-
-  return (
-    <>
-      <Card title="This unit" right={<span className="text-[0.6875rem] text-[#6B665E]">counted from the rooms</span>}>
-        <p className="text-[0.9375rem] text-[#1A1815]">{size.label}</p>
-        <p className="text-[0.8125rem] text-[#6B665E] leading-relaxed mt-1">
-          {live.length === 0
-            ? 'No rooms recorded yet. Add them below, or start from a template — nothing here needs a code change.'
-            : `${board.statement} Add a bedroom and this door becomes a ${size.bedrooms + 1}-bedroom everywhere it is shown, including its listing.`}
-        </p>
-        {canManage && live.length === 0 && (
-          <div className="flex flex-wrap gap-2 mt-3">
-            {Object.keys(STARTER_SETS).map((t) => (
-              <Btn key={t} onClick={() => seedRooms({ instanceId: door?.instance_id, rentalRef: door?.id, propertyType: t }, rooms).forEach((r) => onAdd?.(r))} disabled={busy}>
-                Start from {t}
-              </Btn>
-            ))}
-          </div>
-        )}
-      </Card>
-
-      {canManage && (
-        <Card title="Add a room">
-          <div className="flex flex-wrap gap-2 items-end">
-            <label className="flex-1 min-w-[10rem]">
-              <span className="block text-[0.625rem] uppercase tracking-wider text-[#6B665E] mb-1">Name</span>
-              <input
-                type="text" value={name} onChange={(e) => setName(e.target.value)}
-                placeholder="Bedroom 3"
-                className="w-full border border-[#E8E4DC] px-2 py-2 text-[0.875rem] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
-              />
-            </label>
-            <label className="min-w-[8rem]">
-              <span className="block text-[0.625rem] uppercase tracking-wider text-[#6B665E] mb-1">Kind</span>
-              <select
-                value={kind} onChange={(e) => setKind(e.target.value)}
-                className="w-full border border-[#E8E4DC] px-2 py-2 text-[0.875rem] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
-              >
-                <option value="">From the name</option>
-                {ROOM_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
-              </select>
-            </label>
-            <Btn tone="primary" onClick={add} disabled={busy || !name.trim()}>Add</Btn>
-          </div>
-          {preview?.changed && (
-            <p className="text-[0.8125rem] text-[#1A1815] leading-relaxed mt-2">{preview.statement}</p>
-          )}
-          {error && <p className="text-[0.8125rem] text-[#8C2F2F] leading-relaxed mt-2">{error}</p>}
-        </Card>
-      )}
-
-      <Card title="Rooms">
-        {board.rooms.length === 0 ? <Empty>No rooms yet.</Empty> : (
-          <ul className="space-y-2">
-            {board.rooms.map(({ room, count }) => (
-              <li key={room.id} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E8E4DC] pb-2 last:border-0">
-                <span className="text-[0.875rem] text-[#1A1815]">
-                  {room.name}
-                  <span className="text-[0.6875rem] text-[#6B665E]"> · {room.kind}</span>
-                </span>
-                <span className="text-[0.6875rem] text-[#6B665E]">
-                  {count === 0 ? 'no photos' : `${count} photo${count === 1 ? '' : 's'}`}
-                </span>
-                {canRemove && <Btn onClick={() => remove(room)} disabled={busy}>Remove</Btn>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-
-      {board.unfiled.length > 0 && (
-        <Card title="Not yet in a room">
-          <p className="text-[0.8125rem] text-[#6B665E] leading-relaxed">
-            {board.unfiled.length} picture{board.unfiled.length === 1 ? '' : 's'} at this door {board.unfiled.length === 1 ? 'is' : 'are'} not
-            filed to a room. Shown here so the pile stays somebody&rsquo;s job.
-          </p>
-        </Card>
-      )}
-
-      {archived.length > 0 && (
-        <Card title="Removed rooms">
-          <p className="text-[0.8125rem] text-[#6B665E] leading-relaxed mb-2">
-            These are no longer offered when filing a picture. Their history stays on the record.
-          </p>
-          <ul className="space-y-2">
-            {archived.map((room) => (
-              <li key={room.id} className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-[0.875rem] text-[#6B665E]">{room.name}</span>
-                {canManage && <Btn onClick={() => restore(room)} disabled={busy}>Put back</Btn>}
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-    </>
-  );
-}
-
-/**
  * The landlord's own doors, and the way to put a tenant on one.
  *
  * THE DEFECT THIS CLOSES (measured 2026-08-27): the Doors tab listed
@@ -527,6 +357,8 @@ export function AddDoor({ onAdd, busy = false, open = false }) {
 
 export function DoorsBoard({
   rentals = [], tenancies = [], photos = [], canManage = false,
+  // Only the owner takes a room away (#3532); the steppers follow it (DR-2114).
+  canRemove = false,
   // Each door's own order of the apartment pictures it borrows (DR-0984):
   // {rental_id: {photo_id: position}}. Bed B's card leads with its choice.
   photoOrders = {},
@@ -798,7 +630,7 @@ export function DoorsBoard({
               {listingFor === x.rental.id && <ListingEditor rental={x.rental} onClose={() => setListingFor(null)} onSaved={(patch) => onListingSaved?.(x.rental, patch)} />}
               {editingDoor === x.rental.id && (
                 <div className="px-2 pb-2">
-                  <EditRental knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
+                  <EditRental canRemove={canRemove} knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
                     rental={x.rental} busy={busy}
                     onSave={(patch, summary) => { onEditRental?.(x.rental.id, patch, summary); setEditingDoor(null); }}
                   />
@@ -903,7 +735,7 @@ export function DoorsBoard({
             {listingFor === x.rental.id && <ListingEditor rental={x.rental} onClose={() => setListingFor(null)} onSaved={(patch) => onListingSaved?.(x.rental, patch)} />}
             {qrFor === x.rental.id && <DoorQR rental={x.rental} label={x.label} />}
             {editingDoor === x.rental.id && (
-              <EditRental knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
+              <EditRental canRemove={canRemove} knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
                 rental={x.rental} busy={busy}
                 onSave={(patch, summary) => { onEditRental?.(x.rental.id, patch, summary); setEditingDoor(null); }}
               />
@@ -927,7 +759,7 @@ export function DoorsBoard({
     </Card>
     )}
     {homeRows.length > 0 && (
-      <OurHomes rows={homeRows} canManage={canManage} busy={busy} onPick={onPick} onEditRental={onEditRental} loadImage={loadImage} loadThumb={loadThumb} knownBuildings={knownBuildings} archives={archives} />
+      <OurHomes rows={homeRows} canManage={canManage} canRemove={canRemove} busy={busy} onPick={onPick} onEditRental={onEditRental} loadImage={loadImage} loadThumb={loadThumb} knownBuildings={knownBuildings} archives={archives} />
     )}
     </>
   );
@@ -949,7 +781,7 @@ export function DoorsBoard({
  * a house on a properties screen and seeing no rent, no mortgage and no value
  * would reasonably conclude the app had lost them.
  */
-function OurHomes({ rows = [], canManage = false, busy = false, onPick, onEditRental, loadImage = null, loadThumb = null, knownBuildings = [], archives = {} }) {
+function OurHomes({ rows = [], canManage = false, canRemove = false, busy = false, onPick, onEditRental, loadImage = null, loadThumb = null, knownBuildings = [], archives = {} }) {
   const [editingDoor, setEditingDoor] = useState(null);
   return (
     <Card
@@ -995,7 +827,7 @@ function OurHomes({ rows = [], canManage = false, busy = false, onPick, onEditRe
               )}
             </div>
             {editingDoor === x.rental.id && (
-              <EditRental knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
+              <EditRental canRemove={canRemove} knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
                 rental={x.rental} busy={busy}
                 onSave={(patch, summary) => { onEditRental?.(x.rental.id, patch, summary); setEditingDoor(null); }}
               />
@@ -1182,7 +1014,7 @@ export function rentalPatchOut(patch = {}) {
   return out;
 }
 
-function EditRental({ rental, onSave, busy, knownBuildings = [], archive = '' }) {
+function EditRental({ rental, onSave, busy, canRemove = false, knownBuildings = [], archive = '' }) {
   const [f, setF] = useState({
     utilities: utilitiesWord(rental.utilities_included),
     pictures: picturesWord(rental.pictures_shared_with_door),
@@ -1367,6 +1199,9 @@ function EditRental({ rental, onSave, busy, knownBuildings = [], archive = '' })
         <label><span className={lbl}>State</span>
           <input type="text" className={field} value={f.state} onChange={set('state')} />
         </label>
+        {/* THE SIZE, ON THE FORM THE DOOR IS EDITED IN (DR-2114). It was only
+            on the Rooms tab, so from here it read as a feature that had gone. */}
+        <RoomCount rental={rental} canRemove={canRemove} />
         {/* WHAT THIS DOOR IS OFFERED AS, BY SEASON (DR-1009). Darrell: "a check
             box for if/when we offer something more than short stays... for the
             seasons we decided"; "all of the above can also be an option... the

@@ -18,7 +18,7 @@ vi.mock('../lib/ministry-roster.js', async (real) => ({
 }));
 const { MinistryRoster } = await import('../components/MinistryRoster.jsx');
 const { MinistryLeaders } = await import('../components/MinistryLeads.jsx');
-const { MINISTRY_JOBS, jobWords } = await import('../lib/ministry-roster.js');
+const { MINISTRY_JOBS, inOrder, jobWords } = await import('../lib/ministry-roster.js');
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let root;
@@ -91,4 +91,35 @@ it('a ministry shows who leads it by name, job and face', async () => {
   await draw(<MinistryLeaders leaders={[{ name: 'Elder Sam Hill', job: 'leader', duties: null, picture: 'data:image/jpeg;base64,AAAA' }]} />);
   expect(box.textContent).toBe(`Elder Sam Hill · Leader${MINISTRY_JOBS[0][2]}`);
   expect(box.querySelector('img')).toBeTruthy();
+});
+
+it('two who lead are each just Leader, with no number, and nobody is an assistant', async () => {
+  const two = [row('u1', 'Elder Sam Hill', 'leader'), row('u2', 'Lee Park', 'leader'), row('u3', 'Jo Reed', 'member')];
+  db.rows = two;
+  db.role = 'owner';
+  await draw(team());
+  expect(box.textContent).toContain('Elder Sam HillLeader');
+  expect(box.textContent).toContain('Lee ParkLeader');
+  expect(box.textContent).not.toContain(MINISTRY_JOBS[0][2]);
+  expect(box.textContent).toContain(jobWords('member', 2)[2]);
+  await draw(<MinistryLeaders leaders={two.slice(0, 2).map((r) => ({ name: r.displayName, job: r.job }))} />);
+  expect(box.textContent).toContain('Elder Sam Hill · Leader');
+  expect(box.textContent).toContain('Lee Park · Leader');
+  expect(box.textContent).not.toMatch(/Assistant|Leader \d/);
+});
+describe('the order', () => {
+  it('puts whoever has no place yet after those who do, leaders first, then by name', () => {
+    const r = (displayName, job, place) => ({ displayName, job, place });
+    const got = inOrder([r('Zed', 'member'), r('Ann', 'assistant'), r('Bo', 'leader'), r('Cy', 'member', 2), r('Di', 'leader', 1)]);
+    expect(got.map((x) => x.displayName)).toEqual(['Di', 'Cy', 'Bo', 'Ann', 'Zed']);
+  });
+});
+it('adding somebody says it was saved, and the page above hears of it without a refresh', async () => {
+  db.role = 'owner';
+  let heard = 0;
+  await draw(React.cloneElement(team(), { onChanged: () => (heard += 1) }));
+  await put(box.querySelector('[aria-label^="Name of the person"]'), 'Pat Example');
+  await act(async () => box.querySelector('form').requestSubmit());
+  expect(box.querySelector('[role=status]').textContent).toContain('Saved. Pat Example is on');
+  expect(heard).toBe(1);
 });

@@ -25,7 +25,7 @@ const byId = (out, id) => out.findings.find((f) => f.id === id);
 
 const ruth = { fullName: 'Ruth', standing: 'A member', needsRide: true, rideServices: ['svc-sun'], servingInterest: ['band', 'choir'], newMemberWelcome: true, howYouFoundUs: 'The bus ministry', prayerRequest: 'for my mother', prayerShareable: 'Only the pastor' };
 const amos = { fullName: 'Amos', standing: 'New member', canDrive: true, servingInterest: ['band'], howYouFoundUs: 'The bus ministry', accessNeeds: 'a ramp' };
-const mae  = { fullName: 'Mae', standing: 'Visiting for the first time', needsRide: true, rideServices: ['svc-wed2'], accessibleNeeded: true, servingInterest: ['ushers'] };
+const mae  = { fullName: 'Mae', standing: 'Visiting for the first time', needsRide: true, rideServices: ['svc-wed2'], accessibleNeeded: true, servingInterest: ['parking'] };
 
 describe('no rows, no findings', () => {
   it('says so plainly instead of showing an empty dashboard', () => {
@@ -172,7 +172,7 @@ describe('ministriesAwaitingASurface — the build queue, from the congregation'
     expect(ministriesAwaitingASurface([ruth, amos, mae], CH))
       .toEqual([
         { id: 'band', name: ministryName('band'), offers: 2 },
-        { id: 'ushers', name: ministryName('ushers'), offers: 1 },
+        { id: 'parking', name: ministryName('parking'), offers: 1 },
       ]);
   });
 

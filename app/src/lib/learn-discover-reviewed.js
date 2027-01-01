@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L686 doers of the Word, not hearers only: the promises without the commandments, such were some of you (DR-2565)
+    'll686-',
     // L679 the powers the nations served and the name above every name (DR-2448)
     'll679-',
     'll674-',
@@ -154,6 +156,12 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // L693 the loop that stopped the church's network, and the way out of a circle (DR-2619)
+    'll693-',
+    // L691 each other first, then everyone: two coats, Dorcas, and a store with no prices (DR-2612)
+    'll691-',
+    // L690 hear before answering: a word turned into a label, and a family that tests what it hears (DR-2602)
+    'll690-',
     'll674-',
     'll673-',
     // L672 who named the Middle East; Africa in the Word from the beginning (DR-2437)
@@ -400,7 +408,10 @@ export const REVIEWED = Object.freeze({
     'll461-',
   ],
   // ll549 Restore Such an One in the Spirit of Meekness (DR-2173): a broken covenant, the way back (John 8:11; 1 John 1:9), no contempt for the fallen (Galatians 6:1).
-  marriage: ['ll674-', 'll549-', 'll530-', 'll21-', 'll253-', 'll256-', 'll294-'],
+  // L687 honor to the husband who carried the load; strangers who judged a marriage (DR-2571)
+  // L688 a wife’s wise voice, submitting one to another, what a mother teaches, the tongue that curses a people (DR-2572)
+  // L692 two homes brought into one: love given the way the other needs it (DR-2615)
+  marriage: ['ll692-', 'll688-', 'll687-', 'll674-', 'll549-', 'll530-', 'll21-', 'll253-', 'll256-', 'll294-'],
   // ll484 Such Were Some of You (DR-2045): a testimony of a family cycle broken and a child covered in prayer; parenting.
   // ll553 If His Son Ask Bread (DR-2187): a parent's heart in fear and war, a good gift to a child (Matthew 7:9-11; Psalms 46:1).
   // L598 breaking the plate at eighteen: the parents for the children (DR-2255)

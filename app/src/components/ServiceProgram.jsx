@@ -28,13 +28,14 @@ import {
   getServiceProgramAccess, accessDiagnosis, playbookFor, subscribePrograms, subscribeSegments, subscribeChanges, subscribeFinalizerMembers,
   saveProgram, deleteProgram, saveSegment, deleteSegment, seedProgramSegments, seedDefaultOrder, setFinalizer,
   importSegmentsFromEmail, isReadySunday, movedLines, parsePeople, readyLines, rereadOrders, servicesByTime, sundaysAhead, peopleOf, whoServes, SERVICE_WINDOW,
-  existingOrderFor, nextServiceDate, postedStartTimes, dayMismatch, weekdayOf,
+  existingOrderFor, nextServiceDate, postedStartTimes, usualStart, timeToCheck, dayMismatch, weekdayOf,
   currentProgram, startOrder, startsFromSay,
 } from '../lib/service-program.js';
 import { COLG_DEFAULT_CHURCH } from '../lib/default-church.js';
 import { parseEmailOrder } from '../lib/order-import.js';
 import { orderDocuments, orderReadFailure, readOrderText } from '../lib/order-from-document.js';
 import { confirmThen } from '../lib/confirm-action.js';
+import ServiceClock from './ServiceClock.jsx';
 import { OrderLine } from './OrderLines.jsx';
 import UiIcon from './UiIcon.jsx';
 import SectionTabs from './SectionTabs.jsx';
@@ -75,7 +76,6 @@ const POSTED = COLG_DEFAULT_CHURCH.services || [];
 function ProgramForm({ initial, busy, onSave, onCancel, programs = [], segments = [] }) {
   // Every Sunday is already there, so a service being added is another one (DR-2558).
   const startType = initial?.serviceType || 'special';
-  const startPosted = postedStartTimes(startType, POSTED);
   const [touched, setTouched] = useState({ date: Boolean(initial?.id), time: Boolean(initial?.id) });
   const [f, setF] = useState({
     id: initial?.id || null,
@@ -85,7 +85,7 @@ function ProgramForm({ initial, busy, onSave, onCancel, programs = [], segments 
     title: initial?.title || '',
     theme: initial?.theme || '',
     scriptureRef: initial?.scriptureRef || '',
-    startTime: initial?.startTime || (startPosted.length === 1 ? startPosted[0] : '11:00'),
+    startTime: initial?.startTime || (initial?.id ? '' : usualStart(startType, initial?.serviceDate || nextServiceDate(startType), POSTED)),
     targetMinutes: initial?.targetMinutes != null ? String(initial.targetMinutes) : '',
     status: initial?.status || 'draft',
     notes: initial?.notes || '',
@@ -94,13 +94,15 @@ function ProgramForm({ initial, busy, onSave, onCancel, programs = [], segments 
   const setByHand = (k, mark) => (e) => { setTouched((t) => ({ ...t, [mark]: true })); set(k)(e); };
   const setType = (e) => {
     const type = e.target.value;
-    const posted = postedStartTimes(type, POSTED);
-    setF((p) => ({
-      ...p,
-      serviceType: type,
-      serviceDate: touched.date ? p.serviceDate : nextServiceDate(type),
-      startTime: touched.time || posted.length !== 1 ? p.startTime : posted[0],
-    }));
+    setF((p) => {
+      const serviceDate = touched.date ? p.serviceDate : nextServiceDate(type);
+      return { ...p, serviceType: type, serviceDate, startTime: touched.time ? p.startTime : usualStart(type, serviceDate, POSTED) };
+    });
+  };
+  const setDate = (e) => {
+    const serviceDate = e.target.value;
+    setTouched((t) => ({ ...t, date: true }));
+    setF((p) => ({ ...p, serviceDate, startTime: touched.time ? p.startTime : usualStart(p.serviceType, serviceDate, POSTED) }));
   };
   const pickTime = (t) => { setTouched((x) => ({ ...x, time: true })); setF((p) => ({ ...p, startTime: t })); };
   const posted = postedStartTimes(f.serviceType, POSTED);
@@ -111,7 +113,7 @@ function ProgramForm({ initial, busy, onSave, onCancel, programs = [], segments 
       <h3 className="text-base text-[#1A1815] font-semibold mb-2">{f.id ? `Date, time and title: ${fmtDate(initial.serviceDate)}` : 'Add a service'}</h3>
       {startsFrom && <p data-testid="sp-starts-from" className="text-xs text-[#5A6E3D] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>{startsFrom.say} Earlier orders are archived, never deleted.</p>}
       <div className="grid grid-cols-2 gap-2">
-        <div><label className={LABEL} htmlFor="sp-date">Service date</label><input id="sp-date" type="date" className={FIELD} value={f.serviceDate} onChange={setByHand('serviceDate', 'date')} required />
+        <div><label className={LABEL} htmlFor="sp-date">Service date</label><input id="sp-date" type="date" className={FIELD} value={f.serviceDate} onChange={setDate} required />
           {offDay && <p data-testid="sp-day-mismatch" className="text-[0.75rem] text-[#B85838] mt-1">That date is a {weekdayOf(f.serviceDate)}, not a {f.serviceType === 'sunday' ? 'Sunday' : 'Wednesday'}. <button type="button" onClick={() => setF((p) => ({ ...p, serviceType: 'special' }))} className="underline min-h-[44px] px-1 text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">Make it a special service</button></p>}
         </div>
         <div><label className={LABEL} htmlFor="sp-type">Service</label>
@@ -119,7 +121,8 @@ function ProgramForm({ initial, busy, onSave, onCancel, programs = [], segments 
             <option value="sunday">Sunday</option><option value="wednesday">Wednesday</option><option value="special">Special</option>
           </select>
         </div>
-        <div><label className={LABEL} htmlFor="sp-start">Start time</label><input id="sp-start" type="time" className={FIELD} value={f.startTime} onChange={setByHand('startTime', 'time')} />
+        <div><label className={LABEL} htmlFor="sp-start">Start time</label><input id="sp-start" type="time" className={FIELD} value={f.startTime} onChange={setByHand('startTime', 'time')} required={f.serviceType === 'special' || offDay} />
+          {!f.startTime && <p className="text-[0.75rem] text-[#1A1815] mt-1">When does it start? Check AM or PM.</p>}
           {posted.length > 1 && (
             <div data-testid="sp-posted-times" className="flex flex-wrap gap-1 mt-1">
               <span className="text-[0.75rem] text-[#5A5751] self-center">Posted:</span>
@@ -140,6 +143,7 @@ function ProgramForm({ initial, busy, onSave, onCancel, programs = [], segments 
           <select id="sp-status" className={FIELD} value={f.status} onChange={set('status')}>
             <option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option>
           </select>
+          {(f.serviceType === 'special' || offDay) && <p className="text-[0.75rem] text-[#1A1815] mt-1">Published puts it on the church calendar, with its time, for everybody.</p>}
         </div>
         <div><label className={LABEL} htmlFor="sp-slot">Slot (optional)</label><input id="sp-slot" className={FIELD} value={f.serviceSlot} onChange={set('serviceSlot')} placeholder="1pm / evening" /></div>
         <div className="col-span-2"><label className={LABEL} htmlFor="sp-notes">Notes (all sectors)</label><textarea id="sp-notes" rows={2} className={FIELD} value={f.notes} onChange={set('notes')} /></div>
@@ -741,6 +745,7 @@ export default function ServiceProgram() {
             ))}
           </TabScroll>
 
+          <ServiceClock segments={programSegments} />
           {/* Program header */}
           <div className="bg-white border border-[#1A1815] p-3 mb-3">
             <div className="flex items-baseline justify-between gap-2 flex-wrap">
@@ -750,6 +755,12 @@ export default function ServiceProgram() {
               </div>
               <span className={`text-[0.5625rem] uppercase tracking-wider px-2 py-1 border ${STATUS_STYLE[program.status] || STATUS_STYLE.draft}`}>{program.status}</span>
             </div>
+            {access.canEdit && timeToCheck(program, POSTED) && (
+              <div role="status" data-testid="sp-time-check" className="border-2 border-[#1A1815] p-2 my-2 text-sm text-[#1A1815]">
+                This is on a {weekdayOf(program.serviceDate)}{program.startTime ? ', and it still has the usual time' : ', and it has no start time'}. When does it start?{' '}
+                <button type="button" onClick={() => setProgramForm({ initial: program })} className="underline font-semibold min-h-[44px] px-1 focus:outline focus:outline-2">Set the day and time</button>
+              </div>
+            )}
             {program.theme && <p className="text-xs text-[#1A1815] mt-1" style={{ fontFamily: '"Fraunces", serif' }}><span className="text-[#8A857C] uppercase tracking-wider text-[0.5625rem]">Theme</span> · {program.theme}</p>}
             {program.scriptureRef && <p className="text-xs text-[#5A6E3D] mt-0.5">{program.scriptureRef}</p>}
             {view && (

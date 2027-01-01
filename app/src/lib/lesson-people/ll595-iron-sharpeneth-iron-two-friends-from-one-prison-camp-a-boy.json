@@ -1,0 +1,87 @@
+{
+ "lesson": "ll595-iron-sharpeneth-iron-two-friends-from-one-prison-camp-a-boy",
+ "sources": [
+  {
+   "title": "Video by dannyfcollins",
+   "maker": "Daniel Collins",
+   "link": "https://www.instagram.com/reel/DhGJACix4gO/",
+   "row": "a404ef98-4682-4cb8-a6ab-81094fa83d4f",
+   "sent": "2026-12-21"
+  }
+ ],
+ "people": [
+  {
+   "name": "Rashawn Clark",
+   "who": "Friend and fellow inmate, sentenced to 30 years at age 16 for a non-violent crime",
+   "said": [
+    {
+     "point": "Rashawn highlights the racial disparities in sentencing and the systemic racism that leads to harsher penalties for Black defendants compared to their white counterparts for the same crimes.",
+     "weight": 3,
+     "young": "Rashawn's friend was treated much more harshly by the judge because he was Black. This isn't fair and shows how the system isn't fair to everyone.",
+     "detail": "Rashawn was sentenced to 30 years in prison at the age of 16 for a crime in which nobody was physically hurt. He was direct-filed as an adult, and despite having a clean record, he received a harsh sentence. The study for their judicial circuit showed that Black defendants received four and a half times harsher penalties than white defendants for the same crimes and previous criminal records.",
+     "words": "Nobody put us in prison but ourselves.",
+     "real": {
+      "stands": "bears it out",
+      "known": "Racial disparities in sentencing exist, with Black defendants receiving harsher penalties than white defendants for similar crimes and backgrounds.",
+      "settled": true,
+      "from": [
+       {
+        "title": "Prison race",
+        "url": "https://archive.org/details/prisonrace0000rees",
+        "by": "Internet Archive",
+        "kind": "record"
+       },
+       {
+        "title": "Race and ethnicity in the courtroom workgroup: Can diversifying the court solve racial and ethnic disparities in case outcomes?",
+        "url": "https://europepmc.org/article/MED/42295229",
+        "by": "Europe PMC",
+        "kind": "study"
+       }
+      ]
+     },
+     "word": "Rashawn Clark highlights the harsh realities of racial disparities in sentencing, where Black defendants like himself receive significantly harsher penalties than their white counterparts for similar crimes. This systemic racism is evident in Rashawn's own case, where he was sentenced to 30 years in prison at the age of 16 for a crime that caused no physical harm. Despite having a clean record, Rashawn was direct-filed as an adult and received a disproportionately severe sentence. \"Among whom also we all had our conversation in times past in the lusts of our flesh, fulfilling the desires of the flesh and of the mind; and were by nature the children of wrath, even as others.\" (Ephesians 2:3)"
+    }
+   ]
+  },
+  {
+   "name": "Daniel Collins",
+   "who": "Friend and fellow inmate, sentenced to 14 felonies and served time twice",
+   "said": [
+    {
+     "point": "Daniel emphasizes the impact of systemic racism and the need to address racial disparities in sentencing.",
+     "weight": 2,
+     "young": "Daniel and his friend saw that the judge treated them differently because of their skin color. This shows that the system isn't fair.",
+     "detail": "Daniel and Rashawn met in prison and discussed the racial disparities in sentencing. Daniel was seen as someone whose life was worth saving, while Rashawn was seen as inherently criminal and not redeemable. Daniel challenges the notion of colorblindness in the justice system and highlights the importance of understanding systemic racism.",
+     "words": "Systemic racism needs zero explicitly racist people to operate.",
+     "word": "Daniel Collins underscores the profound impact of systemic racism on the justice system, emphasizing the need to address racial disparities in sentencing. Daniel and Rashawn's experiences in prison illustrate the stark contrast in how defendants are perceived based on race. Daniel was seen as someone worth saving, while Rashawn was viewed as inherently criminal and not redeemable. This highlights the systemic nature of racial bias in the justice system. \"When the scorner is punished, the simple is made wise: and when the wise is instructed, he receiveth knowledge.\" (Proverbs 21:11)"
+    }
+   ]
+  }
+ ],
+ "works": {
+  "subject": "sentencing disparities in the justice system",
+  "how": "The justice system operates with racial disparities in sentencing, where Black defendants receive harsher penalties compared to white defendants for the same crimes and criminal records. Rashawn Clark, sentenced to 30 years at 16 for a non-violent crime, highlights the direct-filing of juveniles as adults and the systemic racism that leads to such disparities. Daniel Collins emphasizes the need to address these disparities and challenges the notion of colorblindness in the justice system.",
+  "crooked": "People in the justice system often view Black defendants as inherently criminal and not redeemable, leading to harsher sentences and systemic racism.",
+  "straight": "Addressing racial disparities requires understanding and acknowledging systemic racism, and treating all defendants equitably regardless of race.",
+  "word": "The Word teaches that justice should be impartial and that all people are to be treated equally under the law. \"Ye shall do no unrighteousness in judgment: thou shalt not respect the person of the poor, nor honor the person of the mighty: but in righteousness shalt thou judge thy neighbour.\" (Leviticus 19:15)"
+ },
+ "meets": [
+  {
+   "lesson": "ll612-of-one-blood-all-nations-a-man-killed-on-a-subway-platform-a",
+   "name": "The speaker",
+   "how": "adds to",
+   "why": "Both Rashawn and the earlier speaker address the issue of systemic racism and prejudice, but Rashawn focuses specifically on racial disparities in the justice system, while the earlier speaker addresses racism within Asian communities."
+  }
+ ],
+ "written": {
+  "rules": 2,
+  "looked_up": 2,
+  "at": "2026-12-31",
+  "by": "tower-right",
+  "asked": "Keep what the people are saying: the major points once each, the inside detail that shows how it really works, their own perspective, and the Word around it. Where two of them go against each other, show both.",
+  "smaller_points_left_in_the_source": 0,
+  "source_words": 863,
+  "characters_past_the_window": 0,
+  "redo": "69bd6842-0d01-42e4-816a-6e598d04e471"
+ }
+}

@@ -63,22 +63,16 @@ import {
   fetchDevices, runDeviceAction, setupWyzeAgain, wyzeKept, garagesFor, ACTION_REARM_MS,
   cameraCredential, saveGrantToken, fetchGrants, createGrant, revokeGrant, grantLine, grantState, grantLink, GRANT_DAYS_CHOICES,
   startPairing, pollPairing, approvePairing, pairLink, readPairParam, stripPairParam, normalizePairCode, PAIR_TIMING,
-  LIVE_ROADS, roadLabel, loadLiveRoad, saveLiveRoad, loadRoadStats, recordRoadResult, chooseLiveRoad, roadLine,
+  humanizeFetchError, LIVE_ROADS, roadLabel, loadLiveRoad, saveLiveRoad, loadRoadStats, recordRoadResult, chooseLiveRoad, roadLine,
 } from '../lib/cameras.js';
 import { tryDirectRoad, noteDirectFailure } from '../lib/camera-direct.js';
-import { holdVideo, dropVideo } from '../lib/camera-video.js';
+import { holdVideo, dropVideo, hasPicture, keepLastPicture, LastPicture } from '../lib/camera-still.jsx';
 
 // THE DIRECT ROAD (DR-1097, sixteenth read): a camera on Wyze's WebRTC road is
 // opened straight from this device, the way the Wyze app opens it; the NAS
 // road stays for every other camera and for any try that brings no picture.
 function closeDirect(ref) {
   if (ref.current) { try { ref.current.close(); } catch { /* gone */ } ref.current = null; }
-}
-// A <video> holding a frame: data for the current position (HAVE_CURRENT_DATA)
-// or a position that has moved. The answer to "is there a picture", from the
-// element itself.
-function hasPicture(v) {
-  try { return !!v && (Number(v.readyState) >= 2 || Number(v.currentTime) > 0); } catch { return false; }
 }
 const DIRECT_CHIP = "Straight from Wyze's WebRTC";
 
@@ -771,7 +765,9 @@ function LiveVideo({ cam, token, liveMax, onClose, compact = false, bare = false
       }, LIVE_FIRST_FRAME_TIMEOUT_MS);
     } catch (e) {
       if (!alive.current) return;
-      setSt((p) => ({ ...p, opening: false, error: String((e && e.message) || e) }));
+      // NO TICKET IS NO REASON TO STOP (DR-2597). This was the one way a view could end with no next try armed: Darrell's great room
+      // read "signal is aborted without reason" at 10:28 on 2026-12-31 and stayed dark while the NAS had its picture in half a second.
+      if (endedRef.current) endedRef.current(humanizeFetchError(e), { unopened: true });
     }
   }, [streamId, token, road, camId, camRoad]);
 
@@ -801,7 +797,7 @@ function LiveVideo({ cam, token, liveMax, onClose, compact = false, bare = false
   // The stream ended or broke without the viewer closing it: come back. The
   // road's record is written (DR-0782) and, under Auto, a road that failed to
   // open is swapped for the other on the way back.
-  const endedOnItsOwn = useCallback((reason, { onlyIfBlank = false } = {}) => {
+  const endedOnItsOwn = useCallback((reason, { onlyIfBlank = false, unopened = false } = {}) => {
     setSt((p) => {
       if (p.ended) return p;
       const opened = p.firstFrameMs != null;
@@ -810,10 +806,12 @@ function LiveVideo({ cam, token, liveMax, onClose, compact = false, bare = false
       // device whose element never said loadeddata still holds frames (DR-1097,
       // sixteenth read). That is an opened stream, recorded as one.
       if (onlyIfBlank && hasPicture(timers.current.video)) return { ...p, firstFrameMs: Date.now() - p.startedAt };
-      recordRoadResult(p.mode, { ok: opened, firstFrameMs: p.firstFrameMs, stalls: p.stalls });
+      if (!unopened) recordRoadResult(p.mode, { ok: opened, firstFrameMs: p.firstFrameMs, stalls: p.stalls }); // no road was tried, so none is marked
+      keepLastPicture(timers.current); // the tile holds its last picture while it reconnects, never black (DR-2597)
       dropVideo(timers.current); // the ended view gives its stream back before the next one opens
       // A direct try that brought no picture sends this camera to the NAS road for a while.
-      if (p.mode === 'direct') { closeDirect(direct); if (!opened) noteDirectFailure(camId); } else if (!opened) lastFailed.current = p.mode;
+      if (unopened) closeDirect(direct);
+      else if (p.mode === 'direct') { closeDirect(direct); if (!opened) noteDirectFailure(camId); } else if (!opened) lastFailed.current = p.mode;
       // NO CAP, NO RESUME (DR-0833): the next try is always armed. The wait
       // grows only while the camera gives no picture; a hidden page waits the
       // long step and looks again rather than asking the NAS for tickets
@@ -830,7 +828,7 @@ function LiveVideo({ cam, token, liveMax, onClose, compact = false, bare = false
         }, ms);
       };
       again(wait);
-      return { ...p, ended: true, error: reason, lastWhy: reason, reconnecting: true, blank, nextAt: Date.now() + wait };
+      return { ...p, opening: false, ended: true, error: reason, lastWhy: reason, reconnecting: true, blank, nextAt: Date.now() + wait };
     });
   }, [open, camId]);
   endedRef.current = endedOnItsOwn;
@@ -883,11 +881,10 @@ function LiveVideo({ cam, token, liveMax, onClose, compact = false, bare = false
     return (
       <div className={`relative bg-black w-full h-full overflow-hidden ${onPick ? 'cursor-pointer focus:outline focus:outline-2 focus:outline-[#B85838]' : ''}`} data-testid={testId} data-picked={picked ? 'true' : undefined} {...pickProps}>
         {st.src && !st.ended ? (
-          <video ref={(el) => holdVideo(timers.current, el, st.stream)} key={st.src} src={st.stream ? undefined : st.src} autoPlay muted playsInline className="w-full h-full object-contain"
+          <video ref={(el) => holdVideo(timers.current, el, st.stream)} key={st.src} src={st.stream ? undefined : st.src} poster={timers.current.still || undefined} autoPlay muted playsInline className="w-full h-full object-contain"
             onLoadedData={onLoadedData} onWaiting={onWaiting} onEnded={onEnded} onError={onError} />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-white text-xs p-4 text-center" data-testid={`${testId}-status`}>{status}</div>
-        )}
+        ) : <LastPicture still={released ? '' : timers.current.still} fit="object-contain" testId={`${testId}-status`}>{status}</LastPicture>}
+        {st.src && !st.ended && st.firstFrameMs == null ? <LastPicture over still={timers.current.still}>Opening this camera…</LastPicture> : null}
         <div className="absolute left-1 right-8 top-1 w-fit px-1.5 py-0.5 bg-black/60 text-white text-[0.6875rem] truncate">{cam.name}{st.reconnects > 0 ? ` · reconnected ${st.reconnects}×` : ''}{st.mode === 'direct' ? ' · Wyze WebRTC' : ''}</div>
         {st.reconnects > 0 && st.lastWhy ? <div className="absolute left-1 right-8 top-7 w-fit px-1.5 py-0.5 bg-black/60 text-white/80 text-[0.5625rem] truncate" data-testid={`${testId}-last-why`}>last: {st.lastWhy}</div> : null}
       </div>
@@ -1106,14 +1103,11 @@ export function TileLive({ cam, token, liveMax, now, onFailed, sd = false }) {
       // each end says whether this tile reconnected on its own (DR-1097, twenty-first read).
       setSt((p) => ({ ...p, src: liveUrl(streamId, mode, ticket, { nonce: reconnects }), stream: null, mode, startedAt: Date.now() }));
       timers.current.first = setTimeout(() => {
-        setSt((p) => {
-          if (p.firstFrameMs != null || p.ended || !p.src) return p;
-          return hasPicture(timers.current.video) ? { ...p, firstFrameMs: Date.now() - p.startedAt, error: '' } : { ...p, error: 'no picture' };
-        });
+        if (alive.current && endRef.current) endRef.current(`no picture after ${Math.round(LIVE_FIRST_FRAME_TIMEOUT_MS / 1000)} s`, { onlyIfBlank: true });
       }, LIVE_FIRST_FRAME_TIMEOUT_MS);
     } catch (e) {
       if (!alive.current) return;
-      setSt((p) => ({ ...p, error: String((e && e.message) || e) }));
+      if (endRef.current) endRef.current(humanizeFetchError(e), { unopened: true }); // the next try is always armed (DR-2597)
     }
   }, [streamId, token, camId, camRoad]);
   useEffect(() => {
@@ -1122,12 +1116,15 @@ export function TileLive({ cam, token, liveMax, now, onFailed, sd = false }) {
     const t = timers.current;
     return () => { alive.current = false; clearTimeout(t.first); clearTimeout(t.reopen); closeDirect(direct); dropVideo(t); };
   }, [open]);
-  const endedOnItsOwn = useCallback((reason) => {
+  const endedOnItsOwn = useCallback((reason, { onlyIfBlank = false, unopened = false } = {}) => {
     setSt((p) => {
       if (p.ended) return p;
       const opened = p.firstFrameMs != null;
+      if (onlyIfBlank && opened) return p;
+      if (onlyIfBlank && hasPicture(timers.current.video)) return { ...p, firstFrameMs: Date.now() - p.startedAt, error: '' };
+      keepLastPicture(timers.current);
       dropVideo(timers.current); // the ended view gives its stream back before the next one opens
-      if (p.mode === 'direct') { closeDirect(direct); if (!opened) noteDirectFailure(camId); }
+      if (p.mode === 'direct') { closeDirect(direct); if (!opened && !unopened) noteDirectFailure(camId); }
       const blank = opened ? 0 : (p.blank || 0) + 1;
       if (onFailed && blank === TILE_BLANK_TELL) setTimeout(() => onFailed(`live view has had no picture: ${reason}`), 0);
       const wait = reconnectDelayMs(blank);
@@ -1165,12 +1162,12 @@ export function TileLive({ cam, token, liveMax, now, onFailed, sd = false }) {
   return (
     <div className="aspect-video bg-black relative" data-testid={`tile-live-${cam.id}`}>
       {st.src && !st.ended ? (
-        <video ref={(el) => holdVideo(timers.current, el, st.stream)} key={st.src} src={st.stream ? undefined : st.src} autoPlay muted playsInline className="w-full h-full object-cover"
+        <video ref={(el) => holdVideo(timers.current, el, st.stream)} key={st.src} src={st.stream ? undefined : st.src} poster={timers.current.still || undefined} autoPlay muted playsInline className="w-full h-full object-cover"
           onLoadedData={() => setSt((p) => (p.firstFrameMs == null ? { ...p, firstFrameMs: Date.now() - p.startedAt, error: '' } : p))}
           onEnded={() => endedOnItsOwn(liveMax > 0 && elapsed >= liveMax - 2 ? 'the NAS clock' : 'stream ended')}
           onError={() => endedOnItsOwn(st.firstFrameMs == null ? 'could not open' : 'stream broke')} />
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center text-white/80 text-xs p-3 text-center">{st.ended ? `Reconnecting${waitLeft > 0 ? ` in ${waitLeft} s` : ''}${st.error ? ` (${st.error})` : ''}...` : st.error || 'Opening live...'}</div>
+        <LastPicture still={timers.current.still} fit="object-cover">{st.ended ? `Reconnecting${waitLeft > 0 ? ` in ${waitLeft} s` : ''}${st.error ? ` (${st.error})` : ''}...` : st.error || 'Opening live...'}</LastPicture>
       )}
       {st.firstFrameMs == null && st.src && !st.ended && !st.error ? <div className="absolute bottom-1 left-1 text-[0.5625rem] text-white/70">waiting for the first picture</div> : null}
       {st.reconnects > 0 ? <div className="absolute top-1 right-1 text-[0.5625rem] text-white/80 bg-black/50 px-1">reconnected {st.reconnects}×</div> : null}

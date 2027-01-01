@@ -39,6 +39,8 @@ import {
   validateRideRequest, rideRequestStatusLabel, rideRequestOpen, RIDE_REQUEST_STATUS,
   DEFAULT_ARRIVE, DEFAULT_END,
 } from '../lib/bus-ministry-sync.js';
+import { elsewhere, whereElse } from '../lib/serving.js';
+import { ministryName } from '../lib/church-ministries.js';
 import {
   subscribeMeetings, scheduleMeeting, setMeetingStatus, removeMeeting,
   upcomingMeetings, meetingProviderLabel, meetingStatusLabel, MEETING_PROVIDERS,
@@ -319,7 +321,7 @@ function SundayPanel({ slots, schedule, routes, reminders, canEdit, setErr, repo
 // -----------------------------------------------------------------------------
 // Schedule — assign a driver + van per route for a chosen Sunday
 // -----------------------------------------------------------------------------
-function SchedulePanel({ slots, schedule, routes, vans, drivers, canEdit, reportSkip }) {
+export function SchedulePanel({ slots, schedule, routes, vans, drivers, canEdit, reportSkip }) {
   const runs = useMemo(() => upcomingServices(todayIso(), slots, 10), [slots]);
   const [runKey, setRunKey] = useState(runs[0]?.key || '');
   const run = useMemo(() => runs.find((r) => r.key === runKey) || runs[0] || null, [runs, runKey]);
@@ -328,8 +330,15 @@ function SchedulePanel({ slots, schedule, routes, vans, drivers, canEdit, report
   const rowsForDate = useMemo(() => schedule.filter((s) => rowMatchesRun(s, run)), [schedule, run]);
   const rowForRoute = (routeId) => rowsForDate.find((s) => s.routeId === routeId);
 
-  const assign = async (route, driverId, vanId) => {
+  // Before a driver is put on, say where else they already are (DR-2609). The coordinator may still go ahead.
+  const [clash, setClash] = useState(null); // { route, driverId, vanId, name, words }
+  const assign = async (route, driverId, vanId, anyway = false) => {
     const existing = rowForRoute(route.id);
+    setClash(null);
+    if (driverId && driverId !== existing?.driverId && !anyway) {
+      const hit = await elsewhere('bus', driverId, date, existing?.arriveTime || run?.arriveDefault || DEFAULT_ARRIVE, existing?.endTime || DEFAULT_END, existing?.id || null);
+      if (hit.length) return setClash({ route, driverId, vanId, name: drivers.find((d) => d.id === driverId)?.displayName || 'That driver', words: whereElse(hit, ministryName) });
+    }
     const driver = drivers.find((d) => d.id === driverId);
     const van = vans.find((v) => v.id === vanId);
     const row = {
@@ -351,7 +360,7 @@ function SchedulePanel({ slots, schedule, routes, vans, drivers, canEdit, report
       endTime: existing?.endTime || DEFAULT_END,
       status: driverId ? 'scheduled' : 'open',
     };
-    reportSkip(await saveScheduleRow(row));
+    return reportSkip(await saveScheduleRow(row));
   };
 
   return (
@@ -388,6 +397,15 @@ function SchedulePanel({ slots, schedule, routes, vans, drivers, canEdit, report
               </div>
             ) : (
               <div className="text-xs text-[#5A5751]">{row?.driverName ? `${row.driverName}${row.vanName ? ` · ${row.vanName}` : ''} · ${scheduleStatusLabel(row.status)}` : 'Open'}</div>
+            )}
+            {clash?.route.id === route.id && (
+              <div role="alert" className="space-y-2 border-2 border-[#B85838] p-3">
+                <p className="text-base text-[#1A1815]">{clash.name} is already {clash.words}.</p>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => assign(clash.route, clash.driverId, clash.vanId, true)} className="min-h-[44px] px-3 text-sm border border-[#C9BFA8] text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">Put {clash.name} on it anyway</button>
+                  <button type="button" onClick={() => setClash(null)} className="min-h-[44px] px-3 text-sm bg-[#1A1815] text-white focus:outline focus:outline-2 focus:outline-[#B85838]">Leave it</button>
+                </div>
+              </div>
             )}
             {canEdit && row && (
               <button type="button" onClick={async () => reportSkip(await removeScheduleRow(row.id))} className={`${BTN} text-[#991B1B] hover:underline`}>Clear</button>

@@ -167,6 +167,7 @@ export const MANAGER_TABS = [
   // First in the row because it is the one view that is not one door.
   TAB('overview', 'Overview', 'Every door at once: open work, the latest message, payments to confirm, sorted by what needs you.'),
   TAB('doors', 'Doors', 'The doors I manage and who lives in them.'),
+  TAB('calendar', 'Calendar', 'Every home at once by day: work orders, stays, leases ending, moves, and what you add.'),
   // THE APPLICATIONS PEOPLE SENT (DR-2119). Darrell, 2026-12-20: "Tenant
   // application can't be found". They were saved and no screen read them.
   // Not one door's: an applicant names a door, and the landlord reads them all.

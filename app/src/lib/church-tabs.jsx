@@ -16,7 +16,7 @@
 import React from 'react';
 import UiIcon from '../components/UiIcon.jsx';
 import { isChurchOfficeRole } from './church-access-store.js';
-import { areaOpensTab } from './church-areas.js';
+import { areaOpensTab, opensClothes } from './church-areas.js';
 
 /**
  * The gated [id, label] pairs the Church sub-nav strip shows, in its order.
@@ -63,6 +63,8 @@ export function churchSubTabs({ signedIn = false, reviewerMode = false, officeRo
         <UiIcon name="bookOpen" /> Order of Service
       </>,
     ],
+    ['calendar', 'Calendar'],
+    ['posts', 'From the Office'],
     ['learn', 'Learn'],
     [
       'institute',
@@ -72,6 +74,7 @@ export function churchSubTabs({ signedIn = false, reviewerMode = false, officeRo
     ],
     ['conference', 'Conference'],
     ['events', 'Campus Rentals'],
+    ['movies', 'Movie Night'],
     [
       'projects',
       <>
@@ -116,38 +119,48 @@ export function churchSubTabs({ signedIn = false, reviewerMode = false, officeRo
           ],
         ]
       : []),
+    ...(!reviewerMode && opensClothes(isChurchOfficeRole(officeRole), capabilities)
+      ? [
+          [
+            'clothes',
+            <>
+              <UiIcon name="heart" /> Clothes
+            </>,
+          ],
+        ]
+      : []),
     // Staff see these. So does a person given the one area a tab belongs to (0416), and no other of them.
     ...[
-          [
-            'harvest',
-            <>
-              <UiIcon name="sparkle" /> Harvest
-            </>,
-          ],
-          [
-            'videowall',
-            <>
-              <UiIcon name="monitor" /> Video Wall
-            </>,
-          ],
-          [
-            'devices',
-            <>
-              <UiIcon name="tools" /> Devices
-            </>,
-          ],
-          [
-            'infra-plan',
-            <>
-              <UiIcon name="sliders" /> Infra Plan
-            </>,
-          ],
-          [
-            'observe',
-            <>
-              <UiIcon name="lock" /> Observation
-            </>,
-          ],
+      [
+        'harvest',
+        <>
+          <UiIcon name="sparkle" /> Harvest
+        </>,
+      ],
+      [
+        'videowall',
+        <>
+          <UiIcon name="monitor" /> Video Wall
+        </>,
+      ],
+      [
+        'devices',
+        <>
+          <UiIcon name="tools" /> Devices
+        </>,
+      ],
+      [
+        'infra-plan',
+        <>
+          <UiIcon name="sliders" /> Infra Plan
+        </>,
+      ],
+      [
+        'observe',
+        <>
+          <UiIcon name="lock" /> Observation
+        </>,
+      ],
     ].filter(([id]) => isChurchStaff || (!reviewerMode && areaOpensTab(id, capabilities))),
   ].map(([id, label]) => [id, label] /* church-sub-tabs */); // the marker feedback-area-guard reads, as nav-items' top-level-nav
 }
@@ -162,12 +175,16 @@ export const CHURCH_TAB_WORDS = Object.freeze({
   choir: 'Choir',
   bus: 'Bus Ministry',
   program: 'Order of Service',
+  posts: 'From the Office',
   learn: 'Learn',
   institute: 'TLC Theological Institute',
   youth: 'Youth Zone',
   classes: 'Classes',
   conference: 'Conference',
   events: 'Campus Rentals',
+  calendar: 'Calendar',
+  movies: 'Movie Night',
+  clothes: 'Clothes Ministry',
   projects: 'Projects',
   'my-record': 'My Record',
   access: 'Access',
@@ -191,12 +208,16 @@ export const CHURCH_TAB_ICONS = Object.freeze({
   choir: 'volume',
   bus: 'users',
   program: 'bookOpen',
+  posts: 'pencil',
   learn: 'pencil',
   institute: 'landmark',
   youth: 'sparkle',
   classes: 'users',
   conference: 'calendar',
   events: 'calendar',
+  calendar: 'calendar',
+  movies: 'monitor',
+  clothes: 'heart',
   projects: 'sliders',
   'my-record': 'pencil',
   access: 'lock',
@@ -216,12 +237,13 @@ export const CHURCH_TAB_ICONS = Object.freeze({
  * does not know lands in the first group so a tab added later is never hidden.
  */
 export const CHURCH_TAB_GROUPS = Object.freeze([
-  { key: 'worship', label: 'Worship & the Word', ids: ['home', 'pulpit', 'scripture', 'program', 'engagement'] },
-  { key: 'ministries', label: 'Ministries', ids: ['ministries', 'choir', 'bus', 'youth', 'classes'] },
+  { key: 'worship', label: 'Worship & the Word', ids: ['home', 'pulpit', 'scripture', 'program', 'posts', 'engagement'] },
+  { key: 'ministries', label: 'Ministries', ids: ['ministries', 'choir', 'bus', 'clothes', 'youth', 'classes'] },
   { key: 'learning', label: 'Learning', ids: ['learn', 'institute', 'eternal-algorithms'] },
-  { key: 'campus', label: 'Events & the campus', ids: ['conference', 'events', 'projects'] },
+  { key: 'campus', label: 'Events & the campus', ids: ['calendar', 'movies', 'conference', 'events', 'projects'] },
   { key: 'mine', label: 'My church', ids: ['my-record', 'access', 'members'] },
-  { key: 'office', label: 'Church office', ids: ['giving-book', 'harvest', 'videowall', 'devices', 'infra-plan', 'observe'] },
+  { key: 'tech', label: 'Media & Technology', ids: ['videowall', 'harvest', 'devices', 'infra-plan', 'observe'] },
+  { key: 'office', label: 'Church office', ids: ['giving-book'] },
 ]);
 
 /** Group the gated pairs for the sheet: [{ key, label, items: [[id, words]] }], empty groups omitted. */

@@ -48,6 +48,39 @@ export async function loadInbox(instanceId, limit = 100, c = supabase) {
   return { ok: true, data: rows, more: (mail.data || []).length >= limit, part: !mail.ok || !team.ok };
 }
 
+const asRows = (list, them, theirRole) =>
+  (list || []).map((m) => {
+    const came = m.from_role === theirRole;
+    const us = m.sender_name || (m.from_role === 'landlord' ? 'Owner' : 'Manager');
+    return { id: m.id, way: came ? 'in' : 'out', from: came ? them(m) : us, to: came ? '' : them(m), by: came ? null : m.sender, body: m.body, at: m.sent_at };
+  });
+const said = (c, table, parent, name, instanceId, limit) =>
+  ask(
+    c
+      .from(table)
+      .select(`id, from_role, sender, sender_name, body, sent_at, ${parent}!inner(${name}, instance_id)`)
+      .eq(`${parent}.instance_id`, instanceId)
+      .order('sent_at', { ascending: false })
+      .limit(limit)
+  );
+/** What applicants (DR-2578), people with a question before applying (DR-2582) and we said to each other, for the owners' inbox. */
+export async function loadApplicantTalk(instanceId, limit = 100, c = supabase) {
+  const [a, q] = await Promise.all([
+    said(c, 'application_messages', 'rental_applications', 'applicant_name', instanceId, limit),
+    said(c, 'home_question_messages', 'home_questions', 'asker_name', instanceId, limit),
+  ]);
+  if (!a.ok && !q.ok) return a;
+  return {
+    ok: true,
+    data: [
+      ...asRows(a.data, (m) => `${m.rental_applications?.applicant_name || 'Somebody'}, who applied`, 'applicant'),
+      ...asRows(q.data, (m) => `${m.home_questions?.asker_name || 'Somebody'}, asking about a home`, 'asker'),
+    ],
+    more: (a.data || []).length >= limit || (q.data || []).length >= limit,
+    part: !a.ok || !q.ok,
+  };
+}
+
 export const startTexting = (instanceId, body, homes, people, texter, c = supabase) =>
   ask(c.rpc('start_texting', { p_instance: instanceId, p_body: body, p_homes: homes, p_people: people, p_texter: texter || null }));
 export const loadTexts = (instanceId, c = supabase) => ask(c.rpc('texts_and_who_sent_them', { p_instance: instanceId }));

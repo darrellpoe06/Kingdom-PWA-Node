@@ -55,9 +55,12 @@ const raw = new Map();
 for (const c of learnInventory()) for (const l of c.lessons) raw.set(`${c.key}::${l.id}`, l);
 const records = RECORDS.records;
 
+// So does the line that names who said it (DR-2596), which never stands before the answer.
+const CREDIT = /WHO WE HEARD\. This came from [^\n]+\n\n/;
 const alone = (text, lesson, level) => {
   const part = peopleReading(lesson, level);
-  return part ? text.replace(part, () => '') : text;
+  const read = text.startsWith('WHO WE HEARD') && text.includes(TITLE_LEAD) ? text : text.replace(CREDIT, '');
+  return part ? read.replace(part, () => '') : read;
 };
 
 describe('every presented lesson answers its title', () => {

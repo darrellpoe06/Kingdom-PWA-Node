@@ -85,6 +85,21 @@
       "notes": "Asked ~15:40Z, pushed 16:10:57Z (0.52 h), merged 16:36:59Z. Four parallel read-only sweeps plus independent re-reads."
     },
     {
+      "id": "2026-12-31-video-plays-at-the-controls",
+      "date": "2026-12-31",
+      "task": "The video plays at the wall's controls, and the wall says whether it is playing",
+      "drs": [
+        "DR-2594"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll443-nas-060dcd93",
       "date": "2026-12-16",
       "task": "L443 Equality and Accountability in Marriage — What Does the Bible Say?: a Living Lesson built on the NAS by the lesson builder from row(s) eaab09d2, written by tower-left",
@@ -440,6 +455,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 6,
       "notes": ""
+    },
+    {
+      "id": "dr-2581-root-listener-as-owner",
+      "date": "2026-12-31",
+      "task": "The NAS lesson listener works the builder clone as its owner, mending DR-2579",
+      "drs": [
+        "DR-2581"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 4,
+      "notes": "found on the NAS after DR-2579 merged"
     },
     {
       "id": "church-calendar-office-add-upload",
@@ -805,6 +835,21 @@
       "notes": ""
     },
     {
+      "id": "the-app-always-opens-from-the-phone",
+      "date": "2026-12-30",
+      "task": "Apps on a phone showed You are offline after a release; the worker's cleanup deleted the version waiting its turn",
+      "drs": [
+        "DR-2580"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 10,
+      "notes": "Reproduced in real Chrome before the change; five tests fail on the old file."
+    },
+    {
       "id": "l373-the-wages-of-a-counsel",
       "date": "2026-12-08",
       "task": "L373 The Wages of a Counsel: a forwarded A.I. newsletter affiliate pitch built into a Word-first Living Lesson on declared interest",
@@ -911,6 +956,21 @@
       "tokens": null,
       "costUsd": null,
       "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "word-moves-on-wall-2026-12-30",
+      "date": "2026-12-30",
+      "task": "The Word moves on the wall",
+      "drs": [
+        "DR-2575"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
       "estimateWithoutAiHours": 8,
       "notes": ""
     },
@@ -1470,6 +1530,21 @@
       "notes": ""
     },
     {
+      "id": "give-clothes-2026-12-31",
+      "date": "2026-12-31",
+      "task": "People give clothes from the app and the ministry says they came",
+      "drs": [
+        "DR-2608"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "a-lesson-opens-at-its-top",
       "date": "2026-12-22",
       "task": "A lesson opens at its top with the reading controls in reach, walked in a real browser",
@@ -1673,6 +1748,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 6,
       "notes": "No speech heard and the link not opened; the caption is the whole of what was read. Tiers are in the record."
+    },
+    {
+      "id": "dr-2114-bedrooms-and-bathrooms-are-on-the-door-form",
+      "date": "2026-12-20",
+      "task": "Bedroom and bathroom counts on the door edit form, writing the same room rows as the Rooms tab",
+      "drs": [
+        "DR-2114"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": "Darrell: we had these features already before, get them back"
     },
     {
       "id": "l348-both-to-will-and-to-do",
@@ -2386,6 +2476,21 @@
       "notes": "Scaffolded by new-lesson.mjs; 122 verses filled from the corpus; band shares fixed after first draft failed."
     },
     {
+      "id": "chairs-already-there-2026-12-31",
+      "date": "2026-12-31",
+      "task": "A movie night opens with the chairs already set",
+      "drs": [
+        "DR-2625"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "dev9-hidden-coupling-review",
       "date": "2026-12-01",
       "task": "Development lesson 9 on hidden coupling, and a measured review of the six kinds in this house",
@@ -2656,6 +2761,36 @@
       "notes": ""
     },
     {
+      "id": "movie-night-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Movie night with seats a person picks",
+      "drs": [
+        "DR-2583"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 40,
+      "notes": ""
+    },
+    {
+      "id": "theater-seats-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Seats picked the way a theater does it",
+      "drs": [
+        "DR-2588"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "2026-12-24-it-is-what-it-is",
       "date": "2026-12-24",
       "task": "No event written that nobody said; who lives here, their number, real choices",
@@ -2906,6 +3041,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 26,
       "notes": "Measured first commit 19:37:26Z to the ledger commit on claude/measure-growth-yahwehs-way; the reading of the thread, the repository-wide unbuilt-passage measurement, the primary-source checking and the authoring before that first commit are NOT on the record, so 0.3 understates the real elapsed time. Estimate is this session's own, for a 14th course lesson carrying five reader versions (child 705, youth 1102, teen 1604, senior 2833, adult 1114 words), two authored stories, 51 pinned references fetched verbatim from the KJV corpus, a 43-case pinned gate proven to catch twice, a decision record, a session note, and a trust-but-verify audit of a benchmark newsletter whose primary sources were unreachable."
+    },
+    {
+      "id": "l692-they-twain-shall-be-one-flesh",
+      "date": "2026-12-31",
+      "task": "Lesson train 38: L692 from an app row (two homes brought into one)",
+      "drs": [
+        "DR-2615"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "sov69-at-his-day-or-at-evening",
@@ -3372,6 +3522,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "regular-calendar-2026-12-31",
+      "date": "2026-12-31",
+      "task": "A regular calendar: month squares, 7 days, 5 days, a day",
+      "drs": [
+        "DR-2626"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "ll284-credit-where-credit-is-due",
       "date": "2026-11-06",
       "task": "Credit where credit is due: Darrell's correction becomes ll284 and a gate; seven spoken lessons corrected to name him; a reader-length gate; the Research-tab link road moved onto the NAS with no runner in it",
@@ -3676,6 +3841,21 @@
       "notes": ""
     },
     {
+      "id": "ministries-real-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The Ministries page says where each ministry really works",
+      "drs": [
+        "DR-2604"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "too-old-to-patch-spm11",
       "date": "2026-11-06",
       "task": "spm11, the eleventh lesson of Software Project Management: an unsupported version cannot be patched on the day the patch arrives, built from a forwarded cPanel advisory",
@@ -3778,6 +3958,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "2026-12-31-slide-the-team",
+      "date": "2026-12-31",
+      "task": "A leader is a leader, and you slide the team into order",
+      "drs": [
+        "DR-2599"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 5,
       "notes": ""
     },
     {
@@ -4012,6 +4207,21 @@
       "notes": "31/31; the id guard proven to catch."
     },
     {
+      "id": "2026-12-31-named-lesson-main-point",
+      "date": "2026-12-31",
+      "task": "A named lesson gives its main point and opens from there",
+      "drs": [
+        "DR-2595"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "pm15-sat-where-they-sat",
       "date": "2026-11-06",
       "task": "Lesson pm15: Sat where they sat — the oldest forward-deployed pattern, the buzzword question answered from the Word, and the video we never saw",
@@ -4057,6 +4267,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 10,
       "notes": "Official hosts did not resolve from the sandbox; read as search-indexed text; tiers are in the record."
+    },
+    {
+      "id": "voice-pitch-2026-12-30",
+      "date": "2026-12-30",
+      "task": "The pitch changes a recorded voice",
+      "drs": [
+        "DR-2568"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
     },
     {
       "id": "smaller-words-2547",
@@ -4502,6 +4727,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
+      "id": "text-size-bar-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Text size in the bottom bar",
+      "drs": [
+        "DR-2567"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 5,
       "notes": ""
     },
     {
@@ -5293,6 +5533,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-31-trivia-every-day",
+      "date": "2026-12-31",
+      "task": "Trivia is new every day, from our own lessons",
+      "drs": [
+        "DR-2598"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "ll290-the-house-built-by-wisdom",
       "date": "2026-11-09",
       "task": "ll290: the periodic table as a house built by Wisdom; research pass, one figure corrected, the Builder named; a 53-case gate",
@@ -5410,6 +5665,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "list-says-names-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The list of people says their names",
+      "drs": [
+        "DR-2590"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 4,
       "notes": ""
     },
     {
@@ -5595,6 +5865,21 @@
       "costUsd": null,
       "wallClockHours": 1.2,
       "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
+      "id": "2026-12-31-cameras-stay-on",
+      "date": "2026-12-31",
+      "task": "Why every camera drops at once, and the fixes on both sides",
+      "drs": [
+        "DR-2597"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -5838,6 +6123,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-31-ask-to-join-a-ministry",
+      "date": "2026-12-31",
+      "task": "Teams by name and picture, asking to join, one Music Ministry",
+      "drs": [
+        "DR-2593"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
       "id": "we-do-not-need-tailscale",
       "date": "2026-12-08",
       "task": "Refuse the tailnet-key ask; road order starts with what the NAS publishes",
@@ -5959,6 +6259,21 @@
       "notes": ""
     },
     {
+      "id": "ministry-spaces-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Every ministry has its own space, and people are told",
+      "drs": [
+        "DR-2607"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "main-was-red-four-days",
       "date": "2026-11-30",
       "task": "main had been red four days with its tip unmoved, so every branch inherited the failure; one squash shipped the DR-1689 process-language gate together with 18 lessons it refuses, and the pv-price title-answer quoted words the sourced lesson never holds",
@@ -5987,6 +6302,21 @@
       "wallClockHours": 1.4,
       "estimateWithoutAiHours": 6,
       "notes": "The two ratchet files conflict on every landing and were resolved by hand twice the same day, which is quadratic in open branches. The resolver unions raises, re-bases our entries keeping each delta, and defers the ceiling to each guard's own down-only --generate and check so it never invents a measurement. 11 new checks on the real 2026-11-06 numbers; one expected-refusal check proved the code wrong rather than the test."
+    },
+    {
+      "id": "l686-doers-of-the-word",
+      "date": "2026-12-30",
+      "task": "Lesson train 35: L686 from an app row (a testimony of believing without obeying)",
+      "drs": [
+        "DR-2565"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-2010-credit-and-say-it-once",
@@ -6309,6 +6639,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-31-tlc-faces-first",
+      "date": "2026-12-31",
+      "task": "TLC shows the therapists' faces first",
+      "drs": [
+        "DR-2601"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "2026-12-25-condemned-already",
       "date": "2026-12-25",
       "task": "Condemned already or not: Lesson 633 and the corrected line",
@@ -6442,6 +6787,21 @@
       "wallClockHours": 0.75,
       "estimateWithoutAiHours": 8,
       "notes": "Spoken the same day; built the same session."
+    },
+    {
+      "id": "move-everybody-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Move everybody on every team and put them under a leader",
+      "drs": [
+        "DR-2603"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "l586-lying-lips-2239",
@@ -6745,6 +7105,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "a-home-says-pending-2026-12-31",
+      "date": "2026-12-31",
+      "task": "A home for rent says Pending",
+      "drs": [
+        "DR-2620"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
       "notes": ""
     },
     {
@@ -7298,6 +7673,21 @@
       "notes": "Reserved L333 and DR-1573 on origin with new-lesson.mjs. Verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. The name and two lines are Darrell's; video not watched; re-review 2026-12-18."
     },
     {
+      "id": "movie-night-seats-before-a-night",
+      "date": "2026-12-31",
+      "task": "The seats shown before a movie night is set, and a practice night",
+      "drs": [
+        "DR-2622"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 5,
+      "notes": "claude-opus-5-6"
+    },
+    {
       "id": "l558-know-the-state-of-thy-flocks",
       "date": "2026-12-22",
       "task": "L558: be thou diligent to know the state of thy flocks",
@@ -7362,6 +7752,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 8,
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
+      "id": "dr-2579-root-listener-trust",
+      "date": "2026-12-31",
+      "task": "The NAS lesson builder's root listener can read its own clone, so live lessons leave the line and his published message goes out",
+      "drs": [
+        "DR-2579"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Darrell: why do I have to keep coming back to ask"
     },
     {
       "id": "lesson-ll401-they-did-work-wilily",
@@ -7599,6 +8004,21 @@
       "notes": "Darrell: Pace and depth should be sustained unless it is changed."
     },
     {
+      "id": "give-something-of-mine",
+      "date": "2026-12-31",
+      "task": "Give clothes with pictures, size, a plan for the day and place, and messages with the ministry leader",
+      "drs": [
+        "DR-2617"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "dr-1407-one-person-one-house",
       "date": "2026-11-10",
       "task": "Christina's two sign-ins hold the same houses (0319, smoke on Postgres) and the triage card names its reader and what it cannot read",
@@ -7614,6 +8034,21 @@
       "wallClockHours": 0.7,
       "estimateWithoutAiHours": 6,
       "notes": "Darrell: Why don't Christina see the same page on the Big Picture"
+    },
+    {
+      "id": "ll691-household-of-faith",
+      "date": "2026-12-31",
+      "task": "Lesson L691: give to each other first, then to the community",
+      "drs": [
+        "DR-2612"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "lesson-ll408-nas-13d56e83",
@@ -8191,6 +8626,21 @@
       "notes": "Ships with both variables unset; no house runner has taken a job yet."
     },
     {
+      "id": "way-out-of-wall-2026-12-30",
+      "date": "2026-12-30",
+      "task": "A way out of the wall",
+      "drs": [
+        "DR-2574"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "dr-1857-witness-measures-second-road",
       "date": "2026-12-09",
       "task": "Site witness measures the second road (tunnel) before a sign-in verdict",
@@ -8389,6 +8839,36 @@
       "notes": ""
     },
     {
+      "id": "a-question-before-they-apply",
+      "date": "2026-12-30",
+      "task": "Anybody can ask about a listed home before applying, with a name, a cell number and a daily limit",
+      "drs": [
+        "DR-2582"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 20,
+      "notes": "The test found the bell would not have shown a question."
+    },
+    {
+      "id": "an-applicant-and-us-can-talk",
+      "date": "2026-12-30",
+      "task": "An applicant and the landlord talk inside the app before anybody moves in, with no account",
+      "drs": [
+        "DR-2578"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 24,
+      "notes": "Database rule proven on a full copy before the screens were built."
+    },
+    {
       "id": "the-rare-word-cap-is-re-read",
       "date": "2026-11-24",
       "task": "DR-1028's overdue re-review: loop crossed the rare-word cap and the kill-switch note answered the wrong record; window re-measured, cap 80",
@@ -8447,6 +8927,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 4,
       "notes": "Measured in Chromium: 307 to 255 px at 901 wide, 328 to 276 at 412."
+    },
+    {
+      "id": "service-clock-2026-12-30",
+      "date": "2026-12-30",
+      "task": "A clock for every service",
+      "drs": [
+        "DR-2570"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 18,
+      "notes": ""
     },
     {
       "id": "dr-1412-record-figures-fit",
@@ -8587,6 +9082,21 @@
       "notes": "Editor-first in every build plus a two-a-sweep repair pass; 12 cases, two mutations caught."
     },
     {
+      "id": "choose-monitor-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Choose which monitor, full width everywhere, and a page that does not reset",
+      "drs": [
+        "DR-2613"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 16,
+      "notes": "claude-opus-5-6"
+    },
+    {
       "id": "money-proof-prep-2026-12-19",
       "date": "2026-12-19",
       "task": "Withhold Safe to Spend on missing minimums; small test batch",
@@ -8615,6 +9125,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 24,
       "notes": "Reserved L329 and DR-1566 on origin with new-lesson.mjs. 104 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. Placed in Living Lessons (devotional teaching); names L248 for the manna. Recap timeline reported, adaptation established; re-review 2026-12-02. Found sov94's clock drift while building; DR-1564 landed the same pin first, so main's copy was taken."
+    },
+    {
+      "id": "lesson-l693-2026-12-31",
+      "date": "2026-12-31",
+      "task": "L693, the network loop lesson",
+      "drs": [
+        "DR-2619"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "the-app-fits-the-wall",
@@ -8705,6 +9230,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 6,
       "notes": "Proven to catch on main (4 of 6 fail); ll383 and ll407 measured unchanged."
+    },
+    {
+      "id": "sanctuary-chairs-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The sanctuary's chairs counted from photos, and its limit of 903",
+      "drs": [
+        "DR-2614"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 4,
+      "notes": "claude-opus-5-6"
     },
     {
       "id": "ll660-ethiopian-woman",
@@ -8825,6 +9365,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell: I don't see any mortgage in the list... fix it; how assets are paid down; keep using our subtab procedures"
+    },
+    {
+      "id": "who-serves-when-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Who serves when, across every ministry",
+      "drs": [
+        "DR-2606"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
     },
     {
       "id": "ll517",
@@ -8989,6 +9544,22 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "ari-and-questions-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Ari finds the right lesson; questions match each level",
+      "drs": [
+        "DR-2561",
+        "DR-2562"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 30,
       "notes": ""
     },
     {
@@ -9407,6 +9978,21 @@
       "notes": "DR-2033"
     },
     {
+      "id": "office-staff-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Office staff is one choice; who opens what",
+      "drs": [
+        "DR-2563"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
       "id": "office-hello-2026-12-29",
       "date": "2026-12-29",
       "task": "The office says hello to somebody just brought in (DR-2508)",
@@ -9629,6 +10215,21 @@
       "tokens": null,
       "costUsd": null,
       "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "l690-he-that-answereth-a-matter",
+      "date": "2026-12-31",
+      "task": "Lesson train 37: L690 from an app row (a word turned into a label)",
+      "drs": [
+        "DR-2602"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
       "notes": ""
     },
@@ -9865,6 +10466,21 @@
       "notes": "Wall-clock is the session's own reading, no token meter."
     },
     {
+      "id": "movie-vote-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The people pick the movie",
+      "drs": [
+        "DR-2589"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 20,
+      "notes": ""
+    },
+    {
       "id": "DR-1780",
       "date": "2026-12-01",
       "task": "Opening a lesson never erases its place; the reader has chapters",
@@ -9940,6 +10556,21 @@
       "notes": ""
     },
     {
+      "id": "church-ministries-site-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The church's own ministries from its website, with their flyers",
+      "drs": [
+        "DR-2605"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "ll544-set-thy-face-against-gog",
       "date": "2026-12-22",
       "task": "L544 Set Thy Face Against Gog (DR-2162)",
@@ -9968,6 +10599,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 4,
       "notes": "Built after the clock was found wiped for a week and the NAS could not reach the tower. Proven on the box by removing the clock and firing the guard."
+    },
+    {
+      "id": "2026-12-31-say-it-once",
+      "date": "2026-12-31",
+      "task": "A lesson says a thing once and names who said it first",
+      "drs": [
+        "DR-2596"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "ll519-peace-be-still",
@@ -10412,6 +11058,21 @@
       "notes": ""
     },
     {
+      "id": "clothes-ministry-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The clothes ministry",
+      "drs": [
+        "DR-2586"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 40,
+      "notes": ""
+    },
+    {
       "id": "dr-1429-nas-keeps-dating",
       "date": "2026-11-11",
       "task": "choir-dates DONE marker rests the NAS dater 6h instead of stopping it forever; The Word reads all 15 feed videos, so a dateless service never falls out of its month",
@@ -10659,6 +11320,36 @@
       "notes": "Darrell: lessons in both still; access is what is paid for"
     },
     {
+      "id": "one-live-calendar-2026-12-31",
+      "date": "2026-12-31",
+      "task": "One live calendar in every app",
+      "drs": [
+        "DR-2618"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 60,
+      "notes": ""
+    },
+    {
+      "id": "DR-2577",
+      "date": "2026-12-30",
+      "task": "A home's messages stay on that home",
+      "drs": [
+        "DR-2577"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
+      "notes": "Cross-home message leak on switch; banner labeled"
+    },
+    {
       "id": "lesson-ll419-nas-b966bc73",
       "date": "2026-12-16",
       "task": "L419 Giving Thanks and Overcoming Distress — Trusting Yahweh's Deliverance: a Living Lesson built on the NAS by the lesson builder from row(s) a057d823, written by tower-left",
@@ -10690,6 +11381,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 10,
       "notes": "Row b103e4e2. Khazar study, race essay and Arch of Titus read through search results; four claims held with no record shown; re-review 2027-01-20."
+    },
+    {
+      "id": "every-bell-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Every bell the app asks for rings",
+      "drs": [
+        "DR-2611"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.1,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
     },
     {
       "id": "dr-1431-queue-readable-without-the-key",
@@ -11009,6 +11715,21 @@
       "notes": "Spoken teaching, captured and shipped the same session. Tokens not metered in this session."
     },
     {
+      "id": "study-sheet-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Bible Study sheet filled in on the phone",
+      "drs": [
+        "DR-2631"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "l596-empty-swept-2252",
       "date": "2026-12-23",
       "task": "L596 Empty, Swept, and Garnished",
@@ -11284,6 +12005,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "Thread 1a250720e00b0154. Word first on Haggai 1:4 and 1:9, unused by any earlier week. House measured: a trial merge of one waiting lesson branch hit six shared files; the resolver settles three. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, and a band without the semantic conflict."
+    },
+    {
+      "id": "2026-12-31-feedback-shows-its-words",
+      "date": "2026-12-31",
+      "task": "The feedback list shows what each person said",
+      "drs": [
+        "DR-2592"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.1,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
     },
     {
       "id": "ll509-he-hath-but-a-short-time-the-fallen-angels-from-the-garden",
@@ -11718,6 +12454,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "every-word-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Every word of a family voice is heard",
+      "drs": [
+        "DR-2569"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 24,
       "notes": ""
     },
     {
@@ -12517,6 +13268,21 @@
       "notes": "Each cause read from the lesson's own pull request checks."
     },
     {
+      "id": "ari-calendar-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Ari keeps the calendar; flyers on their days",
+      "drs": [
+        "DR-2630"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "learning-products-store",
       "date": "2026-11-12",
       "task": "One teaching, three ways to hold it: the course book line measured on the live registry (which courses are a book), the self-paced course with a walk-through video slot per section, the in-person workshop seat priced by knowledge type, place, format and demand, sold through the existing Stripe seam at the event row's price; the book entitlement the webhook never granted is now handed over",
@@ -12653,6 +13419,21 @@
       "wallClockHours": 3,
       "estimateWithoutAiHours": 80,
       "notes": "Fifteen lessons (his Wednesday study folded into L350); three independent attribution reviews; catalog of all 251 messages."
+    },
+    {
+      "id": "clothes-store-2026-12-31",
+      "date": "2026-12-31",
+      "task": "A clothing store with no prices: the church first, then the community",
+      "drs": [
+        "DR-2610"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
     },
     {
       "id": "sovereign-storefront",
@@ -13366,6 +14147,21 @@
       "notes": "House prayer made from each lesson's title and first anchor reference; written prayers for the existing library are not done."
     },
     {
+      "id": "waiting-list-2026-12-30",
+      "date": "2026-12-30",
+      "task": "Approved, on the waiting list",
+      "drs": [
+        "DR-2566"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "sov90-let-your-yea-be-yea",
       "date": "2026-11-18",
       "task": "Sovereign A.I. week 90 from one word over a forwarded ByteByteGo issue on reasoning models and overthinking: Word first on Acts 17:11 and Matthew 5:37, four hand-written bands, every verse generator-filled from the KJV, and our own gates read against the article (the quotation gate that once checked against itself, the duplicate finder's two drifts, the band ladder's floor with no length ceiling)",
@@ -13438,6 +14234,21 @@
       "costUsd": null,
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
+      "id": "l688-she-openeth-her-mouth-with-wisdom",
+      "date": "2026-12-30",
+      "task": "Lesson train 36: L688 from an app row (a wife's voice and the comments)",
+      "drs": [
+        "DR-2572"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -13961,6 +14772,21 @@
       "notes": "The release moved into the database (0347) so no process state stands between a dead claim and its release; 90 min is twice the longest honest build, 3 retries, then held-and-never-finished on the row. Proven to catch: removing the wake call leaves the ask empty. A real-PostgreSQL smoke walks 11 fixture rows."
     },
     {
+      "id": "l687-honor-to-whom-honor",
+      "date": "2026-12-30",
+      "task": "Lesson train 36: L687 from an app row (a couple judged online)",
+      "drs": [
+        "DR-2571"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-pipeline-2026-11-13",
       "date": "2026-11-13",
       "task": "The parallel-lesson pipeline: one file per new Living Lesson appended by glob and read by every path-listing guard, decision and lesson numbers reserved on origin with an empty lease and swept once main passes them, verse.mjs and fill-verses.mjs so the author never types a verse, a guard on unfilled tokens, and the new-lesson scaffold",
@@ -14384,6 +15210,21 @@
       "notes": "Gmail thread 1a18330341dec7b0, forwarded 2026-10-28T15:49Z, built 2026-11-13; sixteen days kept on the record. 45 anchor references, 203 quoted spans, every verse filled from app/public/bible/kjv by scripts/sov80-fill.mjs and none typed. www.uber.com and modelcontextprotocol.io would not resolve (getaddrinfo ENOTFOUND), named in every teaching place with re-review 2026-11-27; the Model Context Protocol specification WAS read at its own source by git clone at commit 06e9234."
     },
     {
+      "id": "clock-goes-next-2026-12-30",
+      "date": "2026-12-30",
+      "task": "The clock goes next and fills the screen",
+      "drs": [
+        "DR-2576"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll462-nas-c08214b2",
       "date": "2026-12-16",
       "task": "L462 Understanding Financial Systems Through Biblical Principles: a Living Lesson built on the NAS by the lesson builder from row(s) 61bb2339, 9cf56f49, written by tower-left",
@@ -14447,6 +15288,21 @@
       "notes": "Measured on built bundles: 901px A+ header 181 to 118px; probe sweep passes; proven to catch: text size behind More fails 2."
     },
     {
+      "id": "office-posts-2026-12-31",
+      "date": "2026-12-31",
+      "task": "What the office posts has a place",
+      "drs": [
+        "DR-2587"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 30,
+      "notes": ""
+    },
+    {
       "id": "the-reason-is-read-at-parse",
       "date": "2026-12-16",
       "task": "DR-1935's reader was dead on arrival -- safeTags runs inside parseWaiting, one layer earlier -- so the reason is now kept from the raw array at parse, with an end-to-end test from a real psql line",
@@ -14489,6 +15345,21 @@
       "costUsd": null,
       "wallClockHours": 2.5,
       "estimateWithoutAiHours": 2.5,
+      "notes": ""
+    },
+    {
+      "id": "2026-12-31-saved-name-shows",
+      "date": "2026-12-31",
+      "task": "A saved name shows at once in Poe Properties",
+      "drs": [
+        "DR-2600"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 3,
       "notes": ""
     },
     {
@@ -14746,6 +15617,22 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "2026-12-31-names-and-leading-together",
+      "date": "2026-12-31",
+      "task": "Real names on every list; those who lead together are side by side",
+      "drs": [
+        "DR-2590",
+        "DR-2591"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
       "notes": ""
     },
     {
@@ -15236,6 +16123,21 @@
       "notes": ""
     },
     {
+      "id": "service-own-time-2026-12-31",
+      "date": "2026-12-31",
+      "task": "A service says its own time",
+      "drs": [
+        "DR-2585"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "probe-stale-not-fresh",
       "date": "2026-12-08",
       "task": "The site probe stopped labelling a stale build fresh, after its own mislabel nearly made me report the site current",
@@ -15507,6 +16409,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 4,
       "notes": "Proven to catch: the new test and the new guard rule both fail on the old code."
+    },
+    {
+      "id": "nobody-not-knowing-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Called-off times, bus clash warnings and clothes pickup times",
+      "drs": [
+        "DR-2609"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-2548",
@@ -16107,6 +17024,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
+      "id": "tlc-licenses-shown",
+      "date": "2026-12-31",
+      "task": "Every TLC therapist card shows the license or degree the practice prints",
+      "drs": [
+        "DR-2616"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
       "notes": ""
     },
     {

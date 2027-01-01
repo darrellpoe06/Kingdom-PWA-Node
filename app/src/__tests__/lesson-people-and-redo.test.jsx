@@ -47,6 +47,7 @@ import LessonInParts from '../components/learn-studio/LessonInParts.jsx';
 import { PartNav, LengthChoice } from '../components/learn-studio/LessonEnd.jsx';
 import { LessonPartsContext } from '../components/learn-studio/lesson-parts-context.js';
 import { sectionLeadOf } from '../components/learn-studio/lesson-sections.js';
+import { saysAgain, sentencesOf } from '../lib/say-once.js';
 import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
 
 const VERSED = (t) => /"[^"]+" \([^)]+\d+:\d+[^)]*\)/.test(t || '');
@@ -67,8 +68,17 @@ describe('every record kept beside a lesson', () => {
   });
 });
 
+// A lesson long enough to have a Part 2: short ends stay in the lesson (DR-2596).
+const LONG = people
+  .allPeople()
+  .find((r) => /^ll/.test(r.lesson) && people.peopleByAge(LIVING_LESSONS_MODULES.find((m) => m.id === r.lesson) || { id: '' }, 'adult', false).parts.length);
+// Every sentence of it is there, or is already said in other words (DR-2596).
+const carried = (text, all) => {
+  const told = [...all.split(/\n+/), ...sentencesOf(all)];
+  return sentencesOf(text).filter((x) => !all.includes(x) && !told.some((y) => saysAgain(x, y)));
+};
 describe('the reading', () => {
-  const kept = people.allPeople().find((r) => /^ll/.test(r.lesson));
+  const kept = LONG;
   it('puts the Word first, then the people, then the rest, and changes no word of the lesson', () => {
     const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === kept.lesson);
     const text = people.withPeople(lesson.lesson, lesson, 'adult');
@@ -89,10 +99,13 @@ describe('the reading', () => {
       const { here, parts } = people.peopleByAge(lesson, level);
       const own = level === 'adult' ? lesson.lesson : lesson.levels[level];
       expect(count(own) + count(here), level).toBeLessThanOrEqual(size.room + 60);
-      for (const p of parts) expect(count(p), level).toBeLessThanOrEqual(size.part + 250);
+      for (const p of parts) expect(count(p), level).toBeLessThanOrEqual(size.part + 300);
       const everything = [here, ...parts].join('\n');
-      for (const s of kept.people.flatMap((p) => p.said))
-        expect(everything, `${level}: ${s.point.slice(0, 40)}`).toContain(['child', 'youth'].includes(level) ? s.young : people.saidOf(s));
+      for (const [s, who] of kept.people.flatMap((p) => p.said.map((x) => [x, p.name])))
+        expect(
+          carried(['child', 'youth'].includes(level) ? s.young : people.saidOf(s, who), `${own}\n${everything}`),
+          `${level}: ${s.point.slice(0, 40)}`
+        ).toEqual([]);
       if (level === 'child') for (const s of kept.people.flatMap((p) => p.said)) expect(everything).not.toContain(s.point);
     }
     expect(people.sittings(lesson, 'adult')).toBeGreaterThan(1);
@@ -145,7 +158,7 @@ describe('the page', () => {
   it('shows each person, their detail, the Word, how it works, who it goes against, and where to hear them', async () => {
     await show(<LessonPeople lesson={{ id: REC.lesson }} record={REC} />);
     const [rosa, marcus] = all('lesson-person').map((p) => p.textContent);
-    expect(rosa).toContain('On one load it was 3,000 dollars and she got 1,900. In their own words: ‘Ask to see the paper’.');
+    expect(rosa).toContain('On one load it was 3,000 dollars and she got 1,900. In Rosa Delgado’s own words: ‘Ask to see the paper.’');
     expect(rosa).toContain('(Proverbs 11:1)');
     expect(marcus).toContain('The margin pays for carrying the credit.');
     expect(all('lesson-works')[0].textContent).toContain('Where it goes crooked. Some hide the price.');
@@ -210,19 +223,17 @@ describe('going on to the next part', () => {
 });
 
 describe('all of it, or in parts', () => {
-  const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === people.allPeople().find((r) => /^ll/.test(r.lesson)).lesson);
+  const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === LONG.lesson);
   afterEach(() => window.localStorage.clear());
   it('all of it is one reading with every part in it, at every age', () => {
     for (const level of Object.keys(people.SITTING)) {
       const inParts = people.peopleByAge(lesson, level, false);
       const whole = people.peopleByAge(lesson, level, true);
       expect(whole.parts).toEqual([]);
-      const lines = (t) =>
-        t
-          .split('\n\n')
-          .map((p) => p.replace(/^DARRELL POE\. (Who [^.]+\. )?/, ''))
-          .sort();
-      expect(lines(whole.here), level).toEqual(lines([inParts.here, ...inParts.parts].join('\n\n')));
+      const parts = [inParts.here, ...inParts.parts].join('\n\n');
+      const news = (a, b) => carried(a, b).filter((x) => !/^(DARRELL POE|GARRISON HAYES)\.$|^(Who |The host of the video)/.test(x));
+      expect(news(parts, whole.here), level).toEqual([]);
+      expect(news(whole.here, parts), level).toEqual([]);
     }
   });
   it('is chosen once, for every lesson after it', async () => {
@@ -257,7 +268,7 @@ describe('all of it, or in parts', () => {
     await press('Back to the lesson');
     await press('All of it');
     expect(button('Go on to Part')).toBeUndefined();
-    for (const p of people.allPeople().find((r) => /^ll/.test(r.lesson)).people) for (const s of p.said) expect(el.textContent).toContain(s.point);
+    for (const p of LONG.people) for (const s of p.said) expect(carried(people.saidOf(s, p.name).split('\n\n')[0], people.everyWord(lesson))).toEqual([]);
   });
 });
 
@@ -309,12 +320,8 @@ describe('one word redoes many', () => {
 });
 
 describe('no place a lesson goes leaves the people out', () => {
-  const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === people.allPeople().find((r) => /^ll/.test(r.lesson)).lesson);
-  const last = people
-    .allPeople()
-    .find((r) => /^ll/.test(r.lesson))
-    .people.at(-1)
-    .said.at(-1).point;
+  const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === LONG.lesson);
+  const last = LONG.people.at(-1).said.at(-1).point;
   it('the teacher’s notes, the copied text, the voice and the tutor all carry every point', () => {
     expect(JSON.stringify(people.peopleNotes(lesson))).toContain(last);
     expect(lessonCopyBlock(lesson)).toContain(last);

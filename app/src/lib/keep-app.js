@@ -19,6 +19,12 @@ export function keepAll(nav, store, today = new Date().toDateString()) {
 export async function keepTheApp({ nav = navigator, get = fetch, store = window.localStorage } = {}) {
   const sw = nav.serviceWorker;
   if (!sw || !sw.controller || nav.onLine === false) return false;
+  // Ask the phone not to clear the apps away when it runs short of room (DR-2580). An installed app is simply granted it.
+  try {
+    if (nav.storage?.persist && window.matchMedia?.('(display-mode: standalone)').matches) nav.storage.persist().catch(() => {});
+  } catch {
+    /* the phone decides */
+  }
   try {
     const res = await get('/poetech-app/app-files.json', { cache: 'no-store' });
     if (!res.ok) return false;

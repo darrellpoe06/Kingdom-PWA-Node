@@ -41,10 +41,13 @@ describe('every Church sub-tab survives the redesign', () => {
       'bus',
       'youth',
       'program',
+      'calendar', // DR-2618
+      'posts',
       'learn',
       'institute',
       'conference',
       'events',
+      'movies',
       'projects',
     ]);
     for (const gated of ['my-record', 'access', 'members', 'giving-book', 'harvest', 'videowall', 'devices', 'infra-plan', 'observe'])

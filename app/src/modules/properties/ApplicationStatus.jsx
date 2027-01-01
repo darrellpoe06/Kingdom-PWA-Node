@@ -1,15 +1,19 @@
 // The applicant's own page: one word, a date, and what happens next (DR-2248).
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { STANDS_AS } from './application-status.js';
-import { finishMyApplication, myApplicationAnswered, myApplicationStatus } from './applications-cloud.js';
-import { iLooked, phoneCanBeTold, tellThisPhone } from './application-news.js';
+import { HOME_GONE, STANDS_AS } from './application-status.js';
+import { finishMyApplication, myApplicationAnswered, myApplicationStatus, myMoneyDay } from './applications-cloud.js';
+import { iLooked, tellThisPhone } from './application-news.js';
+import TellMe from './TellMe.jsx';
 import { SignYes } from './SignYes.jsx';
 import { signingWords, storedWords } from './sign-form.js';
+import { dayWords, today } from './waiting-list.js';
 import { MyPapers } from './ApplicationPapers.jsx';
 import { ApplicationFields, leftBlank } from './ApplicationFields.jsx';
+import { MyTalk } from './ApplicationTalk.jsx';
 
+const OPEN = ['submitted', 'reviewing', 'waitlisted'];
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '');
-const CLOUD = Object.freeze({ iLooked, tellThisPhone, myApplicationStatus, myApplicationAnswered, finishMyApplication });
+const CLOUD = Object.freeze({ iLooked, tellThisPhone, myApplicationStatus, myApplicationAnswered, finishMyApplication, myMoneyDay });
 
 /** The questions still without an answer, on the page, for the one who sent it (DR-2280). */
 function FinishIt({ id, io }) {
@@ -59,39 +63,34 @@ function FinishIt({ id, io }) {
   );
 }
 
-/** Told the moment it moves, on this phone, with no account (DR-2319). */
-function TellMe({ id, io, can = phoneCanBeTold() }) {
+/** On the waiting list: the day they told us, and changing it themselves (DR-2566). */
+function MyDay({ id, day = '', io, onSaved }) {
+  const [to, setTo] = useState(day);
   const [at, setAt] = useState('');
-  if (can === 'no') return null;
-  if (can === 'home-screen')
-    return (
-      <p className="pp-panel-note" data-testid="tell-home-screen">
-        An iPhone does not let a page like this one ring it. Keep this link: the page changes by itself the moment we do, and we will call or text you.
-      </p>
-    );
-  if (at === 'on')
-    return (
-      <p role="status" className="pp-panel-note" data-testid="tell-on">
-        Done. This phone will be told when your application moves. It will not say what we decided until you open it.
-      </p>
-    );
   return (
-    <div className="mt-3">
+    <div className="pp-form mt-3" data-testid="my-money-day">
+      <p className="pp-panel-note">
+        {day ? `You told us you will have the first month’s rent and the deposit ${dayWords(day)}.` : 'Tell us the day you will have the first month’s rent and the deposit.'}
+      </p>
+      <label>
+        {day ? 'Has the day changed?' : 'The day'}
+        <input type="date" min={today()} value={to} onChange={(e) => setTo(e.target.value)} />
+      </label>
       <button
         type="button"
         className="pp-btn focus:outline focus:outline-2 focus:outline-offset-2"
-        disabled={at === 'busy'}
-        data-testid="tell-me"
+        disabled={!to || to === day || at === 'busy'}
         onClick={async () => {
           setAt('busy');
-          const r = await io.tellThisPhone(id);
-          setAt(r.ok ? 'on' : r.reason === 'not-allowed' ? 'no' : 'failed');
+          const r = await io.myMoneyDay(id, to);
+          setAt(r.ok ? 'saved' : 'failed');
+          if (r.ok) onSaved();
         }}
       >
-        {at === 'busy' ? 'One moment…' : 'Tell this phone when it changes'}
+        {at === 'busy' ? 'Saving…' : 'Save this day'}
       </button>
-      {at === 'no' && <p role="alert" className="pp-panel-note">This phone has alerts turned off for this site. That is all right: we will call or text you.</p>}
-      {at === 'failed' && <p role="alert" className="pp-panel-note">That did not work just now. You can press it again. We will also call or text you.</p>}
+      {at === 'saved' && <p role="status" className="pp-panel-note">Thank you. We have it.</p>}
+      {at === 'failed' && <p role="alert" className="pp-panel-note">That did not save. Choose today or a day after it, and press Save again, or call us.</p>}
     </div>
   );
 }
@@ -137,16 +136,20 @@ export default function ApplicationStatus({ id, io = CLOUD, ours = false }) {
       ) : (
         <div aria-live="polite">
           <h2 className="pp-panel-lead">{s.title}</h2>
-          <p className="pp-panel-note">{s.body}</p>
+          <p className="pp-panel-note">{at.homeGone ? HOME_GONE : s.body}</p>
           <p className="pp-panel-note">
             Sent {day(at.sentAt)}
             {at.decidedAt ? `. Decided ${day(at.decidedAt)}` : ''}.
           </p>
         </div>
       )}
-      {!ours && at.ok && ['submitted', 'reviewing'].includes(at.status) && <TellMe id={id} io={io} />}
+      {!ours && at.ok && at.status === 'waitlisted' && !at.homeGone && (
+        <MyDay id={id} day={at.moneyOn} io={io} onSaved={async () => { const r = await io.myApplicationStatus(id); if (r?.ok) setAt({ loading: false, ...r }); }} />
+      )}
+      {!ours && at.ok && s && <MyTalk id={id} />}
+      {!ours && at.ok && [...OPEN, 'approved'].includes(at.status) && <TellMe id={id} io={io} />}
       {!ours && at.ok && s && <FinishIt id={id} io={io} />}
-      {!ours && at.ok && ['submitted', 'reviewing'].includes(at.status) && <MyPapers applicationId={id} />}
+      {!ours && at.ok && OPEN.includes(at.status) && <MyPapers applicationId={id} />}
       {!ours && (
         <button type="button" className="pp-btn mt-3 focus:outline focus:outline-2 focus:outline-offset-2" onClick={read} disabled={at.loading}>
           Check again

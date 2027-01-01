@@ -5,11 +5,13 @@
 // filed before that press, and the same file twice files nothing new.
 // =============================================================================
 import React, { useMemo, useState } from 'react';
-import { APPLICATIONS_CHANGED, readPastApplications, textOfFile } from './past-applications.js';
+import { APPLICATIONS_CHANGED, FRESH_DAYS, readPastApplications, textOfFile } from './past-applications.js';
+import { applyUrl } from './apply-link.js';
 import { importPastApplications } from './applications-cloud.js';
 
 const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
 const CLOUD = Object.freeze({ importPastApplications });
+export const OLD_LINK_WORDS = `Thank you for your interest in Poe Properties. We have a new application. Please apply here: ${applyUrl()}`;
 const many = (n) => `${n} application${n === 1 ? '' : 's'}`;
 
 export default function PastApplications({ instanceId: mine = null, rentals = [], here = [], onDone = () => {}, io = CLOUD }) {
@@ -17,7 +19,9 @@ export default function PastApplications({ instanceId: mine = null, rentals = []
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
   const [bad, setBad] = useState('');
+  const [copied, setCopied] = useState('');
   const found = useMemo(() => (text ? readPastApplications(text, rentals) : null), [text, rentals]);
+  const fresh = (found?.rows || []).filter((r) => r.fresh);
   // They are read from where they are kept, once; a file is for a later one (Darrell, 2026-12-24).
   const newest = here.map((a) => String(a.created_at || '')).sort().pop();
   // A new landlord has a space before they have a home in it (DR-2316).
@@ -70,6 +74,30 @@ export default function PastApplications({ instanceId: mine = null, rentals = []
         {here.length ? 'Add a newer file' : 'Pick the file'}
         <input type="file" accept=".csv,.zip,text/csv,application/zip" className="sr-only" onChange={pick} data-testid="past-file" />
       </label>
+      <div className="my-3 border-l-2 border-[#2F5D50] pl-3 text-sm text-[#1A1815]" data-testid="close-old-form">
+        <p className="font-semibold">Does somebody still have the old link?</p>
+        <p>
+          The old form does not reach this app by itself. In the old form, turn off Accepting responses and put these words there. Whoever opens the old link is then sent here.
+        </p>
+        <p className="my-2 border border-[#E8E4DC] p-2">{OLD_LINK_WORDS}</p>
+        <button
+          type="button"
+          className={`${btn} bg-white text-[#1A1815] border-[#E8E4DC]`}
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(OLD_LINK_WORDS);
+              setCopied('Copied.');
+            } catch {
+              setCopied('This phone did not copy it. Press and hold the words above.');
+            }
+          }}
+        >
+          Copy these words
+        </button>
+        <span role="status" className="ml-2">
+          {copied}
+        </span>
+      </div>
       {found?.ok && (
         <div className="mt-2" data-testid="past-found">
           <p className="text-sm text-[#1A1815]">
@@ -83,6 +111,11 @@ export default function PastApplications({ instanceId: mine = null, rentals = []
               .join(', ')}
             {found.rows.length > 5 ? ` and ${found.rows.length - 5} more` : ''}
           </p>
+          {fresh.length > 0 && (
+            <p className="text-sm font-semibold text-[#1A1815] my-1" data-testid="past-fresh">
+              Sent in the last {FRESH_DAYS} days: {fresh.map((r) => r.name).join(', ')}. {fresh.length === 1 ? 'This one comes' : 'These come'} in as new and waiting on you, unless already here.
+            </p>
+          )}
           <button type="button" className={`${btn} bg-[#2F5D50] text-white border-[#2F5D50]`} disabled={busy || !instanceId} onClick={bring}>
             {busy ? 'Bringing them in…' : `Bring in ${many(found.rows.length)}`}
           </button>

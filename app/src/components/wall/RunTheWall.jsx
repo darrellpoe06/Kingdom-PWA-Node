@@ -2,14 +2,18 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import WallPreview, { PictureFit } from './WallPreview.jsx';
 import PlanAhead from './PlanAhead.jsx';
+import ServiceClock from '../ServiceClock.jsx';
 import RunningPlan from './RunningPlan.jsx';
 import WallChoices from './WallChoices.jsx';
+import { useMonitorChoice } from '../ChooseMonitor.jsx';
+import { severalMonitors } from '../../lib/monitors.js';
 import { churchInstanceId } from '../../lib/church-instance.js';
 import { extractYoutubeId } from '../../lib/youtube-title-parse.js';
 import { compressImageFile } from '../../lib/image.js';
 import { loadChurchSite } from '../../lib/church-site.js';
 import { fetchPublicSermons } from '../../lib/choir-sync.js';
 import { BTN, CARD, MAIN, ON, RING } from './wall-look.js';
+import { stepSlide } from '../../lib/project-word.js';
 import * as wall from '../../lib/church-wall.js';
 
 const clock = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '');
@@ -25,8 +29,12 @@ function VideoOnTheWall({ video, there, time, steer }) {
   const long = there?.says?.long;
   const go = (more) => steer({ from: Math.max(0, place), ...more });
   const loud = (e) => go({ volume: Number(e.currentTarget.value) });
+  const is = wall.videoOnWall(video, there);
   return (
     <div className="mt-2 space-y-2" role="group" aria-label="The video on the wall">
+      <p role="status" className={`text-base font-semibold ${is.ok ? 'text-[#1A1815]' : 'text-[#7A1F1F]'}`}>
+        {is.words}
+      </p>
       <div className="flex flex-wrap gap-2 items-center">
         <button type="button" className={BTN} onClick={() => go({ playing: video.playing === false })}>
           {video.playing === false ? 'Play' : 'Pause'}
@@ -50,7 +58,7 @@ function VideoOnTheWall({ video, there, time, steer }) {
         )}
       </div>
       <label className="flex items-center gap-3 text-sm font-semibold text-[#1A1815] min-h-[44px]">
-        Sound
+        Sound on the wall
         <input
           key={video.volume}
           type="range"
@@ -68,18 +76,70 @@ function VideoOnTheWall({ video, there, time, steer }) {
   );
 }
 
-function TheComputer({ screens, time, busy, onConnect, onTakeOff }) {
+/** The scripture on the wall goes on, or back, from here too (DR-2575): two wide buttons, and the arrow keys when nobody is typing. */
+function WordOnTheWall({ scene, busy, steer }) {
+  const [end, setEnd] = useState('');
+  const step = useRef(null);
+  step.current = async (dir) => {
+    if (busy) return;
+    const slide = await stepSlide(scene.slide, dir).catch(() => null);
+    setEnd(slide ? '' : dir > 0 ? 'That is the end of the book.' : 'That is the beginning of the book.');
+    if (slide) await steer({ slide });
+  };
+  useEffect(() => {
+    const by = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 };
+    const press = (e) => {
+      if (!by[e.key] || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName || '')) return;
+      e.preventDefault();
+      step.current(by[e.key]);
+    };
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  }, []);
+  return (
+    <div className="mt-2" role="group" aria-label="The scripture on the wall">
+      <div className="flex justify-between gap-2">
+        <button type="button" className={`${BTN} min-h-[56px] w-[48%]`} disabled={busy} onClick={() => step.current(-1)}>
+          ← Back on the wall
+        </button>
+        <button type="button" className={`${BTN} min-h-[56px] w-[48%]`} disabled={busy} onClick={() => step.current(1)}>
+          Next on the wall →
+        </button>
+      </div>
+      <p role="status" className="text-sm text-[#5A5751]">
+        {end}
+      </p>
+    </div>
+  );
+}
+
+function TheComputer({ screens, time, busy, onOpen, onConnect, onStop, onTakeOff }) {
   return (
     <details className={CARD} open={!screens.length}>
       <summary className={`text-base font-semibold text-[#1A1815] cursor-pointer min-h-[44px] ${RING}`}>The computer that feeds the wall</summary>
       <div className="space-y-3 mt-2">
         {wall.wallKey() ? (
-          <a href={wall.wallAddress()} className={`${MAIN} inline-flex items-center`}>
-            Open the wall on this computer
-          </a>
+          <>
+            <a
+              href={wall.wallAddress()}
+              className={`${MAIN} inline-flex items-center`}
+              onClick={(e) => {
+                if (!severalMonitors()) return;
+                e.preventDefault();
+                onOpen();
+              }}
+            >
+              Open the wall on this computer
+            </a>
+            <button type="button" className={`${BTN} ml-2`} disabled={busy} onClick={onStop}>
+              Stop using this computer as the wall
+            </button>
+            <p className="text-base text-[#1A1815]">To come back here from the wall, move the mouse and press Leave the wall, or press the Escape key.</p>
+          </>
         ) : (
           <>
             <p className="text-base text-[#1A1815]">Do this once, on the computer whose picture goes to the wall and whose sound goes to the board.</p>
+            <p className="text-base text-[#1A1815]">This page then becomes the wall. To come back, move the mouse and press Leave the wall, or press the Escape key.</p>
             <button type="button" className={MAIN} disabled={busy} onClick={onConnect}>
               Make this computer the wall
             </button>
@@ -256,6 +316,17 @@ export default function RunTheWall() {
     await read();
     return got.ok;
   };
+  // This computer lets go of its key here. Its name stays in the list, with Take off beside it, until somebody presses that.
+  const stop = () => {
+    wall.keepWallKey('');
+    setSaid('This computer is not the wall any more. Press Take off beside its name to take it out of the list.');
+  };
+  const [openWall, chooseMonitor] = useMonitorChoice({
+    what: 'the wall',
+    address: wall.wallAddress(),
+    name: wall.WALL_WINDOW,
+    onHere: () => window.location.assign(wall.wallAddress()),
+  });
   const connect = async () => {
     setBusy('connect');
     const got = await wall.connectThisComputer(church, /mac/i.test(navigator.platform || '') ? 'The iMac' : 'The wall computer');
@@ -265,7 +336,7 @@ export default function RunTheWall() {
       return;
     }
     wall.keepWallKey(got.data);
-    window.location.assign(wall.wallAddress());
+    openWall(); // asks which monitor where there is more than one
   };
 
   if (church === undefined || (church && now === undefined && !failed)) {
@@ -309,6 +380,7 @@ export default function RunTheWall() {
         )}
       </div>
 
+      <ServiceClock />
       {run.plan && (
         <RunningPlan
           church={church}
@@ -348,15 +420,17 @@ export default function RunTheWall() {
 
       {page === 'now' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <WallPreview scene={showing} picture={pictureOf(showing)} label={`On the wall now: ${wall.sceneName(showing)}`}>
+          <WallPreview scene={showing} clock={time} picture={pictureOf(showing)} label={`On the wall now: ${wall.sceneName(showing)}`}>
             {now.put_by && (
               <p className="text-sm text-[#5A5751] mt-1">
                 Put up by {now.put_by}, {hour(now.put_at)}
               </p>
             )}
+            {showing?.kind === 'word' && !showing.slide?.big && <WordOnTheWall scene={showing} busy={busy === 'put'} steer={(more) => put({ ...showing, ...more })} />}
             {showing?.kind === 'video' && <VideoOnTheWall video={showing} there={there} time={time} steer={(more) => put({ ...showing, ...more })} />}
           </WallPreview>
           <WallPreview
+            look
             scene={next || { kind: 'black' }}
             picture={pictureOf(next)}
             label={next ? `Next: ${wall.sceneName(next)}` : 'Next: choose something below'}
@@ -396,9 +470,12 @@ export default function RunTheWall() {
         screens={screens}
         time={time}
         busy={busy === 'connect'}
+        onOpen={openWall}
         onConnect={connect}
+        onStop={stop}
         onTakeOff={async (s) => (await wall.takeScreenOff(s.id)).ok && read()}
       />
+      {chooseMonitor}
     </div>
   );
 }

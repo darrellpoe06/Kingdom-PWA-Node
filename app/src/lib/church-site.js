@@ -95,6 +95,21 @@ export function flyerName(path) {
   return words.map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');
 }
 
+/** The first day a text or a file name says: '12/30/2026', '12-30-2026-quiz', 'trivia-question-12302026' → '2026-12-30'; else ''. */
+export function dayFrom(text) {
+  const m = /(?:^|\D)(\d{1,2})[/-](\d{1,2})[/-](20\d\d)(?!\d)/.exec(String(text || '')) || /(?:^|\D)(\d\d)(\d\d)(20\d\d)(?!\d)/.exec(String(text || ''));
+  if (!m || Number(m[1]) < 1 || Number(m[1]) > 12 || Number(m[2]) < 1 || Number(m[2]) > 31) return '';
+  return `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+}
+const picturesIn = (html) =>
+  [...html.matchAll(/<img[^>]+src="(\/uploads\/[^"]+)"[^>]*>/gi)]
+    .map((m) => {
+      const path = m[1].replace(/\?.*$/, '');
+      const alt = /alt="([^"]*)"/i.exec(m[0]);
+      return { path, alt: alt && alt[1] !== 'Picture' ? decodeEntities(alt[1]) : '' };
+    })
+    .filter((p) => !/\/published\/icons8|\/editor\/|\/background-images\/|na-logo/i.test(p.path));
+
 /**
  * One relay answer → what the page says: its headings, its paragraphs and
  * the pictures in its content, plus every upload picture the page names
@@ -103,14 +118,23 @@ export function flyerName(path) {
 export function parseChurchPage(json) {
   const html = json && typeof json.html === 'string' ? json.html : '';
   const headings = [...html.matchAll(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/gi)].map((m) => textOf(m[1])).filter(Boolean);
+  // A page kept as posts: each title with its own day and pictures (DR-2587).
+  const starts = [...html.matchAll(/<a[^>]*class="[^"]*blog-title-link[^"]*"[^>]*>([\s\S]*?)<\/a>/gi)];
+  const posts = starts.map((m, i) => {
+    const part = html.slice(m.index, starts[i + 1]?.index);
+    return {
+      title: textOf(m[1]).replace(/\n/g, ' '),
+      date: dayFrom(textOf((/class="date-text"[^>]*>([\s\S]*?)<\/span>/i.exec(part) || [])[1] || '')),
+      pictures: picturesIn(part).map((p) => p.path),
+    };
+  });
+  // The recordings a page links to, with the words of each link.
+  const videos = [...html.matchAll(/<a[^>]+href="((?:https?:)?\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be)\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
+    .map((m) => ({ url: decodeEntities(m[1]).replace(/^\/\//, 'https://').replace(/^http:/, 'https:'), words: textOf(m[2]).replace(/\n/g, ' ') }))
+    .filter((v) => v.words && !/^https?:/.test(v.words));
+  const older = Number((/href="[^"]*\/previous\/(\d{1,3})"/i.exec(html) || [])[1]) || null;
   const paragraphs = [...html.matchAll(/<div class="paragraph"[^>]*>([\s\S]*?)<\/div>/gi)].map((m) => textOf(m[1])).filter(Boolean);
-  const pictures = [...html.matchAll(/<img[^>]+src="(\/uploads\/[^"]+)"[^>]*>/gi)]
-    .map((m) => {
-      const path = m[1].replace(/\?.*$/, '');
-      const alt = /alt="([^"]*)"/i.exec(m[0]);
-      return { path, alt: alt && alt[1] !== 'Picture' ? decodeEntities(alt[1]) : '' };
-    })
-    .filter((p) => !/\/published\/icons8|\/editor\/|\/background-images\/|na-logo/i.test(p.path));
+  const pictures = picturesIn(html);
   return {
     page: (json && json.page) || '',
     url: (json && json.url) || '',
@@ -118,6 +142,9 @@ export function parseChurchPage(json) {
     headings,
     paragraphs,
     pictures,
+    posts,
+    videos,
+    older,
     images: Array.isArray(json && json.images) ? json.images.filter((s) => typeof s === 'string') : [],
     slides: Array.isArray(json && json.slides) ? json.slides.filter((s) => typeof s === 'string') : [],
   };
@@ -172,9 +199,9 @@ export function digestHasNews(d) {
   return Boolean(d && (d.calendar || d.letter || (d.events && (d.events.flyers.length || d.events.intro))));
 }
 
-async function readPage(page, fetchImpl, timeoutMs, base) {
+export async function readPage(page, fetchImpl = globalThis.fetch, timeoutMs = LOAD_TIMEOUT_MS, base = RELAY, older = null) {
   try {
-    const res = await fetchImpl(`${base}?page=${page}`, { signal: AbortSignal.timeout(timeoutMs) });
+    const res = await fetchImpl(`${base}?page=${page}${older ? `&older=${older}` : ''}`, { signal: AbortSignal.timeout(timeoutMs) });
     if (!res || !res.ok) return null;
     return parseChurchPage(await res.json());
   } catch {
@@ -189,4 +216,33 @@ export async function loadChurchSite({ fetchImpl = globalThis.fetch, timeoutMs =
     ['calendar', 'letters-from-bg', 'current-events', 'home'].map((p) => readPage(p, fetchImpl, timeoutMs, base))
   );
   return digestChurchSite({ calendar, letters, events, home });
+}
+
+/** This week's class points: the newest quiz or points picture, with the day its name says. Null when there is none (DR-2587). */
+export function classPointsOf(page) {
+  if (!page?.pictures?.length) return null;
+  const all = page.pictures.map((p) => ({ path: p.path, src: assetSrc(p.path), date: dayFrom(p.path.split('/').pop()) }));
+  const at = [...all].sort((a, b) => b.date.localeCompare(a.date))[0];
+  return { ...at, about: page.paragraphs.join('\n'), sourceUrl: page.url };
+}
+/**
+ * The trivia as weeks: the question and the answer posted for the same day, newest first. A question with no answer yet says so by
+ * having none, and an answer whose question is on the next page waits there.
+ */
+export function triviaWeeks(posts = []) {
+  const by = new Map();
+  for (const p of posts) {
+    const key = dayFrom(p.title) || dayFrom((p.pictures[0] || '').split('/').pop()) || dayInWords(p.title) || p.date;
+    if (!key || !p.pictures.length) continue;
+    const week = by.get(key) || { date: key, question: null, answer: null };
+    const part = /answer|answser/i.test(p.title) ? 'answer' : 'question';
+    week[part] ||= p.pictures.map((path) => ({ path, src: assetSrc(path) }));
+    by.set(key, week);
+  }
+  return [...by.values()].sort((a, b) => b.date.localeCompare(a.date));
+}
+/** 'PTL! December 30, 2026 Bible Trivia Answer' → '2026-12-30'; else ''. */
+export function dayInWords(text) {
+  const m = new RegExp(`\\b(${MONTHS.join('|')})\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20\\d\\d)\\b`, 'i').exec(String(text || ''));
+  return m ? `${m[3]}-${String(MONTHS.indexOf(m[1].toLowerCase()) + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}` : '';
 }

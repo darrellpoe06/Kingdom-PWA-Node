@@ -29,7 +29,7 @@ const STATUS = {
   unavailable: 'The archive could not be read just now. Nothing in it is lost; try again in a moment.',
   loading: 'Reading the archive…',
 };
-const KIND_WORDS = { calendar: 'Calendar', letter: 'Letter from BG', flyer: 'Flyer' };
+const KIND_WORDS = { calendar: 'Calendar', letter: 'Letter from BG', flyer: 'Flyer', points: 'Class points' };
 
 function day(iso) {
   const d = iso ? new Date(iso) : null;
@@ -44,7 +44,7 @@ function day(iso) {
 function Month({ m, sign, onOpen }) {
   const [urls, setUrls] = useState(null);
   const [asking, setAsking] = useState(false);
-  const pictures = [...m.calendar, ...m.letter, ...m.flyers];
+  const pictures = [...m.calendar, ...m.letter, ...m.points, ...m.flyers];
   // Asked for when the month opens, and again on a later opening if any picture could not be signed.
   const load = () => {
     if (asking || !pictures.length || (urls && pictures.every((p) => urls[p.path]))) return;

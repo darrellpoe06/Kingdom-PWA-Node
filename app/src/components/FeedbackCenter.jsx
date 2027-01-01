@@ -166,6 +166,7 @@ export const FEEDBACK_AREAS = [
     ['voice', 'Voice · listen to anything (choose a voice · consent-gated enrollment)'],
     ['scribe', 'Scribe · record workflows on screen + meetings (consent-gated)'],
     ['library', 'Library · books from the corpus + in-app reader (companion deep-links)'],
+    ['calendar', 'Calendar · month, week, list and timeline, from every list that keeps a day'],
     ['store', 'Store · the public shelf (books, bundles, courses, workshops, membership · pay what you want · the book delivered on return from Stripe · reviews)'],
     ['recipes', "Chef's Corner · recipes (Poe Family Vegan, by Chef Mario · add + paste-import)"],
     ['health', 'Road to 150 · health program (dashboard · weight + graph · water)'],
@@ -237,6 +238,9 @@ export const FEEDBACK_AREAS = [
     ['church-conference', '└ Conference · the COLG National Assembly, the event itself (identity · registration · schedule · meals)'],
     ['church-event-center', '└ Conference · Rooms & Sessions — the rooms, capacity and registration roll inside the E-MEG Christian Center (South Campus) (staff panel within Conference)'],
     ['church-events', '└ Campus Rentals · community use of the two campuses — North (the church) and South (the Event Center) (requests · calendar · responsibilities · revenue)'],
+    ['church-posts', 'Church · From the Office (class points · Bible trivia · Bible reading · calendar, letter and flyers)'],
+    ['church-movies', 'Church · Movie Night (pick a seat · gifts toward a cause · who is coming)'],
+    ['church-calendar', 'Church · Calendar (month, week, list, timeline)'],
     ['church-projects', 'Church · Projects (the Love Corner project board — video wall · ministries · Assembly · infra · door · outreach)'],
     ['church-engagement', 'Church · Engagement (trivia + messages)'],
     ['church-bus', 'Church · Bus Ministry (rides to service · drivers · routes · schedule · reminders)'],
@@ -244,30 +248,31 @@ export const FEEDBACK_AREAS = [
     // Darrell 2026-09-11 while hunting this list: "I don't see the church band."
     // A ministry you cannot even FILE ON is a ministry the app is pretending
     // does not exist; the entry comes first, the surface follows.
-    ['church-band', 'Church · Church Band (the musicians — no page yet; tell us what it needs)'],
+    ['church-band', 'Church · Church Band (the musicians)'],
     // THE CHURCH'S OWN FLYER, 2026-09-20. The "Love Corner Experience"
     // volunteer call names twenty-one ministries and carries a QR code to
     // this app; the app carried nine. Every one of these is now nameable AND
     // fileable, on the same principle as the band above — the entry comes
     // first, the surface follows. Back to Church and Volunteer Sunday is the
     // day this has to hold.
-    ['church-music', 'Church · Music Ministry (singing and leading worship — no page yet)'],
-    ['church-it', 'Church · IT Ministry (computers, network, the screens that carry the service — no page yet)'],
-    ['church-parking', 'Church · Parking & Traffic Ministry (safe arrivals and departures — no page yet)'],
-    ['church-deacons', 'Church · Deacons (serving the congregation, supporting the pastor — no page yet)'],
-    ['church-prayer', 'Church · Prayer Ministry (standing in prayer for the house — no page yet)'],
-    ['church-missions', 'Church · Missions & Evangelism (carrying the Word beyond the building — no page yet)'],
-    ['church-children', 'Church · Children’s Ministry (the youngest of the house — no page yet)'],
+    ['church-music', 'Church · Music Ministry (singing and leading worship)'],
+    ['church-it', 'Church · IT Ministry (computers, network, the screens that carry the service)'],
+    ['church-parking', 'Church · Parking & Traffic Ministry (safe arrivals and departures)'],
+    ['church-deacons', 'Church · Deacons (serving the congregation, supporting the pastor)'],
+    ['church-prayer', 'Church · Prayer Ministry (standing in prayer for the house)'],
+    ['church-missions', 'Church · Missions & Evangelism (carrying the Word beyond the building)'],
+    ['church-children', 'Church · Children’s Ministry (the youngest of the house)'],
     ['church-youth', 'Church · Youth Zone (kids and teens; the youth ministry\'s page, DR-1456)'],
-    ['church-college', 'Church · College Ministry (students away from home — no page yet)'],
-    ['church-school-outreach', 'Church · School Outreach & Youth Education (tutoring and mentoring — no page yet)'],
-    ['church-administration', 'Church · Administration (the office work behind everything else — no page yet)'],
-    ['church-events-programs', 'Church · Events & Special Programs (programs and banquets — distinct from Campus Rentals — no page yet)'],
-    ['church-care', 'Church · Care & Benevolence (practical help, quietly given — no page yet)'],
-    ['church-counseling', 'Church · Counseling Support (walking with people through hard seasons — no page yet)'],
-    ['church-ministries', 'Church · Ministries directory (ushers · security · hospitality · outreach · new members)'],
+    ['church-college', 'Church · College Ministry (students away from home)'],
+    ['church-school-outreach', 'Church · School Outreach & Youth Education (tutoring and mentoring)'],
+    ['church-administration', 'Church · Administration (the office work behind everything else)'],
+    ['church-events-programs', 'Church · Events & Special Programs (programs and banquets — distinct from Campus Rentals)'],
+    ['church-care', 'Church · Care & Benevolence (practical help, quietly given)'],
+    ['church-counseling', 'Church · Counseling Support (walking with people through hard seasons)'],
+    ['church-ministries', 'Church · Ministries directory (ushers · security · hospitality · outreach · new members · GriefShare · men · women · single mothers · Sista Circle · TLC Kings · praise dance)'],
     ['church-members', 'Church · Members (the way in · people by standing with faces · may / may-not · invite · remove — DR-0348)'],
     ['church-my-record', 'Church · My Record (your own answers · your shelf of documents · and, for the office, the roll and what it says)'],
+    ['church-clothes', 'Church · Clothes Ministry (what came in · who it went to · how it is spread)'],
     ['church-giving-book', 'Church · Giving Book (the office only — upload the Cash App statement · split one deposit back into each person’s gift · say who gave · month-end reports)'],
     ['church-access', 'Church · Access (ask the office for a staff tab · and, for the office, the queue and the decision)'],
     ['church-program', 'Church · Order of Service (master program → per-sector derived views · timing reflow)'],
@@ -406,6 +411,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
     if (currentView === 'books') return 'books-accounts';
     if (currentView === 'debts') return 'debts';
     if (currentView === 'projects') return 'projects';
+    if (currentView === 'calendar') return 'calendar';
     if (currentView === 'tlc') return 'tlc';
     if (currentView === 'practice') return 'practice';
     if (currentView === 'opportunities') return 'opportunities';
@@ -573,7 +579,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
 
             <p className="text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>{receipt.body}</p>
 
-            <IntakeOutcomeList notes={myNotes} board={myFeedback} delivery={outcomeDelivery} ledger={ledger} onReply={(n) => { setReceipt(null); setReplyTo(n); }} />
+            <IntakeOutcomeList notes={myNotes} areaName={feedbackAreaName} board={myFeedback} delivery={outcomeDelivery} ledger={ledger} onReply={(n) => { setReceipt(null); setReplyTo(n); }} />
 
             <div className="flex gap-2 pt-2 border-t border-[#E8E4DC]">
               <button type="button" onClick={() => { setReceipt(null); setRating(''); setCategories([]); setWhatsWorking(''); setWhatsNot(''); setWhatsMissing(''); setScreenshots([]); setFormError(''); }}
@@ -627,7 +633,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
                 {earlierTally && <span className="w-full normal-case tracking-normal font-normal text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }} data-testid="feedback-earlier-tally">{earlierTally}</span>}
               </summary>
               <div className="mt-2">
-                <IntakeOutcomeList notes={myNotes} board={myFeedback} delivery={outcomeDelivery} ledger={ledger} onReply={(n) => setReplyTo(n)} />
+                <IntakeOutcomeList notes={myNotes} areaName={feedbackAreaName} board={myFeedback} delivery={outcomeDelivery} ledger={ledger} onReply={(n) => setReplyTo(n)} />
               </div>
             </details>
           )}
@@ -754,6 +760,13 @@ function buildFeedbackDescription(f) {
     f.whatsMissing ? `+ Missing: ${f.whatsMissing}` : null,
     f.rating ? `Rating: ${f.rating}` : null,
   ].filter(Boolean).join('\n\n');
+}
+
+/** The page a note is about, as the picker names it; '' when the note does not say. Pure. */
+export function feedbackAreaName(key) {
+  if (!key) return '';
+  for (const g of FEEDBACK_AREAS) for (const [k, label] of g.items || g.options || []) if (k === key) return label.replace(/^\u2514\s*/, '');
+  return '';
 }
 
 function feedbackSummary(f, maxLen = 60) {

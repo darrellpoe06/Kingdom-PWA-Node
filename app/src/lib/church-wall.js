@@ -31,6 +31,8 @@ export const wallKey = () => kept()?.getItem(WALL_KEY) || '';
 export const keepWallKey = (k) => (k ? kept()?.setItem(WALL_KEY, k) : kept()?.removeItem(WALL_KEY));
 /** This same app, as the wall. */
 export const wallAddress = (loc = window.location) => `${loc.origin}/lovecorner/app/?wall=1`;
+/** The window the wall has when it is opened on another monitor of the computer that runs it (DR-2613). */
+export const WALL_WINDOW = 'church-wall-monitor';
 
 const call = async (fn, args, client = supabase) => {
   try {
@@ -50,6 +52,8 @@ export const pressedHere = (key, plan, part, at) => call('wall_pressed', { p_key
 export const goTo = (instance, plan, part) => call('wall_go', { p_instance: instance, p_plan: plan, p_part: part });
 export const holdPlan = (instance, held) => call('wall_hold', { p_instance: instance, p_held: held });
 export const endPlan = (instance) => call('wall_plan_ends', { p_instance: instance });
+/** A key pressed on the wall computer while a scripture is up: the screen after it, or before it. Only the Word moves this way. */
+export const wordMoved = (key, scene) => call('wall_word_moves', { p_key: key, p_scene: scene });
 export const readPicture = (key, piece) => call('wall_picture', { p_key: key, p_piece: piece });
 
 /** Put it up, then ring the bell so the wall asks now and not at its next turn. The bell says nothing but "ask again". */
@@ -111,6 +115,24 @@ export function videoAt(s, now) {
   const from = Number(s?.from) || 0;
   if (s?.live) return 0;
   return s?.playing && s.since ? Math.max(0, from + (now - s.since) / 1000) : from;
+}
+
+/** Why YouTube will not play it, and what to do. */
+export const wontPlay = (n) =>
+  [100, 2, 5].includes(Number(n))
+    ? 'YouTube cannot play this video. It may have been taken down or made private. Choose another one.'
+    : 'YouTube does not let this video play outside YouTube. Choose another upload of it.';
+/** What the wall computer itself says about the video that is up. Nothing is claimed that it did not say. */
+export function videoOnWall(video, there) {
+  if (!there) return { ok: false, words: 'The wall computer is not on, so nobody at church is seeing this. It is playing here only.' };
+  const says = there.says || {};
+  if (says.sound === false) return { ok: false, words: 'The wall is waiting for somebody to press Start the wall on it.' };
+  if (says.v !== video.video) return { ok: false, words: 'The wall computer has not said it is playing this yet.' };
+  if (says.trouble) return { ok: false, words: wontPlay(says.trouble) };
+  if (says.state === 1) return { ok: true, words: 'Playing on the wall.' };
+  if (says.state === 2 || video.playing === false) return { ok: true, words: 'Paused on the wall.' };
+  if (says.state === 0) return { ok: true, words: 'It has finished on the wall.' };
+  return { ok: false, words: 'The wall has it, and it has not started to play.' };
 }
 
 export async function loadPieces(instance) {

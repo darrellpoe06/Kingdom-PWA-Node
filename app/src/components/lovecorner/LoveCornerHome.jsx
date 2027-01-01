@@ -340,7 +340,7 @@ export default function LoveCornerHome({ church = null, setChurchView = null, si
       </div>
 
       {/* FROM THE CHURCH OFFICE: the calendar, the letter, the flyers it published (DR-1550) */}
-      <ChurchOfficeBoard digest={office} />
+      <ChurchOfficeBoard digest={office} onMore={setChurchView ? () => setChurchView('posts') : null} />
 
       {/* THIS WEEK */}
       <section className="lc-sec" aria-labelledby="lc-wk-h">

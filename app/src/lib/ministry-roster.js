@@ -44,6 +44,8 @@ export function toMemberShape(row) {
     teamRole: row.team_role ?? 'member',
     job: row.job ?? 'member',
     duties: row.duties ?? '',
+    servesWith: row.serves_with ?? null, // the leader they serve with (0472); null is the whole team's
+    place: row.place ?? null, // where they stand in the team (0473); null is not placed yet
     linked: !!row.user_id,          // false = on the roster, no app account yet
     createdAt: row.created_at ?? null,
   };
@@ -109,7 +111,7 @@ export async function listMinistryMembers(ministry) {
   // before this file was written, reproduced in the surface built for his
   // own question about Media.
   if (!answer.ok) return { ok: false, rows: [], reason: answer.reason, message: answer.message };
-  return { ok: true, rows: (answer.value ?? []).map(toMemberShape), reason: 'answered' };
+  return { ok: true, rows: inOrder((answer.value ?? []).map(toMemberShape)), reason: 'answered' };
 }
 
 /** Am I on this team? Asks the database's own predicate, not a local guess. */
@@ -161,11 +163,29 @@ export async function removeMinistryMember(id) {
 
 /** The jobs every ministry has. What a person does on the team (camera, door, meals) is typed beside it. */
 export const MINISTRY_JOBS = Object.freeze([
-  ['leader', 'Leader', 'Runs this ministry: keeps the team, sets the plan, and answers for the work.'],
-  ['assistant', 'Assistant', 'Helps the leader run it, and covers when the leader is away.'],
+  ['leader', 'Leader', 'Leads this ministry with the team. More than one person can lead.'],
+  ['assistant', 'Assistant', 'Learns from the leader, and covers when the leader is away.'],
   ['member', 'On the team', 'Serves when scheduled, and tells the leader early if they cannot.'],
 ]);
-export const jobWords = (job) => MINISTRY_JOBS.find(([k]) => k === job) || MINISTRY_JOBS[2];
+/** What each does when more than one leads. A leader is a leader: no number, and the order says the rest (DR-2599). */
+const TOGETHER = {
+  leader: 'Leads side by side with the others. Go to them directly.',
+  assistant: 'Learns from those who lead, and covers when they are away.',
+  member: 'Serves when scheduled, and tells one of those who lead early if they cannot.',
+};
+export const jobWords = (job, leaders = 1) => {
+  const [key, name, what] = MINISTRY_JOBS.find(([k]) => k === job) || MINISTRY_JOBS[2];
+  return leaders > 1 ? [key, name, TOGETHER[key]] : [key, name, what];
+};
+const JOB_TURN = { leader: 0, assistant: 1, member: 2 };
+/** Pure. The order the team was put in; whoever has no place yet follows, those who lead first, then by name. The database answers the same. */
+export const inOrder = (rows) =>
+  [...(rows || [])].sort(
+    (a, b) =>
+      (a.place ?? 1e6) - (b.place ?? 1e6) || (JOB_TURN[a.job] ?? 2) - (JOB_TURN[b.job] ?? 2) || a.displayName.localeCompare(b.displayName)
+  );
+/** Pure. How many lead, from rows that carry a job. */
+export const howManyLead = (rows) => (rows || []).filter((r) => r.job === 'leader').length;
 
 const here = () => churchInstanceId();
 /** { media: [{ name, job, duties, picture, mine }] } for people in the church; {} when it could not be read. */
@@ -200,10 +220,10 @@ export async function saveGuidelines(ministry, words) {
   return !error;
 }
 /** The job and what one person answers for. */
-export async function changeMinistryMember(id, { job, duties, userId }) {
+export async function changeMinistryMember(id, { job, duties, userId, servesWith }) {
   const { data, error } = await supabase
     .from('ministry_members')
-    .update({ ...(userId ? { user_id: userId } : {}), ...(job ? { job } : {}), ...(duties != null ? { duties: duties.trim().slice(0, 500) || null } : {}) })
+    .update({ ...(userId ? { user_id: userId } : {}), ...(servesWith !== undefined ? { serves_with: servesWith || null } : {}), ...(job ? { job } : {}), ...(duties != null ? { duties: duties.trim().slice(0, 500) || null } : {}) })
     .eq('id', id)
     .select('id');
   return !error && (data || []).length > 0;

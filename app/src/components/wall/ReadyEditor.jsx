@@ -39,7 +39,7 @@ export default function ReadyEditor({ part, onChange }) {
           ))}
         </ul>
       )}
-      <VerseTaps range folded onPick={(p) => setText(nameOf(p).replace('\u2013', '-'))} />
+      <VerseTaps folded onPick={(p) => setText(nameOf(p).replace('\u2013', '-'))} />
       <form
         className="flex flex-wrap items-end gap-2"
         onSubmit={(e) => {

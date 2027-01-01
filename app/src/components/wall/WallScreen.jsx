@@ -1,12 +1,16 @@
 // The computer that IS the wall (DR-2529). It shows what it is told, full screen, with nothing else on it. It holds its own key, so
 // nobody has to be signed in on it, and when the internet drops it keeps showing what is up.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import LeaveTheWall from './LeaveTheWall.jsx';
 import WallStage from './WallStage.jsx';
 import WallVideo from './WallVideo.jsx';
-import { askTheWall, keepWallKey, nextAsk, pressedHere, readPicture, readPlan, wallBell, wallKey } from '../../lib/church-wall.js';
+import { askTheWall, keepWallKey, nextAsk, pressedHere, readPicture, readPlan, wallBell, wallKey, WALL_WINDOW, wordMoved } from '../../lib/church-wall.js';
 import { picturesOf, runTo, sceneAt, stepFrom } from '../../lib/church-wall-plan.js';
 import { asData, keepPlan, keptPlan, letGo, pictureFor } from '../../lib/church-wall-kept.js';
+import { stepSlide } from '../../lib/project-word.js';
+import { countdownFor, nextForWall } from '../../lib/service-clock.js';
 import { useScreenAwake } from '../../lib/screen-awake.js';
+import { letItFill } from '../../lib/monitors.js';
 
 const LAST = 'church-wall-last';
 const SOON = 6 * 3600000;
@@ -22,18 +26,21 @@ export default function WallScreen() {
   const [key] = useState(wallKey);
   const [on, setOn] = useState(false); // the one tap that lets a browser fill the screen and play sound
   const [gone, setGone] = useState(false);
+  const [leaving, setLeaving] = useState(false); // somebody at this computer wants out (DR-2574)
   const [up, setUp] = useState(() => last() || { version: 0, showing: { kind: 'welcome' } });
   const [pictures, setPictures] = useState({});
   const [still, setStill] = useState(false);
   const [plan, setPlan] = useState(keptPlan);
   const [alone, setAlone] = useState(null); // the internet is away: where the service is by this computer's own count
   const pressed = useRef(null); // a key pressed here that the church has not heard of yet
+  const [moved, setMoved] = useState(null); // the Word was moved here: { scene, over }, shown until the church's own answer has it (DR-2575)
+  const moving = useRef(Promise.resolve());
   const ready = useRef([0, 0]);
   const changed = useRef(Date.now());
   const skew = useRef(0); // the church computer's clock may be wrong: the server's is used
   const said = useRef({});
   const state = useRef({});
-  state.current = { up, on, plan, alone };
+  state.current = { up, on, plan, alone, leaving };
   useScreenAwake(on, 'church-wall');
 
   const now = () => Date.now() + skew.current;
@@ -65,6 +72,7 @@ export default function WallScreen() {
     }
     setGone(false);
     setAlone(null);
+    setMoved((m) => (m && got.data.version !== m.over && !m.sending ? null : m));
     skew.current = new Date(got.data.at).getTime() - Date.now();
     const load = got.data.run?.load;
     if (load && (load.id !== held?.id || load.version !== held?.version)) {
@@ -165,16 +173,64 @@ export default function WallScreen() {
       if (here.part !== up.run?.part || up.run?.plan !== plan.id) scene = sceneAt(plan, here);
     }
   }
+  // Before every service the welcome screen counts down to it by itself (DR-2570). Whatever somebody put up is left alone.
+  const [service, setService] = useState(null);
+  useEffect(() => {
+    if (!key) return undefined;
+    const get = () => nextForWall(key).then((g) => g.ok && setService(g.data));
+    get();
+    const id = setInterval(get, 2 * 60000);
+    return () => clearInterval(id);
+  }, [key]);
+  const [, minute] = useState(0);
+  const waits = scene?.kind === 'welcome' && !!service;
+  useEffect(() => {
+    if (!waits) return undefined;
+    const id = setInterval(() => minute((n) => n + 1), 5000);
+    return () => clearInterval(id);
+  }, [waits]);
+  if (moved && scene?.kind === 'word') scene = moved.scene;
+  const shown = useRef(null);
+  shown.current = scene;
+  scene = countdownFor(scene, service, now()) || scene;
   const at = useRef(null);
   at.current = here || (up.run?.plan ? up.run : null);
+
+  // One press at a time, in the order they were pressed, so a quick double press moves two.
+  const moveWord = useCallback(
+    (dir) => {
+      moving.current = moving.current.then(async () => {
+        const now1 = shown.current;
+        const slide = now1?.kind === 'word' ? await stepSlide(now1.slide, dir).catch(() => null) : null;
+        if (!slide) return;
+        const next = { ...now1, slide };
+        const over = state.current.up.version;
+        shown.current = next;
+        setMoved({ scene: next, over, sending: true }); // it shows now; the church hears of it next
+        changed.current = Date.now();
+        const got = await wordMoved(key, next);
+        setMoved((m) => (m?.scene === next ? { scene: next, over: got.ok && got.data ? got.data - 1 : over, sending: false } : m));
+        if (got.ok) ask();
+      });
+    },
+    [key, ask]
+  );
 
   // The booth's own keys: the arrows, the space bar and a clicker move the service along, with or without the internet.
   useEffect(() => {
     if (!on || !key) return undefined;
     const by = { ArrowRight: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, PageUp: -1 };
     const press = (e) => {
-      const { plan: p } = state.current;
-      if (!by[e.key] || !p) return;
+      const { plan: p, leaving: asked } = state.current;
+      if (!by[e.key] || asked) return; // the space bar presses a button of the way out, and moves nothing
+      // A scripture somebody put up goes on, or back, verse by verse (DR-2575). While a plan runs it, the plan moves instead.
+      const up1 = state.current.up;
+      if (shown.current?.kind === 'word' && !shown.current.slide?.big && (!up1.run?.plan || up1.run.held)) {
+        e.preventDefault();
+        moveWord(by[e.key]);
+        return;
+      }
+      if (!p) return;
       const t = now();
       const run = at.current?.plan === p.id ? at.current : null;
       const near = Math.abs(t - new Date(p.starts_at).getTime()) < SOON;
@@ -188,7 +244,7 @@ export default function WallScreen() {
     };
     window.addEventListener('keydown', press);
     return () => window.removeEventListener('keydown', press);
-  }, [on, key, ask]);
+  }, [on, key, ask, moveWord]);
 
   useEffect(() => {
     let timer;
@@ -199,13 +255,23 @@ export default function WallScreen() {
     };
     wake();
     window.addEventListener('pointermove', wake);
+    window.addEventListener('pointerdown', wake);
     window.addEventListener('keydown', wake);
     return () => {
       clearTimeout(timer);
       window.removeEventListener('pointermove', wake);
+      window.removeEventListener('pointerdown', wake);
       window.removeEventListener('keydown', wake);
     };
   }, []);
+
+  // Escape is the way out everywhere else. The first one leaves full screen, which the browser does itself; the next one asks.
+  useEffect(() => {
+    if (!key) return undefined;
+    const out = (e) => e.key === 'Escape' && setLeaving((v) => !v);
+    window.addEventListener('keydown', out);
+    return () => window.removeEventListener('keydown', out);
+  }, [key]);
 
   const start = () => {
     setOn(true);
@@ -215,6 +281,10 @@ export default function WallScreen() {
       /* it still fills the window */
     }
   };
+  // Opened on this monitor from the controls on another one: their press starts it and fills this one (DR-2613).
+  useEffect(() => letItFill(() => setOn(true)), []);
+  // That window closes on the way out. The church app is still open where it was opened from.
+  const goOut = window.name === WALL_WINDOW ? () => window.close() : undefined;
   const home = `${window.location.origin}/lovecorner/app/?view=church&sub=videowall`;
   const box = {
     position: 'fixed',
@@ -265,6 +335,10 @@ export default function WallScreen() {
         <button type="button" style={btn} onClick={start} autoFocus>
           Start the wall
         </button>
+        <button type="button" style={{ ...btn, background: 'transparent', color: '#FAF8F4', border: '2px solid #FAF8F4' }} onClick={() => setLeaving(true)}>
+          Leave the wall
+        </button>
+        {leaving && <LeaveTheWall home={home} go={goOut} onStay={() => setLeaving(false)} />}
       </div>
     );
   }
@@ -280,22 +354,33 @@ export default function WallScreen() {
             <WallVideo
               scene={s}
               clock={now}
-              onSays={(i) =>
-                (said.current = {
-                  t: Math.round(i.currentTime ?? said.current.t ?? 0),
-                  long: Math.round(i.duration ?? said.current.long ?? 0),
-                  state: i.playerState ?? said.current.state,
-                })
-              }
+              onSays={(i) => {
+                const was = said.current.v === s.video ? said.current : {}; // what the last video said is not about this one
+                said.current = {
+                  v: s.video,
+                  t: Math.round(i.currentTime ?? was.t ?? 0),
+                  long: Math.round(i.duration ?? was.long ?? 0),
+                  state: i.playerState ?? was.state,
+                  ...(i.trouble ?? was.trouble ? { trouble: i.trouble ?? was.trouble } : {}),
+                };
+              }}
             />
           )
         }
       />
-      {!still && !document.fullscreenElement && (
-        <button type="button" onClick={start} style={{ ...btn, minHeight: 44, fontSize: '1rem', padding: '0 16px', position: 'fixed', right: 16, bottom: 16 }}>
-          Full screen
-        </button>
+      {!still && !leaving && (
+        <div style={{ position: 'fixed', right: 16, bottom: 16, display: 'flex', gap: 12 }}>
+          {!document.fullscreenElement && (
+            <button type="button" onClick={start} style={{ ...btn, minHeight: 44, fontSize: '1rem', padding: '0 16px' }}>
+              Full screen
+            </button>
+          )}
+          <button type="button" onClick={() => setLeaving(true)} style={{ ...btn, minHeight: 44, fontSize: '1rem', padding: '0 16px' }}>
+            Leave the wall
+          </button>
+        </div>
       )}
+      {leaving && <LeaveTheWall home={home} go={goOut} onStay={() => setLeaving(false)} />}
     </div>
   );
 }

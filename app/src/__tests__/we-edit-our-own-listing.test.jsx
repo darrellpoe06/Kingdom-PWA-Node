@@ -71,7 +71,7 @@ describe('the lines of a card', () => {
 describe('the public rows', () => {
   it("carry the family's words, and stand without them when that read fails", async () => {
     const rows = [{ id: 'r1' }, { id: 'r2' }];
-    expect(await withListingLines(rows, { rpc: async () => ({ data: [{ id: 'r1', lines: [{ id: 'note' }] }] }) })).toEqual([
+    expect(await withListingLines(rows, { rpc: async (fn) => ({ data: fn === 'public_listing_lines' ? [{ id: 'r1', lines: [{ id: 'note' }] }] : [] }) })).toEqual([
       { id: 'r1', listing_lines: [{ id: 'note' }] },
       { id: 'r2' },
     ]);

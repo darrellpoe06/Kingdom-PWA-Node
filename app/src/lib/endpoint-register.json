@@ -4,7 +4,7 @@
     "functions": 42,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 423,
+    "tables": 451,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -992,8 +992,20 @@
       "policies": 1
     },
     {
+      "table": "application_messages",
+      "definedIn": "infra/supabase/migrations-auto/0463-an-applicant-and-us-can-talk.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "application_phones",
       "definedIn": "infra/supabase/migrations-auto/0380-an-applicant-is-told-and-we-see-what-they-see.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "application_tries",
+      "definedIn": "infra/supabase/migrations-auto/0463-an-applicant-and-us-can-talk.sql",
       "rls": true,
       "policies": 0
     },
@@ -1098,6 +1110,24 @@
       "definedIn": "infra/supabase/migrations-auto/0091-business-messages.sql",
       "rls": true,
       "policies": 4
+    },
+    {
+      "table": "calendar_book",
+      "definedIn": "infra/supabase/migrations-auto/0486-ari-keeps-the-calendar.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "calendar_log",
+      "definedIn": "infra/supabase/migrations-auto/0486-ari-keeps-the-calendar.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "calendar_sends",
+      "definedIn": "infra/supabase/migrations-auto/0483-one-live-calendar.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "change_requests",
@@ -1292,6 +1322,36 @@
       "policies": 4
     },
     {
+      "table": "church_clocks",
+      "definedIn": "infra/supabase/migrations-auto/0461-a-clock-for-every-service.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "church_clothes_gifts",
+      "definedIn": "infra/supabase/migrations-auto/0477-people-give-clothes-from-the-app.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_clothes_in",
+      "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_clothes_out",
+      "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_clothes_takes",
+      "definedIn": "infra/supabase/migrations-auto/0479-the-church-shops-first.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
       "table": "church_devices",
       "definedIn": "infra/supabase/migrations-auto/0056-church-device-inventory.sql",
       "rls": true,
@@ -1322,6 +1382,18 @@
       "policies": 1
     },
     {
+      "table": "church_join_asks",
+      "definedIn": "infra/supabase/migrations-auto/0472-anybody-may-ask-to-join-a-ministry.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_join_words",
+      "definedIn": "infra/supabase/migrations-auto/0472-anybody-may-ask-to-join-a-ministry.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
       "table": "church_leaders",
       "definedIn": "infra/supabase/migrations-auto/0297-a-church-is-added-by-a-form-not-a-migration.sql",
       "rls": true,
@@ -1346,6 +1418,48 @@
       "policies": 2
     },
     {
+      "table": "church_movie_causes",
+      "definedIn": "infra/supabase/migrations-auto/0465-movie-night-has-seats.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "church_movie_holds",
+      "definedIn": "infra/supabase/migrations-auto/0465-movie-night-has-seats.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "church_movie_nights",
+      "definedIn": "infra/supabase/migrations-auto/0465-movie-night-has-seats.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "church_movie_picks",
+      "definedIn": "infra/supabase/migrations-auto/0469-the-people-pick-the-movie.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "church_movie_seats",
+      "definedIn": "infra/supabase/migrations-auto/0465-movie-night-has-seats.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "church_movie_votes",
+      "definedIn": "infra/supabase/migrations-auto/0469-the-people-pick-the-movie.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_neighbors",
+      "definedIn": "infra/supabase/migrations-auto/0467-clothes-for-the-community.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
       "table": "church_profiles",
       "definedIn": "infra/supabase/migrations-auto/0297-a-church-is-added-by-a-form-not-a-migration.sql",
       "rls": true,
@@ -1361,7 +1475,7 @@
       "table": "church_service_program_changes",
       "definedIn": "infra/supabase/migrations-auto/0043-worship-finalizers.sql",
       "rls": true,
-      "policies": 3
+      "policies": 5
     },
     {
       "table": "church_service_programs",
@@ -1380,6 +1494,18 @@
       "definedIn": "infra/supabase/migrations-auto/0042-service-program.sql",
       "rls": true,
       "policies": 8
+    },
+    {
+      "table": "church_shift_people",
+      "definedIn": "infra/supabase/migrations-auto/0475-who-serves-when.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_shifts",
+      "definedIn": "infra/supabase/migrations-auto/0475-who-serves-when.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "church_site_archive",
@@ -1958,6 +2084,30 @@
       "policies": 1
     },
     {
+      "table": "home_question_messages",
+      "definedIn": "infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "home_question_phones",
+      "definedIn": "infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "home_question_tries",
+      "definedIn": "infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "home_questions",
+      "definedIn": "infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "household_openers",
       "definedIn": "infra/supabase/migrations-auto/0254-the-house-openers-and-every-press-of-one.sql",
       "rls": true,
@@ -2322,6 +2472,12 @@
       "definedIn": "infra/supabase/migrations-auto/0296-every-team-has-a-roster-not-just-the-choir.sql",
       "rls": true,
       "policies": 7
+    },
+    {
+      "table": "ministry_notes",
+      "definedIn": "infra/supabase/migrations-auto/0476-a-ministry-has-its-own-space.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "ministry_ops",
@@ -2886,6 +3042,18 @@
       "definedIn": "infra/supabase/migrations-auto/0070-study-sync.sql",
       "rls": true,
       "policies": 8
+    },
+    {
+      "table": "study_notes",
+      "definedIn": "infra/supabase/migrations-auto/0487-the-study-sheet-is-filled-in-on-the-phone.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "study_sheets",
+      "definedIn": "infra/supabase/migrations-auto/0487-the-study-sheet-is-filled-in-on-the-phone.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "study_spaces",

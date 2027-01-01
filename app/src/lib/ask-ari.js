@@ -11,7 +11,7 @@
 //   5. the question is left for the teachers, with no name, to become a lesson
 import { askTutor } from './class-tutor.js';
 import { bridgeAuthHeaders } from './bridge-auth.js';
-import { firstAnswer } from './first-questions.js';
+import { firstFound } from './first-questions.js';
 import { askTheLessons, buildAskGently, needsAGrownUp, terms, GROWN_UP_NOW } from './ask-the-lessons.js';
 
 const YOUNG = new Set(['little', 'child', 'youth', 'teen']);
@@ -72,8 +72,8 @@ export async function askAri(module, messages = [], opts = {}) {
   const question = String((mine[mine.length - 1] || {}).content || '').trim();
   const young = YOUNG.has(band);
   if (needsAGrownUp(question)) return { ok: true, reply: GROWN_UP_NOW, source: 'care' };
-  const first = young ? firstAnswer(question) : '';
-  if (first) return { ok: true, reply: first, source: 'word' };
+  const first = young ? firstFound(question) : null;
+  if (first) return { ok: true, reply: first.answer, source: 'word', ...(first.lesson ? { lesson: first.lesson } : {}) };
 
   let found = { ok: false };
   try {
@@ -101,6 +101,6 @@ export async function askAri(module, messages = [], opts = {}) {
       saved = false;
     }
   }
-  const start = found.near ? 'I am not sure of the answer. This lesson talks about it.' : 'We do not have a lesson that answers that yet.';
+  const start = found.near ? 'We have a lesson about that. Open it, and look for the answer with me.' : 'We do not have a lesson that answers that yet.';
   return { ok: true, reply: `${start} ${saved ? SAVED : ASK_THEM}`, source: 'teachers', lesson: found.near, saved };
 }

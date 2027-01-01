@@ -803,6 +803,16 @@ export const PEOPLE = {
         await wall.waitForTimeout(1500);
         await wall.screenshot({ path: join(SHOTS, 'wall-welcome.png') });
       });
+      await step('he can get out of the wall at that computer, and open it again', async () => {
+        await wall.keyboard.press('Escape');
+        if (!(await wall.getByRole('dialog').count())) await wall.keyboard.press('Escape'); // the first one only left full screen
+        await wall.screenshot({ path: join(SHOTS, 'wall-leave.png') });
+        await tap(wall, /^Go back to the church app$/);
+        await wall.getByText('The computer that feeds the wall').click();
+        await wall.getByRole('link', { name: /^Open the wall on this computer$/ }).click();
+        await tap(wall, /^Start the wall$/);
+        await wall.getByTestId('wall-screen').waitFor({ timeout: 15000 });
+      });
       await step('from his phone he puts words on it, and the wall shows them', async () => {
         await intoChurch(page, '/lovecorner/app/?view=church&sub=videowall', 'wall.tech@practice.test');
         await sees(page, /The wall is connected/);
@@ -872,7 +882,7 @@ export const PEOPLE = {
         await wall.getByTestId('wall-screen').waitFor({ timeout: 5000 });
         await wall.screenshot({ path: join(SHOTS, 'wall-no-internet.png') });
         await wall.context().setOffline(false);
-        await page.getByRole('button', { name: /^Next: / }).click();
+        await page.getByRole('region', { name: 'The service on the wall' }).getByRole('button', { name: /^Next: / }).click(); // the clock below it has one too (DR-2576)
         await sees(page, /\(2 of 2\)/);
         await tap(page, /^End the plan, leave this up$/);
       });
@@ -1122,6 +1132,8 @@ async function main() {
       const device = async (on = null) => {
         const c = on || (await browser.newContext(PHONE));
         await c.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
+        // While the church is really live (Wednesday 1 PM) its small player stands over the page; it is put away, as a person would (DR-2529).
+        await c.addInitScript(() => sessionStorage.setItem('poe.liveWorshipBar.collapsedSession', '1'));
         return c.newPage();
       };
       const wide = () => browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 }); // the church's LED wall

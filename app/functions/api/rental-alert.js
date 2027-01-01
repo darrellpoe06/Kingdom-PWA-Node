@@ -27,18 +27,30 @@ export const alertWords = (kind, place) => ({
 // The word itself is never on a lock screen: only that there is news.
 export const NEWS = { title: 'News about your rental application', body: 'Tap to see where it stands with Poe Properties.' };
 
+export const ANSWERED = { title: 'Poe Properties wrote to you', body: 'Tap to read it.' };
+
 /** An applicant with no account asked this phone to be told (DR-2319, 0380). The database says whether it really moved. */
-async function tellApplicant({ id, call, vapid }) {
-  const found = await call('rpc/application_news_for', { method: 'POST', body: JSON.stringify({ p_application: id }) });
+async function tellApplicant({ id, ask = 'application_news_for', news = NEWS, page = 'application', call, vapid }) {
+  const found = await call(`rpc/${ask}`, { method: 'POST', body: JSON.stringify({ [`p_${page}`]: id }) });
   if (!found.ok) return said({ error: 'unreachable' }, 502);
   const phones = await found.json();
   if (!phones.length) return said({ ok: true });
-  const words = { ...NEWS, url: `/properties/app/?application=${id}` };
-  const once = `application-moved:${id}:${phones[0].status}:${phones[0].moved_at}`;
-  const lock = await call('push_sends', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify([{ instance_id: phones[0].instance_id, topic: 'rental', dedupe_key: once, ...words }]) });
+  const words = { ...news, url: `/properties/app/?${page}=${id}` };
+  const once = `${page}-moved:${id}:${phones[0].status}:${phones[0].moved_at}`;
+  const lock = await call('push_sends', {
+    method: 'POST',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify([{ instance_id: phones[0].instance_id, topic: 'rental', dedupe_key: once, ...words }]),
+  });
   if (lock.status === 409) return said({ ok: true });
   if (!lock.ok) return said({ error: 'unreachable' }, 502);
-  await fanOut({ subscriptions: phones, payload: buildPushPayload({ kind: 'rental', ...words, tag: `application:${id}` }), vapid, dedupeKey: once, fetchImpl: fetch });
+  await fanOut({
+    subscriptions: phones,
+    payload: buildPushPayload({ kind: 'rental', ...words, tag: `${page}:${id}` }),
+    vapid,
+    dedupeKey: once,
+    fetchImpl: fetch,
+  });
   return said({ ok: true });
 }
 
@@ -47,8 +59,35 @@ const NOTE = {
   office: { title: 'A tenant’s home has a new message', body: 'Tap to read it and answer.', page: 'thread' },
   newcomer: { title: 'Someone says one of your homes is theirs', body: 'Tap to read it and let them in.', page: '' },
   answered: { title: 'Poe Properties answered you', body: 'Tap to read it.', page: '' },
+  applicant: { title: 'Somebody who applied wrote to you', body: 'Tap to read it and answer.', to: '/properties/app/?p=applications' },
+  asker: { title: 'Somebody asked about a home', body: 'Tap to read it and answer.', to: '/properties/app/?p=applications' },
   team: { title: 'A message for you from the team', body: 'Open Poe Properties to read it.', page: '' },
   bus: { title: 'Someone asked for a ride', body: 'Tap to see it and plan the pickup.', to: '/lovecorner/app/?view=church&sub=bus' },
+  join: { title: 'Somebody asked to join a ministry', body: 'Tap to read it and write back.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  joiner: { title: 'A ministry wrote back to you', body: 'Tap to read it.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  serve: { title: 'You were asked to serve', body: 'Tap to say yes, or that you cannot.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  servenot: { title: 'Somebody cannot serve', body: 'Tap to see which time needs a person.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  servesoon: { title: 'You are serving soon', body: 'Tap to see when and where.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  serveoff: { title: 'A time you were serving is called off', body: 'Tap to see your day.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  clothespickup: { title: 'We have a time to pick up what you are giving', body: 'Tap to see when.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  clotheswhen: { title: 'A day and place for what you are giving', body: 'Tap to say if it works.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  clothesok: { title: 'The day you chose works', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  clothesplan: { title: 'Somebody giving clothes chose a day', body: 'Tap to say if it works.', to: '/lovecorner/app/?view=church&sub=clothes' },
+  clothesyes: { title: 'The day you chose for clothes works', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=clothes' },
+  clotheschosen: {
+    title: 'Somebody chose clothes in the store',
+    body: 'Tap to see what to keep, and for whom.',
+    to: '/lovecorner/app/?view=church&sub=clothes',
+  },
+  clothesbring: {
+    title: 'Somebody would like what you are giving',
+    body: 'Please bring it to the church. Tap to see it.',
+    to: '/lovecorner/app/?view=church&sub=ministries',
+  },
+  clothesgone: { title: 'News about clothes you chose', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  teamnote: { title: 'Your ministry team wrote', body: 'Tap to read it.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  clothes: { title: 'Somebody is giving clothes', body: 'Tap to see it, and say when it comes.', to: '/lovecorner/app/?view=church&sub=clothes' },
+  clothescame: { title: 'News about what you gave', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=ministries' },
   rider: { title: 'News about your ride', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=bus' },
 };
 /** What a message says on a lock screen: that there is one. Never a word of it, a name or a home (DR-2400). */
@@ -84,7 +123,9 @@ async function ringForMessages({ id = null, ask = 'phones_to_ring', call, vapid 
     `person_links?${new URLSearchParams({ select: 'primary_user,door_user', or: `(primary_user.in.(${ids}),door_user.in.(${ids}))` })}`
   ).catch(() => null);
   const links = got?.ok ? await got.json() : [];
-  const phones = await call(`push_subscriptions?${audienceQuery({ topic: 'message', instanceId: rows[0].instance_id, userIds: expandAudience(everyone, links) })}`);
+  const phones = await call(
+    `push_subscriptions?${audienceQuery({ topic: 'message', instanceId: rows[0].instance_id, userIds: expandAudience(everyone, links) })}`
+  );
   if (!phones.ok) return said({ error: 'unreachable' }, 502);
   const devices = await phones.json();
   for (const r of rows) {
@@ -92,7 +133,13 @@ async function ringForMessages({ id = null, ask = 'phones_to_ring', call, vapid 
     const subscriptions = devices.filter((d) => theirs.has(d.user_id));
     if (!subscriptions.length) continue;
     const words = messageWords(r);
-    const result = await fanOut({ subscriptions, payload: buildPushPayload({ kind: 'rental', ...words, tag: `${r.side}:${r.home_id || r.instance_id}` }), vapid, dedupeKey: r.once, fetchImpl: fetch });
+    const result = await fanOut({
+      subscriptions,
+      payload: buildPushPayload({ kind: 'rental', ...words, tag: `${r.side}:${r.home_id || r.instance_id}` }),
+      vapid,
+      dedupeKey: r.once,
+      fetchImpl: fetch,
+    });
     await call(`push_sends?id=eq.${mine.get(r.once)}`, {
       method: 'PATCH',
       headers: { Prefer: 'return=minimal' },
@@ -101,6 +148,22 @@ async function ringForMessages({ id = null, ask = 'phones_to_ring', call, vapid 
   }
   return said({ ok: true });
 }
+
+/**
+ * Every kind of news that rings the people it is for, and the question that names them. ONE list: a kind that is not here is refused, and a
+ * kind that is here works. The clothes bell was written into the road and not into the gate, so it was refused (2026-12-31, DR-2611).
+ */
+export const RINGS = Object.freeze({
+  message: 'phones_to_ring',
+  ride: 'bus_to_ring', // a ride asked for at this church, or one that moved (0414)
+  join: 'join_to_ring', // somebody asked to join a ministry, wrote about it, or was answered (0472)
+  serve: 'serve_to_ring', // asked to serve, cannot, or a time called off (0476, 0478)
+  'team-note': 'notes_to_ring', // a team wrote to one another (0476)
+  clothes: 'clothes_to_ring', // given from the app, answered, or a pickup set (0477, 0478)
+  'clothes-chosen': 'clothes_chosen_to_ring', // chosen in the store, or not there after all (0479)
+  'home-ask': 'asks_to_ring', // somebody not matched to a home wrote, or was answered (0435)
+});
+const OTHERS = ['application', 'tenant-form', 'application-moved', 'application-message', 'home-question'];
 
 export async function onRequestPost({ request, env = {} }) {
   const base = String(env.SUPABASE_URL || '')
@@ -118,7 +181,8 @@ export async function onRequestPost({ request, env = {} }) {
   }
   // The house clock, after its reminders: no key, and only what the app itself sent can ring (DR-2402).
   const clock = ask?.kind === 'reminders';
-  if (!clock && (!['application', 'tenant-form', 'application-moved', 'message', 'ride', 'home-ask'].includes(ask?.kind) || !UUID.test(ask?.key || ''))) return said({ error: 'bad-request' }, 400);
+  if (!clock && (!(Object.hasOwn(RINGS, ask?.kind || '') || OTHERS.includes(ask?.kind)) || !UUID.test(ask?.key || '')))
+    return said({ error: 'bad-request' }, 400);
 
   const call = (path, init = {}) =>
     fetch(`${base}/rest/v1/${path}`, {
@@ -127,12 +191,22 @@ export async function onRequestPost({ request, env = {} }) {
       headers: { apikey: key, Authorization: `Bearer ${key}`, 'content-type': 'application/json', ...(init.headers || {}) },
     });
   try {
-    if (clock) return await ringForMessages({ call, vapid });
-    if (ask.kind === 'message') return await ringForMessages({ id: ask.key, call, vapid });
-    // A ride asked for at this church, or one that moved (0414).
-    if (ask.kind === 'ride') return await ringForMessages({ id: ask.key, ask: 'bus_to_ring', call, vapid });
-    // Somebody not matched to a home wrote, or was answered (0435).
-    if (ask.kind === 'home-ask') return await ringForMessages({ id: ask.key, ask: 'asks_to_ring', call, vapid });
+    if (clock) {
+      const told = await ringForMessages({ call, vapid });
+      const serving = await ringForMessages({ ask: 'serve_to_ring', call, vapid }); // whoever serves in the next day (0476)
+      return told.ok ? serving : told;
+    }
+    if (Object.hasOwn(RINGS, ask.kind)) return await ringForMessages({ id: ask.key, ask: RINGS[ask.kind], call, vapid });
+    // An applicant and us (0463): ours ring for their words, their phone for ours. The database says which it was.
+    if (ask.kind === 'application-message') {
+      const ours = await ringForMessages({ id: ask.key, ask: 'application_talk_to_ring', call, vapid });
+      return ours.ok ? await tellApplicant({ id: ask.key, ask: 'application_answered_for', news: ANSWERED, call, vapid }) : ours;
+    }
+    // Somebody who has not applied, and us (0464): the same two sides.
+    if (ask.kind === 'home-question') {
+      const ours = await ringForMessages({ id: ask.key, ask: 'question_to_ring', call, vapid });
+      return ours.ok ? await tellApplicant({ id: ask.key, ask: 'question_answered_for', news: ANSWERED, page: 'question', call, vapid }) : ours;
+    }
     if (ask.kind === 'application-moved') return await tellApplicant({ id: ask.key, call, vapid });
     const found = await call('rpc/landlord_alert_for', { method: 'POST', body: JSON.stringify({ p_kind: ask.kind, p_key: ask.key }) });
     if (!found.ok) return said({ error: 'unreachable' }, 502);

@@ -10,6 +10,7 @@ import { CardRow } from '../OpenRow.jsx';
 import { loadChurchSite, digestHasNews, siteIsTheChurchs } from '../../lib/church-site.js';
 import { currentFlyers } from '../../lib/church-flyers.js';
 import { upcomingEvents, longDate } from '../../lib/church-calendar.js';
+import { BTN } from '../wall/wall-look.js';
 import { PictureViewer } from '../WallPicture.jsx';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
@@ -24,16 +25,22 @@ export function useChurchSite(site, loader = loadChurchSite) {
       return undefined;
     }
     let cancelled = false;
-    Promise.resolve()
-      .then(() => loader())
-      .then((d) => {
-        if (!cancelled) setDigest(d);
-      })
-      .catch(() => {
-        if (!cancelled) setDigest(null);
-      });
+    const read = (again) =>
+      Promise.resolve()
+        .then(() => loader())
+        .then((d) => {
+          if (!cancelled && (d || !again)) setDigest(d);
+        })
+        .catch(() => {
+          if (!cancelled && !again) setDigest(null);
+        });
+    read(false);
+    // Coming back to the app reads the website again, so an update shows without a refresh. A read that fails leaves what is there.
+    const back = () => document.visibilityState === 'visible' && read(true);
+    document.addEventListener('visibilitychange', back);
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', back);
     };
   }, [enabled, loader]);
   return digest;
@@ -80,7 +87,7 @@ export function FullPicture({ open, onClose, closeRef }) {
   );
 }
 
-export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', heading = 'From the church office' }) {
+export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', heading = 'From the church office', onMore = null }) {
   const [open, setOpen] = useState(null);
   const closeRef = useRef(null);
   useEffect(() => {
@@ -111,6 +118,11 @@ export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', 
           </small>
         )}
       </div>
+      {onMore && (
+        <button type="button" className={`${BTN} focus:outline mb-3`} onClick={onMore} data-testid="church-office-more">
+          Class points, Bible trivia and more
+        </button>
+      )}
       <div className="lc-office-grid">
         {digest.calendar && (
           <Picture

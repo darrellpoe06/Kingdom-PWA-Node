@@ -1099,6 +1099,7 @@ const NODES = [
     purpose: 'Riders ask for a ride, and the coordinator answers with a driver, a van and a time.',
     writes: [
       { res: 'db:bus_drivers', file: 'app/src/lib/bus-ministry-sync.js', token: "from('bus_drivers').insert" },
+      { res: 'db:bus_schedule', file: 'app/src/lib/bus-ministry-sync.js', token: "from('bus_schedule')" },
       { res: 'db:bus_ride_requests', file: 'app/src/lib/bus-ministry-sync.js', token: "from('bus_ride_requests').insert" },
     ],
     reads: [
@@ -1223,6 +1224,35 @@ const NODES = [
     ],
     writes: [{ res: 'db:ministry_ops', file: 'app/src/lib/church-calendar-sync.js', token: "rpc('church_calendar_remove'" }],
     seeds: [],
+  }),
+  app('app/src/components/calendar/LiveCalendar.jsx', {
+    id: 'live-calendar', name: 'The live calendar (every app)',
+    purpose: 'Month, week, list and timeline of everything with a day that a person may read, filled from the lists that keep it; each ministry adds its own, the office puts any of it right (DR-2618).',
+    reads: [
+      { res: 'db:ministry_ops', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_things'" },
+      { res: 'db:events', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_things'" },
+      { res: 'db:calendar_log', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_record'" },
+    ],
+    writes: [
+      { res: 'db:calendar_book', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_off'" },
+      { res: 'db:calendar_log', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_off'" },
+      { res: 'db:ministry_ops', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_save'" },
+      { res: 'db:events', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_save'" },
+      { res: 'db:calendar_sends', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_save'" },
+    ],
+    seeds: [],
+    ends: 'A person reads what is on a day, and goes; each thing on it is worked in the list it came from, which hands on from there.',
+  }),
+  app('app/src/components/lovecorner/StudySheet.jsx', {
+    id: 'study-sheet', name: 'The Bible Study sheet, filled in on the phone (From the Office)',
+    purpose: 'The week’s points as a sheet to write on, saved as it is typed; every week is kept, and only the writer reads what they wrote (DR-2631).',
+    reads: [
+      { res: 'db:study_sheets', file: 'app/src/lib/study-sheet.js', token: "from('study_sheets')" },
+      { res: 'db:study_notes', file: 'app/src/lib/study-sheet.js', token: "from('study_notes')" },
+    ],
+    writes: [{ res: 'db:study_notes', file: 'app/src/lib/study-sheet.js', token: "from('study_notes').upsert" }],
+    seeds: [],
+    ends: 'A person writes on the week’s sheet and keeps it, and may send it themselves.',
   }),
   app('app/src/components/lovecorner/ChurchCalendarOffice.jsx', {
     id: 'church-calendar-office', name: 'Church calendar: who adds, and pictures from before (Times)',
@@ -1482,6 +1512,54 @@ const NODES = [
     reads: [{ res: 'db:church_wall_plans', token: "from('church_wall_plans')" }],
     writes: [{ res: 'db:church_wall_plans', token: '.insert({ ...row' }],
     seeds: [], ends: 'The service runs on the wall, one button at a time or by itself.',
+  }),
+  app('app/src/lib/service-clock.js', {
+    id: 'service-clock', name: 'A clock for every service (DR-2570)', purpose: 'The wall counts down to each service, the speaker sees the time left, and what each one took is kept beside what was given.',
+    reads: [{ res: 'db:church_clocks', token: "from('church_clocks')" }],
+    writes: [{ res: 'db:church_clocks', token: "'church_clock_start'" }],
+    seeds: [], ends: 'The speaker, the booth and the office read the same time left, and the last twelve are listed.',
+  }),
+  app('app/src/lib/clothes-giving.js', {
+    id: 'clothes-giving', name: 'Giving clothes from the app (DR-2608)', purpose: 'Anybody signed in sends a picture of what they are giving; whoever runs the clothes ministry says it came, and it goes on the shelf with who gave it.',
+    reads: [{ res: 'db:church_clothes_gifts', token: "'clothes_i_gave'" }],
+    writes: [{ res: 'db:church_clothes_gifts', token: "'clothes_offer'" }, { res: 'db:church_clothes_in', token: "'clothes_gift_answer'" }],
+    seeds: [], ends: 'The clothes are on the shelf, and the giver knows they came.',
+  }),
+  app('app/src/lib/clothes-store.js', {
+    id: 'clothes-store', name: 'The clothing store with no prices (DR-2610)', purpose: 'People of the church choose first from what others gave, then the community does; whoever runs the clothes ministry hands it over and says so.',
+    reads: [{ res: 'db:church_clothes_gifts', token: "'clothes_store'" }, { res: 'db:church_clothes_takes', token: "'clothes_i_chose'" }],
+    writes: [{ res: 'db:church_clothes_takes', token: "'clothes_want'" }],
+    seeds: [], ends: 'Somebody has what they needed, and what is left goes to the community.',
+  }),
+  app('app/src/lib/clothes-ministry.js', {
+    id: 'clothes-ministry', name: 'The clothes ministry (DR-2586)', purpose: 'Whoever runs the clothes ministry writes down what came in and who it went to, and sees how it is spread.',
+    reads: [{ res: 'db:church_clothes_in', token: "every('church_clothes_in'" }, { res: 'db:church_neighbors', token: "every('church_neighbors'" }, { res: 'db:church_clothes_out', token: "every('church_clothes_out'" }],
+    writes: [{ res: 'db:church_clothes_in', token: '.insert({ ...thing' }, { res: 'db:church_neighbors', token: '.insert({ ...p' }, { res: 'db:church_clothes_out', token: "'clothes_give'" }],
+    seeds: [], ends: 'People have clothes, and the office sees how it is spread.',
+  }),
+  app('app/src/lib/serving.js', {
+    id: 'who-serves-when', name: 'Who serves when, across every ministry (DR-2606)', purpose: 'Whoever leads a team plans when it needs people; each person sees their own day across every ministry, the bus included, and takes the open places that fit.',
+    reads: [{ res: 'db:church_shifts', token: "'serving_board'" }, { res: 'db:church_shift_people', token: "'serving_board'" }, { res: 'db:bus_schedule', token: "'serving_board'" }],
+    writes: [{ res: 'db:church_shifts', token: "'shift_make'" }, { res: 'db:church_shift_people', token: "'shift_put'" }],
+    seeds: [], ends: 'Every place is covered, and nobody is asked to be in two places at once.',
+  }),
+  app('app/src/lib/ministry-join.js', {
+    id: 'ministry-join', name: 'Who is on each team, and asking to join one (DR-2593)', purpose: 'People of the church see each team by name and picture under whoever leads it, and anybody with an account asks to join; the team, its leaders and the office write back.',
+    reads: [{ res: 'db:ministry_members', token: "'ministry_teams'" }, { res: 'db:choir_members', token: "'ministry_teams'" }, { res: 'db:ministry_notes', token: "'team_space'" }, { res: 'db:church_join_asks', token: "'join_asks'" }, { res: 'db:church_join_words', token: "'join_asks'" }],
+    writes: [{ res: 'db:church_join_asks', token: "'join_ask'" }, { res: 'db:church_join_words', token: "'join_say'" }, { res: 'db:ministry_members', token: "'join_answer'" }, { res: 'db:choir_members', token: "'ministry_arrange'" }, { res: 'db:bus_drivers', token: "'ministry_arrange'" }, { res: 'db:ministry_notes', token: "'team_say'" }],
+    seeds: [], ends: 'Whoever leads the team puts the person on it, or says not right now, and the person is told.',
+  }),
+  app('app/src/lib/movie-vote.js', {
+    id: 'movie-vote', name: 'The people pick the movie (DR-2589)', purpose: 'Anybody votes for the next movie or asks for one; whoever runs movie night looks at each title first.',
+    reads: [{ res: 'db:church_movie_picks', token: "'movie_picks_list'" }, { res: 'db:church_movie_votes', token: "'movie_picks_list'" }],
+    writes: [{ res: 'db:church_movie_picks', token: "'movie_ask_for'" }, { res: 'db:church_movie_votes', token: "'movie_vote'" }],
+    seeds: [], ends: 'Whoever runs movie night sees what people want most, and plans the night.',
+  }),
+  app('app/src/lib/movie-night.js', {
+    id: 'movie-night', name: 'Movie night, and the exact seat (DR-2583)', purpose: 'Anybody picks a seat for a movie night with a gift toward a cause, or says they are coming without one; whoever runs it sees who is coming.',
+    reads: [{ res: 'db:church_movie_nights', token: "from('church_movie_nights')" }, { res: 'db:church_movie_causes', token: "from('church_movie_causes')" }, { res: 'db:church_movie_holds', token: "'movie_night_list'" }, { res: 'db:church_movie_seats', token: "'movie_nights_open'" }],
+    writes: [{ res: 'db:church_movie_nights', token: 'nights().update(n)' }, { res: 'db:church_movie_causes', token: '.insert({ ...c' }, { res: 'db:church_movie_holds', token: "'movie_hold_mark'" }, { res: 'db:church_movie_seats', token: "'movie_seats_ask'" }],
+    seeds: [], ends: 'People sit where they chose, and the cause shows what came.',
   }),
   app('app/src/lib/use-church-projects.js', {
     id: 'church-projects', name: 'The church\u2019s one project board (DR-2327)', purpose: 'Everybody in the church reads one board; the office changes it; what a steward\u2019s phone held before comes in once.',
@@ -1954,7 +2032,7 @@ const NODES = [
   }),
   app('app/functions/api/rental-alert.js', {
     id: 'rental-alert', name: 'Someone applied: the owners\u2019 and managers\u2019 phones ring (DR-2278)', purpose: 'Asks the database who may read one new application, or a message at a home or to the team (DR-2400), and rings their phones once; the words never carry the message or a person.',
-    reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'db:rental_applications', token: 'landlord_alert_for' }, { res: 'db:tenant_messages', token: 'phones_to_ring' }],
+    reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'db:rental_applications', token: 'landlord_alert_for' }, { res: 'db:tenant_messages', token: 'phones_to_ring' }, { res: 'db:application_messages', token: 'application_talk_to_ring' }, { res: 'db:home_question_messages', token: 'question_to_ring' }],
     writes: [{ res: 'push:phone', token: 'fanOut' }],
     seeds: [],
   }),
@@ -2062,6 +2140,18 @@ const NODES = [
     ],
     seeds: [],
     ends: 'One line on the application, and one alert to the phone that asked, sent by /api/rental-alert.',
+  }),
+  app('app/src/modules/properties/application-talk-cloud.js', {
+    id: 'application-talk', name: 'An applicant and us talk before anybody moves in (DR-2578)', purpose: 'What an applicant and the family or their manager say about one application. No account: the number they applied with opens it.',
+    reads: [{ res: 'db:application_messages', token: "'my_application_talk'" }, { res: 'db:application_tries', file: 'infra/supabase/migrations-auto/0463-an-applicant-and-us-can-talk.sql', token: 'FROM application_tries' }],
+    writes: [{ res: 'db:application_messages', token: "'say_on_my_application'" }, { res: 'db:application_tries', file: 'infra/supabase/migrations-auto/0463-an-applicant-and-us-can-talk.sql', token: 'INSERT INTO application_tries' }],
+    seeds: ['rental-alert'],
+  }),
+  app('app/src/modules/properties/home-question-cloud.js', {
+    id: 'home-question', name: 'Somebody asks about a home before they apply (DR-2582)', purpose: 'A question about a listed home and our answer. No account: a name and a cell number, and a daily limit.',
+    reads: [{ res: 'db:home_question_messages', token: "'my_question'" }, { res: 'db:home_questions', token: "'home_questions'" }, { res: 'db:home_question_tries', file: 'infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql', token: 'FROM home_question_tries' }, { res: 'db:home_question_phones', file: 'infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql', token: 'JOIN home_question_phones' }],
+    writes: [{ res: 'db:home_question_messages', token: "'say_on_my_question'" }, { res: 'db:home_questions', token: "'ask_about_a_home'" }, { res: 'db:home_question_tries', file: 'infra/supabase/migrations-auto/0464-a-question-before-they-apply.sql', token: 'INSERT INTO home_question_tries' }, { res: 'db:home_question_phones', token: "'tell_this_phone_of_an_answer'" }],
+    seeds: ['rental-alert'],
   }),
   app('app/src/modules/properties/online-rent.js', {
     id: 'online-rent', name: 'Rent paid in the app, every step kept (DR-2321)', purpose: "A tenant pays on the processor's page; each step comes back signed and is kept, and a payment that really landed becomes the rent record.",
@@ -3124,6 +3214,11 @@ const RESOURCES = {
   'file:kids-episode-script': { label: 'Bible Adventures episode script', source: 'Written by hand into the repo (scripts/kids-episode/<id>.episode.json); every KJV line in it is copied from app/public/bible/kjv by the episode builder, never typed.' },
   'db:church_site_archive': { label: 'the church office\u2019s calendars, letters and flyers, kept', sink: 'Members of the church read it in the archive under Times, by year and month (DR-1596).' },
   'db:church_calendar_leads': { label: 'the unit leaders the church office names', sink: 'A named leader may add events for their unit; the office reads and changes the list under Times (DR-1644).' },
+  'db:calendar_book': { label: 'what Ari found for the calendar, and what became of it', sink: 'calendar_gather reads it each day, so what a person changed or took off is never put back (DR-2630).' },
+  'db:calendar_log': { label: 'what was put on, changed, taken off and left off the church calendar', sink: 'Whoever oversees the calendar reads it under What changed on the calendar (DR-2630).' },
+  'db:study_sheets': { label: 'each week’s Bible Study points', source: 'The church’s own class points page, read by scripts/church-days/read_days.py and put up by study_sheet_put() (0487).', sink: 'Anybody opens the newest, or an earlier week, under From the Office (DR-2631).' },
+  'db:calendar_sends': { label: 'each send to the live calendar, by its own name', sink: 'calendar_save reads it, so a thing sent twice by a weak signal is added once (DR-2618).' },
+  'db:events': { label: 'a family\u2019s and a business\u2019s own events', sink: 'The live calendar shows them to the people of that space (DR-2618).' },
   'db:church_calendar_sends': { label: 'each send of a calendar event, by its own name', sink: 'church_calendar_post_once reads it, so an event sent twice by a weak signal is added once.' },
   'db:church_calendar_reads': { label: 'which office pictures have been read onto the calendar', sink: 'The daily reader reads each kept calendar and flyer once; this is its memory, read by its next pull (DR-1644).' },
   'db:ministry_ops': { label: 'the church office\u2019s calendar events and ministry operations', sink: 'Members read the calendar and the office reads its operations in the app; an archived event is read in the archive (DR-1596).' },

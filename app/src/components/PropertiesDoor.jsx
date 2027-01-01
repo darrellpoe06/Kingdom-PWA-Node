@@ -31,15 +31,16 @@ import { GuestReportPage } from '../modules/properties/GuestReport.jsx';
 import JobLook from '../modules/properties/JobLook.jsx';
 import { readJobKey } from '../modules/properties/job-crew.js';
 import { readHomeTarget } from '../modules/properties/tenant-form.js';
-import ApplicationStatus from '../modules/properties/ApplicationStatus.jsx'; import { KeepCopy, SignYes } from '../modules/properties/SignYes.jsx'; import { myCopyLines, signingWords, storedWords } from '../modules/properties/sign-form.js';
-import { keepMyApplication, myKeptApplications, readStatusTarget, statusUrl } from '../modules/properties/application-status.js';
+import ApplicationStatus from '../modules/properties/ApplicationStatus.jsx'; import { QuestionPage } from '../modules/properties/AskAboutHome.jsx'; import YourApplications from '../modules/properties/YourApplications.jsx'; import { KeepCopy, SignYes } from '../modules/properties/SignYes.jsx'; import { myCopyLines, signingWords, storedWords } from '../modules/properties/sign-form.js';
+import { keepMyApplication, keepMyProof, myKeptApplications, readQuestionTarget, readStatusTarget, statusUrl } from '../modules/properties/application-status.js';
 import TenantForm from '../modules/properties/TenantForm.jsx';
 import { LifeWall } from '../modules/properties/StayWall.jsx';
 import { loadPublicVacancies, loadVacancyPhotos, submitApplication, loadMyLandlordSeat, claimLandlordSpace } from '../modules/properties/cloud.js';
 import { heroSlides, heroFallbackWhy } from '../modules/properties/hero-slides.js';
 import { readWhoIntent, withWhoIntent, withoutWhoIntent, LANDLORD_PATHS, landingFor, holdsSeat, navigate } from '../modules/properties/own-space.js';
 import { VacancyCard } from '../modules/properties/Storefront.jsx';
-import { vacancyUnits, readFailureLine } from '../modules/properties/vacancy-unit.js';
+import { vacancyUnit, vacancyUnits, readFailureLine } from '../modules/properties/vacancy-unit.js';
+import { PENDING_LINE } from '../modules/properties/waiting-list.js';
 import { validateApplication, missingInWords } from '../modules/properties/intake.js';
 import { MyPapers, PickPapers } from '../modules/properties/ApplicationPapers.jsx';
 import { sendPapers } from '../modules/properties/application-papers.js';
@@ -160,6 +161,7 @@ export default function PropertiesDoor() {
   const home = useMemo(() => (typeof window === 'undefined' ? null : readHomeTarget(window.location.search)), []);
   // Where an application stands, for whoever holds its link (DR-2248).
   const standing = useMemo(() => (typeof window === 'undefined' ? null : readStatusTarget(window.location.search)), []);
+  const asked = useMemo(() => (typeof window === 'undefined' ? null : readQuestionTarget(window.location.search)), []); // a question before applying (DR-2582)
   const view = doorSession(DOORS.properties, session || null);
   const shown = left ? null : view.session;
   // WHY THEY CAME IS READ ONCE, WHEN THEY COME IN (2026-12-28, DR-2502). It rides the address, and the app tidies the address: read
@@ -339,7 +341,7 @@ export default function PropertiesDoor() {
         {/* A GUEST'S CARD (DR-0898). A code scanned inside a short stay opens
             the report form, signed in or not: the guest came to say what is
             wrong, and nothing about a session changes what they may do. */}
-        {guestToken ? <GuestReportPage token={guestToken} /> : jobKey ? <JobLook token={jobKey} /> : standing ? <ApplicationStatus id={standing} /> : home ? (session === undefined ? <p className="text-xs text-[#5A5751] p-2" style={serif}>One moment…</p> : (
+        {guestToken ? <GuestReportPage token={guestToken} /> : jobKey ? <JobLook token={jobKey} /> : standing ? <ApplicationStatus id={standing} /> : asked ? <section className="pp-panel"><QuestionPage id={asked} /></section> : home ? (session === undefined ? <p className="text-xs text-[#5A5751] p-2" style={serif}>One moment…</p> : (
           <TenantForm rentalId={home} session={session} onOpenApp={() => { enterDoor(DOORS.properties); navigate(`${POE_PROPERTIES.scope}app/?properties=1`); }} />
         )) : (<>
         {session === undefined && (
@@ -638,6 +640,7 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
           why={heroWhy}
           autoplay={!preview}
         />
+        {!preview && <YourApplications />}
         {/* The six portals are WHO_OPTIONS, unchanged: same ids, same
             needsAccount, same handler (setWho). Only the look is new. */}
         <PortalCards options={WHO_OPTIONS} onPick={setWho} />
@@ -661,6 +664,7 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
           units={units}
           lists={lists}
           listsRead={listsRead}
+          preview={preview}
           onApply={(rentalId) => { setWho('applicant'); applyFor(rentalId); }}
           onTryAgain={() => setShelfAsk((n) => n + 1)}
         />
@@ -731,6 +735,7 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
                 unit={u}
                 photos={listsRead === 'loading' ? null : (lists[u.rentalId] || [])}
                 onApply={applyFor}
+                preview={preview}
                 openPictures={wanted && u.rentalId === wanted ? 1 : 0}
               />
             ))}
@@ -849,7 +854,7 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
  * (DR-1236): the same cards, the same pictures, the same privacy line. Three
  * states, said plainly; a read that failed is never "nothing is listed".
  */
-function AdvertisedNow({ read, why, units, lists = {}, listsRead = 'ok', onApply, onTryAgain }) {
+function AdvertisedNow({ read, why, units, lists = {}, listsRead = 'ok', onApply, onTryAgain, preview = false }) {
   if (read === 'ok' && units.length === 0) return null; // nothing advertised: the portals already say what this door is
   return (
     <section className="pp-step" aria-labelledby="pp-advertised-heading" data-testid="advertised-now">
@@ -870,7 +875,7 @@ function AdvertisedNow({ read, why, units, lists = {}, listsRead = 'ok', onApply
         )}
         {read === 'ok' && units.length > 0 && (
           <ul className="pp-shelf grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="advertised-now-shelf">
-            {units.map((u) => <VacancyCard key={u.id} unit={u} photos={listsRead === 'loading' ? null : (lists[u.rentalId] || [])} onApply={onApply} />)}
+            {units.map((u) => <VacancyCard key={u.id} unit={u} photos={listsRead === 'loading' ? null : (lists[u.rentalId] || [])} onApply={onApply} preview={preview} />)}
           </ul>
         )}
       </div>
@@ -981,7 +986,7 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
         <div className="pp-panel" role="status" data-testid="apply-sent">
         <p className="pp-panel-lead">{sent}</p>
         <KeepCopy lines={copy} name="My rental application" />
-        {!preview && kept[0] && <p className="pp-panel-note"><a className={`pp-btn ${FOCUS_RING}`} href={statusUrl(kept[0].id)}>See where it stands, and get told when it moves</a></p>}
+        {!preview && kept[0] && <p className="pp-panel-note"><a className={`pp-btn ${FOCUS_RING}`} href={statusUrl(kept[0].id)}>See where it stands, write to us, and get told when it moves</a></p>}
         {!preview && kept[0] && <p className="pp-panel-note">Save that link, or come back here on this phone.</p>}
         {papersFor && <MyPapers applicationId={papersFor} waiting={papers} />}
         <p className="pp-panel-note">
@@ -1031,7 +1036,7 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
     setBusy(false);
     if (res.ok && !preview) { dropUnsent(); draft.current.went = JSON.stringify(values); }
     if (res.ok && res.applicationId) setPapersFor(res.applicationId);
-    if (res.ok && res.applicationId && !preview) { keepMyApplication(res.applicationId, place); setKept(myKeptApplications()); setCopy(myCopyLines({ what: 'rental application', name, words: storedWords(words), answers: { Home: place, ...values }, labels: APPLICATION_LABELS })); }
+    if (res.ok && res.applicationId && !preview) { keepMyApplication(res.applicationId, place); keepMyProof(res.applicationId, values['applicant.cellPhone'] || values['applicant.email']); setKept(myKeptApplications()); setCopy(myCopyLines({ what: 'rental application', name, words: storedWords(words), answers: { Home: place, ...values }, labels: APPLICATION_LABELS })); }
     if (res.ok) setSent(preview ? `Filed for ${name}. It is on your Applications tab.` : 'Your application is in. We read every one ourselves, and we will call or text you about the next step.');
     else setFailed('That did not send. Everything you typed is still here: press Send again, or call us.');
   };
@@ -1044,9 +1049,10 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
       {vacancies.length > 0 && (
         <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Which unit" className="mb-4" {...(place ? {} : { 'data-field': 'unit.door' })}>
           <option value="">Which home are you applying for?</option>
-          {vacancies.map((v) => <option key={v.id} value={v.id}>{v.label}{v.unit ? ` · ${v.unit}` : ''}</option>)}
+          {vacancies.map((v) => <option key={v.id} value={v.id}>{v.label}{v.unit ? ` · ${v.unit}` : ''}{vacancyUnit(v)?.pending ? ' (Pending)' : ''}</option>)}
         </select>
       )}
+      {home && vacancyUnit(home)?.pending && <p className="pp-panel-note" data-testid="apply-pending"><strong>Pending.</strong> {PENDING_LINE}</p>}
       {!preview && kept.length > 0 && (
         <p className="pp-panel-note" data-testid="kept-applications">{kept.length === 1 ? 'You sent one from this phone. ' : `You sent ${kept.length} from this phone. `}
           {kept.map((k, i) => <a key={k.id} className="underline mr-3 inline-flex items-center min-h-[44px]" href={statusUrl(k.id)}>{k.place ? `Where ${k.place} stands` : kept.length > 1 ? `Where number ${kept.length - i} stands` : 'See where it stands'}</a>)}

@@ -21,10 +21,12 @@
 // =============================================================================
 import React, { useEffect, useState, useCallback } from 'react';
 import { loadVacancyPhotos, loadVacancyPicture } from './cloud.js';
+import { PENDING_LINE } from './waiting-list.js';
 import { applyUrl, shareListingUrl, listingShareText } from './apply-link.js';
 import ShareButton from '../../components/ShareButton.jsx';
 import Lightbox from '../../components/Lightbox.jsx';
 import { stampImage, stampFileName } from '../../lib/brand-stamp.js';
+import AskAboutHome from './AskAboutHome.jsx';
 import { BookAStay } from './Booking.jsx';
 import { MapOnRequest, NearbyList } from './AreaMap.jsx';
 import { addressLine } from './area.js';
@@ -109,7 +111,7 @@ function CardLine({ line, unit }) {
  * branded door reads every door's list once for its cards AND its hero
  * carousel, DR-1236); undefined means the card reads its own.
  */
-export function VacancyCard({ unit, onApply = null, openPictures = 0, photos = undefined }) {
+export function VacancyCard({ unit, onApply = null, openPictures = 0, photos = undefined, preview = false }) {
   const rootRef = React.useRef(null);
   const [shots, setShots] = useState(Array.isArray(photos) ? photos : []);
   // null = the caller is reading the list and has not got it yet: the card
@@ -215,7 +217,12 @@ export function VacancyCard({ unit, onApply = null, openPictures = 0, photos = u
 
   return (
     <li ref={rootRef} className="border border-[#E8E4DC] bg-white overflow-hidden" data-testid={`vacancy-card-${unit.rentalId || unit.id}`}>
-      <div className="aspect-[4/3] w-full bg-[#FAF8F4] flex items-center justify-center overflow-hidden">
+      <div className="relative aspect-[4/3] w-full bg-[#FAF8F4] flex items-center justify-center overflow-hidden">
+        {unit.pending && (
+          <span className="absolute left-0 top-3 z-10 bg-[#1A1815] text-white text-base font-semibold px-4 py-2 pointer-events-none" data-testid="vacancy-pending">
+            Pending
+          </span>
+        )}
         {shot && srcOf(shot) ? (
           /* THE PICTURE OPENS. Darrell, 2026-10-10: "Applications can't review
              the pictures of the place... just a placeholder for one image...
@@ -366,6 +373,7 @@ export function VacancyCard({ unit, onApply = null, openPictures = 0, photos = u
           <div className="text-[0.75rem] text-[#1A1815]" data-testid="vacancy-street">{unit.street}</div>
         )}
         {unit.where && <div className="text-[0.75rem] text-[#5A5751]">{unit.where}</div>}
+        {unit.pending && <p className="my-1 text-[0.875rem] text-[#1A1815]" data-testid="vacancy-pending-why"><strong>Pending.</strong> {PENDING_LINE}</p>}
         {/* EVERY LINE BELOW IS THE FAMILY'S TO MOVE, REWORD OR LEAVE OFF
             (DR-2307). The usual ones, and why each is said, are in
             listing-lines.js; a home nobody has edited reads as it always did. */}
@@ -409,6 +417,8 @@ export function VacancyCard({ unit, onApply = null, openPictures = 0, photos = u
             style={{ borderColor: ACCENT }}
           >Apply — no account needed</a>
         )}
+        {/* A question before anybody applies, in the app and not on social media (DR-2582). */}
+        {unit.rentalId && <AskAboutHome rentalId={unit.rentalId} place={placeName} preview={preview} />}
         {booking && <BookAStay rentalId={unit.rentalId} placeName={placeName} rate={unit.nightly} />}
       </div>
     </li>

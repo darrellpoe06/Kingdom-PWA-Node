@@ -32,7 +32,7 @@ import ClaimInviteBanner from './components/ClaimInviteBanner.jsx';
 import PublicFrontDoor from './components/PublicFrontDoor.jsx';
 import { accessState, isPublicChurchRoute, wearsChurchBrand, isChurchLinkVisit, isPublicHost, isIsolatedPreview, isPublicSampleVisit, previewSamplePersona, previewStorageKey, purgePreviewSnapshots, PREVIEW_TEST_OWNER } from './lib/access-gate.js';
 import { pickInitialSeed } from './lib/demo-seed-choice.js';
-import { COLG_DEFAULT_CHURCH } from './lib/default-church.js';
+import { COLG_DEFAULT_CHURCH, announcedBy, weeklyServices } from './lib/default-church.js';
 import { LOVE_CORNER_BRAND, enterChurchDoorContext, isChurchDoorContext } from './lib/church-own-door.js';
 import { enterTlcDoorContext } from './lib/tlc-door.js';
 import TlcPublicDoor from './components/TlcPublicDoor.jsx'; import TlcSurface from './components/TlcSurface.jsx';
@@ -87,7 +87,7 @@ import { FreshnessDot } from './components/FreshnessDot.jsx';
 import SelfServeWelcome from './components/SelfServeWelcome.jsx';
 import PinGate from './components/PinGate.jsx';
 import { decideAccess, decidePersonaSelect, shouldIssueDeviceTrust, isPersonaGated, NEXT_STEP } from './lib/multi-point-auth.js';
-import { useChurchAccess, isChurchOfficeRole } from './lib/church-access-store.js'; import { areaOpensTab, planParts } from './lib/church-areas.js';
+import { useChurchAccess, isChurchOfficeRole } from './lib/church-access-store.js'; import { areaOpensTab, opensClothes, planParts } from './lib/church-areas.js';
 import { isChurchStaffEmail } from './lib/church-staff.js';
 import { useIdleLock } from './lib/use-idle-lock.jsx';
 import { hasUserPin, setUserPin, verifyUserPin, listPersonaPins, verifyPersonaPin } from './lib/pin.js';
@@ -121,7 +121,7 @@ import LiveWorshipBar from './components/LiveWorshipBar.jsx';
 import SectionBoundary from './components/SectionBoundary.jsx';
 import UiIcon from './components/UiIcon.jsx';
 import SideNav from './components/shell/SideNav.jsx';
-import { navItems, navGroups } from './lib/nav-items.jsx';
+import { navItems, navGroups } from './lib/nav-items.jsx'; import { onlyChurch, isChurchPlace } from './lib/live-calendar.js';
 import { useHomePrefs, setHomeView } from './lib/home-view-prefs.js';
 import { BooksUploadButton, BooksUploadMount, MoneyLayout, MoneyNavStrip } from './components/BooksUploadButton.jsx';
 // Scroll-anchor primitive (same mechanism that powers reading-resume + the
@@ -139,7 +139,7 @@ import { FeedbackModal, FeedbackPromotePanel } from './components/FeedbackCenter
 import {
   About, Contractors1099, Cart, Practice, CRM, Markets, Rentals, PropertiesApp, Opportunities,
   Engagement, Choir, ServiceProgram, ChurchLearn, ConferenceModule,
-  EventCenterModule, ConferenceVariance, ChurchObservation, EventManagement, BusMinistry, ChurchClasses, ChurchMinistriesTab,
+  EventCenterModule, ConferenceVariance, ChurchObservation, EventManagement, LiveCalendar, MovieNight, ClothesMinistry, OfficePosts, BusMinistry, ChurchClasses, ChurchMinistriesTab,
   Pulpit, ScriptureLibrary, CommandServeCenter, ChurchVideoWall, DeviceInventory, ChurchInfraPlan, ThinkingSpace,
   CreationWorkspace, VoiceStudio, WorkflowScribe, Study, BooksTransactions, HarvestLedger, Library, MoneySurfaces,
   Inventory, Forecast, AdminConsole, ChefCorner, RoadTo150, Games, TVTime, Messages, AdvocacyCases, DataLiberation, Cameras, Vault, ResearchSection, Storefront,
@@ -4273,7 +4273,7 @@ ${THEME_CSS}
             {booksView === 'imported' && (importedAllowed ? <Imported data={data} deleteTransaction={deleteTransaction} recategorizePayee={recategorizePayee} /> : <ImportedDemoGuard setBooksView={setBooksView} />)}
             {booksView === 'cart' && <Cart subscriptions={data.subscriptions || []} entities={data.entities} addSubscription={addSubscription} updateSubscription={updateSubscription} deleteSubscription={deleteSubscription} />}
             {booksView === 'k1099' && <Contractors1099 demo={isAnyDemoMode || reviewerMode || isIsolatedPreview()} contractors={data.contractors1099 || []} entities={data.entities || []} incidents={data.incidents || []} transactions={data.transactions || []} addContractor={addContractor} updateContractor={updateContractor} deleteContractor={deleteContractor} currentDate={currentDate} />}
-            {booksView === 'calendar' && <Calendar data={data} reserves={reserves} addRecurring={addRecurring} addIncident={addIncident} addEvent={addEvent} completeEvent={completeEvent} deleteRecurring={deleteRecurring} deleteIncident={deleteIncident} deleteEvent={deleteEvent} updateRecurring={updateRecurring} updateEvent={updateEvent} notifPermission={notifPermission} requestNotif={requestNotificationPermission} upcomingEvents={upcomingEvents} />}
+            {booksView === 'calendar' && <button type="button" onClick={() => setView('calendar')} className="min-h-[44px] px-4 mb-4 border border-[#1A1815] bg-white text-[#1A1815] text-sm font-semibold focus:outline focus:outline-2 focus:outline-[#B85838]">See the whole calendar: month, week and timeline</button>}{booksView === 'calendar' && <Calendar data={data} reserves={reserves} addRecurring={addRecurring} addIncident={addIncident} addEvent={addEvent} completeEvent={completeEvent} deleteRecurring={deleteRecurring} deleteIncident={deleteIncident} deleteEvent={deleteEvent} updateRecurring={updateRecurring} updateEvent={updateEvent} notifPermission={notifPermission} requestNotif={requestNotificationPermission} upcomingEvents={upcomingEvents} />}
             {booksView === 'taxes' && <SectionBoundary name="Taxes"><BooksTaxes entities={data.entities || []} demo={isAnyDemoMode || reviewerMode || isIsolatedPreview()} /></SectionBoundary>}
             {booksView === 'legal' && <LegalPlaceholder tier={data.userTier} setView={setView} accounts={data.accounts || []} entities={data.entities || []} toggleAccountLegal={toggleAccountLegal} addEvent={addEvent} />}
           </MoneyLayout></SectionBoundary>
@@ -4597,7 +4597,7 @@ ${THEME_CSS}
             gatherings), DISTINCT from the church's own Conference. Community-facing
             request front door for everyone; staff get the back-office (calendar +
             no-double-book + responsibilities + revenue), RLS-enforced. */}
-        {view === 'church' && churchView === 'events' && <EventManagement isChurchStaff={isChurchStaff} />}
+        {view === 'church' && churchView === 'events' && <EventManagement isChurchStaff={isChurchStaff} />}{view === 'church' && churchView === 'posts' && <OfficePosts />}{view === 'church' && churchView === 'calendar' && <SectionBoundary name="Calendar"><LiveCalendar id="church" title="Church calendar" foot={`Office hours: ${COLG_DEFAULT_CHURCH.officeHours}`} services={weeklyServices(data.church)} announced={announcedBy(data.church)} signedIn={!!authSession} only={onlyChurch} placeOk={isChurchPlace} onOpen={(to, ask) => (ask ? to.view === 'church' : setChurchView(to.sub))} /></SectionBoundary>}{view === 'church' && churchView === 'movies' && <MovieNight church={data.church} canRun={isChurchStaff || (!reviewerMode && churchAccess.capabilities.includes('write:events'))} isOffice={!reviewerMode && isChurchOfficeRole(churchAccess.role)} />}
 
         {/* Projects — the Love Corner's own project board (video wall, ministries,
             the Assembly, infra, the door, outreach). Visible to church viewers;
@@ -4607,12 +4607,12 @@ ${THEME_CSS}
             <ChurchProjects isChurchStaff={isChurchStaff || (!reviewerMode && churchAccess.capabilities.includes('write:projects'))} />
           </SectionBoundary>
         )}
-        {view === 'church' && churchView === 'ministries' && <ChurchMinistriesTab onOpen={(s) => s && s.sub && setChurchView(s.sub)} onFeedback={(k) => setFeedbackOpen(k)} />}
+        {view === 'church' && churchView === 'ministries' && <ChurchMinistriesTab tabs={navForDock.churchTabs.map(([id]) => id)} onOpen={(s) => s && s.sub && setChurchView(s.sub)} onFeedback={(k) => setFeedbackOpen(k)} />}
         {view === 'church' && churchView === 'bus' && <BusMinistry church={data.church} />}{view === 'church' && churchView === 'classes' && <ChurchClasses />}
         {view === 'church' && churchView === 'institute' && <ChurchInstitute church={data.church} setChurchView={setChurchView} instanceId={churchAccess.instanceId} myUserId={authSession?.user?.id || null} isOffice={!reviewerMode && ['owner','admin'].includes(churchAccess.role)} studioDefaultOn /* the new Institute for every member (DR-1664) */ studentName={personaName(personaOf(authSession?.user?.email)) || authSession?.user?.user_metadata?.full_name || null} learnerRecords={learnerRecords} quizState={data.classQuiz || {}} progress={data.classProgress || {}} />}
         {view === 'church' && churchView === 'youth' && <YouthZone church={data.church} signedIn={!!authSession} setChurchView={setChurchView} />}
         {view === 'church' && churchView === 'members' && <ChurchMembers />}
-        {view === 'church' && churchView === 'giving-book' && !reviewerMode && isChurchOfficeRole(churchAccess.role) ? <ChurchGivingBook churchName={data.church?.name || ''} instanceId={churchAccess.instanceId} church={data.church || {}} /> : view === 'church' && churchView === 'giving-book' ? <LockedSurface surface={surfaceById['giving-book']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The church's giving record, kept by the office." /> : null}
+        {view === 'church' && churchView === 'clothes' && (!reviewerMode && opensClothes(isChurchOfficeRole(churchAccess.role), churchAccess.capabilities) ? <ClothesMinistry /> : <LockedSurface surface={surfaceById['clothes']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The clothes ministry’s list: what came in, who was helped, and what each person was given. Only whoever runs it and the church office can open it." />)}{view === 'church' && churchView === 'giving-book' && !reviewerMode && isChurchOfficeRole(churchAccess.role) ? <ChurchGivingBook churchName={data.church?.name || ''} instanceId={churchAccess.instanceId} church={data.church || {}} /> : view === 'church' && churchView === 'giving-book' ? <LockedSurface surface={surfaceById['giving-book']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The church's giving record, kept by the office." /> : null}
         {view === 'church' && churchView === 'my-record' && <ChurchMemberSpace church={data.church} myUserId={authSession?.user?.id || null} onOpen={(t) => t && t.sub && setChurchView(t.sub)} />}
         {view === 'church' && churchView === 'access' && <AccessRequests instanceId={churchAccess.instanceId} isOffice={['owner','admin'].includes(churchAccess.role)} />}
         {view === 'notes' && <ThinkingSpace notes={data.notes || []} addNote={addNote} patchNote={patchNote} updateNote={updateNote} deleteNote={deleteNote} togglePinNote={togglePinNote} toggleNoteSource={toggleNoteSource} sendToPoeTech={sendNoteToPoeTech} appDirectives={data.appDirectives || []} addPrayerRequest={addPrayerRequest} addChurchVoice={addChurchVoice} addIncident={addIncident} addInquiry={addInquiry} />}
@@ -4697,7 +4697,7 @@ ${THEME_CSS}
         {view === 'cameras' && canSeeCameras(surfaceViewer) && <SectionBoundary name="Cameras"><Cameras /></SectionBoundary>}
         {view === 'vault' && <SectionBoundary name="Vault"><Vault stranger={reviewerStranger} /></SectionBoundary>}
         {view === 'research' && <SectionBoundary name="Research"><ResearchSection stranger={reviewerStranger} /></SectionBoundary>}
-        {view === 'store' && <SectionBoundary name="Store"><Storefront email={authSession?.user?.email || ''} /></SectionBoundary>}
+        {view === 'calendar' && <SectionBoundary name="Calendar"><LiveCalendar services={weeklyServices(data.church)} announced={announcedBy(data.church)} events={data.events || []} signedIn={!!authSession} onOpen={(to, ask) => { if (!ask) { if (to.view === 'church') setChurchView(to.sub || 'home'); if (to.view === 'books') setBooksView(to.sub || 'calendar'); setView(to.view); } return true; }} /></SectionBoundary>}{view === 'store' && <SectionBoundary name="Store"><Storefront email={authSession?.user?.email || ''} /></SectionBoundary>}
         {/* Advocacy — the Case File (pb-advocacy-outcomes, Darrell 2026-08-04):
             students and families document situations as they happen so the data
             supporting their perspective is in hand when they ask for help.

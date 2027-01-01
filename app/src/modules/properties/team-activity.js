@@ -20,6 +20,7 @@ const STATUS = Object.freeze({
   reported: 'reported',
   confirmed: 'confirmed',
   approved: 'approved',
+  waitlisted: 'approved, on the waiting list',
 });
 const word = (s) => STATUS[s] || String(s || '').replace(/[-_]/g, ' ');
 

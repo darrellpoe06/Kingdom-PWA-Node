@@ -40,7 +40,7 @@ describe('the questions are the ones on his form', () => {
   it('PROVEN TO CATCH: what we need to evaluate somebody is mandatory: one landlord, two family references, what pays the rent (DR-1199, DR-2280)', () => {
     const v = validateApplication({});
     expect(v.missing).toEqual([
-      'unit.payCadence', 'unit.startDate', 'applicant.firstName', 'applicant.lastName', 'applicant.birthDate', 'applicant.cellPhone',
+      'unit.payCadence', 'unit.startDate', 'unit.moneyOn', 'applicant.firstName', 'applicant.lastName', 'applicant.birthDate', 'applicant.cellPhone',
       'currentAddress.street', 'currentAddress.city', 'currentAddress.state', 'currentAddress.zip', 'currentAddress.dateIn',
       'currentAddress.landlordName', 'currentAddress.landlordPhone', 'currentAddress.monthlyRent', 'currentAddress.paidOnTime', 'currentAddress.reasonForLeaving',
       'occupants.howMany', 'pets.hasPets',

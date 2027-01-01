@@ -731,6 +731,30 @@ export const HELP = {
     why: 'The buildings are a gift to the community and a real resource. Booking them cleanly serves the neighborhood without chaos or collisions.',
     section: 'church',
   },
+  'church:posts': {
+    title: 'From the Office',
+    tag: 'What the church office puts up each week.',
+    what: 'The Bible study class points, the Bible trivia with every week behind it, the Bible reading, the calendar, the letter and the flyers, read from the church’s own website.',
+    how: [
+      'Tap a picture to make it larger.',
+      'Read the trivia question, then tap Show the answer.',
+      'Tap Show older weeks to go back.',
+    ],
+    why: 'What the office works on each week is easy to find, without leaving the app.',
+    section: 'church',
+  },
+  'church:movies': {
+    title: 'Movie Night',
+    tag: 'Pick the exact seat you want.',
+    what: 'Movie Night shows the room as seats. A gift toward the cause holds the seat you pick. Everybody is welcome without giving, and sits where a seat is open.',
+    how: [
+      'Tap the part of the room, then tap your seats.',
+      'Give by one of the church’s ways to give, with your code in the note.',
+      'Keep your code. It opens your seats on any phone.',
+    ],
+    why: 'What comes in goes to something the community needs, and the page says what that is and how far along it is.',
+    section: 'church',
+  },
   'church:harvest': {
     title: 'Harvest',
     tag: 'No service recording lost — every video fans out.',
@@ -781,6 +805,18 @@ export const HELP = {
     ],
     why: 'Your record belongs to you. Keeping it in your own hands, and sharing only what you choose, is how a church can know its people without anyone being sorted or exposed.',
     more: 'Office stewards see a separate roll tab that only they can open; the server decides who sees it, not this screen. Your giving is never on your member record. Your own giving history lives in the Give panel on the Church tab.',
+    section: 'church',
+  },
+  'church:clothes': {
+    title: 'Clothes Ministry',
+    tag: 'What came in, who it went to, and how it is spread.',
+    what: 'Whoever runs the clothes ministry writes down what comes in, gives it to people, and sees who has waited longest. Only they and the church office can open it.',
+    how: [
+      'Tap What came in to write down clothes, how many, who brought them, and a picture.',
+      'Tap Give something, find the person or add them by first name, and choose what they are taking. The count goes down by itself.',
+      'Tap How it is spread to see how many different people were helped and what is running low.',
+    ],
+    why: 'What comes in can reach many people and not only a few, and somebody with no phone and no address is still known by name.',
     section: 'church',
   },
   'church:giving-book': {

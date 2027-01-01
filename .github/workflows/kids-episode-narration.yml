@@ -21,7 +21,8 @@ jobs:
           python-version: '3.11'
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng >/dev/null
-          pip install -q "$(grep '^kokoro==' infra/requirements-ci.txt)" "$(grep '^soundfile==' infra/requirements-ci.txt)"
+          pip install -q "$(grep '^kokoro==' infra/requirements-ci.txt)" "$(grep '^torch==' infra/requirements-ci.txt)" "$(grep '^soundfile==' infra/requirements-ci.txt)"
+          python3 -c "import torch; print('torch', torch.__version__)"
       - run: python3 scripts/kids-episode/narrate.py scripts/kids-episode/jonah.episode.json out/jonah-cast cast
       - name: Keep the lines on the media branch (one orphan commit named by the source sha, replaced each run)
         run: |
