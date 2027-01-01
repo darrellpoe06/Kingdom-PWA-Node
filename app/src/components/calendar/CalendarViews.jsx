@@ -78,7 +78,7 @@ export function MonthView({ list, day, today, onDay: pickDay, onPick }) {
                       type="button"
                       aria-expanded={open}
                       aria-label={`${longDate(k)}, ${here.length === 1 ? '1 thing' : `${here.length} things`}`}
-                      className={`w-full h-full min-h-[72px] sm:min-h-[108px] p-1 text-left flex flex-col text-[#1A1815] ${open ? 'bg-[#F0EBDF] border-2 border-[#1A1815]' : 'bg-white border-2 border-transparent'} ${RING} focus:outline`}
+                      className={`w-full h-full min-h-[72px] sm:min-h-[108px] p-1 text-left flex flex-col text-[#1A1815] ${open ? 'bg-[#FAF8F4] border-2 border-[#1A1815]' : 'bg-white border-2 border-transparent'} ${RING} focus:outline`}
                       onClick={() => tap(k)}
                     >
                       <span
@@ -174,7 +174,7 @@ export function HoursView({ list, look: which, day, today, clock, onDay: pickDay
                   <button
                     key={`${o.key}:${o.on}`}
                     type="button"
-                    className={`block w-full min-h-[32px] text-left text-sm px-1 mb-0.5 truncate bg-white text-[#1A1815] border border-[#E8E4DC] ${faded(o)} ${RING} focus:outline`}
+                    className={`block w-full min-h-[36px] text-left text-sm px-1 mb-0.5 truncate bg-white text-[#1A1815] border border-[#E8E4DC] ${faded(o)} ${RING} focus:outline`}
                     style={look(o)}
                     onClick={() => onPick(o)}
                   >
