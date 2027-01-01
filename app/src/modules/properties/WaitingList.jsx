@@ -37,7 +37,7 @@ export function MoneyAsk({ app, has = null, how, setHow, day, setDay }) {
         </p>
       )}
       {pick('now', 'Yes. The home is theirs.', 'Marked Approved. Next is setting up the home.')}
-      {pick('later', 'Not yet. Approve them and put them on the waiting list.', `The listing stays up. ${THE_RULE}`)}
+      {pick('later', 'Not yet. Approve them and put them on the waiting list.', `The listing stays up and says Pending, with no name. ${THE_RULE}`)}
       {how === 'later' && (
         <label className="block pl-7 text-[0.8125rem] text-[#5A5751]">
           The day they will have both
@@ -206,6 +206,7 @@ export default function WaitingList({ applications = [], rentals = [], busy = fa
               another home.
             </p>
           )}
+          {!l.has && l.rental && <p className="text-[0.8125rem] text-[#5A5751]" data-testid={`waiting-pending-${l.key}`}>While this home is advertised, people looking see Pending on it. They never see who.</p>}
           <ol>
             {l.rows.map((row) => (
               <OnTheList key={row.app.id} row={row} has={l.has} place={l.place} rentals={rentals} busy={busy} onPaid={onPaid} onPatch={onPatch} />

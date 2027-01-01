@@ -46,7 +46,7 @@ export function heroSlides(units = [], lists = {}, { max = HERO_MAX_SLIDES } = {
         key: `${u.rentalId}:${row.id}`,
         rentalId: u.rentalId,
         photoId: row.id,
-        title: slideTitle(u),
+        title: `${slideTitle(u)}${u.pending ? ' · Pending' : ''}`,
         caption: String(row.caption || '').trim(),
         alt: `${String(row.caption || '').trim() || 'A picture'} — ${slideTitle(u)}`,
         storagePath: row.storage_path || null,
