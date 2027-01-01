@@ -13,7 +13,7 @@
 import { useWhatWeHave } from '../lib/what-we-have.js';
 import React, { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import MessageWords from './MessageWords.jsx';
-import supabase, { readPersistedSession, signOut, identityLabel } from '../lib/supabase.js';
+import supabase, { readPersistedSession, signOut, signOutHere, identityLabel } from '../lib/supabase.js';
 import { publicRpc } from '../lib/public-rpc.js';
 import { THEME_CSS, THEMES, useThemePref } from '../lib/theme-css.js';
 import { useTextSize } from '../lib/text-size.js';
