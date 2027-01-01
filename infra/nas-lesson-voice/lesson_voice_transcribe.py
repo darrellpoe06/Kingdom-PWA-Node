@@ -75,6 +75,8 @@ from speaker_turns import UNMARKED_HEADER  # noqa: E402  (stdlib-only module bes
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "nas-supabase"))
 from sovereign_target import resolve_target  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gpu-scheduler"))
+import live_eye  # noqa: E402 -- a stream going out comes first (DR-2653)
 
 BUCKET = "lesson-audio"
 DATA = os.environ.get("LESSON_VOICE_DATA", "/volume1/PoeTech/lesson-voice")
@@ -815,7 +817,7 @@ def post_whisper(url, local, timeout=900):
         data = f.read()
     body, ctype = multipart("file", os.path.basename(local), data, content_type_for(local))
     req = urllib.request.Request(url + "/transcribe", data=body, method="POST", headers={"Content-Type": ctype})
-    with urllib.request.urlopen(req, timeout=timeout) as res:
+    with live_eye.urlopen(req, timeout=timeout) as res:
         return json.loads(res.read().decode("utf-8"))
 
 
@@ -851,7 +853,7 @@ def consume_segments(segments, info, model_size, resume_at=0.0, deadline=None, n
 
 def health_ok(url, timeout=6):
     try:
-        with urllib.request.urlopen(url + "/health", timeout=timeout) as res:
+        with live_eye.urlopen(url + "/health", timeout=timeout) as res:
             return 200 <= res.status < 300
     except Exception:
         return False

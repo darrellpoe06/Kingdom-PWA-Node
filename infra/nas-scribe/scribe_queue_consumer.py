@@ -38,7 +38,11 @@ Run (activation is the Governor's step, not the merge's):
 """
 import json
 import os
+import sys
 import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gpu-scheduler"))
+import live_eye  # noqa: E402 -- a stream going out comes first (DR-2653)
 
 DATA = os.environ.get("SCRIBE_DATA", "/data/poetech-scribe")
 MAX_ITEMS_PER_RUN = int(os.environ.get("SCRIBE_MAX_ITEMS_PER_RUN", "3"))
@@ -246,7 +250,7 @@ def _default_transcribe(entry):
     with open(entry["path"], "rb") as f:
         body, ctype = multipart_body(os.path.basename(entry["path"]), f.read())
     req = urllib.request.Request(url, data=body, headers={"Content-Type": ctype})
-    with urllib.request.urlopen(req, timeout=600) as res:
+    with live_eye.urlopen(req, timeout=600) as res:
         transcript = json.loads(res.read().decode("utf-8"))
     sdir = os.path.dirname(entry["path"])
     with open(os.path.join(sdir, "transcript.json"), "w", encoding="utf-8") as f:

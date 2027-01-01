@@ -42,6 +42,8 @@ BEFORE, AFTER_START, AFTER_END = (
     timedelta(hours=4),
     timedelta(hours=2),
 )
+# A day the office is closed has nothing on at the church: nothing to hold for (DR-2653).
+CLOSED = re.compile(r"\bclosed\b|\bcancell?ed\b", re.I)
 # Monday is 0. The services that are always on, whatever the calendar says or fails to say.
 WEEKLY = {
     6: [("08:00", "15:00", "Sunday service")],
@@ -107,7 +109,7 @@ def spans(things, now):
         for a, b, name in WEEKLY.get(day.weekday(), []):
             out.append((at(clock_of(a)), at(clock_of(b)), name))
         for t in things:
-            if t.get("off"):
+            if t.get("off") or CLOSED.search(t.get("title") or ""):
                 continue
             starts = t.get("starts_at")
             if starts:
@@ -279,6 +281,9 @@ def selftest():
     assert not held(
         [{"title": "Movie", "starts_at": "2027-01-09T01:00:00+00:00", "off": True}],
         "2027-01-08T20:00",
+    )
+    assert not held([{"title": "Office closed", "day": "2027-01-01"}], "2027-01-01T12:00"), (
+        "a closed office is not a service"
     )
     with tempfile.TemporaryDirectory() as d:
         now = utc("2026-12-31T23:08")

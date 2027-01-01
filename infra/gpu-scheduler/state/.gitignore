@@ -2,6 +2,8 @@
 events.jsonl
 SERVICE_CALENDAR.json
 SERVICE_CALENDAR.json.new
+STREAM_SEEN.json*
+obs-word
 run.lock/
 jobs-today.json
 ARMED
