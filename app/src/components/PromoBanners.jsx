@@ -130,10 +130,10 @@ export function AdvisementBanner() {
       ink: 'text-[#5A6E3D]',
     },
     {
-      brand: 'COLG · YouTube Live',
+      brand: 'COLG · Live',
       tagline: 'Worship from anywhere · The Love Corner experience',
       detail: 'Sunday service streams live · Subscribe to be notified',
-      cta: 'Watch on YouTube →',
+      cta: 'Watch here →',
       url: FAMILY_MINISTRIES.colg.youtubeUrl,
       tag: 'Live Worship',
       ink: 'text-[#B85838]',

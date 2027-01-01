@@ -678,7 +678,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-[#B85838] hover:text-[#1A1815] underline focus:outline focus:outline-2 focus:outline-[#B85838]"
                   >
-                    Watch on YouTube
+                    All our videos
                   </a>
                 )}
               </div>

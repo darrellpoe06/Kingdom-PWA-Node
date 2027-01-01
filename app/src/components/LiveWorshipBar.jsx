@@ -336,7 +336,7 @@ export function LiveWorshipBar({ church, view, churchView, onOpenChurch, now }) 
             rel="noopener noreferrer"
             className="text-[0.625rem] sm:text-xs uppercase tracking-wider text-white/70 underline hover:text-white focus:outline focus:outline-2 focus:outline-white"
           >
-            Watch on YouTube
+            All our videos
           </a>
         </div>
       )}
