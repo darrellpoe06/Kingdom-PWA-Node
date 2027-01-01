@@ -38,7 +38,8 @@ beforeEach(() => {
   // collect: writes a manifest. read: records whether it was handed a key, writes reads.json.
   write(
     'scripts/church-site-archive-collect.mjs',
-    `${log.replace('process.argv[2]', "'collect'")}
+    `if (process.argv.includes('--look')) { const f=process.argv[process.argv.indexOf('--look')+1]; require('fs').writeFileSync(f+'.new','{}'); process.exit(Number(process.env.LOOK_EXIT||0)); }
+${log.replace('process.argv[2]', "'collect'")}
 const fs=require('fs');const i=process.argv.indexOf('--out');fs.mkdirSync(process.argv[i+1],{recursive:true});
 fs.writeFileSync(process.argv[i+1]+'/manifest.json','{"items":[]}');console.log('pictures: 2');`.replace(/require/g, 'require')
   );
@@ -112,6 +113,45 @@ describe('the NAS pass (install.sh)', () => {
     expect(r.status).toBe(0);
     expect(r.stdout).toMatch(/ran \d+ min ago; next in \d+ min/);
     expect(ran().length).toBe(before);
+  });
+
+  // Darrell, 2027-01-01: "Are we also watching for exactly when something's published to the website so we can always grab it as quickly as possible?"
+  it('something new on the website starts a full pass on the next look, and what was seen is kept', () => {
+    asCjs();
+    pass();
+    const r = pass({ LOOK_EXIT: '10' });
+    expect(ran().filter((x) => x === 'collect')).toHaveLength(2);
+    expect(r.stdout).toContain('church-archive: OK');
+    expect(existsSync(join(repo, 'infra/nas-church-archive/state/church-site.seen'))).toBe(true);
+  });
+
+  it('PROVEN TO CATCH: a pass that fails on the news is not run again every 15 minutes', () => {
+    asCjs();
+    pass({ KEEP_EXIT: '3' });
+    const before = ran().length;
+    expect(pass({ LOOK_EXIT: '10' }).stdout).toContain('or as soon as something new is up');
+    expect(ran().length).toBe(before);
+  });
+
+  it('the look names what is new, keeps what it knew when a page is away, and says nothing when none answer', async () => {
+    const { look } = await import('../../../scripts/church-site-archive-collect.mjs');
+    const page = (html) => ({ ok: true, text: async () => html });
+    const fetchImpl = async (url) => {
+      if (url.endsWith('/current-events.html'))
+        return page('<img src="/uploads/1/2/3/4/5/sunday-flyer.jpg?1767300000"><img src="/uploads/1/2/3/4/5/na-logo.png">');
+      if (url.endsWith('/calendar.html')) throw new Error('away');
+      return page('');
+    };
+    const now = await look({ fetchImpl, was: { calendar: ['/uploads/1/2/3/4/5/december.jpg'] } });
+    expect(now['current-events']).toEqual(['/uploads/1/2/3/4/5/sunday-flyer.jpg?1767300000']);
+    expect(now.calendar).toEqual(['/uploads/1/2/3/4/5/december.jpg']);
+    expect(
+      await look({
+        fetchImpl: async () => {
+          throw new Error('away');
+        },
+      })
+    ).toBe(null);
   });
 
   it('PROVEN TO CATCH: a pass that finds the lock held skips', () => {

@@ -503,18 +503,34 @@ export function whatIsMissing(f, { church = false, all = true } = {}) {
 }
 export { addDays, dayOfWeek, monthGrid, partsOf, weekStart };
 
-// A service or a church day with no flyer of its own is never a blank card (DR-2645). The Bishop's own portrait stands for the
-// services: the whole picture that is at the top of the Institute, never the close crop of his face (Darrell, 2027-01-01); the church's seal for the rest of the church's days.
+// A service or a church day with no flyer of its own is never a blank card (DR-2645). A Sunday shows the flyer the office made for who is
+// speaking; with none, Bishop Gwin is, and it is the flyer the church always uses for its Sunday service, whole, never a close crop of his
+// face (DR-2666). Bible Study and the rest of the services show his whole portrait, and the church's seal stands for the church's other days.
 const SITE = `${import.meta.env?.BASE_URL || '/'}lovecorner/`;
 export const BISHOP = Object.freeze({ src: `${SITE}bishop-lloyd-e-gwin-1200.jpg`, alt: 'Bishop Lloyd E. Gwin, Senior Pastor', kind: 'person' });
+/** The office's own flyers, sent with its weekly emails, by the Sunday each was made for. One made later comes from the calendar itself. */
+export const SUNDAYS = Object.freeze({
+  '2026-10-18': 'Pastor Ken McCray, guest speaker',
+  '2026-11-01': '80th Church Anniversary and Community Day',
+  '2026-11-15': 'Battle Cry Sunday, in honor of Veterans Day',
+  '2026-11-22': 'Evangelist JaDawn Bryant, guest speaker, and Phil Bryant, guest artist',
+  '2026-11-29': 'Senior Assistant Pastor James Harden, morning message',
+  '2026-12-20': 'Church Sweater Sunday, Pastor Ken McCray, guest speaker',
+});
+export const SUNDAY = Object.freeze({
+  src: `${SITE}sundays/sunday-worship-service.webp`,
+  alt: 'Sunday Worship Service at 11:00 AM with Senior Bishop Lloyd E. Gwin, in person and online',
+  kind: 'flyer',
+});
+const sundayOf = (day) => (SUNDAYS[day] ? { src: `${SITE}sundays/${day}.webp`, alt: `Sunday Worship Service flyer: ${SUNDAYS[day]}`, kind: 'flyer' } : SUNDAY);
 export const SEAL = Object.freeze({ src: `${SITE}love-corner-experience-logo-512.png`, alt: '', kind: 'seal' });
 
-/** Pure. The picture a card shows: its own flyer; else, for a service, the flyer of whatever is set for that same hour (a guest); else the Bishop. */
+/** Pure. The picture a card shows: its own flyer; else, for a service, the flyer of whatever is set for that same hour (a guest); else that Sunday's own; else the Bishop. */
 export function faceOf(o, sameDay = []) {
   if (o.picture) return { src: o.picture, alt: `Flyer for ${o.title}`, kind: 'flyer' };
   if (o.kind === 'weekly') {
     const guest = sameDay.find((x) => x.kind === 'church-event' && x.picture && !x.off && x.clock && x.clock === o.clock);
-    return guest ? { src: guest.picture, alt: `Flyer for ${guest.title}`, kind: 'flyer' } : BISHOP;
+    return guest ? { src: guest.picture, alt: `Flyer for ${guest.title}`, kind: 'flyer' } : /sunday worship/i.test(o.title) ? sundayOf(o.on || o.day) : BISHOP;
   }
   return o.group === 'church' ? SEAL : null;
 }

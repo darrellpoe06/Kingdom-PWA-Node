@@ -22,10 +22,10 @@
 // state is filed under the day it was first seen, and says so.
 // =============================================================================
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { SITE_HOST, PAGES, MAX_ASSET_BYTES, contentRegion, uploadPictures } from '../app/functions/api/church-site.js';
+import { SITE_HOST, PAGES, POST_PAGES, MAX_ASSET_BYTES, contentRegion, uploadPictures } from '../app/functions/api/church-site.js';
 import { parseChurchPage } from '../app/src/lib/church-site.js';
 import { ARCHIVE_PAGES, archiveCandidates, dedupeByContent, sniffType } from '../app/src/lib/church-archive.js';
 
@@ -167,6 +167,32 @@ export async function collect({
   return { pages, items: dedupeByContent(items), files, skipped };
 }
 
+const UPLOADED = /\/uploads\/[A-Za-z0-9._\-/]+\.(?:jpe?g|png|gif|webp)(?:\?[0-9]*)?/gi;
+/**
+ * A quick look: the pictures every page shows, by name, as one line to compare. Only the pages are read, no picture is fetched.
+ * A page that did not read keeps what it last said, so a bad minute is never taken for news. null when no page read.
+ */
+export async function look({ fetchImpl = globalThis.fetch, was = {}, timeoutMs = 8000 } = {}) {
+  const seen = { ...was };
+  let read = 0;
+  await Promise.all(
+    Object.entries({ ...PAGES, ...POST_PAGES }).map(async ([page, path]) => {
+      try {
+        const res = await get(fetchImpl, `https://${SITE_HOST}${path}`, 'text/html', timeoutMs);
+        if (!res || !res.ok) return;
+        const html = await res.text();
+        // With its version mark: the office putting a new picture over an old one under the same name is news too.
+        seen[page] = [...new Set((html.match(UPLOADED) || []).filter((p) => !/icons8|\/editor\/|background-images|na-logo/i.test(p)))].sort();
+        read += 1;
+      } catch {
+        /* this page keeps what it last said */
+      }
+    })
+  );
+  if (!read) return null;
+  return Object.fromEntries(Object.entries(seen).sort(([a], [b]) => a.localeCompare(b)));
+}
+
 /** The manifest row the NAS keeper sends to church_site_archive_keep() for one item. */
 export function manifestItem(it) {
   return {
@@ -195,6 +221,27 @@ async function main() {
   const out = arg('out');
   const mode = arg('mode', 'site') === 'wayback' ? 'wayback' : 'site';
   const slug = arg('slug', 'colg');
+  // --look FILE: exit 10 when the site shows a picture it did not show at the last full pass, 0 when it does not. FILE.new is what it shows now.
+  const lookAt = arg('look');
+  if (lookAt) {
+    let was = {};
+    try {
+      was = JSON.parse(readFileSync(lookAt, 'utf8'));
+    } catch {
+      /* the first look */
+    }
+    const now = await look({ was });
+    if (!now) {
+      console.log('looked: the church website did not answer');
+      return;
+    }
+    writeFileSync(`${lookAt}.new`, JSON.stringify(now));
+    const had = new Set(Object.values(was).flat());
+    const fresh = [...new Set(Object.values(now).flat())].filter((p) => !had.has(p));
+    console.log(fresh.length ? `looked: new on the church website: ${fresh.slice(0, 5).join(', ')}` : 'looked: nothing new on the church website');
+    process.exitCode = fresh.length ? 10 : 0;
+    return;
+  }
   if (!out) {
     console.error('usage: church-site-archive-collect.mjs --out DIR [--mode site|wayback] [--slug colg] [--max-items N] [--max-snapshots N]');
     process.exit(2);
