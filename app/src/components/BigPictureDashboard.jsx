@@ -73,8 +73,12 @@ const URGENCY_ACCENT_CLS = {
 // siblings, each with its own unconditional hooks, cannot do that.
 export function Home(props) {
   const { homeView } = useHomePrefs();
+  // What each child owes, the first thing on either home (DR-2655).
+  const balances = <LessonDays brief demo={isIsolatedPreview()} />;
   if (homeView === 'lifehub') {
     return (
+      <>
+      {balances}
       <LifeHub
         welcomeName={props.welcomeName || ''}
         data={props.data}
@@ -86,9 +90,11 @@ export function Home(props) {
         surfaces={props.surfaces || null}
         workOrderOps={{ updateIncident: props.updateIncident || null, addIncident: props.addIncident || null, workerOps: props.workerOps || null, contractors: props.contractors || [], movers: { poetech: props.sendToPoeTech || null, pastor: props.addChurchVoice || null, prayer: props.addPrayerRequest || null, private: props.addNote || null } }}
       />
+      <LessonDays demo={isIsolatedPreview()} />
+      </>
     );
   }
-  return <BigPictureDashboard {...props} />;
+  return <>{balances}<BigPictureDashboard {...props} /></>;
 }
 
 // The way IN to the Life Hub, offered once on the current home rather than
@@ -306,8 +312,6 @@ export function BigPictureDashboard({ data = {}, snowballExtra = 0, totals, pres
           the Overview tab row rather than on a line of its own (Darrell
           2026-09-24: "Try the hub is taking up a lot of space... why?!").
           The Life Hub carries the way back in its own header. */}
-      {/* $5 a day without a lesson, where the whole family sees it (DR-2655). */}
-      <LessonDays brief demo={isIsolatedPreview()} />
       <SectionTabs
         trailing={<TryLifeHubButton />}
         ariaLabel="Overview"

@@ -42,7 +42,7 @@ The towers work whenever nothing is streaming, and a stream nobody scheduled is 
 | Not in the app yet | The left computer’s AI runs, and its Windows firewall still turns the house away | open; re-review: 2027-01-02 |
 | Not in the app yet | The model is too big beside an open OBS (2.7 GB): eight builds and then seven finished nothing there. One that fits the room | open; re-review: 2027-01-04 |
 | Not in the app yet | The research road’s search half and a Whisper job already started are checked before, not cut in the middle | open; re-review: 2027-01-08 |
-| Not in the app yet | A stream seen with nothing on the calendar is put on the calendar | open; re-review: 2027-01-05 |
+| Not in the app yet | A stream seen with nothing on the calendar is put on the calendar | done |
 | What was already there | The calendar hold, the lock, one lesson at a time | kept |
 | What could be lost | Nothing | done |
 | Every road in | Lessons, voice, research, Scribe, the Monday scan; a test fails when a new road forgets | done |

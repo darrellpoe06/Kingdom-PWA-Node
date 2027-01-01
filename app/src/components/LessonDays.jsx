@@ -303,7 +303,7 @@ export default function LessonDays({ demo = false, brief = false, load = loadLes
             </span>
           );
         })}
-        . <span className="text-[#5A5751]">Every day is under Lessons.</span>
+        . <span className="text-[#5A5751]">Every day is on the PoeTech home, under Lessons.</span>
       </p>
     ) : null;
   const owed = got.people.reduce((n, p) => n + tally(p, got.today).owed, 0);

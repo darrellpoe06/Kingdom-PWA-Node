@@ -2277,6 +2277,13 @@ const NODES = [
     seeds: [],
     ends: 'What was paid goes to the family ledger through the books\' own writer (job-pay-reaches-the-books.test.jsx); the rest is read on the Work board by whoever runs the job.',
   }),
+  app('app/src/lib/lesson-days.js', {
+    id: 'lesson-days', name: 'A lesson every day (DR-2655)', purpose: 'The family sees each day a child did or did not do a lesson, what is owed, and what was paid or given as grace or mercy.',
+    reads: [{ res: 'db:lesson_day_people', token: "'family_lesson_days'" }, { res: 'db:lesson_day_settled', token: "'family_lesson_days'" }],
+    writes: [{ res: 'db:lesson_day_people', token: "'family_lesson_days_set'" }, { res: 'db:lesson_day_settled', token: "'family_lesson_days_settle'" }],
+    seeds: [],
+    ends: 'The family reads the balance on the PoeTech home and at the top of Learn; money changes hands in person, never in the app.',
+  }),
   app('app/src/modules/properties/doc-reading.js', {
     id: 'document-reading', name: 'Every opening of a paper (DR-2275)', purpose: 'Keeps a row each time a tenant or the family opens a paper, and how far they read; a tenant\u2019s signature rests on one.',
     reads: [{ res: 'db:property_document_reads', token: "from('property_document_reads')" }],
