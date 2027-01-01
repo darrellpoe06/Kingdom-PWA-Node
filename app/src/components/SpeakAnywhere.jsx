@@ -74,7 +74,11 @@ export default function SpeakAnywhere() {
         <UiIcon name={mic.listening ? 'stop' : 'mic'} />
       </button>
       {words && (
-        <p role="status" className="absolute right-full top-0 mr-2 w-max max-w-[60vw] bg-white text-[#1A1815] border border-[#1A1815] px-3 py-2 text-sm">
+        <p
+          role="status"
+          className="absolute right-full top-0 mr-2 w-max bg-white text-[#1A1815] border border-[#1A1815] px-3 py-2 text-sm"
+          style={{ maxWidth: '60vw' }}
+        >
           {words.slice(-120)}
         </p>
       )}
