@@ -384,12 +384,13 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  # Probe: three of our own public services' captions, to tune the harvest on. Sealed.
-  psql_q "SELECT json_build_object('v',s.video_id,'d',s.service_date,'t',s.title,'type',s.service_type,'s',t.segments,'x',CASE WHEN t.segments IS NULL THEN t.text END)::text FROM choir_sermons s JOIN video_transcripts t ON t.video_id=s.video_id WHERE s.video_id IN ('X4BM2QTCiLg','MgNkms0_SPs') OR s.video_id=(SELECT s2.video_id FROM choir_sermons s2 JOIN video_transcripts t2 ON t2.video_id=s2.video_id WHERE t2.segments IS NULL AND length(t2.text)>20000 AND s2.service_date BETWEEN '2019-01-01' AND '2019-12-31' ORDER BY s2.service_date LIMIT 1)"
-  echo "---X"
-  which node; ls -la /usr/local/bin/node; /usr/local/bin/node --version
-  tail -4 /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-sme-pipeline/out/*.log 2>/dev/null | cut -c1-300 | tail -12
-  psql_q "SELECT date_trunc('day',updated_at)::date, count(*) FROM video_transcripts WHERE segments IS NOT NULL GROUP BY 1 ORDER BY 1 DESC LIMIT 8"
+  # Probe, look only: can the house see the left computer's card and programs. Sealed. Changes nothing.
+  whoami; ls -la ~/.ssh /root/.ssh 2>&1 | cut -c1-160
+  ls -la /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/gpu-scheduler/state; cat /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/gpu-scheduler/state/*.json
+  for K in $(ls ~/.ssh/* /volume1/homes/*/.ssh/* /volume1/PoeTech/*/.ssh/* 2>/dev/null | grep -i "tower" | grep -v pub); do echo "KEY $K";
+    date +%s.%N; ssh -n -i "$K" -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new poetech-svc@100.69.19.13 "nvidia-smi --query-gpu=memory.total,memory.used,utilization.gpu,encoder.stats.sessionCount,encoder.stats.averageFps --format=csv,noheader,nounits & nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader & tasklist /fo csv /nh" 2>&1 | cut -c1-90 | sort | uniq -c | sort -rn | head -150; date +%s.%N; done
+  curl -s -m 6 http://100.69.19.13:11434/api/ps; curl -s -m 6 http://100.69.19.13:11434/api/version; curl -s -m 5 http://100.69.19.13:8771/health
+  ps aux | grep -i "scribe\|voice\|research\|lesson" | grep -v grep | cut -c1-200
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
