@@ -393,7 +393,7 @@ elif [ "$MODE" = "accounts" ]; then
    UNION SELECT user_id,'lastquiz',(quiz_at AT TIME ZONE 'America/Chicago')::date,lesson_id FROM public.learner_lesson_records WHERE quiz_at IS NOT NULL
    UNION SELECT user_id,'completed',(completed_at AT TIME ZONE 'America/Chicago')::date,lesson_id FROM public.learner_lesson_records WHERE completed_at IS NOT NULL
    UNION SELECT user_id,'read',(read_evidence_at AT TIME ZONE 'America/Chicago')::date,lesson_id FROM public.learner_lesson_records WHERE read_evidence_at IS NOT NULL
-   UNION SELECT user_id,'exam',(created_at AT TIME ZONE 'America/Chicago')::date,lesson_id FROM public.learner_exam_attempts)
+   UNION SELECT user_id,'exam',(taken_at AT TIME ZONE 'America/Chicago')::date,lesson_id FROM public.learner_exam_attempts)
    SELECT u.display_name||' '||d||' '||string_agg(k||':'||n,' ' ORDER BY k)||' '||max(ls) FROM (SELECT user_id,d,k,count(DISTINCT l) n,left(string_agg(DISTINCT l,','),160) ls FROM x GROUP BY 1,2,3) q JOIN u USING(user_id) GROUP BY u.display_name,d ORDER BY u.display_name,d"
   echo "---OPENS---"
   psql_q "SELECT m.display_name||' '||(e.at AT TIME ZONE 'America/Chicago')::date||' '||e.kind||' '||count(*)||' '||left(string_agg(DISTINCT e.name,','),200) FROM public.usage_events e JOIN (SELECT DISTINCT user_id,display_name FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.instance_type='family') m ON m.user_id=e.owner WHERE e.kind ~* 'lesson|learn' OR e.name ~* 'lesson|learn|kids' GROUP BY m.display_name,(e.at AT TIME ZONE 'America/Chicago')::date,e.kind ORDER BY 1"
