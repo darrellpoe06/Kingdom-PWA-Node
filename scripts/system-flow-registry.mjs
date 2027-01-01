@@ -1524,6 +1524,18 @@ const NODES = [
     writes: [{ res: 'db:church_wall_plans', token: '.insert({ ...row' }],
     seeds: [], ends: 'The service runs on the wall, one button at a time or by itself.',
   }),
+  app('app/src/lib/wall-films.js', {
+    id: 'wall-films', name: 'The church’s own videos on the wall (DR-2636)', purpose: 'A video file goes up a piece at a time from any device; the wall computer keeps its own copy before the service and plays it inside the part it belongs to.',
+    reads: [
+      { res: 'db:church_wall_films', token: "'wall_film'" },
+      { res: 'db:church_wall_film_parts', token: 'p_n: n' },
+    ],
+    writes: [
+      { res: 'db:church_wall_films', token: "'wall_film_begins'" },
+      { res: 'db:church_wall_film_parts', token: "'wall_film_part'" },
+    ],
+    seeds: ['church-wall-plan'],
+  }),
   app('app/src/lib/service-clock.js', {
     id: 'service-clock', name: 'A clock for every service (DR-2570)', purpose: 'The wall counts down to each service, the speaker sees the time left, and what each one took is kept beside what was given.',
     reads: [{ res: 'db:church_clocks', token: "from('church_clocks')" }],
