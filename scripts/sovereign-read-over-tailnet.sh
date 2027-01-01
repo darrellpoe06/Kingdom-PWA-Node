@@ -386,9 +386,9 @@ elif [ "$MODE" = "church" ]; then
 elif [ "$MODE" = "accounts" ]; then
   # Probe, a parent asks how long his child spent on yesterday's lessons. Sealed; times only.
   U="(SELECT id FROM auth.users WHERE phone LIKE '%9779' LIMIT 1)"
-  psql_q "SELECT to_char(created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS')||' '||kind||' '||name||' '||coalesce(door,'') FROM usage_events WHERE user_id=$U AND created_at > '2026-12-30' ORDER BY created_at LIMIT 200"
+  psql_q "SELECT to_char(at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS')||' '||kind||' '||name||' '||coalesce(door,'') FROM usage_events WHERE user_id=$U AND at > '2026-12-30' ORDER BY at LIMIT 200"
   echo ---R
-  psql_q "SELECT row_to_json(r)::text FROM (SELECT lesson_id,age_band,to_char(completed_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS') done,to_char(updated_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS') upd,quiz_attempts,quiz_log FROM learner_lesson_records WHERE user_id=$U AND updated_at > '2026-12-28' ORDER BY updated_at) r" | cut -c1-6000
+  psql_q "SELECT row_to_json(r)::text FROM (SELECT lesson_id,age_band,to_char(completed_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS') done,to_char(updated_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS') upd,quiz_attempts,quiz_pct,to_char(read_evidence_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS') read_at,quiz_history FROM learner_lesson_records WHERE user_id=$U AND updated_at > '2026-12-28' ORDER BY updated_at) r" | cut -c1-6000
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
