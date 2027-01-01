@@ -42,7 +42,16 @@ CHANNEL_LIVE = "https://www.youtube.com/channel/UC821pJh7YR5llBNnWUJj-ZA/live"
 OBS = ("100.72.5.90", 4455)
 # When a password is set in OBS, it is put in this file on the house server, by a person, and is never in the repository.
 OBS_WORD_FILE = os.path.join(STATE, "obs-word")
-COMPUTERS = frozenset(("192.168.1.73", "100.72.5.90", "livestream-main-pc", "192.168.1.75", "100.69.19.13", "tlcmediadpt"))
+COMPUTERS = frozenset(
+    (
+        "192.168.1.73",
+        "100.72.5.90",
+        "livestream-main-pc",
+        "192.168.1.75",
+        "100.69.19.13",
+        "tlcmediadpt",
+    )
+)
 OBS_EVERY, CHANNEL_EVERY = 1.0, 20.0
 # A stream that drops for a moment is still a stream: nothing of ours comes back until it has been quiet this long.
 QUIET_SECONDS = 600
@@ -60,7 +69,9 @@ def place(url):
 
 def channel_says(page):
     """True when the channel's page shows a stream live now, False when it shows none, None when it is not that page."""
-    if not page or ("ytInitialData" not in page and "ytInitialPlayerResponse" not in page):
+    if not page or (
+        "ytInitialData" not in page and "ytInitialPlayerResponse" not in page
+    ):
         return None
     return bool(re.search(r'"isLiveNow"\s*:\s*true', page))
 
@@ -68,7 +79,11 @@ def channel_says(page):
 def look_channel(opener=urllib.request.urlopen):
     req = urllib.request.Request(
         CHANNEL_LIVE,
-        headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/131 Safari/537.36", "Accept-Language": "en-US", "Cookie": "SOCS=CAI"},
+        headers={
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/131 Safari/537.36",
+            "Accept-Language": "en-US",
+            "Cookie": "SOCS=CAI",
+        },
     )
     try:
         with opener(req, timeout=10) as r:
@@ -85,8 +100,12 @@ class _Obs:
         self.s.settimeout(timeout)
         key = base64.b64encode(os.urandom(16)).decode()
         self.s.sendall(
-            ("GET / HTTP/1.1\r\nHost: {}:{}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n".format(*at)
-             + "Sec-WebSocket-Key: {}\r\nSec-WebSocket-Version: 13\r\n\r\n".format(key)).encode()
+            (
+                "GET / HTTP/1.1\r\nHost: {}:{}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n".format(
+                    *at
+                )
+                + f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n"
+            ).encode()
         )
         head = b""
         while b"\r\n\r\n" not in head and len(head) < 4096:
@@ -121,13 +140,21 @@ class _Obs:
 
     def say(self, what):
         body, mask = json.dumps(what).encode("utf-8"), os.urandom(4)
-        size = bytes([128 | len(body)]) if len(body) < 126 else bytes([254]) + struct.pack(">H", len(body))
-        self.s.sendall(b"\x81" + size + mask + bytes(c ^ mask[i % 4] for i, c in enumerate(body)))
+        size = (
+            bytes([128 | len(body)])
+            if len(body) < 126
+            else bytes([254]) + struct.pack(">H", len(body))
+        )
+        self.s.sendall(
+            b"\x81" + size + mask + bytes(c ^ mask[i % 4] for i, c in enumerate(body))
+        )
 
 
 def obs_answer(word, salt, challenge):
     """OBS's own way of proving a password without sending it."""
-    mix = lambda a, b: base64.b64encode(hashlib.sha256((a + b).encode("utf-8")).digest()).decode()
+    mix = lambda a, b: base64.b64encode(
+        hashlib.sha256((a + b).encode("utf-8")).digest()
+    ).decode()
     return mix(mix(word, salt), challenge)
 
 
@@ -140,7 +167,11 @@ def look_obs(at=OBS, timeout=4, word_file=OBS_WORD_FILE):
         me = {"rpcVersion": 1, "eventSubscriptions": 0}
         if "authentication" in hello:
             with open(word_file, encoding="utf-8") as f:
-                me["authentication"] = obs_answer(f.read().strip(), hello["authentication"]["salt"], hello["authentication"]["challenge"])
+                me["authentication"] = obs_answer(
+                    f.read().strip(),
+                    hello["authentication"]["salt"],
+                    hello["authentication"]["challenge"],
+                )
         obs.say({"op": 1, "d": me})
         if obs.hear().get("op") != 2:
             return None
@@ -159,7 +190,14 @@ def look_obs(at=OBS, timeout=4, word_file=OBS_WORD_FILE):
 class Eye:
     """Both looks, each remembered for a moment so many roads asking at once make one look."""
 
-    def __init__(self, channel=look_channel, obs=look_obs, state=STATE, clock=time.time, every=(CHANNEL_EVERY, OBS_EVERY)):
+    def __init__(
+        self,
+        channel=look_channel,
+        obs=look_obs,
+        state=STATE,
+        clock=time.time,
+        every=(CHANNEL_EVERY, OBS_EVERY),
+    ):
         self.looks = {"channel": channel, "obs": obs}
         self.every = dict(zip(("channel", "obs"), every))
         self.state, self.clock = state, clock
@@ -184,7 +222,9 @@ class Eye:
 
     def _keep(self):
         with contextlib.suppress(OSError):
-            tmp = os.path.join(self.state, "{}.{}.{}".format(SEEN, os.getpid(), threading.get_ident()))
+            tmp = os.path.join(
+                self.state, f"{SEEN}.{os.getpid()}.{threading.get_ident()}"
+            )
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump({"at": self.clock()}, f)
             os.replace(tmp, os.path.join(self.state, SEEN))
@@ -195,11 +235,15 @@ class Eye:
         channel = True if obs else self._look("channel")
         if obs or channel:
             self._keep()
-            return "a stream is going out to the community: our work gives way (DR-0012)"
+            return (
+                "a stream is going out to the community: our work gives way (DR-0012)"
+            )
         if channel is None and obs is None:
             return "nobody could see whether a stream is going out, and not knowing is a no (DR-0012)"
         if 0 <= self.clock() - self._last() < QUIET_SECONDS:
-            return "a stream just ended: our work waits until it has been quiet (DR-0012)"
+            return (
+                "a stream just ended: our work waits until it has been quiet (DR-0012)"
+            )
         return ""
 
 
@@ -290,7 +334,9 @@ def urlopen(req, timeout=60, eye=None):
             return self.do_open(type("Line", (_Line,), {"box": watch.socks}), r)
 
     try:
-        res = urllib.request.build_opener(urllib.request.ProxyHandler({}), Handler).open(req, timeout=timeout)
+        res = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}), Handler
+        ).open(req, timeout=timeout)
     except Exception:
         watch.raise_if_cut()
         watch.stop()
@@ -300,34 +346,72 @@ def urlopen(req, timeout=60, eye=None):
 
 def main():
     obs, channel = look_obs(), look_channel()
-    say = lambda x: "could not be asked" if x is None else "says A STREAM IS GOING OUT" if x else "says no stream"
-    print("live-eye: OBS {}; our channel {}".format(say(obs), say(channel)))
+    say = lambda x: (
+        "could not be asked"
+        if x is None
+        else "says A STREAM IS GOING OUT"
+        if x
+        else "says no stream"
+    )
+    print(f"live-eye: OBS {say(obs)}; our channel {say(channel)}")
     why = EYE.why_not()
-    print("live-eye: our work " + ("keeps off: " + why if why else "may use the church's computers"))
+    print(
+        "live-eye: our work "
+        + ("keeps off: " + why if why else "may use the church's computers")
+    )
     return 0 if obs is not None and channel is not None else 1
 
 
 def selftest():
     import tempfile
 
-    page = lambda live: 'var ytInitialData = {"x":1};"isLiveNow":' + ("true" if live else "false")
-    assert channel_says(page(True)) is True and channel_says(page(False)) is False, "the channel's own word"
-    assert channel_says("") is None and channel_says("<html>Before you continue</html>") is None, "another page is not a no"
+    page = lambda live: (
+        'var ytInitialData = {"x":1};"isLiveNow":' + ("true" if live else "false")
+    )
+    assert channel_says(page(True)) is True and channel_says(page(False)) is False, (
+        "the channel's own word"
+    )
+    assert (
+        channel_says("") is None
+        and channel_says("<html>Before you continue</html>") is None
+    ), "another page is not a no"
     # The worked example of OBS's own protocol book.
-    assert obs_answer("supersecretpassword", "lM1GncleQOaCu9lT1yeUZhFYnqhsLLP1G5lAGo3ixaI=", "+IxH4CnCiqpX1rM9scsNynZzbOe4KhDeYcTNS3PDaeY=") == "1Ct943GAT+6YQUUX47Ia/ncufilbe6+oD6lY+5kaCu4="
-    assert all(place("http://" + h + ":11434") for h in ("100.72.5.90", "livestream-main-pc.tail5a2f35.ts.net", "100.69.19.13", "tlcmediadpt"))
-    assert not any(place("http://" + h) for h in ("127.0.0.1:11434", "api.github.com", "100.70.190.47:8772"))
+    assert (
+        obs_answer(
+            "supersecretpassword",
+            "lM1GncleQOaCu9lT1yeUZhFYnqhsLLP1G5lAGo3ixaI=",
+            "+IxH4CnCiqpX1rM9scsNynZzbOe4KhDeYcTNS3PDaeY=",
+        )
+        == "1Ct943GAT+6YQUUX47Ia/ncufilbe6+oD6lY+5kaCu4="
+    )
+    assert all(
+        place("http://" + h + ":11434")
+        for h in (
+            "100.72.5.90",
+            "livestream-main-pc.tail5a2f35.ts.net",
+            "100.69.19.13",
+            "tlcmediadpt",
+        )
+    )
+    assert not any(
+        place("http://" + h)
+        for h in ("127.0.0.1:11434", "api.github.com", "100.70.190.47:8772")
+    )
     with tempfile.TemporaryDirectory() as d:
         now, says = [1000000.0], {"channel": False, "obs": False}
         eye = Eye(lambda: says["channel"], lambda: says["obs"], d, lambda: now[0])
-        assert eye.why_not() == "", "nothing is streaming: our work runs, whatever else is open"
+        assert eye.why_not() == "", (
+            "nothing is streaming: our work runs, whatever else is open"
+        )
         # New Year's Eve: a Thursday night, no switch set, nobody told the house. OBS was streaming, and says so.
         says["obs"] = True
         now[0] += 1
         assert "stream is going out" in eye.why_not()
         says["obs"] = False
         now[0] += 1
-        assert "just ended" in eye.why_not(), "a stream that dropped for a moment does not let us back in"
+        assert "just ended" in eye.why_not(), (
+            "a stream that dropped for a moment does not let us back in"
+        )
         now[0] += QUIET_SECONDS
         assert eye.why_not() == "", "and we come back by ourselves"
         says["channel"] = True  # a funeral, sent from somebody's phone, on no calendar
