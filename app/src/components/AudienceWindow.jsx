@@ -16,6 +16,7 @@
 // against the rendered tokens, all at large sizes.
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { TEACH_CHANNEL } from '../lib/teach-present.js';
+import { letItFill } from '../lib/monitors.js';
 import AudienceSlide from './AudienceSlide.jsx';
 
 export default function AudienceWindow() {
@@ -46,6 +47,8 @@ export default function AudienceWindow() {
     document.addEventListener('fullscreenchange', onFs);
     return () => { try { ch.removeEventListener('message', onMsg); ch.close(); } catch (e) {} document.removeEventListener('fullscreenchange', onFs); };
   }, []);
+
+  useEffect(() => letItFill(), []); // sent to this monitor from the presenter's (DR-2613)
 
   const goFullscreen = useCallback(() => {
     try { document.documentElement.requestFullscreen?.(); } catch (e) { /* user can press F11 */ }

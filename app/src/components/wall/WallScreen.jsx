@@ -4,12 +4,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import LeaveTheWall from './LeaveTheWall.jsx';
 import WallStage from './WallStage.jsx';
 import WallVideo from './WallVideo.jsx';
-import { askTheWall, keepWallKey, nextAsk, pressedHere, readPicture, readPlan, wallBell, wallKey, wordMoved } from '../../lib/church-wall.js';
+import { askTheWall, keepWallKey, nextAsk, pressedHere, readPicture, readPlan, wallBell, wallKey, WALL_WINDOW, wordMoved } from '../../lib/church-wall.js';
 import { picturesOf, runTo, sceneAt, stepFrom } from '../../lib/church-wall-plan.js';
 import { asData, keepPlan, keptPlan, letGo, pictureFor } from '../../lib/church-wall-kept.js';
 import { stepSlide } from '../../lib/project-word.js';
 import { countdownFor, nextForWall } from '../../lib/service-clock.js';
 import { useScreenAwake } from '../../lib/screen-awake.js';
+import { letItFill } from '../../lib/monitors.js';
 
 const LAST = 'church-wall-last';
 const SOON = 6 * 3600000;
@@ -280,6 +281,10 @@ export default function WallScreen() {
       /* it still fills the window */
     }
   };
+  // Opened on this monitor from the controls on another one: their press starts it and fills this one (DR-2613).
+  useEffect(() => letItFill(() => setOn(true)), []);
+  // That window closes on the way out. The church app is still open where it was opened from.
+  const goOut = window.name === WALL_WINDOW ? () => window.close() : undefined;
   const home = `${window.location.origin}/lovecorner/app/?view=church&sub=videowall`;
   const box = {
     position: 'fixed',
@@ -333,7 +338,7 @@ export default function WallScreen() {
         <button type="button" style={{ ...btn, background: 'transparent', color: '#FAF8F4', border: '2px solid #FAF8F4' }} onClick={() => setLeaving(true)}>
           Leave the wall
         </button>
-        {leaving && <LeaveTheWall home={home} onStay={() => setLeaving(false)} />}
+        {leaving && <LeaveTheWall home={home} go={goOut} onStay={() => setLeaving(false)} />}
       </div>
     );
   }
@@ -375,7 +380,7 @@ export default function WallScreen() {
           </button>
         </div>
       )}
-      {leaving && <LeaveTheWall home={home} onStay={() => setLeaving(false)} />}
+      {leaving && <LeaveTheWall home={home} go={goOut} onStay={() => setLeaving(false)} />}
     </div>
   );
 }

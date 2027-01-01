@@ -7063,6 +7063,21 @@
       "notes": ""
     },
     {
+      "id": "a-home-says-pending-2026-12-31",
+      "date": "2026-12-31",
+      "task": "A home for rent says Pending",
+      "drs": [
+        "DR-2620"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "ll543-judgment-begins-at-his-house",
       "date": "2026-12-22",
       "task": "L543 Judgment Begins at His House (DR-2161)",
@@ -8992,6 +9007,21 @@
       "notes": "Editor-first in every build plus a two-a-sweep repair pass; 12 cases, two mutations caught."
     },
     {
+      "id": "choose-monitor-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Choose which monitor, full width everywhere, and a page that does not reset",
+      "drs": [
+        "DR-2613"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 16,
+      "notes": "claude-opus-5-6"
+    },
+    {
       "id": "money-proof-prep-2026-12-19",
       "date": "2026-12-19",
       "task": "Withhold Safe to Spend on missing minimums; small test batch",
@@ -9125,6 +9155,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 6,
       "notes": "Proven to catch on main (4 of 6 fail); ll383 and ll407 measured unchanged."
+    },
+    {
+      "id": "sanctuary-chairs-2026-12-31",
+      "date": "2026-12-31",
+      "task": "The sanctuary's chairs counted from photos, and its limit of 903",
+      "drs": [
+        "DR-2614"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 4,
+      "notes": "claude-opus-5-6"
     },
     {
       "id": "ll660-ethiopian-woman",
@@ -16844,6 +16889,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
+      "id": "tlc-licenses-shown",
+      "date": "2026-12-31",
+      "task": "Every TLC therapist card shows the license or degree the practice prints",
+      "drs": [
+        "DR-2616"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
       "notes": ""
     },
     {

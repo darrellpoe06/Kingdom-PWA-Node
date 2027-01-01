@@ -152,6 +152,58 @@ export function fileCounts(src, basename) {
   };
 }
 
+// THE STYLESHEETS ARE READ TOO (DR-2613). Learn sat in a 1,320 pixel column on the church's iMac on 2026-12-31 with this guard green:
+// the cap was in learn-studio.css, and only the class names in components/*.jsx were counted. A cap written in CSS, in a .css file or
+// in a style string in code, is allowed only for the selectors below, each one a thing that is meant to be small.
+export const CSS_CAP_OK = new Map([
+  ['.lc-band .lc-p,.lc-band-p', 'words beside a drawing in one card'],
+  ['.lc-band-institute .lc-band-p', 'words beside a drawing in one card'],
+  ['.lc-feat', 'one card in a sliding row'],
+  ['.lc-q', 'one button in a sliding row'],
+  ['.lc-cta .lc-btn-gold', 'a button'],
+  ['.yz-blank', 'a blank to type one word in'],
+  ['.acct-name', 'a name in the header button'],
+  ['.is-lede', 'words beside a picture in a banner'],
+  ['.is-leader', 'the leader’s card beside the words'],
+  ['.kz-interim .kz-interim-narrator', 'a round picture'],
+  ['.kz-emblem svg', 'a badge'],
+  ['.le-listen-art', 'a square cover picture'],
+  ['.pa-formbox', 'a sign-in box'],
+  ['.pa-cover-art', 'a book cover'],
+  ['.pp-tight select', 'a one-number choice'],
+  ['.book', 'a book file that is downloaded, not a page of the app'],
+]);
+const CSS_CAP_RE = /([^{}]*)\{([^{}]*)\}/g;
+export function cssWidthCaps(css) {
+  const found = [];
+  for (const [, before, body] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(CSS_CAP_RE)) {
+    const cap = /(?:^|[;\s])max-(?:width|inline-size):\s*(?:(?:min|clamp)\()?\s*\d[\d.]*(?:px|rem|em|ch)/.exec(body);
+    if (!cap) continue;
+    const selector = before.trim().split(/[\n`']/).pop().trim();
+    if (!CSS_CAP_OK.has(selector)) found.push(selector || '(no selector)');
+  }
+  return found;
+}
+const walk = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? (e.name === '__tests__' ? [] : walk(join(dir, e.name))) : [join(dir, e.name)]
+  );
+export function scanCssCaps(files = walk(SRC)) {
+  return files
+    .filter((f) => /\.(css|jsx|js)$/.test(f))
+    .flatMap((f) => {
+      const src = readFileSync(f, 'utf8');
+      if (!/max-(width|inline-size):/.test(src)) return [];
+      return cssWidthCaps(src).map((selector) => ({
+        file: f.slice(SRC.length + 1).replace(/\\/g, '/'),
+        kind: `css-width-cap ${selector}`,
+        live: 1,
+        baseline: 0,
+        fix: 'a page and its words take the whole width of any screen (DR-2526, DR-2613); a small thing that is meant to be small is named in CSS_CAP_OK with why',
+      }));
+    });
+}
+
 // Pure ratchet: given live per-file counts and the frozen baseline, return the
 // HARD violations — emoji, fixedPx, AND widthCap over baseline (or any in a new
 // file). widthCap graduated from WARN to HARD on 2026-07-29 (DR-0246): the
@@ -207,7 +259,7 @@ export function scanConsistency() {
   const live = collectLiveCounts();
   const baseline = loadBaseline();
   const { violations, warnings } = ratchet(live, baseline);
-  return { live, baseline, violations, warnings };
+  return { live, baseline, violations: [...violations, ...scanCssCaps()], warnings };
 }
 
 // --- CLI -------------------------------------------------------------------
