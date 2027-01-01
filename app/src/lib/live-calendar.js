@@ -504,9 +504,9 @@ export function whatIsMissing(f, { church = false, all = true } = {}) {
 export { addDays, dayOfWeek, monthGrid, partsOf, weekStart };
 
 // A service or a church day with no flyer of its own is never a blank card (DR-2645). The Bishop's own portrait stands for the
-// services, as it does for the Institute; the church's seal for the rest of the church's days.
+// services: the whole picture that is at the top of the Institute, never the close crop of his face (Darrell, 2027-01-01); the church's seal for the rest of the church's days.
 const SITE = `${import.meta.env?.BASE_URL || '/'}lovecorner/`;
-export const BISHOP = Object.freeze({ src: `${SITE}bishop-lloyd-e-gwin-800.jpg`, alt: 'Bishop Lloyd E. Gwin, Senior Pastor', kind: 'person' });
+export const BISHOP = Object.freeze({ src: `${SITE}bishop-lloyd-e-gwin-1200.jpg`, alt: 'Bishop Lloyd E. Gwin, Senior Pastor', kind: 'person' });
 export const SEAL = Object.freeze({ src: `${SITE}love-corner-experience-logo-512.png`, alt: '', kind: 'seal' });
 
 /** Pure. The picture a card shows: its own flyer; else, for a service, the flyer of whatever is set for that same hour (a guest); else the Bishop. */
