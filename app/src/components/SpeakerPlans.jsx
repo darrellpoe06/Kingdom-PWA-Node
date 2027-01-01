@@ -4,10 +4,13 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from
 import { supabase } from '../lib/supabase.js';
 import { confirmThen } from '../lib/confirm-action.js';
 import AuthModal from './AuthModal.jsx';
+import { plays, sendSpeakerFilm, speakerFilm } from '../lib/speaker-films.js';
 import {
   addTo,
   cameToSpeak,
   doneComing,
+  filmLine,
+  filmsIn,
   forTheScreen,
   heldPlan,
   holdPlan,
@@ -16,9 +19,11 @@ import {
   MOST_PICTURES,
   pictureLine,
   planPresentable,
+  playsLike,
   readPlanFile,
   scripturesIn,
   speakerLink,
+  withoutFilm,
 } from '../lib/speaker-plan.js';
 
 const Presenter = lazy(() => import('./Presenter.jsx'));
@@ -33,6 +38,8 @@ const rpc = async (fn, args) => {
 };
 export const PLANS = {
   here: () => rpc('speaker_plans_here', { p_church: CHURCH }),
+  film: speakerFilm,
+  away: (id) => rpc('speaker_film_away', { p_film: id }),
   pictures: (id) => rpc('speaker_plan_pictures_of', { p_id: id }),
   look: (id, every, pictures) => rpc('speaker_plan_look', { p_id: id, p_every: every, p_pictures: pictures }),
   keep: (p, send) =>
@@ -76,14 +83,16 @@ function HowItWorks() {
   );
 }
 
-function Write({ plan, set, signedIn, onKept, onClose, io, present, read, ready = forTheScreen }) {
+function Write({ plan, set, signedIn, onKept, onClose, io, present, read, ready = forTheScreen, sendFilm = sendSpeakerFilm }) {
   const [busy, setBusy] = useState('');
   const [said, setSaid] = useState('');
   const [login, setLogin] = useState(false);
+  const [look, setLook] = useState(null); // a PDF that could be shown as it was made
   const parts = useMemo(() => lessonOf(plan.words).parts.length, [plan.words]);
   const words = useMemo(() => scripturesIn(plan.words).length, [plan.words]);
   const made = useMemo(() => planPresentable(plan), [plan]);
   const pictures = plan.pictures || [];
+  const films = plan.films || [];
   const change = (k) => (e) => set({ ...plan, [k]: e.target.value });
   const upload = async (e) => {
     const files = [...(e.target.files || [])];
@@ -92,16 +101,47 @@ function Write({ plan, set, signedIn, onKept, onClose, io, present, read, ready 
     setSaid('');
     let now = plan;
     const says = [];
-    for (const [i, file] of files.entries()) {
-      setBusy(files.length > 1 ? `Reading ${i + 1} of ${files.length}…` : 'Reading it…');
+    const films_ = files.filter(plays);
+    const papers = files.filter((f) => !plays(f));
+    for (const [i, file] of papers.entries()) {
+      setBusy(papers.length > 1 ? `Reading ${i + 1} of ${papers.length}…` : 'Reading it…');
       const r = await read(file);
       // What is already written is never written over: the file is added under it.
       if (r.ok) now = addTo(now, r);
+      if (r.pages) setLook({ name: file.name, pages: r.pages, words: r.words });
       if (!r.ok || r.note) says.push(files.length > 1 ? `${file.name}: ${r.reason || r.note}` : r.reason || r.note);
+    }
+    if (films_.length) {
+      const [more, missed] = await addFilms(films_, now);
+      now = more;
+      says.push(...missed);
     }
     setBusy('');
     if (now !== plan) set(now);
     setSaid([now !== plan ? 'It is in the box. Change anything you like.' : '', ...says].filter(Boolean).join(' '));
+  };
+  const addFilms = async (files, from) => {
+    if (!signedIn) {
+      setLogin(true);
+      return [from, ['Sign in first, then add the video again. Your words are still here.']];
+    }
+    // A video is kept with the lesson it goes with, so the lesson is kept first. Only its writer sees it until it is sent.
+    let now = from;
+    if (!now.id) {
+      const r = await io.keep({ ...now, title: now.title.trim() || 'My lesson' }, false);
+      if (!r.ok) return [from, [`It was not added: ${r.reason}.`]];
+      now = { ...now, id: r.data.id, title: r.data.title };
+    }
+    const says = [];
+    for (const [i, file] of files.entries()) {
+      const which = files.length > 1 ? `${i + 1} of ${files.length}` : file.name;
+      const got = await sendFilm(now.id, file, (f) => setBusy(`Adding ${which}: ${Math.round(f * 100)}%`));
+      if (got.ok) {
+        const all = [...(now.films || []), got.film];
+        now = { ...now, films: all, words: [now.words.trimEnd(), filmLine(all.length, { sound: got.film.sound })].filter(Boolean).join('\n') };
+      } else says.push(got.words);
+    }
+    return [now, says];
   };
   const addPicture = async (e) => {
     const files = [...(e.target.files || [])];
@@ -136,11 +176,11 @@ function Write({ plan, set, signedIn, onKept, onClose, io, present, read, ready 
     const look = pictures.length || plan.every || r.data.has || r.data.every ? await io.look(r.data.id, !!plan.every, pictures) : null;
     setBusy('');
     if (look && !look.ok) {
-      set({ ...plan, ...r.data, day: r.data.day || '', pictures });
+      set({ ...plan, ...r.data, day: r.data.day || '', pictures, films });
       return setSaid(`The words were kept, but not the pictures: ${look.reason}. They are still here. Try again.`);
     }
     setSaid(send ? 'Sent. It will be waiting for you at the church. You can still change it here.' : 'Kept. Only you can see it until you send it.');
-    return onKept({ ...r.data, every: !!plan.every, pictures });
+    return onKept({ ...r.data, every: !!plan.every, pictures, films });
   };
   const hasWords = plan.words.trim().length > 0;
   return (
@@ -148,8 +188,8 @@ function Write({ plan, set, signedIn, onKept, onClose, io, present, read, ready 
       <HowItWorks />
       <div className="flex flex-wrap gap-2">
         <label className={`${BTN} inline-flex items-center cursor-pointer`}>
-          Upload my lesson plan
-          <input type="file" multiple className="sr-only" accept=".docx,.pptx,.pdf,.txt,.md,.doc,.ppt,image/*" onChange={upload} />
+          Upload my lesson, pictures or videos
+          <input type="file" multiple className="sr-only" onChange={upload} />
         </label>
         <label className={`${BTN} inline-flex items-center cursor-pointer`}>
           Add a picture
@@ -157,7 +197,7 @@ function Write({ plan, set, signedIn, onKept, onClose, io, present, read, ready 
         </label>
       </div>
       <p className="text-sm text-[#5A5751]">
-        Word, PowerPoint, PDF, plain text, or a photo of your page. Pictures in Word and PowerPoint come along. Or write it here.
+        Any file: Word, PowerPoint, PDF, a photo of your page, videos and music. Pictures in Word and PowerPoint come along. Or write it here.
       </p>
       <label className="block text-sm">
         Title
@@ -199,6 +239,82 @@ function Write({ plan, set, signedIn, onKept, onClose, io, present, read, ready 
             {made.kept ? `${made.kept} of your sentences ${made.kept === 1 ? 'is' : 'are'} only on your own screen.` : 'Nothing you wrote is left out.'}
           </p>
         </fieldset>
+      )}
+      {look && (
+        <p className="text-sm flex flex-wrap items-center gap-2" data-testid="speaker-own-look">
+          {look.name} is in our look.
+          <button
+            type="button"
+            className={BTN}
+            disabled={!!busy}
+            onClick={async () => {
+              setBusy('Taking a picture of each page…');
+              const pages = await look.pages(MOST_PICTURES - pictures.length);
+              setBusy('');
+              if (!pages.length) return setSaid('Its pages could not be pictured here. Our look is in the box.');
+              const at = pictures.length;
+              const lines = pages.map((_, i) => `# Page ${i + 1}\n${pictureLine(at + i + 1)}`).join('\n\n');
+              set({
+                ...plan,
+                pictures: [...pictures, ...pages],
+                words: plan.words.includes(look.words) ? plan.words.replace(look.words, lines) : `${plan.words.trimEnd()}\n\n${lines}`,
+              });
+              setLook(null);
+              return setSaid(`${pages.length} pages, just as they were made.`);
+            }}
+          >
+            Show it just as it was made
+          </button>
+        </p>
+      )}
+      {films.length > 0 && (
+        <ul className="space-y-2" data-testid="speaker-films">
+          {films.map((f, i) => {
+            const how = filmsIn(plan.words).find((x) => x.n === i + 1);
+            const play = (k) => (
+              <input
+                type="checkbox"
+                className="w-5 h-5"
+                checked={!!how[k]}
+                onChange={(e) => set({ ...plan, words: playsLike(plan.words, i + 1, f.sound, { ...how, [k]: e.target.checked }) })}
+              />
+            );
+            return (
+              <li key={f.id} className="text-sm border border-[#E8E4DC] p-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <b className="break-words">
+                  {f.sound ? 'Sound' : 'Video'} {i + 1}: {f.name}
+                </b>
+                {how ? (
+                  <>
+                    {!f.sound && <label className="flex items-center gap-2 min-h-[44px]">{play('behind')} Behind the words, over and over</label>}
+                    {!how.behind && <label className="flex items-center gap-2 min-h-[44px]">{play('loop')} Over and over</label>}
+                    {!how.behind && !f.sound && <label className="flex items-center gap-2 min-h-[44px]">{play('silent')} No sound</label>}
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className={BTN}
+                    onClick={() => set({ ...plan, words: `${plan.words.trimEnd()}\n${filmLine(i + 1, { sound: f.sound })}` })}
+                  >
+                    Put it back
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={BTN}
+                  disabled={!!busy}
+                  onClick={confirmThen(`Remove ${f.name} for good?`, async () => {
+                    const r = await io.away(f.id);
+                    if (r.ok) set({ ...plan, films: films.filter((x) => x.id !== f.id), words: withoutFilm(plan.words, i + 1) });
+                    else setSaid(`It was not removed: ${r.reason}`);
+                  })}
+                >
+                  Remove it
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       )}
       {pictures.length > 0 && (
         <ul className="flex flex-wrap gap-2" data-testid="speaker-pictures">
@@ -289,11 +405,19 @@ export default function SpeakerPlans({ signedIn = false, io = PLANS, read = read
   }
   // A lesson on the list says how many pictures it has; they are fetched when it is opened.
   const whole = async (p, then) => {
-    if (!p.has) return then(p);
-    setSaid('Opening its pictures…');
-    const r = await io.pictures(p.id);
+    if (!p.has && !p.films?.length) return then(p);
+    setSaid('Opening its pictures and videos…');
+    const r = p.has ? await io.pictures(p.id) : { ok: true, data: [] };
+    const films = await Promise.all((p.films || []).map(async (f) => ({ ...f, src: await io.film(f.id) })));
     setSaid(r.ok ? '' : `Its pictures did not open: ${r.reason}. The words are here.`);
-    return then({ ...p, pictures: r.ok ? r.data : [], short: !r.ok });
+    if (films.some((f) => !f.src))
+      setSaid(
+        `${films
+          .filter((f) => !f.src)
+          .map((f) => f.name)
+          .join(', ')} did not open. Check the signal and open it again.`
+      );
+    return then({ ...p, pictures: r.ok ? r.data : [], films, short: !r.ok });
   };
   const mine = got?.data?.mine || [];
   const sent = got?.data?.sent || [];

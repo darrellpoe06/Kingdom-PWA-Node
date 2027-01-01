@@ -20,7 +20,10 @@
 #               off is left as they left it.
 #
 # BRAKES.
-#   budget  stamp-gated to one pass per 6 hours, 2 on Wednesdays. Per step:
+#   look    every 15 minutes the pages alone are read (no picture fetched, 30 s
+#           at most). A picture that was not there at the last pass starts a
+#           full pass right then (DR-2666: "grab it as quickly as possible").
+#   budget  else stamp-gated to one pass per 6 hours, 2 on Wednesdays. Per step:
 #           collect 60 s, keep 90 s, read 200 s, file 45 s -- 395 s, under the
 #           480 s each rider gets. The first pass makes the container instead
 #           of reading (280 s), and the next comes 15 minutes later.
@@ -47,13 +50,20 @@ now=$(date +%s)
 last=0
 [ -f "$STAMP" ] && last=$(cat "$STAMP" 2>/dev/null || echo 0)
 case "$last" in ''|*[!0-9]*) last=0 ;; esac
-if [ $((now - last)) -lt "$EVERY_SECONDS" ]; then
-  echo "church-archive: ran $(( (now - last) / 60 )) min ago; next in $(( (EVERY_SECONDS - (now - last)) / 60 )) min"
-  exit 0
-fi
-
 PATH=/usr/local/bin:/opt/bin:/usr/bin:/bin:$PATH; export PATH
 NODE=$(command -v node 2>/dev/null || true)
+SEEN="$STATE/church-site.seen"
+looked=0
+if [ -n "$NODE" ]; then
+  # The quick look. Exit 10 is news; anything else waits for the next full pass.
+  if command -v timeout >/dev/null 2>&1; then ( cd "$REPO" && timeout 30 "$NODE" scripts/church-site-archive-collect.mjs --look "$SEEN" ); else ( cd "$REPO" && "$NODE" scripts/church-site-archive-collect.mjs --look "$SEEN" ); fi
+  looked=$?
+fi
+# A full pass that failed on the same news is tried again in an hour, not every 15 minutes.
+if [ $((now - last)) -lt "$EVERY_SECONDS" ] && { [ "$looked" -ne 10 ] || [ -f "$STATE/church-site.stuck" -a $((now - last)) -lt 3600 ]; }; then
+  echo "church-archive: ran $(( (now - last) / 60 )) min ago; next in $(( (EVERY_SECONDS - (now - last)) / 60 )) min, or as soon as something new is up"
+  exit 0
+fi
 PY=$(command -v python3 2>/dev/null || true)
 if [ -z "$NODE" ] || [ -z "$PY" ]; then
   echo "church-archive: node or python3 not found on the NAS -- nothing done" >&2
@@ -121,8 +131,11 @@ rc=$?
 
 grep -E '^(pages:|pictures:|ARCHIVE-RESULT|PULL-RESULT|CALENDAR-READ|READ-RESULT|read:|not read:|filed:|NOT READ|church-archive:)|::error::' "$LOG" | tail -30
 if [ "$rc" -eq 0 ]; then
+  [ -f "$SEEN.new" ] && mv -f "$SEEN.new" "$SEEN"
+  rm -f "$STATE/church-site.stuck"
   echo "church-archive: OK"
 else
+  touch "$STATE/church-site.stuck"
   echo "church-archive: FAILED (exit $rc) -- see $LOG" >&2
 fi
 exit "$rc"

@@ -17,7 +17,7 @@ const T = (raw) => readThing({ kind: 'event', id: raw.title, ...raw });
 const days = (t, a, b) => occurrences(t, a, b).map((o) => o.on);
 
 import { existsSync } from 'node:fs';
-import { BISHOP, SEAL, faceOf } from '../lib/live-calendar.js';
+import { BISHOP, SEAL, SUNDAY as BASIC, SUNDAYS, faceOf } from '../lib/live-calendar.js';
 
 describe('a service that runs past midnight', () => {
   const at = (ends_at) => readThing({ kind: 'event', id: 'n', title: 'Watch Night', starts_at: '2027-01-01T04:30:00Z', ends_at });
@@ -171,7 +171,7 @@ describe('who sees what, and what runs into what', () => {
   });
   it('each app holds its own, and TLC nothing but its own practice dates', () => {
     const all = Object.keys(cal.KINDS).map((kind) => readThing({ kind, id: kind, title: kind, day: '2027-01-03' }));
-    expect(all.filter(cal.onlyTlc)).toEqual([]);
+    expect(all.filter(cal.onlyTlc).map((t) => t.kind)).toEqual(['practice']);
     expect(all.filter(cal.onlyHomes).every((t) => t.group === 'homes')).toBe(true);
     expect(all.filter(cal.onlyChurch).some((t) => ['money', 'homes', 'ours'].includes(t.group))).toBe(false);
     expect([T({ title: 'x', day: '2027-01-03', area: 'tlc' })].filter(cal.onlyTlc)).toHaveLength(1);
@@ -509,9 +509,13 @@ describe('a flyer is on its day', () => {
     const SUNDAY = { kind: 'weekly', group: 'church', title: 'Sunday Worship', clock: '11:00', picture: '' };
     const cuts = { kind: 'church-event', group: 'church', title: 'Haircuts', clock: '12:30', picture: 'cuts.jpg' };
     const guest = { kind: 'church-event', group: 'church', title: 'Pastor Guest', clock: '11:00', picture: 'guest.jpg' };
-    expect(faceOf(SUNDAY, [SUNDAY, cuts])).toBe(BISHOP);
+    expect(faceOf(SUNDAY, [SUNDAY, cuts])).toBe(BASIC); // Bishop Gwin is speaking: the flyer the church always uses (DR-2666)
+    expect(faceOf({ ...SUNDAY, on: '2026-12-20' }).alt).toContain('Pastor Ken McCray');
+    expect(faceOf({ ...SUNDAY, title: 'Bible Study' })).toBe(BISHOP);
+    expect(BISHOP.src).toContain('1200'); // the whole picture, not the close crop
+    for (const f of [BASIC.src, ...Object.keys(SUNDAYS).map((d) => `/lovecorner/sundays/${d}.webp`)]) expect(existsSync(`public${f}`), f).toBe(true);
     expect(faceOf(SUNDAY, [SUNDAY, cuts, guest]).src).toBe('guest.jpg');
-    expect(faceOf(SUNDAY, [SUNDAY, { ...guest, off: true }])).toBe(BISHOP);
+    expect(faceOf(SUNDAY, [SUNDAY, { ...guest, off: true }])).toBe(BASIC);
     expect(faceOf(cuts, []).src).toBe('cuts.jpg');
     expect(faceOf({ kind: 'church-event', group: 'church', title: 'Office closed', picture: '' })).toBe(SEAL);
     expect(faceOf({ kind: 'bill', group: 'money', title: 'Rent', picture: '' })).toBeNull();

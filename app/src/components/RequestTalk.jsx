@@ -114,7 +114,7 @@ export default function RequestTalk({ id, words = '', where = '', io = TALK, led
     setLooking(false);
     if (kind === 'go') setSaid('It is first in line to be built, with everything said here.');
     if (kind === 'hold') setSaid('It waits. It stays on the build list and is not rushed.');
-    if (kind === 'go' || kind === 'hold') changed();
+    if (kind === 'go' || kind === 'hold') changed(kind);
     else if (kind !== 'say') await answer(kind, line, r.data.talk);
   };
   const waits = !busy && stillWaiting(talk);

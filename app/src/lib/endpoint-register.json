@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 466,
+    "tables": 469,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -2071,7 +2071,7 @@
       "table": "feedback",
       "definedIn": "infra/supabase/schema-v1.sql",
       "rls": true,
-      "policies": 3
+      "policies": 4
     },
     {
       "table": "food_entries",
@@ -2932,6 +2932,12 @@
       "policies": 2
     },
     {
+      "table": "rent_late_fees_forgiven",
+      "definedIn": "infra/supabase/migrations-auto/0502-the-fifth-is-the-last-day.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
       "table": "rent_payee",
       "definedIn": "infra/supabase/migrations-auto/0262-rent-is-reported-the-way-it-is-paid-and-every-change-keeps-its-time.sql",
       "rls": true,
@@ -3098,6 +3104,18 @@
       "definedIn": "infra/supabase/migrations-auto/0092-moore-showcase.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "speaker_plan_film_parts",
+      "definedIn": "infra/supabase/migrations-auto/0501-a-speakers-videos-come-too.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "speaker_plan_films",
+      "definedIn": "infra/supabase/migrations-auto/0501-a-speakers-videos-come-too.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "speaker_plan_pictures",

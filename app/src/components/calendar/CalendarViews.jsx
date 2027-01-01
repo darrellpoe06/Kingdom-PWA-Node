@@ -25,7 +25,16 @@ import { BTN, RING } from '../wall/wall-look.js';
 import { flags, timeWords } from './CalendarThing.jsx';
 
 // Each group has its own mark, and its name is always beside it, so nothing is told by color alone. True red is never used (DR-0099).
-const COLOR = { church: '#2F5D50', ours: '#1A1815', money: '#8A5A00', homes: '#1F4E79', projects: '#5B3F8C', classes: '#0B6B6B' };
+const COLOR = {
+  church: '#2F5D50',
+  ours: '#1A1815',
+  money: '#8A5A00',
+  homes: '#1F4E79',
+  projects: '#5B3F8C',
+  classes: '#0B6B6B',
+  orders: '#8A2F5B',
+  practice: '#3A5A1C',
+};
 const look = (o) => ({ borderLeft: `6px ${o.team ? 'dashed' : 'solid'} ${COLOR[o.group]}` });
 const faded = (o) => (o.off || o.done ? 'line-through' : '');
 
@@ -109,7 +118,7 @@ export function DayCards({ list, day, onPick, empty = 'Nothing on this day.' }) 
                   loading="lazy"
                   decoding="async"
                   data-face={faces[i].kind}
-                  className={`block w-full h-64 bg-[#1A1815] ${{ flyer: 'object-contain', person: 'object-cover object-top', seal: 'object-contain p-6' }[faces[i].kind]}`}
+                  className={`block w-full h-64 ${faces[i].kind === 'person' ? 'bg-[#4E4E50]' : 'bg-[#1A1815]'} ${{ flyer: 'object-contain', person: 'object-contain', seal: 'object-contain p-6' }[faces[i].kind]}`}
                 />
               ) : (
                 <span

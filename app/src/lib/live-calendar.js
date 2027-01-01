@@ -42,6 +42,10 @@ export const KINDS = Object.freeze({
   task: { group: 'projects', words: 'Task', from: 'Projects', open: { view: 'projects' } },
   build: { group: 'projects', words: 'Build', from: 'Dev/Ops', open: { view: 'opportunities' } },
   class: { group: 'classes', words: 'Class', from: 'Classes' },
+  order: { group: 'orders', words: 'Order', from: 'Moore Divahs' },
+  practice: { group: 'practice', words: 'Practice', from: 'TLC Therapy Solutions' },
+  payday: { group: 'money', words: 'Money coming in', from: 'Money', open: { view: 'books' } },
+  goal: { group: 'money', words: 'Goal', from: 'Money', open: { view: 'books' } },
 });
 export const GROUPS = Object.freeze({
   church: 'Church',
@@ -50,6 +54,8 @@ export const GROUPS = Object.freeze({
   homes: 'Homes',
   projects: 'Projects',
   classes: 'Classes',
+  orders: 'Orders',
+  practice: 'Practice',
 });
 export const REPEATS = Object.freeze({
   none: 'Does not repeat',
@@ -271,9 +277,10 @@ export function happening(things, services, from, to, announced = []) {
 export const onDay = (list, day) => list.filter((o) => o.on <= day && o.ends >= day);
 
 /** What the person asked to see. `who`: all, everybody (what the whole church or house sees), team (behind the scenes), me (where I am serving, or a plan of mine). */
-export function choose(list, { who = 'all', groups = [], area = '', inst = '' } = {}) {
+export function choose(list, { who = 'all', groups = [], area = '', inst = '', apps = [] } = {}, appOf = appFor()) {
   return list.filter(
     (o) =>
+      (!apps.length || apps.includes(appOf(o))) &&
       (who === 'all' || (who === 'team' ? o.team : who === 'me' ? o.me : !o.team)) &&
       (!groups.length || groups.includes(o.group)) &&
       (!area || o.area === area) &&
@@ -462,8 +469,25 @@ export const isChurchPlace = (p) => p.kind === 'church';
 const marked = (area) => (t) => t.kind === 'event' && t.area === area;
 export const notChurch = (p) => p.kind !== 'church';
 export const onlyHomes = (t) => t.group === 'homes' || marked('properties')(t);
-export const onlyMoore = (t) => t.kind === 'class' || marked('moore')(t);
-export const onlyTlc = marked('tlc');
+export const onlyMoore = (t) => t.kind === 'class' || t.kind === 'order' || marked('moore')(t);
+export const onlyTlc = (t) => t.kind === 'practice' || marked('tlc')(t);
+
+/** The apps, as they are picked on the calendar (DR-2663). What a person sees of each is still only what its own rules let them read. */
+export const APPS = Object.freeze({
+  poetech: 'PoeTech',
+  church: 'The Love Corner',
+  properties: 'Poe Properties',
+  tlc: 'TLC Therapy Solutions',
+  moore: 'Moore Divahs',
+});
+const KIND_APP = { church: 'church', landlord: 'properties', 'therapy-practice': 'tlc' };
+/** Which app a place is: the church, the homes, the practice, Moore Divahs, or PoeTech. */
+export const appOfPlace = (p) => KIND_APP[p.kind] || (/\bmoore\b/i.test(p.name) ? 'moore' : 'poetech');
+/** Which app a thing comes from: what it is first, then whose it is. */
+export function appFor(places = []) {
+  const at = new Map(places.map((p) => [p.instance, appOfPlace(p)]));
+  return (t) => t.app || (onlyChurch(t) ? 'church' : onlyHomes(t) ? 'properties' : onlyTlc(t) ? 'tlc' : onlyMoore(t) ? 'moore' : at.get(t.inst) || 'poetech');
+}
 
 /** What is wrong with what was typed, in plain words, or ''. */
 export function whatIsMissing(f, { church = false, all = true } = {}) {
@@ -479,18 +503,34 @@ export function whatIsMissing(f, { church = false, all = true } = {}) {
 }
 export { addDays, dayOfWeek, monthGrid, partsOf, weekStart };
 
-// A service or a church day with no flyer of its own is never a blank card (DR-2645). The Bishop's own portrait stands for the
-// services, as it does for the Institute; the church's seal for the rest of the church's days.
+// A service or a church day with no flyer of its own is never a blank card (DR-2645). A Sunday shows the flyer the office made for who is
+// speaking; with none, Bishop Gwin is, and it is the flyer the church always uses for its Sunday service, whole, never a close crop of his
+// face (DR-2666). Bible Study and the rest of the services show his whole portrait, and the church's seal stands for the church's other days.
 const SITE = `${import.meta.env?.BASE_URL || '/'}lovecorner/`;
-export const BISHOP = Object.freeze({ src: `${SITE}bishop-lloyd-e-gwin-800.jpg`, alt: 'Bishop Lloyd E. Gwin, Senior Pastor', kind: 'person' });
+export const BISHOP = Object.freeze({ src: `${SITE}bishop-lloyd-e-gwin-1200.jpg`, alt: 'Bishop Lloyd E. Gwin, Senior Pastor', kind: 'person' });
+/** The office's own flyers, sent with its weekly emails, by the Sunday each was made for. One made later comes from the calendar itself. */
+export const SUNDAYS = Object.freeze({
+  '2026-10-18': 'Pastor Ken McCray, guest speaker',
+  '2026-11-01': '80th Church Anniversary and Community Day',
+  '2026-11-15': 'Battle Cry Sunday, in honor of Veterans Day',
+  '2026-11-22': 'Evangelist JaDawn Bryant, guest speaker, and Phil Bryant, guest artist',
+  '2026-11-29': 'Senior Assistant Pastor James Harden, morning message',
+  '2026-12-20': 'Church Sweater Sunday, Pastor Ken McCray, guest speaker',
+});
+export const SUNDAY = Object.freeze({
+  src: `${SITE}sundays/sunday-worship-service.webp`,
+  alt: 'Sunday Worship Service at 11:00 AM with Senior Bishop Lloyd E. Gwin, in person and online',
+  kind: 'flyer',
+});
+const sundayOf = (day) => (SUNDAYS[day] ? { src: `${SITE}sundays/${day}.webp`, alt: `Sunday Worship Service flyer: ${SUNDAYS[day]}`, kind: 'flyer' } : SUNDAY);
 export const SEAL = Object.freeze({ src: `${SITE}love-corner-experience-logo-512.png`, alt: '', kind: 'seal' });
 
-/** Pure. The picture a card shows: its own flyer; else, for a service, the flyer of whatever is set for that same hour (a guest); else the Bishop. */
+/** Pure. The picture a card shows: its own flyer; else, for a service, the flyer of whatever is set for that same hour (a guest); else that Sunday's own; else the Bishop. */
 export function faceOf(o, sameDay = []) {
   if (o.picture) return { src: o.picture, alt: `Flyer for ${o.title}`, kind: 'flyer' };
   if (o.kind === 'weekly') {
     const guest = sameDay.find((x) => x.kind === 'church-event' && x.picture && !x.off && x.clock && x.clock === o.clock);
-    return guest ? { src: guest.picture, alt: `Flyer for ${guest.title}`, kind: 'flyer' } : BISHOP;
+    return guest ? { src: guest.picture, alt: `Flyer for ${guest.title}`, kind: 'flyer' } : /sunday worship/i.test(o.title) ? sundayOf(o.on || o.day) : BISHOP;
   }
   return o.group === 'church' ? SEAL : null;
 }

@@ -1,31 +1,32 @@
-// One Speak button for whatever box a person is in, in every app (DR-2649). Typing stays just as it was; this only adds speaking.
+// A small quiet mic beside whatever box a person is in, in every app (DR-2649, DR-2661). It waits to be pressed and never listens by itself.
 import React, { useEffect, useRef, useState } from 'react';
 import { useVoiceDictation } from '../lib/voice-dictation.js';
 import { boxName, mayBeSpoken, putWords, staysHere } from '../lib/speak-anywhere.js';
 import UiIcon from './UiIcon.jsx';
 
-/** How far the bottom of what can be seen is from the bottom of the page: the height of the keyboard. */
-function useKeyboard() {
-  const [up, setUp] = useState(0);
+/** Where the quiet little mic goes: on the line just above the box, at its right end, off what is being typed (DR-2661). */
+function usePlace(box) {
+  const [at, setAt] = useState(null);
   useEffect(() => {
-    const v = window.visualViewport;
-    if (!v) return undefined;
-    const look = () => setUp(Math.max(0, Math.round(window.innerHeight - v.height - v.offsetTop)));
-    look();
-    v.addEventListener('resize', look);
-    v.addEventListener('scroll', look);
-    return () => {
-      v.removeEventListener('resize', look);
-      v.removeEventListener('scroll', look);
+    if (!box) return setAt(null);
+    const look = () => {
+      const r = box.getBoundingClientRect();
+      setAt({ top: Math.max(4, Math.round(r.top) - 36), left: Math.max(4, Math.min(window.innerWidth - 44, Math.round(r.right) - 40)) });
     };
-  }, []);
-  return up;
+    look();
+    const views = [window, window.visualViewport].filter(Boolean);
+    for (const v of views) for (const e of ['resize', 'scroll']) v.addEventListener(e, look, true);
+    return () => {
+      for (const v of views) for (const e of ['resize', 'scroll']) v.removeEventListener(e, look, true);
+    };
+  }, [box]);
+  return at;
 }
 
 export default function SpeakAnywhere() {
   const [box, setBox] = useState(null);
   const target = useRef(null);
-  const up = useKeyboard();
+  const at = usePlace(box);
   const mic = useVoiceDictation({ onTranscript: (t) => target.current && putWords(target.current, t), hereOnly: staysHere });
   const live = useRef(mic);
   live.current = mic;
@@ -54,16 +55,11 @@ export default function SpeakAnywhere() {
       document.removeEventListener('focusout', out);
     };
   }, []);
-  if (!mic.supported || !box || (!box.isConnected && !mic.listening)) return null;
+  if (!mic.supported || !box || !at || (!box.isConnected && !mic.listening)) return null;
   const name = boxName(box).replace(/\s+/g, ' ').trim().slice(0, 60);
   const words = mic.listening ? mic.interim || (mic.nothingHeard ? 'Nothing heard yet' : 'Listening') : mic.error;
   return (
-    <div className="fixed right-3 z-[2147483000] flex flex-col items-end gap-1 pointer-events-none" style={{ bottom: up + 64 }}>
-      {words && (
-        <p role="status" className="ml-16 bg-white text-[#1A1815] border border-[#1A1815] px-3 py-2 text-sm">
-          {words.slice(-120)}
-        </p>
-      )}
+    <div className="fixed z-[2147483000] pointer-events-none" style={{ top: at.top, left: at.left }}>
       <button
         type="button"
         onPointerDown={(e) => e.preventDefault()}
@@ -71,12 +67,21 @@ export default function SpeakAnywhere() {
         onClick={mic.toggle}
         aria-pressed={mic.listening}
         aria-label={mic.listening ? 'Stop listening' : `Speak${name ? ` for ${name}` : ''}, or keep typing`}
-        className={`pointer-events-auto min-h-[48px] px-4 inline-flex items-center gap-2 text-sm font-bold border-2 shadow-lg focus:outline focus:outline-2 focus:outline-offset-2 ${
-          mic.listening ? 'bg-[#1A1815] text-white border-white' : 'bg-white text-[#1A1815] border-[#1A1815]'
+        className={`pointer-events-auto relative w-9 h-9 inline-flex items-center justify-center rounded-full after:absolute after:-inset-1 focus:outline focus:outline-2 ${
+          mic.listening ? 'bg-[#7A1F1F] text-white' : 'bg-white text-[#5A5751] border border-[#E8E4DC]'
         }`}
       >
-        <UiIcon name={mic.listening ? 'stop' : 'mic'} /> {mic.listening ? 'Stop' : 'Speak'}
+        <UiIcon name={mic.listening ? 'stop' : 'mic'} />
       </button>
+      {words && (
+        <p
+          role="status"
+          className="absolute right-full top-0 mr-2 w-max bg-white text-[#1A1815] border border-[#1A1815] px-3 py-2 text-sm"
+          style={{ maxWidth: '60vw' }}
+        >
+          {words.slice(-120)}
+        </p>
+      )}
     </div>
   );
 }

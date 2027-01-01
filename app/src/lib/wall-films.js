@@ -7,7 +7,7 @@ export const BIGGEST = 500 * PIECE;
 const KEPT = 'poetech-keep-church-films'; // the app's own updates leave this one alone (sw.js KEEP_PREFIX)
 const TRIES = 4;
 
-const ask = async (fn, args) => {
+export const ask = async (fn, args) => {
   for (let n = 1; ; n++) {
     try {
       const { data, error } = await supabase.rpc(fn, args);
@@ -53,7 +53,7 @@ export function lookAt(file, doc = document) {
     v.src = src;
   });
 }
-const words64 = (blob) =>
+export const words64 = (blob) =>
   new Promise((done, no) => {
     const f = new FileReader();
     f.onload = () => done(String(f.result).split(',')[1] || '');

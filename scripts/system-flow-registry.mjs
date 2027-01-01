@@ -1553,6 +1553,12 @@ const NODES = [
     ],
     seeds: [], ends: 'The video plays on the wall inside its part of the service.',
   }),
+  app('app/src/lib/speaker-films.js', {
+    id: 'speaker-films', name: 'A speaker’s own videos and sound (DR-2660)', purpose: 'A speaker’s video goes up a piece at a time from any phone, and plays on their slide or behind their words.',
+    reads: [{ res: 'db:speaker_plan_films', token: "'speaker_film'" }, { res: 'db:speaker_plan_film_parts', token: 'p_n: n' }],
+    writes: [{ res: 'db:speaker_plan_films', token: "'speaker_film_begins'" }, { res: 'db:speaker_plan_film_parts', token: "'speaker_film_part'" }],
+    seeds: [], ends: 'It plays when the speaker’s lesson is presented.',
+  }),
   app('app/src/lib/service-clock.js', {
     id: 'service-clock', name: 'A clock for every service (DR-2570)', purpose: 'The wall counts down to each service, the speaker sees the time left, and what each one took is kept beside what was given.',
     reads: [{ res: 'db:church_clocks', token: "from('church_clocks')" }],
@@ -1626,7 +1632,7 @@ const NODES = [
   }),
   app('app/src/components/SpeakerPlans.jsx', {
     id: 'speaker-plans', name: 'A speaker brings their lesson (DR-2549)', purpose: 'Anyone who speaks writes or uploads a lesson, sees it as the room will, and sends it; the church opens it at the stage with its scriptures lined up.',
-    reads: [{ res: 'db:speaker_plans', token: "'speaker_plans_here'" }, { res: 'db:speaker_plan_pictures', token: "'speaker_plan_pictures_of'" }], writes: [{ res: 'db:speaker_plans', token: "'speaker_plan_keep'" }, { res: 'db:speaker_plan_pictures', token: "'speaker_plan_look'" }],
+    reads: [{ res: 'db:speaker_plans', token: "'speaker_plans_here'" }, { res: 'db:speaker_plan_pictures', token: "'speaker_plan_pictures_of'" }], writes: [{ res: 'db:speaker_plans', token: "'speaker_plan_keep'" }, { res: 'db:speaker_plan_pictures', token: "'speaker_plan_look'" }, { res: 'db:speaker_plan_films', token: "'speaker_film_away'" }],
     ends: 'The one who sent it, or those who run the wall, present it from the same page.',
   }),
   app('app/src/components/RequestTalk.jsx', {
@@ -2496,6 +2502,21 @@ const NODES = [
     ],
     seeds: ['record-clock'],
   }),
+  app('app/src/modules/properties/RentBill.jsx', {
+    id: 'rent-bill', name: 'One month of rent, line by line, with its late fee',
+    purpose: 'Rent, the late fee after the 5th, what was paid and what is owed, worked out in one place for us and the tenant; the owner sets or forgives the fee (DR-2662).',
+    reads: [
+      { res: 'db:rental_tenancies', file: 'app/src/modules/properties/rent-bill.js', token: "'rent_bill'" },
+      { res: 'db:rent_records', file: 'app/src/modules/properties/rent-bill.js', token: "'rent_bill'" },
+      { res: 'db:rent_late_fees_forgiven', file: 'app/src/modules/properties/rent-bill.js', token: "'rent_bill'" },
+    ],
+    writes: [
+      { res: 'db:rental_tenancies', file: 'app/src/modules/properties/rent-bill.js', token: "'set_late_fee'" },
+      { res: 'db:rent_late_fees_forgiven', file: 'app/src/modules/properties/rent-bill.js', token: "'forgive_late_fee'" },
+    ],
+    seeds: [],
+    ends: 'A tenant reads what is owed and pays it; the owner reads it and may forgive the fee.',
+  }),
   // The door keeps its money (DR-0903): the family records money received on
   // the door, tenant or none, on the day it came; door_money_months sums each
   // asset under the reader's RLS for the Rent tab, door header and board.
@@ -3334,6 +3355,8 @@ const RESOURCES = {
   'device:family-key': { label: 'the family key on this device' },
   'code:lessons': { label: 'lessons written into the classes' },
   'db:lesson_versions': { label: 'every writer\u2019s version of a teaching, gated and kept (DR-0669)' },
+  'db:speaker_plan_film_parts': { label: 'the pieces a speaker’s video is sent and read in (DR-2660)' },
+  'db:speaker_plan_films': { label: 'the videos and sound in a speaker’s lesson, and their pieces (DR-2660)' },
   'db:speaker_plan_pictures': { label: 'the pictures in a speaker’s lesson, seen by whoever may read that lesson (DR-2660)' },
   'db:speaker_plans': { label: 'lessons speakers wrote or uploaded, theirs until they send them (DR-2549)' },
   'db:request_talk': { label: 'what was said about one request before it is built (DR-2548)' },

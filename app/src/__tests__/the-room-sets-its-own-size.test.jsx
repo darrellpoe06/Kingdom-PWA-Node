@@ -132,12 +132,12 @@ describe('the slide reads the room s size', () => {
     const sizes = s.match(/fontSize: [^,\n]+/g) || [];
     expect(sizes.length).toBeGreaterThan(10);
     for (const decl of sizes) {
-      expect(decl).toContain('SLIDE_FS(');
+      expect(decl).toMatch(/(?:SLIDE|SMALL)_FS\(/); // the smallest words have a dial of their own on top of it (DR-2660)
     }
     // The helper multiplies, and defaults to 1 so an unset ancestor is a no-op.
-    expect(s).toMatch(/calc\(\$\{clampExpr\} \* var\(--slide-scale, 1\)\)/);
+    expect(s).toMatch(/calc\(\$\{clampExpr\} \* var\(--slide-scale, 1\) \* var\(--room-fit, 1\)\)/);
     // The responsive floor and ceiling survive — the slide still answers the screen.
-    expect(s).toMatch(/SLIDE_FS\('clamp\(36px, 6vw, 96px\)'\)/);
+    expect(s).toMatch(/SLIDE_FS\('clamp\(32px, 5vw, 84px\)'\)/);
   });
 
   it('a rendered slide carries the multiplier in its own font sizes', () => {
@@ -309,7 +309,7 @@ describe('the second display carries the room s size too', () => {
     // ...and named in the broadcast effect so the change does not wait for the
     // next slide. A speaker enlarges the words because the back row cannot read
     // THIS one.
-    expect(s).toMatch(/\[idx, age, reveal, slideSize\.scale, word, wordMode, stood, sendCurrent\]/);
+    expect(s).toMatch(/\[idx, age, reveal, slideSize\.scale, small, word, wordMode, stood, sendCurrent\]/);
   });
 
   it('the projector applies it, and a slide without one renders exactly as before', () => {

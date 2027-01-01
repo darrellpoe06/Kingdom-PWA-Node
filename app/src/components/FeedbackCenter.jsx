@@ -31,6 +31,7 @@ import { OPPORTUNITY_LIBRARY } from '../lib/opportunity-capacity.js';
 import UiIcon from './UiIcon.jsx';
 import RequestTalk from './RequestTalk.jsx';
 import { setFeedbackTriage, triageLabel } from '../lib/feedback-loop.js';
+import { WHERE, boardNotes, deleteNote, settleDoorNote, whereOf } from '../lib/feedback-board.js';
 import { markArrivalsSeen, SCREEN_KINDS } from '../lib/arrivals.js';
 import supabase from '../lib/supabase.js';
 
@@ -790,13 +791,19 @@ export function categorizeBoard(feedback = [], ledger = decisionLedger()) {
   return byId;
 }
 
-export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, deleteFeedback, triageDeps = null, ledger: given = null, fetchImages = null, talkIo = null }) {
+export function FeedbackPromotePanel({ feedback: sent = [], addProject, addIncident, deleteFeedback, triageDeps = null, ledger: given = null, fetchImages = null, talkIo = null }) {
   const ledger = useDecisionLedger(given);
   // THE LOOP CLOSES HERE (DR-0616): every move a steward makes is written to
-  // the note's row, and the sender's receipt reads it. `triaged` shows the move
-  // at once while the realtime refresh catches up.
+  // the note's row, and the sender's receipt reads it. `triaged` lays the move
+  // over the note at once, so it leaves the list it was in and every line about
+  // it is the new one, while the realtime refresh catches up (DR-2664).
   const [triaged, setTriaged] = React.useState({});
+  const [gone, setGone] = React.useState(() => new Set());
   const [triageSaid, setTriageSaid] = React.useState('');
+  const settled = (f, status, notes, words) => {
+    setTriaged((t) => ({ ...t, [f.id]: { status, notes } }));
+    setTriageSaid(`Marked "${triageLabel(status)}". It is under ${WHERE[whereOf(status)]} now. ${words || 'The sender sees it on their receipt.'}`);
+  };
   const triage = async (f, status, askWhy = '', optional = false) => {
     let notes = '';
     if (askWhy) {
@@ -805,18 +812,24 @@ export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, d
       notes = said || '';
       if (!notes.trim() && !optional) { setTriageSaid('Not changed: a reason is needed so the sender is told why.'); return; }
     }
-    const res = await setFeedbackTriage({ ...(triageDeps || { supabase }), id: f.id, status, notes });
-    if (res.ok) {
-      setTriaged((t) => ({ ...t, [f.id]: status }));
-      setTriageSaid(`Marked "${triageLabel(status)}". The sender sees it on their receipt.`);
-    } else {
-      setTriageSaid(`Not saved (${res.reason}).`);
-    }
+    const deps = triageDeps || { supabase };
+    const res = f.source === 'door' ? await settleDoorNote({ ...deps, id: f.id, status, notes }) : await setFeedbackTriage({ ...deps, id: f.id, status, notes });
+    if (res.ok) settled(f, status, notes.trim());
+    else setTriageSaid(`Not saved (${res.reason}).`);
   };
-  const statusOf = (f) => triaged[f.id] || f.triageStatus || 'new';
+  const remove = async (f) => {
+    const res = await deleteNote({ ...(triageDeps || { supabase }), note: f });
+    if (!res.ok) { setTriageSaid(`Not deleted (${res.reason}).`); return; }
+    if (deleteFeedback) deleteFeedback(f.id);
+    setGone((g) => new Set(g).add(f.id));
+    setTriageSaid('Deleted.');
+  };
   const [intakeFilter, setIntakeFilter] = React.useState('people');
+  const [where, setWhere] = React.useState('waiting');
+  const feedback = React.useMemo(() => boardNotes(sent, { triaged, gone, areaName: feedbackAreaName }), [sent, triaged, gone]);
+  const statusOf = (f) => f.triageStatus || 'new';
   const board = React.useMemo(() => categorizeBoard(feedback, ledger), [feedback, ledger]);
-  if (!feedback || feedback.length === 0) return null;
+  if (!sent || sent.length === 0) return null;
   const counts = categoryCounts([...board.values()].map((b) => b.cat));
   const people = feedback.length - counts.signal;
   const inFilter = (f) => {
@@ -824,11 +837,13 @@ export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, d
     if (!c) return intakeFilter === 'people';
     return intakeFilter === 'people' ? c.cat.category !== 'signal' : c.cat.category === intakeFilter;
   };
-  const sorted = [...feedback].filter(inFilter).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const picked = [...feedback].filter(inFilter).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const machine = intakeFilter === 'signal'; // the machine's counts wait on nobody
+  const sorted = machine ? picked : picked.filter((f) => whereOf(statusOf(f)) === where);
   // Staleness made legible (DR-0120 / P30): a queue is WORKED, not stored.
-  // When items have waited past the threshold, the queue says so at the top —
-  // an unworked queue must never look fine.
-  const freshness = queueFreshness(sorted);
+  // When items have waited past the threshold, the queue says so at the top,
+  // and only what is still waiting on us is counted.
+  const freshness = queueFreshness(machine ? [] : picked.filter((f) => whereOf(statusOf(f)) === 'waiting'));
 
   const promoteToProject = (f) => {
     const name = `${f.area || 'Feedback'}: ${feedbackSummary(f)}`;
@@ -922,7 +937,18 @@ export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, d
           })}
         </div>
       </div>
+      {!machine && (
+        <div className="flex flex-wrap gap-1.5 mb-2" role="group" aria-label="Where the notes stand">
+          {Object.entries(WHERE).map(([k, label]) => (
+            <button key={k} type="button" aria-pressed={where === k} onClick={() => setWhere(k)} data-testid={`where-${k}`}
+              className={`min-h-[44px] px-3 text-sm font-semibold border border-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838] ${where === k ? 'bg-[#1A1815] text-[#FAF8F4]' : 'bg-white text-[#1A1815]'}`}>
+              {label} ({picked.filter((f) => whereOf(statusOf(f)) === k).length})
+            </button>
+          ))}
+        </div>
+      )}
       <Queue
+        emptyState={<p className="border border-[#E8E4DC] bg-white p-3 text-sm text-[#1A1815]" data-testid="queue-empty">{where === 'waiting' ? 'Nothing is waiting on us here.' : 'Nothing here.'}</p>}
         title="Feedback Log · Promote queue"
         subtitle="Focused item is in full detail at top. Browse the rest below and click any card to bring it into focus."
         emoji={<UiIcon name="chat" />}
@@ -987,7 +1013,8 @@ export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, d
               if (n === 0) return null;
               return <FeedbackScreenshots id={f.id} count={n} initial={imgs} {...(fetchImages ? { fetchImages } : {})} />;
             })()}
-            <RequestTalk key={f.id} quiet id={f.id} where={f.area || ''} words={[f.whatsWorking, f.whatsNot, f.whatsMissing].filter(Boolean).join('\n')} {...(talkIo ? { io: talkIo } : {})} />
+            <RequestTalk key={f.id} quiet id={f.id} where={f.area || ''} words={[f.whatsWorking, f.whatsNot, f.whatsMissing].filter(Boolean).join('\n')} {...(talkIo ? { io: talkIo } : {})}
+              changed={(kind) => kind === 'go' && settled(f, 'promoted', '', 'It is first in line to be built, with everything said here.')} />
           </div>
         )}
         renderCard={(f) => {
@@ -1023,7 +1050,7 @@ export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, d
           { label: 'Fixed', onClick: (f) => triage(f, 'fixed', 'What changed? The sender reads this.', true), color: '#5A6E3D' },
           { label: 'Need more info', onClick: (f) => triage(f, 'needs-info', 'What do you need from the sender? They will read this.'), color: '#8B6F47' },
           { label: 'Decline', onClick: (f) => triage(f, 'declined', 'Why is this not changing? The sender will read this.'), color: '#5A5751' },
-          { label: '× Delete', onClick: (f) => { if (confirm('Delete this feedback? It will be removed from the queue but any projects/incidents/changes you already created from it remain.')) deleteFeedback(f.id); }, secondary: true },
+          { label: '× Delete', onClick: (f) => { if (confirm('Delete this note for good? Anything already made from it stays.')) remove(f); }, secondary: true },
         ]}
       />
     </div>

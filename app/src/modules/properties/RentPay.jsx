@@ -19,6 +19,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { boundedRead } from '../../lib/bounded-read.js';
 import { PayHere, PayHereSwitch } from './OnlineRent.jsx';
+import { loadBill } from './rent-bill.js';
 import { loadPayeeForTenancy, loadRentPayee, saveRentPayee } from './cloud.js';
 import {
   PAY_METHODS, methodsOffered, payLink, payInstruction, rentDue, buildRentReport, dollars,
@@ -47,7 +48,15 @@ const localDay = (d = new Date()) => {
 export function PayRent({ tenancy, rent = [], onReport, openUrl = (u) => window.open(u, '_blank', 'noopener') }) {
   const [payee, setPayee] = useState(undefined);
   const [period, setPeriod] = useState(() => localDay().slice(0, 7));
-  const due = useMemo(() => rentDue({ monthlyRent: tenancy?.monthly_rent, rent, period }), [tenancy, rent, period]);
+  // The late fee is part of what is owed once it is on the bill (DR-2662).
+  const [fee, setFee] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setFee(0);
+    boundedRead(loadBill(tenancy?.id, period), READ_MS).then((r) => { if (live && r.ok) setFee(Number(r.bill.fee) || 0); });
+    return () => { live = false; };
+  }, [tenancy, rent, period]);
+  const due = useMemo(() => rentDue({ monthlyRent: tenancy?.monthly_rent, rent, period, fee }), [tenancy, rent, period, fee]);
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState('');
   const [promisedOn, setPromisedOn] = useState('');
@@ -110,7 +119,7 @@ export function PayRent({ tenancy, rent = [], onReport, openUrl = (u) => window.
       <h3 className="text-[0.625rem] uppercase tracking-[0.25em] font-semibold text-[#2F5D50] mb-2">I&apos;m paying rent</h3>
       <p className="text-sm text-[#1A1815] mb-2" style={serif} data-testid="rent-due">
         {due.due > 0
-          ? (due.remaining > 0 ? `${period}: ${dollars(due.due)} due, ${dollars(due.paid)} recorded, ${dollars(due.remaining)} left.` : `${period}: paid in full (${dollars(due.paid)}).`)
+          ? (due.remaining > 0 ? `${period}: ${dollars(due.due)} due${fee > 0 ? ` (rent ${dollars(tenancy?.monthly_rent)} + late fee ${dollars(fee)})` : ''}, ${dollars(due.paid)} recorded, ${dollars(due.remaining)} left.` : `${period}: paid in full (${dollars(due.paid)}).`)
           : `${period}: no monthly rent is on record for this door.`}
       </p>
       <div className="flex flex-wrap items-end gap-2 mb-2">
