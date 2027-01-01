@@ -2071,7 +2071,7 @@
       "table": "feedback",
       "definedIn": "infra/supabase/schema-v1.sql",
       "rls": true,
-      "policies": 3
+      "policies": 4
     },
     {
       "table": "food_entries",
