@@ -35,11 +35,56 @@ MONTHS = [m.lower() for m in calendar.month_name]
 TIME = r"\d{1,2}:\d{2}\s?[AP]M"
 # The weekly services are on the calendar already, from the church's own record.
 STANDING = re.compile(
-    r"^(worship|(the )?love corner worship|rap bible study|bible study|rap)$", re.IGNORECASE
+    r"^(worship|(the )?love corner worship|rap bible study|bible study|rap)$",
+    re.IGNORECASE,
 )
 KEEP = {"na", "tlc", "rap", "ed", "bg", "ii", "iii", "ymca", "emeg", "e-meg", "cogic"}
 SMALL = {"of", "the", "and", "a", "an", "in", "at", "to", "for", "with"}
-WORDS = ["baptism", "communion", "anniversary", "fellowship", "ensemble", "meeting", "meetings", "classes", "nursery", "youth", "christian", "worship", "bible", "study", "office", "closed", "opens", "carle", "mobile", "national", "assembly", "staff", "women's", "men's", "service", "christmas", "easter", "sweater", "celebration", "hospitality", "deacons", "mission", "brothers", "bonding", "king's", "kids", "café", "zoom", "sanctuary", "rehearsal", "revival", "conference", "picnic"]
+WORDS = [
+    "baptism",
+    "communion",
+    "anniversary",
+    "fellowship",
+    "ensemble",
+    "meeting",
+    "meetings",
+    "classes",
+    "nursery",
+    "youth",
+    "christian",
+    "worship",
+    "bible",
+    "study",
+    "office",
+    "closed",
+    "opens",
+    "carle",
+    "mobile",
+    "national",
+    "assembly",
+    "staff",
+    "women's",
+    "men's",
+    "service",
+    "christmas",
+    "easter",
+    "sweater",
+    "celebration",
+    "hospitality",
+    "deacons",
+    "mission",
+    "brothers",
+    "bonding",
+    "king's",
+    "kids",
+    "café",
+    "zoom",
+    "sanctuary",
+    "rehearsal",
+    "revival",
+    "conference",
+    "picnic",
+]
 
 
 def clock(words):
@@ -148,7 +193,9 @@ def square(text, number=None):
     for when, words in found:
         words = words.strip(" -–—&*")
         # What stands every Sunday is taken by name, and what is left of the square is what is special about that day.
-        m = re.search(r"CHRISTIAN\s+ED\s+CLASSES(\s*\(ADULTS[^)]*\))?", words, re.IGNORECASE)
+        m = re.search(
+            r"CHRISTIAN\s+ED\s+CLASSES(\s*\(ADULTS[^)]*\))?", words, re.IGNORECASE
+        )
         if m:
             out.append(
                 {
@@ -160,7 +207,9 @@ def square(text, number=None):
             )
             words = words[: m.start()] + " " + words[m.end() :]
         m = re.search(
-            r"(WORSHIP\s+)?NURSERY\s*&?\s*YOUTH\s+CLASSES(\s*\([^)]*\))?", words, re.IGNORECASE
+            r"(WORSHIP\s+)?NURSERY\s*&?\s*YOUTH\s+CLASSES(\s*\([^)]*\))?",
+            words,
+            re.IGNORECASE,
         )
         if m:
             out.append(
@@ -214,6 +263,7 @@ def read_words(image):
         input=b.getvalue(),
         capture_output=True,
         timeout=90,
+        check=False,
     )
     return r.stdout.decode("utf-8", "replace")
 
@@ -319,7 +369,9 @@ def flyer_day(text, name, today):
 
 
 def flyer_name(path):
-    name = re.sub(r"(_orig|_\d)?\.[a-z]+$", "", path.split("/")[-1], flags=re.IGNORECASE)
+    name = re.sub(
+        r"(_orig|_\d)?\.[a-z]+$", "", path.split("/")[-1], flags=re.IGNORECASE
+    )
     name = re.sub(
         r"[-_](\d{6,8}|\d{1,2}|x|in|landscaped|flyer|final|copy|orig|image|web)(?=[-_]|$)",
         "",
@@ -363,7 +415,34 @@ def study_sheet(text, path):
     if len(points) < 2:
         return None
     points = [p[0].upper() + p[1:].lower() if p.isupper() else p for p in points]
-    names = ["nehemiah", "god", "jesus", "christ", "yahweh", "lord", "moses", "david", "paul", "peter", "john", "abraham", "jacob", "joseph", "joshua", "elijah", "elisha", "daniel", "esther", "ruth", "israel", "jerusalem", "holy", "spirit", "bible", "word"]
+    names = [
+        "nehemiah",
+        "god",
+        "jesus",
+        "christ",
+        "yahweh",
+        "lord",
+        "moses",
+        "david",
+        "paul",
+        "peter",
+        "john",
+        "abraham",
+        "jacob",
+        "joseph",
+        "joshua",
+        "elijah",
+        "elisha",
+        "daniel",
+        "esther",
+        "ruth",
+        "israel",
+        "jerusalem",
+        "holy",
+        "spirit",
+        "bible",
+        "word",
+    ]
     points = [
         p[0]
         + re.sub(
@@ -409,7 +488,9 @@ def pictures(html):
                 re.IGNORECASE,
             )
         ]
-    skip = re.compile(r"/published/icons8|/editor/|/background-images/|na-logo", re.IGNORECASE)
+    skip = re.compile(
+        r"/published/icons8|/editor/|/background-images/|na-logo", re.IGNORECASE
+    )
     return [p for i, p in enumerate(out) if p not in out[:i] and not skip.search(p)]
 
 
@@ -421,7 +502,24 @@ def key_of(e):
 def put_together(events, seen=None):
     """One of each: the calendar's line and the flyer for the same event become one, with the flyer on it."""
     common = set(
-        ["the", "a", "an", "and", "of", "in", "at", "our", "church", "service", "worship", "celebration", "praise", "annual", "day", "meeting"]
+        [
+            "the",
+            "a",
+            "an",
+            "and",
+            "of",
+            "in",
+            "at",
+            "our",
+            "church",
+            "service",
+            "worship",
+            "celebration",
+            "praise",
+            "annual",
+            "day",
+            "meeting",
+        ]
     )
 
     def telling(s):
@@ -466,7 +564,9 @@ def read_site(today):
         for p in pictures(get(SITE + "/calendar.html")):
             m = re.search(
                 r"(\d{1,2})-(" + "|".join(MONTHS[1:]) + r")-(20\d{2})", p, re.IGNORECASE
-            ) or re.search(r"()(" + "|".join(MONTHS[1:]) + r")[-_]?(20\d{2})", p, re.IGNORECASE)
+            ) or re.search(
+                r"()(" + "|".join(MONTHS[1:]) + r")[-_]?(20\d{2})", p, re.IGNORECASE
+            )
             if not m:
                 continue
             year, month = int(m.group(3)), MONTHS.index(m.group(2).lower())
