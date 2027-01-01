@@ -5,6 +5,7 @@
     "/automation-status",
     "/cams/*",
     "/geocode",
+    "/google-again",
     "/interest",
     "/l/*",
     "/libraries/*",

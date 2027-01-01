@@ -211,8 +211,14 @@ echo "nas-supabase: stack converged on code $CODE_SHA"
 # change (routes OR key rotation) restarts kong once, never in a loop.
 KONG_HASH=$(md5sum "$DATA/kong.yml" 2>/dev/null | cut -d' ' -f1)
 if [ -n "$KONG_HASH" ] && [ "$KONG_HASH" != "$(cat "$DATA/.kong.hash" 2>/dev/null)" ]; then
-  echo "nas-supabase: kong.yml changed - restarting kong to load it"
-  $DOCKER restart supabase-kong >/dev/null 2>&1 && printf '%s' "$KONG_HASH" > "$DATA/.kong.hash"
+  # Kong reads the new file first; only a file it can read is loaded. A bad one would close every app's door (DR-0107).
+  if $DOCKER exec supabase-kong kong config parse /home/kong/kong.yml >/dev/null 2>&1 || [ "$($DOCKER inspect -f '{{.State.Running}}' supabase-kong 2>/dev/null)" != "true" ]; then
+    echo "nas-supabase: kong.yml changed and reads well - restarting kong to load it"
+    $DOCKER restart supabase-kong >/dev/null 2>&1 && printf '%s' "$KONG_HASH" > "$DATA/.kong.hash" && cp "$DATA/kong.yml" "$DATA/kong.yml.good"
+  else
+    echo "nas-supabase: kong could not read the new kong.yml - NOT loaded, the last good one stays" >&2
+    [ -f "$DATA/kong.yml.good" ] && cat "$DATA/kong.yml.good" > "$DATA/kong.yml"
+  fi
 fi
 
 # --- reconcile service-role passwords (every cycle; measured 2026-08-15) -----

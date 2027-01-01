@@ -24,7 +24,7 @@ import { markTvDevice } from './lib/tv-device.js';
 import { markDeviceClass } from './lib/device-roles.js';
 import { installNativeShell, isNativeShell } from './lib/native-shell.js';
 import { registerDoorWorker, rowMoverFor } from './lib/sw-door-scope.js';
-import { backFromGoogle } from './lib/google-direct.js';
+import { backFromGoogle, GOOGLE_GO, startGoogleIfAsked } from './lib/google-direct.js';
 import { watchTypedIntake, watchUse } from './lib/intake-guard.js';
 
 // The local app (the native shell, DR-0570) carries the house's address: the
@@ -212,7 +212,7 @@ const __standalone = __params.get('join') === '1' || __params.get('invites') ===
   || !!__params.get('biz')
   || !!__params.get('room')
   || __params.get('oauth_popup') === '1'
-  || !!__fromGoogle;
+  || !!__fromGoogle || __params.get(GOOGLE_GO) === '1';
 // WHICH APP A SIGNED-IN PERSON OPENED (DR-1591): one usage row per person per
 // page load, for the doors that are member apps (the PoeTech shell and the
 // doors it boots as, and Poe Properties, which never loads the shell). Lazy,
@@ -235,6 +235,10 @@ if (__fromGoogle) {
       .then((r) => { if (r.ok || __fromGoogle.refused === 'access_denied') window.location.replace(__fromGoogle.back); else say('Google did not sign you in this time. Nothing was changed.', true); })
       .catch(() => say('Our sign-in server could not be reached. Nothing was changed.', true));
   }
+} else if (__params.get(GOOGLE_GO) === '1') {
+  // An older app on this phone sent the person the old way; this is the way that works (google-again.js).
+  __root.render(<p className="min-h-screen flex items-center justify-center p-6 text-base text-[#1A1815]" aria-live="polite">Taking you to Google.</p>);
+  startGoogleIfAsked(window).then((went) => { if (!went) window.location.replace(window.location.pathname); }).catch(() => window.location.replace(window.location.pathname));
 } else if (__params.get('oauth_popup') === '1') {
   // We ARE the Google sign-in popup (see lib/oauth-popup.js). The session was
   // parsed out of the URL fragment by supabase on import; tell the opener and
