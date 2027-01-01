@@ -4,21 +4,15 @@ permissions: { contents: read }
 jobs:
   off:
     runs-on: house
-    timeout-minutes: 6
+    timeout-minutes: 4
     steps:
-      - name: Our lesson writer off the livestream computer, and held off
-        env: { NAS_SSH_KEY: "${{ secrets.NAS_SSH_KEY }}" }
+      - name: Is anything of ours on the livestream card? Unload it.
         run: |
           set +e
-          umask 077; K=$(mktemp); printf '%s\n' "$NAS_SSH_KEY" > "$K"
-          O="-i $K -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=12"
-          ssh $O dpoe@100.70.190.47 'sh -s' <<'EOS' 2>/dev/null
-          n=0
-          for d in $(find /volume1/PoeTech /volume1/docker -maxdepth 7 -name lesson_writer.py 2>/dev/null); do
-            s=$(dirname "$(dirname "$d")")/gpu-scheduler/state; mkdir -p "$s" && date > "$s/STREAMING_HOLD" && n=$((n+1))
+          U=http://100.72.5.90:11434
+          n() { curl -s -m 8 $U/api/ps | python3 -c 'import json,sys; m=json.load(sys.stdin).get("models") or []; print(len(m), "loaded,", sum(x.get("size_vram",0) for x in m)//1048576, "MB of the card")' 2>/dev/null || echo "does not answer"; }
+          echo "ours before: $(n)"
+          for m in $(curl -s -m 8 $U/api/ps | python3 -c 'import json,sys; [print(x["name"]) for x in (json.load(sys.stdin).get("models") or [])]' 2>/dev/null); do
+            curl -s -m 15 $U/api/generate -d "{\"model\":\"$m\",\"keep_alive\":0}" -o /dev/null
           done
-          echo "streaming hold set in $n place(s)"
-          EOS
-          timeout 60 ssh $O itdepartment@100.72.5.90 powershell -NoProfile -Command "\"\$a=@(Get-Process ollama*,llama* -ErrorAction SilentlyContinue).Count; Stop-Process -Name ollama*,llama* -Force -ErrorAction SilentlyContinue; Start-Sleep 3; \$b=@(Get-Process ollama*,llama* -ErrorAction SilentlyContinue).Count; Write-Output ('our writer: running before ' + \$a + ', running now ' + \$b)\"" 2>/dev/null | tr -d '\r' | grep "our writer"
-          echo "sign-in result ${PIPESTATUS[0]}"
-          rm -f "$K"
+          sleep 4; echo "ours after: $(n)"
