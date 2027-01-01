@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 457,
+    "tables": 458,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1136,6 +1136,12 @@
       "definedIn": "infra/supabase/migrations-auto/0486-ari-keeps-the-calendar.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "calendar_refused",
+      "definedIn": "infra/supabase/migrations-auto/0492-what-is-deleted-stays-deleted.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "calendar_sends",
