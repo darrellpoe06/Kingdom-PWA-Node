@@ -11416,6 +11416,21 @@
       "notes": ""
     },
     {
+      "id": "every-video-plays-here",
+      "date": "2027-01-01",
+      "task": "Every video link plays in the app",
+      "drs": [
+        "DR-2643"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "DR-2577",
       "date": "2026-12-30",
       "task": "A home's messages stay on that home",

@@ -20,6 +20,7 @@ import { useTlcRoster } from '../lib/tlc-roster.js';
 import { TLC_DOOR_BRAND, TLC_SHARE_URL } from '../lib/tlc-door.js';
 import { onAuthChange } from '../lib/supabase.js';
 import { useOfficeInstanceRole, canManageTeam } from '../lib/instance-role.js';
+import FloatingPlayer from './FloatingPlayer.jsx';
 import AppShareQR from './AppShareQR.jsx';
 import PasswordAuth from './PasswordAuth.jsx';
 import TTSControl from './TTSControl.jsx';
@@ -412,6 +413,7 @@ export default function TlcPublicDoor() {
   return (
     <div data-theme={theme === 'cream' ? undefined : theme} className="min-h-screen overflow-x-clip bg-[#FAF8F4] text-[#1A1815]">
       <style>{THEME_CSS}</style>
+      <FloatingPlayer />
       {welcomeShows({ signedIn, entered, onboardToken, deepLink, jobs: jobsLink.jobs }) && (
         <TlcWelcome
           onSignIn={() => { enter(); openAuth('signin'); }}
