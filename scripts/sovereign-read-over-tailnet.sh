@@ -396,8 +396,8 @@ elif [ "$MODE" = "accounts" ]; then
 import json,glob,os,time,threading,urllib.request,io,wave
 H='/volume1/PoeTech/voice-clone'
 se=sorted([p for p in glob.glob(H+'/se/*.pt') if '_base' not in p],key=os.path.getmtime)
-J=json.load(open('/volume1/PoeTech/repos/Kingdom-PWA-Node/app/public/bible/kjv/Psalms.json'))['chapters']
-V=[v for v in J[103] if v][:20]
+J=json.load(open('/volume1/PoeTech/repos/Kingdom-PWA-Node/app/public/bible/kjv/Proverbs.json'))['chapters']
+V=[v for v in J[14] if v][:20]
 sha=os.path.basename(se[0])[:-3]
 done=[None]*len(V); dur=[0]*len(V); nxt=[0]; L=threading.Lock(); t0=time.time(); bad=[0]
 def lane():
