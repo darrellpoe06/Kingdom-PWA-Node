@@ -12,6 +12,8 @@ export const GOOGLE_CLIENT_ID = '602594586041-b2ej0q4n41r29kmojdp78ddb39p13ig1.a
 export const GOOGLE_HOST = 'poetech.us';
 /** Where Google may send a person back. Google holds the same list; an address not on it is refused there. */
 export const GOOGLE_RETURNS = Object.freeze(['/poetech-app/', '/lovecorner/app/', '/properties/app/', '/moore/app/', '/tlc/app/']);
+/** Opening one of those apps with this on its address starts Google sign-in at once (functions/google-again.js). */
+export const GOOGLE_GO = 'google_go';
 const KEY = 'poe-google-asked';
 const GOOD_FOR_MS = 10 * 60 * 1000;
 
@@ -41,6 +43,16 @@ export async function googleAddress({ win = window, clientId = GOOGLE_CLIENT_ID,
     prompt: 'select_account',
   });
   return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
+}
+
+/** Somebody was sent here to start over on this road: take the word off the address, so coming back does not start it again, and go. */
+export async function startGoogleIfAsked(win = window) {
+  const q = new URLSearchParams(win.location.search);
+  if (q.get(GOOGLE_GO) !== '1' || !googleDirectHere(win)) return false;
+  const popup = q.get('oauth_popup') === '1';
+  win.history.replaceState(null, '', win.location.pathname);
+  win.location.replace(await googleAddress({ win, popup }));
+  return true;
 }
 
 /** A person just came back from Google on this address: { token, nonce, back, popup, refused }, or null. Read once. */

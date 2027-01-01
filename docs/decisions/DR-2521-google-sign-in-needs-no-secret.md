@@ -36,6 +36,7 @@ People use the account they already have, and nobody has to carry a secret.
 | Every surface | The sign-in box in every app, the conference page, a new device | done |
 | Every person | Anybody with a Google account | done |
 | Not in the app yet | Nothing left out | done |
+| An app opened before the change | It asked the old address and was told “missing OAuth secret” (Christina, 1:34 PM). The server now sends it to the road that works | done |
 | What was already there | The button and its plain words when Google is off | kept |
 | What could be lost | A person’s account: the same confirmed email is the same account | done |
 | Every road in | A small window on a computer, the page itself on a phone | done |
