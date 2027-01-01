@@ -36,6 +36,25 @@ export function WhoWordDay({ id, people, value, onChange, hint = '' }) {
       ) : (
         hint && <p className={SMALL}>{hint}</p>
       )}
+      <div className="flex flex-wrap gap-2">
+        <input
+          value={value.other}
+          onChange={(e) => set({ other: e.target.value })}
+          placeholder="Somebody else: their name"
+          aria-label="Assign to which worker"
+          className={`${FIELD} min-h-[44px] grow basis-40`}
+        />
+        {value.other.trim() && (
+          <input
+            type="tel"
+            value={value.cell}
+            onChange={(e) => set({ cell: e.target.value })}
+            placeholder="Their cell, if you have it"
+            aria-label="Their cell"
+            className={`${FIELD} min-h-[44px] grow basis-40`}
+          />
+        )}
+      </div>
       <label className={`${SMALL} block`} htmlFor={`${id}-word`}>
         Something to tell them, if you want
       </label>
@@ -47,8 +66,12 @@ export function WhoWordDay({ id, people, value, onChange, hint = '' }) {
     </div>
   );
 }
-export const NOTHING = Object.freeze({ people: [], word: '', by: '' });
-export const chosen = (people, value) => people.filter((p) => value.people.includes(keyOf(p)));
+export const NOTHING = Object.freeze({ people: [], word: '', by: '', other: '', cell: '' });
+/** Everybody tapped, and anybody typed in. */
+export const chosen = (people, value) => [
+  ...people.filter((p) => value.people.includes(keyOf(p))),
+  ...(value.other.trim() ? [{ name: value.other.trim(), phone: value.cell.trim() }] : []),
+];
 
 function OnIt({ r, busy, onOff, onAgree }) {
   const more = needsMoreTime(r);

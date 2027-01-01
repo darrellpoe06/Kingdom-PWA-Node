@@ -265,12 +265,10 @@ function NewWorkOrder({ rentals, addIncident, onSaved, people = [] }) {
           {NEW_URGENCIES.map((u) => <option key={u.key} value={u.key}>{u.label}</option>)}
         </select>
       </div>
-      {people.length > 0 && (
-        <div>
-          <p className="text-[0.625rem] uppercase tracking-wider">Who is it for? As many as you want, or nobody yet</p>
-          <WhoWordDay id="wo-new" people={people} value={give} onChange={setGive} />
-        </div>
-      )}
+      <div>
+        <p className="text-[0.625rem] uppercase tracking-wider">Who is it for? As many as you want, or nobody yet</p>
+        <WhoWordDay id="wo-new" people={people} value={give} onChange={setGive} />
+      </div>
       {error && <p role="status" className="text-[0.625rem] text-[#B85838]" data-testid="work-order-new-error">{error}</p>}
       <button type="submit" className={`text-[0.6875rem] bg-[#1A1815] text-white px-3 min-h-[36px] ${FOCUS_RING}`} data-testid="work-order-new-save">Save the work order</button>
     </form>

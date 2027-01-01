@@ -124,6 +124,16 @@ describe('giving a job', () => {
     expect(patch).toHaveBeenCalledWith(task, { owner: 'Ann Fixture, Bo Fixture' });
     expect(at('work-order-last').textContent).toMatch(/nobody was told/);
   });
+  it('somebody who is not on the list yet can be typed in, with a cell or without', async () => {
+    const workOps = ops();
+    await show(triage(workOps));
+    await press(at('work-order').querySelector('button'));
+    await put(box.querySelector('input[aria-label="Assign to which worker"]'), 'New Person');
+    await put(box.querySelector('input[type="tel"]'), '2175550100');
+    await press(all('give-person')[0]);
+    await press(at('work-order-assign'));
+    expect(workOps.give.mock.calls[0][0].people).toEqual([CREW[0], { name: 'New Person', phone: '2175550100' }]);
+  });
   it('a name in the words is enough on a new one, and two people of one first name are never guessed between', () => {
     expect(peopleNamedIn('Ann has agreed to fix this', CREW).map((p) => p.id)).toEqual(['a']);
     expect(peopleNamedIn('Annual check', CREW)).toEqual([]);

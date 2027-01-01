@@ -2281,7 +2281,7 @@ function WorkTab({ door, place, requests, open, docs, role, canFile, canManage, 
             className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
           <textarea value={detail} onChange={(e) => setDetail(e.target.value)} rows={2} placeholder="Anything that helps (optional)" aria-label="Detail"
             className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
-          {canManage && workers.length > 0 && <div className="mb-2"><p className="text-[0.8125rem] text-[#1A1815] mb-1">Who is it for? As many as you want, or nobody yet</p><WhoWordDay id="file-work" people={workers} value={give} onChange={setGive} /></div>}
+          {canManage && <div className="mb-2"><p className="text-[0.8125rem] text-[#1A1815] mb-1">Who is it for? As many as you want, or nobody yet</p><WhoWordDay id="file-work" people={workers} value={give} onChange={setGive} /></div>}
           <div className="flex flex-wrap items-center gap-2">
             <select value={priority} onChange={(e) => setPriority(e.target.value)} aria-label="How urgent"
               className="text-xs border border-[#E8E4DC] px-2 py-1 bg-white" style={serif}>

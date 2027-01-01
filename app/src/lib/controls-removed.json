@@ -35,6 +35,11 @@
       "name": "Watch on YouTube",
       "why": "Darrell wants every video to play in the app (DR-2643).",
       "now": "“All our videos”, in the same place, plays them here, newest first."
+    },
+    {
+      "name": "Pick a worker",
+      "why": "One worker at a time from a list; a job can go to as many people as we want now (DR-2656).",
+      "now": "Everybody is shown, and each is tapped; or a name is typed in."
     }
   ]
 }
