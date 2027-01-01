@@ -7,7 +7,7 @@
 // changed in Money and the calendar shows it changed.
 // Pure: days are YYYY-MM-DD, clocks are HH:MM on Champaign time, and "today" is passed in.
 // =============================================================================
-import { addDays, dateKey, dayOfWeek, decodeDetail, isDateKey, monthGrid, partsOf, servicesOnDate, weekStart } from './church-calendar.js';
+import { addDays, dateKey, dayOfWeek, decodeDetail, isDateKey, monthGrid, partsOf, servicesOnDate, weekStart, fromAnnounced } from './church-calendar.js';
 import { CHURCH_TIME_ZONE, parseServiceTime } from './church-live.js';
 import { ministryName } from './church-ministries.js';
 
@@ -15,6 +15,7 @@ import { ministryName } from './church-ministries.js';
 export const KINDS = Object.freeze({
   'church-event': { group: 'church', words: 'Church event' },
   weekly: { group: 'church', words: 'Weekly service', from: 'the church’s service times', open: { view: 'church', sub: 'home' } },
+  announced: { group: 'church', words: 'Church event', from: 'the church’s announcements', open: { view: 'church', sub: 'home' } },
   service: { group: 'church', words: 'Special service', from: 'Order of Service', open: { view: 'church', sub: 'program' } },
   movie: { group: 'church', words: 'Movie night', from: 'Movie Night', open: { view: 'church', sub: 'movies' } },
   serving: { group: 'church', words: 'Serving', from: 'Ministries', open: { view: 'church', sub: 'ministries' } },
@@ -199,8 +200,17 @@ export function occurrences(thing, from, to) {
 
 const byWhen = (a, b) => a.on.localeCompare(b.on) || (minutesOf(a.clock) ?? -1) - (minutesOf(b.clock) ?? -1) || a.title.localeCompare(b.title);
 /** Everything that happens from one day through another, the weekly services with it, in order. */
-export function happening(things, services, from, to) {
-  const out = things.flatMap((t) => occurrences(t, from, to));
+const same = (a, b) => plain(a) === plain(b);
+const plain = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+export function happening(things, services, from, to, announced = []) {
+  const said = fromAnnounced(announced)
+    .map((e) => readThing({ kind: 'announced', id: e.id, title: e.name, day: e.date, last: e.endDate, clock: toClock(parseServiceTime(e.time)), place: e.place, note: e.detail }))
+    .filter(Boolean);
+  // One event, told twice (announced, and its order of service or its own entry): shown once, at the time that was announced.
+  const twin = (t) => said.find((e) => e.day === t.day && same(e.title, t.title));
+  const told = new Set(things.map(twin).filter(Boolean));
+  const once = things.map((t) => (twin(t)?.clock ? { ...t, clock: twin(t).clock, clockTo: '' } : t));
+  const out = [...once, ...said.filter((e) => !told.has(e))].flatMap((t) => occurrences(t, from, to));
   for (let d = from; d <= to; d = addDays(d, 1))
     for (const s of servicesOnDate(services, d)) {
       const [a, b] = s.time.split(/\s*[–-]\s*/);
@@ -254,7 +264,7 @@ export function clashes(list) {
 }
 
 // ── the timeline ────────────────────────────────────────────────────────────
-export const SCALES = Object.freeze({ day: 'Day', week: 'Week', month: 'Month', quarter: '3 months', year: 'Year' });
+export const SCALES = Object.freeze({ day: 'One day', week: 'One week', month: 'One month', quarter: '3 months', year: 'One year' });
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 /** The first and last day a scale shows, holding `day`. */
@@ -278,11 +288,53 @@ export function rangeWords(scale, day) {
   const { from, to } = rangeOf(scale, day);
   const say = (k) => `${SHORT[partsOf(k).month - 1]} ${partsOf(k).day}`;
   if (scale === 'day') return `${WEEK[dayOfWeek(day)]}, ${say(day)}`;
+  if (scale === 'five') return `${say(daysOf('five', day)[0])} – ${say(daysOf('five', day)[4])}`;
   if (scale === 'week') return `${say(from)} – ${say(to)}`;
   if (scale === 'month') return `${SHORT[partsOf(from).month - 1]} ${partsOf(from).year}`;
   if (scale === 'quarter') return `${SHORT[partsOf(from).month - 1]} – ${SHORT[partsOf(to).month - 1]} ${partsOf(to).year}`;
   return String(partsOf(from).year);
 }
+
+// ── the regular calendar: hours down, days across (DR-2626) ─────────────────
+/** The days a look shows, holding `day`: one, Monday to Friday, or Sunday to Saturday. */
+export function daysOf(look, day) {
+  if (look === 'day') return [day];
+  const sun = weekStart(day);
+  return look === 'five' ? [1, 2, 3, 4, 5].map((n) => addDays(sun, n)) : [0, 1, 2, 3, 4, 5, 6].map((n) => addDays(sun, n));
+}
+/** The hours to draw: eight in the morning to nine at night, and wider when something is earlier or later. */
+export function hoursOf(list, days) {
+  const on = list.filter((o) => o.clock && days.includes(o.on));
+  const first = Math.min(8, ...on.map((o) => Math.floor(minutesOf(o.clock) / 60)));
+  const last = Math.max(21, ...on.map((o) => Math.ceil(Math.max(minutesOf(o.clockTo) ?? 0, minutesOf(o.clock) + 45) / 60)));
+  return [first, Math.min(24, last)];
+}
+/** One day's blocks: [{ o, from, to, col, cols }], minutes from midnight. Things at one time stand side by side, and none is hidden. */
+export function blocksOf(list, day) {
+  const out = [];
+  let run = [];
+  let until = -1;
+  const close = () => {
+    const cols = Math.max(0, ...run.map((b) => b.col)) + 1;
+    run.forEach((b) => out.push({ ...b, cols }));
+    run = [];
+  };
+  for (const o of list.filter((x) => x.on === day && x.clock).sort(byWhen)) {
+    const from = minutesOf(o.clock);
+    const said = minutesOf(o.clockTo) ?? from + 60;
+    const to = Math.min(1440, Math.max(from + 45, said));
+    if (run.length && from >= until) close();
+    const busy = new Set(run.filter((b) => b.to > from).map((b) => b.col));
+    let col = 0;
+    while (busy.has(col)) col += 1;
+    run.push({ o, from, to, col });
+    until = Math.max(run.length === 1 ? to : until, to);
+  }
+  close();
+  return out;
+}
+/** What has no clock, or runs over days: it stands above the hours. */
+export const allDayOf = (list, day) => onDay(list, day).filter((o) => !o.clock || o.on !== day);
 
 const HOUR = [6, 23]; // six in the morning to eleven at night; a thing outside it sits at the edge
 /** The marks across the top: [{ at: 0–1, words, day }]. */
