@@ -133,6 +133,12 @@ const made = new WeakMap(); // module -> { band: quiz }
 function grownUp(module, quiz) {
   const kept = made.get(module) || {};
   if (kept.adult) return kept.adult;
+  // A Gospels or Algorithms pattern already asks with other patterns' own truths (DR-1404); now it says so.
+  if (/^ea-/.test(module.id)) {
+    kept.adult = { ...quiz, questions: quiz.questions.map((q) => ({ ...q, allTrue: true })) };
+    made.set(module, kept);
+    return kept.adult;
+  }
   const all = quiz.questions.some((q) => q.allTrue) ? [] : trueQuestions(module, HOW_MANY.adult, undefined, quiz.questions);
   const sets = all.length
     ? sittings(

@@ -53,6 +53,12 @@ describe('five where every choice is true, and five of the usual kind', () => {
     }
     expect(faults).toEqual([]);
   }, 60000);
+  it('a Gospels pattern, which has always asked this way, now says so', () => {
+    const quiz = { questions: [{ q: 'What is the IF?', options: ['a', 'b', 'c'], answer: 1 }] };
+    const got = quizAtLevel({ id: 'ea-x', quiz }, 'adult').questions[0];
+    expect(got).toEqual({ ...quiz.questions[0], allTrue: true });
+    expect(quiz.questions[0].allTrue).toBeUndefined(); // the lesson itself is not changed
+  });
   it('a point becomes a plain question, or is left alone', () => {
     expect(askedAs('You learn whose needs love looks at:')).toBe('Which one shows whose needs love looks at?');
     expect(askedAs('You learn that children follow what they see')).toBe('Which one tells us that children follow what they see?');
