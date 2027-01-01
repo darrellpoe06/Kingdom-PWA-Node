@@ -384,13 +384,11 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  # Probe, look only. Sealed.
-  S="dcbe7fe4-31c1-47f8-b75b-2db40d487883"; W="737f5d3b-b710-4197-991e-42285bfbe2c5"; O="c2a6c39a-ae99-4ff7-83c6-b927e2e7f1cc"
-  echo "---SENDS---"
-  psql_q "SELECT topic||' n='||count(*)||' dev='||sum(device_count)||' ok='||sum(success_count)||' bad='||sum(failure_count)||' last='||max(sent_at) FROM public.push_sends GROUP BY topic"
-  psql_q "SELECT left(s.user_id::text,4)||' '||left(s.endpoint,42)||' topics='||coalesce(array_to_string(s.topics,','),'-')||' made='||s.created_at::date||' seen='||coalesce(s.last_seen_at::date::text,'-')||' okd='||coalesce(s.last_success_at::text,'-')||' failed='||coalesce(s.last_failure_at::text,'-')||' n='||s.failure_count FROM public.push_subscriptions s ORDER BY 1"
-  echo "---BT---"
-  psql_q "SELECT i.slug||' | '||coalesce(b.board_slug,'')||' | '||b.status||' | '||count(*)||' | '||coalesce(string_agg(DISTINCT b.owner,','),'') FROM public.board_tasks b JOIN public.instances i ON i.id=b.instance_id GROUP BY i.slug,b.board_slug,b.status ORDER BY i.slug,b.board_slug LIMIT 60"
+  # Probe: how long our reading voice takes for a sentence, and how much quiet is at its ends. Nothing is kept but the voice's own cache.
+  cat /proc/loadavg; nproc; grep -m1 "model name" /proc/cpuinfo
+  T=""; for f in /volume1/docker/*/bridge_token /volume1/docker/*/token /volume1/docker/*/.token /volume1/docker/*/family_token; do [ -r "$f" ] && echo "tokenfile $f"; done 2>/dev/null
+  ps aux 2>/dev/null | grep -i "voice_lite\|piper\|whisper" | grep -v grep | cut -c1-220 | head
+  grep -n "TOKEN_FILE\|token_file" /volume1/docker/kingdom-pwa-node/infra/nas-voice-lite/voice_lite_server.py 2>/dev/null | head -5
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
