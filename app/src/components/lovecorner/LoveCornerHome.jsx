@@ -25,6 +25,7 @@
 // place — a door sets state, the screen never flies (2e; motionBehavior for
 // the one user-invited top scroll); reduced motion respected (the carousel
 // never auto-advances).
+import { announcedBy } from '../../lib/default-church.js';
 import React, { useMemo } from 'react';
 import { CardRow } from '../OpenRow.jsx';
 import UiIcon from '../UiIcon.jsx';
@@ -88,8 +89,8 @@ export default function LoveCornerHome({ church = null, setChurchView = null, si
   // through the same-origin relay; null until it is read, null when it is not.
   const office = useChurchSite(c.site);
   const cards = useMemo(
-    () => featureCards({ services: c.services || [], announcedEvents: c.announcedEvents || [], office, now: at }),
-    [c.services, c.announcedEvents, office, at]
+    () => featureCards({ services: c.services || [], announcedEvents: announcedBy(c), office, now: at }),
+    [c, office, at]
   );
   const week = useMemo(() => weekStrip(c.services || [], at), [c.services, at]);
   const today = useMemo(() => todayLine(c.services || [], at), [c.services, at]);

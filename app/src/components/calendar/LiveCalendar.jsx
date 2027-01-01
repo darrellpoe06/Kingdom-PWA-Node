@@ -29,6 +29,7 @@ import { watchHeld } from '../../lib/held.js';
 import { BTN, FIELD, MAIN, ON } from '../wall/wall-look.js';
 import CalendarForm from './CalendarForm.jsx';
 import CalendarThing from './CalendarThing.jsx';
+import ServiceParts, { isService } from './ServiceParts.jsx';
 import { HoursView, ListView, MonthView, TimelineView } from './CalendarViews.jsx';
 
 const VIEWS = { month: 'Month', seven: '7 days', five: '5 days', day: 'Day', list: 'List', timeline: 'Timeline' };
@@ -42,6 +43,7 @@ const kept = (id) => {
   }
 };
 const LIST_DAYS = 60;
+const NONE = [];
 const clockNow = () => {
   const c = churchClock(new Date());
   return `${String(c.hour).padStart(2, '0')}:${String(c.minute).padStart(2, '0')}`;
@@ -55,6 +57,7 @@ export default function LiveCalendar({
   id = 'poetech',
   title = 'Calendar',
   services = [],
+  announced = NONE,
   events = [],
   only = null,
   placeOk = null,
@@ -131,8 +134,8 @@ export default function LiveCalendar({
     // One written on this phone and since put on the shared calendar is shown once.
     const shared = new Set(got.things.map((t) => `${t.title}|${t.day}`));
     const things = [...got.things, ...phoneEvents(events).filter((t) => !shared.has(`${t.title}|${t.day}`))].filter((t) => !only || only(t));
-    return happening(things, services, range.from, range.to);
-  }, [got.things, events, services, only, range]);
+    return happening(things, services, range.from, range.to, announced);
+  }, [got.things, events, services, announced, only, range]);
   const list = useMemo(() => choose(all, pick), [all, pick]);
   const double = useMemo(() => clashes(list), [list]);
   const mayAdd = useMemo(() => places.filter((p) => (p.all || p.areas.length > 0) && (!placeOk || placeOk(p))), [places, placeOk]);
@@ -406,6 +409,11 @@ export default function LiveCalendar({
           }}
         />
       )}
+      {/* One day, looked at by itself: the service is opened up, part by part. */}
+      {got.at !== 'loading' &&
+        !open &&
+        (view === 'day' || (view === 'timeline' && scale === 'day')) &&
+        list.filter((o) => o.on === day && !o.off && isService(o)).map((o) => <ServiceParts key={o.key} o={o} />)}
     </section>
   );
 }

@@ -32,7 +32,7 @@ import ClaimInviteBanner from './components/ClaimInviteBanner.jsx';
 import PublicFrontDoor from './components/PublicFrontDoor.jsx';
 import { accessState, isPublicChurchRoute, wearsChurchBrand, isChurchLinkVisit, isPublicHost, isIsolatedPreview, isPublicSampleVisit, previewSamplePersona, previewStorageKey, purgePreviewSnapshots, PREVIEW_TEST_OWNER } from './lib/access-gate.js';
 import { pickInitialSeed } from './lib/demo-seed-choice.js';
-import { COLG_DEFAULT_CHURCH, weeklyServices } from './lib/default-church.js';
+import { COLG_DEFAULT_CHURCH, announcedBy, weeklyServices } from './lib/default-church.js';
 import { LOVE_CORNER_BRAND, enterChurchDoorContext, isChurchDoorContext } from './lib/church-own-door.js';
 import { enterTlcDoorContext } from './lib/tlc-door.js';
 import TlcPublicDoor from './components/TlcPublicDoor.jsx'; import TlcSurface from './components/TlcSurface.jsx';
@@ -4597,7 +4597,7 @@ ${THEME_CSS}
             gatherings), DISTINCT from the church's own Conference. Community-facing
             request front door for everyone; staff get the back-office (calendar +
             no-double-book + responsibilities + revenue), RLS-enforced. */}
-        {view === 'church' && churchView === 'events' && <EventManagement isChurchStaff={isChurchStaff} />}{view === 'church' && churchView === 'posts' && <OfficePosts />}{view === 'church' && churchView === 'calendar' && <SectionBoundary name="Calendar"><LiveCalendar id="church" title="Church calendar" services={weeklyServices(data.church)} signedIn={!!authSession} only={onlyChurch} placeOk={isChurchPlace} onOpen={(to, ask) => (ask ? to.view === 'church' : setChurchView(to.sub))} /></SectionBoundary>}{view === 'church' && churchView === 'movies' && <MovieNight church={data.church} canRun={isChurchStaff || (!reviewerMode && churchAccess.capabilities.includes('write:events'))} isOffice={!reviewerMode && isChurchOfficeRole(churchAccess.role)} />}
+        {view === 'church' && churchView === 'events' && <EventManagement isChurchStaff={isChurchStaff} />}{view === 'church' && churchView === 'posts' && <OfficePosts />}{view === 'church' && churchView === 'calendar' && <SectionBoundary name="Calendar"><LiveCalendar id="church" title="Church calendar" services={weeklyServices(data.church)} announced={announcedBy(data.church)} signedIn={!!authSession} only={onlyChurch} placeOk={isChurchPlace} onOpen={(to, ask) => (ask ? to.view === 'church' : setChurchView(to.sub))} /></SectionBoundary>}{view === 'church' && churchView === 'movies' && <MovieNight church={data.church} canRun={isChurchStaff || (!reviewerMode && churchAccess.capabilities.includes('write:events'))} isOffice={!reviewerMode && isChurchOfficeRole(churchAccess.role)} />}
 
         {/* Projects — the Love Corner's own project board (video wall, ministries,
             the Assembly, infra, the door, outreach). Visible to church viewers;
@@ -4697,7 +4697,7 @@ ${THEME_CSS}
         {view === 'cameras' && canSeeCameras(surfaceViewer) && <SectionBoundary name="Cameras"><Cameras /></SectionBoundary>}
         {view === 'vault' && <SectionBoundary name="Vault"><Vault stranger={reviewerStranger} /></SectionBoundary>}
         {view === 'research' && <SectionBoundary name="Research"><ResearchSection stranger={reviewerStranger} /></SectionBoundary>}
-        {view === 'calendar' && <SectionBoundary name="Calendar"><LiveCalendar services={weeklyServices(data.church)} events={data.events || []} signedIn={!!authSession} onOpen={(to, ask) => { if (!ask) { if (to.view === 'church') setChurchView(to.sub || 'home'); if (to.view === 'books') setBooksView(to.sub || 'calendar'); setView(to.view); } return true; }} /></SectionBoundary>}{view === 'store' && <SectionBoundary name="Store"><Storefront email={authSession?.user?.email || ''} /></SectionBoundary>}
+        {view === 'calendar' && <SectionBoundary name="Calendar"><LiveCalendar services={weeklyServices(data.church)} announced={announcedBy(data.church)} events={data.events || []} signedIn={!!authSession} onOpen={(to, ask) => { if (!ask) { if (to.view === 'church') setChurchView(to.sub || 'home'); if (to.view === 'books') setBooksView(to.sub || 'calendar'); setView(to.view); } return true; }} /></SectionBoundary>}{view === 'store' && <SectionBoundary name="Store"><Storefront email={authSession?.user?.email || ''} /></SectionBoundary>}
         {/* Advocacy — the Case File (pb-advocacy-outcomes, Darrell 2026-08-04):
             students and families document situations as they happen so the data
             supporting their perspective is in hand when they ask for help.

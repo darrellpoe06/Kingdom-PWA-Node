@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../lib/supabase.js', () => ({ default: { rpc: async () => ({ data: null }) }, supabase: {} }));
 import LiveCalendar from '../components/calendar/LiveCalendar.jsx';
-import { weeklyServices } from '../lib/default-church.js';
+import { announcedBy, weeklyServices } from '../lib/default-church.js';
 import * as cal from '../lib/live-calendar.js';
 import { fromOfficeRows } from '../lib/church-calendar.js';
 
@@ -374,5 +374,25 @@ describe('the page', () => {
     rows.push({ kind: 'event', id: 'z', inst: 'f', title: 'Dentist', day: '2027-01-04', repeats: 'none', mine: true });
     await show({ events });
     expect(document.body.textContent.match(/Dentist/g)).toHaveLength(1);
+  });
+});
+
+// Darrell 2026-12-31, 7:36 PM: "How could nothing be going on this day when we're literally about to go to an event tonight?"
+describe('what the church has on is on the calendar', () => {
+  const day = (things, church, d) => happening(things, weeklyServices(church), d, d, announcedBy(church)).map((o) => `${o.clock} ${o.title}`);
+  it('New Year’s Eve is there when its order of service is not published, and once when it is', () => {
+    expect(day([], undefined, '2026-12-31')).toEqual(['22:30 New Year’s Eve Service']);
+    const order = readThing({ kind: 'service', id: 's', title: "New Year's Eve Service", day: '2026-12-31', clock: '11:00' });
+    expect(day([order], undefined, '2026-12-31')).toEqual(["22:30 New Year's Eve Service"]);
+  });
+  it('a phone with an old copy of the church still has Sunday worship, both Bible Studies and what was announced', () => {
+    for (const old of [undefined, {}, { name: 'The Church of the Living God', services: [] }, { name: 'The Church of the Living God', services: [{ name: 'Sunday', time: '' }], announcedEvents: [] }]) {
+      expect(day([], old, '2026-12-27')).toEqual(['11:00 Sunday Worship']);
+      expect(day([], old, '2026-12-30')).toEqual(['13:00 Bible Study', '18:00 Bible Study']);
+      expect(day([], old, '2026-12-31')).toHaveLength(1);
+    }
+  });
+  it('another church is never given our times', () => {
+    expect(day([], { name: 'Another Church', services: [] }, '2026-12-27')).toEqual([]);
   });
 });

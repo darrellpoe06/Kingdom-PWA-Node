@@ -7,7 +7,7 @@
 // changed in Money and the calendar shows it changed.
 // Pure: days are YYYY-MM-DD, clocks are HH:MM on Champaign time, and "today" is passed in.
 // =============================================================================
-import { addDays, dateKey, dayOfWeek, decodeDetail, isDateKey, monthGrid, partsOf, servicesOnDate, weekStart } from './church-calendar.js';
+import { addDays, dateKey, dayOfWeek, decodeDetail, isDateKey, monthGrid, partsOf, servicesOnDate, weekStart, fromAnnounced } from './church-calendar.js';
 import { CHURCH_TIME_ZONE, parseServiceTime } from './church-live.js';
 import { ministryName } from './church-ministries.js';
 
@@ -15,6 +15,7 @@ import { ministryName } from './church-ministries.js';
 export const KINDS = Object.freeze({
   'church-event': { group: 'church', words: 'Church event' },
   weekly: { group: 'church', words: 'Weekly service', from: 'the church’s service times', open: { view: 'church', sub: 'home' } },
+  announced: { group: 'church', words: 'Church event', from: 'the church’s announcements', open: { view: 'church', sub: 'home' } },
   service: { group: 'church', words: 'Special service', from: 'Order of Service', open: { view: 'church', sub: 'program' } },
   movie: { group: 'church', words: 'Movie night', from: 'Movie Night', open: { view: 'church', sub: 'movies' } },
   serving: { group: 'church', words: 'Serving', from: 'Ministries', open: { view: 'church', sub: 'ministries' } },
@@ -199,8 +200,17 @@ export function occurrences(thing, from, to) {
 
 const byWhen = (a, b) => a.on.localeCompare(b.on) || (minutesOf(a.clock) ?? -1) - (minutesOf(b.clock) ?? -1) || a.title.localeCompare(b.title);
 /** Everything that happens from one day through another, the weekly services with it, in order. */
-export function happening(things, services, from, to) {
-  const out = things.flatMap((t) => occurrences(t, from, to));
+const same = (a, b) => plain(a) === plain(b);
+const plain = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+export function happening(things, services, from, to, announced = []) {
+  const said = fromAnnounced(announced)
+    .map((e) => readThing({ kind: 'announced', id: e.id, title: e.name, day: e.date, last: e.endDate, clock: toClock(parseServiceTime(e.time)), place: e.place, note: e.detail }))
+    .filter(Boolean);
+  // One event, told twice (announced, and its order of service or its own entry): shown once, at the time that was announced.
+  const twin = (t) => said.find((e) => e.day === t.day && same(e.title, t.title));
+  const told = new Set(things.map(twin).filter(Boolean));
+  const once = things.map((t) => (twin(t)?.clock ? { ...t, clock: twin(t).clock, clockTo: '' } : t));
+  const out = [...once, ...said.filter((e) => !told.has(e))].flatMap((t) => occurrences(t, from, to));
   for (let d = from; d <= to; d = addDays(d, 1))
     for (const s of servicesOnDate(services, d)) {
       const [a, b] = s.time.split(/\s*[–-]\s*/);

@@ -91,5 +91,21 @@ export const COLG_DEFAULT_CHURCH = {
   isDefaultHome: true,
 };
 
-/** The church's weekly services: as the church keeps them, or these when a phone's saved copy has none, so Bible Study is never "Open" (DR-2626). */
-export const weeklyServices = (church) => (church?.services?.length ? church.services : COLG_DEFAULT_CHURCH.services);
+// A phone keeps its own copy of the church record, and an old copy has no service times, or has them in words no calendar can place.
+const isOurs = (church) => !church?.name || church.isDefaultHome === true || /church of the living god/i.test(church.name);
+const placed = (s) => /^(Sun|Mon|Tues|Wednes|Thurs|Fri|Satur)day$/.test(s?.day || '') && !!s.label && /\d/.test(s.time || '');
+/** The church's weekly services: as this church keeps them, or the ones on record when a phone's copy has none that can be placed (DR-2626). */
+export const weeklyServices = (church) => {
+  const own = (church?.services || []).filter(placed);
+  return own.length || !isOurs(church) ? own : COLG_DEFAULT_CHURCH.services;
+};
+// Announced since that record was written. Ari's own book of what is coming takes this over (DR-2628).
+const SINCE = [
+  { id: 'evt-new-years-eve-2026', name: 'New Year’s Eve Service', date: '2026-12-31', time: '10:30 PM', place: '312 E. Bradley Ave, Champaign', detail: '' },
+];
+/** What the church has announced, newest on record first; a phone's older copy never hides one (DR-2626). */
+export const announcedBy = (church) => {
+  const ours = isOurs(church) ? [...SINCE, ...COLG_DEFAULT_CHURCH.announcedEvents] : [];
+  const had = new Set(ours.map((e) => e.id));
+  return [...ours, ...(church?.announcedEvents || []).filter((e) => !had.has(e?.id))];
+};

@@ -23,7 +23,7 @@ export const heldThings = (held, placeOf) =>
     .filter(Boolean);
 
 /** `read(from, to)` is the person's own calendar; `held` is what holds the rooms, shown even when the calendar cannot be read. `children`: one more look, a list. */
-export default function PickDay({ day, today, clock = '', onDay, services, held, read, children }) {
+export default function PickDay({ day, today, clock = '', onDay, services, announced, held, read, children }) {
   const [view, setView] = useState('month');
   const [at, setAt] = useState(isDay(day) ? day : today);
   const [got, setGot] = useState({ things: [], ok: true, left: [] });
@@ -47,10 +47,10 @@ export default function PickDay({ day, today, clock = '', onDay, services, held,
   }, [read, from, to]);
   const list = useMemo(() => {
     const ids = new Set(got.things.map((t) => t.id));
-    const all = happening([...got.things, ...held.filter((h) => !ids.has(h.id))], services, from, to);
+    const all = happening([...got.things, ...held.filter((h) => !ids.has(h.id))], services, from, to, announced);
     // A service with its own order for the day stands in for the weekly one at that hour.
     return all.filter((o) => o.kind !== 'weekly' || !all.some((x) => x.kind === 'service' && x.on === o.on && x.clock === o.clock));
-  }, [got.things, held, services, from, to]);
+  }, [got.things, held, services, announced, from, to]);
   const go = (k) => {
     setAt(k);
     setOpen(null);

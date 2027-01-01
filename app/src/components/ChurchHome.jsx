@@ -16,6 +16,7 @@
 // ChurchOneVoice) came along untouched; COLG_DEFAULT_CHURCH moved to
 // lib/default-church.js so the shell's seed and this module share one record.
 // =============================================================================
+import { announcedBy } from '../lib/default-church.js';
 import { useWhatWeHave } from '../lib/what-we-have.js';
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { openFloating, closeFloating, isFloating, subscribeFloating } from '../lib/floating-player.js';
@@ -238,8 +239,8 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
     };
   }, [c.site]);
   const calendarEvents = useMemo(
-    () => mergeEvents(toldServices, movieNights, fromAnnounced(c.announcedEvents), fromOfficeRows(calendarRows.rows).events),
-    [toldServices, movieNights, c.announcedEvents, calendarRows.rows]
+    () => mergeEvents(toldServices, movieNights, fromAnnounced(announcedBy(c)), fromOfficeRows(calendarRows.rows).events),
+    [toldServices, movieNights, c, calendarRows.rows]
   );
   // PARISH LIFE SHOWS WHAT IS COMING (DR-1595). Darrell 2026-11-19, over a
   // November screen still listing July's assembly and August's Gospel Fest:

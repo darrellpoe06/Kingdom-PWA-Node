@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { churchInstanceId } from '../../lib/church-instance.js';
 import { addDays, longDate, servicesOnDate } from '../../lib/church-calendar.js';
-import { weeklyServices } from '../../lib/default-church.js';
+import { announcedBy, weeklyServices } from '../../lib/default-church.js';
 import { readCalendar } from '../../lib/live-calendar-sync.js';
 import { CAMPUSES } from '../../lib/venue-rental.js';
 import {
@@ -150,6 +150,7 @@ function RoomRows({ room, onRoom, counted, most }) {
 /** What else is happening that day, and in the weeks around it, so a night is never put on top of something. */
 function DayPlan({ n, held, church, onDay, read }) {
   const weekly = weeklyServices(church);
+  const announced = useMemo(() => announcedBy(church), [church]);
   const things = useMemo(() => heldThings(held, spaceWords), [held]);
   const today = churchDayAndTime(Date.now()).day;
   const night = { id: n.id, starts: n.day ? churchTime(n.day, n.time) : null, minutes: n.minutes, space: n.space };
@@ -177,7 +178,7 @@ function DayPlan({ n, held, church, onDay, read }) {
         ))}
       {n.day && held && !rows.length && !usual(n.day).length && <p className="text-base text-[#1A1815]">Nothing else is written down for that day.</p>}
       {n.day && held && rows.length > 0 && !clash && <p className="text-base font-semibold text-[#1A1815]">Nothing is in that room at that time.</p>}
-      <PickDay day={n.day} today={today} clock={churchDayAndTime(Date.now()).time} onDay={onDay} services={weekly} held={things} read={read}>
+      <PickDay day={n.day} today={today} clock={churchDayAndTime(Date.now()).time} onDay={onDay} services={weekly} announced={announced} held={things} read={read}>
         <ul>
           {days.map((d) => {
             const on = [...dayBeside(held, d, { ...night, starts: null }).map((r) => r.words), ...usual(d).map((s) => `${s.time} · ${s.name}`)];
