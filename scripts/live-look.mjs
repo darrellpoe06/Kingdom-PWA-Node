@@ -1,12 +1,26 @@
 import { chromium } from 'playwright-core';
-const b = await chromium.launch({ channel: 'chrome' }); const p = await (await b.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true })).newPage();
-const see = async () => (await p.locator('body').innerText()).replace(/\s+/g, ' ');
-await p.goto('https://poetech.us/lovecorner/app/?view=church&sub=learn&course=living-lessons&lesson=ll694-and-set-a-watch-the-night-the-stream-stumbled'); await p.waitForTimeout(12000);
-await p.getByRole('button', { name: /^read lesson$/i }).first().click().catch((e) => console.log('ERR', String(e).slice(0, 100))); await p.waitForTimeout(5000);
-const t = await see(); for (const w of ['What we had already decided', 'This lesson was wrong the first time', 'The servant who hid the talent', 'He says it is an underminer', 'The rule that knew only Sunday']) console.log('LESSON |', w, '|', new RegExp(w, 'i').test(t));
-await p.goto('https://poetech.us/properties/app/'); await p.waitForTimeout(8000);
-await p.getByRole('button', { name: /I live here your unit/i }).first().click().catch((e) => console.log('ERR', String(e).slice(0, 100))); await p.waitForTimeout(2500);
-await p.getByRole('button', { name: /sign in \/ create/i }).first().click().catch((e) => console.log('ERR', String(e).slice(0, 100))); await p.waitForTimeout(3000);
-const g = p.getByRole('button', { name: /google/i }).first(); console.log('PROPERTIES | google button', await g.isVisible().catch(() => false));
-if (await g.isVisible().catch(() => false)) { const pop = p.context().waitForEvent('page', { timeout: 9000 }).catch(() => null); await g.click(); const q = (await pop) || p; await q.waitForTimeout(5000); console.log('PROPERTIES |', new URL(q.url()).host); } else console.log('PROPERTIES |', (await see()).slice(0, 500));
+const b = await chromium.launch({ channel: 'chrome' });
+const t = await (await fetch('https://poetech.us/poetech-app/', { cache: 'no-store' })).text();
+console.log('BUILD', (t.match(/assets\/index-[\w-]+\.js/) || [])[0]);
+for (const h of ['https://poetech.tail5a2f35.ts.net/sb', 'https://poetech.us/sb']) {
+  try {
+    const r = await fetch(`${h}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent('https://poetech.us/lovecorner/app/?oauth_popup=1')}`, { redirect: 'manual' });
+    console.log('OLDROAD', h, r.status, r.headers.get('location') || (await r.text()).slice(0, 120));
+  } catch (e) { console.log('OLDROAD', h, String(e).slice(0, 100)); }
+}
+const g = await fetch('https://poetech.us/google-again?redirect_to=x', { redirect: 'manual' });
+console.log('AGAIN', g.status, g.headers.get('location'));
+for (const a of ['tlc', 'lovecorner', 'properties', 'moore']) {
+  const p = await (await b.newContext({ viewport: { width: 412, height: 900 }, hasTouch: true, isMobile: true })).newPage();
+  try {
+    await p.goto(`https://poetech.us/${a}/app/?google_go=1`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await p.waitForURL(/accounts\.google\.com/, { timeout: 30000 }).catch(() => {});
+    console.log('GO', a, p.url().split('?')[0]);
+  } catch (e) { console.log('GO', a, String(e).slice(0, 120)); }
+  await p.close();
+}
+const p = await (await b.newContext({ viewport: { width: 412, height: 900 } })).newPage();
+await p.goto('https://poetech.us/tlc/app/', { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
+await p.waitForTimeout(4000);
+console.log('TLC', JSON.stringify((await p.locator('button').allInnerTexts()).slice(0, 25)));
 await b.close();
