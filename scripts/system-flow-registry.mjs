@@ -2779,7 +2779,7 @@ const NODES = [
     id: 'house-picks-up-our-voices', name: 'The house picks up the family’s voices (DR-2624)',
     purpose: 'Each cycle the house reads its own private shelf and keeps any of the twelve voices it does not have yet, each checked by its fingerprint.',
     reads: [{ res: 'db:house_files', token: 'house_files' }],
-    writes: [], seeds: ['voice-lite-server'],
+    writes: [], seeds: ['voice-lite'],
   }),
   rider('service:voice-lite', 'infra/nas-voice-lite/voice_lite_server.py', {
     id: 'voice-lite', name: 'NAS audio voice (Piper)', purpose: 'Speaks a paragraph as a real audio clip on the NAS CPU, so the stand-in voice keeps playing in the background (DR-0627).',
@@ -3293,6 +3293,7 @@ const RESOURCES = {
   'cf:pages-api': { label: "Cloudflare's Pages API", source: 'Cloudflare holds the deployment and routing state; this repository can only ask it, and until #2057 nothing ever did.' },
   'hosted:db': { label: 'the retired hosted database' },
   'http:nas-photos': { label: 'photo server on the NAS', route: '/nas-photos' },
+  'db:house_files': { label: 'The house’s private shelf', source: 'The family’s twelve voices are put on it directly, never from the repository and never by a screen; only the house’s key reads it (DR-2624).' },
   'db:parishioners': { label: 'The church roll', source: 'The church office keeps it by hand; no screen of ours fills it yet, and it is empty live. A screen for it is a DR-2509 gap, re-review 2027-01-04.' },
   'http:api.bfl.ai': { label: 'Black Forest Labs image API (FLUX), prepaid credits', source: 'An outside paid provider: generates the text-free thumbnail masters for the Learn presentation pipeline; the workflow spends at most its per-run cap (DR-0076 budget brake).' },
   'nas:house-devices': { label: 'which machines the house can still reach (last-run.json and state.json on the NAS)', sink: 'A ledger and a bell: the family is rung once on the ntfy topic and loops-health.yml reads last-run.json over SSH, which this graph does not model as a read (DR-1882).' },

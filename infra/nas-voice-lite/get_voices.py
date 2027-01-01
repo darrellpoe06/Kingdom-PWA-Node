@@ -8,6 +8,7 @@ fingerprint. Anything wrong is named and left alone; a voice already here and ri
     python3 get_voices.py            # one pass
     python3 get_voices.py --selftest # no network
 """
+
 import base64
 import hashlib
 import json
@@ -18,9 +19,24 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "nas-supabase"))
-VOICES = ("michael", "james", "joseph", "bo", "isaac", "nancy", "elaine", "sharon", "cheryl", "jeanette", "lynette", "anice")
+VOICES = (
+    "michael",
+    "james",
+    "joseph",
+    "bo",
+    "isaac",
+    "nancy",
+    "elaine",
+    "sharon",
+    "cheryl",
+    "jeanette",
+    "lynette",
+    "anice",
+)
 FOLDER = os.environ.get("VOICE_FAMILY_VOICES", "/volume1/PoeTech/voice-maker/voices")
-SECRETS = os.environ.get("BRIDGE_PUBLISH_SECRETS", "/volume1/PoeTech/secrets/supabase.json")
+SECRETS = os.environ.get(
+    "BRIDGE_PUBLISH_SECRETS", "/volume1/PoeTech/secrets/supabase.json"
+)
 MAGIC = b"\x93NUMPY"
 MOST = 8192
 
@@ -37,7 +53,11 @@ def shelf(url, key, timeout=30):
 def good(row):
     """(voice, bytes) of a row that is what it says it is; (None, why) otherwise. Pure."""
     name = str(row.get("name") or "")
-    voice = name[len("voice/") : -len(".npy")] if name.startswith("voice/") and name.endswith(".npy") else ""
+    voice = (
+        name[len("voice/") : -len(".npy")]
+        if name.startswith("voice/") and name.endswith(".npy")
+        else ""
+    )
     if voice not in VOICES:
         return None, "a name that is not one of the twelve"
     try:
@@ -75,11 +95,21 @@ def keep(rows, folder):
 
 def selftest():
     body = MAGIC + b"x" * 800
-    row = {"name": "voice/nancy.npy", "sha256": hashlib.sha256(body).hexdigest(), "body": base64.b64encode(body).decode()}
+    row = {
+        "name": "voice/nancy.npy",
+        "sha256": hashlib.sha256(body).hexdigest(),
+        "body": base64.b64encode(body).decode(),
+    }
     with tempfile.TemporaryDirectory() as d:
         assert keep([row], d) == (1, 1, []), "a good voice is kept"
         assert keep([row], d) == (0, 1, []), "and not written twice"
-        for wrong in ({"name": "voice/../x.npy"}, {"name": "voice/stranger.npy"}, {"sha256": "0" * 64}, {"body": "!!"}, {"body": base64.b64encode(b"hello").decode()}):
+        for wrong in (
+            {"name": "voice/../x.npy"},
+            {"name": "voice/stranger.npy"},
+            {"sha256": "0" * 64},
+            {"body": "!!"},
+            {"body": base64.b64encode(b"hello").decode()},
+        ):
             new, here, problems = keep([dict(row, **wrong)], d)
             assert (new, here, len(problems)) == (0, 1, 1), wrong
         assert sorted(os.listdir(d)) == ["nancy.npy"], "nothing else is left behind"
@@ -100,7 +130,10 @@ def main():
     except Exception as e:  # tried again next cycle; the reason is said, never the key
         print("  voices: the shelf did not answer (%s)" % type(e).__name__)
         return None
-    print("  voices: %d new, %d of 12 here%s" % (new, here, "; " + "; ".join(problems) if problems else ""))
+    print(
+        "  voices: %d new, %d of 12 here%s"
+        % (new, here, "; " + "; ".join(problems) if problems else "")
+    )
     return None
 
 
