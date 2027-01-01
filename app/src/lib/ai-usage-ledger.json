@@ -8298,6 +8298,21 @@
       "notes": "Darrell: workflows that make sure we are secure without undermining our processes, conditions report before, inside the PoeTech App"
     },
     {
+      "id": "community-sees-the-calendar",
+      "date": "2027-01-01",
+      "task": "The church calendar and who leads each ministry show to everybody with no sign-in",
+      "drs": [
+        "DR-2634"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1816-fallback-live-list",
       "date": "2026-12-08",
       "task": "Correct the cloud fallback to read the live waiting list",
@@ -10419,6 +10434,21 @@
       "tokens": null,
       "costUsd": null,
       "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "house-knows-when-church-is-in-service",
+      "date": "2027-01-01",
+      "task": "The house reads the church's calendar and keeps our work off the church's computers",
+      "drs": [
+        "DR-2633"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
       "estimateWithoutAiHours": 8,
       "notes": ""
     },

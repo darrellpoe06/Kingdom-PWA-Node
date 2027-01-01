@@ -52,6 +52,7 @@ const clockNow = () => {
 
 /**
  * `id`: which app this is ('poetech', 'church', 'properties', 'moore', 'tlc'); how it was left is kept for each.
+ * `community`: what the church does for everybody shows to everybody, with no sign-in; signing in adds a person's own (DR-2634).
  * `only`: a rule for what belongs in this app. `placeOk`: which of a person's calendars it adds to. `area`: this app's own mark on what it adds.
  */
 export default function LiveCalendar({
@@ -66,6 +67,7 @@ export default function LiveCalendar({
   area = '',
   onOpen = null,
   signedIn = true,
+  community = false,
   io = cloud,
   now = null,
 }) {
@@ -99,10 +101,17 @@ export default function LiveCalendar({
   const again = useCallback(() => setTick((n) => n + 1), []);
   const turn = useRef(0);
   useEffect(() => {
-    if (!signedIn) return;
+    if (!signedIn && !community) return;
     turn.current += 1;
     const mine = turn.current;
-    io.readCalendar(range.from, range.to).then((r) => {
+    const open_ = community ? io.readCommunity(range.from, range.to) : Promise.resolve({ ok: true, things: NONE });
+    const ask = signedIn
+      ? Promise.all([io.readCalendar(range.from, range.to), open_]).then(([r, c]) => {
+          const have = new Set(r.things.map((t) => t.key));
+          return { ...r, things: [...r.things, ...c.things.filter((t) => !have.has(t.key))] };
+        })
+      : open_.then((c) => ({ ...c, notRead: NONE }));
+    ask.then((r) => {
       if (mine !== turn.current) return; // a later press asked for other days
       setGot((g) =>
         r.ok
@@ -110,7 +119,7 @@ export default function LiveCalendar({
           : { ...g, at: 'failed', things: r.things.length ? r.things : g.things }
       );
     });
-  }, [io, range.from, range.to, tick, signedIn]);
+  }, [io, range.from, range.to, tick, signedIn, community]);
   useEffect(() => {
     if (!signedIn) return;
     io.whereIMayAdd().then((p) => setPlaces(p));
@@ -173,7 +182,7 @@ export default function LiveCalendar({
     again();
   };
 
-  if (!signedIn)
+  if (!signedIn && !community)
     return (
       <section className="p-3" data-testid="live-calendar">
         <h2 className="text-2xl font-semibold text-[#1A1815]">{title}</h2>
@@ -278,14 +287,16 @@ export default function LiveCalendar({
       <details className="border border-[#E8E4DC] bg-white px-3">
         <summary className="min-h-[44px] flex items-center text-base font-semibold cursor-pointer focus:outline">What to show</summary>
         <div className="space-y-3 pb-3">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Whose">
-            {[
-              ['all', 'All I can see'],
-              ['everybody', 'What everybody sees'],
-              ['team', 'Behind the scenes'],
-              ['me', 'Where I serve'],
-            ].map(([k, w]) => chip(pick.who === k, () => setPick((p) => ({ ...p, who: k })), w))}
-          </div>
+          {signedIn && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Whose">
+              {[
+                ['all', 'All I can see'],
+                ['everybody', 'What everybody sees'],
+                ['team', 'Behind the scenes'],
+                ['me', 'Where I serve'],
+              ].map(([k, w]) => chip(pick.who === k, () => setPick((p) => ({ ...p, who: k })), w))}
+            </div>
+          )}
           {groups.length > 1 && (
             <div className="flex flex-wrap gap-2" role="group" aria-label="What kind">
               {groups.map((g) =>
@@ -416,9 +427,9 @@ export default function LiveCalendar({
         !open &&
         (view === 'day' || (view === 'timeline' && scale === 'day')) &&
         list.filter((o) => o.on === day && !o.off && isService(o)).map((o) => <ServiceParts key={o.key} o={o} />)}
+      {!signedIn && <p className="text-base text-[#1A1815]">Sign in to add your own ministries, when you serve, and what your team is working on.</p>}
       {foot && <p className="text-base text-[#1A1815]">{foot}</p>}
-      {signedIn &&
-        places.filter((p) => p.oversees && (!placeOk || placeOk(p))).map((p) => <CalendarRecord key={p.instance} instance={p.instance} />)}
+      {signedIn && places.filter((p) => p.oversees && (!placeOk || placeOk(p))).map((p) => <CalendarRecord key={p.instance} instance={p.instance} />)}
     </section>
   );
 }

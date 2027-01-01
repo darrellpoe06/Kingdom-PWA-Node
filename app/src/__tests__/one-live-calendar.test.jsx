@@ -269,15 +269,30 @@ describe('the page', () => {
     await press(button('7 days'));
     expect(by('calendar-seven').querySelectorAll('[data-column]')).toHaveLength(7);
     await press(button('5 days'));
-    expect([...by('calendar-five').querySelectorAll('[data-column]')].map((c) => c.dataset.column)).toEqual(['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08']);
+    expect([...by('calendar-five').querySelectorAll('[data-column]')].map((c) => c.dataset.column)).toEqual([
+      '2027-01-04',
+      '2027-01-05',
+      '2027-01-06',
+      '2027-01-07',
+      '2027-01-08',
+    ]);
     expect(by('calendar-five').textContent).toContain('Bible Study');
     await press(button('Day'));
     expect(by('calendar-day').querySelectorAll('[data-column]')).toHaveLength(1);
   });
   it('things at one time stand side by side and none is hidden', () => {
-    const t = (id, clock, clockTo = '') => ({ ...readThing({ kind: 'event', id, title: id, day: '2027-01-06', clock, clock_to: clockTo }), on: '2027-01-06', ends: '2027-01-06' });
+    const t = (id, clock, clockTo = '') => ({
+      ...readThing({ kind: 'event', id, title: id, day: '2027-01-06', clock, clock_to: clockTo }),
+      on: '2027-01-06',
+      ends: '2027-01-06',
+    });
     const list = [t('a', '18:00', '20:00'), t('b', '18:30'), t('c', '19:45'), t('d', '20:30'), t('e', '')];
-    expect(cal.blocksOf(list, '2027-01-06').map((b) => [b.o.id, b.col, b.cols])).toEqual([['a', 0, 2], ['b', 1, 2], ['c', 1, 2], ['d', 0, 2]]);
+    expect(cal.blocksOf(list, '2027-01-06').map((b) => [b.o.id, b.col, b.cols])).toEqual([
+      ['a', 0, 2],
+      ['b', 1, 2],
+      ['c', 1, 2],
+      ['d', 0, 2],
+    ]);
     expect(cal.allDayOf(list, '2027-01-06').map((o) => o.id)).toEqual(['e']);
     expect(cal.hoursOf([t('x', '22:30', '23:45')], ['2027-01-06'])).toEqual([8, 24]);
     expect(weeklyServices({ services: [] }).filter((s) => s.day === 'Wednesday')).toHaveLength(2);
@@ -358,6 +373,21 @@ describe('the page', () => {
     expect(by('live-calendar').textContent).toMatch(/Sign in to see/);
     expect(io.readCalendar).not.toHaveBeenCalled();
   });
+  it('on the church calendar anybody sees what is for the community, signed in or not, and only that', async () => {
+    const picnic = readThing({ kind: 'church-event', id: 'p', title: 'Church picnic', day: NOW, detail: 'Time: 2:00 PM', community: true });
+    io.readCommunity = vi.fn(async () => ({ ok: true, things: [picnic] }));
+    await show({ signedIn: false, community: true });
+    expect(by('live-calendar').textContent).toContain('Church picnic');
+    expect(by('live-calendar').textContent).toContain('Sign in to add your own');
+    const times = by('live-calendar').textContent.split('Church picnic').length;
+    expect(button('Where I serve')).toBeUndefined();
+    expect(io.readCalendar).not.toHaveBeenCalled();
+    expect(io.whereIMayAdd).not.toHaveBeenCalled();
+    act(() => root.unmount());
+    io.readCalendar = vi.fn(async () => ({ ok: true, things: [{ ...picnic, mine: true }], notRead: [] }));
+    await show({ community: true });
+    expect(by('live-calendar').textContent.split('Church picnic').length).toBe(times); // theirs and everybody's are one thing
+  });
   it('one written on this phone is marked, shared only by his own press, and shown once after', async () => {
     const events = [
       { id: 'x', title: 'Dentist', date: '2027-01-04', allDay: true },
@@ -387,7 +417,12 @@ describe('what the church has on is on the calendar', () => {
     expect(day([order], undefined, '2026-12-31')).toEqual(["22:30 New Year's Eve Service"]);
   });
   it('a phone with an old copy of the church still has Sunday worship, both Bible Studies and what was announced', () => {
-    for (const old of [undefined, {}, { name: 'The Church of the Living God', services: [] }, { name: 'The Church of the Living God', services: [{ name: 'Sunday', time: '' }], announcedEvents: [] }]) {
+    for (const old of [
+      undefined,
+      {},
+      { name: 'The Church of the Living God', services: [] },
+      { name: 'The Church of the Living God', services: [{ name: 'Sunday', time: '' }], announcedEvents: [] },
+    ]) {
       expect(day([], old, '2026-12-27')).toEqual(['11:00 Sunday Worship']);
       expect(day([], old, '2026-12-30')).toEqual(['13:00 Bible Study', '18:00 Bible Study']);
       expect(day([], old, '2026-12-31')).toHaveLength(1);
@@ -403,7 +438,14 @@ describe('a flyer is on its day', () => {
   const pic = '/uploads/6/0/6/7/1/night.jpg';
   const NIGHT = { kind: 'church-event', id: 'n', title: 'New Year’s Eve Worship Celebration', day: '2026-12-31', detail: 'Time: 10:30 PM', picture: pic };
   it('fills its square, and comes first when the day is opened', async () => {
-    const io = { readCalendar: async () => ({ ok: true, things: [readThing({ kind: 'church-event', id: 'o', title: 'Office opens', day: '2026-12-31', detail: 'Time: 7:30 PM' }), readThing(NIGHT)], notRead: [] }), whereIMayAdd: async () => [] };
+    const io = {
+      readCalendar: async () => ({
+        ok: true,
+        things: [readThing({ kind: 'church-event', id: 'o', title: 'Office opens', day: '2026-12-31', detail: 'Time: 7:30 PM' }), readThing(NIGHT)],
+        notRead: [],
+      }),
+      whereIMayAdd: async () => [],
+    };
     const box = document.createElement('div');
     const r = createRoot(box);
     await act(async () => r.render(<LiveCalendar now="2026-12-31" io={io} services={[]} />));
@@ -421,7 +463,21 @@ describe('a flyer is on its day', () => {
 });
 
 it('whoever oversees it can read what Ari did and what people did', async () => {
-  const read = async () => ({ ok: true, rows: [{ id: 2, at: '2027-01-01T02:00:00Z', who: 'Ari', did: 'left off', title: 'Night of Praise', day: '2027-01-09', words: 'Somebody took it off, so it was not put back.' }, { id: 1, at: '2027-01-01T01:00:00Z', who: 'Olive', did: 'changed', title: 'Fest', day: '2027-01-08', words: 'was Gospel Fest' }] });
+  const read = async () => ({
+    ok: true,
+    rows: [
+      {
+        id: 2,
+        at: '2027-01-01T02:00:00Z',
+        who: 'Ari',
+        did: 'left off',
+        title: 'Night of Praise',
+        day: '2027-01-09',
+        words: 'Somebody took it off, so it was not put back.',
+      },
+      { id: 1, at: '2027-01-01T01:00:00Z', who: 'Olive', did: 'changed', title: 'Fest', day: '2027-01-08', words: 'was Gospel Fest' },
+    ],
+  });
   const box = document.createElement('div');
   await act(async () => createRoot(box).render(<CalendarRecord instance="c" read={read} />));
   expect(box.textContent).not.toContain('Olive');
@@ -429,7 +485,14 @@ it('whoever oversees it can read what Ari did and what people did', async () => 
   expect(box.textContent).toMatch(/Ari left it off: Night of Praise.*not put back.*Olive changed: Fest.*Was Gospel Fest\./);
 });
 it('on a narrow phone the squares can be made big enough for the words, and it is remembered', async () => {
-  const io = { readCalendar: async () => ({ ok: true, things: [readThing({ kind: 'church-event', id: 'o', title: 'Women’s Fellowship', day: '2026-12-19', detail: 'Time: 10:30 AM' })], notRead: [] }), whereIMayAdd: async () => [] };
+  const io = {
+    readCalendar: async () => ({
+      ok: true,
+      things: [readThing({ kind: 'church-event', id: 'o', title: 'Women’s Fellowship', day: '2026-12-19', detail: 'Time: 10:30 AM' })],
+      notRead: [],
+    }),
+    whereIMayAdd: async () => [],
+  };
   const box = document.createElement('div');
   const r = createRoot(box);
   await act(async () => r.render(<LiveCalendar now="2026-12-31" io={io} services={[]} />));

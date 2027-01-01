@@ -46,6 +46,11 @@ export async function readCalendar(from, to, instance = null) {
     notRead: got.not_read || [],
   };
 }
+/** What is for everybody, with no sign-in: { ok, things, at? } (0488). The last of it is kept for when there is no signal. */
+export async function readCommunity(from, to) {
+  const r = await askKept(`calendar:community:${from}:${to}`, () => call('community_calendar', { p_slug: 'colg', p_from: from, p_to: to }));
+  return { ok: r.ok, at: r.kept ? r.at : null, things: (r.ok && Array.isArray(r.value) ? r.value : []).map(readThing).filter(Boolean) };
+}
 /** Where this person may add: [{ instance, name, kind, all, oversees, areas }]. */
 export async function whereIMayAdd() {
   const r = await askKept('calendar:mine', () => call('calendar_mine', {}));
@@ -71,7 +76,8 @@ export async function saveThing(f, { id = null, instance, church }) {
     area: f.area,
     repeats: f.repeats,
     until: f.repeats === 'none' ? '' : f.until,
-    who: f.who,
+    who: f.who === 'everyone' ? 'church' : f.who,
+    ...(church ? { community: f.who === 'everyone' } : {}),
   };
   const row = {
     ...(id ? { id } : {}),
@@ -89,6 +95,7 @@ export async function saveThing(f, { id = null, instance, church }) {
     until: thing.until,
     mine: true,
     team: church && f.who === 'team',
+    community: church && f.who === 'everyone',
   };
   const res = await held.ask(LIST, 'calendar_save', { p_send: send, p_instance: instance, p_id: id, p_thing: thing }, row);
   if (!res.error) return { ok: true, waiting: res.held === true };

@@ -1,5 +1,7 @@
 # Runtime state — never committed. KILL_SWITCH (the engaged brake) IS tracked.
 events.jsonl
+SERVICE_CALENDAR.json
+SERVICE_CALENDAR.json.new
 run.lock/
 jobs-today.json
 ARMED

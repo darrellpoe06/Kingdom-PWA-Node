@@ -31,7 +31,8 @@ import { requestChurchHomeSection } from '../lib/church-home-section.js';
 import { CHURCH_TAB_WORDS } from '../lib/church-tabs.jsx';
 import { MinistryRoster } from './MinistryRoster.jsx';
 import { MinistryLeaders } from './MinistryLeads.jsx';
-import { loadMinistryLeaders } from '../lib/ministry-roster.js';
+import { COLG_DEFAULT_CHURCH } from '../lib/default-church.js';
+import { loadMinistryLeaders, loadWhoLeads } from '../lib/ministry-roster.js';
 import { loadArranges, loadAsks, loadTeams, signedInNow } from '../lib/ministry-join.js';
 import MinistryFlyers from './ministry/MinistryFlyers.jsx';
 import { loadChurchSite } from '../lib/church-site.js';
@@ -72,6 +73,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
   const [leaders, setLeaders] = useState({});
   // Everybody on each team (0472). Null until it is read; the leaders alone stand in for it.
   const [teams, setTeams] = useState(null);
+  const [lead, setLead] = useState({}); // who leads each, for anybody (0488)
   const [mayMove, setMayMove] = useState(() => () => false); // which teams the person signed in may arrange (0474)
   const [asks, setAsks] = useState([]);
   const [signedIn, setSignedIn] = useState(false);
@@ -85,6 +87,9 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
     signedInNow().then(setSignedIn);
     loadMinistryLeaders()
       .then(setLeaders)
+      .catch(() => {});
+    loadWhoLeads()
+      .then(setLead)
       .catch(() => {});
     loadTeams().then((t) => t && setTeams(t));
     loadArranges().then((may) => setMayMove(() => may));
@@ -110,7 +115,7 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
   const shown = useMemo(() => all.filter((m) => matchesMinistry(m, query)), [all, query]);
   // The people come first: a ministry somebody leads, then the rest that open (Darrell 2026-12-31, DR-2591).
   const inside = (m) => [m.id, ...(m.groups || []).map(([id]) => id)];
-  const led = (m) => (inside(m).some((id) => (teams?.[id] || leaders[id])?.length) ? 0 : 1);
+  const led = (m) => (inside(m).some((id) => (teams?.[id] || leaders[id])?.length || lead[id]?.length) ? 0 : 1);
   // A group shows under its own name; people filed under the whole ministry come first, with no name over them.
   const sections = (m) => (m.groups ? [[m.id, ''], ...m.groups] : [[m.id, '']]);
   const onIt = (m) => !m.groups && Boolean(teams?.[m.id]?.some((p) => p.mine));
@@ -142,12 +147,12 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
         {m.name}
       </div>
       {sections(m).map(([id, title]) =>
-        teams ? (
+        teams && (teams[id]?.length || !lead[id]?.length) ? (
           <TeamFaces key={id} rows={teams[id]} title={title} name={m.name} ministry={id} mayMove={mayMove(id)} onMoved={readPeople} />
-        ) : leaders[id]?.length ? (
+        ) : (leaders[id] || lead[id])?.length ? (
           <div key={id} className="space-y-2">
             {title && <h4 className="text-base font-semibold text-[#1A1815]">{title}</h4>}
-            <MinistryLeaders leaders={leaders[id]} />
+            <MinistryLeaders leaders={leaders[id] || lead[id]} />
           </div>
         ) : null
       )}
@@ -255,6 +260,8 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
           ministry={openRoster}
           ministryName={sections(m).find(([id, title]) => id === openRoster && title)?.[1] || m.name}
           onChanged={readPeople}
+          signedIn={signedIn}
+          leads={lead[openRoster]}
         />
       )}
     </div>
@@ -316,6 +323,16 @@ export function ChurchMinistries({ onOpen = null, onFeedback = null, tabs = null
       {withPage.length > 0 && (
         <div className="space-y-2">
           <h3 className="text-sm font-medium text-[#1A1815]">Who to go to</h3>
+          <p className="text-base text-[#1A1815]">
+            <b>{COLG_DEFAULT_CHURCH.pastor}</b> is our pastor. Each ministry below names who leads it. Not sure who to ask? Call the church office,{' '}
+            <a
+              href={`tel:${COLG_DEFAULT_CHURCH.phone}`}
+              className="underline inline-flex items-center min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]"
+            >
+              {COLG_DEFAULT_CHURCH.phone}
+            </a>
+            . {COLG_DEFAULT_CHURCH.officeHours}.
+          </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{withPage.map(tile)}</div>
         </div>
       )}

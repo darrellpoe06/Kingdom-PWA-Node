@@ -27,7 +27,7 @@ export default function CalendarForm({ places, day, from = null, area = '', io, 
           area: from.area,
           repeats: from.repeats,
           until: from.until,
-          who: from.team ? 'team' : 'church',
+          who: from.team ? 'team' : from.community ? 'everyone' : 'church',
         }
       : { ...blank(day), area: area || (church && !spot.all && spot.areas.length === 1 ? spot.areas[0] : '') }
   );
@@ -114,6 +114,7 @@ export default function CalendarForm({ places, day, from = null, area = '', io, 
         <fieldset>
           <legend className={LABEL}>Who can see it?</legend>
           {[
+            ['everyone', 'The whole community, signed in or not'],
             ['church', 'Everybody in the church'],
             ['team', 'Only this ministry’s own team and the church office'],
           ].map(([k, words]) => (

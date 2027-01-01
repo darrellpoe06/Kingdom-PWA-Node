@@ -198,6 +198,14 @@ export async function loadMinistryLeaders() {
   for (const r of data) (out[r.ministry] ||= []).push(r);
   return out;
 }
+/** { ushers: [{ name, job }] }: who leads each ministry, for anybody, signed in or not (0488). {} when it could not be read. */
+export async function loadWhoLeads() {
+  const { data, error } = await supabase.rpc('community_leaders', { p_slug: 'colg' });
+  if (error || !Array.isArray(data)) return {};
+  const out = {};
+  for (const r of data) (out[r.ministry] ||= []).push(r);
+  return out;
+}
 /** May I keep this team and its guidelines? The database answers. */
 export async function iLead(ministry) {
   const church = await here();

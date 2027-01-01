@@ -3,6 +3,12 @@
   "_comment": "The self-deploy manifest (DR-0236): repo-declared NAS services the services-sync loop installs/repairs on the NAS's own clock. Each entry is an IDEMPOTENT installer script (safe to run every cycle; every step no-ops when already done). Adding a service here + merging to main IS its deploy -- the nas mirror pulls, services-sync runs the installer, the service starts. 'enabled' is the committed greenlight. Installers never edit configs they cannot verify (DR-0076).",
   "services": [
     {
+      "name": "service-hold",
+      "install": "infra/gpu-scheduler/service-hold-install.sh",
+      "enabled": true,
+      "description": "The church's computers belong to the service, and the house knows when one is (DR-2633, DR-0012). Every 15 minutes on the ALREADY-ARMED services-sync clock: reads the church's own calendar (community_calendar, 0488) from the box, and puts state/STREAMING_HOLD on from three hours before anything at the church until after it, every Sunday and Wednesday whatever the calendar says. Takes off only its own, or a person's that is a day old. No AI. Brakes: one read, a 60 s timeout, and a calendar it cannot read, or a stamp over two hours old, means held. Stop-path: enabled=false (a PR), after which every writer reads the stale stamp as held."
+    },
+    {
       "name": "transcript-trickle",
       "install": "infra/nas-sme-pipeline/transcript_trickle_install.sh",
       "enabled": true,

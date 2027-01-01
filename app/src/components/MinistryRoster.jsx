@@ -34,7 +34,7 @@ import { MinistryGuidelines } from './MinistryLeads.jsx';
 const FIELD = 'w-full p-2 border border-[#E8E4DC] text-sm bg-white focus:outline focus:outline-2 focus:outline-[#B85838]';
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
 
-export function MinistryRoster({ ministry, ministryName, onChanged }) {
+export function MinistryRoster({ ministry, ministryName, onChanged, signedIn = true, leads: ledBy = null }) {
   const [members, setMembers] = useState(null);   // null = not read yet
   const [unread, setUnread] = useState(null);     // non-null = we could not ASK
   const [role, setRole] = useState(null);
@@ -135,6 +135,8 @@ export function MinistryRoster({ ministry, ministryName, onChanged }) {
         <p className="text-xs text-[#5A5751]">
           {mayEdit
             ? `Nobody is on ${ministryName} yet. Add the first person below.`
+            : !signedIn
+              ? `${ledBy?.length ? `${ledBy.map((p) => p.name).join(' and ')} ${ledBy.length > 1 ? 'lead' : 'leads'} ${ministryName}. ` : ''}The rest of the team shows to people in the church when they sign in. To reach this team, press Ask to join.`
             : `Nobody is listed for ${ministryName} that you can see. A team's roster is read by that team and by the directors, so if you are on it and it is empty here, ask a director to add you.`}
         </p>
       ) : (

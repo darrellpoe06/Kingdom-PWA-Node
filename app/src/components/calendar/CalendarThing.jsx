@@ -48,7 +48,12 @@ export default function CalendarThing({ o, onClose, onOpen, onChange, onOff }) {
         {o.ends > o.on ? ` to ${longDate(o.ends)}` : ''}. {timeWords(o)}.
       </p>
       {o.picture && (
-        <button type="button" className={`block mt-2 max-w-full border border-[#E8E4DC] ${RING} focus:outline`} onClick={() => setBig(true)} aria-label={`The flyer for ${o.title}, larger`}>
+        <button
+          type="button"
+          className={`block mt-2 max-w-full border border-[#E8E4DC] ${RING} focus:outline`}
+          onClick={() => setBig(true)}
+          aria-label={`The flyer for ${o.title}, larger`}
+        >
           <img src={o.picture} alt={`Flyer for ${o.title}`} className="block max-h-[26rem] max-w-full object-contain" />
         </button>
       )}
