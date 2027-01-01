@@ -9,7 +9,7 @@ registerHooks({
   load: (url, context, next) =>
     url.endsWith('.json') ? { format: 'module', shortCircuit: true, source: `export default ${readFileSync(fileURLToPath(url), 'utf8')}` } : next(url, context),
 });
-const { RULES, harvestService, ledgerOf } = await import('../../app/src/lib/service-harvest.js');
+const { RULES, harvestService, ledgerOf } = await import('../../app/src/lib/service-moments.js');
 if (process.argv[2] === '--rules') console.log(RULES);
 else {
   const out = JSON.parse(readFileSync(0, 'utf8')).map((s) => {

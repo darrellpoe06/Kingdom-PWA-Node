@@ -117,7 +117,7 @@ function MarkByHand({ map, onRecord, onNa }) {
               <p className="text-sm font-semibold text-[#1A1815]">{t.label}</p>
               <div className="flex flex-wrap gap-2">
                 <button type="button" aria-pressed={map[t.key].status === 'complete'} className={`${B} text-[#166534]`} onClick={() => onRecord(t.key, 'complete')}>✓ Mark fully harvested</button>
-                <button type="button" aria-pressed={map[t.key].status === 'partial'} className={`${B} text-[#92400E]`} onClick={() => onRecord(t.key, 'partial')}>◐ Mark partly harvested</button>
+                <button type="button" aria-pressed={map[t.key].status === 'partial'} className={`${B} text-[#B85838]`} onClick={() => onRecord(t.key, 'partial')}>◐ Mark partly harvested</button>
                 <button type="button" aria-pressed={map[t.key].status === 'na'} className={`${B} text-[#5A5751]`} onClick={() => onNa(t.key)}>— Not in this video</button>
               </div>
             </li>

@@ -4,7 +4,7 @@
 **Status:** Accepted
 **Tier:** B (migration 0495, one rider on the house’s clock, the Harvest page, The Word)
 - **Type:** feature
-**Area:** `0495`, `service-harvest.js`, `infra/nas-harvest/`, `ServiceFinds.jsx`, `HarvestLedger.jsx`, `SermonPoints.jsx`, `load-transcripts.py`
+**Area:** `0495`, `service-moments.js`, `infra/nas-harvest/`, `ServiceFinds.jsx`, `HarvestLedger.jsx`, `SermonPoints.jsx`, `load-transcripts.py`
 **Asked for by:** Darrell, in the build channel, 2027-01-01, 11:15 to 11:17 AM Central, with a picture of the Harvest page.
 **Pairs with:** DR-0134, DR-0135, DR-0168, DR-0723, DR-1045, DR-1057, DR-1065, DR-1712, DR-1765, DR-2425, DR-2545, DR-2643
 

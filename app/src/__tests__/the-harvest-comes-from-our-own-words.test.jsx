@@ -8,7 +8,7 @@ vi.mock('../lib/supabase.js', () => ({ default: {}, supabase: {}, onAuthChange: 
 import { ledgerSays, wholenessWords } from '../components/HarvestLedger.jsx';
 import { FindSaid, WhatItGave } from '../components/ServiceFinds.jsx';
 import SermonPoints from '../components/SermonPoints.jsx';
-import { harvestService, ledgerOf, musicIn } from '../lib/service-harvest.js';
+import { harvestService, ledgerOf, musicIn } from '../lib/service-moments.js';
 import { hearAt, mmss } from '../lib/service-finds.js';
 import { pointsFromHarvest } from '../lib/sermon-points.js';
 import { playerFor } from '../lib/video-links.js';

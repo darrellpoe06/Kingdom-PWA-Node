@@ -436,6 +436,8 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
             {status === 'working' ? 'One moment…' : (isSignup ? 'Create profile & enter →' : 'Sign in →')}
           </button>
         </form>
+        {/* Google on the phone screen too: this is the first screen TLC opens on (DR-2521). */}
+        {googleDoor}
         <div className="mt-4 text-xs text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>
           {isSignup ? (
             <button type="button" onClick={() => { setMode('signin'); setError(''); }} className="underline hover:text-[#1A1815]">Already have a profile? Sign in</button>
