@@ -21,11 +21,16 @@ const plan = {
 const T = Date.parse(plan.starts_at);
 let box;
 let root;
+// The service is always about to start: read against the real clock, this passed until the service was over and then stopped every change.
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: T - 1000 });
   box = document.body.appendChild(document.createElement('div'));
   root = createRoot(box);
 });
-afterEach(() => act(() => root.unmount()));
+afterEach(() => {
+  act(() => root.unmount());
+  vi.useRealTimers();
+});
 const press = (words) => act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent.trim() === words).click());
 
 it('a part has its own name ready, then what was kept for it', () => {

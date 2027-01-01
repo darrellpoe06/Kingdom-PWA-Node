@@ -2042,6 +2042,21 @@
       "notes": "From a phone screenshot of the More menu"
     },
     {
+      "id": "livestream-computer-is-the-services",
+      "date": "2026-12-31",
+      "task": "No lesson is ever written on the livestream computer; the Sunday-only rule missed a Thursday night service",
+      "drs": [
+        "DR-2632"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.1,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "l623-he-beareth-not-the-sword",
       "date": "2026-12-25",
       "task": "L623 lesson from app row 2e963bdb",

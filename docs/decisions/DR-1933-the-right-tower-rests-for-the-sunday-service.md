@@ -1,6 +1,6 @@
 # DR-1933: The right tower rests for the Sunday service
 
-- **Status:** accepted
+- **Status:** superseded by DR-2632
 - **Date:** 2026-12-15
 - **Decided by:** Darrell
 
