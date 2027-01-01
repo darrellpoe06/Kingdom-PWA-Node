@@ -1837,11 +1837,6 @@ const NODES = [
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }, { res: 'db:rentals', file: 'scripts/place-doors-over-tailnet.sh', token: 'from public.rentals' }],
     writes: [{ res: 'db:rentals', file: 'scripts/place-doors.mjs', token: 'UPDATE public.rentals' }], seeds: ['public-shelf-witness'],
   }),
-  wf('church-days.yml', {
-    id: 'church-days', name: 'Ari reads what the church posted onto its days (DR-2630, DR-2631)', purpose: 'Once a day, and before each Wednesday study: reads the church website’s month, flyers and study sheet with Tesseract on a runner, at no cost, and hands them to calendar_gather() and study_sheet_put() on the database the app reads. What a person changed or took off is left as they left it.',
-    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }],
-    writes: [{ res: 'db:calendar_book', file: 'scripts/church-days-over-tailnet.sh', token: 'public.calendar_gather' }, { res: 'db:calendar_log', file: 'scripts/church-days-over-tailnet.sh', token: 'public.calendar_gather' }, { res: 'db:ministry_ops', file: 'scripts/church-days-over-tailnet.sh', token: 'public.calendar_gather' }, { res: 'db:study_sheets', file: 'scripts/church-days-over-tailnet.sh', token: 'public.study_sheet_put' }], seeds: ['live-calendar', 'study-sheet'],
-  }),
   wf('camera-health.yml', {
     id: 'camera-health', name: 'Camera road witness (DR-0806)', purpose: 'After every deploy and twice an hour: reads the forwarder’s /health, the stream health log and go2rtc’s streams over the tailnet, probes a frame from every recording or watched camera, compares with the last witness kept in the rolling camera-incident issue, and labels a regression priority:cameras so it is fixed first.',
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }, { res: 'http:cams', token: '127.0.0.1:8773' }],
@@ -3221,7 +3216,7 @@ const RESOURCES = {
   'db:church_calendar_leads': { label: 'the unit leaders the church office names', sink: 'A named leader may add events for their unit; the office reads and changes the list under Times (DR-1644).' },
   'db:calendar_book': { label: 'what Ari found for the calendar, and what became of it', sink: 'calendar_gather reads it each day, so what a person changed or took off is never put back (DR-2630).' },
   'db:calendar_log': { label: 'what was put on, changed, taken off and left off the church calendar', sink: 'Whoever oversees the calendar reads it under What changed on the calendar (DR-2630).' },
-  'db:study_sheets': { label: 'each week’s Bible Study points', sink: 'Anybody opens the newest, or an earlier week, under From the Office (DR-2631).' },
+  'db:study_sheets': { label: 'each week’s Bible Study points', source: 'The church’s own class points page, read by scripts/church-days/read_days.py and put up by study_sheet_put() (0487).', sink: 'Anybody opens the newest, or an earlier week, under From the Office (DR-2631).' },
   'db:calendar_sends': { label: 'each send to the live calendar, by its own name', sink: 'calendar_save reads it, so a thing sent twice by a weak signal is added once (DR-2618).' },
   'db:events': { label: 'a family\u2019s and a business\u2019s own events', sink: 'The live calendar shows them to the people of that space (DR-2618).' },
   'db:church_calendar_sends': { label: 'each send of a calendar event, by its own name', sink: 'church_calendar_post_once reads it, so an event sent twice by a weak signal is added once.' },

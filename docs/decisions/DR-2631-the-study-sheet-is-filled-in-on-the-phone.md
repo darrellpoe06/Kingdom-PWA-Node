@@ -20,7 +20,7 @@ This week's page, read by the same reader: the day, the passage, the preacher an
 3. It saves as it is typed: on the phone at once, and to the person's account when there is a signal. Earlier weeks open with what was written then.
 4. What a person writes is theirs. No leader, owner or office reads it. They can send or copy it themselves.
 5. The passage opens under its name, from the KJV.
-6. Ari reads each new sheet by the same free reader as the calendar, and again each Wednesday before the two studies. A poor reading never takes a point away from a sheet people have written on.
+6. Ari reads each new sheet by the same free reader as the calendar. This week's is up now; the next waits on the same daily run (DR-2630). A poor reading never takes a point away from a sheet people have written on.
 7. The church's own page stays, under the sheet.
 
 ## Impact
