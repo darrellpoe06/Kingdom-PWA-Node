@@ -38,6 +38,7 @@ import { CHURCH_MINISTRIES } from '../../lib/church-ministries.js';
 import { INSTITUTE_META } from '../../lib/church-institute-meta.js';
 import { motionBehavior } from '../../lib/gentle-motion.js';
 import { isChurchDoorContext } from '../../lib/church-own-door.js';
+import { siteIsTheChurchs } from '../../lib/church-site.js';
 import ChurchWords from './ChurchWords.jsx';
 import ChurchOfficeBoard, { useChurchSite } from './ChurchOfficeBoard.jsx';
 
@@ -340,7 +341,7 @@ export default function LoveCornerHome({ church = null, setChurchView = null, si
         </CardRow>
       </div>
 
-      <ChurchWords className="lc-sec" />
+      {siteIsTheChurchs(c.site) && <ChurchWords className="lc-sec" />}
       {/* FROM THE CHURCH OFFICE: the calendar, the letter, the flyers it published (DR-1550) */}
       <ChurchOfficeBoard digest={office} onMore={setChurchView ? () => setChurchView('posts') : null} />
 
