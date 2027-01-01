@@ -401,3 +401,48 @@ describe('the sanctuary is drawn as it looks (DR-2614)', () => {
     expect(box.querySelectorAll('[data-around]').length).toBeGreaterThan(8);
   });
 });
+
+describe('before a movie night is set (DR-2622)', () => {
+  const none = () => make({ openNights: vi.fn(async () => ({ ok: true, data: [] })) });
+  it('anybody can see the seats and what one is called, and nothing is asked for', async () => {
+    const api = none();
+    await show(<MovieNight api={api} />);
+    expect(box.textContent).toContain('513 seats in the main sanctuary');
+    expect(box.querySelector('[data-testid="practice-night"]')).toBeNull();
+    await press(button('See the seats'));
+    await press(seat('2-1-1'));
+    expect(box.textContent).toContain('You would sit in Left middle, row A, seat 1');
+    expect(api.askForSeats).not.toHaveBeenCalled();
+  });
+  it('the room is not shown twice once a night is open', async () => {
+    await show(<MovieNight api={make()} />);
+    expect(box.querySelector('[data-testid="see-the-seats"]')).toBeNull();
+  });
+  it('whoever runs it goes from a seat to a ticket, and nothing leaves the page', async () => {
+    const api = none();
+    const office = new Proxy({}, { get: () => async () => ({ ok: true, data: [] }) });
+    await show(<MovieNight api={api} canRun office={office} />);
+    await press(button('Practice with a $5 gift'));
+    const near = () => box.querySelector('[data-testid="practice-night"]');
+    const inside = (words) => [...near().querySelectorAll('button')].find((b) => b.textContent.trim() === words);
+    await press(near().querySelector('[data-seat="2-1-1"]'));
+    await press(inside('Continue'));
+    await press(inside('Hold my seats'));
+    expect(near().textContent).toContain('Please give your name');
+    const fields = near().querySelectorAll('input');
+    await type(field('Your name'), 'Sis. Example');
+    await type(field('Your cell number'), '217-555-0100');
+    expect(fields.length).toBeGreaterThan(0);
+    await press(inside('Hold my seats'));
+    expect(near().querySelector('[data-testid="ticket"]').textContent).toContain('TRY001');
+    expect(near().querySelectorAll('a')).toHaveLength(0);
+    await press(inside('Practice: the gift came'));
+    expect(near().textContent).toContain('Your gift came. The seats are yours.');
+    expect(near().querySelector('[data-seat="2-1-1"]').disabled).toBe(true);
+    await press(inside('End the practice'));
+    expect(near().querySelector('[data-testid="ticket"]')).toBeNull();
+    expect(api.askForSeats).not.toHaveBeenCalled();
+    expect(api.mySeats).not.toHaveBeenCalled();
+    expect(keptCodes()).toEqual([]);
+  });
+});
