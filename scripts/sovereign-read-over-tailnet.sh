@@ -385,10 +385,14 @@ elif [ "$MODE" = "church" ]; then
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
   # Probe, look only. Sealed.
-  psql_q "SELECT left(id::text,4)||' '||coalesce(raw_user_meta_data->>'reading_voice_id','-')||' '||coalesce(to_timestamp((raw_user_meta_data->>'reading_voice_at')::numeric/1000)::text,'-') FROM auth.users WHERE raw_user_meta_data ? 'reading_voice_id' ORDER BY 1"
-  H=/volume1/PoeTech/voice-lite; ls -la $H $H/family $H/voices 2>/dev/null | cut -c1-110 | head -40; ls $H/../ | head -40
-  find $H -name '*.opus' -mmin -90 2>/dev/null | wc -l; find $H -name '*.wav' -mmin -90 -printf '%TH:%TM:%TS %s %h\n' 2>/dev/null | sort | cut -c1-90 | tail -40
-  ps aux | grep -i "zonos\|piper\|clone" | grep -v grep | cut -c1-160
+  date; uptime; nproc
+  C=/volume1/PoeTech/voice-clone; ls -la $C | cut -c1-110 | head -30; cat $C/status.json 2>/dev/null | cut -c1-900; echo
+  curl -s -m 20 http://127.0.0.1:8771/health | cut -c1-900; echo
+  echo CLONE; find $C/cache -name '*.wav' -mmin -200 -printf '%TH:%TM:%.5TS %s\n' 2>/dev/null | sort | tail -70
+  echo LITE; find /volume1/PoeTech/voice-lite -name '*.wav' -mmin -70 -printf '%TH:%TM:%.5TS %s %h\n' 2>/dev/null | sort | sed 's#/volume1/PoeTech/voice-lite##' | tail -60
+  echo DAYS; find $C/cache -name '*.wav' -printf '%TY-%Tm-%Td\n' | sort | uniq -c
+  ps -eo pcpu,pmem,ni,etime,args --sort=-pcpu | cut -c1-150 | head -16
+  top -bn2 -d3 2>/dev/null | tail -n +1 | grep -A14 "^top" | tail -14 | cut -c1-120
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
