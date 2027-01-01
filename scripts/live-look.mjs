@@ -1,16 +1,28 @@
-import { chromium } from 'playwright-core';
-const b = await chromium.launch({ channel: 'chrome' });
-const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
-const errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 160)));
-const wait = (ms) => p.waitForTimeout(ms);
-const text = () => p.evaluate(() => document.querySelector('main')?.innerText || document.body.innerText);
-const step = async (n, f) => { try { console.log(`${n} =>`, await f()); } catch (e) { console.log(n, 'FAILED', String(e.message).slice(0, 200)); } };
-const A = 'https://poetech.us/lovecorner/app/?view=church';
-await step('calendar', async () => { await p.goto(`${A}&sub=calendar`); await wait(11000); const t = await text(); const o = [/Could not|could not/.test(t)];
-  for (let i = 0; i < 2; i += 1) { await p.locator('main button', { hasText: '←' }).first().click(); await wait(2500); } const n = await text(); return `${o} ${(n.match(/Nov 2026/) || [''])[0]} Moses:${/Moses/i.test(n)}`; });
-await step('home', async () => { await p.goto(A); await wait(11000); return `Moses:${/Moses/i.test(await p.evaluate(() => document.body.innerHTML))}`; });
-await step('clothes', async () => { await p.goto(`${A}&sub=clothes`); await wait(8000); for (const s of await p.locator('main summary').all()) await s.click().catch(() => {}); await wait(1500); return (await text()).replace(/\n+/g, ' / ').slice(0, 1500); });
-await step('lesson', async () => { await p.goto(`${A}&sub=learn&course=living-lessons&lesson=ll694`); await wait(12000); const t = await p.evaluate(() => document.body.innerText); return `${/stream stumbled/i.test(t)} ${/Mowed at Midnight/i.test(t)}`; });
-for (const d of ['moore/app/', 'tlc/app/', 'properties/app/', 'poetech-app/']) await step(d, async () => { await p.goto(`https://poetech.us/${d}`); await wait(6000); return (await p.evaluate(() => document.body.innerText)).length; });
-console.log('errors =>', errs.join(' | ') || 'none');
+// Look only: in each app, signed out, press Continue with Google and say where it goes. Signs nobody in.
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+for (const path of ['/lovecorner/app/', '/poetech-app/', '/properties/app/', '/moore/app/', '/tlc/app/']) {
+  const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
+  const p = await ctx.newPage();
+  try {
+    await p.goto('https://poetech.us' + path, { waitUntil: 'domcontentloaded' });
+    await p.waitForTimeout(7000);
+    const g = () => p.getByRole('button', { name: /google/i }).first();
+    if (!(await g().isVisible().catch(() => false))) {
+      for (const n of [/^sign in/i, /sign in/i, /log in/i, /account/i]) {
+        const s = p.getByRole('button', { name: n }).or(p.getByRole('link', { name: n })).first();
+        if (await s.isVisible().catch(() => false)) { await s.click().catch(() => {}); await p.waitForTimeout(3000); if (await g().isVisible().catch(() => false)) break; }
+      }
+    }
+    if (!(await g().isVisible().catch(() => false))) { console.log(path, 'NO BUTTON:', (await p.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300)); continue; }
+    const name = await g().innerText();
+    const pop = ctx.waitForEvent('page', { timeout: 15000 }).catch(() => null);
+    await g().click();
+    await p.waitForTimeout(6000);
+    const q = (await Promise.race([pop, p.waitForTimeout(3000).then(() => null)])) || p;
+    await q.waitForTimeout(3000);
+    console.log(path, '|', name.trim(), '|', new URL(q.url()).host, '|', (await q.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 220));
+  } catch (e) { console.log(path, 'ERR', String(e).slice(0, 200)); }
+  await ctx.close();
+}
 await b.close();
