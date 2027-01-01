@@ -388,8 +388,9 @@ elif [ "$MODE" = "accounts" ]; then
   echo "---PLACES---"
   psql_q "SELECT i.slug||' '||i.instance_type||' '||i.display_name||' | '||coalesce((SELECT string_agg(m.role,',') FROM instance_members m JOIN auth.users u ON u.id=m.user_id WHERE m.instance_id=i.id AND u.email ILIKE 'darrellpoe%'),'-')||' orders='||(SELECT count(*) FROM custom_orders c WHERE c.instance_id=i.id)||' clinicians='||(SELECT count(*) FROM clinicians c WHERE c.instance_id=i.id)||' ten='||(SELECT count(*) FROM rental_tenancies c WHERE c.instance_id=i.id AND c.status='active' AND c.tenant_from IS NOT NULL)||' wo='||(SELECT count(*) FROM tenant_maintenance_requests c WHERE c.instance_id=i.id) FROM instances i ORDER BY 1"
   echo "---CAL---"
-  psql_q "SELECT json_build_object('id',left(f.id::text,8),'at',f.created_at,'st',f.triage_status,'why',left(f.triage_notes,120),'i',(SELECT slug FROM instances WHERE id=f.instance_id),'area',f.which_tab,'b',left(f.body,300),'upd',f.outcome_at) FROM feedback f WHERE f.body NOT ILIKE '%[Learn engagement]%' ORDER BY f.created_at DESC LIMIT 40"
-  psql_q "SELECT triage_status, count(*), max(created_at), count(DISTINCT id) FROM feedback GROUP BY 1"
+  psql_q "SELECT json_build_object('id',left(f.id::text,8),'at',f.submitted_at,'st',f.triage_status,'why',left(f.triage_notes,120),'i',(SELECT slug FROM instances WHERE id=f.instance_id),'area',f.which_tab,'b',left(f.feedback_text,300),'upd',f.outcome_at) FROM feedback f WHERE f.feedback_text NOT ILIKE '%[Learn engagement]%' ORDER BY f.submitted_at DESC LIMIT 40"
+  psql_q "SELECT triage_status, count(*), max(submitted_at), count(DISTINCT id) FROM feedback GROUP BY 1"
+  psql_q "SELECT 'door '||status||' '||count(*) FROM door_feedback GROUP BY status"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
