@@ -1626,7 +1626,7 @@ const NODES = [
   }),
   app('app/src/components/SpeakerPlans.jsx', {
     id: 'speaker-plans', name: 'A speaker brings their lesson (DR-2549)', purpose: 'Anyone who speaks writes or uploads a lesson, sees it as the room will, and sends it; the church opens it at the stage with its scriptures lined up.',
-    reads: [{ res: 'db:speaker_plans', token: "'speaker_plans_here'" }], writes: [{ res: 'db:speaker_plans', token: "'speaker_plan_keep'" }],
+    reads: [{ res: 'db:speaker_plans', token: "'speaker_plans_here'" }, { res: 'db:speaker_plan_pictures', token: "'speaker_plan_pictures_of'" }], writes: [{ res: 'db:speaker_plans', token: "'speaker_plan_keep'" }, { res: 'db:speaker_plan_pictures', token: "'speaker_plan_look'" }],
     ends: 'The one who sent it, or those who run the wall, present it from the same page.',
   }),
   app('app/src/components/RequestTalk.jsx', {
@@ -3334,6 +3334,7 @@ const RESOURCES = {
   'device:family-key': { label: 'the family key on this device' },
   'code:lessons': { label: 'lessons written into the classes' },
   'db:lesson_versions': { label: 'every writer\u2019s version of a teaching, gated and kept (DR-0669)' },
+  'db:speaker_plan_pictures': { label: 'the pictures in a speaker’s lesson, seen by whoever may read that lesson (DR-2660)' },
   'db:speaker_plans': { label: 'lessons speakers wrote or uploaded, theirs until they send them (DR-2549)' },
   'db:request_talk': { label: 'what was said about one request before it is built (DR-2548)' },
   'db:priority_people': { label: 'whose asking is the yes, chosen by the owners (DR-2343)' },

@@ -8255,6 +8255,21 @@
       "notes": "Five real tower runs; each refused gate became a code mend with a proven-to-catch test."
     },
     {
+      "id": "dr-2660-speaker-lesson-fits",
+      "date": "2027-01-01",
+      "task": "A speaker's lesson fits the screen",
+      "drs": [
+        "DR-2660"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.25,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "a-link-hands-over-where-it-goes",
       "date": "2026-12-01",
       "task": "Learning Zone links did not navigate: they polled the DOM for a card to click and expired in silence, landing the reader nowhere specific",
@@ -14937,6 +14952,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 9,
       "notes": "Darrell, spoken: some say they are righteous and Yahweh says no"
+    },
+    {
+      "id": "dr-2659-every-choice-true",
+      "date": "2027-01-01",
+      "task": "Half the questions have no false choice",
+      "drs": [
+        "DR-2659"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "no-lesson-says-it-twice",

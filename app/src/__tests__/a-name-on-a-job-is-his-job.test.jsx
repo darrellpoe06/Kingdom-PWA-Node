@@ -189,7 +189,7 @@ describe('the worker', () => {
   it('a job from our boards asks for his part, and never writes on a home it has none of', async () => {
     await show(
       <MyWorkOrders
-        jobs={[{ id: 'j1', title: 'Walls', status: 'scheduled', door_label: '1 Test St' }]}
+        jobs={[{ id: 'j1', title: 'Walls', status: 'scheduled', door_label: '1 Test St', tenancy_id: null, rental_id: null }]}
         loadWork={async () => ({ ok: true, jobs: [{ id: 'g1', job: 'j1' }] })}
       />
     );
