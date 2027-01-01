@@ -12,6 +12,7 @@
 // =============================================================================
 import { useWhatWeHave } from '../lib/what-we-have.js';
 import React, { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
+import FloatingPlayer from './FloatingPlayer.jsx';
 import MessageWords from './MessageWords.jsx';
 import supabase, { readPersistedSession, signOut, identityLabel } from '../lib/supabase.js';
 import { publicRpc } from '../lib/public-rpc.js';
@@ -557,7 +558,7 @@ function ChurchTab() {
       <div className="flex flex-wrap gap-2">
         {c.media?.youtube && (
           <a className="inline-block rounded-lg border border-[#5A5751] px-3 py-1.5 text-sm text-[#5A5751]" href={c.media.youtube} target="_blank" rel="noopener noreferrer">
-            Watch on YouTube
+            All the church’s videos
           </a>
         )}
         <a className="inline-block rounded-lg border border-[#2A5A8E] px-3 py-1.5 text-sm font-semibold text-[#2A5A8E]" href="/?join=1">
@@ -755,6 +756,7 @@ export default function MooreDoor({ business = null }) {
   return (
     <div data-theme={theme === 'cream' ? undefined : theme} className="min-h-screen overflow-x-clip bg-[#FAF8F4] text-[#1A1815]">
       <style>{THEME_CSS}</style>
+      <FloatingPlayer />
       <div className="px-4 pb-16 lg:px-10">
         {view.customerView && (
           <div className="sticky top-0 z-40 -mx-4 flex items-center justify-between gap-2 border-b border-[#B85838] bg-[#FAF8F4] px-4 py-2 text-xs text-[#1A1815]">

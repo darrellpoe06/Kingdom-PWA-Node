@@ -14,6 +14,7 @@
 // second copy of the logic and no second store, so both faces are always on the
 // same rows (Darrell: "keeping both with latest Synced data").
 // =============================================================================
+import FloatingPlayer from './FloatingPlayer.jsx';
 import FinishDetails from './FinishDetails.jsx';
 import React, { useRef, useCallback, useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import HeldChanges from './HeldChanges.jsx';
@@ -216,6 +217,7 @@ export default function PropertiesDoor() {
   return (
     <div data-theme={theme === 'cream' ? undefined : theme} className="pp-door min-h-screen overflow-x-clip flex flex-col text-[#1A1815]">
       <style>{THEME_CSS}</style>
+      <FloatingPlayer />
       <HeldChanges alone />
       {/* The front page's own look (2026-10-13, Darrell's mock-up): the red /
           black / gold palette as custom properties, remapped for midnight, and
