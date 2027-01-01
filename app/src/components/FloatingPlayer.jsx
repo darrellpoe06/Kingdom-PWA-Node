@@ -93,15 +93,27 @@ export default function FloatingPlayer() {
         >
           {player.big ? 'Smaller' : 'Larger'}
         </button>
-        <button
-          type="button"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={closeFloating}
-          aria-label={player.big ? 'Close the video' : 'Dock the player back into the page'}
-          className={`${player.big ? 'text-sm min-h-[44px] px-2' : 'text-[0.5625rem] uppercase tracking-wider px-1.5 py-0.5'} text-[#EBA77E] hover:text-white font-semibold focus:outline focus:outline-2 focus:outline-white`}
-        >
-          {player.big ? 'Close' : '⤡ Dock'}
-        </button>
+        {player.big ? (
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={closeFloating}
+            aria-label="Close the video"
+            className="text-sm min-h-[44px] px-2 text-[#EBA77E] hover:text-white font-semibold focus:outline focus:outline-2 focus:outline-white"
+          >
+            Close
+          </button>
+        ) : (
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={closeFloating}
+            aria-label="Dock the player back into the page"
+            className="text-[0.5625rem] uppercase tracking-wider text-[#EBA77E] hover:text-white font-semibold px-1.5 py-0.5 focus:outline focus:outline-2 focus:outline-white"
+          >
+            ⤡ Dock
+          </button>
+        )}
       </div>
       <div className="aspect-video">
         {/* Keyed by SOURCE only. A drag, a dock toggle or a tab change must
