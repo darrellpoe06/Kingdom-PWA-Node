@@ -13,7 +13,6 @@ import { ChurchHome } from '../components/ChurchHome.jsx';
 import { COLG_DEFAULT_CHURCH } from '../lib/default-church.js';
 import { subscribeChurchHomeSection, requestChurchHomeSection, takePendingChurchHomeSection } from '../lib/church-home-section.js';
 import { VALID_CHURCH_SUBS } from '../lib/nav-history.js';
-import { LEARN_CATALOG } from '../lib/learn-catalog.js';
 import { CHURCH_MINISTRIES } from '../lib/church-ministries.js';
 import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
