@@ -24,6 +24,10 @@
 4. The page, the highlight and every quotation keep each letter.
 5. A lesson already saved keeps playing. Its old sound is used only when the voice cannot be reached.
 
+## Impact
+
+Every page that is read aloud, in every voice. Names and old words are said as people say them, and a saved clip is never lost for it.
+
 ## Gaps
 
 | Where | What | Next |
