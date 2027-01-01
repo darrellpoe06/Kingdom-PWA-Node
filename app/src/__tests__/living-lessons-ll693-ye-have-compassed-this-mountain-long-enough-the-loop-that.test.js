@@ -43,9 +43,16 @@ describe('L693 — the loop, and the way out of one', () => {
     expect(lesson.levels.teen).toMatch(/The wilderness was a judgment, and the cable was an accident\./);
     expect(lesson.lesson).toMatch(/the board was already missing/);
   });
-  it('names its siblings once, guesses no port, and gives no address, make or technician away', () => {
+  it("gives credit where credit is due, and says nobody's mistake by name (Darrell, 2027-01-01)", () => {
+    for (const t of bands) {
+      expect(t).toMatch(/Brother Clifton went up/);
+      expect(t).not.toMatch(/(a|the) technician (was|is)/i);
+    }
+    expect(lesson.lesson).toMatch(/Bishop Gwin’s office/);
+  });
+  it('names its siblings once, guesses no port, and gives no address or make away', () => {
     for (const n of ['L537', 'L549', 'L613']) expect(lesson.lesson.split(n)).toHaveLength(2);
     expect(lesson.lesson).toMatch(/so this lesson does not guess/);
-    expect(JSON.stringify(lesson)).not.toMatch(/192\.168|Netgear|Dell|Yamaha|Clifton/i);
+    expect(JSON.stringify(lesson)).not.toMatch(/192\.168|Netgear|Dell|Yamaha/i);
   });
 });

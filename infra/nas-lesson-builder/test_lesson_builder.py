@@ -3840,6 +3840,22 @@ class TheTowersWrite(unittest.TestCase):
             w.transmit("p", 5)
         self.assertEqual(op.asked, [], "the tower is not even asked")
 
+    def test_PROVEN_TO_CATCH_no_road_asks_a_held_card(self):
+        # DR-2633: the redo road called ask_part with nobody asking about the hold.
+        import lesson_people
+        hold = os.path.join(tempfile.mkdtemp(), "STREAMING_HOLD")
+        w, op = self.tower({self.LEFT: [{"name": "general:14b", "size": 9}]}, hold_file=hold)
+        self.assertTrue(w.probe()[0])
+        open(hold, "w").close()
+        before = len(op.asked)
+        for road in (lambda: lesson_people.ask_with(w)("s", "p", False, 10, 5), lambda: w.transmit("p", 5)):
+            with self.assertRaises(RuntimeError):
+                road()
+        self.assertEqual(len(op.asked), before, "the card is not asked")
+
+    def test_PROVEN_TO_CATCH_a_calendar_nobody_looked_at_is_a_no(self):
+        self.assertIn("calendar", lw.hold_says(lw.STREAMING_HOLD_FILE))
+
     def test_PROVEN_TO_CATCH_a_live_stream_owns_the_cards(self):
         hold = os.path.join(tempfile.mkdtemp(), "STREAMING_HOLD")
         with open(hold, "w", encoding="utf-8") as f:

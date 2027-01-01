@@ -145,6 +145,7 @@ export function readThing(raw = {}) {
     done: raw.done === true,
     mine: raw.mine === true,
     team: raw.team === true,
+    community: raw.community === true,
     asked: raw.asked === true,
     off: raw.off === true,
     stuck: raw.stuck === true,
@@ -220,7 +221,18 @@ const same = (a, b) => {
 };
 export function happening(things, services, from, to, announced = []) {
   const said = fromAnnounced(announced)
-    .map((e) => readThing({ kind: 'announced', id: e.id, title: e.name, day: e.date, last: e.endDate, clock: toClock(parseServiceTime(e.time)), place: e.place, note: e.detail }))
+    .map((e) =>
+      readThing({
+        kind: 'announced',
+        id: e.id,
+        title: e.name,
+        day: e.date,
+        last: e.endDate,
+        clock: toClock(parseServiceTime(e.time)),
+        place: e.place,
+        note: e.detail,
+      })
+    )
     .filter(Boolean);
   // One event, told twice (announced, and its order of service or its own entry): shown once, at the time that was announced.
   const twin = (t) => said.find((e) => e.day === t.day && same(e.title, t.title));

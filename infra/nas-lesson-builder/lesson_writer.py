@@ -1208,6 +1208,22 @@ TOWER_NUM_PREDICT = 16384
 TOWER_SKIP_WORDS = ("embed", "coder", "code", "vision", "whisper")
 STREAMING_HOLD_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                    "gpu-scheduler", "state", "STREAMING_HOLD")
+
+
+def hold_says(hold):
+    """Why no church computer may be asked now, or ''. The house's own switch also
+    needs the calendar to have been looked at lately (service_hold.py, DR-2633);
+    a path given by hand is only that file."""
+    if not hold:
+        return ""
+    if hold == STREAMING_HOLD_FILE:
+        sys.path.insert(0, os.path.dirname(os.path.dirname(hold)))
+        try:
+            import service_hold
+        finally:
+            sys.path.pop(0)
+        return service_hold.held_for_service(hold_file=hold)
+    return "the streaming hold is engaged: the towers are the stream's (DR-0012)" if os.path.exists(hold) else ""
 TOWERS = (
     ("tower-left", ("http://192.168.1.75:11434", "http://100.69.19.13:11434",
                     "http://tlcmediadpt.tail5a2f35.ts.net:11434")),
@@ -1311,8 +1327,9 @@ class OllamaTower(Ollama):
         if not self._urls():
             return self.not_configured("no address set for this tower")
         hold = self.cfg.get("hold_file", STREAMING_HOLD_FILE)
-        if hold and os.path.exists(hold):
-            return False, "the streaming hold is engaged: the towers are the stream's (DR-0012)"
+        why = hold_says(hold)
+        if why:
+            return False, why
         rest = service_rest(self.name)
         if rest:
             return False, rest
@@ -1340,7 +1357,18 @@ class OllamaTower(Ollama):
             whys.append(f"{url} holds no model that can write a lesson")
         return False, "; ".join(whys)
 
+    # THE ONE DOOR (DR-2633). On 2026-12-31 the hold went up at 11:02 PM and a
+    # redo was still writing on the livestream's card at 11:08: the road that
+    # writes a lesson asked about the hold between parts, and the road that redoes
+    # its people never did. So the two calls that can reach a card ask for
+    # themselves, and no road has to remember to.
+    def _or_stop(self):
+        why = self._stream_holds()
+        if why:
+            raise RuntimeError(why)
+
     def transmit(self, wire, timeout):
+        self._or_stop()
         if not self._picked:
             ok, why = self.probe()
             if not ok:
@@ -1367,6 +1395,7 @@ class OllamaTower(Ollama):
 
     def ask_part(self, system, prompt, as_json, predict, timeout):
         import lesson_staged
+        self._or_stop()
         payload = {"model": self.cfg["model"], "stream": False, "keep_alive": 0,
                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
                    "options": {"num_ctx": _int_env(self.env, "LESSON_STAGED_NUM_CTX", lesson_staged.STAGED_NUM_CTX),
@@ -1382,8 +1411,9 @@ class OllamaTower(Ollama):
 
     def _stream_holds(self):
         hold = self.cfg.get("hold_file", STREAMING_HOLD_FILE)
-        if hold and os.path.exists(hold):
-            return "transient: the streaming hold is engaged: the towers are the stream's (DR-0012)"
+        why = hold_says(hold)
+        if why:
+            return "transient: " + why
         rest = service_rest(self.name)  # a lesson in progress stops at the next part
         return "transient: " + rest if rest else ""
 

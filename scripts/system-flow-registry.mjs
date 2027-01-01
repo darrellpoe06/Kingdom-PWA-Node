@@ -499,6 +499,16 @@ const NODES = [
     writes: [{ res: 'nas:house-runner', token: 'def register' }],
     seeds: [],
   }),
+  rider('service:service-hold', 'infra/gpu-scheduler/service_hold.py', {
+    id: 'service-hold', name: 'The church’s computers are left alone for every service',
+    purpose: 'Every 15 minutes the house reads the church’s calendar and keeps our own work off the church’s computers from before a service until after it; a calendar it cannot read holds (DR-2633).',
+    reads: [
+      { res: 'nas:clock', file: 'infra/gpu-scheduler/service-hold-install.sh', token: 'services-sync' },
+      { res: 'db:ministry_ops', token: 'community_calendar' },
+    ],
+    writes: [{ res: 'nas:streaming-hold', token: 'STREAMING_HOLD' }],
+    seeds: ['lesson-builder'],
+  }),
   rider('service:lesson-queue-census', 'infra/nas-loops/lesson-queue-census.py', {
     id: 'lesson-queue-census', name: 'Lesson queue census (the house counts its own queue)',
     purpose: 'One row per services-sync cycle, patched in place: how many lesson rows wait, by road and by shape, the oldest wait, and the exclusion list used — so the queue is readable with no runner reaching into the NAS and no tailnet key alive (DR-1360). Counts and tag shapes only, never a body.',
@@ -569,6 +579,7 @@ const NODES = [
     id: 'lesson-builder', name: 'The NAS lesson builder (the words land, the lesson starts)',
     purpose: 'Starts a lesson the moment a lesson row, a Whisper transcript or an approval is written (pg_notify, no polling): one teaching one lesson, the identical prompt to every configured writer, every version gated against the KJV corpus and kept, one version shipped through the lane or all of them held for Darrell\u2019s decision (DR-0669).',
     reads: [
+      { res: 'nas:streaming-hold', file: 'infra/nas-lesson-builder/lesson_writer.py', token: 'def hold_says' },
       { res: 'nas:claude-signin', token: 'signed-in Claude Code CLI' },
       { res: 'db:agent_inbox#lesson', token: 'def pending' },
       { res: 'db:agent_inbox#voice-transcript', token: '"voice-transcript"' },
