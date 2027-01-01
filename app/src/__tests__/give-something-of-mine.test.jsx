@@ -72,7 +72,7 @@ describe('Give something', () => {
     expect(box.textContent).not.toContain('Who is it for? Find them');
     expect(field('What is it?')).toBeTruthy();
     await press(button(/^Hand something out$/));
-    expect(box.textContent).toContain('Find them by name or by where they are staying');
+    expect(box.textContent).toContain('Find them by name, phone or where they are staying');
   });
   it('sends the size, my own words, and when and where I will bring it', async () => {
     const io = giver({ myGifts: async () => [], offerClothes: vi.fn(async () => ({ ok: true })) });
@@ -81,6 +81,7 @@ describe('Give something', () => {
     await type(field('Size'), 'L');
     await type(field('Tell us about it'), 'Black and warm');
     await type(field('Bring it which day?'), '2027-01-02');
+    await type(field('What time?'), '');
     expect(button(/I am giving this/).disabled).toBe(true); // a day with no time is half a plan
     await type(field('What time?'), '10:00');
     await type(field('Where will you bring it?'), ' The side door ');

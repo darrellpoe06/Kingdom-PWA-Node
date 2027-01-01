@@ -24,6 +24,25 @@ const KIDS = ['4', '5', '6', '7', '8', '10', '12', '14', '16', '18'];
 const BABY = ['Newborn', '0-3 months', '3-6 months', '6-9 months', '12 months', '18 months', '24 months', '2T', '3T', '4T', '5T'];
 
 export const START = Object.freeze({
+  colors: [
+    'Black',
+    'White',
+    'Gray',
+    'Brown',
+    'Tan',
+    'Red',
+    'Burgundy',
+    'Orange',
+    'Yellow',
+    'Gold',
+    'Green',
+    'Blue',
+    'Navy blue',
+    'Purple',
+    'Pink',
+    'Silver',
+    'More than one color',
+  ],
   things: [
     ...t('clothes', 'Winter coat', 'Jacket', 'Sweater', 'Hoodie', 'T-shirt', 'Long sleeve shirt', 'Dress shirt', 'Blouse'),
     ...t('pants', 'Jeans', 'Pants', 'Dress pants', 'Shorts'),
@@ -47,6 +66,27 @@ export const START = Object.freeze({
   },
 });
 
+/** The colors to tap, with what each looks like. The ministry's own colors are added after these. */
+export const COLORS = Object.freeze({
+  Black: '#111111',
+  White: '#FFFFFF',
+  Gray: '#808080',
+  Brown: '#6B4423',
+  Tan: '#D2B48C',
+  Red: '#C8102E',
+  Burgundy: '#6D071A',
+  Orange: '#F28C28',
+  Yellow: '#FFD60A',
+  Gold: '#B8860B',
+  Green: '#1E7B34',
+  Blue: '#1F5FBF',
+  'Navy blue': '#14213D',
+  Purple: '#6A2C91',
+  Pink: '#F48FB1',
+  Silver: '#C0C0C0',
+  'More than one color': '',
+});
+
 const text = (v, n) =>
   String(v ?? '')
     .replace(/\s+/g, ' ')
@@ -68,7 +108,8 @@ export function readChoices(raw) {
       const had = raw.sizes?.[`${s}.${k}`];
       if (s !== 'one') sizes[`${s}.${k}`] = Array.isArray(had) ? once(had.map((x) => text(x, 40)).filter(Boolean)) : START.sizes[`${s}.${k}`];
     }
-  return { things, sizes };
+  const colors = Array.isArray(raw.colors) ? once(raw.colors.map((x) => text(x, 40)).filter(Boolean)) : START.colors;
+  return { things, sizes, colors };
 }
 
 /** Pure. The sizes to tap for this thing and this person. Something not on the list goes by letters. */
@@ -93,6 +134,21 @@ export const withThing = (c, w, s) =>
 export const withoutThing = (c, w) => (c.things.length > 1 ? { ...c, things: c.things.filter((x) => x.w !== w) } : c);
 export const withSize = (c, key, size) => (text(size, 40) ? { ...c, sizes: { ...c.sizes, [key]: addOne(c.sizes[key] || [], text(size, 40)) } } : c);
 export const withoutSize = (c, key, size) => ({ ...c, sizes: { ...c.sizes, [key]: (c.sizes[key] || []).filter((x) => x !== size) } });
+
+export const withColor = (c, color) => (text(color, 40) ? { ...c, colors: addOne(c.colors || START.colors, text(color, 40)) } : c);
+export const withoutColor = (c, color) => ({ ...c, colors: (c.colors || START.colors).filter((x) => x !== color) });
+/** Pure. Tapped once it is on, tapped again it is off. */
+export const tapColor = (had, color) => (had.includes(color) ? had.filter((x) => x !== color) : [...had, color].slice(0, 12));
+/** Pure. The colors these things really come in, in the list's order, so nobody taps one and finds nothing. */
+export const colorsOf = (things, choices = START) => {
+  const all = once(things.flatMap((t) => t.colors || []));
+  return [
+    ...(choices.colors || START.colors).filter((c) => all.some((x) => same(x, c))),
+    ...all.filter((x) => !(choices.colors || START.colors).some((c) => same(x, c))).sort(),
+  ];
+};
+/** Pure. The colors the list began with and no longer shows. */
+export const colorsMissingFromStart = (c) => START.colors.filter((x) => !(c.colors || START.colors).some((y) => same(x, y)));
 
 /** Pure. What the list began with and no longer shows. */
 export const missingFromStart = (c, start = START) => start.things.filter((x) => !c.things.some((y) => same(x.w, y.w)));

@@ -1366,6 +1366,12 @@
       "policies": 0
     },
     {
+      "table": "church_clothes_notes",
+      "definedIn": "infra/supabase/migrations-auto/0494-the-clothes-ministry-speaks-it-and-keeps-the-record.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "church_clothes_off",
       "definedIn": "infra/supabase/migrations-auto/0493-clothes-records-are-kept.sql",
       "rls": true,

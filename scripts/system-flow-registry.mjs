@@ -1576,8 +1576,8 @@ const NODES = [
   }),
   app('app/src/lib/clothes-ministry.js', {
     id: 'clothes-ministry', name: 'The clothes ministry (DR-2586)', purpose: 'Whoever runs the clothes ministry writes down what came in and who it went to, and sees how it is spread.',
-    reads: [{ res: 'db:church_clothes_off', token: "'clothes_taken_off'" }, { res: 'db:church_clothes_in', token: "every('church_clothes_in'" }, { res: 'db:church_neighbors', token: "every('church_neighbors'" }, { res: 'db:church_clothes_out', token: "every('church_clothes_out'" }],
-    writes: [{ res: 'db:church_clothes_off', token: "'clothes_put_back'" }, { res: 'db:church_clothes_in', token: '.insert({ ...thing' }, { res: 'db:church_neighbors', token: '.insert({ ...p' }, { res: 'db:church_clothes_out', token: "'clothes_give'" }],
+    reads: [{ res: 'db:church_clothes_notes', token: "every('church_clothes_notes'" }, { res: 'db:church_clothes_off', token: "'clothes_taken_off'" }, { res: 'db:church_clothes_in', token: "every('church_clothes_in'" }, { res: 'db:church_neighbors', token: "every('church_neighbors'" }, { res: 'db:church_clothes_out', token: "every('church_clothes_out'" }],
+    writes: [{ res: 'db:church_clothes_notes', token: "keepWith('church_clothes_notes'" }, { res: 'db:church_clothes_off', token: "'clothes_put_back'" }, { res: 'db:church_clothes_in', token: "keepWith('church_clothes_in'" }, { res: 'db:church_neighbors', token: '.insert({ ...p' }, { res: 'db:church_clothes_out', token: "'clothes_give'" }],
     seeds: [], ends: 'People have clothes, and the office sees how it is spread.',
   }),
   app('app/src/lib/serving.js', {
