@@ -15,6 +15,8 @@ import { doorLabel } from './showcase.js';
 import { isOwnHome } from './homes.js';
 
 export const THE_RULE = 'The home goes to the first approved person who brings the first month’s rent and the deposit.';
+/** What anybody looking is told about a home with somebody on its list (DR-2620). Never who, how many, or what day. */
+export const PENDING_LINE = `Someone is approved for this home and is getting the money together. ${THE_RULE} You can still apply.`;
 export const WAIT_REASON = 'Meets our standard for this home. Waiting on the first month’s rent and the deposit.';
 export const PAID_REASON = 'Meets our standard for this home, and was the first approved person with the first month’s rent and the deposit.';
 
