@@ -386,16 +386,11 @@ elif [ "$MODE" = "church" ]; then
 elif [ "$MODE" = "accounts" ]; then
   # Probe, look only. Sealed.
   S="dcbe7fe4-31c1-47f8-b75b-2db40d487883"; W="737f5d3b-b710-4197-991e-42285bfbe2c5"; O="c2a6c39a-ae99-4ff7-83c6-b927e2e7f1cc"
-  echo "---PUSH---"
-  psql_q "SELECT kind||' sent='||(sent_at IS NOT NULL)||' n='||count(*)||' last='||max(created_at)::date||' lastsent='||coalesce(max(sent_at)::text,'never')||' att='||max(attempts) FROM public.push_outbox GROUP BY kind, sent_at IS NOT NULL ORDER BY 1"
-  psql_q "SELECT 'subs '||left(user_id::text,4)||' n='||count(*)||' ok='||coalesce(max(last_success_at)::text,'-')||' off='||count(disabled_at) FROM public.push_subscriptions GROUP BY user_id"
-  echo "---DUE---"
-  psql_q "SELECT table_name||'.'||column_name||' '||data_type FROM information_schema.columns WHERE table_schema='public' AND (column_name ~ 'due' ) AND table_name ~ 'rent|tenan|lease|obliga|door|prop'"
-  psql_q "SELECT (to_jsonb(r)-'id'-'instance_id'-'note')::text FROM public.rent_records r ORDER BY r.updated_at DESC LIMIT 14"
+  echo "---SENDS---"
+  psql_q "SELECT topic||' n='||count(*)||' dev='||sum(device_count)||' ok='||sum(success_count)||' bad='||sum(failure_count)||' last='||max(sent_at) FROM public.push_sends GROUP BY topic"
+  psql_q "SELECT left(s.user_id::text,4)||' '||left(s.endpoint,42)||' topics='||coalesce(array_to_string(s.topics,','),'-')||' made='||s.created_at::date||' seen='||coalesce(s.last_seen_at::date::text,'-')||' okd='||coalesce(s.last_success_at::text,'-')||' failed='||coalesce(s.last_failure_at::text,'-')||' n='||s.failure_count FROM public.push_subscriptions s ORDER BY 1"
   echo "---BT---"
-  psql_q "SELECT i.slug||' | '||coalesce(b.board_slug,'')||' | '||b.status||' | '||count(*) FROM public.board_tasks b JOIN public.instances i ON i.id=b.instance_id GROUP BY 1,i.slug,b.board_slug,b.status ORDER BY 1 LIMIT 60"
-  echo "---LEASEDUE---"
-  psql_q "SELECT i.slug||' '||r.slug||' '||coalesce((to_jsonb(r)->>'rent_due_day'),'-')||' '||coalesce(r.address,'') FROM public.rentals r JOIN public.instances i ON i.id=r.instance_id ORDER BY 1"
+  psql_q "SELECT i.slug||' | '||coalesce(b.board_slug,'')||' | '||b.status||' | '||count(*)||' | '||coalesce(string_agg(DISTINCT b.owner,','),'') FROM public.board_tasks b JOIN public.instances i ON i.id=b.instance_id GROUP BY i.slug,b.board_slug,b.status ORDER BY i.slug,b.board_slug LIMIT 60"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
