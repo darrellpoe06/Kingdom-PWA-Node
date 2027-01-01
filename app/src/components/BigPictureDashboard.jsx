@@ -23,6 +23,8 @@ import { CapacityPanel } from './CapacityPanel.jsx';
 import { LifeGallery } from './LifeGallery.jsx';
 import { PhoneBackup } from './PhoneBackup.jsx';
 import HomeAccounts from './HomeAccounts.jsx';
+import LessonDays from './LessonDays.jsx';
+import { isIsolatedPreview } from '../lib/preview-isolation.js';
 import CamerasTile from './CamerasTile.jsx';
 import { fmt, fmtCompact } from '../lib/format.js';
 import { relativeWhen } from '../lib/calendar-shared.js';
@@ -304,6 +306,8 @@ export function BigPictureDashboard({ data = {}, snowballExtra = 0, totals, pres
           the Overview tab row rather than on a line of its own (Darrell
           2026-09-24: "Try the hub is taking up a lot of space... why?!").
           The Life Hub carries the way back in its own header. */}
+      {/* $5 a day without a lesson, where the whole family sees it (DR-2655). */}
+      <LessonDays brief demo={isIsolatedPreview()} />
       <SectionTabs
         trailing={<TryLifeHubButton />}
         ariaLabel="Overview"
@@ -593,6 +597,7 @@ export function BigPictureDashboard({ data = {}, snowballExtra = 0, totals, pres
               />
             ),
           },
+          { id: 'lessons', label: 'Lessons', icon: 'book', render: () => <LessonDays demo={isIsolatedPreview()} /> },
           {
             id: 'money',
             label: 'Money',
