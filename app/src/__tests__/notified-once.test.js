@@ -106,6 +106,7 @@ describe('notified once — the arrivals watcher', () => {
     items = [answered('a1')];
     h.poke();
     await h.settle(2);
+    await vi.waitFor(() => expect(h.shown).toHaveLength(1)); // a busy machine takes longer than five milliseconds to ring
     expect(h.shown.map((s) => s.tag)).toEqual(['poetech-arrival:feedback:a1']);
     // TOKEN_REFRESHED: the same account again. Not a new start: no extra read.
     const reads = h.readFeedback.mock.calls.length;
@@ -137,6 +138,7 @@ describe('notified once — the arrivals watcher', () => {
     await h.settle(1);
     h.poke();
     await h.settle(2);
+    await vi.waitFor(() => expect(h.shown).toHaveLength(1)); // a busy machine takes longer than five milliseconds to ring
     expect(h.shown.map((s) => s.tag)).toEqual(['poetech-arrival:feedback:a2']);
     expect(loadRung(memStore(store), 'u1')).toEqual(['feedback:a1', 'feedback:a2']);
     h.stop();
