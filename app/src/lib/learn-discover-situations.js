@@ -651,8 +651,10 @@ export const SITUATIONS = [
     title: 'Why does God allow suffering?',
     say: ['suffering', 'suffer', 'why bad things', 'pain', 'hardship', 'trials', 'why does god allow', 'life so hard'],
     flag: 'thin',
-    note: 'The curriculum answers this in pieces across lessons on testing, grief and trust; there is no single course on suffering.',
+    note: 'L685 answers it straight on, for a child first; L374 is where to look in pain. The others take one part each.',
     lessons: [
+      'll685-we-made-it-through-why-there-is-pain-and-the-day-he-ends-it', // Why Is There Pain? What Yahweh Is Doing in It, and the Day He Ends It
+      'll374-look-to-the-king-in-pain', // Where to Look First When It Hurts
       'ea-gh-not-my-will-but-thine', // Can You Pray "Not My Will" and Still Feel Safe? What Luke 22:42 and 1
       'ea-gh-tested-soul', // Why Does Yahweh Let Every Believer Be Tested? What James 1:12 and 1 Pe
       'll131-joy-is-not-happiness-three-days-one-strength-and-the-word-as-the-code-that-runs-each-of-them', // Happiness Is Weather, Joy Is the Power Line: Why Strength Can Hold on
