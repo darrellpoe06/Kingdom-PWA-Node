@@ -384,11 +384,32 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  # Probe: how long our reading voice takes for a sentence, and how much quiet is at its ends. Nothing is kept but the voice's own cache.
-  cat /proc/loadavg; nproc; grep -m1 "model name" /proc/cpuinfo
-  T=""; for f in /volume1/docker/*/bridge_token /volume1/docker/*/token /volume1/docker/*/.token /volume1/docker/*/family_token; do [ -r "$f" ] && echo "tokenfile $f"; done 2>/dev/null
-  ps aux 2>/dev/null | grep -i "voice_lite\|piper\|whisper" | grep -v grep | cut -c1-220 | head
-  grep -n "TOKEN_FILE\|token_file" /volume1/docker/kingdom-pwa-node/infra/nas-voice-lite/voice_lite_server.py 2>/dev/null | head -5
+  # Probe: how long our reading voice takes for a sentence, and how much quiet is at its ends. Made in a temporary folder, kept nowhere.
+  cat /proc/loadavg; ps -o pid,ni,etime,args -p $(pgrep -f voice_lite_server | head -1) 2>/dev/null | cut -c1-120
+  ls /volume1/PoeTech/voice-lite/voices | head -20; ls /volume1/PoeTech/voice-lite/cache 2>/dev/null | wc -l
+  python3 - <<'PY'
+import subprocess,time,wave,array,os,tempfile,threading
+H="/volume1/PoeTech/voice-lite"; B=H+"/piper/piper"
+T=["The deeper lesson is that King Jesus knows each soul before the first word. John says it directly a chapter later:",
+"But Jesus did not commit himself unto them, because he knew all men, John 2, verse 24.",
+"Hebrews says:","Neither is there any creature that is not manifest in his sight: but all things are naked and opened unto the eyes of him with whom we have to do. Hebrews 4, verse 13.",
+"Yahweh told Samuel: But the LORD said unto Samuel, Look not on his countenance, or on the height of his stature; because I have refused him: for the LORD seeth not as man seeth;"]
+import glob
+M=[m for m in glob.glob(H+"/voices/*.onnx") if "ryan" in m] or glob.glob(H+"/voices/*.onnx"); print(M)
+def one(t,scale,out,pre=()):
+    a=time.time(); subprocess.run(list(pre)+[B,"--model",M[0],"--output_file",out,"--length_scale",str(scale)],input=t.encode(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); el=time.time()-a
+    w=wave.open(out); n=w.getnframes(); r=w.getframerate(); x=array.array("h",w.readframes(n)); L=[i for i in range(0,len(x),32) if abs(x[i])>330]
+    return el,n/float(r),L[0]/float(r),(n-L[-1])/float(r)
+d=tempfile.mkdtemp()
+for sc in (1.0,0.667):
+    for i,t in enumerate(T): print("scale",sc,"chars",len(t),"made in %.2fs, lasts %.2fs, quiet before %.2f after %.2f"%one(t,sc,d+"/a.wav"))
+def par(k):
+    a=time.time(); R=[]; th=[threading.Thread(target=lambda i=i:R.append(one(T[i%5],0.667,d+"/p%d.wav"%i))) for i in range(k)]
+    [t.start() for t in th]; [t.join() for t in th]; print("together",k,"wall %.2fs speech %.2fs"%(time.time()-a,sum(r[1] for r in R)))
+for k in (2,3,4): par(k)
+a=time.time(); subprocess.run([B,"--model",M[0],"--output_dir",d,"--length_scale","0.667"],input="\n".join(T*2).encode(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); print("one program, ten sentences: %.2fs"%(time.time()-a))
+import shutil; shutil.rmtree(d)
+PY
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
