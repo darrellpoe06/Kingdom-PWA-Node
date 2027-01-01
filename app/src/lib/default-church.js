@@ -92,7 +92,16 @@ export const COLG_DEFAULT_CHURCH = {
 };
 
 // A phone keeps its own copy of the church record, and an old copy has no service times, or has them in words no calendar can place.
-const isOurs = (church) => !church?.name || church.isDefaultHome === true || /church of the living god/i.test(church.name);
+// Somebody not signed in holds a blank one named "Your home church" (2027-01-01: the open calendar had no Sunday and no Wednesday on it).
+// In the church's own app it is always this church, whatever the phone holds.
+const inItsOwnApp = () => typeof window !== 'undefined' && window.location.pathname.startsWith('/lovecorner/');
+const isOurs = (church) =>
+  !church?.name ||
+  church.name === 'Your home church' ||
+  church.isDefaultHome === true ||
+  /church of the living god/i.test(church.name) ||
+  /love corner/i.test(church.nickname || '') ||
+  inItsOwnApp();
 const placed = (s) => /^(Sun|Mon|Tues|Wednes|Thurs|Fri|Satur)day$/.test(s?.day || '') && !!s.label && /\d/.test(s.time || '');
 /** The church's weekly services: as this church keeps them, or the ones on record when a phone's copy has none that can be placed (DR-2626). */
 export const weeklyServices = (church) => {
