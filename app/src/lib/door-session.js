@@ -34,6 +34,8 @@
 // Pure + injectable so it is unit-testable without a browser.
 // =============================================================================
 
+import { currentDoor } from './app-doors.js';
+
 const PREFIX = 'poe-door-signed-out:';
 
 /** The doors that can be left independently. */
@@ -101,4 +103,53 @@ export function doorSession(door, session, s) {
   if (!session) return { session: null, left: false };
   if (isDoorSignedOut(door, s)) return { session: null, left: true };
   return { session, left: false };
+}
+
+// -----------------------------------------------------------------------------
+// EVERY APP, NOT ONLY POE PROPERTIES (DR-2642, Darrell 2027-01-01: "if I sign
+// out of one and sign out of all of them, is that going to still be a problem?")
+// -----------------------------------------------------------------------------
+// The sign-in client reads its store through keepsPerDoor. In an app the person
+// has left, the saved sign-in reads as absent, so every screen there is signed
+// out and no screen has to know why. The saved sign-in itself is not touched:
+// the other apps keep it. Signing in again writes it, and that opens the door.
+// Poe Properties keeps its own way (it shows "come back in"), so it is not here.
+const ACADEMY = /^\/academy(\/|$)/;
+
+/** The app this page is, by its address. */
+export function hereDoor(loc = typeof window !== 'undefined' ? window.location : null) {
+  if (!loc) return '';
+  if (ACADEMY.test(loc.pathname)) return 'academy';
+  return currentDoor(loc.pathname, loc.search)?.key || '';
+}
+
+/** Has the person signed out of the app this page is? */
+export function leftHere(s, loc) {
+  const door = hereDoor(loc);
+  return !!door && door !== DOORS.properties && isDoorSignedOut(door, s);
+}
+
+/** The store the sign-in client is given. `ls` is the device's own. */
+export function keepsPerDoor(ls, loc) {
+  if (!ls) return ls;
+  const isSignIn = (k) => /^sb-.*-auth-token$/.test(k);
+  return {
+    getItem: (k) => (isSignIn(k) && leftHere(ls, loc) ? null : ls.getItem(k)),
+    setItem: (k, v) => {
+      ls.setItem(k, v);
+      if (isSignIn(k)) enterDoor(hereDoor(loc), ls);
+    },
+    // An app the person already left never clears the sign-in the others use.
+    removeItem: (k) => {
+      if (!(isSignIn(k) && leftHere(ls, loc))) ls.removeItem(k);
+    },
+  };
+}
+
+/** Another open app renewing its sign-in is not a sign-in here. */
+export function deafWhenLeft(client, s, loc) {
+  const on = client?.auth?.onAuthStateChange;
+  if (typeof on !== 'function') return client;
+  client.auth.onAuthStateChange = (tell) => on.call(client.auth, (event, session) => (session && leftHere(s, loc) ? undefined : tell(event, session)));
+  return client;
 }

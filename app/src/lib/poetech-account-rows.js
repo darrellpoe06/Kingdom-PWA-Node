@@ -21,7 +21,7 @@
 //   { dialog: 'profile' }          My profile, in the quiet Modal
 //   { view, churchView? }          a top-level view (and its sub-tab)
 //   { sheet: 'personalize' }       Personalize My App
-//   { signOut: true }              sign out
+//   { signOut: true, every? }      sign out of this app, or of every app here (DR-2642)
 export const POETECH_ACCOUNT_ROWS = Object.freeze([
   { key: 'profile', label: 'My Profile', to: { dialog: 'profile' } },
   { key: 'church', label: 'My Church', to: { view: 'church', churchView: 'my-record' } },
@@ -30,6 +30,7 @@ export const POETECH_ACCOUNT_ROWS = Object.freeze([
   { key: 'personalize', label: 'Appearance & Accessibility', to: { sheet: 'personalize' } },
   { key: 'admin', label: 'Admin', to: { view: 'admin' } },
   { key: 'logout', label: 'Log Out', out: true, to: { signOut: true } },
+  { key: 'logout-all', label: 'Log out of every app on this device', out: true, to: { signOut: true, every: true } },
 ]);
 
 /** The places a row may name that are not views: each is opened by the account button itself. */

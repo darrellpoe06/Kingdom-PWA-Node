@@ -10,6 +10,7 @@
 // only picture is a small thumbnail (the list never carries the bytes,
 // DR-0303), and a card is cached once fetched so a thread never re-asks.
 import supabase from './supabase.js';
+import { leftHere } from './door-session.js';
 import { humanizeServerError } from './server-error-text.js';
 import { compressImageFile } from './image.js';
 
@@ -115,7 +116,7 @@ export function keptMyProfile(uid, store = typeof localStorage !== 'undefined' ?
 function storedUserId() {
   try {
     const key = supabase?.auth?.storageKey;
-    if (!key || typeof localStorage === 'undefined') return null;
+    if (!key || typeof localStorage === 'undefined' || leftHere()) return null;
     const s = JSON.parse(localStorage.getItem(key) || 'null');
     return (s && s.user && s.user.id) || null;
   } catch (_) { return null; }

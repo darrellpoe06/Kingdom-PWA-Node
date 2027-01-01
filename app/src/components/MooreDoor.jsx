@@ -664,7 +664,12 @@ function DoorAuth({ role, onRole }) {
     return () => { on = false; };
   }, [onRole]);
   if (checking) return null;
-  const signOutBtn = <button type="button" className="underline" onClick={() => signOut().then(() => window.location.reload())}>Sign out</button>;
+  const signOutBtn = (
+    <>
+      <button type="button" className="underline focus:outline" onClick={() => signOutHere()}>Sign out</button>{' '}
+      <button type="button" className="underline focus:outline" onClick={() => signOut().then(() => window.location.reload())}>Sign out of every app on this device</button>
+    </>
+  );
   if (role === 'owner' || role === 'admin') {
     return <p className="text-xs text-[#5A6E3D]">Signed in as the shop — your board is below. {signOutBtn}</p>;
   }

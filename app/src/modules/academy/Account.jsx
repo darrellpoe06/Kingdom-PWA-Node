@@ -1,6 +1,6 @@
 // Register, sign in, recover a password, and keep a profile.
 import React, { useEffect, useState } from 'react';
-import supabase from '../../lib/supabase.js';
+import supabase, { signOutHere } from '../../lib/supabase.js';
 import { Go } from './nav.jsx';
 import { Heading } from './blocks.jsx';
 import * as A from './account.js';
@@ -239,7 +239,7 @@ export function Account() {
       <p className="pa-row">
         <Go to="dashboard">My courses</Go>
         <Go to="reset">Change password</Go>
-        <button type="button" className="pa-btn pa-btn-line focus:outline focus:outline-2" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
+        <button type="button" className="pa-btn pa-btn-line focus:outline focus:outline-2" onClick={() => signOutHere()}>
           Sign out
         </button>
       </p>
