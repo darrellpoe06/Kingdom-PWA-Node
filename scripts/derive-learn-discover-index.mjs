@@ -55,6 +55,7 @@ import { firstLessonOf } from '../app/src/lib/lesson-first.js';
 import { triviaPool } from '../app/src/lib/trivia-pool.js';
 import { keyOf, mainPointOf, namedIn } from '../app/src/lib/lesson-named.js';
 import { RETIRED_LESSONS } from '../app/src/lib/lesson-links.js';
+import { libraryCounts } from './library-counts.mjs';
 import { createHash } from 'node:crypto';
 import RECORDS from '../app/src/lib/learn-presentation/presentation-records.json' with { type: 'json' };
 
@@ -228,6 +229,7 @@ const shelf = `${JSON.stringify({
     meta: { key: c.key, title: c.meta.title, category: c.meta.category || null, tagline: c.meta.tagline || '' },
     lessons: c.buildScheduleRows().length,
   })),
+  all: libraryCounts(),
 })}\n`;
 
 // The main point of every lesson another lesson names, so the one that names it can say it and open it (DR-2595).

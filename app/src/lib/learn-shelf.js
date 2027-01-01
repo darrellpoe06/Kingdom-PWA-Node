@@ -7,6 +7,9 @@ import { LOVE_CORNER_DEPARTMENTS } from './lesson-links.js';
 
 export const LEARN_SHELF = Object.freeze(SHELF.courses);
 
+/** Every library in every app, counted when the app is built (scripts/library-counts.mjs, DR-2647). Null when it was not counted. */
+export const ALL_LIBRARIES = SHELF.all || null;
+
 export function shelfCategory(key) {
   const entry = LEARN_SHELF.find((c) => c.key === key);
   return (entry && entry.meta && entry.meta.category) || null;

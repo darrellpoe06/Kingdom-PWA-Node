@@ -476,3 +476,19 @@ export function whatIsMissing(f, { church = false, all = true } = {}) {
   return '';
 }
 export { addDays, dayOfWeek, monthGrid, partsOf, weekStart };
+
+// A service or a church day with no flyer of its own is never a blank card (DR-2645). The Bishop's own portrait stands for the
+// services, as it does for the Institute; the church's seal for the rest of the church's days.
+const SITE = `${import.meta.env?.BASE_URL || '/'}lovecorner/`;
+export const BISHOP = Object.freeze({ src: `${SITE}bishop-lloyd-e-gwin-800.jpg`, alt: 'Bishop Lloyd E. Gwin, Senior Pastor', kind: 'person' });
+export const SEAL = Object.freeze({ src: `${SITE}love-corner-experience-logo-512.png`, alt: '', kind: 'seal' });
+
+/** Pure. The picture a card shows: its own flyer; else, for a service, the flyer of whatever is set for that same hour (a guest); else the Bishop. */
+export function faceOf(o, sameDay = []) {
+  if (o.picture) return { src: o.picture, alt: `Flyer for ${o.title}`, kind: 'flyer' };
+  if (o.kind === 'weekly') {
+    const guest = sameDay.find((x) => x.kind === 'church-event' && x.picture && !x.off && x.clock && x.clock === o.clock);
+    return guest ? { src: guest.picture, alt: `Flyer for ${guest.title}`, kind: 'flyer' } : BISHOP;
+  }
+  return o.group === 'church' ? SEAL : null;
+}
