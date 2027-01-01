@@ -384,15 +384,34 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  # Probe, look only. Sealed.
-  date; uptime; nproc
-  C=/volume1/PoeTech/voice-clone; ls -la $C | cut -c1-110 | head -30; cat $C/status.json 2>/dev/null | cut -c1-900; echo
-  curl -s -m 20 http://127.0.0.1:8771/health | cut -c1-900; echo
-  echo CLONE; find $C/cache -name '*.wav' -mmin -200 -printf '%TH:%TM:%.5TS %s\n' 2>/dev/null | sort | tail -70
-  echo LITE; find /volume1/PoeTech/voice-lite -name '*.wav' -mmin -70 -printf '%TH:%TM:%.5TS %s %h\n' 2>/dev/null | sort | sed 's#/volume1/PoeTech/voice-lite##' | tail -60
-  echo DAYS; find $C/cache -name '*.wav' -printf '%TY-%Tm-%Td\n' | sort | uniq -c
-  ps -eo pcpu,pmem,ni,etime,args --sort=-pcpu | cut -c1-150 | head -16
-  top -bn2 -d3 2>/dev/null | tail -n +1 | grep -A14 "^top" | tail -14 | cut -c1-120
+  # Probe: how long each step of a sentence takes. Sealed. Writes only in a temp folder it removes.
+  C=/volume1/PoeTech/voice-clone; PY=$(systemctl cat poetech-voice-clone.service | sed -n 's/^ExecStart=\([^ ]*\).*/\1/p'); SRC=$(systemctl cat poetech-voice-clone.service | sed -n 's/^WorkingDirectory=//p'); echo "$PY $SRC"; ls -la $C/se | awk '{print $5}' ; ls $C/../voice-lite/voices | head -20
+  T=$(mktemp -d); cat > $T/b.py <<'PYE'
+import sys,time,os,glob,subprocess,threading,wave
+sys.path.insert(0,sys.argv[1]); T=sys.argv[2]
+import nas_clone_server as n
+H=n.HOME_DEFAULT
+lite=n.LITE_HOME_DEFAULT
+pip=lite+'/piper/piper'; vm=(glob.glob(lite+'/voices/'+n.BASE_VOICE+'.onnx')+glob.glob(lite+'/**/'+n.BASE_VOICE+'.onnx',recursive=True))[0]
+def dur(p):
+    w=wave.open(p); return w.getnframes()/w.getframerate()
+texts=['The house was quiet before the sun came up, and every lamp was still lit.','He rose and went out.','There is a time to plant, and there is a time to gather what was planted, and a wise man knows which of the two it is.']
+t=time.time(); e=n.Engine(H,int(os.environ.get('TH','4'))); print('load',round(time.time()-t,2),'th',e.torch.get_num_threads(),flush=True)
+ses=[p for p in glob.glob(H+'/se/*.pt') if '_base' not in p]; tgt=e.load(ses[0]); src=e.load(H+'/se/_base_'+n.BASE_VOICE+'.pt')
+for i,x in enumerate(texts):
+    o=f'{T}/{i}.wav'; t=time.time(); subprocess.run([pip,'--model',vm,'--output_file',o,'--length_scale','0.667'],input=x.encode(),capture_output=True); print('piper',i,round(time.time()-t,2),'speech',round(dur(o),2),flush=True)
+for th in (1,2,4,8):
+    e.torch.set_num_threads(th); r=[]
+    for i in range(3):
+        t=time.time(); e.convert(f'{T}/{i}.wav',src,tgt); r.append(round(time.time()-t,2))
+    print('convert th',th,r,flush=True)
+for k,th in ((2,2),(2,4),(3,2),(4,1),(4,2)):
+    def go():
+        e.torch.set_num_threads(th); e.convert(f'{T}/2.wav',src,tgt)
+    ts=[threading.Thread(target=go) for _ in range(k)]; t=time.time(); [q.start() for q in ts]; [q.join() for q in ts]; print('together',k,'th',th,round(time.time()-t,2),flush=True)
+PYE
+  timeout 95 $PY $T/b.py $SRC $T 2>&1 | tail -30; rm -rf $T
+  find $C/cache -name '*.wav' -mmin -200 -printf '%TH:%TM:%.5TS %s\n' 2>/dev/null | sort | tail -30; uptime
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
