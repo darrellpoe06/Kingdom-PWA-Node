@@ -9,6 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { phonemize } from 'phonemizer';
 import { NAMES, WORDS, sayNames, soundsOut } from '../lib/say-names.js';
+import { voiceGroupsIn } from '../lib/our-voices.js';
 import { clipKey, olderKey, createClipCache, memoryBackend, createClipSource } from '../lib/clip-cache.js';
 import { forVoice, liteClipFor } from '../lib/lesson-audio-voice.js';
 import { createCastPlayer } from '../lib/use-cast-read.js';
@@ -52,6 +53,17 @@ describe('the older voices say the names right', () => {
   it('the family’s voices, and a person’s own, are handed the page’s own words', () => {
     for (const v of ['michael', 'nancy', 'voice-dp']) expect(sayNames('Nathanael doeth', v)).toBe('Nathanael doeth');
     expect(soundsOut('male') && soundsOut('kristin')).toBe(true);
+  });
+});
+
+describe('our family is on the list', () => {
+  it('the twelve are drawn first, and no group is ever dropped', () => {
+    const g = { Default: [1], 'Our family': [1], 'Your voices': [], 'A new kind': [1] };
+    expect(voiceGroupsIn(g)).toEqual(['Our family', 'Default', 'A new kind']);
+    for (const f of ['TTSControl', 'ReadingVoiceControl']) {
+      const src = readFileSync(join(process.cwd(), 'src', 'components', `${f}.jsx`), 'utf8');
+      expect(src, f).toContain('voiceGroupsIn(groups)');
+    }
   });
 });
 
