@@ -238,6 +238,41 @@ def flyer_name(path):
     return titled(re.sub(r"[-_]+", " ", name).replace(" s ", "'s ").strip())
 
 
+def study_sheet(text, path):
+    """ The week's Bible study points, as words: { day, title, passage, points }, or None when it does not read as one. """
+    lines = [re.sub(r"[_—=~]{2,}|[|]", " ", x).strip() for x in text.splitlines()]
+    lines = [x for x in lines if len(re.sub(r"[^A-Za-z0-9]", "", x)) > 1]
+    m = re.search(r"(\d{1,2})-(\d{1,2})-(20\d{2})", path.split("/")[-1])
+    if not m:
+        return None
+    day = dt.date(int(m.group(3)), int(m.group(1)), int(m.group(2))).isoformat()
+    points, title, passage, preached = [], "Bible Study", "", ""
+    for x in lines:
+        n = re.match(r"(\d{1,2})\s*[.)]\s+(.{3,})", x)
+        if n and int(n.group(1)) == len(points) + 1:
+            points.append(n.group(2))
+            continue
+        if points:
+            points[-1] += " " + x  # a point that runs to a second line
+            continue
+        if re.search(r"BIBLE STUDY", x, re.I):
+            title = re.split(r"\s[^\w\s(]{1,2}\s|\s\d", x)[0].strip()
+        at = re.search(r"((?:[1-3]\s)?[A-Z][a-z]+(?:\s(?:of|the)\s[A-Z][a-z]+)*\s\d{1,3}:\d{1,3}(?:\s?[-–]\s?\d{1,3})?)", x)
+        if at:
+            passage = at.group(1).replace("–", "-")
+        was = re.search(r"FROM\s+(\d{1,2})-(\d{1,2})-(20\d{2})", x, re.I)
+        if was:
+            preached = dt.date(int(was.group(3)), int(was.group(1)), int(was.group(2))).isoformat()
+    points = [re.sub(r"\s+", " ", p).strip(" -") for p in points]
+    if len(points) < 2:
+        return None
+    points = [p[0].upper() + p[1:].lower() if p.isupper() else p for p in points]
+    names = "nehemiah god jesus christ yahweh lord moses david paul peter john abraham jacob joseph joshua elijah elisha daniel esther ruth israel jerusalem holy spirit bible word".split()
+    points = [p[0] + re.sub(r"\b(" + "|".join(names) + r")\b", lambda w: w.group(0).capitalize(), p[1:]) for p in points]
+    speaker = "Senior Bishop Lloyd E. Gwin" if re.search(r"Gwin", text) else ""
+    return {"day": day, "title": title, "passage": passage, "preached_on": preached, "speaker": speaker, "points": points, "picture": path}
+
+
 def get(url, binary=False):
     with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=30) as r:
         data = r.read(12 * 1024 * 1024 + 1)
@@ -330,7 +365,20 @@ def read_site(today):
         if f.get("day"):
             events.append(dict(f, found_in="its flyer"))
     events += [dict(e, found_in=e.get("found_in", "the church calendar")) for e in told["days"]]
-    return {"things": put_together(events), "not_dated": not_dated, "trouble": trouble}
+    sheets = []
+    try:
+        from PIL import Image
+
+        for p in pictures(get(SITE + "/bible-study-class-points1.html")):
+            if re.search(r"\d{1,2}-\d{1,2}-20\d{2}", p.split("/")[-1]):
+                one = study_sheet(read_words(Image.open(io.BytesIO(get(SITE + p, True))).convert("L")), p)
+                if one:
+                    sheets.append(one)
+                else:
+                    trouble.append("the study sheet did not read: " + p.split("/")[-1])
+    except Exception as e:
+        trouble.append("study sheet: {}".format(e))
+    return {"things": put_together(events), "sheets": sheets, "not_dated": not_dated, "trouble": trouble}
 
 
 def selftest():
@@ -358,6 +406,14 @@ def selftest():
         {"title": "New Year's Eve", "day": "2026-12-31", "time": "10:30 PM", "place": "", "picture": "/uploads/x.jpg"},
     ])
     assert len(one) == 1 and one[0]["picture"] == "/uploads/x.jpg", one
+    sheet = study_sheet(
+        "Reflections and Praise (RAP) Bible Study © 12-30-2026\nPoints From 12-27-2026 * Nehemiah 6:1-3 (NKJV)+ Senior Bishop Lloyd E. Gwin\n"
+        "1. NEHEMIAH CHOSE PRAYER OVER PERIL\n________\n2. PLAN WHILE YOU PRAY\n4. DON’T LET THE OPPOSITION INTERRUPT YOUR\nMISSION!",
+        "/uploads/12-30-2026-rap-bible-study-quiz_orig.jpg",
+    )
+    assert sheet["points"][0] == "Nehemiah chose prayer over peril" and len(sheet["points"]) == 2, sheet
+    assert (sheet["title"], sheet["passage"], sheet["preached_on"]) == ("Reflections and Praise (RAP) Bible Study", "Nehemiah 6:1-3", "2026-12-27"), sheet
+    assert study_sheet("nothing here", "/uploads/12-30-2026-x.jpg") is None
     print("church-days: SELFTEST PASS")
 
 

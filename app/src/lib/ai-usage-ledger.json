@@ -11685,6 +11685,21 @@
       "notes": "Spoken teaching, captured and shipped the same session. Tokens not metered in this session."
     },
     {
+      "id": "study-sheet-2026-12-31",
+      "date": "2026-12-31",
+      "task": "Bible Study sheet filled in on the phone",
+      "drs": [
+        "DR-2631"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "l596-empty-swept-2252",
       "date": "2026-12-23",
       "task": "L596 Empty, Swept, and Garnished",

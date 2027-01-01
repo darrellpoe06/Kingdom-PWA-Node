@@ -6,6 +6,7 @@ name: Church days (Ari fills the calendar)
 on:
   schedule:
     - cron: '25 11 * * *' # before the church office opens
+    - cron: '40 18,22 * * 3' # Wednesday, before each Bible Study, for that week's sheet
   workflow_dispatch: {}
 
 concurrency:

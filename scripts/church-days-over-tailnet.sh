@@ -19,12 +19,17 @@ trap 'rm -f "$KEYFILE" "$SQL"' EXIT
 printf '%s\n' "$NAS_SSH_KEY" > "$KEYFILE"
 python3 - "$LIST" > "$SQL" <<'PY' || { say "Church days: the list did not read."; exit 4; }
 import json, sys
-things = json.load(open(sys.argv[1], encoding="utf-8"))["things"]
+got = json.load(open(sys.argv[1], encoding="utf-8"))
+things = got["things"]
 body = json.dumps(things, ensure_ascii=True)
 tag = "$days$"
 assert tag not in body and things
 print("SET statement_timeout = '60s';")
 print("SELECT 'GATHERED ' || public.calendar_gather('colg', " + tag + body + tag + "::jsonb)::text;")
+for sheet in got.get("sheets", []):
+    one = json.dumps(sheet, ensure_ascii=True)
+    assert tag not in one
+    print("SELECT 'STUDY SHEET ' || public.study_sheet_put('colg', " + tag + one + tag + "::jsonb);")
 PY
 SSH="ssh -i $KEYFILE -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR $NAS_HOST"
 for _ in 1 2 3; do $SSH "echo READY" 2>/dev/null | grep -q READY && break; sleep 5; done
@@ -34,6 +39,6 @@ PW=$(sed -n "s/^POSTGRES_PASSWORD=//p" "$E" 2>/dev/null | tr -d "[:space:]"); [ 
 D=/usr/local/bin/docker; [ -x "$D" ] || D=$(command -v docker)
 go() { "$@" exec -i -e PGPASSWORD="$PW" supabase-db psql -h 127.0.0.1 -U supabase_admin -d postgres -qAt -v ON_ERROR_STOP=1 < "$F" 2>&1; }
 R=$(go "$D"); case "$R" in *GATHERED*) ;; *) R=$(go sudo -n "$D") ;; esac; rm -f "$F"; printf "%s" "$R"' < "$SQL")"
-case "$OUT" in *GATHERED*) say "Church days: $(printf '%s' "$OUT" | grep GATHERED | head -1)"; exit 0 ;; esac
+case "$OUT" in *GATHERED*) say "Church days: $(printf '%s' "$OUT" | grep -E 'GATHERED|STUDY SHEET' | tr '\n' ' ')"; exit 0 ;; esac
 say "Church days: NOT WRITTEN. $(printf '%s' "$OUT" | head -c 300)"
 exit 3
