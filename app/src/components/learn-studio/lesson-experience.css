@@ -1090,6 +1090,12 @@
 .le-quiz-q {
   margin-bottom: 16px;
 }
+.le-quiz-true {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #cfa63c;
+}
 .le-quiz-prompt {
   font-weight: 700;
   margin: 0 0 8px;
