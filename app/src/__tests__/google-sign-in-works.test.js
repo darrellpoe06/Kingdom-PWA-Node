@@ -2,7 +2,11 @@
 // DR-2521: Google sign-in with a public key and no secret. Made-up people.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createHash } from 'node:crypto';
-import { googleAddress, backFromGoogle, finishGoogle, googleDirectHere, GOOGLE_RETURNS } from '../lib/google-direct.js';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { resolve } from 'node:path';
+import { googleAddress, backFromGoogle, finishGoogle, googleDirectHere, GOOGLE_CLIENT_ID, GOOGLE_RETURNS } from '../lib/google-direct.js';
 
 const at = (pathname, search = '', hash = '') => ({
   location: { hostname: 'poetech.us', origin: 'https://poetech.us', pathname, search, hash },
@@ -48,5 +52,29 @@ describe('Google sign-in with no secret', () => {
     expect(backFromGoogle(at('/poetech-app/', '', '#access_token=a&refresh_token=b'))).toBeNull();
     expect(googleDirectHere({ location: { hostname: 'preview.example' } }, 'key')).toBe(false);
     expect(googleDirectHere({ location: { hostname: 'poetech.us' } }, '')).toBe(false);
+  });
+});
+
+describe('the key is in, and the house server turns itself on', () => {
+  const root = resolve(process.cwd(), process.cwd().endsWith('app') ? '..' : '.');
+  const key = readFileSync(`${root}/infra/nas-supabase/google-public-key.txt`, 'utf8').trim();
+  const sh = readFileSync(`${root}/infra/nas-supabase/install.sh`, 'utf8');
+  const block = sh.slice(sh.indexOf('GOOGLE_PUBLIC_KEY=$('), sh.indexOf('\nfi\n', sh.indexOf('GOOGLE_PUBLIC_KEY=$(')) + 4);
+  const run = (env) => {
+    const f = `${mkdtempSync(`${tmpdir()}/g-`)}/.env`;
+    writeFileSync(f, env);
+    execFileSync('sh', ['-eu', '-c', block], { env: { ...process.env, SRC: `${root}/infra/nas-supabase`, ENV_FILE: f } });
+    return readFileSync(f, 'utf8');
+  };
+  it('one key, the same in the apps and on the server', () => {
+    expect(GOOGLE_CLIENT_ID).toMatch(/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/);
+    expect(key).toBe(GOOGLE_CLIENT_ID);
+    expect(googleDirectHere(at('/moore/app/'))).toBe(true);
+  });
+  it('fills in an empty key and nothing else, once; a key or an off switch somebody set stands', () => {
+    const on = run('A=b=c\nGOOGLE_ENABLED=false\nGOOGLE_CLIENT_ID=\nGOOGLE_SECRET=\nZ=1\n');
+    expect(on).toBe(`A=b=c\nGOOGLE_ENABLED=true\nGOOGLE_CLIENT_ID=${key}\nGOOGLE_SECRET=\nZ=1\n`);
+    expect(run(on)).toBe(on);
+    for (const theirs of ['GOOGLE_ENABLED=true\nGOOGLE_CLIENT_ID=other\n', `GOOGLE_ENABLED=false\nGOOGLE_CLIENT_ID=${key}\n`]) expect(run(theirs)).toBe(theirs);
   });
 });

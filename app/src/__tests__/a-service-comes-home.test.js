@@ -512,7 +512,7 @@ describe('the gate catches each break (proven to catch)', () => {
     // for the wrong reason, and would pass a script that only printed advice.
     expect(convergeOnEveryPath('echo "nas-supabase: docker compose up -d (no-op)"\nexit 0\n')).toBeNull();
     // and the real installer now reads at its converge, not at its echo
-    expect(convergeOnEveryPath(read('infra/nas-supabase/install.sh'))).toBe(180);
+    expect(convergeOnEveryPath(read('infra/nas-supabase/install.sh'))).toBe(198);
     // The two real stacks read as converging on every path.
     for (const name of Object.keys(STACKS_ON_THE_WAY)) {
       expect(convergeOnEveryPath(read(SERVICES.find((x) => x.name === name).install)), name).toBeTruthy();
