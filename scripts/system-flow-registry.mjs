@@ -348,6 +348,14 @@ const NODES = [
     ],
     seeds: ['class-record'],
   }),
+  // DR-2654: how long a lesson was really read, from every screen a lesson opens on, to a person's page.
+  app('app/src/lib/reading-clock.js', {
+    id: 'reading-clock', name: 'How long a lesson was really read',
+    purpose: 'Adds the seconds a lesson was open and being used, one row a person, a lesson, a day, so a person\u2019s page can say which lessons were read and which were only answered.',
+    reads: [{ res: 'db:lesson_reading_days', token: "from('lesson_reading_days')" }],
+    writes: [{ res: 'db:lesson_reading_days', token: "rpc('lesson_reading_add'" }],
+    seeds: [],
+  }),
   app('app/src/components/LearnersPanel.jsx', {
     id: 'class-record', name: 'Class record (Learn \u2192 Class record)',
     purpose: 'Shows completion against the course and the competency band from the real exam scores; a learner sees his own, the Governor sees every learner\u2019s, and an untested learner reads \u201cNot yet tested\u201d rather than a painted zero.',

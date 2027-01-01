@@ -18,7 +18,8 @@ vi.mock('../lib/access-metrics-sync.js', () => ({
   restRpc: async () => ({ data: null, error: null }),
   readSnapshotToken: () => 'tok',
 }));
-vi.mock('../lib/usage-events.js', () => ({
+vi.mock('../lib/reading-clock.js', () => ({ fetchReadingDays: async () => [] }));
+vi.mock('../lib/usage-events.js', () => ({ fetchVisits: async () => ({ total: 0, visits: [] }),
   fetchUsageFlow: async () => null, topViews: () => [], viewShare: () => 0,
   fetchUserUsage: async (userId) => (userId in H.usage ? H.usage[userId] : null),
 }));
