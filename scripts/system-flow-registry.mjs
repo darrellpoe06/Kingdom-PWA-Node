@@ -355,6 +355,7 @@ const NODES = [
     reads: [{ res: 'db:lesson_reading_days', token: "from('lesson_reading_days')" }],
     writes: [{ res: 'db:lesson_reading_days', token: "rpc('lesson_reading_add'" }],
     seeds: [],
+    ends: 'a person reads it on that person\u2019s page and talks with them; no other work waits on it',
   }),
   app('app/src/components/LearnersPanel.jsx', {
     id: 'class-record', name: 'Class record (Learn \u2192 Class record)',

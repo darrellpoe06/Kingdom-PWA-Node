@@ -19,9 +19,7 @@
 // wiring -- LearnStudio.jsx and LearnStudioPreview.jsx's tested, deployed
 // hand-off are untouched. This is additive and removable with one import.
 // =============================================================================
-import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { useReadingClock } from '../../lib/reading-clock.js';
-import { readingReached } from '../../lib/test-integrity.js';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react'; import { useReadingClock, placeReach } from '../../lib/reading-clock.js';
 import { createBrowserTTS, segmentText } from '../../lib/tts.js';
 import { useLessonSpeed, giveSpeed, speedLabelFor } from './lesson-speed.js';
 import { useLessonBackground, paragraphStep } from './lesson-background.js'; // the lock screen + screen-off playback (DR-1705)
@@ -635,7 +633,6 @@ export default function LessonExperience({
       /* refused (iOS Safari on a div): the CSS full screen stays */
     }
   }, [full]);
-
   useEffect(() => () => leaveFloor(FLOOR_ID), []);
 
   const shownIdx = resumedFrom > 0 && status === 'idle' ? resumedFrom : idx;
@@ -683,15 +680,7 @@ export default function LessonExperience({
     return () => clearReadTarget(owner);
   }, [lesson.id, title, isPlaying, status, segments]);
 
-  // How long this lesson really had (DR-2654).
-  useReadingClock(lesson.id, {
-    courseKey: record?.courseKey || null,
-    band: level,
-    words,
-    listening: status === 'playing',
-    reached: () => Math.max(seenRef.current.from, readingReached(lessonTools && lessonTools.place ? lessonTools.place() : null)),
-  });
-
+  useReadingClock(lesson.id, { courseKey: record?.courseKey || null, band: level, words, listening: status === 'playing', reached: () => Math.max(seenRef.current.from, placeReach(lessonTools)) }); // DR-2654
   // Heard: each sentence the voice reaches (and the whole, at the end).
   const lastStatus = useRef(status);
   useEffect(() => {

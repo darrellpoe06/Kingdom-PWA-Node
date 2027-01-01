@@ -6,6 +6,7 @@
 // What is sent is a number of seconds. What was touched or typed is never looked at.
 import { useEffect, useRef } from 'react';
 import defaultClient from './supabase.js';
+import { readingReached } from './test-integrity.js';
 
 export const STILL_WITH_IT_MS = 90000;
 export const TICK_MS = 5000;
@@ -17,6 +18,9 @@ export const countWords = (t) =>
   String(t || '')
     .split(/\s+/)
     .filter(Boolean).length;
+
+/** How far the lesson's own saved place says it was met, 0..1. */
+export const placeReach = (tools) => readingReached(tools && tools.place ? tools.place() : null);
 
 /** Is anything being read aloud on this page? */
 export function somethingSpeaks(win = window) {
