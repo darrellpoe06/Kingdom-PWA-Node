@@ -117,6 +117,37 @@ export const COUNTED = Object.freeze({
   },
 });
 
+const EXTRA = 'Extra chairs';
+/** The chairs brought in for one night, kept as a part of their own so they never join the usual chairs (DR-2625). */
+export const extraChairs = (room) => (room?.sections || []).filter((s) => s.extra).reduce((n, s) => n + s.rows.reduce((a, b) => a + b, 0), 0);
+/** The same room with no extra chairs. A seat's number holds its part's place, so closed and wheelchair seats move with their part. */
+export function usualRoom(room) {
+  const all = room?.sections || [];
+  const now = new Map();
+  all.forEach((s, i) => !s.extra && now.set(i + 1, now.size + 1));
+  const moved = (ids) =>
+    (ids || []).flatMap((id) => {
+      const [s, ...rest] = String(id).split('-');
+      return now.has(Number(s)) ? [[now.get(Number(s)), ...rest].join('-')] : [];
+    });
+  return { ...room, sections: all.filter((s) => !s.extra), off: moved(room?.off), wheel: moved(room?.wheel) };
+}
+/** The room with this many extra chairs, in rows of ten behind the rest. None takes them out again. */
+export function withExtraChairs(room, count) {
+  const base = usualRoom(room);
+  const n = Math.min(600, Math.max(0, Math.floor(Number(count) || 0)));
+  if (!n) return base;
+  const rows = Array.from({ length: Math.ceil(n / 10) }, (_, i) => Math.min(10, n - i * 10));
+  return { ...base, sections: [...base.sections, { name: EXTRA, rows, extra: true }] };
+}
+/** The chairs as they stand every week: how this room was last set, without that night's extras, or else as they were counted. */
+export function roomAsItIs(space, last) {
+  const usual = usualRoom(last);
+  if (usual.sections.length) return usual;
+  const counted = COUNTED[space];
+  return counted ? { look: counted.look, sections: counted.sections.map((s) => ({ ...s, rows: [...s.rows] })), off: [], wheel: [] } : { sections: [] };
+}
+
 /** 0 is A, 25 is Z, 26 is AA. */
 export const rowLetter = (i) => (i >= 26 ? rowLetter(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26));
 /** The room as it is drawn: each part, its rows, and each seat with whether it can be picked. */

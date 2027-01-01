@@ -20,6 +20,11 @@
       "name": "ministry-named-…",
       "why": "It said a ministry had no page yet, and that was not so (DR-2604).",
       "now": "ministry-door-… : every ministry's name opens its own page or goes to its card."
+    },
+    {
+      "name": "calendar-week",
+      "why": "DR-2626: a week of stacked lists was not a calendar to him.",
+      "now": "7 days and 5 days draw the week by the hour; List still has it as a list."
     }
   ]
 }
