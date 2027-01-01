@@ -386,19 +386,15 @@ elif [ "$MODE" = "church" ]; then
 elif [ "$MODE" = "accounts" ]; then
   # Probe, look only. Sealed.
   S="dcbe7fe4-31c1-47f8-b75b-2db40d487883"; W="737f5d3b-b710-4197-991e-42285bfbe2c5"; O="c2a6c39a-ae99-4ff7-83c6-b927e2e7f1cc"
-  echo "---COPY---"
-  for X in $W $O; do psql_q "SELECT '$X records='||count(*)||' same_completed='||count(*) FILTER (WHERE a.completed_at=b.completed_at)||' same_quiz='||count(*) FILTER (WHERE a.quiz_at=b.quiz_at) FROM public.learner_lesson_records a JOIN public.learner_lesson_records b ON b.lesson_id=a.lesson_id AND b.user_id='$X' WHERE a.user_id='$S'"; done
-  echo "---OWN---"
+  echo "---DAU---"
   psql_q "WITH x AS (SELECT user_id,'t' k,(e->>'at')::timestamptz t,lesson_id l FROM public.learner_lesson_records, jsonb_array_elements(quiz_history) e WHERE e->>'at' IS NOT NULL UNION SELECT user_id,'c',completed_at,lesson_id FROM public.learner_lesson_records WHERE completed_at IS NOT NULL UNION SELECT user_id,'r',read_evidence_at,lesson_id FROM public.learner_lesson_records WHERE read_evidence_at IS NOT NULL)
-   SELECT (t AT TIME ZONE 'America/Chicago')::date||' own='||count(*) FILTER (WHERE NOT dup)||' copied='||count(*) FILTER (WHERE dup)||' '||coalesce(left(string_agg(DISTINCT l,',') FILTER (WHERE NOT dup),90),'') FROM (SELECT x.*, EXISTS(SELECT 1 FROM x y WHERE y.user_id<>x.user_id AND y.l=x.l AND y.t=x.t) dup FROM x WHERE user_id='$S') q GROUP BY (t AT TIME ZONE 'America/Chicago')::date ORDER BY 1"
-  echo "---DAUGHTERCOPY---"
-  psql_q "SELECT count(*) FROM public.learner_lesson_records a JOIN public.learner_lesson_records b ON b.lesson_id=a.lesson_id AND b.user_id<>a.user_id AND (b.quiz_at=a.quiz_at OR b.completed_at=a.completed_at) WHERE a.user_id='548ee625-7fe6-4093-a0e6-231044cb962a'"
-  echo "---SIGNIN---"
-  psql_q "SELECT 'amr '||authentication_method||' sessions='||count(*)||' people='||count(DISTINCT s.user_id)||' since='||min(c.created_at)::date FROM auth.mfa_amr_claims c JOIN auth.sessions s ON s.id=c.session_id GROUP BY authentication_method"
-  psql_q "SELECT 'id '||provider||' '||count(*)||' last='||max(last_sign_in_at)::date FROM auth.identities GROUP BY provider"
-  psql_q "SELECT 'audit '||coalesce(payload->>'action','?')||' '||coalesce(payload->'traits'->>'provider','-')||' '||coalesce(payload->'traits'->>'provider_type','-')||' n='||count(*)||' people='||count(DISTINCT payload->>'actor_id')||' '||min(created_at)::date||' to '||max(created_at)::date FROM auth.audit_log_entries GROUP BY payload->>'action',payload->'traits'->>'provider',payload->'traits'->>'provider_type' ORDER BY 1"
-  psql_q "SELECT 'phoneacct '||count(*)||' signed='||count(last_sign_in_at) FROM auth.users WHERE email LIKE '%@phone.poetech.us'"
-  psql_q "SELECT 'emailacct '||count(*)||' signed='||count(last_sign_in_at) FROM auth.users WHERE email NOT LIKE '%@phone.poetech.us'"
+   SELECT x.t AT TIME ZONE 'America/Chicago'||' '||x.k||' '||left(x.l,30)||' also='||coalesce(string_agg(DISTINCT left(y.user_id::text,4)||y.k,','),'') FROM x LEFT JOIN x y ON y.user_id<>x.user_id AND y.l=x.l AND y.t=x.t WHERE x.user_id='548ee625-7fe6-4093-a0e6-231044cb962a' GROUP BY x.t,x.k,x.l ORDER BY 1"
+  echo "---SON---"
+  psql_q "WITH x AS (SELECT user_id,'t' k,(e->>'at')::timestamptz t,lesson_id l FROM public.learner_lesson_records, jsonb_array_elements(quiz_history) e WHERE e->>'at' IS NOT NULL)
+   SELECT x.t AT TIME ZONE 'America/Chicago'||' '||left(x.l,30)||' also='||coalesce(string_agg(DISTINCT left(y.user_id::text,4),','),'') FROM x LEFT JOIN x y ON y.user_id<>x.user_id AND y.l=x.l AND y.t=x.t WHERE x.user_id='$S' AND x.t>'2026-11-07' AND x.t<'2026-11-27' GROUP BY x.t,x.l ORDER BY 1"
+  echo "---USE---"
+  psql_q "SELECT left(e.owner::text,4)||' first='||min(e.at)::date||' days='||string_agg(DISTINCT to_char(e.at AT TIME ZONE 'America/Chicago','MMDD'),',') FROM public.usage_events e WHERE e.owner IN ('$S','548ee625-7fe6-4093-a0e6-231044cb962a') GROUP BY e.owner"
+  psql_q "SELECT left(u.id::text,4)||' made='||u.created_at::date||' last='||u.last_sign_in_at FROM auth.users u WHERE u.id IN ('$S','548ee625-7fe6-4093-a0e6-231044cb962a','9d204f2f-86ef-48c7-839a-7ad383d00d8c')"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
