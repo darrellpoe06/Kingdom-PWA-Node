@@ -384,34 +384,11 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  # Probe: how long each step of a sentence takes. Sealed. Writes only in a temp folder it removes.
-  C=/volume1/PoeTech/voice-clone; PY=$(ps -eo args | grep "[n]as_clone_server.py" | head -1 | cut -d" " -f1); SRC=$(ps -eo args | grep "[n]as_clone_server.py" | head -1 | tr " " "\n" | grep nas_clone_server.py | xargs dirname); echo "$PY $SRC"; ps -eo pid,ni,nlwp,args | grep "[n]as_clone\|[z]onos" | cut -c1-200
-  T=$(mktemp -d); cat > $T/b.py <<'PYE'
-import sys,time,os,glob,subprocess,threading,wave
-sys.path.insert(0,sys.argv[1]); T=sys.argv[2]
-import nas_clone_server as n
-H=n.HOME_DEFAULT
-lite=n.LITE_HOME_DEFAULT
-pip=lite+'/piper/piper'; vm=(glob.glob(lite+'/voices/'+n.BASE_VOICE+'.onnx')+glob.glob(lite+'/**/'+n.BASE_VOICE+'.onnx',recursive=True))[0]
-def dur(p):
-    w=wave.open(p); return w.getnframes()/w.getframerate()
-texts=['The house was quiet before the sun came up, and every lamp was still lit.','He rose and went out.','There is a time to plant, and there is a time to gather what was planted, and a wise man knows which of the two it is.']
-t=time.time(); e=n.Engine(H,int(os.environ.get('TH','4'))); print('load',round(time.time()-t,2),'th',e.torch.get_num_threads(),flush=True)
-ses=[p for p in glob.glob(H+'/se/*.pt') if '_base' not in p]; tgt=e.load(ses[0]); src=e.load(H+'/se/_base_'+n.BASE_VOICE+'.pt')
-for i,x in enumerate(texts):
-    o=f'{T}/{i}.wav'; t=time.time(); subprocess.run([pip,'--model',vm,'--output_file',o,'--length_scale','0.667'],input=x.encode(),capture_output=True); print('piper',i,round(time.time()-t,2),'speech',round(dur(o),2),flush=True)
-for th in (1,2,4,8):
-    e.torch.set_num_threads(th); r=[]
-    for i in range(3):
-        t=time.time(); e.convert(f'{T}/{i}.wav',src,tgt); r.append(round(time.time()-t,2))
-    print('convert th',th,r,flush=True)
-for k,th in ((2,2),(2,4),(3,2),(4,1),(4,2)):
-    def go():
-        e.torch.set_num_threads(th); e.convert(f'{T}/2.wav',src,tgt)
-    ts=[threading.Thread(target=go) for _ in range(k)]; t=time.time(); [q.start() for q in ts]; [q.join() for q in ts]; print('together',k,'th',th,round(time.time()-t,2),flush=True)
-PYE
-  timeout 95 $PY $T/b.py $SRC $T 2>&1 | tail -30; rm -rf $T
-  find $C/cache -name '*.wav' -mmin -200 -printf '%TH:%TM:%.5TS %s\n' 2>/dev/null | sort | tail -30; uptime
+  # Probe: which places his account belongs to, and how many of each kind the calendar hands it. Names of places and counts only. Sealed.
+  echo "---PLACES---"
+  psql_q "SELECT i.slug||' '||i.instance_type||' '||i.display_name||' | '||coalesce((SELECT string_agg(m.role,',') FROM instance_members m JOIN auth.users u ON u.id=m.user_id WHERE m.instance_id=i.id AND u.email ILIKE 'darrellpoe%'),'-')||' orders='||(SELECT count(*) FROM custom_orders c WHERE c.instance_id=i.id)||' clinicians='||(SELECT count(*) FROM clinicians c WHERE c.instance_id=i.id)||' ten='||(SELECT count(*) FROM rental_tenancies c WHERE c.instance_id=i.id AND c.status='active' AND c.tenant_from IS NOT NULL)||' wo='||(SELECT count(*) FROM tenant_maintenance_requests c WHERE c.instance_id=i.id) FROM instances i ORDER BY 1"
+  echo "---CAL---"
+  psql_q "BEGIN; SELECT set_config('request.jwt.claims', json_build_object('sub', u.id, 'role','authenticated')::text, true) IS NOT NULL FROM auth.users u WHERE u.email ILIKE 'darrellpoe%' ORDER BY u.last_sign_in_at DESC NULLS LAST LIMIT 1; SET LOCAL ROLE authenticated; SELECT (x->>'kind')||' '||coalesce((SELECT slug FROM instances WHERE id=(x->>'inst')::uuid),'?')||' '||count(*) FROM jsonb_array_elements(calendar_things('2027-01-01','2027-01-31')->'things') x GROUP BY 1, x->>'inst', x->>'kind'; SELECT calendar_things('2027-01-01','2027-01-31')->'not_read'; ROLLBACK"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
