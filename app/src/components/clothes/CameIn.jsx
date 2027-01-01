@@ -216,7 +216,11 @@ export default function CameIn({ io, now, church, shelf, people = [], given = []
                     {t.left === t.how_many &&
                       (sure === t.id ? (
                         <>
-                          <button type="button" className={`${ON} focus:outline`} onClick={() => run(() => io.dropThing(t), `${t.what} is off the list.`)}>
+                          <button
+                            type="button"
+                            className={`${ON} focus:outline`}
+                            onClick={() => run(() => io.dropThing(t), `${t.what} is off the shelf. It is kept under Taken off.`)}
+                          >
                             Yes, take it off the list
                           </button>
                           <button type="button" className={`${BTN} focus:outline`} onClick={() => setSure(null)}>

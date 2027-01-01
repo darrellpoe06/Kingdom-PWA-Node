@@ -94,6 +94,9 @@ export const withoutThing = (c, w) => (c.things.length > 1 ? { ...c, things: c.t
 export const withSize = (c, key, size) => (text(size, 40) ? { ...c, sizes: { ...c.sizes, [key]: addOne(c.sizes[key] || [], text(size, 40)) } } : c);
 export const withoutSize = (c, key, size) => ({ ...c, sizes: { ...c.sizes, [key]: (c.sizes[key] || []).filter((x) => x !== size) } });
 
+/** Pure. What the list began with and no longer shows. */
+export const missingFromStart = (c, start = START) => start.things.filter((x) => !c.things.some((y) => same(x.w, y.w)));
+
 /** { ok, choices, at, church }. When it cannot be read, the list we start with is still there to tap. */
 export async function loadChoices() {
   const church = await churchInstanceId().catch(() => null);
