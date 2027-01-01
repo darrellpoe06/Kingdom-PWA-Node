@@ -151,6 +151,18 @@ jobs:
           ls -l "$K" | cut -c1-10; ssh-keygen -y -f "$K"; ssh-keygen -lf "$K.pub"
           EOS
 
+      # DR-2338 set up a door for the house's own key. Until now nothing ever tried it. Read-only: who answers, and how big each disk is.
+      - name: Does the house's own key open this tower (read-only)
+        continue-on-error: true
+        env:
+          T: poetech-svc@${{ matrix.host }}
+        run: |
+          ssh -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 dpoe@100.70.190.47 "T=$T sh -s" <<'EOS'
+          if ssh -n -i "$HOME/.ssh/poetech-towers" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o LogLevel=ERROR "$T" \
+            'powershell -NoProfile -Command "hostname; Get-CimInstance Win32_LogicalDisk | ForEach-Object { $_.DeviceID + [char]32 + [math]::Round($_.Size/1TB,2) + [char]32 + [char]84 + [char]66 }"' 2>/tmp/tower.err
+          then echo "house key: OPEN"; else echo "house key: REFUSED ($(head -c 160 /tmp/tower.err))"; fi
+          EOS
+
       # WHAT ANSWERS NEEDS NO KEY (DR-1931). A TCP probe asks the box whether it
       # is there; it does not ask to be let in. So both ports are measured FIRST
       # and UNCONDITIONALLY, before any key is offered and whatever the key then
