@@ -9,6 +9,10 @@
 
 "People should be able to use their phone and click in these forms and type in them and use them and save them... We're going to physically be sitting in the church. So if we want to be able to open up to whatever the latest is, instead of having pieces of paper everywhere... and then actually keep the documentation." "Even if we got to create our own form, that's even better than that form. I don't like that white look."
 
+## What was measured
+
+This week's page, read by the same reader: the day, the passage, the preacher and all four points, each one right. The week before was lost when the page was replaced.
+
 ## Decision
 
 1. Each week's points are a sheet in the app, in our own design and each person's own look. It opens to the newest week.
@@ -18,6 +22,10 @@
 5. The passage opens under its name, from the KJV.
 6. Ari reads each new sheet by the same free reader as the calendar, and again each Wednesday before the two studies. A poor reading never takes a point away from a sheet people have written on.
 7. The church's own page stays, under the sheet.
+
+## Impact
+
+People write in church on the phone in their hand and have it afterward. The office changes nothing about how it works.
 
 ## Gaps
 

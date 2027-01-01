@@ -11,6 +11,10 @@
 
 DR-1644 meant this. Its reader needed a paid service, which he does not allow, so it read nothing. The days stayed empty.
 
+## What was measured
+
+The website names 1,258 different pictures, now and in its past copies. December's calendar was read a square at a time: 33 events, and every one matched the page by eye but the square with a Christmas picture in it, which is left off.
+
 ## Decision
 
 1. Once a day Ari reads the church's month and flyers with Tesseract, on a runner. No outside service, no cost. The month is read one square at a time, so the day is where the square stands. December's was read whole.
@@ -20,6 +24,10 @@ DR-1644 meant this. Its reader needed a paid service, which he does not allow, s
 5. A day with a flyer shows it in its square. Opened, the day is a row of cards to slide through: the flyer first, then the time and the place. Tapped, a flyer fills the screen.
 6. A flyer whose day cannot be read is named in the run and left off. A day is never guessed. What was read by eye is in `known.json`, by the picture's own name.
 7. The paid reader of DR-1644 is not turned on. Its rule, a picture's events once and never put back, is kept here.
+
+## Impact
+
+The church sees its whole month without anybody typing it, and its flyers stay on their days after the website is gone. Staff correct it in place and are never undone.
 
 ## Gaps
 
