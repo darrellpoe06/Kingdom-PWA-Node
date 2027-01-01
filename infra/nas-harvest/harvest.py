@@ -65,7 +65,7 @@ def run(call, read, rules, wall_s=WALL_S, now=time.time):
         ids = [o["video_id"] for o in owed]
         if ids == last:  # kept, and still owed: stop and say so, never go round
             raise RuntimeError(
-                "the same %d services came back after they were kept" % len(ids)
+                f"the same {len(ids)} services came back after they were kept"
             )
         last = ids
         done += call("service_harvest_keep", {"p_rows": read(owed)})
@@ -94,18 +94,11 @@ def main():
         if e.code == 404:
             print("harvest: the database has not taken 0495 yet; next cycle")
             return 0
-        print(
-            "harvest: the database answered %s: %s"
-            % (e.code, e.read().decode("utf-8", "ignore")[:300])
-        )
+        said = e.read().decode("utf-8", "ignore")[:300]
+        print(f"harvest: the database answered {e.code}: {said}")
         return 1
-    print(
-        "harvest: %d services read%s"
-        % (
-            done,
-            "; more next cycle" if more else "; every service with words has been read",
-        )
-    )
+    rest = "; more next cycle" if more else "; every service with words has been read"
+    print(f"harvest: {done} services read{rest}")
     return 0
 
 
