@@ -71,7 +71,7 @@ function Job({ job, work, onAnswered, canOpen, onOpen, onDocument, loadPictures 
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
   const map = jobMapHref(job);
-  const ofAHome = Boolean(job.tenancy_id || job.rental_id); // a job from our boards has no home's record to write on
+  const ofAHome = !(job.tenancy_id === null && !job.rental_id); // a job from our boards has no home's record to write on
   const write = async (doc) => {
     setBusy(true);
     try {

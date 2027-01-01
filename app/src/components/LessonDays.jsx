@@ -9,7 +9,7 @@ const BTN = `min-h-[44px] px-3 border text-[0.8125rem] ${FOCUS}`;
 const LOOK = {
   done: { box: 'bg-[#5A6E3D] text-white border-[#5A6E3D]', word: 'Did a lesson' },
   missed: { box: 'bg-white text-[#B85838] border-[#B85838] font-semibold', word: 'No lesson' },
-  settled: { box: 'bg-[#F4EBD3] text-[#1A1815] border-[#B8860B]', word: 'No lesson' },
+  settled: { box: 'bg-[#FAF8F4] text-[#1A1815] border-[#B8860B]', word: 'No lesson' },
   open: { box: 'bg-white text-[#5A5751] border-[#5A5751] border-dashed', word: 'Today, not over yet' },
 };
 const wordsFor = (d, cents) =>
