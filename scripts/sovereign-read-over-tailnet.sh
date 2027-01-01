@@ -384,20 +384,20 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  # ONE PERSON, ONE ACCOUNT (DR-2377). How many accounts carry an email, a phone,
-  # or both; and for each pair already known to be one person, how many rows each
-  # side holds in every column that points at an account. Counts and column names
-  # only: no address, no number, no row contents. Accounts show 8 characters of id.
-  echo "---NAMES---"
-  psql_q "SELECT left(u.id::text,8)||' | front='||split_part(u.email,'@',1)||CASE WHEN u.email LIKE '%@phone.%' THEN ' (cell)' ELSE '' END||' | gave='||coalesce(public.name_they_gave(u.id),'-')||' | profile='||coalesce((SELECT concat_ws('/',coalesce(p.first_name,'-'),coalesce(p.last_name,'-'),coalesce(p.display_name,'-')) FROM public.profiles p WHERE p.user_id=u.id),'none')||' | typed='||coalesce(u.raw_user_meta_data->>'full_name',u.raw_user_meta_data->>'name','-')||' | seats='||coalesce((SELECT string_agg(i.slug||':'||m.role||':'||coalesce(m.display_name,'-'),'; ') FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE m.user_id=u.id),'none')||' | family='||coalesce((SELECT string_agg(f.display_name,',') FROM public.family_member_profiles f WHERE f.member_user_id=u.id),'-')||' | linked='||coalesce((SELECT string_agg(left(x::text,8),',') FROM unnest(public.accounts_of_person(u.id)) x),'-')||' | last='||coalesce(u.last_sign_in_at::date::text,'never') FROM auth.users u ORDER BY u.created_at"
-  echo "---FAMILY---"
-  psql_q "SELECT f.display_name||' | '||f.member_persona||' | account='||coalesce(left(f.member_user_id::text,8),'none') FROM public.family_member_profiles f"
-  echo "---DM---"
-  psql_q "SELECT DISTINCT left(sender_user_id::text,8)||' wrote as '||coalesce(sender_name,'-') FROM public.direct_messages"
-  echo "---QUESTIONS---"
-  psql_q "SELECT question||' | '||band||' | '||state||' | '||first_on FROM public.lesson_questions ORDER BY first_on"
-  echo "---SENT---"
-  psql_q "SELECT left(body,200)||' | '||tags::text FROM public.agent_inbox WHERE source='class-question'"
+  # Probe: what our lesson writer did on New Year's Eve. Sealed. No words of anybody's teaching.
+  echo "---ROWS---"
+  psql_q "SELECT left(id::text,8)||' | made '||to_char(created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' | touched '||to_char(updated_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' | '||coalesce(array_to_string(tags,' '),'') FROM public.agent_inbox WHERE 'lesson'=ANY(tags) AND updated_at > '2026-12-31 18:00-06' ORDER BY updated_at"
+  echo "---VERSIONS---"
+  psql_q "SELECT to_json(x)::text FROM (SELECT * FROM public.lesson_versions ORDER BY 1 DESC LIMIT 0) x"
+  echo "---STATUS---"
+  psql_q "SELECT service_status_at||' '||left(service_status::text,6000) FROM public.lesson_builder_settings"
+  echo "---FILES---"
+  D=/volume1/PoeTech/lesson-builder
+  find $D -newermt '2026-12-31 17:00' -not -newermt '2027-01-01 02:30' -type f -not -path '*/.git/*' 2>/dev/null | head -400 | while read -r f; do date -r "$f" "+%m-%d %H:%M:%S $(stat -c %s "$f") ${f#$D/}"; done | grep -vE "worktree|node_modules|app/src" | sort | tail -150
+  ls -la $D $D/locks 2>/dev/null | tail -40
+  echo "---JOURNAL---"
+  (journalctl -u poetech-lesson-builder --since '2026-12-31 17:30' --until '2027-01-01 02:30' --no-pager -o short-iso 2>/dev/null || sudo -n journalctl -u poetech-lesson-builder --since '2026-12-31 17:30' --no-pager -o short-iso 2>&1) | cut -c1-300 | tail -250
+  ls -la /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/gpu-scheduler/state/
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
