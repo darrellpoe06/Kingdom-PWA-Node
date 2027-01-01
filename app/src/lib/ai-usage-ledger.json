@@ -8607,6 +8607,21 @@
       "notes": "rendered in three themes; contrast gate"
     },
     {
+      "id": "2027-01-01-feedback-board",
+      "date": "2027-01-01",
+      "task": "The feedback board works",
+      "drs": [
+        "DR-2664"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.25,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "claude-first-house-first-on-request",
       "date": "2026-12-07",
       "task": "Claude stays the first lesson writer; a teaching tagged writer-mode:house-first is written by the house model and mended by Claude as a repair",

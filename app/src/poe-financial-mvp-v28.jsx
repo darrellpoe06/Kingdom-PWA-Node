@@ -56,7 +56,7 @@ import Imported from './components/Imported.jsx';
 import { useBrowserHistoryNav, useHistoryToggle, initialBooksView, initialChurchView, parseNav } from './lib/nav-history.js'; import { NEW_SUBS as NEW_MONEY_SUBS } from './lib/money-nav.js';
 import { isReviewerModeOn, isReviewerStranger, ReviewerModeBanner } from './lib/reviewer-mode.jsx';
 import { onAuthChange, signOut, supabase } from './lib/supabase.js';
-import { ensureTenantMembership, uploadFeedback, subscribeFeedback, newFeedbackId } from './lib/feedback-sync.js';
+import { moneyFor } from './lib/calendar-money.js'; import { ensureTenantMembership, uploadFeedback, subscribeFeedback, newFeedbackId } from './lib/feedback-sync.js';
 import { reportPresence } from './lib/access-metrics-sync.js';
 import { useLearnerRecords } from './lib/use-learner-records.js';
 import { entitiesSync } from './lib/entities-sync.js';
@@ -93,7 +93,6 @@ import { useIdleLock } from './lib/use-idle-lock.jsx';
 import { hasUserPin, setUserPin, verifyUserPin, listPersonaPins, verifyPersonaPin } from './lib/pin.js';
 import { markPinResetIntent, hasPinResetIntent, clearPinResetIntent } from './lib/pin-reset-intent.js';
 import { markPresence, presenceStillValid, clearPresence } from './lib/presence-window.js';
-import { moneyDays } from './lib/calendar-money.js';
 import { isDeviceTrusted, trustThisDevice, forgetLocalDeviceTrust } from './lib/device-trust.js';
 import { isBiometricEnrolled, isPlatformAuthenticatorAvailable, enrollBiometric, unlockWithBiometric } from './lib/webauthn.js';
 import { contractorsSync, contractorColumns } from './lib/contractors-sync.js';
@@ -3457,9 +3456,6 @@ export default function PoeFinancialSystem() {
     [data, visibleEntities, currentDate],
   );
 
-  // Money's own days on the calendar, for whoever has the Money page (DR-2663).
-  const hasMoney = navTabs.some(([id]) => id === 'books');
-  const calendarMoney = useMemo(() => (hasMoney ? (from, to, today) => moneyDays(data, from, to, today, visibleEntities) : null), [hasMoney, data, visibleEntities]);
   const flaggedRentals = data.inflows.rentals.filter((r) => r.status === 'late' && (r.rent || 0) > 0);
   const flaggedOpportunities = data.opportunities.filter((o) => o.flag);
   const upcomingEvents = useMemo(() => {
@@ -4701,7 +4697,7 @@ ${THEME_CSS}
         {view === 'cameras' && canSeeCameras(surfaceViewer) && <SectionBoundary name="Cameras"><Cameras /></SectionBoundary>}
         {view === 'vault' && <SectionBoundary name="Vault"><Vault stranger={reviewerStranger} /></SectionBoundary>}
         {view === 'research' && <SectionBoundary name="Research"><ResearchSection stranger={reviewerStranger} /></SectionBoundary>}
-        {view === 'calendar' && <SectionBoundary name="Calendar"><LiveCalendar services={weeklyServices(data.church)} announced={announcedBy(data.church)} events={data.events || []} money={calendarMoney} signedIn={!!authSession} onOpen={(to, ask) => { if (!ask) { if (to.view === 'church') setChurchView(to.sub || 'home'); if (to.view === 'books') setBooksView(to.sub || 'calendar'); setView(to.view); } return true; }} /></SectionBoundary>}{view === 'store' && <SectionBoundary name="Store"><Storefront email={authSession?.user?.email || ''} /></SectionBoundary>}
+        {view === 'calendar' && <SectionBoundary name="Calendar"><LiveCalendar services={weeklyServices(data.church)} announced={announcedBy(data.church)} events={data.events || []} money={navTabs.some(([id]) => id === 'books') ? moneyFor(data, visibleEntities) : null} signedIn={!!authSession} onOpen={(to, ask) => { if (!ask) { if (to.view === 'church') setChurchView(to.sub || 'home'); if (to.view === 'books') setBooksView(to.sub || 'calendar'); setView(to.view); } return true; }} /></SectionBoundary>}{view === 'store' && <SectionBoundary name="Store"><Storefront email={authSession?.user?.email || ''} /></SectionBoundary>}
         {/* Advocacy — the Case File (pb-advocacy-outcomes, Darrell 2026-08-04):
             students and families document situations as they happen so the data
             supporting their perspective is in hand when they ask for help.

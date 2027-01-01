@@ -41,3 +41,13 @@ export function moneyDays(data, from, to, today, visibleEntities = null) {
     })
     .filter(Boolean);
 }
+
+const made = new WeakMap();
+/** The same question for the same records is the same function, so a page that asks it draws once. */
+export function moneyFor(data, visibleEntities = null) {
+  const had = made.get(data);
+  if (had && had.of === visibleEntities) return had.ask;
+  const ask = (from, to, today) => moneyDays(data, from, to, today, visibleEntities);
+  made.set(data, { of: visibleEntities, ask });
+  return ask;
+}
