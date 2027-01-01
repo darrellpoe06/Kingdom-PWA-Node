@@ -5,7 +5,8 @@ import { clockWords } from '../../lib/live-calendar.js';
 import { readParts } from '../../lib/service-parts.js';
 
 /** A calendar entry that is a service, so it has parts. */
-export const isService = (o) => o.kind === 'service' || (o.kind === 'weekly' && /worship|service/i.test(o.title)) || (o.kind === 'announced' && /service/i.test(o.title));
+export const isService = (o) =>
+  o.kind === 'service' || (o.kind === 'weekly' && /worship|service/i.test(o.title)) || (o.kind === 'announced' && /service/i.test(o.title));
 
 export default function ServiceParts({ o, named = true, read = readParts }) {
   const [got, setGot] = useState(undefined);
@@ -37,7 +38,9 @@ export default function ServiceParts({ o, named = true, read = readParts }) {
         ))}
       </ol>
       <p className="text-sm text-[#5A5751] mt-2">
-        {got.ready ? 'The usual order. It changes here when the order for this day is made.' : 'From the Order of Service. Change it there, and it changes here.'}
+        {got.ready
+          ? 'The usual order. It changes here when the order for this day is made.'
+          : 'From the Order of Service. Change it there, and it changes here.'}
       </p>
     </section>
   );

@@ -5,11 +5,26 @@ import { describe, it, expect } from 'vitest';
 import { readParts } from '../lib/service-parts.js';
 import ServiceParts, { isService } from '../components/calendar/ServiceParts.jsx';
 
-const line = (program_id, i, title, planned_minutes) => ({ id: `${program_id}${i}`, program_id, sort_order: i, title, planned_minutes, personnel: ['Deacon A'] });
+const line = (program_id, i, title, planned_minutes) => ({
+  id: `${program_id}${i}`,
+  program_id,
+  sort_order: i,
+  title,
+  planned_minutes,
+  personnel: ['Deacon A'],
+});
 const db = (programs, segments, fail = false) => ({
   from: (t) => {
     let rows = t === 'church_service_programs' ? programs : segments;
-    const q = { select: () => q, neq: () => q, order: () => q, limit: () => q, lte: (c, v) => ((rows = rows.filter((r) => r[c] <= v)), q), eq: (c, v) => ((rows = rows.filter((r) => r[c] === v)), q), then: (go) => go({ data: rows, error: fail ? { message: 'no' } : null }) };
+    const q = {
+      select: () => q,
+      neq: () => q,
+      order: () => q,
+      limit: () => q,
+      lte: (c, v) => ((rows = rows.filter((r) => r[c] <= v)), q),
+      eq: (c, v) => ((rows = rows.filter((r) => r[c] === v)), q),
+      then: (go) => go({ data: rows, error: fail ? { message: 'no' } : null }),
+    };
     return q;
   },
 });

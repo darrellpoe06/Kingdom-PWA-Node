@@ -14,7 +14,13 @@ export function orderFor(programs, day, clock) {
   );
 }
 export function partsOfService(program, segments, clock) {
-  return computeSchedule(segments, clock || program?.startTime).map((s) => ({ id: s.id, at: s.startClock, title: s.title, who: whoText(s), minutes: s.plannedMinutes }));
+  return computeSchedule(segments, clock || program?.startTime).map((s) => ({
+    id: s.id,
+    at: s.startClock,
+    title: s.title,
+    who: whoText(s),
+    minutes: s.plannedMinutes,
+  }));
 }
 
 /** { ready, parts } for one service. `ready`: nobody has opened this Sunday yet, so these are the usual parts. Never throws; null when it cannot be read. */
