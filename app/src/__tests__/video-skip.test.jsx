@@ -132,7 +132,7 @@ describe('it is wired where a viewer can reach it', () => {
   });
 
   it('messages from anywhere but YouTube are ignored', () => {
-    expect(read('app/src/components/VideoSkip.jsx')).toMatch(/e\.origin !== YT_ORIGIN\) return/);
+    expect(read('app/src/components/VideoSkip.jsx')).toMatch(/e\.origin !== from\) return/);
     expect(YT_ORIGIN).toBe('https://www.youtube.com');
   });
 

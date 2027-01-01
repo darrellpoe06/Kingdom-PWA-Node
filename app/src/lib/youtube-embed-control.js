@@ -24,6 +24,9 @@
 
 export const YT_ORIGIN = 'https://www.youtube.com';
 
+/** Where this player answers from: YouTube keeps two addresses, and a message to the wrong one is never heard. */
+export const playerOrigin = (src) => (/^https:\/\/www\.youtube-nocookie\.com\//.test(String(src || '')) ? 'https://www.youtube-nocookie.com' : YT_ORIGIN);
+
 /** Is this a YouTube embed we can drive? */
 export function isYouTubeEmbed(src) {
   return /^https?:\/\/(www\.)?youtube(-nocookie)?\.com\/embed\//.test(String(src || ''));

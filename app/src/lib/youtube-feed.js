@@ -138,7 +138,8 @@ export function foldTwins(items) {
   }
   for (const v of kept) {
     const parts = kept.filter((k) => k === v || (sameMessage(k, v) && twoParts(k, v))).sort((a, b) => timeOf(a) - timeOf(b));
-    if (parts.length > 1) Object.assign(v, { part: parts.indexOf(v) + 1, parts: parts.length });
+    // A part is numbered only when YouTube has said what every one of them is: a wrong number is worse than none.
+    if (parts.length > 1 && (parts.every((p) => p.state) || parts.every((p) => !p.state))) Object.assign(v, { part: parts.indexOf(v) + 1, parts: parts.length });
   }
   if (gone.length && kept.length) kept[0].replaces = [...(kept[0].replaces || []), ...gone];
   return kept;
