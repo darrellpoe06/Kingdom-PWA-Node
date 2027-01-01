@@ -118,25 +118,35 @@ def selftest():
 
 def main():
     if "--selftest" in sys.argv:
-        return selftest()
+        selftest()
+        return
     from sovereign_target import resolve_target
 
-    _source, url, key = resolve_target(SECRETS)
-    if not (url and key):
+    # The shelf is looked for in the house's own database first, then in the private online one this box already has a key to.
+    shelves = [
+        resolve_target(SECRETS),
+        resolve_target(SECRETS, armed_path="/nonexistent"),
+    ]
+    asked = []
+    for _source, url, key in shelves:
+        if not (url and key) or url in asked:
+            continue
+        asked.append(url)
+        try:
+            new, here, problems = keep(shelf(url, key), FOLDER)
+        except (
+            OSError,
+            ValueError,
+            KeyError,
+        ) as e:  # tried again next cycle; the reason is said, never the key
+            print(f"  voices: shelf {len(asked)} did not answer ({type(e).__name__})")
+            continue
+        wrong = "; " + "; ".join(problems) if problems else ""
+        print(f"  voices: shelf {len(asked)}: {new} new, {here} of 12 here{wrong}")
+        if here == len(VOICES):
+            return
+    if not asked:
         print("  voices: no database key on this box; nothing fetched")
-        return None
-    try:
-        new, here, problems = keep(shelf(url, key), FOLDER)
-    except (
-        OSError,
-        ValueError,
-        KeyError,
-    ) as e:  # tried again next cycle; the reason is said, never the key
-        print(f"  voices: the shelf did not answer ({type(e).__name__})")
-        return None
-    wrong = "; " + "; ".join(problems) if problems else ""
-    print(f"  voices: {new} new, {here} of 12 here{wrong}")
-    return None
 
 
 if __name__ == "__main__":
