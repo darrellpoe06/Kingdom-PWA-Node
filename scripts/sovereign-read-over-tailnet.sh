@@ -384,30 +384,12 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  # Probe: the harvest, as it really stands. Counts, and our own public service captions. Sealed.
-  echo "--A by year: videos, with words, with timeline, no-caption verdict, pending"
-  psql_q "SELECT coalesce(left(s.service_date::text,4),'none'), count(*), count(*) FILTER (WHERE length(coalesce(t.text,''))>200), count(*) FILTER (WHERE jsonb_array_length(coalesce(t.segments,'[]'::jsonb))>0), count(*) FILTER (WHERE t.video_id IS NOT NULL AND length(coalesce(t.text,''))<=200), count(*) FILTER (WHERE t.video_id IS NULL) FROM choir_sermons s LEFT JOIN LATERAL (SELECT * FROM video_transcripts v WHERE v.video_id=s.video_id ORDER BY length(coalesce(v.text,'')) DESC LIMIT 1) t ON true WHERE s.video_id IS NOT NULL GROUP BY 1 ORDER BY 1"
-  echo "--B errors"
-  psql_q "SELECT split_part(coalesce(error,'none'),':',1), source, count(*), max(fetched_at)::date FROM video_transcripts WHERE length(coalesce(text,''))<=200 GROUP BY 1,2 ORDER BY 3 DESC"
-  echo "--C sources"
-  psql_q "SELECT source, count(*), count(*) FILTER (WHERE segments IS NOT NULL), avg(length(text))::int FROM video_transcripts WHERE length(coalesce(text,''))>200 GROUP BY 1"
-  echo "--D songs"
-  psql_q "SELECT coalesce(source,'none'), coalesce(confidence::text,'-'), needs_review, count(*), count(source_video_id), count(DISTINCT source_video_id), count(DISTINCT service_date) FROM choir_songs GROUP BY 1,2,3"
-  echo "--E type against weekday"
-  psql_q "SELECT service_type, to_char(service_date,'Dy'), count(*) FROM choir_sermons WHERE video_id IS NOT NULL GROUP BY 1,2 ORDER BY 1,3 DESC"
-  echo "--F harvest rows"
-  psql_q "SELECT k.key, k.value->>'status', count(*) FROM video_harvests h, jsonb_each(h.harvests) k GROUP BY 1,2 ORDER BY 1"
-  echo "--G dup videos, rows"
-  psql_q "SELECT count(*), count(DISTINCT video_id) FROM choir_sermons WHERE video_id IS NOT NULL"
-  echo "--H december"
-  psql_q "SELECT s.service_date, s.service_type, s.video_id, left(s.title,50), s.stream_seconds, t.source, length(t.text), jsonb_array_length(coalesce(t.segments,'[]'::jsonb)), t.fetched_at::timestamp(0), left(coalesce(t.error,''),60) FROM choir_sermons s LEFT JOIN video_transcripts t ON t.video_id=s.video_id WHERE s.service_date>='2026-11-25' ORDER BY 1 DESC"
-  echo "--I delay between service and words, last 90 days (hours)"
-  psql_q "SELECT s.service_date, round(extract(epoch FROM t.created_at - s.service_date::timestamptz)/3600) FROM choir_sermons s JOIN video_transcripts t ON t.video_id=s.video_id WHERE s.service_date>'2026-10-01' AND length(t.text)>200 ORDER BY 1"
-  echo "--J sample"
-  psql_q "SELECT substr(t.segments::text, 20000, 6000) FROM choir_sermons s JOIN video_transcripts t ON t.video_id=s.video_id WHERE s.service_date='2026-12-27' LIMIT 1"
-  echo "--K songs tables"
-  psql_q "SELECT table_name, string_agg(column_name,',' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('choir_songs','video_harvests','video_transcripts','choir_sermons') GROUP BY 1"
-  tail -5 /volume1/PoeTech/nas-loops/logs/worship-song-harvest.log 2>/dev/null
+  # Probe: three of our own public services' captions, to tune the harvest on. Sealed.
+  psql_q "SELECT json_build_object('v',s.video_id,'d',s.service_date,'t',s.title,'type',s.service_type,'s',t.segments,'x',CASE WHEN t.segments IS NULL THEN t.text END)::text FROM choir_sermons s JOIN video_transcripts t ON t.video_id=s.video_id WHERE s.video_id IN ('X4BM2QTCiLg','MgNkms0_SPs') OR s.video_id=(SELECT s2.video_id FROM choir_sermons s2 JOIN video_transcripts t2 ON t2.video_id=s2.video_id WHERE t2.segments IS NULL AND length(t2.text)>20000 AND s2.service_date BETWEEN '2019-01-01' AND '2019-12-31' ORDER BY s2.service_date LIMIT 1)"
+  echo "---X"
+  which node; ls -la /usr/local/bin/node; /usr/local/bin/node --version
+  tail -4 /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-sme-pipeline/out/*.log 2>/dev/null | cut -c1-300 | tail -12
+  psql_q "SELECT date_trunc('day',updated_at)::date, count(*) FROM video_transcripts WHERE segments IS NOT NULL GROUP BY 1 ORDER BY 1 DESC LIMIT 8"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
