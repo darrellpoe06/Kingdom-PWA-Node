@@ -89,12 +89,50 @@ export function Pictures({ pieces, flyers, onPick, onUpload, onRemove, busy }) {
   );
 }
 
-export function Videos({ sermons, onPick }) {
+export function Videos({ sermons, films = [], addFiles, onRemove, onPick }) {
+  const file = useRef(null);
+  const [going, setGoing] = useState('');
+  const [said, setSaid] = useState([]);
   const [link, setLink] = useState('');
   const [live, setLive] = useState(false);
   const id = extractYoutubeId(link.trim());
   return (
     <div className="space-y-3">
+      {addFiles && (
+        <>
+          <input
+            ref={file}
+            type="file"
+            multiple
+            accept="video/*,.mp4,.m4v,.webm,.mov"
+            className="hidden"
+            aria-label="Videos from this device"
+            onChange={async (e) => {
+              const files = [...(e.target.files || [])];
+              e.target.value = '';
+              if (!files.length) return;
+              setSaid([]);
+              const { scenes, missed } = await addFiles(files, setGoing);
+              setGoing('');
+              setSaid(missed);
+              if (scenes.length) onPick(scenes.at(-1));
+            }}
+          />
+          <button type="button" className={`${BTN} focus:outline focus:outline-2`} disabled={!!going} onClick={() => file.current.click()}>
+            {going || 'Add videos from this device'}
+          </button>
+          {said.map((w) => (
+            <p key={w} role="alert" className="text-base text-[#7A1F1F]">
+              {w}
+            </p>
+          ))}
+          <Kept
+            list={films}
+            onPick={(p) => onPick({ kind: 'film', piece: p.id, title: p.name, seconds: p.scene.seconds, playing: true, from: 0, volume: 100 })}
+            onRemove={onRemove}
+          />
+        </>
+      )}
       <label className={`block ${HEAD}`}>
         A YouTube link
         <input className={FIELD} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" />
@@ -268,7 +306,9 @@ export default function WallChoices({ things, onPick }) {
           }}
         />
       )}
-      {tab === 'video' && <Videos sermons={sermons} onPick={onPick} />}
+      {tab === 'video' && (
+        <Videos sermons={sermons} films={pieces.filter((p) => p.scene?.kind === 'film')} addFiles={things.addFiles} onRemove={remove} onPick={onPick} />
+      )}
       {tab === 'word' && <WordPicker lineup={false} onSlide={(slide) => onPick(sceneOfSlide(slide))} />}
       {tab === 'words' && <Words pieces={pieces} onPick={onPick} onRemove={remove} onKeep={keepWords} />}
       {tab === 'countdown' && <Countdowns onPick={onPick} />}

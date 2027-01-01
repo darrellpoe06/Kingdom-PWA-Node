@@ -4,6 +4,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import LeaveTheWall from './LeaveTheWall.jsx';
 import WallStage from './WallStage.jsx';
 import WallVideo from './WallVideo.jsx';
+import WallFilm from './WallFilm.jsx';
+import { filmFor, letFilmsGo } from '../../lib/wall-films.js';
+import { filmsOf } from '../../lib/wall-show.js';
 import { askTheWall, keepWallKey, nextAsk, pressedHere, readPicture, readPlan, wallBell, wallKey, WALL_WINDOW, wordMoved } from '../../lib/church-wall.js';
 import { picturesOf, runTo, sceneAt, stepFrom } from '../../lib/church-wall-plan.js';
 import { asData, keepPlan, keptPlan, letGo, pictureFor } from '../../lib/church-wall-kept.js';
@@ -29,6 +32,7 @@ export default function WallScreen() {
   const [leaving, setLeaving] = useState(false); // somebody at this computer wants out (DR-2574)
   const [up, setUp] = useState(() => last() || { version: 0, showing: { kind: 'welcome' } });
   const [pictures, setPictures] = useState({});
+  const [films, setFilms] = useState({}); // the church's own videos, kept on this computer (DR-2636)
   const [still, setStill] = useState(false);
   const [plan, setPlan] = useState(keptPlan);
   const [alone, setAlone] = useState(null); // the internet is away: where the service is by this computer's own count
@@ -59,7 +63,7 @@ export default function WallScreen() {
       h: Math.round(window.innerHeight * (window.devicePixelRatio || 1)),
       ready: ready.current[0],
       of: ready.current[1],
-      ...(was.showing?.kind === 'video' ? said.current : {}),
+      ...(['video', 'film'].includes(was.showing?.kind) ? said.current : {}),
     });
     if (!got.ok) {
       // No answer: what is up stays up, and a service that is running goes on by the plan kept here.
@@ -128,9 +132,19 @@ export default function WallScreen() {
     const first = showing?.kind === 'picture' && showing.piece ? [`piece:${showing.piece}`] : [];
     const planned = picturesOf(plan);
     const all = [...new Set([...first, ...planned])];
+    const firstFilm = showing?.kind === 'film' ? [showing.piece] : [];
+    const plannedFilms = filmsOf(plan);
+    const allFilms = [...new Set([...firstFilm, ...plannedFilms])];
+    const getFilm = async (piece) => {
+      const src = await filmFor(piece, key);
+      if (src && !over) setFilms((f) => (f[piece] ? f : { ...f, [piece]: src }));
+      return !!src;
+    };
     const get = async () => {
       let missing = 0;
       let n = 0;
+      for (const f of firstFilm) if (!(await getFilm(f))) missing += 1;
+      if (over) return;
       for (const k of all) {
         const got = await pictureFor(k, async () => (k.startsWith('piece:') ? (await readPicture(key, k.slice(6))).data : asData(k.slice(4))));
         if (over) return;
@@ -138,10 +152,19 @@ export default function WallScreen() {
           setPictures((p) => (p[k] ? p : { ...p, [k]: got }));
           if (planned.includes(k)) n += 1;
         } else missing += 1;
-        ready.current = [n, planned.length];
+        ready.current = [n, planned.length + plannedFilms.length];
+      }
+      for (const f of plannedFilms) {
+        if (await getFilm(f)) n += 1;
+        else missing += 1;
+        if (over) return;
+        ready.current = [n, planned.length + plannedFilms.length];
       }
       if (missing) timer = setTimeout(get, 5000);
-      else letGo(all);
+      else {
+        letGo(all);
+        letFilmsGo(allFilms);
+      }
     };
     if (key) get();
     return () => {
@@ -350,7 +373,17 @@ export default function WallScreen() {
         picture={s.kind === 'picture' ? pictures[s.piece ? `piece:${s.piece}` : `src:${s.src}`] || s.src || '' : ''}
         clock={now}
         video={
-          s.kind === 'video' && (
+          (s.kind === 'film' && (
+            <WallFilm
+              scene={s}
+              src={films[s.piece] || ''}
+              clock={now}
+              onSays={(i) => {
+                said.current = { v: s.piece, t: Math.round(i.currentTime), long: Math.round(i.duration), state: i.playerState };
+              }}
+            />
+          )) ||
+          (s.kind === 'video' && (
             <WallVideo
               scene={s}
               clock={now}
@@ -361,11 +394,11 @@ export default function WallScreen() {
                   t: Math.round(i.currentTime ?? was.t ?? 0),
                   long: Math.round(i.duration ?? was.long ?? 0),
                   state: i.playerState ?? was.state,
-                  ...(i.trouble ?? was.trouble ? { trouble: i.trouble ?? was.trouble } : {}),
+                  ...((i.trouble ?? was.trouble) ? { trouble: i.trouble ?? was.trouble } : {}),
                 };
               }}
             />
-          )
+          ))
         }
       />
       {!still && !leaving && (

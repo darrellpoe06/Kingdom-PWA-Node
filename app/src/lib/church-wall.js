@@ -9,6 +9,7 @@ export const KINDS = Object.freeze({
   black: 'Black',
   picture: 'Picture',
   video: 'Video',
+  film: 'Video',
   word: 'The Word',
   words: 'Words',
   countdown: 'Countdown',
@@ -127,7 +128,7 @@ export function videoOnWall(video, there) {
   if (!there) return { ok: false, words: 'The wall computer is not on, so nobody at church is seeing this. It is playing here only.' };
   const says = there.says || {};
   if (says.sound === false) return { ok: false, words: 'The wall is waiting for somebody to press Start the wall on it.' };
-  if (says.v !== video.video) return { ok: false, words: 'The wall computer has not said it is playing this yet.' };
+  if (says.v !== (video.video || video.piece)) return { ok: false, words: 'The wall computer has not said it is playing this yet.' };
   if (says.trouble) return { ok: false, words: wontPlay(says.trouble) };
   if (says.state === 1) return { ok: true, words: 'Playing on the wall.' };
   if (says.state === 2 || video.playing === false) return { ok: true, words: 'Paused on the wall.' };

@@ -12,12 +12,13 @@ const MIN = 60000;
 const mins = (p) => Math.max(0, Number(p?.minutes) || 0);
 export const newId = () => (globalThis.crypto?.randomUUID?.() || `p${Date.now()}${Math.random().toString(36).slice(2, 8)}`).slice(0, 40);
 
-/** Each part with the moment it is planned for. */
-export function timed(plan) {
+const SEEN = 5 / 60;
+/** Each part with the moment it is planned for. `look`: watched before the day, where each of a show is given time to be seen. */
+export function timed(plan, look = false) {
   let at = new Date(plan?.starts_at).getTime();
   return (plan?.parts || []).map((p) => {
     const row = { ...p, at };
-    at += mins(p) * MIN;
+    if (!p.of || look) at += Math.max(mins(p), p.of ? SEEN : 0) * MIN; // a show takes its time from the part it is in (DR-2636)
     return row;
   });
 }
@@ -57,7 +58,9 @@ export function sceneAt(plan, run) {
   const parts = plan?.parts || [];
   for (let n = parts.findIndex((p) => p.id === run?.part); n >= 0; n--)
     if (parts[n].scene)
-      return parts[n].scene.kind === 'video' ? { ...parts[n].scene, playing: true, from: parts[n].scene.from || 0, since: run.since } : parts[n].scene;
+      return ['video', 'film'].includes(parts[n].scene.kind)
+        ? { ...parts[n].scene, playing: true, from: parts[n].scene.from || 0, since: run.since }
+        : parts[n].scene;
   return { kind: 'welcome' };
 }
 

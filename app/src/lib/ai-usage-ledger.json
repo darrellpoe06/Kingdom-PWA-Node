@@ -2012,6 +2012,21 @@
       "notes": ""
     },
     {
+      "id": "the-wall-plays-a-show",
+      "date": "2027-01-01",
+      "task": "Pictures and the church's own videos in order inside each part of a service, on the LED wall",
+      "drs": [
+        "DR-2636"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll341-whoso-removeth-stones",
       "date": "2026-11-23",
       "task": "L341 Whoso Removeth Stones: one Living Lesson from a forwarded newsletter on the air traffic outage, testing before change and business continuity",
