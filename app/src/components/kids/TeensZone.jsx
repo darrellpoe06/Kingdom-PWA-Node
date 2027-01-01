@@ -9,7 +9,6 @@
 // the grown-ups' side. The teens' own two characters wait on their own
 // approved reference: the hero carries a labeled slot, never these two
 // children re-aged and never a drawing.
-import { announcedBy } from '../../lib/default-church.js';
 import { requestChurchHomeSection } from '../../lib/church-home-section.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import './kids-zone.css';
@@ -57,7 +56,7 @@ export default function TeensZone({
   const mod = useMemo(() => moduleFor(pick), [pick]);
   const verse = weeklyVerse('teens', at);
   const seed = weekIndex(at);
-  const events = upcomingAnnounced(announcedBy(c), at);
+  const events = upcomingAnnounced(c.announcedEvents || [], at);
   const [tab, setTab] = useState('challenge');
   const [sub, setSub] = useState(null);
   const [records, setRecords] = useState([]);
