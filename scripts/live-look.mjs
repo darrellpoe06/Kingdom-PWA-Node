@@ -1,6 +1,6 @@
 // Look only: in each app, signed out, press Continue with Google and say where it goes. Signs nobody in.
-import { chromium } from 'playwright';
-const b = await chromium.launch();
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ channel: 'chrome' });
 for (const path of ['/lovecorner/app/', '/poetech-app/', '/properties/app/', '/moore/app/', '/tlc/app/']) {
   const ctx = await b.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true });
   const p = await ctx.newPage();
