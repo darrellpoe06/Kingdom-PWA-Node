@@ -219,7 +219,7 @@ describe('the watcher: one combined count, dropped by the screen, rung while hid
           choice: ALL_RING,
           supabase: client,
           onAuthChange: (cb) => { cb({ user: { id: 'u1' } }); return () => {}; },
-          loaders: { lessons: async () => async () => d.lessons, queue: async () => async () => d.queue, feedback: async () => async () => d.feedback, catalog: async () => () => [], tenantForms: async () => async () => ({ ok: true, requests: [] }) },
+          loaders: { lessons: async () => async () => d.lessons, queue: async () => async () => d.queue, feedback: async () => async () => d.feedback, catalog: async () => () => [], tenantForms: async () => async () => ({ ok: true, requests: [] }), churchWords: async () => async () => [] },
         });
         await vi.advanceTimersByTimeAsync(50);
         return { win: w, data: d };

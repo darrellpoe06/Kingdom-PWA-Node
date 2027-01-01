@@ -103,5 +103,7 @@ INSERT INTO calendar_refused (instance_id, title, day)
   SELECT b.instance_id, b.title, b.day FROM calendar_book b WHERE b.state = 'off'
      AND NOT EXISTS (SELECT 1 FROM calendar_refused r WHERE r.instance_id = b.instance_id AND r.day = b.day AND yearless(r.title) = yearless(b.title))
      AND NOT EXISTS (SELECT 1 FROM ministry_ops x WHERE x.instance_id = b.instance_id AND x.ministry = 'calendar' AND x.archived_at IS NULL AND x.week_of = b.day AND yearless(x.title) = yearless(b.title));
+SELECT public.apply_viewer_readonly_overlay();
+SELECT public.apply_assistant_scope_overlay();
 COMMIT;
 NOTIFY pgrst, 'reload schema';

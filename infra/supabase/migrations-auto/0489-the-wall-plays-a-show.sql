@@ -107,5 +107,7 @@ BEGIN
     EXECUTE is_now;
   END IF;
 END $$;
+SELECT public.apply_viewer_readonly_overlay();
+SELECT public.apply_assistant_scope_overlay();
 COMMIT;
 NOTIFY pgrst, 'reload schema';

@@ -110,5 +110,7 @@ REVOKE ALL ON FUNCTION public.church_words_now(text), public.church_word_send(uu
 GRANT EXECUTE ON FUNCTION public.church_words_now(text) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.church_word_send(uuid, uuid, date, text, text), public.church_word_back(uuid), public.church_word_rule(uuid, boolean), public.church_words_office(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.church_word_to_ring(uuid) TO service_role;
+SELECT public.apply_viewer_readonly_overlay();
+SELECT public.apply_assistant_scope_overlay();
 COMMIT;
 NOTIFY pgrst, 'reload schema';

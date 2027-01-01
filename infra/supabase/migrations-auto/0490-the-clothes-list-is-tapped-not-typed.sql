@@ -27,5 +27,7 @@ END $$;
 REVOKE ALL ON FUNCTION public.clothes_choices(uuid), public.clothes_choices_put(uuid, jsonb, timestamptz) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.clothes_choices(uuid) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.clothes_choices_put(uuid, jsonb, timestamptz) TO authenticated;
+SELECT public.apply_viewer_readonly_overlay();
+SELECT public.apply_assistant_scope_overlay();
 COMMIT;
 NOTIFY pgrst, 'reload schema';
