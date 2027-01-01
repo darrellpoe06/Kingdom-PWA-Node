@@ -17,7 +17,7 @@ WorkingDirectory=@SRC@
 ExecStart=@PYTHON@ -u @SRC@/nas_clone_server.py --port @PORT@ --home @HOME@ --lite-home @LITE@
 Restart=on-failure
 RestartSec=10
-# Somebody is listening when this runs, so it does not wait behind the house's own chores (DR-2658).
+# Somebody is listening when this runs, so it does not wait behind the house's own chores (DR-2668).
 Nice=-5
 
 [Install]

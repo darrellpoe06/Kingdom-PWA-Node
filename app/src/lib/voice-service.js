@@ -225,7 +225,7 @@ export async function synthesizeSpeech({
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   let timedOut = false;
   const timer = setTimeout(() => { timedOut = true; try { if (ctrl) ctrl.abort(); } catch (_) { /* ignore */ } }, timeoutMs);
-  // The recording rides with the first sentence only; after that the house knows it by its mark (DR-2658).
+  // The recording rides with the first sentence only; after that the house knows it by its mark (DR-2668).
   const mark = referenceDataUri && referenceDataUri === houseKeeps.uri ? houseKeeps.mark : '';
   if (signal && ctrl) {
     if (signal.aborted) ctrl.abort();

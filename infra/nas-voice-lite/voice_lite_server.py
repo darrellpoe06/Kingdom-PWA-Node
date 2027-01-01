@@ -134,7 +134,7 @@ def length_scale_for(speed):
 
 
 SPEAK_PATHS = {"/speak", "/voice-lite/speak"}
-# A family voice takes longer to make than to hear, so a lesson in one is made AHEAD, never while somebody listens (DR-2658).
+# A family voice takes longer to make than to hear, so a lesson in one is made AHEAD, never while somebody listens (DR-2668).
 PREPARE_PATHS = {"/prepare", "/voice-lite/prepare"}
 MAX_PREPARE_BODY = 512 * 1024
 MAX_PREPARE_TEXTS = 1500
@@ -604,7 +604,7 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
                     return self._audio(opus, "opus")
                 if kept(out):
                     return self._opus_or_wav(out, key, family_cache) if want == "opus" else self._wav(out)
-            # One recording, at its own pace; every other pace is that same recording, moved (DR-2658).
+            # One recording, at its own pace; every other pace is that same recording, moved (DR-2668).
             try:
                 whole = make_family(voice, text, fresh)
             except Exception:  # noqa: BLE001 -- any failure is one honest 502

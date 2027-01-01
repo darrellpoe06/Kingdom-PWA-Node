@@ -14313,11 +14313,11 @@
       "notes": "No token meter in this session; tokens and cost are null."
     },
     {
-      "id": "dr-2658-reader-never-waits",
+      "id": "dr-2668-reader-never-waits",
       "date": "2027-01-01",
       "task": "The reader never waits",
       "drs": [
-        "DR-2658"
+        "DR-2668"
       ],
       "prs": [],
       "model": "claude-opus-5-6",

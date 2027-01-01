@@ -79,7 +79,7 @@ export function liteClipFor(
   const wanted = voice;
   let misses = 0;
   let ofItsKind = null; // the house's man or woman, when it has not got the voice picked by name (DR-2533)
-  /** Before the first word of a family voice: does the house have enough of this reading? If not, our own man or woman reads all of it (DR-2658). */
+  /** Before the first word of a family voice: does the house have enough of this reading? If not, our own man or woman reads all of it (DR-2668). */
   const begin = async (texts, pace) => {
     if (!FAMILY_VOICES[wanted]) return { note: '' };
     ofItsKind = null;

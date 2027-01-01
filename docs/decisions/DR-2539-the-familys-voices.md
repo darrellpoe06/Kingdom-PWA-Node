@@ -32,7 +32,7 @@ Nothing shows until the house has a voice. The voice-lite service gains one road
 | Every person | Anybody who can use the app's voices | done |
 | Not in the app yet | The twelve voices on the house machine | open: Darrell's yes; re-review: 2026-12-31 |
 | What was already there | Every voice, and the ones kept on a phone | kept |
-| What could be lost | Making speech is a little slower than saying it, so a first reading may pause | done, DR-2658: ours reads until it is made |
+| What could be lost | Making speech is a little slower than saying it, so a first reading may pause | done, DR-2668: ours reads until it is made |
 | Every road in | The list, the shelf, the reader | done |
 | When it fails | Our own man or woman reads on | done |
 | Who watches it | The service's self-test; `our-family-voices.test.js` | done |
