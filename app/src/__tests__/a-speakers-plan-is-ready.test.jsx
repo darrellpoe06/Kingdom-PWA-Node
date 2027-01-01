@@ -4,7 +4,18 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SpeakerPlans from '../components/SpeakerPlans.jsx';
-import { cameToSpeak, lessonOf, partsOf, planPresentable, readPlanFile, readPptx, scripturesIn, speakerLink } from '../lib/speaker-plan.js';
+import {
+  addTo,
+  cameToSpeak,
+  lessonOf,
+  partsOf,
+  planPresentable,
+  readDocxPlan,
+  readPlanFile,
+  readPptx,
+  scripturesIn,
+  speakerLink,
+} from '../lib/speaker-plan.js';
 import { buildSlideForScene, sceneScriptureRefs } from '../lib/presentable.js';
 import { lessonLineup } from '../lib/lesson-lineup.js';
 import { nameOf } from '../lib/word-lineup.js';
@@ -50,13 +61,16 @@ describe('a file somebody sent', () => {
   it('Word, PowerPoint, PDF and text, with headings kept', async () => {
     expect(
       await readPlanFile(file('My_plan.docx'), {
-        docx: async () => [
-          { kind: 'h', text: 'Stand' },
-          { kind: 'p', text: 'John 3:16' },
-        ],
+        docx: async (b) =>
+          readDocxPlan(b, {
+            docx: async () => [
+              { kind: 'h', text: 'Stand' },
+              { kind: 'p', text: 'John 3:16' },
+            ],
+          }),
       })
     ).toEqual({ ok: true, words: '# Stand\nJohn 3:16', title: 'My plan' });
-    expect((await readPlanFile(file('a.pptx'), { pptx: async () => '# One' })).words).toBe('# One');
+    expect((await readPlanFile(file('a.pptx'), { pptx: async () => ({ words: '# One' }) })).words).toBe('# One');
     expect((await readPlanFile(file('a.pdf'), { pdf: async () => ({ text: 'One' }) })).words).toBe('One');
     expect((await readPlanFile(file('a.txt', 'Hello'))).words).toBe('Hello');
   });
@@ -78,7 +92,148 @@ describe('a file somebody sent', () => {
       expect(r.ok).toBe(false);
       expect(r.reason).toMatch(/paste/i);
     }
-    expect(await readPptx(new ArrayBuffer(8))).toBe('');
+    expect((await readPptx(new ArrayBuffer(8))).words).toBe('');
+  });
+});
+
+/** A real zip, stored and not squeezed, the way Word and PowerPoint lay theirs out. */
+function zip(files) {
+  const enc = new TextEncoder();
+  const out = [];
+  const dir = [];
+  let at = 0;
+  const head = (sig, rest) => {
+    const b = new Uint8Array(4 + rest.reduce((n, [w]) => n + w, 0));
+    const v = new DataView(b.buffer);
+    v.setUint32(0, sig, true);
+    let o = 4;
+    for (const [w, x] of rest) {
+      if (w === 2) v.setUint16(o, x, true);
+      else v.setUint32(o, x, true);
+      o += w;
+    }
+    return b;
+  };
+  for (const [name, data] of Object.entries(files)) {
+    const n = enc.encode(name);
+    const d = typeof data === 'string' ? enc.encode(data) : data;
+    const same = [
+      [2, 0],
+      [2, 0],
+      [2, 0],
+      [2, 0],
+      [4, 0],
+      [4, d.length],
+      [4, d.length],
+      [2, n.length],
+      [2, 0],
+    ];
+    dir.push(head(0x02014b50, [[2, 20], [2, 20], ...same.slice(0), [2, 0], [2, 0], [2, 0], [4, 0], [4, at]]), n);
+    const h = head(0x04034b50, [[2, 20], ...same.slice(0)]);
+    out.push(h, n, d);
+    at += h.length + n.length + d.length;
+  }
+  const size = dir.reduce((n, b) => n + b.length, 0);
+  const all = [
+    ...out,
+    ...dir,
+    head(0x06054b50, [
+      [2, 0],
+      [2, 0],
+      [2, Object.keys(files).length],
+      [2, Object.keys(files).length],
+      [4, size],
+      [4, at],
+      [2, 0],
+    ]),
+  ];
+  const whole = new Uint8Array(all.reduce((n, b) => n + b.length, 0));
+  let o = 0;
+  for (const b of all) {
+    whole.set(b, o);
+    o += b.length;
+  }
+  return whole.buffer;
+}
+const ready = async (blob) => `data:${blob.type};n=${blob.size}`;
+const slide = (words, pics = []) =>
+  `<p:sld xmlns:p="p" xmlns:a="a" xmlns:r="r">${words.map((w) => `<a:p><a:r><a:t>${w}</a:t></a:r></a:p>`).join('')}${pics.map((i) => `<a:blip r:embed="${i}"/>`).join('')}</p:sld>`;
+const rels = (list, up = '../') =>
+  `<Relationships>${list.map(([id, f]) => `<Relationship Id="${id}" Type="http://x/relationships/image" Target="${up}media/${f}"/>`).join('')}</Relationships>`;
+
+describe('nothing they wrote is lost on the way to the screen (DR-2660)', () => {
+  it('a PowerPoint brings its pictures, each on the slide it was on, and says which did not come', async () => {
+    const file = zip({
+      'ppt/slides/slide1.xml': slide(['Stand', 'Put it on'], ['rId2']),
+      'ppt/slides/_rels/slide1.xml.rels': rels([['rId2', 'a.png']]),
+      'ppt/slides/slide2.xml': slide([], ['rId1']),
+      'ppt/slides/_rels/slide2.xml.rels': rels([['rId1', 'b.jpeg']]),
+      'ppt/slides/slide3.xml': slide(['Walk'], ['rId1']),
+      'ppt/slides/_rels/slide3.xml.rels': rels([['rId1', 'old.emf']]),
+      'ppt/media/a.png': new Uint8Array(11),
+      'ppt/media/b.jpeg': new Uint8Array(22),
+      'ppt/media/old.emf': new Uint8Array(33),
+    });
+    const got = await readPptx(file, DOMParser, ready);
+    expect(got.words).toBe('# Stand\n- Put it on\n[Picture 1]\n\n# Slide 2\n[Picture 2]\n\n# Walk');
+    expect(got.pictures).toEqual(['data:image/png;n=11', 'data:image/jpeg;n=22']);
+    expect(got.missed).toBe(1);
+    const p = planPresentable({ title: 'T', ...got });
+    expect(p.scenes.map((x) => x.audience.picture || '')).toEqual(['', 'data:image/png;n=11', 'data:image/jpeg;n=22', '']);
+    expect(buildSlideForScene(p.scenes, 1)).toMatchObject({ title: 'Stand', points: ['Put it on'], picture: 'data:image/png;n=11' });
+    const read = await readPlanFile({ name: 'a.pptx', arrayBuffer: async () => file }, { pptx: (b) => readPptx(b, DOMParser, ready) });
+    expect(read).toMatchObject({ ok: true, note: 'One picture could not be brought in. Add it with “Add a picture”.' });
+  });
+  it('a Word file brings its pictures, under the words they stood under', async () => {
+    const para = (t, id) => `<w:p>${t ? `<w:r><w:t>${t}</w:t></w:r>` : ''}${id ? `<a:blip r:embed="${id}"/>` : ''}</w:p>`;
+    const file = zip({
+      'word/document.xml': `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:a="a" xmlns:r="r"><w:body>${para('First')}${para('', 'rId7')}${para('Second')}</w:body></w:document>`,
+      'word/_rels/document.xml.rels': rels([['rId7', 'c.jpg']], ''),
+      'word/media/c.jpg': new Uint8Array(9),
+    });
+    const got = await readDocxPlan(file, { Parser: DOMParser, ready });
+    expect(got.words.replace(/\n+/g, '\n')).toBe('First\n[Picture 1]\nSecond');
+    expect(got.pictures).toEqual(['data:image/jpeg;n=9']);
+  });
+  it('all nine points are shown, and a long one too', () => {
+    const points = Array.from({ length: 9 }, (_, i) => (i === 7 ? `Long ${'word '.repeat(50)}`.trim() : `Point ${i + 1}`));
+    const p = planPresentable({ title: 'T', words: `# Stand\n${points.map((x) => `- ${x}`).join('\n')}` });
+    expect(p.scenes.flatMap((x) => x.audience.points || [])).toEqual(points);
+    expect(p.scenes.map((x) => x.indexLabel)).toEqual(['Opening', 'Part 1 of 1, slide 1 of 2', 'Part 1 of 1, slide 2 of 2']);
+    expect(p.kept).toBe(0);
+  });
+  it('a lesson typed as one long block is many slides; what stays with the speaker is counted; every word can be shown', () => {
+    const long = Array.from({ length: 23 }, (_, i) => `This is sentence ${i + 1}${i === 17 ? ' from John 3:16' : ''}.`);
+    const main = planPresentable({ title: 'T', words: long.join(' ') });
+    expect(main.scenes.filter((x) => x.id.startsWith('part')).map((x) => x.audience.lead)).toEqual([0, 5, 10, 15, 20].map((i) => long[i]));
+    expect(main.kept).toBe(18);
+    expect(main.scenes.find((x) => x.id === 'part-1-4').audience.railRefs).toEqual(['John 3:16']);
+    expect(main.scenes[1].notes[0].body).toBe(long.join(' '));
+    const every = planPresentable({ title: 'T', words: long.join(' '), every: true });
+    expect(every.scenes.filter((x) => x.id.startsWith('part')).flatMap((x) => [x.audience.lead, ...(x.audience.points || [])])).toEqual(long);
+    expect(every.kept).toBe(0);
+  });
+  it('a photo of a page is read; one with no words is a picture; an older file says what to do', async () => {
+    const pic = { name: 'p.jpg', type: 'image/jpeg', size: 5 };
+    const io = { ready, token: () => '' };
+    expect(await readPlanFile(pic, { ...io, photo: async () => ({ ok: true, text: '# Stand\nJohn 3:16' }) })).toMatchObject({
+      ok: true,
+      words: '# Stand\nJohn 3:16',
+      note: expect.stringMatching(/Check them/),
+    });
+    expect(await readPlanFile(pic, { ...io, photo: async () => ({ ok: false, text: '' }) })).toMatchObject({
+      ok: true,
+      words: '[Picture 1]',
+      pictures: ['data:image/jpeg;n=5'],
+    });
+    expect((await readPlanFile({ name: 'old.doc', type: '' })).reason).toMatch(/Save As, choose \.docx/);
+    expect((await readPlanFile({ name: 'old.ppt', type: '' })).reason).toMatch(/choose \.pptx/);
+    const pdf = await readPlanFile({ name: 'a.pdf', type: '' }, { pdf: async () => ({ text: 'One', truncated: true, pages: 120 }) });
+    expect(pdf.note).toBe('Only the first 80 of its 120 pages were read.');
+  });
+  it('a second file’s pictures are numbered after the first’s', () => {
+    const a = addTo({ title: '', words: '' }, { words: '# A\n[Picture 1]', pictures: ['x'] });
+    expect(addTo(a, { words: '# B\n[Picture 1]', pictures: ['y'] })).toMatchObject({ words: '# A\n[Picture 1]\n\n# B\n[Picture 2]', pictures: ['x', 'y'] });
   });
 });
 
@@ -168,6 +323,26 @@ describe('on the page', () => {
     expect(io.remove).not.toHaveBeenCalled();
   });
 
+  it('it says how it works, what it made, and how much the room sees; pictures are kept with it and opened again', async () => {
+    io.look = vi.fn(async () => ({ ok: true, data: {} }));
+    io.pictures = vi.fn(async () => ({ ok: true, data: ['data:image/png;base64,AA'] }));
+    await show({ signedIn: true, read: async () => ({ ok: true, words: '# Two\n[Picture 1]', title: 'Plan', pictures: ['data:image/png;base64,AA'] }) });
+    expect(el.querySelector('[data-testid=speaker-how]').textContent).toContain('Each part becomes a slide');
+    await press('Write or upload a lesson');
+    const f = el.querySelector('input[type=file]');
+    Object.defineProperty(f, 'files', { value: [{ name: 'Plan.pptx' }] });
+    await act(async () => f.dispatchEvent(new Event('change', { bubbles: true })));
+    await act(async () => {});
+    expect(el.querySelector('[data-testid=speaker-made]').textContent).toBe('It makes 2 slides, with 1 picture. Nothing you wrote is left out.');
+    await act(async () => el.querySelectorAll('input[name=speaker-every]')[1].click());
+    await press('Keep it');
+    expect(io.look).toHaveBeenCalledWith('p1', true, ['data:image/png;base64,AA']);
+    kept = [{ ...kept[0], has: 1, pictures: undefined }];
+    await press('Close');
+    await press('Change it');
+    expect(io.pictures).toHaveBeenCalledWith('p1');
+    expect(el.querySelectorAll('[data-testid=speaker-pictures] img')).toHaveLength(1);
+  });
   it('the wall’s people see what was sent and can send the link; others do not', async () => {
     io.here = async () => ({
       ok: true,
