@@ -29,7 +29,7 @@ vi.mock('../components/LessonReviewQueue.jsx', () => ({ default: () => createEle
 vi.mock('../components/TowerParity.jsx', () => ({ default: (p) => createElement('div', { 'data-testid': 'stub-tower-parity', 'data-signed-in': String(!!p.signedIn) }) }));
 // The handoff link's boot read, driven by the test.
 let deepPanel = '';
-vi.mock('../lib/app-doors.js', () => ({ consumeStationPanel: () => { const p = deepPanel; deepPanel = ''; return p; } }));
+vi.mock('../lib/app-doors.js', async (real) => ({ ...(await real()), consumeStationPanel: () => { const p = deepPanel; deepPanel = ''; return p; } }));
 
 const { default: CreatingStation, PINNED_FROM } = await import('../components/CreatingStation.jsx');
 const { default: CreateSubNav, createRow } = await import('../components/CreateSubNav.jsx');
