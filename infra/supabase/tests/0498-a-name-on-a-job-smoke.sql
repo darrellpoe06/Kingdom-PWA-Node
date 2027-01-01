@@ -70,7 +70,7 @@ BEGIN
   c := calendar_things('2027-02-01', '2027-02-28');
   IF c -> 'not_read' ? 'rent' OR c -> 'not_read' ? 'who is on it' OR c -> 'not_read' ? 'rent promised' OR c -> 'not_read' ? 'warranty' OR c -> 'not_read' ? 'application' OR c -> 'not_read' ? 'application money' OR c -> 'not_read' ? 'work that came in' THEN RAISE EXCEPTION 'a list could not be read: %', c -> 'not_read'; END IF;
   IF NOT c -> 'things' @> '[{"kind":"rent","title":"Rent due: 1 Test St","day":"2027-02-28","done":false}]' OR NOT c -> 'things' @> '[{"title":"Rest of the rent promised: 1 Test St","day":"2027-02-08"}]' OR NOT c -> 'things' @> '[{"title":"Xavier Test: Walls","day":"2027-02-10"}]' THEN RAISE EXCEPTION 'the homes calendar: %', c -> 'things'; END IF;
-  IF c::text LIKE '%Secret Name%' OR c::text LIKE '%777%' THEN RAISE EXCEPTION 'a name or an amount is on the calendar'; END IF;
+  IF c::text LIKE '%Secret Name%' OR regexp_replace(c::text, '[0-9a-f]{8}-[0-9a-f-]{27}', '', 'g') LIKE '%777%' THEN RAISE EXCEPTION 'a name or an amount is on the calendar'; END IF;
   PERFORM set_rent_day('e1000000-0000-4000-a000-000000000498', 8);
   IF NOT calendar_things('2027-02-01', '2027-02-28') -> 'things' @> '[{"title":"Rent due: 1 Test St","day":"2027-02-08"}]' THEN RAISE EXCEPTION 'the rent day did not move'; END IF;
   -- A tenant sees their own rent day, nobody's job, and sets nothing.

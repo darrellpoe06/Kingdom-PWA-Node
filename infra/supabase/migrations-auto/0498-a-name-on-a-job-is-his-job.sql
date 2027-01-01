@@ -36,7 +36,7 @@ GRANT SELECT ON public.work_given TO authenticated;
 -- Who runs a job: the home's owners and admins; for a tenant's request, whoever runs that home's repairs (0367).
 CREATE OR REPLACE FUNCTION public.runs_this_work(p_instance uuid, p_kind text, p_ref text) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT auth.uid() IS NOT NULL AND CASE WHEN p_kind = 'request' THEN coalesce(user_runs_request(p_ref::uuid), false)
+  SELECT auth.uid() IS NOT NULL AND CASE WHEN p_kind = 'request' THEN p_ref ~ '^[0-9a-f-]{36}$' AND coalesce(user_runs_request(CASE WHEN p_ref ~ '^[0-9a-f-]{36}$' THEN p_ref::uuid END), false)
     ELSE coalesce(user_role_in_instance(p_instance) IN ('owner', 'admin'), false) END $$;
 REVOKE ALL ON FUNCTION public.runs_this_work(uuid, text, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.runs_this_work(uuid, text, text) TO authenticated;
