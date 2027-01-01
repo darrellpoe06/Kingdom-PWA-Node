@@ -261,7 +261,7 @@ function MessageRow({ sermon, canEdit, onEdit, onDelete, onReuse, points = null,
           {viewer.element}
         </div>
       </div>
-      {showPoints && <SermonPoints bundle={points} />}
+      {showPoints && <SermonPoints bundle={points} videoId={vid || ''} />}
       {playing && embed && (
         <div className="mt-2 video-fill aspect-video">
           <iframe src={embed} title={`${sermon.title} — service video`} className="w-full h-full border border-[#1A1815]" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />

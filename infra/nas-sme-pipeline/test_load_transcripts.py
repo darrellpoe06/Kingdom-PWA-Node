@@ -267,9 +267,10 @@ class RecheckVerdictTest(unittest.TestCase):
         self.assertFalse(lt.recheck_due("2026-10-11", "2026-10-15T09:00:00", now_s=now))
         self.assertTrue(lt.recheck_due("2026-10-11", "2026-10-14T16:00:00", now_s=now))
 
-    def test_a_month_old_video_is_not_asked_again(self):
+    def test_after_its_first_month_a_video_is_asked_once_a_month(self):
         now = self._epoch("2026-10-15T13:00:00")
-        self.assertFalse(lt.recheck_due("2026-09-01", "2026-09-10T00:00:00", now_s=now))
+        self.assertFalse(lt.recheck_due("2026-09-01", "2026-10-10T00:00:00", now_s=now))
+        self.assertTrue(lt.recheck_due("2017-09-01", "2026-09-10T00:00:00", now_s=now))
 
     def test_unknown_last_ask_is_old_and_unknown_date_never_loops(self):
         now = self._epoch("2026-10-15T13:00:00")

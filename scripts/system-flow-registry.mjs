@@ -348,6 +348,15 @@ const NODES = [
     ],
     seeds: ['class-record'],
   }),
+  // DR-2654: how long a lesson was really read, from every screen a lesson opens on, to a person's page.
+  app('app/src/lib/reading-clock.js', {
+    id: 'reading-clock', name: 'How long a lesson was really read',
+    purpose: 'Adds the seconds a lesson was open and being used, one row a person, a lesson, a day, so a person\u2019s page can say which lessons were read and which were only answered.',
+    reads: [{ res: 'db:lesson_reading_days', token: "from('lesson_reading_days')" }],
+    writes: [{ res: 'db:lesson_reading_days', token: "rpc('lesson_reading_add'" }],
+    seeds: [],
+    ends: 'a person reads it on that person\u2019s page and talks with them; no other work waits on it',
+  }),
   app('app/src/components/LearnersPanel.jsx', {
     id: 'class-record', name: 'Class record (Learn \u2192 Class record)',
     purpose: 'Shows completion against the course and the competency band from the real exam scores; a learner sees his own, the Governor sees every learner\u2019s, and an untested learner reads \u201cNot yet tested\u201d rather than a painted zero.',
@@ -956,6 +965,13 @@ const NODES = [
     writes: [{ res: 'db:choir_songs', token: 'choir_songs' }],
     seeds: ['songbook'],
   }),
+  rider('service:service-harvest', 'infra/nas-harvest/harvest.py', {
+    id: 'service-harvest', name: 'The house harvests its own services (DR-2650)',
+    purpose: 'Reads each service once from its own words, by plain rules, and keeps its points, scriptures, stories, questions and music with the second each was said.',
+    reads: [{ res: 'db:video_transcripts', token: 'service_harvest_owed' }, { res: 'db:choir_sermons', token: 'service_harvest_owed' }],
+    writes: [{ res: 'db:service_moments', token: 'service_harvest_keep' }, { res: 'db:video_harvests', token: 'service_harvest_keep' }],
+    seeds: ['harvest-ledger', 'sermon-reader'],
+  }),
   // DR-1132: email stops being the one lesson lane that bypasses the app's own
   // inbox. A sibling of church-mail below, deliberately — same brakes, same
   // shape, a different mailbox and a different table.
@@ -1209,8 +1225,8 @@ const NODES = [
   }),
   app('app/src/components/HarvestLedger.jsx', {
     id: 'harvest-ledger', name: 'Harvest ledger',
-    purpose: 'What each service yielded — songs, points, words — recorded against its video.',
-    reads: [{ res: 'db:video_transcripts', file: 'app/src/lib/harvest-ledger.js' }, { res: 'db:video_harvests', file: 'app/src/lib/harvest-ledger.js' }],
+    purpose: 'What each service gave, heard where it was said, and finding what was said in any of them.',
+    reads: [{ res: 'db:video_transcripts', file: 'app/src/lib/service-finds.js', token: "'service_words_find'" }, { res: 'db:service_moments', file: 'app/src/lib/service-finds.js' }, { res: 'db:video_harvests', file: 'app/src/lib/harvest-ledger.js' }],
     writes: [{ res: 'db:video_harvests', file: 'app/src/lib/harvest-ledger.js', token: "from('video_harvests').insert" }],
     seeds: ['sermon-reader'],
   }),
@@ -1569,8 +1585,8 @@ const NODES = [
   }),
   app('app/src/lib/clothes-ministry.js', {
     id: 'clothes-ministry', name: 'The clothes ministry (DR-2586)', purpose: 'Whoever runs the clothes ministry writes down what came in and who it went to, and sees how it is spread.',
-    reads: [{ res: 'db:church_clothes_off', token: "'clothes_taken_off'" }, { res: 'db:church_clothes_in', token: "every('church_clothes_in'" }, { res: 'db:church_neighbors', token: "every('church_neighbors'" }, { res: 'db:church_clothes_out', token: "every('church_clothes_out'" }],
-    writes: [{ res: 'db:church_clothes_off', token: "'clothes_put_back'" }, { res: 'db:church_clothes_in', token: '.insert({ ...thing' }, { res: 'db:church_neighbors', token: '.insert({ ...p' }, { res: 'db:church_clothes_out', token: "'clothes_give'" }],
+    reads: [{ res: 'db:church_clothes_notes', token: "every('church_clothes_notes'" }, { res: 'db:church_clothes_off', token: "'clothes_taken_off'" }, { res: 'db:church_clothes_in', token: "every('church_clothes_in'" }, { res: 'db:church_neighbors', token: "every('church_neighbors'" }, { res: 'db:church_clothes_out', token: "every('church_clothes_out'" }],
+    writes: [{ res: 'db:church_clothes_notes', token: "keepWith('church_clothes_notes'" }, { res: 'db:church_clothes_off', token: "'clothes_put_back'" }, { res: 'db:church_clothes_in', token: "keepWith('church_clothes_in'" }, { res: 'db:church_neighbors', token: '.insert({ ...p' }, { res: 'db:church_clothes_out', token: "'clothes_give'" }],
     seeds: [], ends: 'People have clothes, and the office sees how it is spread.',
   }),
   app('app/src/lib/serving.js', {
@@ -3465,7 +3481,7 @@ const CHAINS = [
   { id: 'prompts', name: 'Prompt history', nodes: ['one-voice', 'prompt-history'] },
   { id: 'ops', name: 'Operations queue', nodes: ['ops-queue', 'ops-runner', 'ops-queue-health', 'ops-surface'] },
   { id: 'models', name: 'Ask the models', nodes: ['chat-pane', 'agent-consumer'] },
-  { id: 'sermons', name: 'Transcripts → sermons → The Word', nodes: ['choir-dates', 'transcript-trickle', 'transcript-backfill', 'video-stats', 'service-views', 'content-sync', 'sermon-store', 'sermon-reader', 'harvest-ledger', 'scripture-web', 'library', 'songbook', 'harvest-health', 'corpus-reconcile'] },
+  { id: 'sermons', name: 'Transcripts → sermons → The Word', nodes: ['choir-dates', 'transcript-trickle', 'transcript-backfill', 'video-stats', 'service-views', 'content-sync', 'sermon-store', 'sermon-reader', 'service-harvest', 'harvest-ledger', 'scripture-web', 'library', 'songbook', 'harvest-health', 'corpus-reconcile'] },
   { id: 'family-key', name: 'The family key', nodes: ['family-key', 'bridge-provision', 'nas-photos', 'voice-studio', 'books-taxes'] },
   { id: 'health', name: 'Site health → incidents → operations readout', nodes: ['site-health', 'level-witness', 'node-availability', 'harvest-health', 'ops-queue-health', 'ops-surface', 'ops-board', 'openclaw-tower', 'openclaw-tower-surface'] },
   { id: 'decisions', name: 'Decision readouts, the flow proof and the operations board', nodes: ['decision-board', 'flow-proof', 'ops-board', 'flow-surface'] },

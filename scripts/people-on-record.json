@@ -302,5 +302,12 @@
     "who": "somebody who asked about a home before applying",
     "state": "no login",
     "why": "They need no account: the link says which question, and the cell number they asked with opens it (my_question, proven in 0464-a-question-before-they-apply-smoke.sql). When they apply, or move in, they get in as an applicant or a tenant does."
+  },
+  "church_neighbors": {
+    "app": "The Love Corner",
+    "who": "somebody the clothes ministry wrote down",
+    "state": "open",
+    "why": "Their name is kept so the same person is found next time; nobody has offered them a sign-in",
+    "due": "2027-01-08"
   }
 }

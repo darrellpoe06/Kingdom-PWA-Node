@@ -19,6 +19,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createElement } from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { learnInventory } from '../lib/learn-presentation/integrity.js';
 import PublicWelcome, { catalogTotals } from '../components/PublicWelcome.jsx';
 import { LEARN_CATALOG } from '../lib/learn-catalog.js';
 
@@ -79,12 +80,15 @@ describe('the explanation comes at the END, where it has been earned', () => {
     expect(text()).toMatch(/we do not sell it/i);
   });
 
-  it('shows the fruit as a COUNT, matching the live catalog', () => {
+  it('shows the fruit as a COUNT, of every course Learn opens (DR-2647)', () => {
     render({ placement: 'end' });
-    const totals = catalogTotals(LEARN_CATALOG);
+    const learn = learnInventory();
+    const totals = { courses: learn.length, lessons: learn.reduce((t, c) => t + c.lessons.length, 0) };
+    expect(totals.courses).toBeGreaterThan(LEARN_CATALOG.length);
     expect(totals.courses).toBeGreaterThan(10);
     expect(totals.lessons).toBeGreaterThan(200);
-    expect(text()).toContain(`${totals.courses} courses · ${totals.lessons} lessons`);
+    expect(text()).toContain(`${totals.courses} courses · ${totals.lessons.toLocaleString('en-US')} lessons`);
+    expect(text()).toContain('In all our apps:');
   });
 });
 
@@ -106,6 +110,6 @@ describe('the counts are counted, never claimed (DR-0121 / DR-0076)', () => {
   it('an EMPTY catalog prints no boast at all rather than a zero', () => {
     render({ placement: 'end', catalog: [] });
     expect(text()).not.toMatch(/0 lessons/);
-    expect(text()).not.toMatch(/counted live/);
+    expect(text()).not.toMatch(/Counted from/);
   });
 });

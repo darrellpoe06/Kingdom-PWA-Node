@@ -50,12 +50,13 @@ async function every(table, church) {
 export async function readClothes() {
   const church = await churchInstanceId().catch(() => null);
   if (!church) return { ok: false, why: 'offline' };
-  const [came, people, given, gifts, chosen] = await Promise.all([
+  const [came, people, given, gifts, chosen, notes] = await Promise.all([
     every('church_clothes_in', church),
     every('church_neighbors', church),
     every('church_clothes_out', church),
     work(() => supabase.rpc('clothes_gifts', { p_instance: church })), // what people say they are giving (0477)
     work(() => supabase.rpc('clothes_chosen', { p_instance: church })), // what was chosen in the store (0479)
+    every('church_clothes_notes', church), // what they wanted to remember (0494)
   ]);
   const bad = [came, people, given].find((r) => !r.ok);
   return (
@@ -68,6 +69,8 @@ export async function readClothes() {
       gifts: gifts.data || [],
       takes: chosen.data?.takes || [],
       firsts: chosen.data?.firsts || [],
+      shows: chosen.data?.shows || [],
+      notes: notes.data || [],
     }
   );
 }
@@ -89,11 +92,19 @@ export const forget = (person) => work(() => supabase.rpc('neighbor_forget', { p
 export const takenOff = (church) => work(() => supabase.rpc('clothes_taken_off', { p_instance: church }));
 export const putBack = (id) => work(() => supabase.rpc('clothes_put_back', { p_off: id }));
 
+/** Notes, spoken or typed, with pictures of a paper list when there is one. */
+export const changeNote = (id, n) => work(() => supabase.from('church_clothes_notes').update(n).eq('id', id).select('id').single());
+export async function dropNote(id) {
+  const r = await work(() => supabase.from('church_clothes_notes').delete().eq('id', id).select('id'));
+  return r.ok && !r.data?.length ? { ok: false, why: 'offline' } : r;
+}
+
 const shelf = () => supabase.storage.from(BUCKET);
 /** The pictures go up first, made small, with the place and time a phone writes in them left out. */
-export async function addThing(church, thing, files = []) {
+async function keepWith(table, church, row, files, onStep = () => {}) {
   const pictures = [];
   for (const f of files) {
+    onStep(pictures.length + 1, files.length);
     const r = await work(async () => {
       const small = await compressImageToFile(f, 1280, 0.75);
       const path = `${church}/${crypto.randomUUID()}.jpg`;
@@ -108,12 +119,14 @@ export async function addThing(church, thing, files = []) {
   }
   return work(() =>
     supabase
-      .from('church_clothes_in')
-      .insert({ ...thing, instance_id: church, pictures })
+      .from(table)
+      .insert({ ...row, instance_id: church, pictures })
       .select()
       .single()
   );
 }
+export const addThing = (church, thing, files = [], onStep) => keepWith('church_clothes_in', church, thing, files, onStep);
+export const addNote = (church, note, files = [], onStep) => keepWith('church_clothes_notes', church, note, files, onStep);
 export async function dropThing(t) {
   const r = await work(() => supabase.from('church_clothes_in').delete().eq('id', t.id).select('id'));
   if (!r.ok || !r.data?.length) return { ok: false, why: r.why || 'offline' };
@@ -149,7 +162,13 @@ export const agoWords = (day, now = today()) => {
   const n = daysAgo(day, now);
   return n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`;
 };
-export const fullName = (p) => [p.first_name, p.last_name].filter(Boolean).join(' ');
+/** What they go by: a nickname alone is a name. */
+export const fullName = (p) => {
+  const name = [p.first_name, p.last_name].filter(Boolean).join(' ');
+  return name ? name + (p.nickname ? ` (${p.nickname})` : '') : p.nickname || '';
+};
+/** One short name, for a button. */
+export const callName = (p) => p.first_name || p.nickname || p.last_name || '';
 export const things = (n) => `${n} ${n === 1 ? 'thing' : 'things'}`;
 
 /** What came in, newest first, each with how many are left. What was chosen in the store is kept, so it is not left (0479). */
@@ -178,18 +197,79 @@ export const longestWait = (people) => [...people].sort((a, b) => (a.last || '')
 export function findPeople(people, text) {
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
   return people.filter((p) => {
-    const all = `${fullName(p)} ${p.place} ${p.reach}`.toLowerCase();
+    const all = [fullName(p), p.place, p.reach, p.phone, p.email, p.street, p.city].filter(Boolean).join(' ').toLowerCase();
     return words.every((w) => all.includes(w));
   });
 }
+/** Somebody already on the list who may be this same person, so one person is kept once. */
+export function maybeThem(people, p) {
+  const say = (x) =>
+    String(x || '')
+      .trim()
+      .toLowerCase();
+  const mine = [p.first_name, p.nickname].map(say).filter((x) => x.length > 1);
+  const digits = (x) =>
+    String(x || '')
+      .replace(/\D/g, '')
+      .slice(-10);
+  return people.filter((x) => {
+    if (digits(p.phone).length === 10 && digits(p.phone) === digits(x.phone || x.reach)) return true;
+    if (say(p.last_name) && say(x.last_name) && say(p.last_name) !== say(x.last_name)) return false;
+    return mine.some((m) => m === say(x.first_name) || m === say(x.nickname));
+  });
+}
+
+/** Pure. The first day of each stretch people ask about; the last is always today. Weeks start on Sunday. */
+export function stretches(now = today()) {
+  const d = new Date(`${now}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+  return { today: now, week: d.toISOString().slice(0, 10), month: `${now.slice(0, 8)}01`, year: `${now.slice(0, 5)}01-01`, all: '0000-01-01' };
+}
+const dayAt = (at) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(at));
+/** Pure. Everything that left the church's hands: handed out at the table, and chosen in the store and picked up. */
+export function allThatWent({ given = [], takes = [], people = [] }) {
+  const who = new Map(people.map((p) => [p.id, p]));
+  return [
+    ...given.map((g) => ({ what: g.what, n: g.how_many, day: g.given_on, who: g.neighbor_id, church: !!who.get(g.neighbor_id)?.from_church })),
+    ...takes
+      .filter((k) => k.status === 'has-it' && k.done_at)
+      .map((k) => ({ what: k.what, n: k.how_many, day: dayAt(k.done_at), who: `store:${k.name}`, church: k.church !== false })),
+  ];
+}
+/** Pure. "30 jackets": how many of each thing went out between two days, to the community and in the church, and to how many people. */
+export function gaveOut(had, from, to = today()) {
+  const went = allThatWent(had).filter((g) => g.day >= from && g.day <= to);
+  const each = new Map();
+  const key = (w) =>
+    w
+      .trim()
+      .toLowerCase()
+      .replace(/(?<=[^s])s$/, '');
+  for (const g of went) {
+    const e = each.get(key(g.what)) || { what: g.what.trim(), n: 0, community: 0, church: 0 };
+    e.n += g.n;
+    e[g.church ? 'church' : 'community'] += g.n;
+    each.set(key(g.what), e);
+  }
+  const sum = (k) => [...each.values()].reduce((n, e) => n + e[k], 0);
+  return {
+    things: [...each.values()].sort((a, b) => b.n - a.n || a.what.localeCompare(b.what)),
+    n: sum('n'),
+    community: sum('community'),
+    church: sum('church'),
+    people: new Set(went.map((g) => g.who)).size,
+    came: count((had.came || []).filter((t) => t.came_on >= from && t.came_on <= to)),
+  };
+}
+
 /** The last so many days: what came in, what went out, how many different people, and whether a few had most of it. */
 export function howItIsSpread({ came, people, given, takes = [] }, days, now = today()) {
   const inside = (d) => daysAgo(d, now) < days && daysAgo(d, now) >= 0;
-  const out = given.filter((g) => inside(g.given_on));
+  const out = allThatWent({ given, takes, people }).filter((g) => inside(g.day));
   const each = new Map();
-  for (const g of out) each.set(g.neighbor_id, (each.get(g.neighbor_id) || 0) + g.how_many);
+  for (const g of out) each.set(g.who, (each.get(g.who) || 0) + g.n);
   const most = [...each.values()].sort((a, b) => b - a);
-  const went = count(out);
+  const went = out.reduce((n, g) => n + g.n, 0);
   const shelfNow = onTheShelf(came, given, takes);
   return {
     in: count(came.filter((t) => inside(t.came_on))),

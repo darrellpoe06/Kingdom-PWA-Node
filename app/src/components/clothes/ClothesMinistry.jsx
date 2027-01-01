@@ -12,6 +12,8 @@ import CameIn from './CameIn.jsx';
 import People from './People.jsx';
 import TheList from './TheList.jsx';
 import TakenOff from './TakenOff.jsx';
+import Notes from './Notes.jsx';
+import Record from './Record.jsx';
 import HowItIsSpread from './HowItIsSpread.jsx';
 
 const PARTS = [
@@ -21,12 +23,14 @@ const PARTS = [
   ['in', 'What came in'],
   ['give', 'Hand something out'],
   ['people', 'People'],
+  ['notes', 'Notes'],
+  ['record', 'What we gave out'],
   ['spread', 'How it is spread'],
   ['list', 'Change the list'],
   ['off', 'Taken off'],
 ];
 
-const ROADS = { ...clothes, answerGift, setMeet, sayItWorks, handed: store.handed, letGo: store.letGo, openNow: store.openNow };
+const ROADS = { ...clothes, answerGift, setMeet, sayItWorks, handed: store.handed, letGo: store.letGo, openNow: store.openNow, showIt: store.showIt };
 
 export default function ClothesMinistry({ io = ROADS, mine, now = clothes.today() }) {
   const [part, setPart] = useState('mine');
@@ -96,8 +100,10 @@ export default function ClothesMinistry({ io = ROADS, mine, now = clothes.today(
       {had && part === 'give' && <GiveOut key={person || 'any'} {...all} start={person} onPerson={(id) => open(id, 'people')} />}
       {had && part === 'gifts' && <BeingGiven gifts={gifts} io={io} run={run} church={had.church} />}
       {had && part === 'chosen' && <Chosen takes={takes} io={io} run={run} church={had.church} />}
-      {had && part === 'in' && <CameIn {...all} given={had.given} takes={takes} firsts={had.firsts} />}
-      {had && part === 'people' && <People {...all} start={person} onGive={(id) => open(id, 'give')} />}
+      {had && part === 'in' && <CameIn {...all} given={had.given} takes={takes} firsts={had.firsts} shows={had.shows} />}
+      {had && part === 'people' && <People {...all} notes={had.notes} start={person} onGive={(id) => open(id, 'give')} />}
+      {had && part === 'notes' && <Notes io={io} church={had.church} notes={had.notes || []} people={people} run={run} now={now} />}
+      {had && part === 'record' && <Record had={had} now={now} />}
       {had && part === 'spread' && <HowItIsSpread {...had} now={now} withPeople={people} onPerson={(id) => open(id, 'people')} />}
     </section>
   );

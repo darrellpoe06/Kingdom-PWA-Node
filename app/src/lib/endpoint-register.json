@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 459,
+    "tables": 462,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1366,6 +1366,12 @@
       "policies": 0
     },
     {
+      "table": "church_clothes_notes",
+      "definedIn": "infra/supabase/migrations-auto/0494-the-clothes-ministry-speaks-it-and-keeps-the-record.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "church_clothes_off",
       "definedIn": "infra/supabase/migrations-auto/0493-clothes-records-are-kept.sql",
       "rls": true,
@@ -2380,6 +2386,12 @@
       "policies": 3
     },
     {
+      "table": "lesson_reading_days",
+      "definedIn": "infra/supabase/migrations-auto/0496-how-long-a-lesson-was-really-read.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "lesson_redo_items",
       "definedIn": "infra/supabase/migrations-auto/0389-every-source-kept-and-lessons-redone-from-one-word.sql",
       "rls": true,
@@ -3050,6 +3062,12 @@
       "definedIn": "infra/supabase/migrations-auto/0063-sermon-engagement.sql",
       "rls": true,
       "policies": 4
+    },
+    {
+      "table": "service_moments",
+      "definedIn": "infra/supabase/migrations-auto/0495-the-harvest-comes-from-our-own-words.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "service_offerings",

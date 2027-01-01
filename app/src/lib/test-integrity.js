@@ -55,6 +55,10 @@ export const READ_FLOOR = 0.9;
  * learning research calls retrieval: recalling it unaided is the evidence
  * (stated from general knowledge of that research, not fetched for this
  * record). The score of such an attempt is still kept as a pass.
+ *
+ * CORRECTED by Darrell 2027-01-01 (DR-2654): "why would you not take the test right away if you thought you knew? I read them all and
+ * I take the test right away if I fail something", and "if you're a fast reader, you're a fast reader." So the lesson read in full and
+ * every answer right is understood, however fast and however soon. Speed is shown as a fact and takes nothing away.
  */
 export const MASTERY_READ_PCT = 100;
 export const MASTERY_SCORE_PCT = 100;
@@ -65,9 +69,8 @@ export const MASTERY_SCORE_PCT = 100;
  * and then `readBefore` (the lesson was on the record at or before the
  * attempt) stands in for it, the most the record can say.
  */
-export function isMastery({ pct, readPct = null, readBefore = false, rushed = false, quickRetake = false } = {}) {
+export function isMastery({ pct, readPct = null, readBefore = false } = {}) {
   if (!(Number(pct) >= MASTERY_SCORE_PCT)) return false;
-  if (rushed || quickRetake) return false;
   return readPct === null || readPct === undefined ? !!readBefore : Number(readPct) >= MASTERY_READ_PCT;
 }
 
@@ -126,22 +129,21 @@ export function attemptIntegrity({ reached = 0, ms = null, questions = 0 } = {})
  */
 export function attemptIntegrityLine(i, pct = null) {
   if (!i) return '';
-  return `${takenLine(i)}${understoodLine(i, pct)}`;
+  return `${takenLine(i, pct)}${understoodLine(i, pct)}`;
 }
 
 /** What this attempt means for understanding (DR-1417): said only when the score is known. */
 function understoodLine(i, pct) {
   if (pct === null || pct === undefined || !Number.isFinite(Number(pct))) return '';
-  if (isMastery({ pct, readPct: i.readPct, rushed: i.rushed })) return ' Understood: the lesson read in full and every answer right.';
+  if (isMastery({ pct, readPct: i.readPct })) return ' Understood: the lesson read in full and every answer right.';
   const left = [];
   if (i.readPct < MASTERY_READ_PCT) left.push(`the lesson is ${i.readPct}% read`);
   if (Number(pct) < MASTERY_SCORE_PCT) left.push(`the exam is at ${Math.round(Number(pct))}%`);
-  if (!left.length && i.rushed) left.push('this try was answered very quickly, so take it once more at your own pace');
   return ` Understood is the lesson read in full and its exam at 100%: ${left.join(' and ')}. Both are yours to finish whenever you like.`;
 }
 
-function takenLine(i) {
-  const pace = i.rushed
+function takenLine(i, pct) {
+  const pace = i.rushed && pct !== 100 // every answer right needs no slower try
     ? ` Answered quickly, about ${i.secsPerQuestion} seconds a question. There is no limit on tries; take it again at your own pace whenever you like.`
     : '';
   if (i.reading === 'after') return `Taken after reading (${i.readPct}% of the lesson seen or heard).${pace}`;
@@ -161,7 +163,7 @@ function takenLine(i) {
  * should mean more"): taken / rushed say how the exam was sat, passed says
  * what it scored. UNDERSTOOD, the main goal ("reading and comprehension as the
  * main goal"), counts the lessons MASTERED: read in full and the exam at 100%,
- * in a try that was neither rushed nor a retake within a minute (isMastery,
+ * however fast and however soon (isMastery, DR-2654,
  * DR-1417). READ AND PASSED keeps the measure understood used to
  * be, a lesson on the record and passed at or after it, so no credit is lost
  * from view. LESSONS TESTED is how many lessons have any attempt at all.
@@ -202,8 +204,7 @@ export function testIntegrityKpis(records = []) {
       // The attempt's own account of the reading wins; else the moments are compared.
       const after = e.reading ? e.reading === 'after' : Number.isFinite(readAt) && readAt <= e.t;
       if (after && e.passed) readAndPassedHere = true;
-      const quickRetake = i > 0 && e.t - tries[i - 1].t < QUICK_RETAKE_SECONDS * 1000;
-      if (after && isMastery({ pct: e.pct, readPct: e.readPct, readBefore: after, rushed: e.rushed, quickRetake })) understoodHere = true;
+      if (after && isMastery({ pct: e.pct, readPct: e.readPct, readBefore: after })) understoodHere = true;
       if (after) afterReading += 1;
       else {
         beforeReading += 1;

@@ -113,9 +113,20 @@ describe('what the giver is told', () => {
     await type(field('How many?'), '2');
     await press(button(/I am giving this/));
     expect(io.offerClothes).toHaveBeenCalledWith(
-      { what: 'Winter coat', who_for: 'anyone', size: '', how_many: 2, how: 'dropped_off', note: '', shown: 'church-first', day: '', clock: '', where: '' },
-      []
+      expect.objectContaining({
+        what: 'Winter coat',
+        who_for: 'anyone',
+        size: '',
+        colors: [],
+        how_many: 2,
+        how: 'dropped_off',
+        shown: 'church-first',
+        where: 'The church',
+      }),
+      [],
+      expect.any(Function)
     );
+    expect(io.offerClothes.mock.calls[0][0]).toMatchObject({ day: expect.stringMatching(/^\d{4}-\d\d-\d\d$/), clock: expect.stringMatching(/^\d\d:00$/) });
     expect(box.querySelector('[role=status]').textContent).toContain('Thank you');
     await press(button(/Take it back/));
     expect(io.takeGiftBack).toHaveBeenCalled();

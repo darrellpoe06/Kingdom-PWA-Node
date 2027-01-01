@@ -5,6 +5,8 @@ import { WHO_FOR } from '../../lib/clothes-ministry.js';
 import { BTN, CARD, FIELD, MAIN } from '../wall/wall-look.js';
 import MeetPlan from './MeetPlan.jsx';
 import { LABEL } from './PersonForm.jsx';
+import { GOES } from '../../lib/clothes-store.js';
+import WhereItGoes, { goesNow } from './WhereItGoes.jsx';
 import WriteTo from './WriteTo.jsx';
 
 function Gift({ g, looks, io, run, church }) {
@@ -33,6 +35,7 @@ function Gift({ g, looks, io, run, church }) {
           `Put in ${pickupWords(g.offered_at)}`,
           WHO_FOR[g.who_for],
           g.size && `size ${g.size}`,
+          ...(g.colors || []),
           g.how === 'picked_up' ? 'Asks us to pick it up' : 'Bringing it',
           g.note,
         ]
@@ -47,6 +50,9 @@ function Gift({ g, looks, io, run, church }) {
         )}
       </div>
       <MeetPlan g={g} io={io} run={run} other={g.name} />
+      {io.showIt && (
+        <WhereItGoes what={g.what} at={goesNow(g)} wish={g.wish} onShow={(how) => run(() => io.showIt({ gift: g.id }, how), `${g.what}: ${GOES[how]}.`)} />
+      )}
       <WriteTo people={g.giver ? [{ id: g.giver, name: g.name }] : []} church={church} about={`About the ${g.what} you are giving: `} />
       <div className="grid grid-cols-2 gap-3">
         <label className={LABEL}>

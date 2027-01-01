@@ -87,11 +87,11 @@ export function videosNeedingTranscript(sermons = [], { prepBySermon = {}, harve
 // Recorded harvest rows keyed by video id (for the harvest-lane `lessons` refs
 // that become points). RLS: user_in_choir read; non-member gets [].
 export async function fetchHarvestsByVideo() {
-  const { data, error } = await supabase.from('video_harvests').select('*');
+  const { data, error } = await supabase.from('video_harvests').select('id,video_id,lessons:harvests->lessons'); // only what a card shows
   if (error) { console.warn('[sermon-library] harvests fetch failed:', error); return {}; }
   const out = {};
   for (const raw of data || []) {
-    const h = toHarvestShape(raw);
+    const h = toHarvestShape({ ...raw, harvests: raw.harvests || { lessons: raw.lessons } });
     if (h.videoId) out[h.videoId] = h;
   }
   return out;

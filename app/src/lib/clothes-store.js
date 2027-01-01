@@ -40,6 +40,16 @@ export const openNow = async (gift) => {
   const ok = (await ask('clothes_open_now', { p_gift: gift })) === true;
   return { ok, why: ok ? '' : 'moved' };
 };
+/** The church decides where a thing goes: 'church-first' | 'community' | 'ministry' (0494). A thing on the shelf, or a gift on its way. */
+export const showIt = async ({ thing = null, gift = null }, how) => {
+  const ok = (await ask('clothes_show', { p_thing: thing, p_gift: gift, p_how: how })) === true;
+  return { ok, why: ok ? '' : 'moved' };
+};
+export const GOES = Object.freeze({
+  'church-first': 'In the store, our church first',
+  community: 'In the store, for everybody',
+  ministry: 'Not in the store. We give it away',
+});
 /** For whoever runs the ministry: { takes, firsts }. Empty for anybody else. */
 export async function readChosen(church) {
   const r = await ask('clothes_chosen', { p_instance: church });
@@ -55,10 +65,13 @@ export const WHY = Object.freeze({
   'not-saved': 'That did not go through. Please try again.',
 });
 /** Pure. What a person is looking for, by who it is for and by a word or a size. */
-export function lookFor(things, { who = 'all', words = '' } = {}) {
+export function lookFor(things, { who = 'all', words = '', color = '' } = {}) {
   const w = words.toLowerCase().split(/\s+/).filter(Boolean);
   return things.filter(
-    (t) => (who === 'all' || t.who_for === who || t.who_for === 'anyone') && w.every((x) => `${t.what} size ${t.size}`.toLowerCase().includes(x))
+    (t) =>
+      (who === 'all' || t.who_for === who || t.who_for === 'anyone') &&
+      (!color || (t.colors || []).includes(color)) &&
+      w.every((x) => `${(t.colors || []).join(' ')} ${t.what} size ${t.size}`.toLowerCase().includes(x))
   );
 }
 /** Pure. Where something I chose is, in words. */

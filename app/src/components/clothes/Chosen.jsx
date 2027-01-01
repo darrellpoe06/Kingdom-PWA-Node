@@ -20,7 +20,7 @@ export default function Chosen({ takes, io, run, church }) {
       on = false;
     };
   }, [io, key]);
-  const line = (k) => `${k.what} (${k.how_many})${k.size ? `, size ${k.size}` : ''}`;
+  const line = (k) => `${[...(k.colors || []), k.what].join(' ')} (${k.how_many})${k.size ? `, size ${k.size}` : ''}`;
   return (
     <div className={`${CARD} space-y-3`}>
       <h3 className="text-lg font-bold">Chosen in the store</h3>
