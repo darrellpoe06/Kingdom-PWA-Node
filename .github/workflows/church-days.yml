@@ -25,17 +25,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr python3-pil python3-numpy > /dev/null
       - run: /usr/bin/python3 scripts/church-days/read_days.py --selftest
-      - name: Read the month and the flyers
-        run: |
-          set -o pipefail
-          /usr/bin/python3 scripts/church-days/read_days.py --site > days.json
-          /usr/bin/python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
-          import json
-          d = json.load(open("days.json"))
-          print("Read", len(d["things"]), "events,", sum(1 for t in d["things"] if t.get("picture")), "with a flyer.")
-          for n in d["not_dated"]: print("No day on it that could be read:", n)
-          for n in d["trouble"]: print("Did not read:", n)
-          PY
+      - run: /usr/bin/python3 scripts/church-days/read_days.py --site > days.json
       - uses: actions/upload-artifact@v4
         with:
           name: church-days

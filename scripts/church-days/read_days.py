@@ -432,6 +432,9 @@ def main():
     if a.site:
         out = read_site(dt.date.today())
         print(json.dumps(out, ensure_ascii=False))
+        said = ["Read {} events, {} with a flyer, and {} study sheet(s).".format(len(out["things"]), sum(1 for t in out["things"] if t.get("picture")), len(out["sheets"]))]
+        said += ["No day on it that could be read: " + n for n in out["not_dated"]] + ["Did not read: " + n for n in out["trouble"]]
+        print("\n".join(said), file=sys.stderr)
         # Nothing read at all is a fault, never an empty church.
         sys.exit(0 if out["things"] else 1)
     p.print_help()
