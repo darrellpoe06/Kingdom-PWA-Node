@@ -33,7 +33,7 @@
 // for nothing in particular, through the shell's own addIncident. "By worker"
 // shows each worker's open work; "To review" shows the work the workers have
 // finished that is still open, to accept (Resolve) or send back.
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { triageQueue, cameInLabel, actionsFor, MOVE_TARGETS, BUILDING_AREAS, NEW_URGENCIES, newWorkOrder, workersBoard, resultsToReview, workersFinished, progressOf, ageOf, requiresResult, closingChecks, readerReach } from '../lib/work-order-triage.js';
 import { loadReaderReach } from '../lib/reader-reach.js';
 import { buildingsOf } from '../lib/building-group.js';
@@ -46,6 +46,8 @@ import { canCarryPictures, picturesOf, picturesOnNote, loosePictures, pictureLin
 import { isReviewerStranger } from '../lib/reviewer-lens.js';
 import { AddPictures, PictureStrip } from './WorkOrderPictures.jsx';
 import { newestFirst } from '../lib/newest-first.js';
+import GiveWork, { NOTHING, WhoWordDay, chosen } from './GiveWork.jsx';
+import { WORK_OPS, givenOn, givenWords, peopleNamedIn, wordLine } from '../lib/work-given.js';
 
 const REQUEST_OPS = {
   setStatus: (id, status) => setWorkOrderStatus(id, status),
@@ -118,9 +120,7 @@ function doorLabeller(rentals) {
   };
 }
 
-function Actions({ w, act, contractors, movers, busy, message, pictures = null }) {
-  const [note, setNote] = useState('');
-  const [worker, setWorker] = useState('');
+function Actions({ w, act, contractors, movers, busy, message, pictures = null, given = [] }) {
   const [target, setTarget] = useState('');
   const [closing, setClosing] = useState(null);
   const [result, setResult] = useState('');
@@ -129,10 +129,12 @@ function Actions({ w, act, contractors, movers, busy, message, pictures = null }
   // The worker has no screen for a Real Estate work order, so the job goes to
   // their phone as a text the person sends (never sent on its own).
   const roster = Array.isArray(contractors) ? contractors : [];
+  const told = (name) => { const g = given.find((x) => x.name === name); return g && g.told ? `\n${g.told}` : ''; };
+  const on = [...given, ...(w.workers || []).filter((p) => !given.some((g) => g.name.toLowerCase() === p.name.toLowerCase()))];
   const textable = w.open ? (w.workers || []).map((p) => {
     const c = roster.find((x) => (p.contractorId && x.id === p.contractorId) || (x.name && x.name === p.name)) || {};
     const phone = String(p.phone || c.phone || '').replace(/[^\d+]/g, '');
-    return phone ? { name: p.name, href: `sms:${phone}?&body=${encodeURIComponent(`Work order #${w.number}${w.door ? ` at ${w.door}` : ''}: ${w.fullText || w.title}`)}` } : null;
+    return phone ? { name: p.name, href: `sms:${phone}?&body=${encodeURIComponent(`Work order #${w.number}${w.door ? ` at ${w.door}` : ''}: ${w.fullText || w.title}${told(p.name)}`)}` } : null;
   }).filter(Boolean) : [];
   const places = MOVE_TARGETS.filter((t) => movers && typeof movers[t.key] === 'function');
   const people = (Array.isArray(contractors) ? contractors : []).filter((c) => c && c.name);
@@ -181,28 +183,10 @@ function Actions({ w, act, contractors, movers, busy, message, pictures = null }
           <button type="button" disabled={busy || !target} onClick={() => { const t = places.find((p) => p.key === target); if (t) act({ kind: 'move', target: t }); setTarget(''); }} className={btn} data-testid="work-order-move-go">Move it</button>
         </div>
       )}
-      {canAssign && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <label className="text-[0.625rem] uppercase tracking-wider" htmlFor={`wo-worker-${w.key}`}>Give it to</label>
-          {people.length > 0 ? (
-            <select id={`wo-worker-${w.key}`} value={worker} onChange={(e) => setWorker(e.target.value)} className={`text-xs border border-[#E8E4DC] px-1 min-h-[36px] ${FOCUS_RING}`}>
-              <option value="">a worker…</option>
-              {people.map((c) => <option key={c.id || c.name} value={c.id || c.name}>{c.name}</option>)}
-            </select>
-          ) : (
-            <span className={`text-[0.625rem] ${MUTED}`}>No 1099 workers are on record yet (Real Estate → 1099 Workers).</span>
-          )}
-          {people.length > 0 && (
-            <button type="button" disabled={busy || !worker} onClick={() => { const c = people.find((p) => (p.id || p.name) === worker); if (c) act({ kind: 'assign', contractor: c }); setWorker(''); }} className={btn} data-testid="work-order-assign">Assign</button>
-          )}
-        </div>
-      )}
-      {canNote && (
-        <form className="flex flex-wrap gap-1.5" onSubmit={(e) => { e.preventDefault(); const t = note.trim(); if (t) { act({ kind: 'note', text: t }); setNote(''); } }}>
-          <label className="sr-only" htmlFor={`wo-note-${w.key}`}>Add a note</label>
-          <input id={`wo-note-${w.key}`} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note…" className={`flex-1 min-w-[10rem] text-xs border border-[#E8E4DC] px-2 min-h-[36px] ${FOCUS_RING}`} />
-          <button type="submit" disabled={busy || !note.trim()} className={btn} data-testid="work-order-note">Add note</button>
-        </form>
+      {(canAssign || canNote) && (
+        <GiveWork id={`wo-${w.key}`} on={on} people={people} busy={busy} open={canAssign}
+          onGive={(g) => act({ kind: 'assign', ...g })} onOff={(r) => act({ kind: 'takeoff', person: r })}
+          onAgree={(r) => act({ kind: 'agree', person: r })} onNote={canNote ? (t) => act({ kind: 'note', text: t }) : null} />
       )}
       {pictures && w.open && canCarryPictures(w) && (
         <AddPictures w={w} instanceId={pictures.instanceId} names={pictures.names} save={(p) => act({ kind: 'pictures', ...p })}
@@ -213,7 +197,7 @@ function Actions({ w, act, contractors, movers, busy, message, pictures = null }
   );
 }
 
-function NewWorkOrder({ rentals, addIncident, onSaved }) {
+function NewWorkOrder({ rentals, addIncident, onSaved, people = [] }) {
   const buildings = useMemo(() => buildingsOf(rentals), [rentals]);
   const doors = (Array.isArray(rentals) ? rentals : []).filter((r) => r && r.id && String(r.name || r.address || '').trim());
   const [where, setWhere] = useState(buildings.length ? `b:${buildings[0].key}` : '');
@@ -221,6 +205,7 @@ function NewWorkOrder({ rentals, addIncident, onSaved }) {
   const [words, setWords] = useState('');
   const [urgency, setUrgency] = useState('incident');
   const [error, setError] = useState('');
+  const [give, setGive] = useState(NOTHING);
   const isBuilding = where.startsWith('b:');
   const field = `text-xs border border-[#E8E4DC] bg-white px-2 min-h-[36px] w-full ${FOCUS_RING}`;
   const save = (e) => {
@@ -233,8 +218,10 @@ function NewWorkOrder({ rentals, addIncident, onSaved }) {
     if (made.error) { setError(made.error); return; }
     try {
       const id = addIncident(made.item);
-      setWords(''); setError('');
-      onSaved(made.item, id);
+      // A name in the words is enough: whoever is named gets it, with anybody chosen (DR-2656).
+      const to = [...new Set([...chosen(people, give), ...peopleNamedIn(words, people)])];
+      setWords(''); setError(''); setGive(NOTHING);
+      onSaved(made.item, id, { people: to, word: give.word, by: give.by });
     } catch (err) {
       setError(`Not saved: ${(err && err.message) || 'unexpected'}.`);
     }
@@ -278,6 +265,12 @@ function NewWorkOrder({ rentals, addIncident, onSaved }) {
           {NEW_URGENCIES.map((u) => <option key={u.key} value={u.key}>{u.label}</option>)}
         </select>
       </div>
+      {people.length > 0 && (
+        <div>
+          <p className="text-[0.625rem] uppercase tracking-wider">Who is it for? As many as you want, or nobody yet</p>
+          <WhoWordDay id="wo-new" people={people} value={give} onChange={setGive} />
+        </div>
+      )}
       {error && <p role="status" className="text-[0.625rem] text-[#B85838]" data-testid="work-order-new-error">{error}</p>}
       <button type="submit" className={`text-[0.6875rem] bg-[#1A1815] text-white px-3 min-h-[36px] ${FOCUS_RING}`} data-testid="work-order-new-save">Save the work order</button>
     </form>
@@ -311,7 +304,7 @@ function WorkersView({ board, openJob }) {
   );
 }
 
-function Row({ w, expanded, onToggle, act, contractors, movers, busy, message, photos = [], pictures = null }) {
+function Row({ w, expanded, onToggle, act, contractors, movers, busy, message, photos = [], pictures = null, given = [] }) {
   const crew = w.crew.length ? w.crew.join(', ') : '';
   const loose = loosePictures(photos, w);
   const loaders = pictures ? { loadThumb: pictures.thumb, loadImage: pictures.image, loadThumbs: pictures.thumbs || null } : {};
@@ -361,7 +354,7 @@ function Row({ w, expanded, onToggle, act, contractors, movers, busy, message, p
               <PictureStrip photos={loose} {...loaders} label="On this work order" />
             </div>
           )}
-          {act && <Actions w={w} act={act} contractors={contractors} movers={movers} busy={busy} message={message} pictures={pictures} />}
+          {act && <Actions w={w} act={act} contractors={contractors} movers={movers} busy={busy} message={message} pictures={pictures} given={given} />}
         </>
       )}
     </li>
@@ -390,7 +383,7 @@ function Row({ w, expanded, onToggle, act, contractors, movers, busy, message, p
 // Projects and LifeHub both mount it and a per-mount fix would leave the other
 // open. `stranger` is injectable so the tests drive both states without the
 // global.
-export default function WorkOrderTriage({ incidents = [], rentals = [], contractors = [], updateIncident = null, addIncident = null, workerOps = null, movers = null, requestOps = REQUEST_OPS, load = loadAllWorkOrders, useTasks = useBoardTasks, taskOps = TASK_OPS, photoOps = PHOTO_OPS, compress = null, reachOp = loadReaderReach, stranger = null }) {
+export default function WorkOrderTriage({ incidents = [], rentals = [], contractors = [], updateIncident = null, addIncident = null, workerOps = null, movers = null, requestOps = REQUEST_OPS, load = loadAllWorkOrders, useTasks = useBoardTasks, taskOps = TASK_OPS, photoOps = PHOTO_OPS, compress = null, reachOp = loadReaderReach, stranger = null, workOps = WORK_OPS }) {
   const lens = stranger == null ? isReviewerStranger() : !!stranger;
   const tasks = useTasks();
   const [view, setView] = useState('queue');
@@ -460,12 +453,31 @@ export default function WorkOrderTriage({ incidents = [], rentals = [], contract
     return () => { live = false; };
   }, [lens, load, reads]);
 
+  // Who is on each job, the day we asked for and the day they gave (DR-2656).
+  const [given, setGiven] = useState([]);
+  useEffect(() => {
+    let live = true;
+    if (lens) return undefined;
+    Promise.resolve(workOps.load()).then((r) => { if (live && r && r.ok) setGiven(r.rows); }).catch(() => {});
+    return () => { live = false; };
+  }, [lens, workOps, reads]);
+
   const doorLabelOf = useMemo(() => doorLabeller(rentals), [rentals]);
   const queue = useMemo(
-    () => triageQueue({ incidents, requests: cloud.requests, docs: cloud.docs, events: cloud.events, notes: cloud.notes, tasks, doorLabelOf }),
-    [incidents, cloud, tasks, doorLabelOf],
+    () => triageQueue({ incidents, requests: cloud.requests, docs: cloud.docs, events: cloud.events, notes: cloud.notes, tasks, given, doorLabelOf }),
+    [incidents, cloud, tasks, given, doorLabelOf],
   );
   const toggle = (key) => { setExpanded((k) => (k === key ? null : key)); setMessage(null); };
+
+  // A work order just filed for somebody is given to them as soon as it is in the queue.
+  const [handOver, setHandOver] = useState(null);
+  const giveNow = useRef(null);
+  useEffect(() => {
+    const w = handOver && queue.open.find((x) => x.key === handOver.key);
+    if (!w) return;
+    setHandOver(null);
+    giveNow.current(w)({ kind: 'assign', ...handOver.to });
+  }, [handOver, queue]);
 
   // Each picture is one insert; the count of what landed is the truth the
   // control shows (DR-0076). After a save the whole queue re-reads.
@@ -478,6 +490,12 @@ export default function WorkOrderTriage({ incidents = [], rentals = [], contract
     }
     if (saved > 0) setReads((n) => n + 1);
     return { ok: saved === rows.length, saved, lost: rows.length - saved, reason };
+  };
+
+  // Everybody chosen gets it in one move, with the word and the day, whichever list the job is on.
+  const hand = async (w, a) => {
+    const r = await workOps.give({ instance: w.record.kind === 'request' ? null : familyInstance, kind: w.record.kind, ref: w.record.id, people: a.people, word: a.word, by: a.by, title: w.title, place: w.door });
+    return r.ok || w.record.kind === 'request' ? r : { ok: false, reason: `their names are on it, but nobody was told (${r.reason}). Text them, or press it again` };
   };
 
   // One action, written to the store the work order lives in.
@@ -494,7 +512,12 @@ export default function WorkOrderTriage({ incidents = [], rentals = [], contract
           updateIncident(r.id, { status: a.to, _note: note, ...(a.to === 'resolved' ? { resolvedAt: new Date().toISOString().slice(0, 10) } : {}) });
         } else if (a.kind === 'assign') {
           if (!workerOps || !workerOps.onAssign) throw new Error('this screen cannot assign workers');
-          workerOps.onAssign(r.id, a.contractor, a.contractor.type || 'contractor');
+          for (const p of a.people) if (!(w.workers || []).some((x) => x.name === p.name)) workerOps.onAssign(r.id, p, p.type || 'contractor');
+          if (a.word.trim() || a.by) updateIncident(r.id, { _logNote: wordLine(a.people.map((p) => p.name), a.word, a.by) });
+          res = await hand(w, a);
+        } else if (a.kind === 'takeoff') {
+          for (const p of w.workers || []) if (p.name === a.person.name && p.assignmentId && workerOps && workerOps.onUnassign) workerOps.onUnassign(r.id, p.assignmentId);
+          if (a.person.id) res = await workOps.off(a.person.id);
         } else if (a.kind === 'note') {
           updateIncident(r.id, { _logNote: a.text });
         } else if (a.kind === 'pictures') {
@@ -524,7 +547,12 @@ export default function WorkOrderTriage({ incidents = [], rentals = [], contract
           if (requiresResult(a.to) && !String(a.result || '').trim()) throw new Error('say what was done before it closes');
           taskOps.patch(task, a.result ? { status: a.to, notes: appendLine(task.notes, `Result: ${a.result}`) } : { status: a.to });
         } else if (a.kind === 'assign') {
-          taskOps.patch(task, { owner: a.contractor.name });
+          const names = [...new Set([...w.crew, ...a.people.map((p) => p.name)])];
+          taskOps.patch(task, { owner: names.join(', '), ...(a.word.trim() || a.by ? { notes: appendLine(task.notes, wordLine(a.people.map((p) => p.name), a.word, a.by)) } : {}) });
+          res = await hand(w, a);
+        } else if (a.kind === 'takeoff') {
+          taskOps.patch(task, { owner: w.crew.filter((n) => n !== a.person.name).join(', ') || null });
+          if (a.person.id) res = await workOps.off(a.person.id);
         } else if (a.kind === 'note') {
           taskOps.patch(task, { notes: appendLine(task.notes, a.text) });
         }
@@ -535,7 +563,8 @@ export default function WorkOrderTriage({ incidents = [], rentals = [], contract
           if (a.result) res = await requestOps.note(r, `Result: ${a.result}`);
           if (res && res.ok) res = await requestOps.setStatus(r.id, a.to);
         }
-        else if (a.kind === 'assign') res = await requestOps.assign(r.id, a.contractor.name);
+        else if (a.kind === 'assign') res = await hand(w, a);
+        else if (a.kind === 'takeoff') res = a.person.id ? await workOps.off(a.person.id) : await requestOps.assign(r.id, '');
         else if (a.kind === 'note') res = await requestOps.note(r, a.text);
         else if (a.kind === 'pictures') {
           // The note goes first with the id the pictures will name; if the
@@ -548,10 +577,12 @@ export default function WorkOrderTriage({ incidents = [], rentals = [], contract
         }
         if (res && res.ok) setReads((n) => n + 1);
       }
+      if (a.kind === 'agree') res = await workOps.agree(a.person.id);
+      if (['assign', 'takeoff', 'agree'].includes(a.kind)) setReads((n) => n + 1);
       if (a.kind === 'pictures') { setLast(null); setBusy(false); return res; }
       setLast(null);
       const said = (res && res.ok
-        ? { ok: true, text: a.kind === 'status' ? `Done: ${a.label}.` : a.kind === 'assign' ? `Given to ${a.contractor.name}.` : a.kind === 'move' ? `Moved to ${a.target.done}. It has left the open work orders; its words are kept.` : a.kind === 'sendback' ? 'Sent back: the worker\'s part is open again.' : 'Note added.' }
+        ? { ok: true, text: a.kind === 'status' ? `Done: ${a.label}.` : a.kind === 'assign' ? givenWords(res.rows || [], a.people.map((p) => p.name)) : a.kind === 'takeoff' ? `${a.person.name} is off this job.` : a.kind === 'agree' ? `${a.person.name} is told that day is good.` : a.kind === 'move' ? `Moved to ${a.target.done}. It has left the open work orders; its words are kept.` : a.kind === 'sendback' ? 'Sent back: the worker\'s part is open again.' : 'Note added.' }
         : { ok: false, text: `Not saved: ${(res && (res.error || res.reason)) || 'the store refused it'}.` });
       setMessage(said);
       // A move or a close takes the row out of the open list, so the card says
@@ -564,6 +595,7 @@ export default function WorkOrderTriage({ incidents = [], rentals = [], contract
       setBusy(false);
     }
   };
+  giveNow.current = actOn;
   const board = useMemo(() => workersBoard(queue, contractors), [queue, contractors]);
   const review = useMemo(() => resultsToReview(queue), [queue]);
   const openJob = (key) => { setView('queue'); setExpanded(key); setMessage(null); };
@@ -573,7 +605,7 @@ export default function WorkOrderTriage({ incidents = [], rentals = [], contract
       className={`text-[0.625rem] uppercase tracking-wider border px-2 min-h-[36px] ${view === id ? 'bg-[#1A1815] text-white border-[#1A1815]' : 'border-[#E8E4DC]'} ${FOCUS_RING}`}>{label}</button>
   );
   const pictures = photoOps ? { names: pics.names, remember: photoOps.remember, thumb: photoOps.thumb, image: photoOps.image, instanceId: familyInstance, compress } : null;
-  const rowProps = (w) => ({ w, expanded: expanded === w.key, onToggle: () => toggle(w.key), act: actOn(w), contractors, movers, busy, message: expanded === w.key ? message : null, photos: picturesOf(pics.photos, w), pictures });
+  const rowProps = (w) => ({ w, expanded: expanded === w.key, onToggle: () => toggle(w.key), act: actOn(w), contractors, movers, busy, message: expanded === w.key ? message : null, photos: picturesOf(pics.photos, w), pictures, given: givenOn(given, w.record) });
 
   // UNDER THE STRANGER LENS IT SAYS SO, rather than vanishing (DR-0381: a
   // surface never goes blank without saying why). A board that silently
@@ -615,10 +647,11 @@ export default function WorkOrderTriage({ incidents = [], rentals = [], contract
         )}
       </div>
       {adding && addIncident && (
-        <NewWorkOrder rentals={rentals} addIncident={addIncident} onSaved={(item, id) => {
+        <NewWorkOrder rentals={rentals} addIncident={addIncident} people={(contractors || []).filter((c) => c && c.name)} onSaved={(item, id, to) => {
           setAdding(false); setView('queue');
           if (id) setExpanded(`inc-${id}`);
-          setLast({ ok: true, text: `Saved: ${item.description.split('\n')[0].slice(0, 80)}. It is in the queue below; give it to a worker from there.` });
+          setLast({ ok: true, text: `Saved: ${item.description.split('\n')[0].slice(0, 80)}. It is in the queue below.${id && to.people.length ? '' : ' Give it to somebody there when you are ready.'}` });
+          if (id && to.people.length) setHandOver({ key: `inc-${id}`, to });
         }} />
       )}
       {last && <p role="status" className={`text-[0.625rem] ${last.ok ? 'text-[#5A6E3D]' : 'text-[#B85838]'}`} data-testid="work-order-last">{last.text}</p>}

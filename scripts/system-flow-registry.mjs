@@ -2261,6 +2261,13 @@ const NODES = [
     seeds: [],
     ends: 'What was paid goes to the family ledger through the books\' own writer (job-pay-reaches-the-books.test.jsx); the rest is read on the Work board by whoever runs the job.',
   }),
+  app('app/src/lib/work-given.js', {
+    id: 'work-given', name: 'A job, the people on it, and the days (DR-2656)', purpose: 'Whoever runs a job gives it to as many people as they want with a word and a day; each worker reads it on their list, gives the day they expect or asks for more time, and says when their part is done.',
+    reads: [{ res: 'db:work_given', token: "from('work_given')" }, { res: 'db:work_given', token: "'my_work'" }],
+    writes: [{ res: 'db:work_given', token: "'give_work'" }, { res: 'db:work_given', token: "'answer_work'" }],
+    seeds: [],
+    ends: 'The days are on the one calendar for the office and the worker (calendar_things), and the answer is read on the work order itself by whoever runs the job.',
+  }),
   app('app/src/modules/properties/doc-reading.js', {
     id: 'document-reading', name: 'Every opening of a paper (DR-2275)', purpose: 'Keeps a row each time a tenant or the family opens a paper, and how far they read; a tenant\u2019s signature rests on one.',
     reads: [{ res: 'db:property_document_reads', token: "from('property_document_reads')" }],

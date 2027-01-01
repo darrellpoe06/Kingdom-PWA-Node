@@ -89,6 +89,9 @@ const NOTE = {
   clothes: { title: 'Somebody is giving clothes', body: 'Tap to see it, and say when it comes.', to: '/lovecorner/app/?view=church&sub=clothes' },
   clothescame: { title: 'News about what you gave', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=ministries' },
   churchword: { title: 'The Church of the Living God', body: 'Tap to read it.', to: '/lovecorner/app/?view=church' },
+  jobnew: { title: 'A work order for you', body: 'Tap to see it, and say what day you expect to be done.', to: '/properties/app/?p=jobs' },
+  jobword: { title: 'About your work order', body: 'Tap to read it.', to: '/properties/app/?p=jobs' },
+  jobanswer: { title: 'A worker answered about a job', body: 'Tap to see the day they gave.', to: '/properties/app/?p=calendar' },
   rider: { title: 'News about your ride', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=bus' },
 };
 /** What a message says on a lock screen: that there is one. Never a word of it, a name or a home (DR-2400). */
@@ -173,6 +176,7 @@ export const RINGS = Object.freeze({
   clothes: 'clothes_to_ring', // given from the app, answered, or a pickup set (0477, 0478)
   'clothes-chosen': 'clothes_chosen_to_ring', // chosen in the store, or not there after all (0479)
   'church-word': 'church_word_to_ring', // Bishop Gwin or the office, to everybody in the church's app (0491)
+  work: 'work_to_ring', // a job given, a word about it, or the worker's answer (0498)
   'home-ask': 'asks_to_ring', // somebody not matched to a home wrote, or was answered (0435)
 });
 const OTHERS = ['application', 'tenant-form', 'application-moved', 'application-message', 'home-question'];
@@ -206,8 +210,9 @@ export async function onRequestPost({ request, env = {} }) {
     if (clock) {
       const told = await ringForMessages({ call, vapid });
       const serving = await ringForMessages({ ask: 'serve_to_ring', call, vapid }); // whoever serves in the next day (0476)
+      const jobs = await ringForMessages({ ask: 'work_to_ring', call, vapid }); // a job given by a screen that rings nobody itself (0498)
       const word = await ringForMessages({ ask: 'church_word_to_ring', call, vapid }); // a new flyer, where the office turned that on (0491)
-      return !told.ok ? told : !serving.ok ? serving : word;
+      return !told.ok ? told : !serving.ok ? serving : !jobs.ok ? jobs : word;
     }
     if (Object.hasOwn(RINGS, ask.kind)) return await ringForMessages({ id: ask.key, ask: RINGS[ask.kind], call, vapid });
     // An applicant and us (0463): ours ring for their words, their phone for ours. The database says which it was.

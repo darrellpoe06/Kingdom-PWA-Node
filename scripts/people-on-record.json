@@ -62,6 +62,13 @@
     "why": "In only when somebody also invites them",
     "due": "2026-12-30"
   },
+  "work_given": {
+    "app": "Poe Properties",
+    "who": "a worker given a job by name or cell",
+    "state": "open",
+    "why": "In only when somebody also invites them",
+    "due": "2027-01-08"
+  },
   "work_order_crew": {
     "app": "Poe Properties",
     "who": "a worker put on a job by cell",

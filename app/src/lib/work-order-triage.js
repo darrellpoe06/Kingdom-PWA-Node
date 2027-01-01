@@ -112,8 +112,10 @@ export function fromIncident(inc, { doorLabelOf } = {}) {
 }
 
 /** One Poe Properties work order, with its job notes and its change history. */
-export function fromRequest(req, { docs = [], events = [], notes: said = [], doorLabelOf } = {}) {
+export function fromRequest(req, { docs = [], events = [], notes: said = [], doorLabelOf, given: all = [] } = {}) {
   const r = req || {};
+  const given = all.filter((g) => g.kind === 'request' && g.ref === r.id);
+  const names = [...new Set([text(r.assigned_to_label), ...given.map((g) => g.name)].filter(Boolean))];
   const notes = [];
   if (text(r.detail)) notes.push({ at: r.created_at || '', text: text(r.detail), by: text(r.created_by_role) });
   for (const e of events) {
@@ -149,8 +151,8 @@ export function fromRequest(req, { docs = [], events = [], notes: said = [], doo
     status: text(r.status) || 'submitted',
     open: !isClosed(r.status),
     urgency: text(r.priority),
-    crew: text(r.assigned_to_label) ? [text(r.assigned_to_label)] : [],
-    workers: text(r.assigned_to_label) ? [{ name: text(r.assigned_to_label), status: isClosed(r.status) ? 'done' : 'assigned', doneAt: '', assignmentId: '', contractorId: '' }] : [],
+    crew: names,
+    workers: names.map((name) => ({ name, status: isClosed(r.status) || given.some((g) => g.name === name && g.done_at) ? 'done' : 'assigned', doneAt: '', assignmentId: '', contractorId: '' })),
     // The worker's own job notes (request_documentation): what they report back.
     reported: docs.filter((d) => d && d.request_id === r.id).length,
     building: '',
@@ -191,7 +193,7 @@ export function fromBoardTask(task, { doorLabelOf } = {}) {
   const t = task || {};
   const ref = String(t.boardSlug || '').slice(PROPERTY_BOARD_PREFIX.length);
   const door = doorLabelOf && ref ? doorLabelOf({ localId: ref, remoteId: ref }) : '';
-  const owner = text(t.owner);
+  const names = String(t.owner || '').split(',').map(text).filter((n) => n && n.toLowerCase() !== AI_OWNER_NAME);
   const history = Array.isArray(t.links && t.links.history) ? t.links.history : [];
   const notes = [{ at: t.createdAt || '', text: 'came in', by: '' }];
   for (const h of history) {
@@ -217,8 +219,9 @@ export function fromBoardTask(task, { doorLabelOf } = {}) {
     status: text(t.status) || 'not-started',
     open: !done,
     urgency: '',
-    crew: owner && owner.toLowerCase() !== AI_OWNER_NAME ? [owner] : [],
-    workers: owner && owner.toLowerCase() !== AI_OWNER_NAME ? [{ name: owner, status: done ? 'done' : 'assigned', doneAt: '', assignmentId: '', contractorId: '' }] : [],
+    // As many as are on it: the board keeps them in one line, with commas (DR-2656).
+    crew: names,
+    workers: names.map((name) => ({ name, status: done ? 'done' : 'assigned', doneAt: '', assignmentId: '', contractorId: '' })),
     building: '',
     dueDate: text(t.dueDate),
     closedAt: done ? (t.updatedAt || '') : '',
@@ -229,11 +232,11 @@ export function fromBoardTask(task, { doorLabelOf } = {}) {
   };
 }
 
-export function triageQueue({ incidents = [], requests = [], docs = [], events = [], notes = [], tasks = [], doorLabelOf } = {}) {
+export function triageQueue({ incidents = [], requests = [], docs = [], events = [], notes = [], tasks = [], given = [], doorLabelOf } = {}) {
   // Every incident is a work order: the Action Queue IS the Real Estate work
   // order record (incidents-sync.js), whatever its category.
   const fromInc = (Array.isArray(incidents) ? incidents : []).filter(Boolean).map((i) => fromIncident(i, { doorLabelOf }));
-  const fromReq = (Array.isArray(requests) ? requests : []).map((r) => fromRequest(r, { docs, events, notes, doorLabelOf }));
+  const fromReq = (Array.isArray(requests) ? requests : []).map((r) => fromRequest(r, { docs, events, notes, doorLabelOf, given }));
   const fromTask = (Array.isArray(tasks) ? tasks : []).filter(isPropertyBoardTask).map((t) => fromBoardTask(t, { doorLabelOf }));
   const all = [...fromInc, ...fromReq, ...fromTask].sort((a, b) => ms(a.cameInAt) - ms(b.cameInAt) || a.key.localeCompare(b.key));
   all.forEach((w, n) => { w.number = n + 1; });

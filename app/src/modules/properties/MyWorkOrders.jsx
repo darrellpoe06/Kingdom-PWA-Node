@@ -23,6 +23,8 @@ import { loadJobVideo } from './cloud.js';
 import { loadJobPictures } from './job-crew.js';
 import { JobFactsRead } from './JobFacts.jsx';
 import { Seen } from './JobLook.jsx';
+import MyDay from './MyDay.jsx';
+import { loadMyWork } from '../../lib/work-given.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 const BTN =
@@ -64,11 +66,12 @@ function WhatItLooksLike({ jobId, load }) {
   );
 }
 
-function Job({ job, canOpen, onOpen, onDocument, loadPictures }) {
+function Job({ job, work, onAnswered, canOpen, onOpen, onDocument, loadPictures }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
   const map = jobMapHref(job);
+  const ofAHome = Boolean(job.tenancy_id || job.rental_id); // a job from our boards has no home's record to write on
   const write = async (doc) => {
     setBusy(true);
     try {
@@ -117,17 +120,20 @@ function Job({ job, canOpen, onOpen, onDocument, loadPictures }) {
         {job.area ? ` · ${job.area}` : ''}
       </div>
       {job.detail && (
-        <p className="text-xs text-[#1A1815] mt-1" style={serif}>
+        <p className="text-xs text-[#1A1815] mt-1 whitespace-pre-line" style={serif}>
           {job.detail}
         </p>
       )}
-      <WhatItLooksLike jobId={job.id} load={loadPictures} />
-      <JobFactsRead requestId={job.id} />
+      {work && <MyDay work={work} alone={!ofAHome} onDone={onAnswered} />}
+      {ofAHome && <WhatItLooksLike jobId={job.id} load={loadPictures} />}
+      {ofAHome && <JobFactsRead requestId={job.id} />}
       {PROOF[job.proof_required] && (
         <p className="text-xs text-[#8A6510] mt-1" style={serif}>
           {PROOF[job.proof_required]}.
         </p>
       )}
+      {ofAHome && (
+        <>
       <input
         value={note}
         onChange={(e) => setNote(e.target.value)}
@@ -179,6 +185,8 @@ function Job({ job, canOpen, onOpen, onDocument, loadPictures }) {
           </button>
         )}
       </div>
+        </>
+      )}
       {said && (
         <p className="text-xs text-[#5A5751] mt-1" style={serif} role="status">
           {said}
@@ -218,7 +226,17 @@ export default function MyWorkOrders({
   post = async () => ({ ok: false }),
   onDone = () => {},
   loadPictures = loadJobPictures,
+  loadWork = loadMyWork,
 }) {
+  const [work, setWork] = useState({});
+  const [again, setAgain] = useState(0);
+  useEffect(() => {
+    let on = true;
+    loadWork().then((r) => on && r.ok && setWork(Object.fromEntries(r.jobs.map((w) => [w.job, w]))));
+    return () => {
+      on = false;
+    };
+  }, [loadWork, jobs, again]);
   const onDocument = async (job, doc) => {
     const r = await post(jobDocRow(job, doc));
     if (r && r.ok) onDone();
@@ -246,7 +264,7 @@ export default function MyWorkOrders({
             : 'Nothing is assigned to you right now. When a job is sent to you it appears here, on every door, and the bell rings.'}
         </p>
       ) : (
-        jobs.map((j) => <Job key={j.id} job={j} canOpen={canOpen(j)} onOpen={onOpen} onDocument={onDocument} loadPictures={loadPictures} />)
+        jobs.map((j) => <Job key={j.id} job={j} work={work[j.id]} onAnswered={() => { setAgain((n) => n + 1); onDone(); }} canOpen={canOpen(j)} onOpen={onOpen} onDocument={onDocument} loadPictures={loadPictures} />)
       )}
     </section>
   );

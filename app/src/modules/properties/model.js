@@ -147,6 +147,7 @@ export const WORKER_TABS = [
   // delegated to are listed and their pictures can be filed from his phone.
   TAB('doors', 'My doors', 'The doors I am sent to, with their pictures.', 'docs.add'),
   TAB('jobs', 'My jobs', 'The work orders assigned to me.'),
+  TAB('calendar', 'Calendar', 'My jobs, on the days we asked for and the days I gave.'), // DR-2656
   TAB('document', 'Document it', 'Fixed, or not fixed and why — two taps and a photo.'),
   TAB('gallery', 'Pictures', 'Before and after, room by room — take a photo and say what it shows.', 'docs.add'),
   TAB('history', 'Property history', 'What this door has needed before.', 'property.history'),
