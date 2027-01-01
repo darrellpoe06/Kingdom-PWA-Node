@@ -4,7 +4,7 @@
 import { bookMeta, verseCount } from './bible-kjv.js';
 import { extractRefs } from './prep-outline.js';
 import { unzipEntries } from './tv-time-import-zip.js';
-import { documentKind, readDocx } from './document-viewer.js';
+import { documentKind, loadPdfjs, readDocx } from './document-viewer.js';
 import { ocrRoute, readPdf } from './books-intake-read.js';
 import { bridgeToken } from './nas-photos.js';
 import { backfillTiming } from './presentable.js';
@@ -45,7 +45,20 @@ function opens(line, before, after) {
   if (n && n[3].length <= 120) return n[3].trim();
   if (t.length > 90 || BULLET.test(line) || /[,;]$/.test(t)) return null;
   if (shout(t)) return t;
-  return !before.trim() && after.trim() && !/[.:!?]$/.test(t) && t.split(/\s+/).length <= 12 ? t : null;
+  const many = t.split(/\s+/).length;
+  if (!after.trim() || many > 12) return null;
+  if (!before.trim() && !/[.:!?]$/.test(t)) return t;
+  // A Word file often has no empty lines: "Why Was It Created?" under a finished sentence is the next heading.
+  return titled(t) && /[.!?)"\u201D]$/.test(before.trim()) && after.trim().length > t.length ? t : null;
+}
+const SMALL = /^(?:a|an|and|as|at|but|by|for|from|in|is|it|of|on|or|the|to|vs|with)$/i;
+/** Written the way a title is: a capital on every word that carries it. */
+function titled(t) {
+  const w = t
+    .replace(/\([^)]*\)/g, '')
+    .split(/\s+/)
+    .filter((x) => /^[A-Za-z]/.test(x) && !SMALL.test(x));
+  return w.length >= 2 && !/[.,;]$/.test(t) && w.every((x) => /^[A-Z]/.test(x));
 }
 export function partsOf(words) {
   const lines = String(words || '')
@@ -61,7 +74,15 @@ export function partsOf(words) {
     } else cur.lines.push(line);
   });
   parts.push(cur);
-  return parts.filter((p) => p.title || p.lines.some((l) => l.trim()));
+  const has = (p) => p.lines.some((l) => l.trim());
+  // A heading with nothing under it but another heading: the first names the slide, and the second is what it says.
+  const out = [];
+  for (const p of parts.filter((x) => x.title || has(x))) {
+    const last = out.at(-1);
+    if (out.length > 1 && last.title && p.title && !has(last)) last.lines = [p.title, '', ...p.lines];
+    else out.push(p);
+  }
+  return out;
 }
 /** A title standing alone at the top is the lesson's own name, not a part with nothing in it. */
 export function lessonOf(words) {
@@ -72,18 +93,51 @@ export function lessonOf(words) {
 
 const sentences = (t) => (t.match(/[^.!?]+[.!?]*["\u201D]?\s*/g) || [t]).map((s) => s.trim()).filter(Boolean);
 const PICTURE = /^\s*\[picture (\d{1,2})(?::\s*(.*?))?\]\s*$/i;
+const FILM = /^\s*\[(?:video|sound) (\d{1,2})(?::\s*(.*?))?\]\s*$/i;
+const THING = (l) => PICTURE.test(l) || FILM.test(l);
 /** The line that stands for a picture in the words. Moving the line moves the picture. */
 export const pictureLine = (n, says = '') => `[Picture ${n}${says ? `: ${says}` : ''}]`;
+/** The line that stands for a video or a sound, and how it plays. */
+export const filmLine = (n, { sound = false, loop = false, silent = false, behind = false } = {}) => {
+  const how = behind ? ['behind the words'] : [loop && 'over and over', silent && 'no sound'].filter(Boolean);
+  return `[${sound ? 'Sound' : 'Video'} ${n}${how.length ? `: ${how.join(', ')}` : ''}]`;
+};
+export const filmsIn = (words) =>
+  String(words || '')
+    .split('\n')
+    .map((l) => FILM.exec(l))
+    .filter(Boolean)
+    .map((m) => ({ n: Number(m[1]), loop: /over and over/i.test(m[2] || ''), silent: /no sound/i.test(m[2] || ''), behind: /behind/i.test(m[2] || '') }));
+/** The same words with how one of them plays changed. */
+export const playsLike = (words, n, sound, how) =>
+  words
+    .split('\n')
+    .map((l) => (Number((FILM.exec(l) || [])[1]) === n ? filmLine(n, { sound, ...how }) : l))
+    .join('\n');
+/** The words with one of them gone, and the ones after it moved up by one. */
+export const withoutFilm = (words, n) =>
+  words
+    .split('\n')
+    .filter((l) => Number((FILM.exec(l) || [])[1]) !== n)
+    .map((l) => (Number((FILM.exec(l) || [])[1]) > n ? l.replace(/\d+/, (d) => d - 1) : l))
+    .join('\n');
 const MANY = 5; // sentences on one slide, when every word is shown
 
 const inGroups = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, (i + 1) * n));
+/** A line that goes on from the one before it is one with it; a line that stands by itself is not run into the next. */
+const together = (lines) =>
+  lines.reduce((out, l) => {
+    if (out.length && /^[a-z(]/.test(l) && !/[.!?:]$/.test(out.at(-1))) out.push(`${out.pop()} ${l}`);
+    else out.push(l);
+    return out;
+  }, []);
 /** The blank-line paragraphs of some lines, and a paragraph that never stops, cut every few sentences. */
 function thoughts(lines) {
   const out = [[]];
   for (const l of lines)
     if (!l.trim()) out.push([]);
     else if (!onlyRefs(l.trim())) out[out.length - 1].push(l.trim());
-  return out.filter((p) => p.length).flatMap((p) => inGroups(sentences(p.join(' ')), MANY));
+  return out.filter((p) => p.length).flatMap((p) => inGroups(together(p).flatMap(sentences), MANY));
 }
 
 /**
@@ -92,7 +146,7 @@ function thoughts(lines) {
  * With `every`, the room is shown every word.
  */
 function forTheRoom(lines, every = false) {
-  const said = lines.filter((l) => !PICTURE.test(l));
+  const said = lines.filter((l) => !THING(l));
   const bullets = said.filter((l) => BULLET.test(l)).map((l) => BULLET.exec(l)[1].trim());
   const ideas = thoughts(said.filter((l) => !BULLET.test(l)));
   const all = ideas.flat();
@@ -119,7 +173,7 @@ function forTheRoom(lines, every = false) {
 }
 
 /** Slides for the presenter: the title, each part, and at the end every scripture stood on. The speaker's own words are the notes. */
-export function planPresentable({ id = 'new', title = '', speaker = '', words = '', pictures = [], every = false } = {}) {
+export function planPresentable({ id = 'new', title = '', speaker = '', words = '', pictures = [], films = [], every = false } = {}) {
   const { theme, parts } = lessonOf(words);
   const name = title.trim() || theme || 'My lesson';
   const all = scripturesIn(words);
@@ -143,18 +197,24 @@ export function planPresentable({ id = 'new', title = '', speaker = '', words = 
       .map((m) => ({ src: pictures[m[1] - 1], says: m[2] || '' }));
     shown += brought.length;
     const own = p.lines
-      .filter((l) => !PICTURE.test(l))
+      .filter((l) => !THING(l))
       .join('\n')
       .trim();
-    const together = brought.length === 1 && room.slides.length === 1;
+    const play = filmsIn(p.lines.join('\n')).filter((f) => films[f.n - 1]);
+    shown += play.length;
+    const filmOf = (f) => ({ ...films[f.n - 1], loop: f.loop, silent: f.silent, behind: f.behind });
+    const along = play.find((f) => f.behind || films[f.n - 1].sound); // it plays with the words, and not on a slide of its own
+    const oneSlide = brought.length === 1 && room.slides.length === 1;
     const slides = [
-      ...room.slides.filter((s) => s.lead || s.points.length || (!brought.length && !own) || (own && !brought.length)),
-      ...(together ? [] : brought.map((b) => ({ lead: b.says, points: [], says: b.says, picture: b.src }))),
+      ...room.slides.filter((s) => s.lead || s.points.length || !(brought.length || play.some((f) => f !== along))),
+      ...(oneSlide ? [] : brought.map((b) => ({ lead: b.says, points: [], says: b.says, picture: b.src }))),
+      ...play.filter((f) => f !== along).map((f) => ({ lead: '', points: [], says: '', film: filmOf(f) })),
     ];
-    if (together) {
+    if (oneSlide) {
       if (slides.length) slides[0] = { ...slides[0], picture: brought[0].src };
       else slides.push({ lead: brought[0].says, points: [], says: brought[0].says, picture: brought[0].src });
     }
+    if (along) slides.forEach((s, k) => !s.film && (along.behind || k === 0) && (s.film = filmOf(along)));
     slides.forEach((s, k) => {
       const mine = slides.length === 1 ? refs : scripturesIn(s.says);
       const late = k === slides.length - 1 && slides.length > 1 ? refs.filter((r) => !slides.some((x) => scripturesIn(x.says).includes(r))) : [];
@@ -170,6 +230,8 @@ export function planPresentable({ id = 'new', title = '', speaker = '', words = 
           citedRefs: here.length ? here.slice(0, 2) : null,
           railRefs: here,
           ...(s.picture ? { picture: s.picture } : {}),
+          ...(s.film ? { film: s.film } : {}),
+          ...(s.picture && !own && /^(page|slide) \d+$/i.test(p.title) ? { bare: true } : {}), // their own page, and nothing of ours around it
         },
         notes: notes ? [{ kind: 'body', heading: 'Your words', body: notes }] : [],
       });
@@ -182,7 +244,7 @@ export function planPresentable({ id = 'new', title = '', speaker = '', words = 
     kicker: 'The Love Corner',
     targetMin: 30,
     kept, // sentences the room is not shown
-    shown, // pictures the room is shown
+    shown, // pictures and videos the room is shown
     scenes: backfillTiming(scenes.map((s) => ({ ...s, dateLabel: null }))),
   };
 }
@@ -331,11 +393,13 @@ export async function readPlanFile(
   try {
     let got = { words: '' };
     let note = '';
+    let pages = null;
     if (kind === 'pptx') got = await pptx(await file.arrayBuffer());
     else if (kind === 'docx') got = await docx(await file.arrayBuffer());
     else if (kind === 'pdf') {
       const r = await pdf(file, { maxPages: 80 });
       got = { words: r.text };
+      pages = (most) => pdfPages(file, Math.min(most, MOST_PICTURES));
       if (r.truncated) note = `Only the first 80 of its ${r.pages} pages were read.`;
     } else if (kind === 'text') got = { words: await file.text() };
     else if (kind === 'photo') {
@@ -351,7 +415,7 @@ export async function readPlanFile(
     } else
       return {
         ok: false,
-        reason: 'The app reads Word (.docx), PowerPoint (.pptx), PDF, plain text and photos of a page. Save it as one of those, or paste the words in.',
+        reason: `${name || 'That file'} has nothing in it the app can show. It takes Word, PowerPoint, PDF, plain text, pictures, videos and sound. Save it as one of those, or paste the words in.`,
       };
     const words = got.words || '';
     const pictures = got.pictures || [];
@@ -370,11 +434,34 @@ export async function readPlanFile(
           .trim(),
       ...(pictures.length ? { pictures } : {}),
       ...(note ? { note } : {}),
+      ...(pages ? { pages } : {}),
     };
   } catch {
     return { ok: false, reason: 'That file did not open. Paste the words in instead.' };
   }
 }
+/** Each page of a PDF just as it was made, for a speaker who wants their own look. */
+async function pdfPages(file, most) {
+  try {
+    const lib = await loadPdfjs();
+    const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+    const out = [];
+    for (let i = 1; i <= Math.min(pdf.numPages, most); i += 1) {
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale: Math.min(3, 1600 / page.getViewport({ scale: 1 }).width) });
+      const c = document.createElement('canvas');
+      c.width = viewport.width;
+      c.height = viewport.height;
+      await page.render({ canvasContext: c.getContext('2d'), viewport }).promise;
+      const url = await forTheScreen(await new Promise((r) => c.toBlob(r, 'image/png')));
+      if (url) out.push(url);
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 /** What was just read, set under what is already there, with its pictures numbered after the ones already there. */
 export function addTo(plan, got) {
   const have = plan.pictures || [];

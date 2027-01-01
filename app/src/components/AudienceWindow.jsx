@@ -73,7 +73,7 @@ export default function AudienceWindow() {
         // so the slide sits at the TOP and the black fills the bottom — the speaker
         // never blocks the text (Darrell 2026-07-19, Love Corner).
         display: 'flex', flexDirection: 'column', justifyContent: 'flex-start',
-        padding: 'clamp(24px, 5vw, 72px)', fontFamily: '"Fraunces", Georgia, serif',
+        padding: 'clamp(16px, 2.6vw, 44px)', fontFamily: '"Fraunces", Georgia, serif',
         cursor: (!showHold && isFs) ? 'none' : 'default', // only hide the pointer once projected fullscreen
         // THE ROOM'S SIZE, SET BY THE SPEAKER, APPLIED HERE (DR-0453). The
         // presenter's A-/A+ dial rides the broadcast, so the projector follows

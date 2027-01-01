@@ -2,7 +2,7 @@
 import React from 'react';
 import { refLines } from '../lib/ref-lines.js';
 
-const SLIDE_FS = (clampExpr) => `calc(${clampExpr} * var(--slide-scale, 1))`;
+const SLIDE_FS = (clampExpr) => `calc(${clampExpr} * var(--slide-scale, 1) * var(--room-fit, 1))`;
 
 export default function ScriptureRail({ slide }) {
   // The running "Scriptures so far" rail (Darrell 2026-07-19): every reference cited up

@@ -96,13 +96,15 @@ describe('the button', () => {
     root = createRoot(host);
     await act(async () => root.render(<SpeakAnywhere />));
   };
-  const speak = () => [...document.querySelectorAll('button')].find((b) => /Speak|Stop/.test(b.textContent));
+  const speak = () => [...document.querySelectorAll('button')].find((b) => /Speak|Stop/.test(b.getAttribute('aria-label') || ''));
   it('comes with the box, writes what was said, and typing still works', async () => {
     const el = boxOf('<label>First name<input></label>');
     await mount();
     expect(speak()).toBeUndefined();
     await act(async () => el.focus());
     expect(speak().getAttribute('aria-label')).toBe('Speak for First name, or keep typing');
+    expect(speak().textContent.trim()).toBe(''); // a quiet little mic and nothing more, until it is pressed (DR-2661)
+    expect(document.querySelector('#pt-speak [role=status], [role=status]')).toBeNull();
     await act(async () => speak().click());
     await act(async () => heard.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: 'Clarence' }], { isFinal: true })] }));
     expect(el.value).toBe('Clarence');

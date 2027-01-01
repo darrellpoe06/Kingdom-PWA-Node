@@ -15,7 +15,10 @@ import {
   readPptx,
   scripturesIn,
   speakerLink,
+  playsLike,
+  withoutFilm,
 } from '../lib/speaker-plan.js';
+import { plays, sendSpeakerFilm } from '../lib/speaker-films.js';
 import { buildSlideForScene, sceneScriptureRefs } from '../lib/presentable.js';
 import { lessonLineup } from '../lib/lesson-lineup.js';
 import { nameOf } from '../lib/word-lineup.js';
@@ -237,7 +240,74 @@ describe('nothing they wrote is lost on the way to the screen (DR-2660)', () => 
   });
 });
 
+describe('the file he tried at 3:24 PM, and the videos he asked for (DR-2660)', () => {
+  const HIS = [
+    '# Smartphone Basics',
+    'Welcome.',
+    '# Smartphone Basics: Dictating a Text Message',
+    'History of Voice-to-Text (5 Key Points)',
+    '1952: Bell Labs developed Audrey, the first speech recognition system that could recognize spoken numbers.',
+    '1990s: Software like Dragon NaturallySpeaking brought voice dictation to personal computers.',
+    'Why Was It Created?',
+    'Voice dictation was created to help people write without typing, and to make it faster.',
+  ].join('\n');
+  it('a heading is a heading, and never run into a sentence or set down as a point', () => {
+    const p = planPresentable({ title: 'T', words: HIS });
+    const slides = p.scenes.filter((x) => x.id.startsWith('part')).map((x) => [x.audience.title, x.audience.lead, x.audience.points]);
+    expect(slides[1]).toEqual([
+      'Smartphone Basics: Dictating a Text Message',
+      'History of Voice-to-Text (5 Key Points)',
+      [
+        '1952: Bell Labs developed Audrey, the first speech recognition system that could recognize spoken numbers.',
+        '1990s: Software like Dragon NaturallySpeaking brought voice dictation to personal computers.',
+      ],
+    ]);
+    expect(slides[2][0]).toBe('Why Was It Created?');
+    expect(p.kept).toBe(0);
+  });
+  it('a line that was only wrapped is still one sentence', () => {
+    expect(planPresentable({ title: 'T', words: '# A\nWe stand because\nhe stood before us' }).scenes[1].audience.lead).toBe(
+      'We stand because he stood before us'
+    );
+  });
+  const films = [
+    { id: 'a', name: 'Clip', src: 'blob:a' },
+    { id: 'b', name: 'Loop', src: 'blob:b' },
+    { id: 'c', name: 'Song', src: 'blob:c', sound: true },
+  ];
+  it('a video has its own slide, or plays behind the words; a sound plays with them', () => {
+    const words = '# One\nStand up.\n[Video 1: over and over, no sound]\n\n# Two\n- Go\n[Video 2: behind the words]\n\n# Three\nSing.\n[Sound 3]';
+    const p = planPresentable({ title: 'T', words, films });
+    expect(p.scenes.slice(1, 5).map((x) => [x.audience.title, x.audience.lead, x.audience.film?.src, x.audience.film?.behind])).toEqual([
+      ['One', 'Stand up.', undefined, undefined],
+      ['One', '', 'blob:a', false],
+      ['Two', '', 'blob:b', true],
+      ['Three', 'Sing.', 'blob:c', false],
+    ]);
+    expect(buildSlideForScene(p.scenes, 2).film).toMatchObject({ loop: true, silent: true });
+    expect(playsLike(words, 1, false, { behind: true })).toContain('[Video 1: behind the words]');
+    expect(withoutFilm(words, 1)).toBe('# One\nStand up.\n\n# Two\n- Go\n[Video 1: behind the words]\n\n# Three\nSing.\n[Sound 2]');
+  });
+  it('sends a video in pieces and says what to do when it cannot', async () => {
+    const sent = [];
+    const send = async (fn, a) => (sent.push([fn, a]), { ok: true, data: fn === 'speaker_film_begins' ? 'f1' : true });
+    const clip = new File([new Uint8Array(1024 * 1024 + 5)], 'Praise.mp4', { type: 'video/mp4' });
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x' }));
+    const got = await sendSpeakerFilm('p1', clip, () => {}, { look: async () => ({ seconds: 4, picture: '' }), send });
+    vi.unstubAllGlobals();
+    expect(got).toMatchObject({ ok: true, film: { id: 'f1', name: 'Praise', sound: false } });
+    expect(sent.map((x) => x[0])).toEqual(['speaker_film_begins', 'speaker_film_part', 'speaker_film_part', 'speaker_film_ends']);
+    expect((await sendSpeakerFilm('p1', clip, () => {}, { look: async () => null, send })).words).toMatch(/Save it as an MP4/);
+    expect(['a.mp4', 'a.mov', 'a.mp3', 'a.pdf', 'a.png'].map((name) => plays({ name, type: '' }))).toEqual([true, true, true, false, false]);
+  });
+});
+
 describe('on the page', () => {
+  it('any file may be picked: nothing is grayed out', async () => {
+    await show({ signedIn: true });
+    await press('Write or upload a lesson');
+    expect(el.querySelector('input[type=file]').hasAttribute('accept')).toBe(false);
+  });
   let el;
   let root;
   let io;

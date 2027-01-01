@@ -95,7 +95,7 @@ export function pressSize(scales, now, fit, dir) {
   return fit < 0.99 ? now : (scales.find((x) => x > now * 1.01) ?? scales.at(-1));
 }
 /** How much what is up was shrunk to fit, read off the screen. 1 when it was not. */
-export const fitSeen = (box) => Number(box?.querySelector?.('[style*="--fit"]')?.style.getPropertyValue('--fit')) || 1;
+export const fitSeen = (box, name = '--fit') => Number(box?.querySelector?.(`[style*="${name}"]`)?.style.getPropertyValue(name)) || 1;
 
 /** Read the saved choice. Unknown or unreadable -> the normal projected size. */
 export function loadSlideSize(store = (typeof localStorage !== 'undefined' ? localStorage : undefined)) {
@@ -124,7 +124,7 @@ export function useSlideSize() {
   }, []);
   const bump = useCallback((delta, box = null) => {
     setSize((cur) => {
-      const to = pressSize(SLIDE_SIZE_STEPS.map((x) => x.scale), slideScaleFor(cur), box ? fitSeen(box) : 1, delta);
+      const to = pressSize(SLIDE_SIZE_STEPS.map((x) => x.scale), slideScaleFor(cur), box ? Math.min(fitSeen(box), delta < 0 ? fitSeen(box, '--room-fit') : 1) : 1, delta);
       const next = SLIDE_SIZE_STEPS.find((x) => x.scale === to).key;
       saveSlideSize(next);
       return next;
@@ -138,4 +138,24 @@ export function useSlideSize() {
     set,
     bump,
   };
+}
+
+// THE SMALLEST WORDS, BY THEMSELVES (DR-2660). Darrell 2027-01-01: "I want to enlarge those independently of the other ones."
+// The points and the verses under them; never the title, the line under it, or the space around anything.
+const SMALL_KEY = 'poe-slide-small-words';
+export const SMALL_STEPS = Object.freeze([0.8, 1, 1.25, 1.5, 1.8, 2.2, 2.6]);
+export const stepSmall = (now, dir) => (dir < 0 ? (SMALL_STEPS.filter((x) => x < now - 0.01).at(-1) ?? SMALL_STEPS[0]) : (SMALL_STEPS.find((x) => x > now + 0.01) ?? SMALL_STEPS.at(-1)));
+export function useSmallWords(store = typeof localStorage !== 'undefined' ? localStorage : null) {
+  const [small, setSmall] = useState(() => {
+    try {
+      const v = Number(store && store.getItem(SMALL_KEY));
+      return SMALL_STEPS.includes(v) ? v : 1;
+    } catch { return 1; }
+  });
+  const bumpSmall = useCallback((dir) => setSmall((now) => {
+    const next = stepSmall(now, dir);
+    try { if (store) store.setItem(SMALL_KEY, String(next)); } catch { /* ignore */ }
+    return next;
+  }), [store]);
+  return [small, bumpSmall];
 }

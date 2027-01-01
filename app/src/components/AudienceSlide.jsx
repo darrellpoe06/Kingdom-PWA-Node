@@ -19,10 +19,12 @@
 //
 // Contrast (WCAG AA, on #14110E near-black): #FAF8F4 body (>16:1), #CFC9BD
 // secondary (~9:1), #C9D9A6 green + #EBA77E orange accents (>=4.5:1).
-import React, { useEffect, useState } from 'react';
+import SlideFilm from './SlideFilm.jsx';
+import React, { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import WordSlide from './WordSlide.jsx';
 import ScriptureRail from './ScriptureRail.jsx';
+import { useFit } from '../lib/slide-fit.js';
 import { refLines } from '../lib/ref-lines.js';
 import { verseText } from '../lib/bible-kjv.js';
 
@@ -44,7 +46,12 @@ import { verseText } from '../lib/bible-kjv.js';
 // (--slide-scale, default 1 so an unset surface renders exactly as before).
 // calc() around clamp() is valid CSS and keeps the responsive floor and
 // ceiling intact — the slide still answers the screen, then answers the room.
-const SLIDE_FS = (clampExpr) => `calc(${clampExpr} * var(--slide-scale, 1))`;
+const SLIDE_FS = (clampExpr) => `calc(${clampExpr} * var(--slide-scale, 1) * var(--room-fit, 1))`;
+// THE SMALLEST WORDS HAVE THEIR OWN SIZE (DR-2660), the presenter's second dial. When a slide is full the title and the line under it
+// give way first, down to seven tenths; only then do these.
+const SMALL_FS = (clampExpr) => `calc(${clampExpr} * var(--slide-scale, 1) * var(--small, 1) * var(--small-fit, 1))`;
+// The space around the words never grows with either dial, and shrinks with the words, so it never outweighs them.
+const ROOM = (clampExpr) => `calc(${clampExpr} * min(1, var(--slide-scale, 1)) * var(--room-fit, 1))`;
 
 function InviteCorner({ invite }) {
   if (!invite || !invite.url) return null;
@@ -59,8 +66,9 @@ function InviteCorner({ invite }) {
   );
 }
 
-export default function AudienceSlide({ slide = null, hold = null, invite = null }) {
+export default function AudienceSlide({ slide = null, hold = null, invite = null, quiet = false }) {
   const showHold = !!hold || !slide;
+  const box = useRef(null);
 
   // Resolve any Scripture the slide CITES to its VERBATIM KJV text (from the sovereign
   // in-app corpus), so the room reads the Word directly, in context (Darrell 2026-07-19).
@@ -78,6 +86,8 @@ export default function AudienceSlide({ slide = null, hold = null, invite = null
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [citedKey]);
 
+  const fit = useFit(box, slide ? `${slide.id}|${slide.index}|${slide.title}|${slide.revealCount}|${slide.slideScale || ''}|${slide.smallScale || ''}|${cited.length}` : '', { clear: 0.16, own: true });
+  const top = Math.max(fit, 0.7 * Math.min(1, fit / 0.6)); // the title is never down to nothing: past seven tenths, everything shrinks together
   const soFar = (slide && !slide.refList && Array.isArray(slide.scripturesSoFar)) ? slide.scripturesSoFar : [];
   if (showHold) {
     return (
@@ -104,8 +114,10 @@ export default function AudienceSlide({ slide = null, hold = null, invite = null
       </>
     );
   }
+  if (slide.bare && slide.picture)
+    return <img src={slide.picture} alt={slide.title} data-testid="slide-bare" style={{ display: 'block', width: '100%', height: 'calc(100vh - var(--bare-less, 6vw))', objectFit: 'contain', objectPosition: 'top' }} />;
   return (
-    <div style={{ maxWidth: 'max(1400px, 94vw)', margin: '0 auto', width: '100%', display: 'flex', gap: 'clamp(20px, 3vw, 52px)', alignItems: 'flex-start' }}>
+    <div ref={box} data-testid="audience-slide" style={{ maxWidth: 'max(1500px, 96vw)', margin: '0 auto', width: '100%', display: 'flex', gap: 'clamp(16px, 2vw, 36px)', alignItems: 'flex-start', '--room-fit': top, '--small-fit': Math.min(1, fit / 0.6), '--small': slide.smallScale || 1 }}>
       <InviteCorner invite={invite} />
       <div style={{ flex: '1 1 auto', minWidth: 0 }}>
       {/* THE LESSON'S TITLE STAYS AT THE TOP, ON EVERY SLIDE (Darrell
@@ -125,8 +137,8 @@ export default function AudienceSlide({ slide = null, hold = null, invite = null
             color: '#CFC9BD',
             fontWeight: 600,
             lineHeight: 1.25,
-            marginBottom: 'clamp(10px, 1.2vw, 18px)',
-            paddingBottom: 'clamp(8px, 1vw, 14px)',
+            marginBottom: ROOM('clamp(6px, 0.8vw, 12px)'),
+            paddingBottom: ROOM('clamp(4px, 0.5vw, 8px)'),
             borderBottom: '1px solid #2A2620',
           }}
         >
@@ -134,7 +146,7 @@ export default function AudienceSlide({ slide = null, hold = null, invite = null
         </div>
       )}
 
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 'clamp(16px, 2vw, 28px)' }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: ROOM('clamp(6px, 0.8vw, 12px)') }}>
         {/* Generic position label (indexLabel) for any surface; falls back to the
             original "Week X of Y" if an older presenter posts the legacy shape. */}
         {(slide.indexLabel || slide.week) && (
@@ -149,17 +161,18 @@ export default function AudienceSlide({ slide = null, hold = null, invite = null
         )}
       </div>
 
-      <h1 style={{ fontSize: SLIDE_FS('clamp(36px, 6vw, 96px)'), fontWeight: 600, lineHeight: 1.03, letterSpacing: '-0.02em', margin: 0 }}>
+      <h1 style={{ fontSize: SLIDE_FS('clamp(32px, 5vw, 84px)'), fontWeight: 600, lineHeight: 1.05, letterSpacing: '-0.02em', margin: 0 }}>
         {slide.title}
       </h1>
 
       {(slide.lead || slide.bigIdea) && (
-        <p style={{ fontSize: SLIDE_FS('clamp(20px, 2.8vw, 42px)'), lineHeight: 1.3, marginTop: 'clamp(20px, 3vw, 40px)', marginBottom: 0 }}>
+        <p style={{ fontSize: SLIDE_FS('clamp(26px, 3.9vw, 66px)'), lineHeight: 1.22, marginTop: ROOM('clamp(10px, 1.3vw, 22px)'), marginBottom: 0 }}>
           {slide.lead || slide.bigIdea}
         </p>
       )}
 
-      {/* A picture the speaker brought (DR-2660). */}
+      {/* A picture or a video the speaker brought (DR-2660). */}
+      {slide.film?.src && <SlideFilm key={slide.film.src} film={slide.film} quiet={quiet} />}
       {slide.picture && (
         <img src={slide.picture} alt={slide.lead || slide.title || 'A picture from the speaker'} data-testid="slide-picture" style={{ display: 'block', maxWidth: '100%', maxHeight: '60vh', objectFit: 'contain', marginTop: 'clamp(16px, 2.4vw, 32px)', borderRadius: 8 }} />
       )}
@@ -177,35 +190,35 @@ export default function AudienceSlide({ slide = null, hold = null, invite = null
         if (shown.length === 0) return null;
         return React.createElement(
           slide.ordered ? 'ol' : 'ul',
-          { style: { listStyle: 'none', margin: 'clamp(20px, 2.8vw, 40px) 0 0', padding: 0, color: '#FAF8F4', display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 1.6vw, 22px)' } },
+          { style: { listStyle: 'none', margin: `${ROOM('clamp(10px, 1.3vw, 22px)')} 0 0`, padding: 0, color: '#FAF8F4', display: 'flex', flexDirection: 'column', gap: ROOM('clamp(5px, 0.6vw, 10px)') } },
           shown.map((pt, i) => (
             <li
               key={i}
               style={{
-                display: 'flex', alignItems: 'baseline', gap: 'clamp(12px, 1.4vw, 20px)',
+                display: 'flex', alignItems: 'baseline', gap: ROOM('clamp(10px, 1.1vw, 18px)'),
                 background: 'rgba(255,255,255,0.05)', borderLeft: '4px solid #C9D9A6', borderRadius: 8,
-                padding: 'clamp(12px, 1.5vw, 20px) clamp(14px, 1.8vw, 24px)',
+                padding: `${ROOM('clamp(4px, 0.5vw, 8px)')} ${ROOM('clamp(10px, 1.1vw, 18px)')}`,
               }}
             >
               {slide.ordered ? (
-                <span aria-hidden="true" style={{ flexShrink: 0, minWidth: '1.3em', color: '#C9D9A6', fontWeight: 700, fontFamily: '"JetBrains Mono", monospace', fontSize: SLIDE_FS('clamp(15px, 1.8vw, 26px)') }}>{i + 1}</span>
+                <span aria-hidden="true" style={{ flexShrink: 0, minWidth: '1.3em', color: '#C9D9A6', fontWeight: 700, fontFamily: '"JetBrains Mono", monospace', fontSize: SMALL_FS('clamp(20px, 2.8vw, 48px)') }}>{i + 1}</span>
               ) : (
-                <span aria-hidden="true" style={{ flexShrink: 0, marginTop: '0.5em', width: 'clamp(9px, 1vw, 15px)', height: 'clamp(9px, 1vw, 15px)', borderRadius: '50%', background: '#C9D9A6' }} />
+                <span aria-hidden="true" style={{ flexShrink: 0, alignSelf: 'center', width: ROOM('clamp(9px, 1vw, 16px)'), height: ROOM('clamp(9px, 1vw, 16px)'), borderRadius: '50%', background: '#C9D9A6' }} />
               )}
-              <span style={{ fontSize: SLIDE_FS('clamp(16px, 2vw, 30px)'), lineHeight: 1.3 }}>{pt}</span>
+              <span style={{ fontSize: SMALL_FS('clamp(22px, 3.1vw, 54px)'), lineHeight: 1.18 }}>{pt}</span>
             </li>
           )),
         );
       })()}
 
       {(slide.detail || slide.inApp) && (
-        <p style={{ fontSize: SLIDE_FS('clamp(16px, 2vw, 30px)'), lineHeight: 1.35, marginTop: 'clamp(18px, 2.4vw, 32px)', color: '#CFC9BD' }}>
+        <p style={{ fontSize: SMALL_FS('clamp(18px, 2.4vw, 40px)'), lineHeight: 1.35, marginTop: ROOM('clamp(10px, 1.3vw, 20px)'), color: '#CFC9BD' }}>
           <span style={{ color: '#C9D9A6', fontWeight: 600 }}>{slide.detailLabel || 'In the app'}: </span>{slide.detail || slide.inApp}
         </p>
       )}
 
       {slide.anchorRef && (
-        <p style={{ fontSize: SLIDE_FS('clamp(15px, 1.8vw, 26px)'), lineHeight: 1.35, marginTop: 'clamp(20px, 3vw, 40px)', color: '#C9D9A6' }}>
+        <p style={{ fontSize: SMALL_FS('clamp(18px, 2.4vw, 40px)'), lineHeight: 1.35, marginTop: ROOM('clamp(10px, 1.4vw, 22px)'), color: '#C9D9A6' }}>
           <strong>{slide.anchorRef}</strong>{slide.anchorTheme ? ` — ${slide.anchorTheme}` : ''}
         </p>
       )}
@@ -213,16 +226,16 @@ export default function AudienceSlide({ slide = null, hold = null, invite = null
       {/* Verbatim Scripture the room reads — each line is one reference + its KJV
           text (built from the fetched public-domain KJV; DR-0076). */}
       {slide.scripture && (
-        <div style={{ marginTop: 'clamp(20px, 3vw, 40px)', borderLeft: '3px solid #4A453D', paddingLeft: 'clamp(14px, 1.6vw, 22px)' }}>
+        <div style={{ marginTop: ROOM('clamp(10px, 1.4vw, 22px)'), borderLeft: '3px solid #4A453D', paddingLeft: 'clamp(14px, 1.6vw, 22px)' }}>
           {String(slide.scripture).split('\n').filter(Boolean).map((line, i) => (
-            <p key={i} style={{ fontSize: SLIDE_FS('clamp(15px, 1.9vw, 28px)'), lineHeight: 1.4, margin: i === 0 ? 0 : 'clamp(10px, 1.4vw, 18px) 0 0', color: '#FAF8F4', fontStyle: 'italic' }}>{line}</p>
+            <p key={i} style={{ fontSize: SMALL_FS('clamp(20px, 2.8vw, 48px)'), lineHeight: 1.26, margin: i === 0 ? 0 : `${ROOM('clamp(8px, 1vw, 14px)')} 0 0`, color: '#FAF8F4', fontStyle: 'italic' }}>{line}</p>
           ))}
         </div>
       )}
 
       {/* Everything we stood on, to write down: references in columns, whoever put them up (DR-2541). */}
       {slide.refList && (
-        <ul data-testid="slide-ref-list" style={{ listStyle: 'none', margin: 'clamp(20px, 3vw, 40px) 0 0', padding: 0, columnWidth: '11em', columnGap: '1.6em', fontSize: SLIDE_FS(slide.refList.length > 36 ? 'clamp(15px, 1.5vw, 26px)' : 'clamp(16px, 1.9vw, 30px)'), lineHeight: 1.45, color: '#C9D9A6' }}>
+        <ul data-testid="slide-ref-list" style={{ listStyle: 'none', margin: `${ROOM('clamp(10px, 1.4vw, 22px)')} 0 0`, padding: 0, columnWidth: '11em', columnGap: '1.6em', fontSize: SLIDE_FS(slide.refList.length > 36 ? 'clamp(15px, 1.5vw, 26px)' : 'clamp(16px, 1.9vw, 30px)'), lineHeight: 1.45, color: '#C9D9A6' }}>
           {refLines(slide.refList).map(({ text }) => <li key={text} style={{ breakInside: 'avoid' }}>{text}</li>)}
         </ul>
       )}
@@ -231,9 +244,9 @@ export default function AudienceSlide({ slide = null, hold = null, invite = null
           directly, in context (Darrell 2026-07-19). Reference labelled, verse italic;
           resolved from the sovereign KJV corpus, dropped if it doesn't resolve. */}
       {cited.length > 0 && (
-        <div style={{ marginTop: 'clamp(20px, 3vw, 40px)', borderLeft: '3px solid #C9D9A6', paddingLeft: 'clamp(14px, 1.6vw, 22px)' }}>
+        <div style={{ marginTop: ROOM('clamp(10px, 1.4vw, 22px)'), borderLeft: '3px solid #C9D9A6', paddingLeft: 'clamp(14px, 1.6vw, 22px)' }}>
           {cited.map((row, i) => (
-            <p key={row.ref} style={{ fontSize: SLIDE_FS('clamp(15px, 1.85vw, 27px)'), lineHeight: 1.4, margin: i === 0 ? 0 : 'clamp(12px, 1.6vw, 20px) 0 0', color: '#FAF8F4' }}>
+            <p key={row.ref} style={{ fontSize: SMALL_FS('clamp(20px, 2.8vw, 48px)'), lineHeight: 1.26, margin: i === 0 ? 0 : `${ROOM('clamp(8px, 1vw, 14px)')} 0 0`, color: '#FAF8F4' }}>
               <span style={{ color: '#C9D9A6', fontWeight: 700 }}>{row.ref} — </span>
               <span style={{ fontStyle: 'italic' }}>&ldquo;{row.text}&rdquo;</span>
             </p>

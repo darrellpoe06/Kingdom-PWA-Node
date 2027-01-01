@@ -50,7 +50,7 @@ import ScreenSides, { CleanControls, leaveWholeScreen, sideTapped, wholeScreen }
 import { addStood, leaveOut, withStood } from '../lib/word-stood.js';
 import WordPicker from './WordPicker.jsx';
 import { useMonitorChoice } from './ChooseMonitor.jsx';
-import { useSlideSize, sizeSays, SLIDE_SIZE_STEPS } from '../lib/slide-size.js';
+import { useSlideSize, useSmallWords, sizeSays, SLIDE_SIZE_STEPS, SMALL_STEPS } from '../lib/slide-size.js';
 import {
   FOLLOW_ALONG_ENABLED, makeFollowCode, createFollowBroadcaster, followLink,
 } from '../lib/follow-along-sync.js';
@@ -328,6 +328,9 @@ export default function Presenter({
   // Read by sendCurrent, which is a useCallback the size must not re-create.
   const slideScaleRef = useRef(slideSize.scale);
   slideScaleRef.current = slideSize.scale;
+  const [small, bumpSmall] = useSmallWords();
+  const smallRef = useRef(small);
+  smallRef.current = small;
 
   // THE SPEAKER'S PANEL FOLDS. On a phone the bar wrapped to three and four
   // rows because every control is always present; the essentials stay, the
@@ -465,13 +468,14 @@ export default function Presenter({
       ...base,
       ...(inviteCode ? { invite: { code: inviteCode, url: followLink(inviteCode) } } : {}),
       slideScale: slideScaleRef.current,
+      smallScale: smallRef.current,
     };
     // 1) the same-browser projector (BroadcastChannel)
     const ch = chRef.current;
     if (ch) { try { ch.postMessage(payload); } catch (e) { /* non-fatal */ } }
     // 2) the congregation on their OWN devices (Supabase Realtime), when live
     const f = followRef.current;
-    if (f) { try { if (blankRef.current) f.hold(); else f.publish({ ...payload, picture: null }); /* too big for the road to the phones (DR-2660) */ } catch (e) { /* non-fatal */ } }
+    if (f) { try { if (blankRef.current) f.hold(); else f.publish({ ...payload, picture: null, film: null }); /* too big for the road to the phones (DR-2660) */ } catch (e) { /* non-fatal */ } }
   }, [title, kicker]);
 
   // --- BroadcastChannel: own it, answer the audience's "ready" handshake ---
@@ -494,7 +498,7 @@ export default function Presenter({
   // slideSize.scale joins idx/age/reveal: the room's size is part of what the
   // second screen is showing, so a change to it re-sends at once rather than
   // waiting for the next slide (DR-0453).
-  useEffect(() => { sendCurrent(); }, [idx, age, reveal, slideSize.scale, word, wordMode, stood, sendCurrent]);
+  useEffect(() => { sendCurrent(); }, [idx, age, reveal, slideSize.scale, small, word, wordMode, stood, sendCurrent]);
 
   // If the projector window is closed (or the display unplugged), reflect it.
   useEffect(() => {
@@ -603,7 +607,7 @@ export default function Presenter({
     const payload = blankRef.current
       ? holdingSlide(title, kicker)
       : roomSlideRef.current({ idx: idxRef.current, age: ageRef.current, reveal: revealRef.current });
-    try { if (blankRef.current) followRef.current.hold(); else followRef.current.publish({ ...payload, picture: null }); } catch (e) { /* non-fatal */ }
+    try { if (blankRef.current) followRef.current.hold(); else followRef.current.publish({ ...payload, picture: null, film: null }); } catch (e) { /* non-fatal */ }
   }, [title, kicker, sendCurrent]);
 
   const stopFollow = useCallback(() => {
@@ -858,6 +862,18 @@ export default function Presenter({
         >
           A+
         </button>
+        {/* THE SMALLEST WORDS, BY THEMSELVES (DR-2660): the points and the verses. The title and the space stay as they are. */}
+        {!wordMode && ['−', '+'].map((sign, i) => {
+          const end = small === (i ? SMALL_STEPS.at(-1) : SMALL_STEPS[0]);
+          return (
+            <React.Fragment key={sign}>
+              {i === 1 && <span aria-live="polite" style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: '0.6875rem', color: '#CFC9BD', minWidth: 62, textAlign: 'center' }}>Small words {sizeSays(small)}</span>}
+              <button type="button" onClick={() => bumpSmall(i ? 1 : -1)} disabled={end} aria-label={`${i ? 'Bigger' : 'Smaller'} small words: the points and the verses`} style={{ ...chip(false), minWidth: 44, marginLeft: i ? 0 : 10, opacity: end ? 0.4 : 1 }}>
+                a{sign}
+              </button>
+            </React.Fragment>
+          );
+        })}
       </span>
     );
     return (
@@ -867,8 +883,8 @@ export default function Presenter({
             words for the room grow without the speaker's own panel growing
             with them. */}
         <div ref={stageRef} data-stage-box style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', padding: 'clamp(24px, 5vw, 72px)', overflowY: 'auto', ...slideSize.style }} data-wall={clean ? '' : undefined} onClick={(e) => go(sideTapped(e))} title="Tap to go on. Tap the left side to go back.">
-          <div id="presenter-slide"><AudienceSlide slide={cleanSlide && { ...cleanSlide, slideScale: slideSize.scale }} invite={followCode ? { code: followCode, url: followLink(followCode) } : null} /></div>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', padding: 'clamp(16px, 2.6vw, 44px)', overflowY: 'auto', ...slideSize.style }} data-wall={clean ? '' : undefined} onClick={(e) => go(sideTapped(e))} title="Tap to go on. Tap the left side to go back.">
+          <div id="presenter-slide"><AudienceSlide quiet={audienceState !== 'closed' && audienceState !== 'blocked'} slide={cleanSlide && { ...cleanSlide, slideScale: slideSize.scale, smallScale: small }} invite={followCode ? { code: followCode, url: followLink(followCode) } : null} /></div>
         </div>
         {clean ? <CleanControls onStep={go} onSize={(d) => slideSize.bump(d, stageRef.current)} size={sizeSays(slideSize.scale)} onShow={() => { setClean(false); leaveWholeScreen(); }} /> : <ScreenSides />}
         </div>
@@ -1216,7 +1232,7 @@ export default function Presenter({
                   the real content; the 0.5 scale halves it back to the visual
                   size, so the box still shows the slide at true 16:9 proportion. */}
               <div id="presenter-slide" style={{ position: 'absolute', top: 0, left: 0, width: '200%', height: 'auto', transform: 'scale(0.5)', transformOrigin: 'top left', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', padding: 'clamp(24px, 5vw, 72px)', boxSizing: 'border-box', color: '#FAF8F4', fontFamily: '"Fraunces", Georgia, serif' }}>
-                <AudienceSlide slide={previewSlide} />
+                <AudienceSlide quiet slide={previewSlide} />
               </div>
             </div>
           )}
