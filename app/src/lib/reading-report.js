@@ -8,8 +8,8 @@ import { testIntegrityKpis } from './test-integrity.js';
 
 /** Words a minute somebody of that age reads, eyes or aloud; a child is read to at 130. The adult figure is DR-1386's. */
 export const PACE = Object.freeze({ child: 130, youth: 170, teen: 200, adult: 238, senior: 200 });
-/** This share of the time the words need, and the lesson was given its time. A quick reader is not marked down. */
-export const ENOUGH_TIME = 0.5;
+/** A fast reader is a fast reader (Darrell 2027-01-01): only a pace nobody reads at (600 words a minute, DR-1386) is called too fast. */
+export const TOO_FAST_WPM = 600;
 /** A test this soon after the last lesson's test left no time to read: at the fastest pace we credit, 900 words need 90 seconds. */
 export const NO_TIME_MS = 90000;
 /** Two presses this close are one try. */
@@ -19,7 +19,7 @@ export const SITTING_GAP_MS = 30 * 60000;
 export const VERDICTS = Object.freeze({
   read: { label: 'Read it through', good: true },
   part: { label: 'Read part of it', good: false },
-  skim: { label: 'Skimmed it', good: false },
+  skim: { label: 'Too fast to have read it', good: false },
   answers: { label: 'Went to the answers', good: false },
   opened: { label: 'Opened it', good: false },
   unknown: { label: 'Reading not measured', good: null },
@@ -52,14 +52,12 @@ export function realTries(history = []) {
 }
 
 /** What the record adds up to: { key, why }. */
-export function verdictOf({ seconds = 0, listened = 0, need = 0, reached = 0, tries = [], rushedIn = false, evidence = false }) {
+export function verdictOf({ seconds = 0, listened = 0, need = 0, words = 0, reached = 0, tries = [], rushedIn = false, evidence = false }) {
   if (seconds > 0) {
-    const share = need > 0 ? seconds / need : null;
-    const time = need > 0 ? `${sayTime(seconds)} of about ${sayTime(need)}` : sayTime(seconds);
     if (need > 0 && listened >= need * 0.7) return { key: 'read', why: `heard ${sayTime(listened)} of it read aloud` };
-    if (reached >= 90) return share === null || share >= ENOUGH_TIME ? { key: 'read', why: time } : { key: 'skim', why: `reached the end in ${time}` };
-    if (reached >= 25) return { key: 'part', why: `${reached}% of it, in ${time}` };
-    return tries.length ? { key: 'answers', why: `took the test with ${reached}% read, in ${time}` } : { key: 'opened', why: `${reached}% read, in ${time}` };
+    if (reached >= 90) return seconds >= (words / TOO_FAST_WPM) * 60 ? { key: 'read', why: 'to the end' } : { key: 'skim', why: 'got to the end' };
+    if (reached >= 25) return { key: 'part', why: `${reached}% of it` };
+    return tries.length ? { key: 'answers', why: `took the test with ${reached}% of it read` } : { key: 'opened', why: `${reached}% of it read` };
   }
   const how = tries.map((t) => t.taken).filter((t) => t && Number.isFinite(t.readPct));
   const most = how.length ? Math.max(...how.map((t) => t.readPct)) : null;
@@ -92,7 +90,7 @@ export function readingReport(rows = [], days = [], { userId = null, titleOf = (
     const before = (t) => everyTry.filter((e) => e.lessonId !== r.lessonId && e.until <= ms(t.at)).pop();
     // Every day it was tested, it was tested with no time to read since the lesson before.
     const rushedIn = tries.length > 0 && tries.every((t) => before(t) && ms(t.at) - before(t).until < NO_TIME_MS);
-    const facts = { seconds: sum('seconds'), listened: sum('listened'), need, reached: Math.max(0, ...mine.map((d) => d.reached || 0)) };
+    const facts = { seconds: sum('seconds'), listened: sum('listened'), words, need, reached: Math.max(0, ...mine.map((d) => d.reached || 0)) };
     const verdict = verdictOf({ ...facts, tries, rushedIn, evidence: !!r.readEvidenceAt });
     const lastAt =
       [r.completedAt, tries.length ? tries[tries.length - 1].until : null, ...mine.map((d) => d.last_at)]

@@ -85,7 +85,7 @@ export default function LessonsReport({ userId, records, days }) {
         />
         <Figure
           n={report.lessons.filter((l) => l.verdict === 'skim').length}
-          label="skimmed"
+          label="too fast to have read it"
           on={by.verdict === 'skim'}
           onPick={() => tap({ verdict: 'skim' })}
         />
@@ -118,6 +118,11 @@ export default function LessonsReport({ userId, records, days }) {
             >
               {l.title}
             </a>
+            {/* The time first: it is what was asked. */}
+            <span className="block text-[0.8125rem] font-semibold text-[#1A1815]" data-testid="lesson-time">
+              {l.seconds ? sayTime(l.seconds) : 'Time not kept'}
+              {l.seconds && l.need ? <span className="font-normal">. It takes about {sayTime(l.need)} to read</span> : null}
+            </span>
             <span className={`block text-[0.8125rem] font-semibold ${tone(l.verdict)}`}>
               {VERDICTS[l.verdict].label}: <span className="font-normal">{l.why}</span>
             </span>

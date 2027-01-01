@@ -45,8 +45,10 @@ describe('what the record adds up to', () => {
   });
   it('time given, half of it, part of it, and none of it', () => {
     const need = 400;
-    expect(verdictOf({ seconds: 380, need, reached: 100 }).key).toBe('read');
-    expect(verdictOf({ seconds: 60, need, reached: 100 }).key).toBe('skim');
+    expect(verdictOf({ seconds: 380, need, words: 900, reached: 100 }).key).toBe('read');
+    // A fast reader is a fast reader: three times the usual pace is still reading.
+    expect(verdictOf({ seconds: 130, need, words: 900, reached: 100 }).key).toBe('read');
+    expect(verdictOf({ seconds: 60, need, words: 900, reached: 100 }).key).toBe('skim');
     expect(verdictOf({ seconds: 200, need, reached: 50 }).key).toBe('part');
     expect(verdictOf({ seconds: 30, need, reached: 5, tries: [{}] }).key).toBe('answers');
     expect(verdictOf({ seconds: 30, need, reached: 5 }).key).toBe('opened');
