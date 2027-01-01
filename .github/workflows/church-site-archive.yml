@@ -79,7 +79,7 @@ jobs:
           python3 infra/nas-church-archive/church_calendar_reads.py --selftest
 
   witness:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && !startsWith(github.event.inputs.mode, 'x')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -98,3 +98,9 @@ jobs:
           name: flyers-${{ inputs.mode }}
           path: ${{ runner.temp }}/archive
           retention-days: 1
+
+      - name: Print them, locked
+        if: always()
+        run: |
+          sudo apt-get install -y -q tesseract-ocr imagemagick >/dev/null 2>&1
+          bash probe-print.sh "$RUNNER_TEMP/archive"
