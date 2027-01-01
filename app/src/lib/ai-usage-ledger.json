@@ -14222,6 +14222,21 @@
       "notes": "No token meter in this session; tokens and cost are null."
     },
     {
+      "id": "dr-2658-reader-never-waits",
+      "date": "2027-01-01",
+      "task": "The reader never waits",
+      "drs": [
+        "DR-2658"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "ll661-life-eternal",
       "date": "2026-12-26",
       "task": "L661 This Is Life Eternal, from Darrell's spoken word",
