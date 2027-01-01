@@ -41,8 +41,8 @@ Nobody has to count the room before the first movie night.
 | Every surface | The office's room, the seat map on a phone and a computer, who is coming | done |
 | Every person | Whoever runs the night sees the limit; a visitor sees the seats | done |
 | Not in the app yet | People coming for any open seat are counted against 903 on the list, and not stopped | open: we turn nobody away in the app; re-review: 2027-01-08 |
-| Not in the app before | The way most people come in. Darrell marked it on the picture: the main doors at the back on both sides, under the balcony. He also marked a door on each side wall and said all doors lead out to the restrooms; a restroom is drawn at each corner, from his words here and on 2026-06-16 (`ChurchObservation.jsx`) | closed here |
-| Not in the app yet | No plan or picture of the restrooms was found in the repository, the database's files or his Drive, so the corner spots show about where they are, and which are men's or women's is not said | open: Darrell; re-review: 2027-01-08 |
+| Not in the app before | The way most people come in. Darrell marked it on the picture: the main doors at the back on both sides, under the balcony. He also marked a door on each side wall and said all doors lead out to the restrooms; the front two restrooms are outside the side doors, where he marked them ("The restrooms are not out the back of this actual stage"), and two are at the back, from his words on 2026-06-16 (`ChurchObservation.jsx`) | closed here |
+| Not in the app yet | No plan or picture of the restrooms was found in the repository, the database's files or his Drive, so the two at the back show about where they are, and which are men's or women's is not said | open: Darrell; re-review: 2027-01-08 |
 | What was already there | Typing rows, closing a seat, wheelchair spaces | kept |
 | What could be lost | A seat somebody holds: no night was saved yet | none |
 | Every road in | A new night | done |

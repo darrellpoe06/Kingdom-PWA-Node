@@ -379,9 +379,17 @@ describe('the sanctuary is drawn as it looks (DR-2614)', () => {
     const main = plan.around.filter((o) => o.words === 'Main doors');
     expect(main.map((o) => Math.sign(o.x + o.w / 2))).toEqual([-1, 1]);
     for (const o of main) expect(o.y).toBeGreaterThan(lowest);
-    // Three doors on each side, a restroom at each corner, and nothing drawn on a chair.
+    // Three doors on each side, the restrooms, and nothing drawn on a chair.
     expect(plan.around.filter((o) => o.is === 'door')).toHaveLength(6);
-    expect(plan.around.filter((o) => o.words === 'Restrooms').map((o) => `${Math.sign(o.x + 1)} ${Math.sign(o.y)}`).sort()).toEqual(['-1 -1', '-1 1', '1 -1', '1 1']);
+    const rest = plan.around.filter((o) => o.words === 'Restrooms');
+    expect(rest).toHaveLength(4);
+    // The front two are outside the side doors, farther from the middle than the door and beside it, never behind the platform.
+    const beside = plan.around.filter((o) => o.words === 'Door' && o.turn);
+    rest.slice(0, 2).forEach((r, k) => {
+      expect(Math.abs(r.x + r.w / 2)).toBeGreaterThan(Math.abs(beside[k].x + beside[k].w / 2));
+      expect(r.y < beside[k].y + beside[k].h && r.y + r.h > beside[k].y).toBe(true);
+      expect(r.y).toBeGreaterThan(plan.around.find((o) => o.is === 'floor').y + 5.4);
+    });
     for (const o of plan.around) {
       expect(seats.some((s) => s.x > o.x - 0.5 && s.x < o.x + o.w + 0.5 && s.y > o.y - 0.5 && s.y < o.y + o.h + 0.5), o.words || o.is).toBe(false);
     }
