@@ -41,6 +41,7 @@ describe('every Church sub-tab survives the redesign', () => {
       'bus',
       'youth',
       'program',
+      'calendar', // DR-2618
       'posts',
       'learn',
       'institute',

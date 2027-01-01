@@ -20,7 +20,7 @@ vi.mock('../lib/church-instance.js', () => ({ churchInstanceId: async () => 'chu
 vi.mock('../lib/bus-ministry-sync.js', async (real) => ({ ...(await real()), saveScheduleRow: async (r) => (db.saved.push(r), { saved: true }) }));
 import { SchedulePanel } from '../components/BusMinistry.jsx';
 import BeingGiven from '../components/clothes/BeingGiven.jsx';
-import { setPickup, whereItIs } from '../lib/clothes-giving.js';
+import { planWords, setMeet } from '../lib/clothes-giving.js';
 import { dropTime, whereElse } from '../lib/serving.js';
 import { messageWords } from '../../functions/api/rental-alert.js';
 
@@ -111,20 +111,22 @@ describe('a pickup', () => {
     pictures: [],
   };
   it('has a day and a time, and the giver is told and can read it', async () => {
-    const io = { lookAt: async () => ({}), setPickup: vi.fn(async () => ({ ok: true })) };
+    const io = { lookAt: async () => ({}), setMeet: vi.fn(async () => ({ ok: true })) };
     await act(async () => root.render(<BeingGiven gifts={[gift]} io={io} run={(go) => go()} />));
-    expect(button(/Set the pickup/).disabled).toBe(true);
+    await press(button(/Choose a day and place/));
+    expect(button(/Ask if that works/).disabled).toBe(true);
     await set(el.querySelector('input[type=date]'), '2027-01-09');
     await set(el.querySelector('input[type=time]'), '14:00');
-    await press(button(/Set the pickup/));
-    expect(io.setPickup).toHaveBeenCalledWith('g1', '2027-01-09', '14:00');
-    await setPickup('g1', '2027-01-09', '14:00');
+    await press(button(/Ask if that works/));
+    const plan = { day: '2027-01-09', clock: '14:00', where: '' };
+    expect(io.setMeet).toHaveBeenCalledWith('g1', plan);
+    await setMeet('g1', plan);
     await new Promise((r) => setTimeout(r, 0));
     expect(rang).toEqual([{ kind: 'clothes', key: 'g1' }]);
-    expect(whereItIs({ ...gift, pickup_at: '2027-01-09T20:00:00Z' })).toContain('We are coming for it Saturday, January 9 at 2:00 PM.');
+    expect(planWords({ ...gift, pickup_at: '2027-01-09T20:00:00Z' })).toContain('Pickup: Saturday, January 9 at 2:00 PM.');
   });
-  it('is not asked about when they are bringing it', async () => {
+  it('is called a drop-off when they are bringing it', async () => {
     await act(async () => root.render(<BeingGiven gifts={[{ ...gift, how: 'dropped_off' }]} io={{ lookAt: async () => ({}) }} run={() => {}} />));
-    expect(button(/pickup/)).toBeUndefined();
+    expect(el.textContent).toContain('No day yet for the drop-off.');
   });
 });

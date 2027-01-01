@@ -2,13 +2,14 @@
 // Deacon Clarence Smith can then approve that they did receive what the person put in there."
 import React, { useCallback, useEffect, useState } from 'react';
 import * as giving from '../../lib/clothes-giving.js';
-import { WHO_FOR, dayWords } from '../../lib/clothes-ministry.js';
-import { churchDateKey } from '../../lib/home-week.js';
+import { WHO_FOR } from '../../lib/clothes-ministry.js';
 import { BTN, CARD, FIELD, MAIN } from '../wall/wall-look.js';
 import ClothesPictures from './ClothesPictures.jsx';
+import MeetPlan, { PlanFields } from './MeetPlan.jsx';
+import WriteTo from './WriteTo.jsx';
 import { LABEL } from './PersonForm.jsx';
 
-const EMPTY = { what: '', who_for: 'anyone', size: '', how_many: '1', how: 'dropped_off', note: '', shown: 'church-first' };
+const EMPTY = { what: '', who_for: 'anyone', size: '', how_many: '1', how: 'dropped_off', note: '', shown: 'church-first', day: '', clock: '', where: '' };
 const pick = (all) =>
   Object.entries(all).map(([k, w]) => (
     <option key={k} value={k}>
@@ -16,17 +17,19 @@ const pick = (all) =>
     </option>
   ));
 
-export default function GiveClothes({ io = giving, signedIn, onSignIn }) {
+export default function GiveClothes({ io = giving, signedIn, onSignIn, onGiven }) {
   const [t, setT] = useState(EMPTY);
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
   const [mine, setMine] = useState([]);
   const [looks, setLooks] = useState({});
+  const [write, setWrite] = useState({ people: [] });
   const read = useCallback(async () => {
     const got = await io.myGifts();
     if (!got) return;
     setMine(got);
+    if (got.length) io.whoToWrite?.().then((w) => w && setWrite(w));
     setLooks(await io.lookAt(got.flatMap((g) => g.pictures || [])));
   }, [io]);
   useEffect(() => {
@@ -48,13 +51,22 @@ export default function GiveClothes({ io = giving, signedIn, onSignIn }) {
     e.preventDefault();
     setBusy(true);
     setSaid('');
-    const r = await io.offerClothes({ ...t, what: t.what.trim(), size: t.size.trim(), note: t.note.trim(), how_many: many }, files);
+    const r = await io.offerClothes({ ...t, what: t.what.trim(), size: t.size.trim(), note: t.note.trim(), where: t.where.trim(), how_many: many }, files);
     setBusy(false);
     if (!r.ok) return setSaid(giving.whyNot(r.why));
     setT((x) => ({ ...EMPTY, how: x.how, shown: x.shown }));
     setFiles([]);
-    setSaid('Thank you. The clothes ministry has it. You will be told when it comes.');
+    setSaid('Thank you. The clothes ministry is told. Your clothes are just below, with the day you put them in, and you can message the ministry there.');
+    onGiven?.();
     return read();
+  };
+  /** Do one thing to something I gave, say how it went, and read it again. */
+  const run = async (go, done) => {
+    const r = await go();
+    await read();
+    setSaid(r.ok ? done : giving.whyNot(r.why));
+    onGiven?.();
+    return r;
   };
   return (
     <section className={`${CARD} space-y-3 text-[#1A1815]`} aria-label="Give clothes" data-testid="give-clothes">
@@ -88,15 +100,18 @@ export default function GiveClothes({ io = giving, signedIn, onSignIn }) {
           </label>
         </div>
         <label className={LABEL}>
-          Anything to know
-          <input
+          Tell us about it
+          <textarea
             className={`${FIELD} focus:outline`}
+            rows={3}
             value={t.note}
             maxLength={600}
-            placeholder="Clean, needs a button. I can come Sunday."
+            placeholder="Black, warm, clean. Needs one button."
             onChange={set('note')}
           />
         </label>
+        <PlanFields plan={t} set={set} how={t.how} />
+        <p className="text-sm">You do not have to know the day yet. You can choose it later, or talk it over with the clothes ministry.</p>
         <fieldset className="space-y-1">
           <legend className={LABEL}>Who may choose it?</legend>
           {Object.entries(giving.SHOWN).map(([k, w]) => (
@@ -107,7 +122,7 @@ export default function GiveClothes({ io = giving, signedIn, onSignIn }) {
           ))}
           <p className="text-sm">In the store people see the pictures and what it is. They do not see your name or what you write to us.</p>
         </fieldset>
-        <button type="submit" className={`${MAIN} focus:outline`} disabled={busy || !t.what.trim() || many < 1 || many > 500}>
+        <button type="submit" className={`${MAIN} focus:outline`} disabled={busy || !t.what.trim() || many < 1 || many > 500 || !t.day !== !t.clock}>
           {busy ? 'Sending…' : 'I am giving this'}
         </button>
       </form>
@@ -123,9 +138,11 @@ export default function GiveClothes({ io = giving, signedIn, onSignIn }) {
                 <p>
                   <strong>
                     {g.what} ({g.how_many})
-                  </strong>{' '}
-                  · {dayWords(churchDateKey(new Date(g.offered_at)))}
+                  </strong>
+                  {g.size ? `, size ${g.size}` : ''}
                 </p>
+                <p className="text-sm">You put it in {giving.pickupWords(g.offered_at)}</p>
+                {g.note && <p className="text-sm">{g.note}</p>}
                 <p>{giving.whereItIs(g)}</p>
                 {g.answer_note && <p>They wrote: {g.answer_note}</p>}
                 <div className="flex flex-wrap gap-2 mt-2">
@@ -141,6 +158,16 @@ export default function GiveClothes({ io = giving, signedIn, onSignIn }) {
                     ) : null
                   )}
                 </div>
+                {g.status === 'offered' && (
+                  <div className="mt-2">
+                    <MeetPlan g={g} io={io} run={run} other="the clothes ministry" mine />
+                  </div>
+                )}
+                {(g.status === 'offered' || write.people.length > 0) && (
+                  <div className="mt-2">
+                    <WriteTo people={write.people} church={write.church} about={`About the ${g.what} I am giving: `} />
+                  </div>
+                )}
                 {g.status === 'offered' && (
                   <button
                     type="button"
