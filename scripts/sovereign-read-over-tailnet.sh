@@ -384,28 +384,8 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  # Probe: every tenant's own calendar asked as that tenant; counts only, nothing written. Sealed.
-  echo "---WALLS---"
-  psql_q "DO \$w\$
-DECLARE p record; n int; own int; far int; rows int; apps int; homes int; jobs int; out text := ''; cal jsonb; lbl text[]; i int := 0;
-BEGIN
-  FOR p IN SELECT u, array_agg(DISTINCT t) ts, bool_or(tenant) tenant FROM (SELECT tenant_user_id u, id t, true tenant FROM public.rental_tenancies WHERE tenant_user_id IS NOT NULL UNION ALL SELECT member_user_id, tenancy_id, false FROM public.tenancy_household WHERE active AND member_user_id IS NOT NULL) x GROUP BY u LOOP
-    i := i + 1;
-    SELECT array_agg(DISTINCT btrim(concat_ws(' ', nullif(property_label,''), nullif(unit_label,'')))) INTO lbl FROM public.rental_tenancies t WHERE NOT t.id = ANY(p.ts) AND btrim(concat_ws(' ', property_label, unit_label)) <> '' AND NOT EXISTS (SELECT 1 FROM public.rental_tenancies m WHERE m.id = ANY(p.ts) AND btrim(concat_ws(' ', nullif(m.property_label,''), nullif(m.unit_label,''))) = btrim(concat_ws(' ', nullif(t.property_label,''), nullif(t.unit_label,''))));
-    PERFORM set_config('request.jwt.claims', json_build_object('sub', p.u, 'role', 'authenticated')::text, true); PERFORM set_config('role', 'authenticated', true);
-    cal := public.calendar_things('2026-07-01', '2027-12-31') -> 'things';
-    SELECT count(*) INTO own FROM jsonb_array_elements(cal) x WHERE x->>'kind' IN ('rent','lease','work','paper','application','stay');
-    SELECT count(*) INTO far FROM jsonb_array_elements(cal) x WHERE x->>'kind' IN ('rent','lease','work','paper','application','stay') AND EXISTS (SELECT 1 FROM unnest(lbl) l WHERE x->>'title' LIKE '%: ' || l);
-    SELECT (SELECT count(*) FROM public.rental_tenancies WHERE NOT id = ANY(p.ts)) + (SELECT count(*) FROM public.rent_records WHERE NOT coalesce(tenancy_id = ANY(p.ts), false)) + (SELECT count(*) FROM public.property_documents WHERE NOT coalesce(tenancy_id = ANY(p.ts), false)) + (SELECT count(*) FROM public.tenant_messages WHERE NOT tenancy_id = ANY(p.ts)) INTO rows;
-    SELECT count(*) INTO jobs FROM public.tenant_maintenance_requests WHERE NOT coalesce(tenancy_id = ANY(p.ts), false);
-    SELECT count(*) INTO apps FROM public.rental_applications; SELECT count(*) INTO homes FROM public.rentals;
-    PERFORM set_config('role', 'none', true);
-    out := out || format('person %s %s | on the calendar %s | of another home %s | others rows %s | others jobs %s | applications %s | homes list %s | team roles %s | grants %s', i, CASE WHEN p.tenant THEN 'tenant' ELSE 'household' END, own, far, rows, jobs, apps, homes,
-      coalesce((SELECT string_agg(m.role || '@' || s.instance_type, ',') FROM public.instance_members m JOIN public.instances s ON s.id = m.instance_id WHERE m.user_id = p.u AND EXISTS (SELECT 1 FROM public.rental_tenancies t WHERE t.instance_id = s.id)), 'none'),
-      (SELECT count(*) FROM public.delegated_capabilities d WHERE d.grantee_user_id = p.u AND d.setting = 'allow')) || E'\n';
-  END LOOP;
-  PERFORM set_config('probe.out', 'people ' || i || E'\n' || out, true);
-END \$w\$; SELECT current_setting('probe.out')"
+  echo "---DAYS---"
+  psql_q "SELECT o.week_of||' | '||o.title||' | rep='||coalesce(to_jsonb(o)->>'repeats','')||' | pic='||coalesce(to_jsonb(o)->>'picture_path', to_jsonb(o)->>'picture_site','-')||' | off='||(to_jsonb(o)->>'off_at' IS NOT NULL)||' | skips='||coalesce(to_jsonb(o)->>'skips','')||' | '||left(coalesce(o.detail,''),90) FROM public.ministry_ops o WHERE o.ministry='calendar' ORDER BY o.week_of"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
