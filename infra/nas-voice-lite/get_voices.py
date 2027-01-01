@@ -127,13 +127,15 @@ def main():
         return None
     try:
         new, here, problems = keep(shelf(url, key), FOLDER)
-    except Exception as e:  # tried again next cycle; the reason is said, never the key
-        print("  voices: the shelf did not answer (%s)" % type(e).__name__)
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+    ) as e:  # tried again next cycle; the reason is said, never the key
+        print(f"  voices: the shelf did not answer ({type(e).__name__})")
         return None
-    print(
-        "  voices: %d new, %d of 12 here%s"
-        % (new, here, "; " + "; ".join(problems) if problems else "")
-    )
+    wrong = "; " + "; ".join(problems) if problems else ""
+    print(f"  voices: {new} new, {here} of 12 here{wrong}")
     return None
 
 

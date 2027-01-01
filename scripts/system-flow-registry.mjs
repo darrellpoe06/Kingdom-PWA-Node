@@ -2779,11 +2779,11 @@ const NODES = [
     id: 'house-picks-up-our-voices', name: 'The house picks up the family’s voices (DR-2624)',
     purpose: 'Each cycle the house reads its own private shelf and keeps any of the twelve voices it does not have yet, each checked by its fingerprint.',
     reads: [{ res: 'db:house_files', token: 'house_files' }],
-    writes: [], seeds: ['voice-lite'],
+    writes: [{ res: 'nas:family-voices', token: '.npy' }], seeds: ['voice-lite'],
   }),
   rider('service:voice-lite', 'infra/nas-voice-lite/voice_lite_server.py', {
     id: 'voice-lite', name: 'NAS audio voice (Piper)', purpose: 'Speaks a paragraph as a real audio clip on the NAS CPU, so the stand-in voice keeps playing in the background (DR-0627).',
-    reads: [{ res: 'nas:services', file: 'infra/nas-loops/services.json', token: 'voice-lite' }], writes: [{ res: 'http:voice-lite', token: '/voice-lite' }], seeds: ['reader-audio-voice'],
+    reads: [{ res: 'nas:services', file: 'infra/nas-loops/services.json', token: 'voice-lite' }, { res: 'nas:family-voices', token: '.npy' }], writes: [{ res: 'http:voice-lite', token: '/voice-lite' }], seeds: ['reader-audio-voice'],
   }),
   wf('voice-lite-probe.yml', {
     id: 'voice-lite-probe', name: 'Voice-lite probe (a real clip, end to end)', purpose: 'Asks /voice-lite for a paragraph the way the app does and keeps the clip.',
