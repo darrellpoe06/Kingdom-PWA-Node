@@ -226,11 +226,11 @@ def read_calendar(now):
 def main():
     utc = datetime.now(UTC)
     things = read_calendar(chicago(utc))
-    held, why = settle(STATE, things, utc)
+    held, _ = settle(STATE, things, utc)
+    # Its reason stays in the stamp on the NAS: this line is read in public.
     print(
-        "service-hold: {} ({}; calendar {})".format(
+        "service-hold: {} (calendar {})".format(
             "HELD" if held else "free",
-            why,
             "read" if things is not None else "NOT READ",
         )
     )
