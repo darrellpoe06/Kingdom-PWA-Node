@@ -114,6 +114,19 @@ describe('on the screen', () => {
     expect(client.rpc.mock.calls).toEqual([['family_lesson_days_set', { p_user: 'k', p_on: true, p_starts: '2027-01-01', p_cents: 500 }]]);
     await done();
   });
+  it('PROVEN TO CATCH: changing the dollars never moves the day a child began', async () => {
+    client.rpc.mockClear();
+    const two = [kid(), kid({ user_id: 'j', name: 'Other Test', starts: '2026-11-07' })];
+    const { box, done } = await show({
+      today: '2027-01-01',
+      can_change: true,
+      people: two,
+      family: two.map((p) => ({ user_id: p.user_id, name: p.name, child: true })),
+    });
+    await act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent === 'Save').click());
+    expect(client.rpc.mock.calls.map((c) => c[1].p_starts)).toEqual(['2026-12-28', '2026-11-07']);
+    await done();
+  });
   it('PROVEN TO CATCH: nobody outside a family, and nobody in a family that has not begun, sees it', async () => {
     for (const d of [null, { today: '2027-01-01', can_change: false, people: [], family: null }]) {
       const { box, done } = await show(d);

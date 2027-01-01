@@ -182,12 +182,17 @@ function SetUp({ got, act, busy }) {
   const [pick, setPick] = useState(
     () => new Set(got.people.length ? got.people.map((p) => p.user_id) : (got.family || []).filter((m) => m.child).map((m) => m.user_id))
   );
-  const [starts, setStarts] = useState(got.people[0]?.starts || got.today);
+  const [starts, setStarts] = useState(got.today);
   const [amount, setAmount] = useState(String((got.people[0]?.cents ?? 500) / 100));
   const save = async () => {
     for (const m of got.family || []) {
       if (!pick.has(m.user_id) && !on.has(m.user_id)) continue;
-      const r = await setLessonDays({ user: m.user_id, on: pick.has(m.user_id), starts, cents: Math.round(Number(amount) * 100) });
+      const r = await setLessonDays({
+        user: m.user_id,
+        on: pick.has(m.user_id),
+        starts: on.get(m.user_id)?.starts || starts,
+        cents: Math.round(Number(amount) * 100),
+      });
       if (r.error) return r;
     }
     return {};
@@ -225,7 +230,7 @@ function SetUp({ got, act, busy }) {
       </fieldset>
       <div className="flex flex-wrap items-end gap-2 mt-2">
         <label className={`${SMALL} flex flex-col`}>
-          Counting from
+          {got.people.length ? 'Anybody added counts from' : 'Counting from'}
           <input
             type="date"
             value={starts}
