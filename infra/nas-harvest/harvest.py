@@ -10,6 +10,7 @@ found. It asks nothing outside this house and uses no AI.
 Brakes (DR-0248): a wall clock (WALL_S) and a page size; the clock above holds
 the lock. When nothing is owed it is one question and nothing else.
 """
+
 import json
 import os
 import subprocess
@@ -25,15 +26,29 @@ PAGE = 8
 
 
 def ask_node(node, args, body=None, timeout=90):
-    r = subprocess.run([node, os.path.join(HERE, "harvest.mjs")] + args, input=body, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+    r = subprocess.run(
+        [node, os.path.join(HERE, "harvest.mjs")] + args,
+        input=body,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=timeout,
+    )
     if r.returncode != 0:
         raise RuntimeError("harvest.mjs: " + r.stderr.decode("utf-8", "ignore")[-400:])
     return r.stdout.decode("utf-8")
 
 
 def rpc(url, key, name, args, timeout=60):
-    req = urllib.request.Request(url + "/rest/v1/rpc/" + name, data=json.dumps(args).encode("utf-8"), method="POST")
-    for k, v in (("apikey", key), ("Authorization", "Bearer " + key), ("Content-Type", "application/json")):
+    req = urllib.request.Request(
+        url + "/rest/v1/rpc/" + name,
+        data=json.dumps(args).encode("utf-8"),
+        method="POST",
+    )
+    for k, v in (
+        ("apikey", key),
+        ("Authorization", "Bearer " + key),
+        ("Content-Type", "application/json"),
+    ):
         req.add_header(k, v)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8") or "null")
@@ -49,7 +64,9 @@ def run(call, read, rules, wall_s=WALL_S, now=time.time):
             return done, False
         ids = [o["video_id"] for o in owed]
         if ids == last:  # kept, and still owed: stop and say so, never go round
-            raise RuntimeError("the same %d services came back after they were kept" % len(ids))
+            raise RuntimeError(
+                "the same %d services came back after they were kept" % len(ids)
+            )
         last = ids
         done += call("service_harvest_keep", {"p_rows": read(owed)})
     return done, True
@@ -66,14 +83,29 @@ def main():
     node = os.environ.get("NODE", "node")
     rules = int(ask_node(node, ["--rules"]))
     try:
-        done, more = run(lambda n, a: rpc(url, key, n, a), lambda owed: json.loads(ask_node(node, [], json.dumps(owed).encode("utf-8"))), rules)
+        done, more = run(
+            lambda n, a: rpc(url, key, n, a),
+            lambda owed: json.loads(
+                ask_node(node, [], json.dumps(owed).encode("utf-8"))
+            ),
+            rules,
+        )
     except urllib.error.HTTPError as e:
         if e.code == 404:
             print("harvest: the database has not taken 0495 yet; next cycle")
             return 0
-        print("harvest: the database answered %s: %s" % (e.code, e.read().decode("utf-8", "ignore")[:300]))
+        print(
+            "harvest: the database answered %s: %s"
+            % (e.code, e.read().decode("utf-8", "ignore")[:300])
+        )
         return 1
-    print("harvest: %d services read%s" % (done, "; more next cycle" if more else "; every service with words has been read"))
+    print(
+        "harvest: %d services read%s"
+        % (
+            done,
+            "; more next cycle" if more else "; every service with words has been read",
+        )
+    )
     return 0
 
 

@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 459,
+    "tables": 460,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -3050,6 +3050,12 @@
       "definedIn": "infra/supabase/migrations-auto/0063-sermon-engagement.sql",
       "rls": true,
       "policies": 4
+    },
+    {
+      "table": "service_moments",
+      "definedIn": "infra/supabase/migrations-auto/0495-the-harvest-comes-from-our-own-words.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "service_offerings",

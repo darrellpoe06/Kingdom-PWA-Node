@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """The house reads its own services (DR-2650): what is owed is read once, by the app's own rules, and it stops on its clock."""
+
 import json
 import os
 import shutil
@@ -37,19 +38,47 @@ class Harvest(unittest.TestCase):
             t[0] += 60
             return 1
 
-        self.assertEqual(harvest.run(call, lambda o: o, 1, wall_s=100, now=lambda: t[0]), (2, True))
+        self.assertEqual(
+            harvest.run(call, lambda o: o, 1, wall_s=100, now=lambda: t[0]), (2, True)
+        )
 
     def test_never_goes_round(self):
         with self.assertRaises(RuntimeError):
-            harvest.run(lambda n, a: [{"video_id": "a"}] if n == "service_harvest_owed" else 1, lambda o: o, 1)
+            harvest.run(
+                lambda n, a: [{"video_id": "a"}] if n == "service_harvest_owed" else 1,
+                lambda o: o,
+                1,
+            )
 
     @unittest.skipUnless(shutil.which("node"), "no node here")
     def test_the_apps_own_rules_read_it_on_this_machine(self):
         node = shutil.which("node")
         self.assertGreaterEqual(int(harvest.ask_node(node, ["--rules"])), 1)
-        words = [[i * 10, "and the people had a mind to work"] for i in range(20)] + [[300, "turn with me to Nehemiah chapter 6 verse 3"]]
-        out = json.loads(harvest.ask_node(node, [], json.dumps([{"instance_id": "i", "video_id": "v", "words_at": "x", "segments": words, "text": "", "songs": 0}]).encode()))
-        self.assertIn({"k": "scripture", "at": 300, "w": "Nehemiah 6:3", "ref": "Nehemiah 6:3"}, out[0]["moments"])
+        words = [[i * 10, "and the people had a mind to work"] for i in range(20)] + [
+            [300, "turn with me to Nehemiah chapter 6 verse 3"]
+        ]
+        out = json.loads(
+            harvest.ask_node(
+                node,
+                [],
+                json.dumps(
+                    [
+                        {
+                            "instance_id": "i",
+                            "video_id": "v",
+                            "words_at": "x",
+                            "segments": words,
+                            "text": "",
+                            "songs": 0,
+                        }
+                    ]
+                ).encode(),
+            )
+        )
+        self.assertIn(
+            {"k": "scripture", "at": 300, "w": "Nehemiah 6:3", "ref": "Nehemiah 6:3"},
+            out[0]["moments"],
+        )
         self.assertEqual(out[0]["harvests"]["songs"]["status"], "na")
 
     def test_the_road_ends_well_when_there_is_no_node(self):
