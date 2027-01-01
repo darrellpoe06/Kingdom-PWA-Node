@@ -108,7 +108,10 @@ export function readThing(raw = {}) {
     ({ day, clock } = onTheWall(raw.starts_at));
     const end = raw.ends_at ? onTheWall(raw.ends_at) : raw.minutes ? onTheWall(new Date(Date.parse(raw.starts_at) + raw.minutes * 60000).toISOString()) : null;
     if (end?.day === day) clockTo = end.clock;
-    else if (end?.day) last = end.day;
+    else if (end?.day) {
+      last = end.day;
+      if (sameNight({ day, last, clock, clockTo: end.clock })) clockTo = end.clock;
+    }
   }
   if (raw.detail !== undefined) {
     const d = decodeDetail(raw.detail);
@@ -167,9 +170,14 @@ const DAYS = { daily: 1, weekly: 7, biweekly: 14 };
 const MONTHS = { monthly: 1, quarterly: 3, 'semi-annual': 6, biannual: 6, semiannual: 6, annual: 12, yearly: 12, biennial: 24 };
 const between = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
 
+// A service that runs past midnight belongs to the night it began, not to the next day (the New Year's Eve service stood on
+// January 1 as if it were tonight). Over by 6 in the morning is the same night; longer than that is on both days.
+const sameNight = (t) => !!t.last && between(t.day, t.last) === 1 && !!t.clock && !!t.clockTo && t.clockTo < t.clock && t.clockTo <= '06:00';
+
 /** Each time a thing happens from one day through another: [{ ...thing, on, ends }]. */
 export function occurrences(thing, from, to) {
-  const span = thing.last ? between(thing.day, thing.last) : 0;
+  const last = sameNight(thing) ? '' : thing.last;
+  const span = last ? between(thing.day, last) : 0;
   const stop = thing.until && thing.until < to ? thing.until : to;
   const step = DAYS[thing.repeats] || 0;
   const months = MONTHS[thing.repeats] || 0;
@@ -180,7 +188,7 @@ export function occurrences(thing, from, to) {
   };
   if (!step && !months) {
     if (thing.day <= to) {
-      const ends = thing.last || thing.day;
+      const ends = last || thing.day;
       if (ends >= from) out.push({ ...thing, on: thing.day, ends });
     }
     return out;
@@ -352,7 +360,7 @@ export function blocksOf(list, day) {
   };
   for (const o of list.filter((x) => x.on === day && x.clock).sort(byWhen)) {
     const from = minutesOf(o.clock);
-    const said = minutesOf(o.clockTo) ?? from + 60;
+    const said = o.clockTo && o.clockTo < o.clock ? 1440 : (minutesOf(o.clockTo) ?? from + 60); // past midnight: to the end of the day
     const to = Math.min(1440, Math.max(from + 45, said));
     if (run.length && from >= until) close();
     const busy = new Set(run.filter((b) => b.to > from).map((b) => b.col));
