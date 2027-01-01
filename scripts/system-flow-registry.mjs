@@ -2502,6 +2502,21 @@ const NODES = [
     ],
     seeds: ['record-clock'],
   }),
+  app('app/src/modules/properties/RentBill.jsx', {
+    id: 'rent-bill', name: 'One month of rent, line by line, with its late fee',
+    purpose: 'Rent, the late fee after the 5th, what was paid and what is owed, worked out in one place for us and the tenant; the owner sets or forgives the fee (DR-2662).',
+    reads: [
+      { res: 'db:rental_tenancies', file: 'app/src/modules/properties/rent-bill.js', token: "'rent_bill'" },
+      { res: 'db:rent_records', file: 'app/src/modules/properties/rent-bill.js', token: "'rent_bill'" },
+      { res: 'db:rent_late_fees_forgiven', file: 'app/src/modules/properties/rent-bill.js', token: "'rent_bill'" },
+    ],
+    writes: [
+      { res: 'db:rental_tenancies', file: 'app/src/modules/properties/rent-bill.js', token: "'set_late_fee'" },
+      { res: 'db:rent_late_fees_forgiven', file: 'app/src/modules/properties/rent-bill.js', token: "'forgive_late_fee'" },
+    ],
+    seeds: [],
+    ends: 'A tenant reads what is owed and pays it; the owner reads it and may forgive the fee.',
+  }),
   // The door keeps its money (DR-0903): the family records money received on
   // the door, tenant or none, on the day it came; door_money_months sums each
   // asset under the reader's RLS for the Rent tab, door header and board.

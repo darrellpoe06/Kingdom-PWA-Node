@@ -171,7 +171,7 @@ describe('who sees what, and what runs into what', () => {
   });
   it('each app holds its own, and TLC nothing but its own practice dates', () => {
     const all = Object.keys(cal.KINDS).map((kind) => readThing({ kind, id: kind, title: kind, day: '2027-01-03' }));
-    expect(all.filter(cal.onlyTlc)).toEqual([]);
+    expect(all.filter(cal.onlyTlc).map((t) => t.kind)).toEqual(['practice']);
     expect(all.filter(cal.onlyHomes).every((t) => t.group === 'homes')).toBe(true);
     expect(all.filter(cal.onlyChurch).some((t) => ['money', 'homes', 'ours'].includes(t.group))).toBe(false);
     expect([T({ title: 'x', day: '2027-01-03', area: 'tlc' })].filter(cal.onlyTlc)).toHaveLength(1);

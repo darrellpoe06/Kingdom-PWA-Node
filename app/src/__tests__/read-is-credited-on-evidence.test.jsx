@@ -21,6 +21,7 @@ import ChurchLearn from '../components/ChurchLearn.jsx';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 import { getPlaceFor, clearAllPlaces, recordPlace } from '../lib/learn-resume.js';
 import { READ_FLOOR } from '../lib/test-integrity.js';
+import { quizAtLevel } from '../lib/quiz-at-level.js';
 import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
 import { buildLessonArc } from '../lib/lesson-flow.js';
 import { beforeEach as nearBefore, afterEach as nearAfter } from 'vitest';
@@ -89,7 +90,8 @@ describe('read is credited on evidence', () => {
     act(() => [...card.querySelectorAll('button')].find((b) => /Continue this lesson/.test(b.textContent || '')).click());
     if (beforeAnswering) beforeAnswering();
     expect(mod?.quiz?.questions?.length, 'the lesson carries an exam').toBeGreaterThan(0);
-    mod.quiz.questions.forEach((q, qi) => {
+    // The ten the card asks: five where every choice is true, five of the usual kind (DR-2659).
+    quizAtLevel(mod, 'adult').questions.forEach((q, qi) => {
       const radio = card.querySelectorAll(`input[name="q-${id}-${qi}"]`)[q.answer];
       expect(radio, `question ${qi + 1} is on the card`).toBeTruthy();
       act(() => radio.click());

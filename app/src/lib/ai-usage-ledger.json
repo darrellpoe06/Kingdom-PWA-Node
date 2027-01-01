@@ -8497,6 +8497,22 @@
       "notes": "Thread 1a1b1676a5e5c147. Proven to catch: a planted shard line in a compose file turned the house pin red."
     },
     {
+      "id": "2027-01-01-rent-and-calendar",
+      "date": "2027-01-01",
+      "task": "Late fee itemized; every app on the calendar",
+      "drs": [
+        "DR-2662",
+        "DR-2663"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "l433-fold",
       "date": "2026-12-21",
       "task": "Fold L433 into L392 (DR-2133)",

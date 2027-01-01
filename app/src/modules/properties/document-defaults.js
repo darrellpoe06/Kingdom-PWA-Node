@@ -92,15 +92,16 @@ const LAW_SAID = [
 export const lawSaid = (blank) => LAW_SAID.find(([re]) => re.test(blank))?.[1] || '';
 const dollars = (n) => (Number(n) > 0 ? `$${Number(n).toFixed(2)}` : '');
 /** The late fee worked out, in dollars. A bare "10%" from before is worked out too; his own words are left alone. */
-export function lateFeeFor(rent, chosen = '') {
+export function lateFeeFor(rent, chosen = '', place = '') {
   const said = text(chosen);
   const only = said.match(/^(\d+(?:\.\d+)?)\s*%(?: of the monthly rent)?$/);
   if (said && !only) return said;
-  const pct = only ? Number(only[1]) : OUR_USUAL.lateFeePct;
+  // Urbana holds it to 5% unless the landlord proves it costs more (DR-2662).
+  const pct = Math.min(only ? Number(only[1]) : OUR_USUAL.lateFeePct, /\burbana\b/i.test(place) ? 5 : 100);
   return Number(rent) > 0 ? `${dollars((Number(rent) * pct) / 100)} (${pct}% of the monthly rent)` : `${pct}% of the monthly rent`;
 }
 
-export function defaultAnswers({ today = '', details = {}, house = {}, rent = null } = {}) {
+export function defaultAnswers({ today = '', details = {}, house = {}, rent = null, place = '' } = {}) {
   const pets = text(details.pets);
   return Object.fromEntries(
     Object.entries({
@@ -113,7 +114,7 @@ export function defaultAnswers({ today = '', details = {}, house = {}, rent = nu
       'name, kind, breed, color, age and weight': /^(no|none|n\/a)?$/i.test(pets) ? '' : pets,
       deposit: dollars(rent),
       rentersInsurance: house.rentersInsurance || OUR_USUAL.rentersInsurance,
-      lateFee: lateFeeFor(rent, house.lateFee),
+      lateFee: lateFeeFor(rent, house.lateFee, place),
     }).filter(([, v]) => text(v))
   );
 }

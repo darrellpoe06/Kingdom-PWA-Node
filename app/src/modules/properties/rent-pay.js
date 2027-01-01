@@ -96,8 +96,8 @@ export function payInstruction(methodId, payee) {
  * What is due for a month, what has been reported or confirmed against it,
  * and what remains. Disputed and void records do not count as paid.
  */
-export function rentDue({ monthlyRent, rent = [], period }) {
-  const due = money(monthlyRent);
+export function rentDue({ monthlyRent, rent = [], period, fee = 0 }) {
+  const due = money(money(monthlyRent) + money(fee));
   const paid = money((rent || [])
     .filter((r) => r && r.for_period === period && ['reported', 'confirmed'].includes(r.status))
     .reduce((s, r) => s + Number(r.amount || 0), 0));

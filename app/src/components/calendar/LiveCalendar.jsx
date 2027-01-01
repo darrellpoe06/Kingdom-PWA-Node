@@ -7,9 +7,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as cloud from '../../lib/live-calendar-sync.js';
 import {
+  APPS,
   GROUPS,
   SCALES,
   addDays,
+  appFor,
+  appOfPlace,
   choose,
   clashes,
   happening,
@@ -57,7 +60,7 @@ const clockNow = () => {
 /**
  * `id`: which app this is ('poetech', 'church', 'properties', 'moore', 'tlc'); how it was left is kept for each.
  * `community`: what the church does for everybody shows to everybody, with no sign-in; signing in adds a person's own (DR-2634).
- * `only`: a rule for what belongs in this app. `placeOk`: which of a person's calendars it adds to. `area`: this app's own mark on what it adds.
+ * `only`: a rule for what belongs in this app; it opens on that, and any other app of theirs can be picked beside it (DR-2663). `placeOk`: which of a person's calendars it adds to. `area`: this app's own mark on what it adds.
  */
 export default function LiveCalendar({
   id = 'poetech',
@@ -66,6 +69,7 @@ export default function LiveCalendar({
   announced = NONE,
   foot = '',
   events = [],
+  money = null,
   only = null,
   placeOk = null,
   area = '',
@@ -82,7 +86,13 @@ export default function LiveCalendar({
   // Somebody tapped a flyer's own link (DR-2638): open on its day, with it up.
   const [sent, setSent] = useState(() => (community ? readFlyerCode(new URLSearchParams(window.location.search).get('flyer')) : null));
   const [day, setDay] = useState(sent ? sent.day : today);
-  const [pick, setPick] = useState({ who: 'all', groups: [], area: '', inst: '' });
+  const [pick, setPick] = useState(() => ({
+    who: 'all',
+    groups: [],
+    area: '',
+    inst: '',
+    apps: Array.isArray(was.apps) ? was.apps.filter((a) => APPS[a]) : only ? [id] : NONE,
+  }));
   const [got, setGot] = useState({ at: 'loading', things: [], notRead: [] });
   const [places, setPlaces] = useState([]);
   const [tick, setTick] = useState(0);
@@ -91,11 +101,11 @@ export default function LiveCalendar({
   const [said, setSaid] = useState('');
   useEffect(() => {
     try {
-      window.localStorage.setItem(`${LOOK}.${id}`, JSON.stringify({ view, scale }));
+      window.localStorage.setItem(`${LOOK}.${id}`, JSON.stringify({ view, scale, apps: pick.apps }));
     } catch {
       /* this visit only */
     }
-  }, [id, view, scale]);
+  }, [id, view, scale, pick.apps]);
 
   const range = useMemo(() => {
     if (view === 'timeline') return rangeOf(scale, day);
@@ -150,10 +160,18 @@ export default function LiveCalendar({
   const all = useMemo(() => {
     // One written on this phone and since put on the shared calendar is shown once.
     const shared = new Set(got.things.map((t) => `${t.title}|${t.day}`));
-    const things = [...got.things, ...phoneEvents(events).filter((t) => !shared.has(`${t.title}|${t.day}`))].filter((t) => !only || only(t));
+    const things = [
+      ...got.things,
+      ...(money ? money(range.from, range.to, today) : NONE),
+      ...phoneEvents(events).filter((t) => !shared.has(`${t.title}|${t.day}`)),
+    ].filter((t) => signedIn || !only || only(t));
     return happening(things, services, range.from, range.to, announced);
-  }, [got.things, events, services, announced, only, range]);
-  const list = useMemo(() => choose(all, pick), [all, pick]);
+  }, [got.things, events, money, today, services, announced, only, range, signedIn]);
+  const appOf = useMemo(() => appFor(places), [places]);
+  const list = useMemo(() => choose(all, pick, appOf), [all, pick, appOf]);
+  // Every app this person belongs to can be picked, whether or not it has a thing in the days on the screen.
+  const apps = Object.keys(APPS).filter((a) => a === id || places.some((p) => appOfPlace(p) === a) || all.some((o) => appOf(o) === a));
+  const many = (a) => all.filter((o) => appOf(o) === a).length;
   useEffect(() => {
     if (!sent || got.at !== 'ok') return;
     const it = all.find((o) => isFlyer(o, sent) && o.on === sent.day) || all.find((o) => isFlyer(o, sent));
@@ -163,12 +181,14 @@ export default function LiveCalendar({
   }, [sent, got.at, all]);
   const double = useMemo(() => clashes(list), [list]);
   const mayAdd = useMemo(() => places.filter((p) => (p.all || p.areas.length > 0) && (!placeOk || placeOk(p))), [places, placeOk]);
-  const groups = [...new Set(all.map((o) => o.group))];
-  const areas = [...new Set(all.filter((o) => o.group === 'church' && o.area).map((o) => o.area))].sort((a, b) =>
+  const here = choose(all, { apps: pick.apps }, appOf);
+  const groups = [...new Set(here.map((o) => o.group))];
+  const areas = [...new Set(here.filter((o) => o.group === 'church' && o.area).map((o) => o.area))].sort((a, b) =>
     ministryName(a).localeCompare(ministryName(b))
   );
   const office = community && signedIn ? places.find((p) => p.all && p.kind === 'church') : null;
-  const spots = places.filter((p) => all.some((o) => o.inst === p.instance));
+  const spots = places.filter((p) => !pick.apps.length || pick.apps.includes(appOfPlace(p)));
+  const twoOfOne = new Set(spots.map(appOfPlace)).size < spots.length;
 
   const move = (dir) => {
     setOpen(null);
@@ -313,6 +333,28 @@ export default function LiveCalendar({
           Today
         </button>
       </div>
+      {signedIn && apps.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Which apps" data-testid="calendar-apps">
+          {chip(pick.apps.length === 0, () => setPick((p) => ({ ...p, apps: NONE, inst: '' })), 'Every app')}
+          {apps.map((a) =>
+            chip(
+              pick.apps.includes(a),
+              () => setPick((p) => ({ ...p, inst: '', apps: p.apps.includes(a) ? p.apps.filter((x) => x !== a) : [...p.apps, a] })),
+              got.at === 'ok' ? `${APPS[a]} (${many(a)})` : APPS[a]
+            )
+          )}
+        </div>
+      )}
+      {got.at === 'ok' && signedIn && pick.apps.some((a) => many(a) === 0) && (
+        <p role="status" className="text-sm text-[#5A5751]">
+          Nothing in these days from{' '}
+          {pick.apps
+            .filter((a) => many(a) === 0)
+            .map((a) => APPS[a])
+            .join(' or ')}
+          .
+        </p>
+      )}
       <details className="border border-[#E8E4DC] bg-white px-3">
         <summary className="min-h-[44px] flex items-center text-base font-semibold cursor-pointer focus:outline">What to show</summary>
         <div className="space-y-3 pb-3">
@@ -350,7 +392,7 @@ export default function LiveCalendar({
               </select>
             </label>
           )}
-          {spots.length > 1 && (
+          {twoOfOne && (
             <label className="block text-sm font-semibold">
               Calendar
               <select className={`${FIELD} focus:outline font-normal`} value={pick.inst} onChange={(e) => setPick((p) => ({ ...p, inst: e.target.value }))}>

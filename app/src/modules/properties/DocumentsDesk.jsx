@@ -191,8 +191,8 @@ export default function DocumentsDesk({
   const list = availableDocuments({ ...base, application: {}, worker: {}, request: {} });
   const open = openId ? buildDocument(openId, recordsOf(openId)) : null;
   const known = useMemo(
-    () => defaultAnswers({ today: day, details, house: openId ? { ...houseChoices(), ...ours } : {}, rent: base.tenancy?.monthly_rent }),
-    [day, details, openId, base, ours]
+    () => defaultAnswers({ today: day, details, house: openId ? { ...houseChoices(), ...ours } : {}, rent: base.tenancy?.monthly_rent, place: rental?.city || rental?.address || '' }),
+    [day, details, openId, base, ours, rental]
   );
   const asked = open?.ok ? blanksIn(open.lines.filter((l) => !isHouseNote(l))) : [];
   const ruled = Object.fromEntries(asked.filter(lawSaid).map((k) => [k, lawSaid(k)]));

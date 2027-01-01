@@ -65,7 +65,7 @@ export const DEFAULT_LEASE = Object.freeze([
     clauses: [
       'Every fee Tenant must pay under this lease is listed here. A fee that is not listed here is not owed.',
       'Rent: {{rent}} per month. Security deposit: {{deposit}}.',
-      'Late fee: {{lateFee}}.',
+      'Late fee: {{lateFee}}, added when the full rent has not come by the 5th of the month.',
       'Pets: {{pets}}.',
       'Utilities Tenant pays: {{tenantUtilities}}. Utilities included in the rent: {{landlordUtilities}}.',
       'There is no fee to renew or change this lease, to ask for a repair at any hour, to contact Landlord, for routine upkeep, or for a move-in or move-out walk-through.',
@@ -92,7 +92,7 @@ export const DEFAULT_LEASE = Object.freeze([
     clauses: [
       'Rent is {{rent}} per month, due in full on the {{rentDueDay}} of each month, without Landlord having to ask.',
       'Rent is paid to Poe Properties by the method agreed in writing. The Poe Properties app RECORDS what was paid and when; it does not move money and never holds a card or an account number.',
-      'A payment that arrives after the due date is late. Any late fee must be stated here and must not exceed what the law allows: {{lateFee}}.',
+      'The 5th of the month is the last day to pay with no late fee. When the full rent has not come by then, a late fee is added: {{lateFee}}. It is its own line on Tenant’s bill, and it must not exceed what the law allows.',
       'A payment returned unpaid by the bank is treated as rent not paid, plus any bank charge actually incurred.',
       'If the term starts or ends mid-month, that month’s rent is prorated by the day.',
     ],
