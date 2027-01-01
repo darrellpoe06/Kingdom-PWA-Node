@@ -588,7 +588,7 @@ def read_site(today):
             trouble.append(f"{page}: {e}")
             continue
         for p in paths:
-            name = p.split("/")[-1].lower()
+            name = re.sub(r"(_orig|_\d)?\.[a-z]+$", "", p.split("/")[-1].lower())
             if name in told["flyers"]:
                 continue
             try:

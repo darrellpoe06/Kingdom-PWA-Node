@@ -1,5 +1,355 @@
 {
- "flyers": {},
+ "_about": "Read by eye from the church’s own flyers, by the picture’s own name (DR-2630). Each weekday was checked against its date. A flyer that does not agree with itself, or names no day, says why it is left off. No guest is named here: the flyer names them.",
+ "flyers": {
+  "free-haircuts-sunday": {
+   "title": "Free Back to School Haircuts",
+   "day": "2027-01-03",
+   "time": "12:30 PM – 2:30 PM",
+   "note": "After service, which begins at 11:00 AM.",
+   "picture": "/uploads/6/0/6/7/6067835/free-haircuts-sunday.jpg"
+  },
+  "youth-christmas-service-flyer": {
+   "title": "Youth Christmas Service",
+   "day": "2026-12-13",
+   "time": "11:00 AM",
+   "note": "In person or online. Call the church for a ride.",
+   "picture": "/uploads/6/0/6/7/6067835/youth-christmas-service-flyer.jpg"
+  },
+  "evangelist-jadawn-bryant-1": {
+   "title": "Guest speaker at Sunday Worship",
+   "day": "2026-11-22",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/evangelist-jadawn-bryant-1.jpg"
+  },
+  "battle-cry-sunday-veterans-flyer-3": {
+   "title": "Battle Cry Sunday",
+   "day": "2026-11-15",
+   "time": "11:00 AM",
+   "note": "In honor of Veterans Day. Wear your uniform or camouflage if you desire.",
+   "picture": "/uploads/6/0/6/7/6067835/battle-cry-sunday-veterans-flyer-3.jpg"
+  },
+  "moses-part-ii": {
+   "title": "Moses, Part II (Bible theatre)",
+   "day": "2026-11-06",
+   "time": "7:00 PM",
+   "note": "A free community event.",
+   "picture": "/uploads/6/0/6/7/6067835/moses-part-ii.jpg"
+  },
+  "80th-church-anniversary-community-day": {
+   "title": "80th Church Anniversary and Community Day",
+   "day": "2026-11-01",
+   "time": "11:00 AM",
+   "note": "Fun, food and fellowship after service. Souls to the Polls from 1:00 to 4:00 PM.",
+   "picture": "/uploads/6/0/6/7/6067835/80th-church-anniversary-community-day.jpg"
+  },
+  "unit-4-day-in-the-community-flyer": {
+   "title": "Unit 4 Day in the Community: hiring event",
+   "day": "2026-11-08",
+   "time": "12:30 PM – 2:00 PM",
+   "picture": "/uploads/6/0/6/7/6067835/unit-4-day-in-the-community-flyer.jpg"
+  },
+  "prostte-cancer-month": {
+   "title": "Prostate Cancer Month begins",
+   "day": "2026-09-01",
+   "picture": "/uploads/6/0/6/7/6067835/prostte-cancer-month_orig.jpg"
+  },
+  "illinois-homecoming": {
+   "title": "Illinois Homecoming",
+   "day": "2026-09-27",
+   "picture": "/uploads/6/0/6/7/6067835/illinois-homecoming_orig.jpg",
+   "last": "2026-10-03"
+  },
+  "national-back-to-church": {
+   "title": "National Back to Church Sunday",
+   "day": "2026-09-20",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/national-back-to-church_orig.jpg"
+  },
+  "volunteer-sunday": {
+   "title": "Volunteer Sunday",
+   "day": "2026-09-20",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/volunteer-sunday_orig.jpg"
+  },
+  "3rd-annual-jump-into-school": {
+   "title": "Jump into School, 3rd annual",
+   "day": "2026-08-22",
+   "time": "11:00 AM",
+   "note": "In the church parking lot, all ages.",
+   "picture": "/uploads/6/0/6/7/6067835/3rd-annual-jump-into-school_orig.jpg"
+  },
+  "le-andria-johnson-1": {
+   "title": "Gospel Fest",
+   "day": "2026-08-29",
+   "time": "12:00 PM – 8:00 PM",
+   "picture": "/uploads/6/0/6/7/6067835/le-andria-johnson-1_orig.jpg"
+  },
+  "women-s-fellowship": {
+   "title": "Women's Fellowship",
+   "day": "2026-06-20",
+   "time": "10:00 AM",
+   "note": "Enter at Door G.",
+   "picture": "/uploads/6/0/6/7/6067835/women-s-fellowship_orig.jpg"
+  },
+  "children-s-day-1": {
+   "title": "Children's Day",
+   "day": "2026-06-14",
+   "time": "11:00 AM",
+   "note": "In person and online.",
+   "picture": "/uploads/6/0/6/7/6067835/children-s-day-1_orig.jpg"
+  },
+  "men-s-fellowship-06272026": {
+   "title": "Men's Fellowship",
+   "day": "2026-06-27",
+   "time": "12:00 PM",
+   "note": "Enter at Door G. All men are welcome.",
+   "picture": "/uploads/6/0/6/7/6067835/men-s-fellowship-06272026_orig.jpg"
+  },
+  "father-s-day-5": {
+   "title": "Father's Day",
+   "day": "2026-06-21",
+   "time": "11:00 AM",
+   "note": "In person and online.",
+   "picture": "/uploads/6/0/6/7/6067835/father-s-day-5_orig.jpg"
+  },
+  "pastor-ken-mccray-05242026": {
+   "title": "Guest speaker at Sunday Worship",
+   "day": "2026-05-24",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/pastor-ken-mccray-05242026_orig.jpg"
+  },
+  "mother-s-day-1": {
+   "title": "Mother's Day",
+   "day": "2026-05-10",
+   "time": "11:00 AM",
+   "note": "In person and online.",
+   "picture": "/uploads/6/0/6/7/6067835/mother-s-day-1_orig.jpg"
+  },
+  "easter-sunday": {
+   "title": "Easter Sunday",
+   "day": "2025-04-20",
+   "time": "11:00 AM",
+   "note": "He is risen.",
+   "picture": "/uploads/6/0/6/7/6067835/easter-sunday_orig.jpeg"
+  },
+  "love-unlimited": {
+   "title": "Love Unlimited",
+   "day": "2026-02-08",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/love-unlimited_orig.jpg"
+  },
+  "45th-annual-shepherds-day-2": {
+   "title": "45th Annual Shepherd's Day",
+   "day": "2026-05-03",
+   "time": "11:00 AM",
+   "note": "In honor of Senior Bishop Lloyd E. Gwin.",
+   "picture": "/uploads/6/0/6/7/6067835/45th-annual-shepherds-day-2_orig.jpg"
+  },
+  "pastor-ken-mccray-1-02152026": {
+   "title": "Guest speaker at Sunday Worship",
+   "day": "2026-02-15",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/pastor-ken-mccray-1-02152026_orig.jpg"
+  },
+  "pastor-aaron-forman-1-02012026": {
+   "title": "Guest speaker at Sunday Worship",
+   "day": "2026-02-01",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/pastor-aaron-forman-1-02012026_orig.jpg"
+  },
+  "pastor-mccray-03152026": {
+   "title": "Guest speaker at Sunday Worship",
+   "day": "2026-03-15",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/pastor-mccray-03152026_orig.jpg"
+  },
+  "battle-cry-sunday-11092025-11-x-8-5-in-landscaped": {
+   "title": "Battle Cry Sunday",
+   "day": "2025-11-09",
+   "time": "11:00 AM",
+   "note": "In person and online.",
+   "picture": "/uploads/6/0/6/7/6067835/battle-cry-sunday-11092025-11-x-8-5-in-landscaped_orig.jpg"
+  },
+  "evangelist-jadawn-bryant-10-05-2025": {
+   "title": "Guest speaker at Sunday Worship",
+   "day": "2025-10-05",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/evangelist-jadawn-bryant-10-05-2025_orig.jpg"
+  },
+  "black-history-month-celebration-1": {
+   "title": "Celebrating Black History Month",
+   "day": "2026-02-22",
+   "time": "11:00 AM",
+   "note": "Wear your ethnic attire.",
+   "picture": "/uploads/6/0/6/7/6067835/black-history-month-celebration-1_orig.jpg"
+  },
+  "sunday-september-21-2025-at-1100am-14-x-8-5-in": {
+   "title": "Paint the Church Orange",
+   "day": "2025-09-21",
+   "time": "11:00 AM",
+   "note": "In celebration of the University of Illinois homecoming. Wear something orange.",
+   "picture": "/uploads/6/0/6/7/6067835/sunday-september-21-2025-at-1100am-14-x-8-5-in_orig.jpg"
+  },
+  "8th-boys-retreat-2025-flyer-2": {
+   "title": "8th Annual Boys Retreat, overnight camping",
+   "day": "2025-09-12",
+   "time": "4:00 PM",
+   "note": "Until Saturday at 1:00 PM.",
+   "picture": "/uploads/6/0/6/7/6067835/8th-boys-retreat-2025-flyer-2_orig.jpg",
+   "last": "2025-09-13"
+  },
+  "76th-national-assembly-bishops-evening-services": {
+   "title": "76th National Assembly: Level Up",
+   "day": "2025-07-08",
+   "time": "7:00 PM",
+   "note": "Evening services at 7:00 PM each night.",
+   "picture": "/uploads/6/0/6/7/6067835/76th-national-assembly-bishops-evening-services_orig.jpg",
+   "last": "2025-07-10"
+  },
+  "bishop-connie-bansa-76th-national-assembly-2": {
+   "title": "Hour of Power",
+   "day": "2025-07-09",
+   "time": "12:15 PM",
+   "note": "The 76th National Assembly, afternoon service.",
+   "picture": "/uploads/6/0/6/7/6067835/bishop-connie-bansa-76th-national-assembly-2_orig.png"
+  },
+  "annual-health-wellness-fair": {
+   "title": "Community Health and Wellness Fair",
+   "day": "2025-09-27",
+   "time": "10:00 AM – 2:00 PM",
+   "note": "Free health screenings, workshops and children’s activities.",
+   "picture": "/uploads/6/0/6/7/6067835/annual-health-wellness-fair_orig.jpg"
+  },
+  "jump-into-school": {
+   "title": "Jump into School, 2nd annual",
+   "day": "2025-08-23",
+   "time": "11:00 AM",
+   "note": "In the church parking lot, all ages.",
+   "picture": "/uploads/6/0/6/7/6067835/jump-into-school_orig.jpg"
+  },
+  "back-to-church-sunday-09-15-2025": {
+   "title": "National Back to Church Sunday",
+   "day": "2025-09-21",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/back-to-church-sunday-09-15-2025_orig.jpg"
+  },
+  "back-to-school-2025": {
+   "title": "Back to School Sunday",
+   "day": "2025-08-10",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/back-to-school-2025_orig.png"
+  },
+  "brother-robert-hawkins-05252025": {
+   "title": "Memorial Day weekend worship",
+   "day": "2025-05-25",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/brother-robert-hawkins-05252025_orig.jpg"
+  },
+  "fathers-day-2025": {
+   "title": "Father's Day",
+   "day": "2025-06-15",
+   "time": "11:00 AM",
+   "note": "A gift will be given to all fathers.",
+   "picture": "/uploads/6/0/6/7/6067835/fathers-day-2025_orig.jpg"
+  },
+  "reverend-christopher-williams-sr-06222025": {
+   "title": "Guest speaker at Sunday Worship",
+   "day": "2025-06-22",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/reverend-christopher-williams-sr-06222025_orig.jpg"
+  },
+  "tlc-kings-kids-car-wash-june-2025": {
+   "title": "TLC King's Kids Car Wash",
+   "day": "2025-06-14",
+   "time": "11:00 AM – 1:00 PM",
+   "note": "In the front parking lot of the church.",
+   "picture": "/uploads/6/0/6/7/6067835/tlc-kings-kids-car-wash-june-2025_orig.jpg"
+  },
+  "childrens-day-2025": {
+   "title": "Children's Day",
+   "day": "2025-06-08",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/childrens-day-2025_orig.jpg"
+  },
+  "mothers-day-flyer": {
+   "title": "Mother's Day",
+   "day": "2025-05-11",
+   "time": "11:00 AM",
+   "note": "A gift will be given to all mothers.",
+   "picture": "/uploads/6/0/6/7/6067835/mothers-day-flyer_orig.jpg"
+  },
+  "ethnic-sunday-02232025": {
+   "title": "Ethnic Sunday",
+   "day": "2025-02-23",
+   "time": "11:00 AM",
+   "note": "Wear your ethnic clothing.",
+   "picture": "/uploads/6/0/6/7/6067835/ethnic-sunday-02232025_orig.jpg"
+  },
+  "44th-annual-shepherds-day": {
+   "title": "44th Annual Shepherd's Day",
+   "day": "2025-05-04",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/44th-annual-shepherds-day_orig.png"
+  },
+  "pastor-comer-jr-flyer-corrrected": {
+   "title": "Guest speaker at Sunday Worship",
+   "day": "2025-03-09",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/pastor-comer-jr-flyer-corrrected_orig.jpg"
+  },
+  "communion-service-option": {
+   "title": "Communion",
+   "day": "2025-03-30",
+   "time": "11:00 AM",
+   "note": "In person and online.",
+   "picture": "/uploads/6/0/6/7/6067835/communion-service-option_orig.jpg"
+  },
+  "minister-deante-cousett-date-change": {
+   "title": "Guest speaker at Sunday Worship",
+   "day": "2025-02-16",
+   "time": "11:00 AM",
+   "picture": "/uploads/6/0/6/7/6067835/minister-deante-cousett-date-change_orig.png"
+  },
+  "1": {
+   "title": "77th National Assembly: Positioned for Purpose",
+   "day": "2026-07-14",
+   "picture": "/uploads/6/0/6/7/6067835/1_orig.png",
+   "last": "2026-07-16"
+  },
+  "new-year-s-eve-2": {
+   "title": "New Year's Eve Praise and Worship Celebration",
+   "day": "2026-12-31",
+   "time": "10:30 PM",
+   "note": "A night of powerful worship, high praise, and a fresh start in God. Call the church for a ride.",
+   "picture": "/uploads/6/0/6/7/6067835/new-year-s-eve-2.jpg"
+  },
+  "summer-reading-flyer": {
+   "title": "Summer Reading Program",
+   "day": "2026-06-09",
+   "time": "1:00 PM – 3:00 PM",
+   "note": "Every Tuesday, Wednesday and Thursday through July 9.",
+   "picture": "/uploads/6/0/6/7/6067835/summer-reading-flyer_orig.jpg"
+  },
+  "griefshare-flyer-1": {
+   "title": "GriefShare",
+   "day": "2026-04-01",
+   "time": "6:00 PM – 7:30 PM",
+   "note": "A grief support group. Every Wednesday, in the Conference Room. Enter at Door E.",
+   "picture": "/uploads/6/0/6/7/6067835/griefshare-flyer-1_orig.jpg"
+  },
+  "sunday-april-17-2026-1100-am-in-person-or-online": {
+   "left_off": "It says Sunday, April 17, 2026, and that day was a Friday."
+  },
+  "introducing-christian-cunningham": {
+   "left_off": "It says Sunday, and no date."
+  },
+  "bishop-gwin-6": {
+   "left_off": "A welcome, for no one day."
+  },
+  "griefshare-1": {
+   "left_off": "The other GriefShare flyer has the days."
+  }
+ },
  "days": [
   {
    "title": "Office closed",
@@ -21,6 +371,150 @@
    "place": "",
    "day": "2027-01-01",
    "found_in": "the church calendar for December 2026"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-06-10",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-06-11",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-06-16",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-06-17",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-06-18",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-06-23",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-06-24",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-06-25",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-06-30",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-07-01",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-07-02",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-07-07",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-07-08",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "Summer Reading Program",
+   "day": "2026-07-09",
+   "time": "1:00 PM – 3:00 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "GriefShare",
+   "day": "2026-04-08",
+   "time": "6:00 PM – 7:30 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "GriefShare",
+   "day": "2026-04-15",
+   "time": "6:00 PM – 7:30 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "GriefShare",
+   "day": "2026-04-22",
+   "time": "6:00 PM – 7:30 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "GriefShare",
+   "day": "2026-04-29",
+   "time": "6:00 PM – 7:30 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "GriefShare",
+   "day": "2026-05-06",
+   "time": "6:00 PM – 7:30 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "GriefShare",
+   "day": "2026-05-13",
+   "time": "6:00 PM – 7:30 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "GriefShare",
+   "day": "2026-05-20",
+   "time": "6:00 PM – 7:30 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "GriefShare",
+   "day": "2026-05-27",
+   "time": "6:00 PM – 7:30 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "GriefShare",
+   "day": "2026-06-03",
+   "time": "6:00 PM – 7:30 PM",
+   "found_in": "its flyer"
+  },
+  {
+   "title": "GriefShare",
+   "day": "2026-06-10",
+   "time": "6:00 PM – 7:30 PM",
+   "found_in": "its flyer"
   }
  ]
 }
