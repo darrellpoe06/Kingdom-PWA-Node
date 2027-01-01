@@ -65,6 +65,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import research_sources  # noqa: E402 -- the file beside this one
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gpu-scheduler"))
+import live_eye  # noqa: E402 -- a stream going out comes first (DR-2653)
 
 TOKEN_FILE_DEFAULT = "/volume1/PoeTech/secrets/chat-bridge-token.txt"
 VANE_UPSTREAM_DEFAULT = "http://127.0.0.1:3017"
@@ -385,7 +387,7 @@ def tower_chat(base, model, system, user, timeout):
     }
     req = urllib.request.Request(base + "/api/chat", data=json.dumps(payload).encode("utf-8"), method="POST")
     req.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with live_eye.urlopen(req, timeout=timeout) as r:
         doc = json.loads(r.read().decode("utf-8") or "{}")
     msg = doc.get("message") if isinstance(doc, dict) else None
     return str((msg or {}).get("content") or "")
@@ -442,9 +444,11 @@ class Tower:
         if host in LOOPBACK_HOSTS and not self.allow_loopback:
             return False, "The research road is set to the NAS's own processor, which cannot answer with a 14B model in time; it needs a GPU tower on."
         try:
-            with urllib.request.urlopen(base + "/api/tags", timeout=self.timeout) as r:
+            with live_eye.urlopen(base + "/api/tags", timeout=self.timeout) as r:
                 if r.status != 200:
                     raise OSError(f"answered {r.status}")
+        except live_eye.LiveSession:
+            return False, "A stream is going out right now, so the AI towers have given way to it (DR-0012). Ask again after it."
         except (urllib.error.URLError, socket.timeout, OSError, ValueError):
             return False, f"The AI tower ({host}) is not answering; it may be off or asleep."
         return True, host
@@ -452,7 +456,7 @@ class Tower:
 
 def tower_models(tower):
     """The chat model the tower itself holds, asked of the tower, not of Vane."""
-    with urllib.request.urlopen(tower.base() + "/api/tags", timeout=tower.timeout) as r:
+    with live_eye.urlopen(tower.base() + "/api/tags", timeout=tower.timeout) as r:
         names = [{"key": m.get("name", "")} for m in json.loads(r.read().decode("utf-8")).get("models") or []]
     return _pick(names, CHAT_PREFERRED, CHAT_FALLBACK)
 

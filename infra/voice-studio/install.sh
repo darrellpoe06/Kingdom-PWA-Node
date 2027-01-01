@@ -95,7 +95,7 @@ forwarder_follows_code() {
     NEED_RESTART=1
     echo "  no studio known yet; unit installed with its default upstream so the service exists and says why"
   fi
-  CODE_SHA="$(sha256sum < "$SRC/voice_forwarder.py" | cut -c1-16)"
+  CODE_SHA="$(cat "$SRC/voice_forwarder.py" "$SRC/../gpu-scheduler/live_eye.py" | sha256sum | cut -c1-16)"
   STAMP=/volume1/PoeTech/secrets/.voice-forwarder.code.sha
   if [ "$(cat "$STAMP" 2>/dev/null)" != "$CODE_SHA" ]; then
     NEED_RESTART=1

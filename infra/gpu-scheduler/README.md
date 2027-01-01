@@ -24,12 +24,11 @@ node whose `capabilities` include `transcription`.
 
 1. **Kill-switch** — `state/KILL_SWITCH` present ⇒ engaged ⇒ nothing runs. *Ships present.*
    Recreate it any time to panic-stop.
-2. **Streaming hold** — `state/STREAMING_HOLD` present ⇒ a live stream is in
-   progress ⇒ the CUDA towers (LEFT `tlcmediadpt`, RIGHT `livestream-main-pc`)
-   are reserved for the stream ⇒ nothing runs. This is DR-0012 as a physical
-   brake, senior to every arm and budget: create the file when streaming
-   starts, delete it only when the stream has ended. When in doubt, leave it
-   engaged. *Ships absent* — see the staleness note below.
+2. **A stream comes first, and the house sees it by itself** (DR-0012 §3, DR-2653). `live_eye.py`
+   asks OBS on the livestream computer whether it is streaming, and our own channel whether it is live.
+   Every road to a church computer asks before it starts and every second while it works, and its line is
+   cut when a stream starts. Nobody turns this on. `state/STREAMING_HOLD` is the second guard: the house
+   sets it by itself from the church's calendar (`service_hold.py`, DR-2633), and a person may too.
 
    **A brake that never clears stops meaning anything.** This shipped engaged
    2026-07-14 ("dont use the left or right cuda right now we are streaming!")
@@ -87,4 +86,4 @@ is a stub that logs `DISPATCH NOT WIRED (inert scaffold)`.
 6. Watch `state/events.jsonl`. Disarm by recreating `state/KILL_SWITCH`;
    protect a live stream by recreating `state/STREAMING_HOLD`.
 
-DR-0012: inference never runs on the box encoding a live stream during a service.
+DR-0012: inference never runs on any church computer while a stream is going out.

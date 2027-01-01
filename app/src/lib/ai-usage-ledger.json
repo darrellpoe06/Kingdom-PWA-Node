@@ -198,6 +198,21 @@
       "notes": ""
     },
     {
+      "id": "dr-2653",
+      "date": "2027-01-01",
+      "task": "The house asks OBS whether a stream is going out, every road to a church computer gives way to it, both towers write again, and L694 is corrected in every age version",
+      "drs": [
+        "DR-2653"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "signed-in-person-is-the-one-named",
       "date": "2026-11-24",
       "task": "Sign-in: the apps logged people in and out and named Christina as Darrell; three causes measured (GoTrue reuse interval 0, a leftover auth slot read at boot, a per-device profile) plus the phone account named by its digits; each fixed with a proven-to-catch pin",

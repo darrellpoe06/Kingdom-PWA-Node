@@ -47,3 +47,5 @@ A family learns how a helpful tool does harm with nobody meaning it, how to buil
 ## Verification
 
 `living-lessons-ll694-and-set-a-watch-the-night-the-stream-stumbled.test.js`. Outside case: SEC release 2013-222 and order 34-70694.
+
+**Corrected 2027-01-01, by Darrell, 11:54 AM to 12:06 PM.** The first version blamed a forgotten switch and a list. He read it and had it corrected in every age version: what DR-0012 had already decided; that this lesson was wrong the first time; the ban nobody asked for (Matthew 25:25); that Claude undermines by accident and has to be watched, and why it is still used; systems with no AI first, an AI that only watches second; and our own.
