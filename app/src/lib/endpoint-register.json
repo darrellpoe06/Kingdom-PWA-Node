@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 465,
+    "tables": 466,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -3098,6 +3098,12 @@
       "definedIn": "infra/supabase/migrations-auto/0092-moore-showcase.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "speaker_plan_pictures",
+      "definedIn": "infra/supabase/migrations-auto/0500-a-speakers-pictures-come-too.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "speaker_plans",
