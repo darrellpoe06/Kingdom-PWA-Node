@@ -29,7 +29,7 @@ import { jobArrivals } from './assigned-work.js';
 import { homeName } from '../modules/properties/homes.js';
 import { isReviewerStranger } from './reviewer-lens.js';
 import {
-  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, questionArrivals, tenantFormArrivals, graceArrivals, newcomerArrivals, shopArrivals, claimArrivals, arrivalsAtDoor,
+  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, questionArrivals, tenantFormArrivals, graceArrivals, churchWordArrivals, newcomerArrivals, shopArrivals, claimArrivals, arrivalsAtDoor,
   combineArrivals, loadSeen, saveSeen, markSeen, unseenArrivals, arrivalCount, badgeText, ringableIds, newSince,
   arrivalNotification, arrivalLanding, catalogArrivals, catalogSince, serviceArrivals,
   markIdSeen, markIdsSeen, stillWaiting, peekArrivalOpened, clearArrivalOpened, loadRung, addRung,
@@ -145,6 +145,7 @@ const defaultLoaders = {
   tenantForms: async () => (await import('../modules/properties/tenant-form-cloud.js')).loadTenantForms,
   // Help asked for with a conversation (DR-2328): the office's and one's own; [] for everyone else.
   graceHelp: async () => (await import('./with-grace.js')).loadHelp,
+  churchWords: async () => (await import('./church-word.js')).wordsNow,
   newcomers: async () => (await import('./church-newcomers.js')).loadNewcomers,
   shop: async () => (await import('./shop-requests.js')).loadShopWaiting,
   claims: async () => async () => {
@@ -304,6 +305,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
       // Side by side and begun at once, so one more thing to look at is not one more wait before the number shows.
       const sides = Promise.all([
         ['graceHelp', loaders.graceHelp, (h) => graceArrivals(h, uid)],
+        ...(loaders.churchWords ? [['churchWords', loaders.churchWords, churchWordArrivals]] : []),
         ['newcomers', loaders.newcomers, newcomerArrivals],
         ['shop', loaders.shop, shopArrivals],
         ['claims', loaders.claims, claimArrivals],

@@ -27,6 +27,11 @@
       "now": "7 days and 5 days draw the week by the hour; List still has it as a list."
     },
     {
+      "name": "Take it off",
+      "why": "Darrell asked for a delete button, and a way to say never again (DR-2641).",
+      "now": "“Delete it”, “Delete it and never bring it back” and “Take only its flyer off”, in the same place."
+    },
+    {
       "name": "Watch on YouTube",
       "why": "Darrell wants every video to play in the app (DR-2643).",
       "now": "“All our videos”, in the same place, plays them here, newest first."

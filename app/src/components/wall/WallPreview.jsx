@@ -5,6 +5,7 @@ import { WALL_FITS } from '../WallPicture.jsx';
 import { fitSeen, pressSize, sizeSays } from '../../lib/slide-size.js';
 import { BTN, ON, keepWordLook } from './wall-look.js';
 import WallVideo from './WallVideo.jsx';
+import WallFilm from './WallFilm.jsx';
 import { wontPlay } from '../../lib/church-wall.js';
 
 const FITS = WALL_FITS.filter((f) => f.key !== 'scroll');
@@ -26,7 +27,8 @@ export default function WallPreview({ scene, picture, label, clock, look = false
           scene={scene}
           picture={picture}
           video={
-            film && (
+            (scene?.kind === 'film' && <WallFilm scene={scene} picture={picture} />) ||
+            (film && (
               <WallVideo
                 scene={look ? { ...scene, playing: false } : scene}
                 clock={clock}
@@ -34,7 +36,7 @@ export default function WallPreview({ scene, picture, label, clock, look = false
                 look={look}
                 onSays={(i) => i.trouble !== undefined && setTrouble(i.trouble)}
               />
-            )
+            ))
           }
         />
       </div>

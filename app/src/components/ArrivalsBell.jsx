@@ -60,6 +60,7 @@ export const KIND_WORDS = Object.freeze({
   'church-new': 'New at church',
   'shop-new': 'From a customer',
   'claim-new': 'Invite opened',
+  'church-word': 'From the church',
 });
 
 /** The plural of each kind's word, for the breakdown. */

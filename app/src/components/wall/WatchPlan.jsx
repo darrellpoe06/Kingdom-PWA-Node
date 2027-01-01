@@ -2,6 +2,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import WallStage from './WallStage.jsx';
 import WallVideo from './WallVideo.jsx';
+import WallFilm from './WallFilm.jsx';
+import { filmFor } from '../../lib/wall-films.js';
 import { sceneAt, timed } from '../../lib/church-wall-plan.js';
 import { videoAt } from '../../lib/church-wall.js';
 import { BTN, CARD, MAIN, ON, cover } from './wall-look.js';
@@ -12,7 +14,7 @@ const when = (ms) =>
 const hour = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 export default function WatchPlan({ plan, pictureOf, onClose }) {
-  const rows = useMemo(() => timed(plan), [plan]);
+  const rows = useMemo(() => timed(plan, true), [plan]);
   const start = rows[0]?.at || 0;
   const last = rows[rows.length - 1];
   const end = last ? last.at + Math.max(1, Number(last.minutes) || 0) * 60000 : 0;
@@ -40,7 +42,6 @@ export default function WatchPlan({ plan, pictureOf, onClose }) {
     setT(ms);
   };
   const here = [...rows].reverse().find((r) => r.at <= t) || rows[0];
-  if (!here) return null;
   const n = rows.indexOf(here);
   // A part with nothing chosen shows the one before it, which began when its own part did.
   const from =
@@ -48,7 +49,14 @@ export default function WatchPlan({ plan, pictureOf, onClose }) {
       .slice(0, n + 1)
       .reverse()
       .find((r) => r.scene) || here;
-  const scene = sceneAt(plan, { part: here.id, since: from.at });
+  const scene = here ? sceneAt(plan, { part: here.id, since: from.at }) : { kind: 'welcome' };
+  // The church's own video is read here too, so it is seen moving before the day (DR-2636).
+  const piece = scene.kind === 'film' ? scene.piece : '';
+  const [film, setFilm] = useState({});
+  useEffect(() => {
+    if (piece) filmFor(piece).then((src) => setFilm({ piece, src: src || '' }));
+  }, [piece]);
+  if (!here) return null;
   const video = scene.kind === 'video' && (playing ? scene : { ...scene, playing: false, from: videoAt(scene, t), since: null });
   return (
     <div className={`${CARD} space-y-3`} role="region" aria-label="Watch it before the day">
@@ -65,12 +73,15 @@ export default function WatchPlan({ plan, pictureOf, onClose }) {
           picture={pictureOf(scene)}
           clock={() => clock.current()}
           video={
-            video &&
-            (speed === 1 ? (
-              <WallVideo scene={video} clock={() => clock.current()} />
-            ) : (
-              <img src={cover(scene.video)} alt={scene.title || 'The video'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            ))
+            (piece && (
+              <WallFilm scene={{ ...scene, playing }} src={film.piece === piece ? film.src : ''} picture={pictureOf(scene)} clock={() => clock.current()} />
+            )) ||
+            (video &&
+              (speed === 1 ? (
+                <WallVideo scene={video} clock={() => clock.current()} />
+              ) : (
+                <img src={cover(scene.video)} alt={scene.title || 'The video'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              )))
           }
         />
       </div>

@@ -10,6 +10,8 @@ import { severalMonitors } from '../../lib/monitors.js';
 import { churchInstanceId } from '../../lib/church-instance.js';
 import { extractYoutubeId } from '../../lib/youtube-title-parse.js';
 import { compressImageFile } from '../../lib/image.js';
+import { isFilm, sendFilm } from '../../lib/wall-films.js';
+import { byName } from '../../lib/wall-show.js';
 import { loadChurchSite } from '../../lib/church-site.js';
 import { fetchPublicSermons } from '../../lib/choir-sync.js';
 import { BTN, CARD, MAIN, ON, RING } from './wall-look.js';
@@ -139,7 +141,9 @@ function TheComputer({ screens, time, busy, onOpen, onConnect, onStop, onTakeOff
         ) : (
           <>
             <p className="text-base text-[#1A1815]">Do this once, on the computer whose picture goes to the wall and whose sound goes to the board.</p>
-            <p className="text-base text-[#1A1815]">This page then becomes the wall. To come back, move the mouse and press Leave the wall, or press the Escape key.</p>
+            <p className="text-base text-[#1A1815]">
+              This page then becomes the wall. To come back, move the mouse and press Leave the wall, or press the Escape key.
+            </p>
             <button type="button" className={MAIN} disabled={busy} onClick={onConnect}>
               Make this computer the wall
             </button>
@@ -238,18 +242,18 @@ export default function RunTheWall() {
   const asked = useRef(new Set());
   const need = useCallback((scenes) => {
     scenes
-      .filter((s) => s?.kind === 'picture' && s.piece && !asked.current.has(s.piece))
+      .filter((s) => ['picture', 'film'].includes(s?.kind) && s.piece && !asked.current.has(s.piece))
       .forEach(({ piece }) => {
         asked.current.add(piece);
         wall.pieceForStaff(piece).then((data) => setPictures((p) => ({ ...p, [piece]: p[piece] || data })));
       });
   }, []);
   useEffect(() => need([showing, next]), [need, showing, next]);
-  const pictureOf = (s) => (s?.kind === 'picture' ? s.src || pictures[s.piece] || '' : '');
+  const pictureOf = (s) => (['picture', 'film'].includes(s?.kind) ? s.src || pictures[s.piece] || '' : '');
 
   const time = () => Date.now() + skew.current;
   const put = async (scene) => {
-    const s = scene.kind === 'video' ? { ...scene, since: scene.playing === false ? null : time() } : scene;
+    const s = ['video', 'film'].includes(scene.kind) ? { ...scene, since: scene.playing === false ? null : time() } : scene;
     setBusy('put');
     const got = await wall.putOnWall(church, s, () => bell.current?.ring());
     setBusy('');
@@ -293,7 +297,36 @@ export default function RunTheWall() {
     if (missed.length) setSaid(`Not added: ${missed.join(', ')}. Try a JPG or a PNG.`);
     return last;
   };
+  // Pictures and videos together, in the order a person counts (DR-2636). One that fails says why, and the rest go on.
+  const addFiles = async (files, tell = () => {}) => {
+    const scenes = [];
+    const missed = [];
+    const list = byName(files);
+    setBusy('add');
+    for (const [n, file] of list.entries()) {
+      const which = list.length > 1 ? `${n + 1} of ${list.length}` : file.name;
+      tell(`Adding ${which}…`);
+      if (isFilm(file)) {
+        const got = await sendFilm(church, file, (f) => tell(`Adding ${which}: ${Math.round(f * 100)}%`));
+        if (got.ok) {
+          asked.current.add(got.id);
+          setPictures((p) => ({ ...p, [got.id]: got.picture }));
+          setPieces((p) => [{ id: got.id, name: got.name, scene: { kind: 'film', seconds: got.seconds } }, ...p]);
+          scenes.push({ kind: 'film', piece: got.id, title: got.name, seconds: got.seconds, playing: true, from: 0, volume: 100 });
+        } else missed.push(got.words);
+      } else {
+        const scene = await upload([file]);
+        setBusy('add');
+        if (scene) scenes.push(scene);
+        else missed.push(`${file.name} was not added. Try a JPG or a PNG.`);
+      }
+    }
+    setBusy('');
+    setSaid('');
+    return { scenes, missed };
+  };
   const things = {
+    addFiles,
     pieces,
     flyers,
     sermons,
@@ -426,8 +459,12 @@ export default function RunTheWall() {
                 Put up by {now.put_by}, {hour(now.put_at)}
               </p>
             )}
-            {showing?.kind === 'word' && !showing.slide?.big && <WordOnTheWall scene={showing} busy={busy === 'put'} steer={(more) => put({ ...showing, ...more })} />}
-            {showing?.kind === 'video' && <VideoOnTheWall video={showing} there={there} time={time} steer={(more) => put({ ...showing, ...more })} />}
+            {showing?.kind === 'word' && !showing.slide?.big && (
+              <WordOnTheWall scene={showing} busy={busy === 'put'} steer={(more) => put({ ...showing, ...more })} />
+            )}
+            {['video', 'film'].includes(showing?.kind) && (
+              <VideoOnTheWall video={showing} there={there} time={time} steer={(more) => put({ ...showing, ...more })} />
+            )}
           </WallPreview>
           <WallPreview
             look

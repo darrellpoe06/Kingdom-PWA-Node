@@ -3,9 +3,11 @@ import React, { useEffect, useState } from 'react';
 import { comesAround, monthBefore } from '../../lib/comes-around.js';
 import { longDate } from '../../lib/church-calendar.js';
 import { FullPicture } from '../lovecorner/ChurchOfficeBoard.jsx';
-import { RING } from '../wall/wall-look.js';
+import { BTN, RING } from '../wall/wall-look.js';
 
-export default function ComesAround({ month, now, read }) {
+export default function ComesAround({ month, now, read, onGone = null }) {
+  const [ask, setAsk] = useState('');
+  const [gone, setGone] = useState([]);
   const [past, setPast] = useState([]);
   const [big, setBig] = useState(null);
   const shut = React.useRef(null);
@@ -20,7 +22,7 @@ export default function ComesAround({ month, now, read }) {
       here = false;
     };
   }, [month, read]);
-  const list = comesAround(past, now);
+  const list = comesAround(past, now).filter((o) => !gone.includes(o.key));
   if (!list.length) return null;
   const name = new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
   return (
@@ -45,6 +47,28 @@ export default function ComesAround({ month, now, read }) {
             <span>
               <strong className="block text-base">{o.title}</strong>
               <span className="block text-base">It was {longDate(o.day)}.</span>
+              {onGone && ask !== o.key && (
+                <button type="button" className={`${BTN} focus:outline mt-1`} aria-label={`Never bring back ${o.title}`} onClick={() => setAsk(o.key)}>
+                  Never bring it back
+                </button>
+              )}
+              {onGone && ask === o.key && (
+                <span className="flex flex-wrap gap-2 mt-1">
+                  <button
+                    type="button"
+                    className={`${BTN} focus:outline`}
+                    onClick={async () => {
+                      if (await onGone(o, true)) setGone([...gone, o.key]);
+                      setAsk('');
+                    }}
+                  >
+                    Yes, delete it for good
+                  </button>
+                  <button type="button" className={`${BTN} focus:outline`} onClick={() => setAsk('')}>
+                    Keep it
+                  </button>
+                </span>
+              )}
             </span>
           </li>
         ))}

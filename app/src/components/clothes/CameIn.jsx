@@ -1,9 +1,11 @@
 // What came in: what it is, when, how it came and from whom, with pictures. And how many of each are left.
 import React, { useEffect, useState } from 'react';
 import { HOW_CAME, WHO_FOR, dayWords } from '../../lib/clothes-ministry.js';
+import { loadChoices, sizesFor } from '../../lib/clothes-choices.js';
 import { BTN, CARD, FIELD, MAIN, ON } from '../wall/wall-look.js';
 import { churchDateKey } from '../../lib/home-week.js';
 import ClothesPictures from './ClothesPictures.jsx';
+import { SizeTaps, ThingTaps, useChoices } from './ClothesTaps.jsx';
 import { LABEL } from './PersonForm.jsx';
 
 const EMPTY = { what: '', who_for: 'anyone', size: '', how_many: '1', how_came: 'dropped_off', from_who: '', note: '' };
@@ -14,13 +16,21 @@ const pick = (all) =>
     </option>
   ));
 
-function ThingForm({ now, thing, onSave, onCancel }) {
+function ThingForm({ now, thing, onSave, onCancel, load = loadChoices }) {
+  const choices = useChoices(load);
   const [t, setT] = useState(() =>
     thing ? { ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, String(thing[k])])), came_on: thing.came_on } : { ...EMPTY, came_on: now }
   );
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setT((x) => ({ ...x, [k]: e.target.value }));
+  // A tap puts it in the box. A size that the new choice does not come in is cleared, never left on the wrong thing.
+  const put = (k) => (v) =>
+    setT((x) => {
+      const next = { ...x, [k]: v };
+      const had = sizesFor(choices, x.what, x.who_for);
+      return k !== 'size' && x.size && had.includes(x.size) && !sizesFor(choices, next.what, next.who_for).includes(x.size) ? { ...next, size: '' } : next;
+    });
   const many = /^\d+$/.test(t.how_many.trim()) ? Number(t.how_many) : 0;
   const save = async (e) => {
     e.preventDefault();
@@ -39,10 +49,11 @@ function ThingForm({ now, thing, onSave, onCancel }) {
         What is it?
         <input className={`${FIELD} focus:outline`} value={t.what} maxLength={120} placeholder="Winter coat" onChange={set('what')} />
       </label>
+      <ThingTaps choices={choices} what={t.what} onWhat={put('what')} />
       <div className="grid grid-cols-2 gap-3">
         <label className={LABEL}>
           Who is it for?
-          <select className={`${FIELD} focus:outline`} value={t.who_for} onChange={set('who_for')}>
+          <select className={`${FIELD} focus:outline`} value={t.who_for} onChange={(e) => put('who_for')(e.target.value)}>
             {pick(WHO_FOR)}
           </select>
         </label>
@@ -65,6 +76,7 @@ function ThingForm({ now, thing, onSave, onCancel }) {
           />
         </label>
       </div>
+      <SizeTaps choices={choices} what={t.what} whoFor={t.who_for} size={t.size} onSize={put('size')} />
       <label className={LABEL}>
         How did it come?
         <select className={`${FIELD} focus:outline`} value={t.how_came} onChange={set('how_came')}>

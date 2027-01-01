@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 452,
+    "tables": 458,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -121,9 +121,12 @@
         "GET"
       ],
       "auth": [
-        "open"
+        "user-jwt"
       ],
-      "secrets": []
+      "secrets": [
+        "SUPABASE_SERVICE_KEY",
+        "SUPABASE_URL"
+      ]
     },
     {
       "path": "app/functions/api/deliver.js",
@@ -1135,6 +1138,12 @@
       "policies": 1
     },
     {
+      "table": "calendar_refused",
+      "definedIn": "infra/supabase/migrations-auto/0492-what-is-deleted-stays-deleted.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
       "table": "calendar_sends",
       "definedIn": "infra/supabase/migrations-auto/0483-one-live-calendar.sql",
       "rls": true,
@@ -1339,6 +1348,12 @@
       "policies": 1
     },
     {
+      "table": "church_clothes_choices",
+      "definedIn": "infra/supabase/migrations-auto/0490-the-clothes-list-is-tapped-not-typed.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
       "table": "church_clothes_gifts",
       "definedIn": "infra/supabase/migrations-auto/0477-people-give-clothes-from-the-app.sql",
       "rls": true,
@@ -1537,6 +1552,18 @@
       "policies": 1
     },
     {
+      "table": "church_wall_film_parts",
+      "definedIn": "infra/supabase/migrations-auto/0489-the-wall-plays-a-show.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_wall_films",
+      "definedIn": "infra/supabase/migrations-auto/0489-the-wall-plays-a-show.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
       "table": "church_wall_pieces",
       "definedIn": "infra/supabase/migrations-auto/0451-the-app-runs-the-wall.sql",
       "rls": true,
@@ -1557,6 +1584,18 @@
     {
       "table": "church_walls",
       "definedIn": "infra/supabase/migrations-auto/0451-the-app-runs-the-wall.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_word_rules",
+      "definedIn": "infra/supabase/migrations-auto/0491-a-word-from-the-church-to-everybody.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_words",
+      "definedIn": "infra/supabase/migrations-auto/0491-a-word-from-the-church-to-everybody.sql",
       "rls": true,
       "policies": 0
     },

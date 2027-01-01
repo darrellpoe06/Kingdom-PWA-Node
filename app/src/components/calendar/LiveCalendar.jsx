@@ -21,6 +21,7 @@ import {
   rangeWords,
   stepDay,
 } from '../../lib/live-calendar.js';
+import { flyersToSend } from '../../lib/church-word.js';
 import { ministryName } from '../../lib/church-ministries.js';
 import { longDate } from '../../lib/church-calendar.js';
 import { isFlyer, readFlyerCode } from '../../lib/flyer-link.js';
@@ -31,6 +32,7 @@ import { BTN, FIELD, MAIN, ON } from '../wall/wall-look.js';
 import CalendarForm from './CalendarForm.jsx';
 import CalendarRecord from './CalendarRecord.jsx';
 import CalendarThing from './CalendarThing.jsx';
+import SendToEverybody from './SendToEverybody.jsx';
 import ComesAround from './ComesAround.jsx';
 import ServiceParts, { isService } from './ServiceParts.jsx';
 import { HoursView, ListView, MonthView, TimelineView } from './CalendarViews.jsx';
@@ -165,6 +167,7 @@ export default function LiveCalendar({
   const areas = [...new Set(all.filter((o) => o.group === 'church' && o.area).map((o) => o.area))].sort((a, b) =>
     ministryName(a).localeCompare(ministryName(b))
   );
+  const office = community && signedIn ? places.find((p) => p.all && p.kind === 'church') : null;
   const spots = places.filter((p) => all.some((o) => o.inst === p.instance));
 
   const move = (dir) => {
@@ -189,6 +192,20 @@ export default function LiveCalendar({
   const off = async (o, only1) => {
     const r = await io.callOff(o.id, only1);
     setSaid(r.ok ? `${o.title} is off the calendar${only1 ? ` for ${longDate(only1)}` : ''}.` : r.words);
+    if (r.ok) setOpen(null);
+    again();
+  };
+
+  const gone = async (o, never) => {
+    const r = await io.deleteIt(o.id, never);
+    setSaid(r.ok ? `${o.title} is deleted, and its flyer with it.${never ? ' It will not come back in any year.' : ' Ari will not put it back.'}` : r.words);
+    if (r.ok) setOpen(null);
+    again();
+    return r.ok;
+  };
+  const bare = async (o) => {
+    const r = await io.flyerOff(o.id);
+    setSaid(r.ok ? `The flyer is off. ${o.title} is still on the calendar.` : r.words);
     if (r.ok) setOpen(null);
     again();
   };
@@ -233,6 +250,7 @@ export default function LiveCalendar({
           }}
         />
       )}
+      {office && got.at === 'ok' && <SendToEverybody instance={office.instance} flyers={flyersToSend(all, today)} today={today} />}
       <div className="flex flex-wrap gap-2" role="group" aria-label="How to look at it">
         {Object.entries(VIEWS).map(([k, w]) =>
           chip(
@@ -381,6 +399,8 @@ export default function LiveCalendar({
           onClose={() => setOpen(null)}
           onOpen={onOpen}
           onOff={off}
+          onGone={gone}
+          onBare={bare}
           onChange={
             mayAdd.length || open.mine
               ? (o) => {
@@ -404,7 +424,7 @@ export default function LiveCalendar({
         />
       )}
       {community && got.at === 'ok' && view === 'month' && day.slice(0, 7) >= today.slice(0, 7) && (
-        <ComesAround month={day.slice(0, 7)} now={all} read={io.readCommunity} />
+        <ComesAround month={day.slice(0, 7)} now={all} read={io.readCommunity} onGone={office ? gone : null} />
       )}
       {got.at !== 'loading' && STEP[view] && (
         <HoursView

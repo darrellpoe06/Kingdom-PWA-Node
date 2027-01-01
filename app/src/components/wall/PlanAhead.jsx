@@ -4,6 +4,8 @@ import WallChoices from './WallChoices.jsx';
 import WallPreview, { PictureFit } from './WallPreview.jsx';
 import WatchPlan from './WatchPlan.jsx';
 import ReadyEditor from './ReadyEditor.jsx';
+import ShowInPart from './ShowInPart.jsx';
+import { moveWhole, withoutPart } from '../../lib/wall-show.js';
 import { comingOrders, linesOf } from '../../lib/service-ready.js';
 import { GOES, loadPlans, newId, partsFrom, removePlan, sameLines, savePlan, timed } from '../../lib/church-wall-plan.js';
 import { sceneName } from '../../lib/church-wall.js';
@@ -14,7 +16,7 @@ const localStamp = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.g
 const day = (iso) => new Date(iso).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const hour = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-function Part({ p, n, count, open, things, onOpen, onChange, onMove, onRemove }) {
+function Part({ p, n, count, show = 0, plan, setParts, open, things, onOpen, onChange, onMove, onRemove }) {
   return (
     <li className={`${CARD} space-y-3`}>
       <div className="flex flex-wrap items-start gap-2">
@@ -24,6 +26,7 @@ function Part({ p, n, count, open, things, onOpen, onChange, onMove, onRemove })
           </span>
           <span className="block text-base">{p.title || 'A part with no name'}</span>
           <span className="block font-normal">{p.scene ? `On the wall: ${sceneName(p.scene)}` : 'Nothing chosen: what was up stays up'}</span>
+          {show > 0 && <span className="block font-normal">A show of {show} in this part</span>}
           {p.ready?.length > 0 && <span className="block font-normal">Ready: {p.ready.join('; ')}</span>}
           <span className="block font-normal text-[#5A5751]">{GOES.find((g) => g.key === p.goes)?.name}</span>
         </button>
@@ -66,6 +69,7 @@ function Part({ p, n, count, open, things, onOpen, onChange, onMove, onRemove })
             <PictureFit scene={p.scene} onFit={(scene) => onChange({ scene })} onSlide={(scene) => onChange({ scene })} />
           </WallPreview>
           <WallChoices things={things} onPick={(scene) => onChange({ scene })} />
+          <ShowInPart part={p} plan={plan} things={things} setParts={setParts} />
           <ReadyEditor part={p} onChange={(ready) => onChange({ ready })} />
           <div className="flex flex-wrap gap-2">
             <button type="button" className={BTN} onClick={() => onChange({ scene: { kind: 'welcome' } })}>
@@ -347,25 +351,25 @@ export default function PlanAhead({ church, things, run, onStart }) {
       )}
       {watching && <WatchPlan key={plan.id} plan={plan} pictureOf={things.pictureOf} onClose={() => setWatching(false)} />}
       <ol className="space-y-3">
-        {rows.map((p, n) => (
-          <Part
-            key={p.id}
-            p={p}
-            n={n}
-            count={rows.length}
-            open={part === p.id}
-            things={things}
-            onOpen={() => setPart(part === p.id ? '' : p.id)}
-            onChange={(more) => setParts(held.current.parts.map((x) => (x.id === p.id ? { ...x, ...more } : x)))}
-            onMove={(by) => {
-              const all = [...plan.parts];
-              const [one] = all.splice(n, 1);
-              all.splice(n + by, 0, one);
-              setParts(all);
-            }}
-            onRemove={() => setParts(plan.parts.filter((x) => x.id !== p.id))}
-          />
-        ))}
+        {rows
+          .filter((p) => !p.of || !rows.some((x) => x.id === p.of))
+          .map((p, n, tops) => (
+            <Part
+              key={p.id}
+              p={p}
+              n={n}
+              count={tops.length}
+              show={rows.filter((x) => x.of === p.id).length}
+              plan={plan}
+              setParts={(f) => setParts(f(held.current.parts))}
+              open={part === p.id}
+              things={things}
+              onOpen={() => setPart(part === p.id ? '' : p.id)}
+              onChange={(more) => setParts(held.current.parts.map((x) => (x.id === p.id ? { ...x, ...more } : x)))}
+              onMove={(by) => setParts(moveWhole(held.current.parts, p.id, by))}
+              onRemove={() => setParts(withoutPart(held.current.parts, p.id))}
+            />
+          ))}
       </ol>
       <div className="flex flex-wrap gap-2">
         <button

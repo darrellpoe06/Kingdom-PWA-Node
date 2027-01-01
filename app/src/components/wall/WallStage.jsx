@@ -165,7 +165,7 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
         />
       </>
     );
-  } else if (s.kind === 'video') {
+  } else if (s.kind === 'video' || s.kind === 'film') {
     body = video;
   } else if (s.kind === 'word') {
     const slide = s.slide || {};
@@ -233,7 +233,7 @@ export default function WallStage({ scene, picture = '', video = null, style, cl
         overflow: 'hidden',
         containerType: 'size',
         fontFamily: SERIF,
-        background: s.kind === 'black' || s.kind === 'video' ? '#000' : plain ? look.back : '#14110E',
+        background: s.kind === 'black' || s.kind === 'video' || s.kind === 'film' ? '#000' : plain ? look.back : '#14110E',
         color: plain ? look.ink : '#FAF8F4',
         '--ask': Number(s.size) || 1,
         ...style,

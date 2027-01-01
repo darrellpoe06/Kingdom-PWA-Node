@@ -1250,6 +1250,7 @@ const NODES = [
       { res: 'db:ministry_ops', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_save'" },
       { res: 'db:events', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_save'" },
       { res: 'db:calendar_sends', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_save'" },
+      { res: 'db:calendar_refused', file: 'app/src/lib/live-calendar-sync.js', token: "'calendar_delete'" },
     ],
     seeds: [],
     ends: 'A person reads what is on a day, and goes; each thing on it is worked in the list it came from, which hands on from there.',
@@ -1524,6 +1525,18 @@ const NODES = [
     writes: [{ res: 'db:church_wall_plans', token: '.insert({ ...row' }],
     seeds: [], ends: 'The service runs on the wall, one button at a time or by itself.',
   }),
+  app('app/src/lib/wall-films.js', {
+    id: 'wall-films', name: 'The church’s own videos on the wall (DR-2636)', purpose: 'A video file goes up a piece at a time from any device; the wall computer keeps its own copy before the service and plays it inside the part it belongs to.',
+    reads: [
+      { res: 'db:church_wall_films', token: "'wall_film'" },
+      { res: 'db:church_wall_film_parts', token: 'p_n: n' },
+    ],
+    writes: [
+      { res: 'db:church_wall_films', token: "'wall_film_begins'" },
+      { res: 'db:church_wall_film_parts', token: "'wall_film_part'" },
+    ],
+    seeds: [], ends: 'The video plays on the wall inside its part of the service.',
+  }),
   app('app/src/lib/service-clock.js', {
     id: 'service-clock', name: 'A clock for every service (DR-2570)', purpose: 'The wall counts down to each service, the speaker sees the time left, and what each one took is kept beside what was given.',
     reads: [{ res: 'db:church_clocks', token: "from('church_clocks')" }],
@@ -1535,6 +1548,18 @@ const NODES = [
     reads: [{ res: 'db:church_clothes_gifts', token: "'clothes_i_gave'" }],
     writes: [{ res: 'db:church_clothes_gifts', token: "'clothes_offer'" }, { res: 'db:church_clothes_in', token: "'clothes_gift_answer'" }],
     seeds: [], ends: 'The clothes are on the shelf, and the giver knows they came.',
+  }),
+  app('app/src/lib/clothes-choices.js', {
+    id: 'clothes-list', name: 'The list of clothes and sizes to tap (DR-2639)', purpose: 'Whoever gives or writes down clothes taps what it is and its size; the clothes ministry changes the list.',
+    reads: [{ res: 'db:church_clothes_choices', token: "'clothes_choices'" }],
+    writes: [{ res: 'db:church_clothes_choices', token: "'clothes_choices_put'" }],
+    seeds: [], ends: 'Nobody types the same coat twice.',
+  }),
+  app('app/src/lib/church-word.js', {
+    id: 'church-word', name: 'A word from the church to everybody, with each flyer (DR-2640)', purpose: 'The office, or Bishop Gwin, sends each new flyer with a short word to everybody in the church’s app.',
+    reads: [{ res: 'db:church_words', token: "'church_words_now'" }, { res: 'db:church_word_rules', token: "'church_words_office'" }],
+    writes: [{ res: 'db:church_words', token: "'church_word_send'" }, { res: 'db:church_word_rules', token: "'church_word_rule'" }],
+    seeds: [], ends: 'Everybody sees the flyer and its word, and the phones that said yes ring.',
   }),
   app('app/src/lib/clothes-store.js', {
     id: 'clothes-store', name: 'The clothing store with no prices (DR-2610)', purpose: 'People of the church choose first from what others gave, then the community does; whoever runs the clothes ministry hands it over and says so.',
@@ -2040,6 +2065,14 @@ const NODES = [
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }, { res: 'nas:storage', token: 'announce-token.txt' }],
     writes: [{ res: 'gh:secret', token: 'VITE_N8N_BEARER' }, { res: 'http:announce', token: 'ops-announce' }],
     seeds: ['site-health'],
+  }),
+  app('app/functions/api/church-site.js', {
+    id: 'church-site-relay', name: 'The church’s website, read for the app (church-site)',
+    purpose: 'Reads the church’s own pages for the home page and its flyers, and leaves out every flyer the church deleted from its calendar (DR-2641).',
+    reads: [{ res: 'db:calendar_refused', file: 'app/functions/api/church-site.js', token: 'calendar_refused_pictures' }],
+    writes: [],
+    seeds: [],
+    ends: 'A person sees the church’s flyers on the home page; nothing is kept.',
   }),
   app('app/functions/api/rental-alert.js', {
     id: 'rental-alert', name: 'Someone applied: the owners\u2019 and managers\u2019 phones ring (DR-2278)', purpose: 'Asks the database who may read one new application, or a message at a home or to the team (DR-2400), and rings their phones once; the words never carry the message or a person.',
