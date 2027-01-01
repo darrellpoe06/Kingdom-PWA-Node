@@ -117,7 +117,8 @@ trap 'rm -rf "$T" "$LOCK"' EXIT
     step eyes 280 $DOCKER build -q -t "$EYES" infra/nas-church-archive
     echo "$((now - EVERY_SECONDS + 900))" > "$STAMP"
   else
-    timeout 200 $DOCKER run --rm --memory 700m --cpus 2 -v "$REPO/scripts/church-days:/days:ro" "$EYES" python /days/read_days.py --site > "$T/days.json" 2>> "$LOG"
+    # No processor limit by docker: this NAS's kernel refuses it and nothing was read (measured 2027-01-01). The reader is held to two threads.
+    timeout 200 $DOCKER run --rm --memory 700m -e OMP_THREAD_LIMIT=2 -v "$REPO/scripts/church-days:/days:ro" "$EYES" python /days/read_days.py --site > "$T/days.json" 2>> "$LOG"
     s=$?
     if [ "$s" -eq 0 ]; then
       step file 45 "$PY" infra/nas-church-archive/church_days_file.py "$T/days.json"
