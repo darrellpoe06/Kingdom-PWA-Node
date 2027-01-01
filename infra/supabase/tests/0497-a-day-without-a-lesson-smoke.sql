@@ -46,5 +46,5 @@ BEGIN
   IF NOT no THEN RAISE EXCEPTION 'another family set it'; END IF;
   PERFORM set_config('role', 'postgres', true);
 END $$;
-SELECT '0497 A DAY WITHOUT A LESSON: PASS';
+SELECT '0497 A DAY WITHOUT A LESSON SMOKE: PASS';
 ROLLBACK;

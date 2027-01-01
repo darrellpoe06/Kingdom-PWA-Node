@@ -14,5 +14,5 @@ BEGIN
   IF NOT j -> 'ways' @> '[{"way":"phone","not":1}]' OR NOT j -> 'ways' @> '[{"way":"email"}]' THEN RAISE EXCEPTION 'the ways are not counted apart: %', j -> 'ways'; END IF;
   IF j::text LIKE '%2175550199%' OR j::text LIKE '%a0499@test%' THEN RAISE EXCEPTION 'a number or an address is in it'; END IF;
 END $$;
-SELECT '0499 HOW PEOPLE SIGN IN: PASS';
+SELECT '0499 HOW PEOPLE SIGN IN SMOKE: PASS';
 ROLLBACK;
