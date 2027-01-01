@@ -57,7 +57,7 @@ describe('the speak request is bounded', () => {
     // the studio, so it must say so — the expectation is tightened to assert
     // that, never relaxed to tolerate an unnamed voice.
     expect(await synthesizeSpeech({ text: 'hello', referenceDataUri: 'data:audio/webm;base64,AAAA' }))
-      .toEqual({ url: 'blob:fake', engine: 'studio' });
+      .toMatchObject({ url: 'blob:fake', engine: 'studio' });
   });
 });
 

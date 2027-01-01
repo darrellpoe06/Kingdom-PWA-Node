@@ -68,6 +68,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import wave
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -227,7 +228,7 @@ class Family:
         made = out_path + ".made.wav"
         try:
             subprocess.run(
-                ["nice", "-n", "5"] + self.program() + [
+                ["nice", "-n", "20"] + self.program() + [
                     os.path.join(self.home, "backbone-ptq.gguf"), "--tts", text, made,
                     "--speaker-embedding", os.path.join(self.home, "voices", voice + ".npy"), "--seed", str(seed)],
                 check=True, timeout=SYNTH_TIMEOUT, cwd=self.home, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -255,11 +256,23 @@ class Family:
                        check=True, timeout=SYNTH_TIMEOUT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+LISTENING_FILE = ".somebody-is-listening"  # nas_clone_server.py touches the same one
+LISTENING_S = 20
+
+
+def listened_lately(home):
+    try:
+        return time.time() - os.path.getmtime(os.path.join(home, LISTENING_FILE)) < LISTENING_S
+    except OSError:
+        return False
+
+
 class Ahead:
     """Sentences waiting to be made in a family voice, one at a time, the newest lesson first. Bounded, and never the same one twice."""
 
-    def __init__(self, make, limit=MAX_WAITING):
+    def __init__(self, make, limit=MAX_WAITING, listening=lambda: False):
         self.make = make
+        self.listening = listening  # somebody is being read to in another voice: the work done ahead stands aside
         self.limit = limit
         self.waiting = deque()
         self.cv = threading.Condition()
@@ -285,6 +298,11 @@ class Ahead:
                     self.busy = False
                     self.cv.wait()
                 self.busy = True
+            while self.listening():
+                time.sleep(2)
+            with self.cv:
+                if not self.waiting:
+                    continue
                 job = self.waiting.popleft()
             try:
                 self.make(*job)
@@ -445,7 +463,7 @@ def prune_cache(cache_dir, max_bytes):
     return removed
 
 
-def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=None, family=None):
+def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=None, family=None, home=""):
     gate = threading.BoundedSemaphore(max_inflight)
     everyday_cache = cache_dir
     family_cache = os.path.join(cache_dir, "family")
@@ -490,7 +508,7 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
         make_family(voice, text, wait=3600)
         prune_cache(family_cache, FAMILY_CACHE_MAX_BYTES)
 
-    ahead = Ahead(make_ahead)
+    ahead = Ahead(make_ahead, listening=lambda: bool(home) and listened_lately(home))
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "poetech-voice-lite/1"
@@ -706,6 +724,12 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
             if voice not in ("male", "female") and voice not in engine.available_voices():
                 return self._json(409, {"error": "no-such-voice"})
             self.speaking = voice
+            if home:
+                try:
+                    with open(os.path.join(home, LISTENING_FILE), "w"):
+                        pass
+                except OSError:
+                    pass
             key = cache_key(voice, text, speed)
             out = os.path.join(cache_dir, key + ".wav")
             # fresh: true (DR-1131, measured 2026-10-20): re-synthesize and
@@ -785,7 +809,6 @@ def make_handler(engine, token, cache_dir, max_inflight=MAX_INFLIGHT, encoder=No
 # --- Selftest ----------------------------------------------------------------
 def _selftest():
     """Offline behavioural checks with a fake synthesizer. Exit 1 on any miss."""
-    import time
     from http.client import HTTPConnection
 
     failures = []
@@ -1154,6 +1177,15 @@ def _selftest():
     check(prepare("anice", lesson)[1]["ready"] == "111", "the rest is made by itself, while nobody waits")
     check(len([c for c in fam.calls]) == made + 2, "each sentence once, however often the lesson is asked about")
     check(prepare("bo", lesson)[0] == 409 and prepare("anice", [])[0] == 400 and prepare("anice", lesson, auth="Bearer no")[0] == 401, "no voice, no words, or no key: refused")
+    hearing = [True]
+    did = []
+    aside = Ahead(lambda *j: did.append(j), listening=lambda: hearing[0])
+    aside.add([("bo", "x")])
+    time.sleep(0.2)
+    held = not did
+    hearing[0] = False
+    time.sleep(2.2)
+    check(held and did == [("bo", "x")], "nothing is made ahead while somebody is read to in another voice; it goes on after")
     q = Ahead(lambda *_: None, limit=3)
     q.thread = object()
     q.add([("a", "1"), ("a", "2")])
@@ -1182,7 +1214,7 @@ def main():
     ffmpeg = find_ffmpeg(a.home)
     encoder = OpusEncoder(ffmpeg) if ffmpeg else None
     family = Family(ffmpeg=ffmpeg)
-    srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(engine, token, os.path.join(a.home, "cache"), encoder=encoder, family=family))
+    srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(engine, token, os.path.join(a.home, "cache"), encoder=encoder, family=family, home=a.home))
     print(f"voice-lite on 127.0.0.1:{a.port}, voices: {engine.available_voices()}, family: {family.available_voices()}, opus: {ffmpeg or 'no ffmpeg with libopus (WAV only)'}")
     srv.serve_forever()
 

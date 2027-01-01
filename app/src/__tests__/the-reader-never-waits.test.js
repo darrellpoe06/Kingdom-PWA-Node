@@ -95,3 +95,70 @@ describe('PROVEN TO CATCH: the lesson, timed', () => {
     expect(r.asked).toEqual(['michael']);
   });
 });
+
+describe('PROVEN TO CATCH: his own voice, on the house machine’s own numbers', () => {
+  // Measured 2027-01-01 at 1.5x: 4.2 seconds of speech takes the house 3.9 seconds, and the road 1.5 more with the whole recording on it.
+  // Two together take 4.4. One at a time he waited; two at a time he does not.
+  const play = async (lanes, road) => {
+    vi.useFakeTimers();
+    const gaps = [];
+    let endedAt = null;
+    let most = 0;
+    let now = 0;
+    class Sound {
+      play() {
+        if (!this.src || this.src.startsWith('data:')) return Promise.resolve();
+        if (endedAt !== null) gaps.push(Date.now() - endedAt);
+        setTimeout(() => {
+          endedAt = Date.now();
+          this.onended?.();
+        }, 4200);
+        return Promise.resolve();
+      }
+      pause() {}
+    }
+    const fetchClip = async (text) => {
+      now += 1;
+      most = Math.max(most, now);
+      await new Promise((r) => setTimeout(r, (lanes === 1 ? 3900 : 4400) + road));
+      now -= 1;
+      return { url: `blob:${text}` };
+    };
+    const n = createCloneNarrator({ fetchClip, ahead: 80, lanes, AudioCtor: Sound });
+    n.load(LINES.slice(0, 16).join(' '));
+    n.play();
+    await vi.advanceTimersByTimeAsync(240000);
+    vi.useRealTimers();
+    return { gaps, most };
+  };
+  it('one at a time, he waits at nearly every sentence; two at a time, never after the first', async () => {
+    expect(Math.max(...(await play(1, 1500)).gaps.slice(2))).toBeGreaterThan(900);
+    const fixed = await play(2, 300);
+    expect(fixed.gaps).toHaveLength(15);
+    expect(Math.max(...fixed.gaps.slice(1))).toBeLessThan(50);
+    expect(fixed.most).toBeLessThanOrEqual(3);
+  });
+  it('his recording goes up once; after that only its mark does, and a house that forgot is sent it again', async () => {
+    const { synthesizeSpeech } = await import('../lib/voice-service.js');
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x' }));
+    const sent = [];
+    let forgot = false;
+    vi.stubGlobal('fetch', async (_u, { body }) => {
+      const b = JSON.parse(body);
+      sent.push(b.reference_audio ? 'all' : b.reference_sha.length);
+      const no = forgot && !b.reference_audio;
+      return { ok: !no, status: no ? 400 : 200, headers: { get: (h) => (h === 'X-Voice-Kept' ? '1' : null) }, blob: async () => ({ size: 9 }) };
+    });
+    const ask = async () => {
+      const r = await synthesizeSpeech({ text: 'a line', voiceId: 'v', personKey: 'p', referenceDataUri: 'data:audio/webm;base64,QUJDRA==' });
+      await new Promise((go) => setTimeout(go, 20));
+      return r;
+    };
+    expect((await ask()).blob).toBeTruthy(); // the sound itself comes back, so the sentences can be joined into one recording
+    await ask();
+    forgot = true;
+    await ask();
+    vi.unstubAllGlobals();
+    expect(sent).toEqual(['all', 64, 64, 'all']);
+  });
+});

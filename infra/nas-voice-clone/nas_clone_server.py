@@ -32,7 +32,7 @@
 #                   413 too long, 503 busy or not ready, 500 synthesis-failed.
 #
 # Brakes (request-driven, not the timer class; a door still has bounds):
-#   * ONE synthesis at a time (a CPU box); a second waits up to WAIT_S, then 503.
+#   * TWO syntheses at a time (DR-2658); a third waits up to WAIT_S, then 503.
 #   * MAX_CHARS per request (the reader sends pieces of ~200 characters).
 #   * SYNTH_TIMEOUT for Piper and ffmpeg; the converter runs under the same lock.
 #   * CACHE_MAX_BYTES of clips on disk, oldest pruned first; one embedding per
@@ -69,6 +69,13 @@ SYNTH_TIMEOUT = float(os.environ.get("VOICE_CLONE_TIMEOUT", "120"))
 WAIT_S = float(os.environ.get("VOICE_CLONE_WAIT", "90"))
 CACHE_MAX_BYTES = int(os.environ.get("VOICE_CLONE_CACHE_BYTES", str(300 * 1024 * 1024)))
 SPEED_MIN, SPEED_MAX = 0.5, 2.0
+# Two sentences at once, four threads each (DR-2658, measured on this box 2027-01-01: one sentence of 4.2 s takes 3.9 s alone;
+# two together take 3.5 s plus Piper's 0.9 s, so the voice is made more than twice as fast as it is heard).
+TOGETHER = int(os.environ.get("VOICE_CLONE_TOGETHER", "2"))
+THREADS = 4
+# Touched while somebody listens, so what the house makes ahead of time (voice-lite's Ahead) stands aside.
+LISTENING_FILE = ".somebody-is-listening"
+SHA = re.compile(r"^[0-9a-f]{64}$")
 TAU = float(os.environ.get("VOICE_CLONE_TAU", "0.3"))
 
 # The words Piper speaks once, in the house voice, so the converter learns the
@@ -132,13 +139,17 @@ def parse_request(body):
         raise ValueError("text-required")
     if len(text) > MAX_CHARS:
         raise ValueError("text-too-long")
+    speed = clamp_speed(req.get("speed", 1.0))
+    sha = req.get("reference_sha")
+    if not req.get("reference_audio") and isinstance(sha, str) and SHA.match(sha):
+        return {"text": text, "ref": b"", "mime": "", "ref_sha": sha, "speed": speed}
     ref, mime = decode_reference(req.get("reference_audio"))
     return {
         "text": text,
         "ref": ref,
         "mime": mime,
         "ref_sha": hashlib.sha256(ref).hexdigest(),
-        "speed": clamp_speed(req.get("speed", 1.0)),
+        "speed": speed,
     }
 
 
@@ -188,7 +199,8 @@ class Engine:
         from openvoice.mel_processing import spectrogram_torch
         from openvoice.models import SynthesizerTrn
 
-        torch.set_num_threads(max(1, threads))
+        self.threads = max(1, threads)
+        torch.set_num_threads(self.threads)
         cfg = os.path.join(home, "models", "converter", "config.json")
         ckpt = os.path.join(home, "models", "converter", "checkpoint.pth")
         hps = utils.get_hparams_from_file(cfg)
@@ -228,6 +240,7 @@ class Engine:
 
     def convert(self, wav_path, src_se, tgt_se, tau=TAU):
         """Return 16-bit mono WAV bytes in the target's color."""
+        self.torch.set_num_threads(self.threads)  # each request has a thread of its own, and the count is kept per thread
         with self.torch.no_grad():
             spec = self._spec(wav_path)
             lengths = self.torch.LongTensor([spec.size(-1)])
@@ -257,11 +270,13 @@ class Clone:
         self, home, lite_home, engine=None, piper="", ffmpeg="", voice_model=""
     ):
         self.home = home
+        self.lite_home = lite_home
         self.engine = engine
         self.piper = piper
         self.ffmpeg = ffmpeg
         self.voice_model = voice_model
-        self.lock = threading.Lock()
+        self.lock = threading.BoundedSemaphore(TOGETHER)
+        self.learning = threading.Lock()  # a recording's color is learned once, by one request
         self.reason = ""
         for sub in ("se", "cache", "tmp"):
             os.makedirs(os.path.join(home, sub), exist_ok=True)
@@ -324,6 +339,8 @@ class Clone:
         path = os.path.join(self.home, "se", ref_sha + ".pt")
         if os.path.isfile(path):
             return self.engine.load(path)
+        if not ref:
+            raise ValueError("reference-needed")
         with tempfile.TemporaryDirectory(dir=os.path.join(self.home, "tmp")) as d:
             raw = os.path.join(d, "ref.bin")
             wav = os.path.join(d, "ref.wav")
@@ -353,7 +370,15 @@ class Clone:
         self.engine.save(se, path)
         return se
 
+    def somebody_is_listening(self):
+        try:
+            with open(os.path.join(self.lite_home, LISTENING_FILE), "w"):
+                pass
+        except OSError:
+            pass
+
     def speak(self, req):
+        self.somebody_is_listening()
         key = clip_key(req["ref_sha"], req["speed"], req["text"])
         cached = os.path.join(self.home, "cache", key + ".wav")
         if os.path.isfile(cached):
@@ -363,17 +388,19 @@ class Clone:
         if not self.lock.acquire(timeout=WAIT_S):
             raise BlockingIOError("busy")
         try:
-            tgt = self.reference_embedding(req["ref"], req["ref_sha"])
-            src = self.base_embedding()
+            with self.learning:
+                tgt = self.reference_embedding(req["ref"], req["ref_sha"])
+                src = self.base_embedding()
             with tempfile.TemporaryDirectory(dir=os.path.join(self.home, "tmp")) as d:
                 base = os.path.join(d, "base.wav")
                 self.piper_wav(req["text"], req["speed"], base)
                 audio = self.engine.convert(base, src, tgt)
         finally:
             self.lock.release()
-        with open(cached + ".part", "wb") as fh:
+        part = f"{cached}.{threading.get_ident()}.part"
+        with open(part, "wb") as fh:
             fh.write(audio)
-        os.replace(cached + ".part", cached)
+        os.replace(part, cached)
         prune_cache(os.path.join(self.home, "cache"), CACHE_MAX_BYTES)
         return audio
 
@@ -455,6 +482,7 @@ def make_handler(clone):
             self.send_header("Content-Type", "audio/wav")
             self.send_header("Content-Length", str(len(audio)))
             self.send_header("X-Voice-Engine", "nas-clone")
+            self.send_header("X-Voice-Kept", "1")  # the recording need not ride with the next sentence
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(audio)
@@ -611,7 +639,7 @@ def _selftest():
         "speak 503 not-ready, never a stand-in passed off as the voice",
     )
 
-    print("=== 3. ready: the voice is made, tagged, cached, and one at a time ===")
+    print("=== 3. ready: the voice is made, tagged, cached, and two at a time ===")
     c.engine = FakeEngine()
     s, _, d = call("GET", "/health")
     check(s == 200 and b'"engine": "nas-clone"' in d, "health 200 names the engine")
@@ -639,6 +667,13 @@ def _selftest():
         s == 400 and b"reference-unreadable" in d,
         "an unreadable recording is a named 400",
     )
+    sha = hashlib.sha256(decode_reference(uri)[0]).hexdigest()
+    check(hdr.get("X-Voice-Kept") == "1", "and that it keeps the color, so the recording need not be sent again")
+    s, _, d = call("POST", "/speak", json.dumps({"text": "the next sentence", "reference_sha": sha}).encode())
+    check(s == 200 and d[:4] == b"RIFF", "the next sentence comes with only the recording's mark")
+    s, _, d = call("POST", "/speak", json.dumps({"text": "hi", "reference_sha": "0" * 64}).encode())
+    check(s == 400 and b"reference-needed" in d, "a mark never heard of is asked for the recording")
+    check(os.path.isfile(os.path.join(home, LISTENING_FILE)), "the work done ahead is told somebody is listening")
     starts = []
 
     def one(i):
@@ -650,17 +685,17 @@ def _selftest():
             )[0]
         )
 
-    ts = [threading.Thread(target=one, args=(i,)) for i in range(2)]
+    ts = [threading.Thread(target=one, args=(i,)) for i in range(4)]
     t0 = time.time()
     [t.start() for t in ts]
     [t.join() for t in ts]
     check(
-        starts == [200, 200],
-        "two pieces at once both complete (the second waits its turn)",
+        starts == [200] * 4,
+        "four pieces at once all complete",
     )
     check(
-        time.time() - t0 >= 0.55,
-        "and they ran one after the other, not together, on a CPU box",
+        0.55 <= time.time() - t0 < 1.1,
+        "and they were made two at a time: never one by one, never all together",
     )
 
     print("=== 4. the cache stays inside its bound ===")
@@ -691,7 +726,7 @@ def main():
     ap.add_argument(
         "--lite-home", default=os.environ.get("VOICE_LITE_HOME", LITE_HOME_DEFAULT)
     )
-    ap.add_argument("--threads", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--threads", type=int, default=min(THREADS, max(1, (os.cpu_count() or 2) - 1)))
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:

@@ -74,7 +74,7 @@ NAS_CLONE_DEFAULT = os.environ.get("VOICE_NAS_CLONE_UPSTREAM", "http://127.0.0.1
 # How long a studio that did not answer /health is skipped before it is asked
 # again: a dark tower costs one 5-second probe a minute, never one per piece.
 STUDIO_RECHECK_S = float(os.environ.get("VOICE_STUDIO_RECHECK", "60"))
-MAX_INFLIGHT = int(os.environ.get("VOICE_MAX_INFLIGHT", "2"))
+MAX_INFLIGHT = int(os.environ.get("VOICE_MAX_INFLIGHT", "4"))
 # 16 MB (DR-0721): a cloned piece carries the whole recording as base64, and an
 # imported WAV sample of a minute is ~5 MB raw, ~7 MB encoded; 2 MB refused it.
 MAX_BODY = int(os.environ.get("VOICE_MAX_BODY", str(16 * 1024 * 1024)))
@@ -240,6 +240,8 @@ def make_handler(upstream, token, max_inflight=MAX_INFLIGHT, timeout=UPSTREAM_TI
                         self.send_header("Content-Type", ctype)
                         if r.headers.get("X-Voice-Engine"):
                             self.send_header("X-Voice-Engine", r.headers.get("X-Voice-Engine"))
+                        if r.headers.get("X-Voice-Kept"):
+                            self.send_header("X-Voice-Kept", r.headers.get("X-Voice-Kept"))
                         clen = r.headers.get("Content-Length")
                         if clen:
                             self.send_header("Content-Length", clen)

@@ -190,6 +190,15 @@ export async function probeVoiceService({ timeoutMs = HEALTH_TIMEOUT_MS, force =
  * few-shot clone. Returns { url } on success or { error } on any failure so the
  * caller can fall back to the browser stand-in.
  */
+let houseKeeps = { uri: '', mark: '' };
+/** The mark of a recording: what the house files its color under. '' where this browser cannot make one. */
+async function markOf(dataUri) {
+  try {
+    const bytes = Uint8Array.from(atob(dataUri.slice(dataUri.indexOf(',') + 1)), (c) => c.charCodeAt(0));
+    return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  } catch { return ''; }
+}
+
 export async function synthesizeSpeech({
   // The pace the studio's voice speaks at (see voiceSpeedFor); 1 is not sent.
   speed = 1,
@@ -216,6 +225,8 @@ export async function synthesizeSpeech({
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   let timedOut = false;
   const timer = setTimeout(() => { timedOut = true; try { if (ctrl) ctrl.abort(); } catch (_) { /* ignore */ } }, timeoutMs);
+  // The recording rides with the first sentence only; after that the house knows it by its mark (DR-2658).
+  const mark = referenceDataUri && referenceDataUri === houseKeeps.uri ? houseKeeps.mark : '';
   if (signal && ctrl) {
     if (signal.aborted) ctrl.abort();
     else { try { signal.addEventListener('abort', () => ctrl.abort(), { once: true }); } catch (_) { /* ignore */ } }
@@ -233,19 +244,23 @@ export async function synthesizeSpeech({
       const token = bridgeToken();
       if (token) headers.Authorization = `Bearer ${token}`;
     }
-    const res = await fetch(endpoint.url, {
+    const ask = (known) => fetch(endpoint.url, {
       method: 'POST',
       headers,
       body: JSON.stringify({
         text: body,
         voice: voiceId || null,
         person_key: personKey || null,
-        reference_audio: referenceDataUri || null,
+        reference_audio: known ? null : referenceDataUri || null,
+        ...(known ? { reference_sha: known } : {}),
         language: language || 'en',
         ...(voiceSpeedFor(speed) !== 1 ? { speed: voiceSpeedFor(speed) } : {}),
       }),
       signal: ctrl ? ctrl.signal : signal,
     });
+    let res = await ask(mark);
+    if (mark && res && res.status === 400) { houseKeeps = { uri: '', mark: '' }; res = await ask(''); } // forgotten there, or another engine: the whole recording again
+    if (!mark && referenceDataUri && res && res.ok && res.headers && typeof res.headers.get === 'function' && res.headers.get('X-Voice-Kept') === '1') markOf(referenceDataUri).then((m) => { if (m) houseKeeps = { uri: referenceDataUri, mark: m }; });
     if (!res || !res.ok) {
       if (!referenceDataUri && allowBuiltIn) builtInSupport = 'no';
       return { error: `voice-service-${res ? res.status : 'no-response'}` };
@@ -263,7 +278,7 @@ export async function synthesizeSpeech({
     // "Switched to a female voice..." Every successful synthesis now names
     // its own engine so the caller can report the truth instead of the
     // request. 'studio' is the real cloned timbre.
-    return { url: URL.createObjectURL(blob), engine: 'studio' };
+    return { url: URL.createObjectURL(blob), blob, engine: 'studio' };
   } catch (e) {
     if (!referenceDataUri && allowBuiltIn) builtInSupport = 'no';
     if (timedOut) return { error: 'voice-service-timeout' };
