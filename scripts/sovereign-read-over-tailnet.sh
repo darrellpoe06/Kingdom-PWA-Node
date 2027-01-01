@@ -384,14 +384,13 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  # Probe: which places his account belongs to, and how many of each kind the calendar hands it. Names of places and counts only. Sealed.
-  echo "---PLACES---"
-  psql_q "SELECT i.slug||' '||i.instance_type||' '||i.display_name||' | '||coalesce((SELECT string_agg(m.role,',') FROM instance_members m JOIN auth.users u ON u.id=m.user_id WHERE m.instance_id=i.id AND u.email ILIKE 'darrellpoe%'),'-')||' orders='||(SELECT count(*) FROM custom_orders c WHERE c.instance_id=i.id)||' clinicians='||(SELECT count(*) FROM clinicians c WHERE c.instance_id=i.id)||' ten='||(SELECT count(*) FROM rental_tenancies c WHERE c.instance_id=i.id AND c.status='active' AND c.tenant_from IS NOT NULL)||' wo='||(SELECT count(*) FROM tenant_maintenance_requests c WHERE c.instance_id=i.id) FROM instances i ORDER BY 1"
-  echo "---CAL---"
-  psql_q "SELECT 'applied '||string_agg(filename, ' ' ORDER BY filename) FROM public._sovereign_replay WHERE filename >= '0496'"
-  psql_q "SELECT left(title,30)||' | '||status||' | '||coalesce(assigned_to_label,'nobody')||' acct='||(assigned_to IS NOT NULL)||' crew='||(SELECT count(*) FROM work_order_crew c WHERE c.request_id=r.id AND c.ended_at IS NULL)||' due='||coalesce(expected_on::text,'-') FROM tenant_maintenance_requests r ORDER BY created_at DESC LIMIT 20"
-  psql_q "SELECT 'given '||kind||' '||name||' acct='||(user_id IS NOT NULL)||' ended='||(ended_at IS NOT NULL) FROM work_given LIMIT 20"
-  psql_q "BEGIN; SELECT set_config('request.jwt.claims', json_build_object('sub', u.id, 'role','authenticated')::text, true) IS NOT NULL FROM auth.users u WHERE u.email ILIKE 'darrellpoe%' ORDER BY u.last_sign_in_at DESC NULLS LAST LIMIT 1; SET LOCAL ROLE authenticated; SELECT y.k||' '||coalesce(i.slug,'?')||' '||y.n||' '||y.d FROM (SELECT x->>'kind' k, x->>'inst' t, count(*) n, min(x->>'day')||'..'||max(x->>'day') d FROM jsonb_array_elements(calendar_things('2027-01-01','2027-01-31')->'things') x GROUP BY 1,2) y LEFT JOIN instances i ON i.id=y.t::uuid ORDER BY 1; SELECT calendar_things('2027-01-01','2027-01-31')->'not_read'; ROLLBACK"
+  # Probe: is the new voice maker running, and how the last clips came, in seconds. No words, no sound. Sealed.
+  echo "---VOICE---"; date
+  for f in /volume1/PoeTech/repos/Kingdom-PWA-Node; do git -C $f log -1 --format='repo %h %ad' 2>/dev/null; done
+  ps -eo pid,ni,etimes,args | grep "[n]as_clone\|[v]oice_lite\|[v]oice_forw" | cut -c1-170
+  curl -s -m 8 http://127.0.0.1:8774/health | head -c 900; echo
+  ls -la --time-sort=yes /volume1/PoeTech/voice-clone 2>/dev/null | head -12; ls /volume1/PoeTech/voice-clone/se 2>/dev/null | wc -l
+  find /volume1/PoeTech/voice-clone/cache -type f -printf '%TY-%Tm-%Td %TH:%TM:%TS %s\n' 2>/dev/null | sort | tail -40
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
