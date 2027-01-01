@@ -386,16 +386,16 @@ elif [ "$MODE" = "church" ]; then
 elif [ "$MODE" = "accounts" ]; then
   # Probe, look only. Sealed.
   S="dcbe7fe4-31c1-47f8-b75b-2db40d487883"; W="737f5d3b-b710-4197-991e-42285bfbe2c5"; O="c2a6c39a-ae99-4ff7-83c6-b927e2e7f1cc"
-  echo "---TEN---"
-  psql_q "SELECT i.slug||' '||(to_jsonb(t) - 'id' - 'instance_id' - 'tenant_email' - 'tenant_phone')::text FROM public.rental_tenancies t JOIN public.instances i ON i.id=t.instance_id ORDER BY 1"
-  echo "---RENT---"
-  psql_q "SELECT (to_jsonb(r) - 'id' - 'instance_id')::text FROM public.rent_records r ORDER BY r.created_at DESC LIMIT 15"
-  echo "---TASKS---"
-  psql_q "SELECT i.slug||' | '||coalesce(b.board_slug,'')||' | '||coalesce(b.title,'')||' | '||b.status||' | '||coalesce(b.owner,'-')||' | '||coalesce(b.start_date::text,'-')||' '||coalesce(b.due_date::text,'-') FROM public.board_tasks b JOIN public.instances i ON i.id=b.instance_id WHERE b.board_slug LIKE '%rop%' AND b.status<>'done' LIMIT 20"
-  echo "---INC---"
-  psql_q "SELECT i.slug||' | '||b.slug||' | '||left(coalesce(b.description,''),60)||' | '||b.status||' | '||coalesce(b.due_date::text,'-') FROM public.incidents b JOIN public.instances i ON i.id=b.instance_id ORDER BY b.created_at DESC LIMIT 15"
-  echo "---TOLD---"
-  psql_q "SELECT title||' | '||body||' | sent='||coalesce(sent_at::text,'no') FROM public.push_outbox ORDER BY created_at DESC LIMIT 6"
+  echo "---PUSH---"
+  psql_q "SELECT kind||' sent='||(sent_at IS NOT NULL)||' n='||count(*)||' last='||max(created_at)::date||' lastsent='||coalesce(max(sent_at)::text,'never')||' att='||max(attempts) FROM public.push_outbox GROUP BY kind, sent_at IS NOT NULL ORDER BY 1"
+  psql_q "SELECT 'subs '||left(user_id::text,4)||' n='||count(*)||' ok='||coalesce(max(last_success_at)::text,'-')||' off='||count(disabled_at) FROM public.push_subscriptions GROUP BY user_id"
+  echo "---DUE---"
+  psql_q "SELECT table_name||'.'||column_name||' '||data_type FROM information_schema.columns WHERE table_schema='public' AND (column_name ~ 'due' ) AND table_name ~ 'rent|tenan|lease|obliga|door|prop'"
+  psql_q "SELECT (to_jsonb(r)-'id'-'instance_id'-'note')::text FROM public.rent_records r ORDER BY r.updated_at DESC LIMIT 14"
+  echo "---BT---"
+  psql_q "SELECT i.slug||' | '||coalesce(b.board_slug,'')||' | '||b.status||' | '||count(*) FROM public.board_tasks b JOIN public.instances i ON i.id=b.instance_id GROUP BY 1,i.slug,b.board_slug,b.status ORDER BY 1 LIMIT 60"
+  echo "---LEASEDUE---"
+  psql_q "SELECT i.slug||' '||r.slug||' '||coalesce((to_jsonb(r)->>'rent_due_day'),'-')||' '||coalesce(r.address,'') FROM public.rentals r JOIN public.instances i ON i.id=r.instance_id ORDER BY 1"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
