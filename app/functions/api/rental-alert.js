@@ -88,14 +88,20 @@ const NOTE = {
   teamnote: { title: 'Your ministry team wrote', body: 'Tap to read it.', to: '/lovecorner/app/?view=church&sub=ministries' },
   clothes: { title: 'Somebody is giving clothes', body: 'Tap to see it, and say when it comes.', to: '/lovecorner/app/?view=church&sub=clothes' },
   clothescame: { title: 'News about what you gave', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=ministries' },
+  churchword: { title: 'The Church of the Living God', body: 'Tap to read it.', to: '/lovecorner/app/?view=church' },
   rider: { title: 'News about your ride', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=bus' },
 };
 /** What a message says on a lock screen: that there is one. Never a word of it, a name or a home (DR-2400). */
-export const messageWords = ({ side, home_id: home }) => {
+export const messageWords = ({ side, home_id: home, title, body, url }) => {
+  // A word from the church to everybody is meant to be read by anybody, so its own words ring (DR-2640).
+  if (side === 'churchword') return { title: String(title || '').slice(0, 80), body: String(body || '').slice(0, 160), url };
   const { page, to, ...words } = NOTE[side];
   if (to) return { ...words, url: to };
   return { ...words, url: `/properties/app/${page ? `?p=${page}&door=${home}` : ''}` };
 };
+
+const SOME = 60;
+const handfuls = (list) => Array.from({ length: Math.ceil(list.length / SOME) }, (_, i) => list.slice(i * SOME, (i + 1) * SOME));
 
 /**
  * Messages written at one home, or across one landlord's homes, ring the phones of the
@@ -118,16 +124,21 @@ async function ringForMessages({ id = null, ask = 'phones_to_ring', call, vapid 
   if (!rows.length) return said({ ok: true });
 
   const everyone = [...new Set(rows.flatMap((r) => r.user_ids))];
-  const ids = everyone.map((u) => `"${u}"`).join(',');
-  const got = await call(
-    `person_links?${new URLSearchParams({ select: 'primary_user,door_user', or: `(primary_user.in.(${ids}),door_user.in.(${ids}))` })}`
-  ).catch(() => null);
-  const links = got?.ok ? await got.json() : [];
-  const phones = await call(
-    `push_subscriptions?${audienceQuery({ topic: 'message', instanceId: rows[0].instance_id, userIds: expandAudience(everyone, links) })}`
-  );
-  if (!phones.ok) return said({ error: 'unreachable' }, 502);
-  const devices = await phones.json();
+  // A whole church is more people than one address can hold, so they are asked about some at a time.
+  const links = [];
+  for (const some of handfuls(everyone)) {
+    const ids = some.map((u) => `"${u}"`).join(',');
+    const got = await call(
+      `person_links?${new URLSearchParams({ select: 'primary_user,door_user', or: `(primary_user.in.(${ids}),door_user.in.(${ids}))` })}`
+    ).catch(() => null);
+    if (got?.ok) links.push(...(await got.json()));
+  }
+  const devices = [];
+  for (const some of handfuls(expandAudience(everyone, links))) {
+    const phones = await call(`push_subscriptions?${audienceQuery({ topic: 'message', instanceId: rows[0].instance_id, userIds: some })}`);
+    if (!phones.ok) return said({ error: 'unreachable' }, 502);
+    devices.push(...(await phones.json()));
+  }
   for (const r of rows) {
     const theirs = new Set(expandAudience(r.user_ids, links));
     const subscriptions = devices.filter((d) => theirs.has(d.user_id));
@@ -161,6 +172,7 @@ export const RINGS = Object.freeze({
   'team-note': 'notes_to_ring', // a team wrote to one another (0476)
   clothes: 'clothes_to_ring', // given from the app, answered, or a pickup set (0477, 0478)
   'clothes-chosen': 'clothes_chosen_to_ring', // chosen in the store, or not there after all (0479)
+  'church-word': 'church_word_to_ring', // Bishop Gwin or the office, to everybody in the church's app (0491)
   'home-ask': 'asks_to_ring', // somebody not matched to a home wrote, or was answered (0435)
 });
 const OTHERS = ['application', 'tenant-form', 'application-moved', 'application-message', 'home-question'];
@@ -194,7 +206,8 @@ export async function onRequestPost({ request, env = {} }) {
     if (clock) {
       const told = await ringForMessages({ call, vapid });
       const serving = await ringForMessages({ ask: 'serve_to_ring', call, vapid }); // whoever serves in the next day (0476)
-      return told.ok ? serving : told;
+      const word = await ringForMessages({ ask: 'church_word_to_ring', call, vapid }); // a new flyer, where the office turned that on (0491)
+      return !told.ok ? told : !serving.ok ? serving : word;
     }
     if (Object.hasOwn(RINGS, ask.kind)) return await ringForMessages({ id: ask.key, ask: RINGS[ask.kind], call, vapid });
     // An applicant and us (0463): ours ring for their words, their phone for ours. The database says which it was.

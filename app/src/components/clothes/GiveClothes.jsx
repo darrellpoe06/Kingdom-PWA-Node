@@ -3,8 +3,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import * as giving from '../../lib/clothes-giving.js';
 import { WHO_FOR } from '../../lib/clothes-ministry.js';
+import { loadChoices, sizesFor } from '../../lib/clothes-choices.js';
 import { BTN, CARD, FIELD, MAIN } from '../wall/wall-look.js';
 import ClothesPictures from './ClothesPictures.jsx';
+import { SizeTaps, ThingTaps, useChoices } from './ClothesTaps.jsx';
 import MeetPlan, { PlanFields } from './MeetPlan.jsx';
 import WriteTo from './WriteTo.jsx';
 import { LABEL } from './PersonForm.jsx';
@@ -19,6 +21,7 @@ const pick = (all) =>
 
 export default function GiveClothes({ io = giving, signedIn, onSignIn, onGiven }) {
   const [t, setT] = useState(EMPTY);
+  const choices = useChoices(io.loadChoices || loadChoices);
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
@@ -46,6 +49,13 @@ export default function GiveClothes({ io = giving, signedIn, onSignIn, onGiven }
       </section>
     );
   const set = (k) => (e) => setT((x) => ({ ...x, [k]: e.target.value }));
+  // A tap puts it in the box. A size that the new choice does not come in is cleared, never left on the wrong thing.
+  const put = (k) => (v) =>
+    setT((x) => {
+      const next = { ...x, [k]: v };
+      const had = sizesFor(choices, x.what, x.who_for);
+      return k !== 'size' && x.size && had.includes(x.size) && !sizesFor(choices, next.what, next.who_for).includes(x.size) ? { ...next, size: '' } : next;
+    });
   const many = /^\d+$/.test(t.how_many.trim()) ? Number(t.how_many) : 0;
   const send = async (e) => {
     e.preventDefault();
@@ -77,10 +87,11 @@ export default function GiveClothes({ io = giving, signedIn, onSignIn, onGiven }
           What is it?
           <input className={`${FIELD} focus:outline`} value={t.what} maxLength={120} placeholder="Winter coat" onChange={set('what')} />
         </label>
+        <ThingTaps choices={choices} what={t.what} onWhat={put('what')} />
         <div className="grid grid-cols-2 gap-3">
           <label className={LABEL}>
             Who is it for?
-            <select className={`${FIELD} focus:outline`} value={t.who_for} onChange={set('who_for')}>
+            <select className={`${FIELD} focus:outline`} value={t.who_for} onChange={(e) => put('who_for')(e.target.value)}>
               {pick(WHO_FOR)}
             </select>
           </label>
@@ -99,6 +110,7 @@ export default function GiveClothes({ io = giving, signedIn, onSignIn, onGiven }
             </select>
           </label>
         </div>
+        <SizeTaps choices={choices} what={t.what} whoFor={t.who_for} size={t.size} onSize={put('size')} />
         <label className={LABEL}>
           Tell us about it
           <textarea

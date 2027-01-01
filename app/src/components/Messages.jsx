@@ -42,7 +42,8 @@ import { listPendingClaims, confirmInvite } from '../lib/family-invite.js';
 import { canAddContacts, inviteShareText, smsHrefTo, telHref, isLikelyPhone, installPromptText } from '../lib/messages-invite.js';
 import { readContacts, upsertContact } from '../lib/saved-contacts.js';
 import { pullMyContacts, keepContactOnServer, forgetContactEverywhere } from '../lib/contacts-store.js';
-import { consumeDmPeer, spaceLabel } from '../lib/app-doors.js';
+import ChurchWords from './lovecorner/ChurchWords.jsx';
+import { consumeDmPeer, currentDoor, spaceLabel } from '../lib/app-doors.js';
 import ContactsImport from './ContactsImport.jsx';
 import { newestFirst } from '../lib/newest-first.js'; import { givenName } from '../lib/given-name.js';
 
@@ -466,6 +467,7 @@ export default function Messages({
           device; messages unlock where your key lives.
         </p>
       </div>
+      {currentDoor(window.location.pathname, window.location.search).key === 'lovecorner' && <ChurchWords />}
       <div className="flex gap-1.5">
         {[['direct', 'Direct'], ['groups', 'Groups'], ['voicemail', 'Voicemail']].map(([id, label]) => (
           <button

@@ -10,6 +10,7 @@ import BeingGiven from './BeingGiven.jsx';
 import GiveClothes from './GiveClothes.jsx';
 import CameIn from './CameIn.jsx';
 import People from './People.jsx';
+import TheList from './TheList.jsx';
 import HowItIsSpread from './HowItIsSpread.jsx';
 
 const PARTS = [
@@ -20,6 +21,7 @@ const PARTS = [
   ['give', 'Hand something out'],
   ['people', 'People'],
   ['spread', 'How it is spread'],
+  ['list', 'Change the list'],
 ];
 
 const ROADS = { ...clothes, answerGift, setMeet, sayItWorks, handed: store.handed, letGo: store.letGo, openNow: store.openNow };
@@ -77,7 +79,8 @@ export default function ClothesMinistry({ io = ROADS, mine, now = clothes.today(
         {said}
       </p>
       {part === 'mine' && <GiveClothes io={mine} signedIn onGiven={read} />}
-      {!had && part !== 'mine' && (
+      {part === 'list' && <TheList io={io.loadChoices ? io : undefined} />}
+      {!had && part !== 'mine' && part !== 'list' && (
         <div className={CARD}>
           <p className="text-base mb-2">{lost ? 'The list is not open yet. We could not reach it.' : 'Opening the list…'}</p>
           {lost && (

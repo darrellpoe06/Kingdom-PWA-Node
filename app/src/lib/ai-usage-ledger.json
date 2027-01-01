@@ -4935,6 +4935,21 @@
       "notes": "Two defects found by the live run and fixed. Not run on the tower."
     },
     {
+      "id": "l694-and-set-a-watch",
+      "date": "2027-01-01",
+      "task": "L694: the New Year's Eve stream, told and taught",
+      "drs": [
+        "DR-2635"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "a-forward-safe-case-may-not-name-the-number",
       "date": "2026-11-06",
       "task": "DR-1316's forward-safety pattern was written three times and twice NAMED the number it simulates; pm15 landing made pm14's literal 15 fail contiguity and blocked #2567, so a guard now reads it instead of a convention three sessions wrote down",
@@ -12447,6 +12462,21 @@
       "notes": "Measured over the house runner; seat cap in consider(); four tests proven to catch."
     },
     {
+      "id": "the-clothes-list-is-tapped",
+      "date": "2027-01-01",
+      "task": "A list of clothes and sizes to tap, that the ministry changes",
+      "drs": [
+        "DR-2639"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "ll492-by-faith-enoch-was-translated-the-watchers-the-giants-and",
       "date": "2026-12-19",
       "task": "L492 By Faith Enoch Was Translated: a Living Lesson from an app lesson row on a narration of the Watchers drawn from the Book of Enoch, whole-Word retrieval first",
@@ -14481,6 +14511,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "a-word-from-the-church",
+      "date": "2027-01-01",
+      "task": "A word from Bishop Gwin or the office to everybody with each flyer",
+      "drs": [
+        "DR-2640"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 24,
       "notes": ""
     },
     {

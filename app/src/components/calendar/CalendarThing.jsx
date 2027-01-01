@@ -85,7 +85,12 @@ export default function CalendarThing({ o, onClose, onOpen, onChange, onOff }) {
       )}
       <p className="text-sm text-[#5A5751] mt-2">
         {kind.words}. {laneOf(o)}.{' '}
-        {o.kind === 'church-event' && (o.team ? 'Only this ministry’s team and the church office see it.' : o.community ? 'Everybody sees it, signed in or not.' : 'Everybody in the church sees it.')}
+        {o.kind === 'church-event' &&
+          (o.team
+            ? 'Only this ministry’s team and the church office see it.'
+            : o.community
+              ? 'Everybody sees it, signed in or not.'
+              : 'Everybody in the church sees it.')}
       </p>
       {kind.from && <p className="text-sm text-[#5A5751]">This comes from {kind.from}. Change it there, and it changes here.</p>}
       {link && (

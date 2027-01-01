@@ -60,6 +60,7 @@
 // thread is read.
 // =============================================================================
 import { ARRIVALS_EVENT } from './arrivals-event.js';
+import { flyerLanding } from './flyer-link.js';
 import { arrivalText } from './notify-readiness.js';
 import { buildStageTimes } from './lesson-stage-times.js';
 import { currentDoor, messageLandingHere } from './app-doors.js';
@@ -67,7 +68,7 @@ import { lessonQuery } from './lesson-links.js';
 import { jobLanding } from './assigned-work.js';
 import { LIVING_LESSONS_KEY } from './lesson-links.js';
 
-export const ARRIVAL_KINDS = Object.freeze(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new', 'application-new', 'tenant-form-new', 'grace-help', 'church-new', 'shop-new', 'claim-new']);
+export const ARRIVAL_KINDS = Object.freeze(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new', 'application-new', 'tenant-form-new', 'grace-help', 'church-new', 'shop-new', 'claim-new', 'church-word']);
 
 /** The kinds a screen marks seen when it opens. One source for every screen. */
 export const SCREEN_KINDS = Object.freeze({
@@ -80,6 +81,8 @@ export const SCREEN_KINDS = Object.freeze({
   lesson: ['lesson-published'],
   // The Church surface, where the recording plays (DR-1506).
   church: ['service-new'],
+  // A word from Bishop Gwin or the office, read on the church's home or its calendar (DR-2640).
+  'church-words': ['church-word'],
   // Help asked for or answered, opened on the Messages screen (DR-2328).
   messages: ['grace-help'],
   // Somebody new at the church app, answered on the Members page (DR-2508).
@@ -398,6 +401,21 @@ export function graceArrivals(rows, me) {
     });
 }
 
+/** A word to everybody from Bishop Gwin or the church office (0491, church_words_now rows). Only in the church's own app. */
+export function churchWordArrivals(rows) {
+  return (Array.isArray(rows) ? rows : [])
+    .filter((w) => w && w.id && w.words)
+    .map((w) => ({
+      kind: 'church-word',
+      id: `church-word:${w.id}`,
+      at: iso(w.at),
+      title: w.from === 'bishop' ? 'Bishop Lloyd E. Gwin' : 'The Church of the Living God',
+      detail: String(w.words),
+      href: w.event && w.day ? flyerLanding(`${String(w.day).slice(2).replace(/-/g, '')}-${String(w.event).slice(0, 6)}`) : '/lovecorner/app/?view=church',
+      screen: 'church-words',
+    }));
+}
+
 /** The one row for unread direct messages, from the DM watcher's event detail. */
 export function messageArrival({ count = 0, newest = null } = {}) {
   const n = Number(count) || 0;
@@ -475,8 +493,8 @@ export function claimArrivals(rows) {
 }
 
 /** Every arrival, newest first. An item with no time sorts last, never first. */
-export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [], questions = [], tenantForms = [], graceHelp = [], newcomers = [], shop = [], claims = [] } = {}) {
-  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications, ...questions, ...tenantForms, ...graceHelp, ...newcomers, ...shop, ...claims];
+export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [], questions = [], tenantForms = [], graceHelp = [], newcomers = [], shop = [], claims = [], churchWords = [] } = {}) {
+  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications, ...questions, ...tenantForms, ...graceHelp, ...newcomers, ...shop, ...claims, ...churchWords];
   return all.sort((a, b) => {
     if (a.at && b.at) return a.at < b.at ? 1 : a.at > b.at ? -1 : 0;
     if (a.at) return -1;
@@ -623,7 +641,7 @@ export function arrivalsAtDoor(items, { pathname = '', search = '' } = {}) {
   const door = currentDoor(pathname, search).key;
   // Who came to the church is told in the church's app and PoeTech, never in another app (DR-2508).
   const own = { 'church-new': 'lovecorner', 'shop-new': 'moore', 'claim-new': 'poetech' }; // the shop's customers, and a family's invites, likewise (DR-2514, DR-2515)
-  const list = (Array.isArray(items) ? items : []).filter((it) => !own[it?.kind] || door === own[it.kind] || door === 'poetech');
+  const list = (Array.isArray(items) ? items : []).filter((it) => (it?.kind !== 'church-word' || door === 'lovecorner') && (!own[it?.kind] || door === own[it.kind] || door === 'poetech'));
   const rental = (it) => !!it && RENTAL_KINDS.includes(it.kind);
   if (door === 'properties') return { here: list.filter((it) => rental(it) || it?.kind === 'message'), rentals: 0 };
   if (RENTAL_DOORS.includes(door)) return { here: list, rentals: 0 };
@@ -666,6 +684,7 @@ export function arrivalLanding({ pathname = '', search = '', item } = {}) {
   if (item.kind === 'application-new' || item.kind === 'tenant-form-new') return '/properties/app/?p=applications'; // the landlord's list (DR-2214)
   if (item.kind === 'claim-new') return '/poetech-app/?view=admin&open=invites'; // where the yes is given (DR-2515)
   if (item.kind === 'shop-new') return '/moore/app/'; // the shop's own board (DR-2514)
+  if (item.kind === 'church-word') return item.href; // the flyer, on its day (DR-2640)
   if (item.kind === 'church-new') return '/lovecorner/app/?view=church&sub=members'; // the church's own app (DR-2508)
   if (item.kind === 'job-new') return jobLanding(item); // the Poe Properties door, whichever door he is in (DR-1594)
   const door = currentDoor(pathname, search).path;
