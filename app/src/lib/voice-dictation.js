@@ -35,7 +35,7 @@
 // parsing + the pause-vs-stop decision) are pure functions; the React hook is
 // thin glue over them.
 import { spellOurNames } from './our-names.js';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { holdIntake } from './intake-guard.js';
 
 // The brake: no session listens longer than this, tap or no tap.
@@ -75,6 +75,22 @@ const PAUSE_ERRORS = ['no-speech', 'aborted'];
 export function detectSpeechRecognition(win = (typeof window !== 'undefined' ? window : undefined)) {
   if (!win) return null;
   return win.SpeechRecognition || win.webkitSpeechRecognition || null;
+}
+
+// HEARING THAT STAYS ON THE PHONE (DR-2649). Where the browser has its own
+// hearing on the device, every mic uses it, so what is said goes nowhere. Asked
+// once, ahead of the first press. Where it has none, the browser's own service
+// is used as before, except on a screen that may only be heard here.
+let hearsHere = null; // null: not asked yet; true | false after
+export async function askHearing(SR = detectSpeechRecognition()) {
+  if (!SR || typeof SR.available !== 'function') hearsHere = false;
+  else
+    try {
+      hearsHere = (await SR.available({ langs: ['en-US'], processLocally: true })) === 'available';
+    } catch (_) {
+      hearsHere = false;
+    }
+  return hearsHere;
 }
 
 /**
@@ -309,7 +325,7 @@ export function sessionOutcome({ ran, finalWords }) {
  * the session has run NOTHING_HEARD_MS with nothing heard; and `outcome` of
  * the last session ('words' | 'no-words' | 'none').
  */
-export function useVoiceDictation({ onTranscript, lang = 'en-US', capMs = VOICE_SESSION_CAP_MS } = {}) {
+export function useVoiceDictation({ onTranscript, lang = 'en-US', capMs = VOICE_SESSION_CAP_MS, hereOnly = null } = {}) {
   const [listening, setListening] = useState(false);
   const [error, setError] = useState('');
   const [interim, setInterim] = useState('');
@@ -330,7 +346,10 @@ export function useVoiceDictation({ onTranscript, lang = 'en-US', capMs = VOICE_
   onTranscriptRef.current = onTranscript;
 
   const SR = detectSpeechRecognition();
-  const supported = !!SR;
+  const [, setAsked] = useState(hearsHere);
+  useEffect(() => { if (hearsHere === null) askHearing().then(setAsked); }, []);
+  // `hereOnly`: a function saying this screen may only be heard on the phone itself.
+  const supported = !!SR && (!(hereOnly && hereOnly()) || hearsHere === true);
 
   // NOTHING INTERRUPTS WORDS COMING IN (DR-0748): the app holds still while
   // the mic is on (lib/intake-guard.js).
@@ -371,6 +390,7 @@ export function useVoiceDictation({ onTranscript, lang = 'en-US', capMs = VOICE_
     r.continuous = true;        // keep collecting through pauses where honored
     r.interimResults = true;    // show the words as they are heard (2026-09-24)
     r.lang = lang;
+    if (hearsHere) r.processLocally = true;
     r.onsoundstart = markHeard;
     r.onspeechstart = markHeard;
     committerRef.current.restart();

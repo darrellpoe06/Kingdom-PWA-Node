@@ -96,7 +96,7 @@ describe('the cap message says the real number', () => {
   });
 
   it('the hook actually PASSES capMs to the decision, which is what was missing', () => {
-    expect(DICT).toMatch(/export function useVoiceDictation\(\{ onTranscript, lang = 'en-US', capMs = VOICE_SESSION_CAP_MS \} = \{\}\)/);
+    expect(DICT).toMatch(/export function useVoiceDictation\(\{ onTranscript, lang = 'en-US', capMs = VOICE_SESSION_CAP_MS, hereOnly = null \} = \{\}\)/);
     const onEnd = DICT.slice(DICT.indexOf('r.onend = () =>'), DICT.indexOf('r.onend = () =>') + 500);
     expect(onEnd).toMatch(/capMs,/);
   });
