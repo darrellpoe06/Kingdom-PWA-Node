@@ -384,11 +384,8 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "select 'ten', left(t.id::text,4), left(coalesce(r.id::text,'-'),4), case when t.rental_ref=r.slug then 'slug' when t.rental_ref=r.id::text then 'id' else 'none' end, t.status, nullif(btrim(t.tenant_name),'') is not null, t.tenant_user_id is not null, t.lease_start, t.lease_end, t.moving_out_on, t.created_at::date, (select count(*) from tenant_messages m where m.tenancy_id=t.id), (select count(*) from tenancy_notes n where n.tenancy_id=t.id), (select count(*) from tenant_maintenance_requests q where q.tenancy_id=t.id), (select count(*) from rent_records q where q.tenancy_id=t.id) from rental_tenancies t left join rentals r on r.instance_id=t.instance_id and t.rental_ref in (r.slug, r.id::text) order by 3,2"
-  psql_q "select 'doorlevel', left(rental_id::text,4), count(*) from tenancy_notes where tenancy_id is null group by 2"
-  psql_q "select 'doorwork', left(rental_id::text,4), count(*) from tenant_maintenance_requests where tenancy_id is null group by 2"
-  psql_q "select 'rolemsg', left(tenancy_id::text,4), from_role, min(sent_at)::date, max(sent_at)::date, count(*) from tenant_messages group by 2,3"
-  psql_q "select 'pn', count(*), count(distinct rental_ref) from property_notes"
+  psql_q "begin; create function pg_temp.seen(t text) returns bigint language plpgsql as \$f\$ declare n bigint; begin execute format('select count(*) from public.%I', t) into n; return n; exception when others then return -1; end \$f\$; select set_config('request.jwt.claims', json_build_object('sub', gen_random_uuid(), 'role','authenticated')::text, true) is not null; select set_config('request.jwt.claim.sub', gen_random_uuid()::text, true) is not null; set local role authenticated; select 'see', c.relname, pg_temp.seen(c.relname) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind in ('r','v','m') and has_table_privilege('authenticated', c.oid, 'select') and pg_temp.seen(c.relname) <> 0 order by 2; rollback;"
+  psql_q "select 'inst', instance_type, count(*) from instances group by 2 order by 2"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
