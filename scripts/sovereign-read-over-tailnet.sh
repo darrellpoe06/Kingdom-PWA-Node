@@ -384,10 +384,11 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "SELECT left(id::text,8)||' len '||length(body)||' '||to_char(created_at,'MM-DD')||' tags '||left(tags::text,200)||' // '||replace(left(body,160),chr(10),' ')||' ... '||replace(right(body,140),chr(10),' ') FROM public.agent_inbox WHERE id='100ad0a8-ac6a-4ae1-99c8-375adca8dc4f'"
-  psql_q "SELECT 'biggest: '||string_agg(l::text,',') FROM (SELECT length(body) l FROM public.agent_inbox ORDER BY 1 DESC LIMIT 25) q"
-  psql_q "SELECT 'near same length: '||length(body)/1000||'k x'||count(*) FROM public.agent_inbox WHERE length(body)>20000 GROUP BY length(body)/1000 ORDER BY 1" | tr '\n' ';'
-  psql_q "SELECT 'checks '||string_agg(pg_get_constraintdef(oid),' | ') FROM pg_constraint WHERE conrelid='public.agent_inbox'::regclass AND contype='c'"
+  psql_q "SELECT 'CUT '||left(l.id::text,8)||' at '||length(l.body)||' of '||length(r.body)||' '||to_char(l.created_at,'MM-DD')||' | '||coalesce(substring(l.tags::text from 'lesson-published:[^\"]*'), substring(l.tags::text from 'living-lessons-[^\"]*'),'-')||' | lesson last time '||coalesce((SELECT (regexp_matches(l.body,'\[([0-9:]+)\]','g'))[1] ORDER BY 1 DESC LIMIT 1),'-') FROM public.agent_inbox l LEFT JOIN public.agent_inbox r ON r.id::text=substring(l.body from 'stays on research item ([0-9a-f-]{36})') WHERE l.body LIKE '%research ran longer than one request%'"
+  psql_q "SELECT 'total cut '||count(*) FROM public.agent_inbox WHERE body LIKE '%research ran longer than one request%'"
+  psql_q "SELECT 'words past end '||count(*) FROM public.agent_inbox WHERE body LIKE '%The words ran past%'"
+  psql_q "SELECT 'WHOLE '||length(body)||' first '||coalesce((regexp_match(body,'\[([0-9:]+)\]'))[1],'-')||' last '||coalesce((SELECT m[1] FROM regexp_matches(body,'\[([0-9]+:[0-9:]+)\]','g') WITH ORDINALITY t(m,o) ORDER BY o DESC LIMIT 1),'-')||' end: '||replace(right(body,500),chr(10),' ') FROM public.agent_inbox WHERE id='978c408a-e0f3-4a2f-a38b-cb2c548b2cf1'"
+  psql_q "SELECT 'TAGS '||tags::text FROM public.agent_inbox WHERE id='100ad0a8-ac6a-4ae1-99c8-375adca8dc4f'"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
