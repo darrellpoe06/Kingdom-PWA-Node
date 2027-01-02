@@ -14789,6 +14789,21 @@
       "notes": ""
     },
     {
+      "id": "2027-01-02-a-note-shows-everything",
+      "date": "2027-01-02",
+      "task": "A note is shown with everything that came with it",
+      "drs": [
+        "DR-2672"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll367",
       "date": "2026-12-07",
       "task": "L367 A Just Weight Is His Delight: a Living Lesson from a forwarded markets newsletter (prediction-market insider trading)",

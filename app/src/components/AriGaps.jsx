@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase.js';
 import { setFeedbackTriage } from '../lib/feedback-loop.js';
 import { formatPhoneDisplay } from '../lib/supabase.js';
 import { whyWaiting } from '../lib/research-lessons.js';
+import NoteInFull from './NoteInFull.jsx';
 import RequestTalk, { TALK } from './RequestTalk.jsx';
 
 export const loadGaps = async (client = supabase) => {
@@ -101,22 +102,27 @@ function Item({ item, io, done, story = false }) {
   const reason = whyThis(item);
   return (
     <li className="py-3 border-t border-[#E8E4DC] space-y-2" data-testid="ari-item">
-      <p className="text-xs text-[#5A5751]">{[item.broken && 'Reported broken', day(item.at), item.who, item.where, item.next && 'Next in line'].filter(Boolean).join(' · ')}</p>
-      {item.words === null || item.words === undefined ? (
-        <p className="text-sm text-[#5A5751]">The words are kept in the place they were sent from.</p>
+      {note && item.words !== null && item.words !== undefined ? (
+        <NoteInFull item={story ? { ...item, came_of_it: null } : item} shots={io.shots} />
       ) : (
-        <p className="text-sm text-[#1A1815] whitespace-pre-wrap break-words">
-          {open || words.length <= 220 ? words : `${words.slice(0, 220)}…`}{' '}
-          {words.length > 220 && (
-            <button type="button" className="underline min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]" onClick={() => setOpen(!open)}>{open ? 'Show less' : 'Read all of it'}</button>
-          )}
-        </p>
+      <>
+        <p className="text-xs text-[#5A5751]">{[item.broken && 'Reported broken', day(item.at), item.who, item.where, item.next && 'Next in line'].filter(Boolean).join(' · ')}</p>
+        {item.words === null || item.words === undefined ? (
+          <p className="text-sm text-[#5A5751]">The words are kept in the place they were sent from.</p>
+        ) : (
+          <p className="text-sm text-[#1A1815] whitespace-pre-wrap break-words">
+            {open || words.length <= 220 ? words : `${words.slice(0, 220)}…`}{' '}
+            {words.length > 220 && (
+              <button type="button" className="underline min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]" onClick={() => setOpen(!open)}>{open ? 'Show less' : 'Read all of it'}</button>
+            )}
+          </p>
+        )}
+      </>
       )}
       {reason && <p className="text-sm text-[#1A1815]"><b>What held it up:</b> {reason}</p>}
       {story && (
         <p className="text-sm text-[#1A1815]" data-testid="came-of-it">
-          <b>What came of it:</b> {STANDS[item.status] || 'Not known'}{item.came_at ? `, ${day(item.came_at)}` : ''}.{item.came_of_it ? ` ${item.came_of_it.length > 300 ? `${item.came_of_it.slice(0, 300)}…` : item.came_of_it}` : ''}
-          {item.pictures > 0 ? ` They sent ${item.pictures} ${item.pictures === 1 ? 'picture' : 'pictures'}.` : ''}
+          <b>What came of it:</b> {STANDS[item.status] || 'Not known'}{item.came_at ? `, ${day(item.came_at)}` : ''}.{item.came_of_it ? ` ${item.came_of_it}` : ''}
         </p>
       )}
       {said && <p className="text-sm text-[#1A1815]" role="status">{said}</p>}

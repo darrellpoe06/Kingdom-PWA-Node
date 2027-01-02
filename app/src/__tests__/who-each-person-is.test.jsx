@@ -116,7 +116,7 @@ it('a name, how you know them, how they sign in, when, about what, and what came
 it('their notes open in their own words, each with what came of it', async () => {
   await press('Read what they wrote', card(0));
   expect(io.notes).toHaveBeenCalledWith('p1', 0);
-  for (const w of ['Can we have a like button?', 'What came of it: Done.', 'Every lesson has one now.', 'They sent 1 picture', 'Show older ones (11 more)'])
+  for (const w of ['Can we have a like button?', 'What came of it: Done.', 'Every lesson has one now.', 'Screenshot', 'Show older ones (11 more)'])
     expect(card(0).textContent).toContain(w);
   await press('Show older ones', card(0));
   expect(io.notes).toHaveBeenLastCalledWith('p1', 1);

@@ -586,6 +586,7 @@ function toPrototypeShape(row) {
     createdAt: row.submitted_at, // the board renders f.createdAt
     displayName: row.display_name,
     deviceLabel: row.device_label,
+    appVersion: row.app_version || '',
     triageStatus: row.triage_status,
     triageNotes: row.triage_notes || '',
     userId: row.user_id || null,
