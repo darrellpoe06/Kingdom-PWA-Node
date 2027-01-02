@@ -382,6 +382,8 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 25: justice delayed and justice done, and a gift earned.
   // 2026-12-25, train 25: the Word as the measuring stick after the midterms.
   leadership: [
+    // L714 one missed message followed from the knock to the door: watchmen, one true record, hearing first (DR-2708)
+    'll714-',
     // L697 (DR-2673): the standard for judges who clear the powerful, and the hearer who searches
     'll697-',
     'll673-',
@@ -483,6 +485,9 @@ export const REVIEWED = Object.freeze({
   business: [
     // L701 (DR-2678): faithful in another’s first, owning the work of your hands, and who gives the power
     'll701-',
+    // L712 who is paid for labour, and how not to be robbed of it; L713 a deal good for both, and money kept a tool (DR-2704, DR-2707)
+    'll712-',
+    'll713-',
     // L682 — plans held open to Yahweh, learning under the wise, small honest tests, the promise the Word corrects (DR-2513)
     'll682-',
     // L681 — a door you own at the end of every road; many honest doors; a good name carried by others (DR-2512)
