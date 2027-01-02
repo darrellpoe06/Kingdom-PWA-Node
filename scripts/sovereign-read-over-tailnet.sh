@@ -384,12 +384,14 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "SELECT 'hearts live: '||count(*) FROM pg_proc WHERE proname IN ('hearted_by','my_heart_name')"
-  psql_q "SELECT 'project start live: '||count(*) FROM information_schema.columns WHERE table_name='church_projects' AND column_name='start_on'"
-  psql_q "SELECT 'board says start: '||(pg_get_functiondef('public.church_board(uuid)'::regprocedure) LIKE '%startOn%')||', calendar: '||(pg_get_functiondef('public.calendar_church(uuid,date,date)'::regprocedure) LIKE '%start_on%')"
-  psql_q "SELECT 'hearts on lessons: '||count(*)||' by '||count(DISTINCT user_id)||' people, on '||count(DISTINCT content_id) FROM public.content_reactions WHERE content_type='lesson' AND reaction_key<>'thumbs-down'"
-  psql_q "WITH d AS (SELECT m.user_id FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.slug='poe-family' AND m.role='owner' ORDER BY (SELECT count(*) FROM public.content_reactions r WHERE r.user_id=m.user_id) DESC LIMIT 1), s AS (SELECT set_config('request.jwt.claims', json_build_object('sub',(SELECT user_id FROM d))::text, true)) SELECT 'the one with most hearts: others hearted '||count(*) FILTER (WHERE NOT l.mine AND l.likes>0)||', own '||count(*) FILTER (WHERE l.mine) FROM s, public.liked('lesson') l"
-  psql_q "WITH d AS (SELECT m.user_id FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.slug='poe-family' AND m.role='owner' ORDER BY (SELECT count(*) FROM public.content_reactions r WHERE r.user_id=m.user_id) DESC LIMIT 1), s AS (SELECT set_config('request.jwt.claims', json_build_object('sub',(SELECT user_id FROM d))::text, true)) SELECT 'lessons with a name on them: '||count(*) FILTER (WHERE jsonb_array_length(h.names)>0)||', counted only: '||count(*) FILTER (WHERE jsonb_array_length(h.names)=0) FROM s, public.hearted_by('lesson') h"
+  psql_q "SELECT w.key||': '||count(*)||', with pictures '||count(*) FILTER (WHERE coalesce(f.screenshot_count,0)>0)||', pictures '||coalesce(sum(f.screenshot_count),0)||', bytes missing '||count(*) FILTER (WHERE f.screenshot_count>0 AND coalesce(jsonb_array_length(CASE WHEN jsonb_typeof(f.screenshots)='array' THEN f.screenshots END),0)=0 AND coalesce(f.screenshot,'')='')||', bare account name '||count(*) FILTER (WHERE public.looks_like_a_sign_in(f.display_name)) FROM public.waiting_lines() w JOIN public.feedback f ON f.id=w.id GROUP BY w.key"
+  psql_q "SELECT 'all notes '||count(*)||', with pictures '||count(*) FILTER (WHERE screenshot_count>0)||', says picture in words but none kept '||count(*) FILTER (WHERE coalesce(screenshot_count,0)=0 AND feedback_text ~* 'screenshot|picture attached|photo')||', KB total '||(sum(pg_column_size(screenshots))/1024)||', biggest KB '||(max(pg_column_size(screenshots))/1024) FROM public.feedback"
+  psql_q "SELECT 'kinds: '||string_agg(DISTINCT left(coalesce(screenshots->>0,screenshot),22),' | ') FROM public.feedback WHERE screenshot_count>0"
+  psql_q "SELECT 'filled: device '||count(device_label)||' version '||count(app_version)||' sentiment '||count(sentiment)||' reply '||count(reply_to)||' project '||count(promoted_to_project_id)||' of '||count(*) FROM public.feedback"
+  psql_q "SELECT 'sentiments '||string_agg(DISTINCT sentiment,',') FROM public.feedback"
+  psql_q "SELECT 'devices '||string_agg(DISTINCT left(device_label,40),' | ') FROM (SELECT device_label FROM public.feedback LIMIT 300) q"
+  psql_q "SELECT w.key||' inbox: '||count(*)||' with a picture tag '||count(*) FILTER (WHERE a.tags::text ~* 'photo|image|picture|file') FROM public.waiting_lines() w JOIN public.agent_inbox a ON a.id=w.id GROUP BY w.key"
+  psql_q "SELECT 'inbox columns '||string_agg(column_name,',') FROM information_schema.columns WHERE table_schema='public' AND table_name='agent_inbox'"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
