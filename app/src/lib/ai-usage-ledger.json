@@ -7859,6 +7859,21 @@
       "notes": "claude-opus-5-6"
     },
     {
+      "id": "l698-ye-are-bought-with-a-price",
+      "date": "2027-01-02",
+      "task": "Living Lesson L698 from an app row (American dream reel)",
+      "drs": [
+        "DR-2674"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l558-know-the-state-of-thy-flocks",
       "date": "2026-12-22",
       "task": "L558: be thou diligent to know the state of thy flocks",
