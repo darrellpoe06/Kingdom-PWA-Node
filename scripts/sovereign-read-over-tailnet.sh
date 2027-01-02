@@ -384,14 +384,13 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "select 'sends', topic, left(dedupe_key,26), title, (sent_at at time zone 'America/Chicago')::timestamp(0), device_count, success_count, failure_count from push_sends where sent_at > now()-interval '8 days' order by sent_at desc limit 40"
-  psql_q "select 'hers', dedupe_key, device_count, success_count, failure_count, (sent_at at time zone 'America/Chicago')::timestamp(0) from push_sends where dedupe_key like '%a9afe0%' or dedupe_key like '%df6433%'"
-  psql_q "select 'inst', left(md5(m.user_id::text),4), i.slug, m.role, m.relationship from instance_members m join instances i on i.id=m.instance_id where i.id=(select instance_id from tenant_messages order by sent_at desc limit 1)"
-  psql_q "select 'subs', left(md5(user_id::text),4), (created_at at time zone 'America/Chicago')::date, (last_seen_at at time zone 'America/Chicago')::date, last_success_at::date, last_failure_at::date, failure_count, disabled_at::date, disabled_reason, topics::text, left(endpoint,32), left(user_agent,50) from push_subscriptions order by 2,3"
-  psql_q "select 'ring', pg_get_functiondef('public.phones_to_ring(uuid)'::regprocedure)"
-  psql_q "select 'tables', table_name from information_schema.tables where table_schema='public' and table_name ~ 'grant|manager|property_team'"
-  psql_q "select 'her', left(md5(sender_user_id::text),4), (select count(*) from instance_members m where m.user_id=t.sender_user_id), (select string_agg(r.role||'@'||i.slug,',') from instance_members r join instances i on i.id=r.instance_id where r.user_id=t.sender_user_id) from (select distinct sender_user_id from tenant_messages where id::text like 'a9afe0%') t"
-  psql_q "begin read only; select set_config('request.jwt.claims', json_build_object('sub', sender_user_id, 'role','authenticated')::text, true) is null from tenant_messages where id::text like 'a9afe0%'; select set_config('request.jwt.claim.sub', sender_user_id::text, true) is null from tenant_messages where id::text like 'a9afe0%'; set local role authenticated; set local statement_timeout='60s'; select 'sees', c.relname, (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from public.%I', c.relname), false, true, '')))[1]::text from pg_class c where c.relnamespace='public'::regnamespace and c.relkind in ('r','v') and has_table_privilege('authenticated', c.oid, 'select') order by 2; rollback"
+  psql_q "select 'pf', proname from pg_proc where proname ~ 'push_sub|save_push|phone_on'"
+  psql_q "select 'sub', left(md5(user_id::text),4), (created_at at time zone 'America/Chicago')::timestamp(0), (last_seen_at at time zone 'America/Chicago')::timestamp(0), right(endpoint,6), left(md5(p256dh),5), instance_id is null, coalesce(label,''), substring(user_agent from 'Chrome/[0-9]+|Version/[0-9.]+|Samsung[^ ]*') from push_subscriptions order by 3"
+  psql_q "select 'trig', tgname, tgrelid::regclass from pg_trigger where tgrelid in ('push_subscriptions'::regclass,'tenant_messages'::regclass) and not tgisinternal"
+  psql_q "select 'mgr', left(md5(grantee_user_id::text),4), capability, setting, role_label, count(*) from delegated_capabilities where capability='message.tenant' group by 2,3,4,5"
+  psql_q "select 'inv', role_label, revoked, claimed_by is not null, count(*) from property_access_invites group by 2,3,4"
+  psql_q "select 'nm', left(md5(m.user_id::text),4), split_part(m.display_name,' ',1), m.role, i.slug from instance_members m join instances i on i.id=m.instance_id where i.slug in ('poe-properties','poe-family') order by 5,3"
+  psql_q "select 'own', (select count(*) from curriculum_sync_runs), (select count(*) from _sovereign_replay)"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
