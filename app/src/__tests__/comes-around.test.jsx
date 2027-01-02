@@ -56,7 +56,7 @@ describe('what comes around', () => {
       act(async () => root.render(<LiveCalendar key={now} id="church" title="Church calendar" community signedIn={false} now={now} io={io} />));
     await show('2027-05-01');
     const part = box.querySelector('[data-testid="comes-around"]');
-    expect(part.textContent).toMatch(/What May has held before.*45th Annual Shepherd's Day.*It was Sunday, May 3, 2026/);
+    expect(part.textContent).toMatch(/What was done in May before.*None of it is planned again unless it is on the calendar above.*45th Annual Shepherd's Day.*It was Sunday, May 3, 2026/);
     await show('2026-05-20');
     expect(box.querySelector('[data-testid="comes-around"]').textContent).toContain('Memorial Day weekend worship');
     await act(async () => box.querySelector('[aria-label="Earlier"]').click());

@@ -4161,6 +4161,21 @@
       "notes": "Thread confirmed by subject and date; NKJV wording not compared (KJV only). re-review 2026-12-02."
     },
     {
+      "id": "2027-01-02-one-record-three-pages",
+      "date": "2027-01-02",
+      "task": "Messages, History and Door history are one record; a tenant waiting for an answer is on every page and in the bell",
+      "drs": [
+        "DR-2705"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "ll285-a-light-that-is-not-light",
       "date": "2026-11-06",
       "task": "A light that is not light: Darrell's two spoken messages become ll285 and its 57-case gate; the newsletter pipeline reads every emailed teaching under the light (reading rule, visible-reading gate, one-email-many-lessons split) with 6 builder tests",
@@ -5925,6 +5940,21 @@
       "costUsd": null,
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
+      "id": "2027-01-02-the-office-agrees",
+      "date": "2027-01-02",
+      "task": "The church office agrees before a plan is on the calendar; Events opens the calendar; swipe to change months",
+      "drs": [
+        "DR-2698"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 16,
       "notes": ""
     },
     {
@@ -12189,6 +12219,21 @@
       "notes": ""
     },
     {
+      "id": "2027-01-02-friday-nights-off",
+      "date": "2027-01-02",
+      "task": "Five Friday nights that are not happening come off the church calendar",
+      "drs": [
+        "DR-2700"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "l347-he-is-worth-the-rigor",
       "date": "2026-11-26",
       "task": "L347 He Is Worth the Rigor: Darrell's spoken teaching on growing by doing and longsuffering with the slower grower, built as a Living Lesson, plus its Relationships shelf entry",
@@ -16060,6 +16105,21 @@
       "notes": "Root cause from both run logs; PyAV 19 fails and 15.1.0 works, measured with no ffmpeg on PATH."
     },
     {
+      "id": "2027-01-02-who-hears",
+      "date": "2027-01-02",
+      "task": "Who hears a message and how each page works is on the page; failed rings tried again; History opens on what is going on",
+      "drs": [
+        "DR-2701"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "ll390-fold-l423",
       "date": "2026-12-20",
       "task": "Fold L423 into L390 (DR-2097)",
@@ -16817,6 +16877,21 @@
       "costUsd": null,
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 1,
+      "notes": ""
+    },
+    {
+      "id": "bank-report-2027-01-02",
+      "date": "2027-01-02",
+      "task": "Money Overview shows what came in and went out from the saved bank records",
+      "drs": [
+        "DR-2706"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
       "notes": ""
     },
     {

@@ -45,7 +45,7 @@ import { pickPreviewDoor, previewScope, previewDoorData, previewSeesPhoto } from
 import { setDoorCameraGrant } from './door-cameras.js';
 import { stageFromRecord, confirmDraft, tenancyRowFromDraft, vacantUnitRow } from './staging.js';
 import DocumentsDesk from './DocumentsDesk.jsx'; import MyInformation from './MyInformation.jsx'; import HowToReachMe from './HowToReachMe.jsx'; import EverythingISent from './EverythingISent.jsx';
-import ApplicationsTab from './ApplicationsTab.jsx'; import PlacePeople from './PlacePeople.jsx'; import RentalsWaiting from '../../components/RentalsWaiting.jsx'; import TenantForms from './TenantForms.jsx';
+import ApplicationsTab from './ApplicationsTab.jsx'; import PlacePeople from './PlacePeople.jsx'; import RentalsWaiting from '../../components/RentalsWaiting.jsx'; import TenantsWaiting from '../../components/TenantsWaiting.jsx'; import TenantForms from './TenantForms.jsx';
 import { TimelineTab, RoomsTab, DoorsBoard, GalleryTab, FilesTab, FULL_MAX_WIDTH, FULL_QUALITY } from './DoorTabs.jsx';
 import { SystemsTab } from './SystemsTab.jsx';
 import { EnergyTab } from './EnergyTab.jsx';
@@ -103,6 +103,7 @@ import { holdTheRecords } from './hold-the-record.js';
 import { doorKey, earlierOnDoor, recordOnDoor, failedRecord, workKey } from './door-scope.js';
 import { PROPERTY_CHANNELS } from '../../lib/nas-photos.js';
 import DoorMapButton, { doorMapGroup } from '../../components/shell/DoorMapButton.jsx';
+import HomeHistory, { EarlierMessages } from './HomeHistory.jsx'; import { byWhoseTime } from './whose-time.js'; import WhoHears from './WhoHears.jsx'; import HowItWorks, { HowThisPageWorks } from './HowItWorks.jsx';
 import { newestFirst as latestFirst } from '../../lib/newest-first.js';
 
 const ACCENT = '#2F5D50';
@@ -335,6 +336,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   // landing tab flash past on the way to the page they were sent to.
   const opened = useRef(addressNow()).current;
   const [activeId, setActiveId] = useState(opened.door || '');
+  const [showHow, setShowHow] = useState(false); // the map of what to do where (DR-2701)
   const [rawRecord, setRecord] = useState({ requests: [], messages: [], notes: [], docs: [], rent: [], notices: [] });
   const [tab, setTabOnly] = useState(opened.tab || '');
   // EVERY PROPERTY (DR-2310): the first choice in the property list. It belongs to
@@ -619,7 +621,8 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
         && (d.rental_ref === picked.slug || d.rental_ref === picked.id));
       return onDoor.find((d) => d.status === 'active')
         || onDoor.find((d) => d.status === 'pending')
-        || onDoor[0] || null;
+        // Everybody has moved out: the home is empty. Their thread is kept under their name, and nothing new is written on it (DR-2705).
+        || onDoor.find((d) => d.status !== 'ended') || null;
     }
     return doors[0] || null;
   }, [doors, activeId, rentals]);
@@ -1490,6 +1493,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
         )}
       </div>
 
+      {!preview && (role === 'owner' || role === 'manager') && surface === 'door' && <TenantsWaiting onAnswer={(href) => { setActiveId(new URLSearchParams(href.split('?')[1]).get('door')); setTab('thread'); }} />}
       {!preview && (role === 'owner' || role === 'manager') && activeTab !== 'applications' && surface === 'door' && <RentalsWaiting everyHome onOpen={() => setTab('applications')} />}
       <div className="flex flex-wrap gap-1 mb-3">
         {/* DR-1627: this face's places as one sheet; door only, PoeTech's own menu lists Properties. */ surface === 'door' && <DoorMapButton appName="Poe Properties" groups={doorMapGroup('Poe Properties', face.tabs, activeTab, { icon: 'home' })} onGo={(it) => setTab(it.id)} />}
@@ -1497,8 +1501,10 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           <Btn key={t.id} tone={!every && activeTab === t.id ? 'primary' : 'ghost'} aria-current={!every && activeTab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
             {t.label}{t.locked ? ' · locked' : ''}
           </Btn>
-        ))}{!preview && <AcademyLink />}
+        ))}<Btn tone={showHow ? 'primary' : 'ghost'} aria-expanded={showHow} data-testid="open-how-it-works" onClick={() => setShowHow(!showHow)}>How it works</Btn>{!preview && <AcademyLink />}
       </div>
+      {showHow ? <HowItWorks role={role} tabs={face.tabs} onClose={() => setShowHow(false)} onGo={(id) => { setShowHow(false); setTab(id); }} />
+        : !every && <HowThisPageWorks role={role} tabs={face.tabs} tab={activeTab} onAll={() => setShowHow(true)} />}
 
       {/* SOMETHING WRONG WITH *THIS PAGE* (DR-0901). Darrell, 2026-10-10:
           "Feedback? Should be inside for app issues... workorders for property
@@ -1643,20 +1649,20 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
                 : null}
             />
           );
-          case 'timeline': return (<>{homePeople}
+          case 'timeline': return (<>
             <TimelineTab
               // The mechanical record joins the door's chronology rather than
               // living off to one side: a furnace replaced between two tenants
               // is part of the same story as the move-out photos around it.
               tenancies={doorData.tenancies}
               events={[...history, ...toTimelineEvents(doorData.systemEvents, doorData.systems)]}
-              photos={doorData.photos}
+              photos={doorData.photos} docs={(doorData.documents || []).map((d) => ({ ...d, created_at: d.uploaded_at }))}
               // The ledger is this tenancy's, against its rent; the door's whole
               // money (every tenant, and none) is on the Rent tab (DR-0903).
               rent={activeDoor ? record.rent.filter((r) => r.tenancy_id === activeDoor.id) : []}
               expectedRent={activeDoor?.monthly_rent ?? null}
               afterChapter={role === 'owner' && !preview ? (id) => <DeleteTenant tenancy={doorData.tenancies.find((t) => t.id === id)} onGone={() => { boot(); refresh(); loadDoorData(); }} /> : null}
-            /></>
+            />{homePeople}</>
           );
           case 'gallery': return (
             <GalleryTab
@@ -1896,11 +1902,12 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           case 'dispatch':
             return <DispatchTab door={activeDoor} rental={activeRental} open={openWork} workers={workers} onDispatch={dispatchJob} />;
           case 'thread':
-            return <ThreadTab messages={seen.messages} notIn={(role === 'owner' || role === 'manager') && activeDoor && !activeDoor.tenant_user_id && activeDoor.tenant_name ? activeDoor.tenant_name : ''} names={speakerNames} me={preview ? null : me} toTeam={role === 'field_worker'} tenant={role === 'tenant'} onSend={role === 'field_worker' ? addNote : sendMessage}
+            return <ThreadTab messages={seen.messages} tenancies={landlordSees && !preview ? doorData.tenancies : []} notIn={(role === 'owner' || role === 'manager') && activeDoor && !activeDoor.tenant_user_id && activeDoor.tenant_name ? activeDoor.tenant_name : ''} names={speakerNames} me={preview ? null : me} toTeam={role === 'field_worker'} tenant={role === 'tenant'} office={!preview && (role === 'owner' || role === 'manager')} home={activeDoor?.id || null} onSend={role === 'field_worker' ? addNote : sendMessage}
               unread={unreadNote(record.unreadable)} />;
           case 'history':
-            return <>{homePeople}<HistoryTab history={history} onNote={addNote} family={role === 'owner'}
-              unread={unreadNote(record.unreadable)} unseen={unseenByThisFace(role, grants, { since: seen.since })} /></>;
+            // What happened and the box to write it in come first; who applied and who lived here is below (DR-2701).
+            return <><HomeHistory history={history} labels={KIND_LABEL} when={when} onNote={addNote} family={role === 'owner'} tenancies={landlordSees && !preview ? doorData.tenancies : []} home={activeDoor?.id || null}
+              unread={unreadNote(record.unreadable)} unseen={unseenByThisFace(role, grants, { since: seen.since })} />{homePeople}</>;
           case 'rent':
             return (
               <RentTab
@@ -2485,13 +2492,14 @@ function DispatchTab({ door, rental, open, workers = [], onDispatch }) {
 /** Told early, we can work with it (DR-2301). It fills the box; the tenant reads it, changes it and sends it. */
 const TELL_US_EARLY = 'My rent may be late. What happened: \nWhat I am doing about it: \nWhen I expect to pay, and how much: ';
 
-export function ThreadTab({ notIn = '', messages, names = null, onSend, unread = null, toTeam = false, me = null, tenant = false }) {
+export function ThreadTab({ notIn = '', messages, names = null, onSend, unread = null, toTeam = false, me = null, tenant = false, office = false, home = null, tenancies = [] }) {
   const [body, setBody] = useState('');
   const [marks, setMark] = useMyMarks(me);
   return (
     <Card title="Messages">
       {unread && <p className="text-xs text-[#9B2C1E] mb-2" style={serif} data-testid="thread-unread">{unread}</p>}
       {notIn && <p className="text-sm text-[#1A1815] border-l-2 border-[#B8860B] pl-2 mb-2" data-testid="thread-not-in">{notIn} is not in the app yet and cannot read this here. Go to Every property, then Tenants in the app, to bring them in.</p>}
+      {(office || tenant) && <WhoHears tenancyId={home} tenant={tenant} tenantName={notIn} />}
       {tenant && me && <RingMyPhone />}
       {tenant && !body && (
         <div className="mb-2" data-testid="tell-us-early">
@@ -2504,8 +2512,8 @@ export function ThreadTab({ notIn = '', messages, names = null, onSend, unread =
         className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
       <Btn tone="primary" disabled={!body.trim()} onClick={() => { onSend(body); setBody(''); }}>{toTeam ? 'Tell the team' : 'Send'}</Btn>
       {toTeam && <Empty>This goes to Poe Properties, not to the tenant. We find out what is true, make the plan, and tell the tenant ourselves.</Empty>}
-      <div className="max-h-80 overflow-y-auto mb-2">
-        {messages.length === 0 ? <Empty>No messages yet.</Empty> : latestFirst(messages).map((m) => (
+      {(() => {
+        const line = (m) => (
           <div key={m.id} className="border-b border-[#F0EDE6] py-2">
             <div className="text-[0.625rem] uppercase tracking-wider text-[#6B665E]">
               {(names && m.sender_user_id && names.get(m.sender_user_id)) || m.from_role} · {when(m.sent_at)}
@@ -2513,53 +2521,16 @@ export function ThreadTab({ notIn = '', messages, names = null, onSend, unread =
             <div className="text-sm text-[#1A1815]" style={serif}><MessageWords text={m.body} /></div>
             {me && <MarkMessage message={m} mine={m.sender_user_id === me} marked={marks.has(m.id)} onMarked={setMark} />}
           </div>
-        ))}
-      </div>
+        );
+        const { now, before } = office ? byWhoseTime(messages, tenancies, home) : { now: messages, before: [] };
+        return (
+          <>
+            <div className="max-h-80 overflow-y-auto mb-2">{now.length === 0 ? <Empty>{before.length ? 'No messages with whoever lives here now.' : 'No messages yet.'}</Empty> : latestFirst(now).map(line)}</div>
+            <EarlierMessages groups={before} line={line} />
+          </>
+        );
+      })()}
     </Card>
-  );
-}
-
-function HistoryTab({ history, onNote, unread = null, unseen = [], family = false }) {
-  const [body, setBody] = useState('');
-  const [familyOnly, setFamilyOnly] = useState(false);
-  return (
-    <>
-      {/* HISTORICAL ACCURACY (DR-0876). This panel says "Everything that has
-          happened on this door". When something could not be READ, or this
-          face is not PERMITTED to see part of it, the panel says that too —
-          otherwise an absence the app created reads as an absence of events,
-          and a worker deduces from it. */}
-      {unread && (
-        <p className="text-xs text-[#9B2C1E] mb-2" style={serif} data-testid="history-unread">{unread}</p>
-      )}
-      {unseen.length > 0 && (
-        <div className="text-xs text-[#5A5751] mb-2" style={serif} data-testid="history-unseen">
-          <div className="text-[0.625rem] uppercase tracking-wider text-[#6B665E]">What this history does not include</div>
-          {unseen.map((line) => <div key={line}>· {line}</div>)}
-        </div>
-      )}
-      <Card title="Add to the record">
-        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={familyOnly ? 'A note only the family reads' : (family ? 'A note for our team. The tenant does not read it' : 'A note for the record')} aria-label="Add a note"
-          className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
-        {family && (
-          <label className="flex items-center gap-2 text-xs py-1 mb-1 min-h-[44px]" style={serif}>
-            <input type="checkbox" checked={familyOnly} onChange={(e) => setFamilyOnly(e.target.checked)} data-testid="note-family-only" />
-            <span>Only the family sees this (not a manager, a 1099 worker or a tenant)</span>
-          </label>
-        )}
-        <Btn tone="primary" disabled={!body.trim()} onClick={() => { onNote(body, family && familyOnly); setBody(''); }}>Add note</Btn>
-      </Card>
-      <Card title={`History (${history.length})`}>
-        {history.length === 0 ? <Empty>Nothing has happened on this door yet.</Empty> : history.map((e) => (
-          <div key={`${e.kind}-${e.id}`} className="border-b border-[#F0EDE6] py-2">
-            <div className="text-[0.625rem] uppercase tracking-wider text-[#6B665E]">
-              {KIND_LABEL[e.kind] || e.kind} · {when(e.at, e.undated)}{e.who ? ` · ${e.who}` : ''}
-            </div>
-            <div className="text-sm text-[#1A1815]" style={serif}>{e.summary}</div>
-          </div>
-        ))}
-      </Card>
-    </>
   );
 }
 

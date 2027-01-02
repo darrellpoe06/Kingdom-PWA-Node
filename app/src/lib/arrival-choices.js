@@ -14,7 +14,7 @@ export const RING_GROUPS = Object.freeze([
   { key: 'sermons', start: true, says: 'Sunday sermons and Wednesday Bible studies', kinds: ['service-new'] },
   { key: 'church', start: true, says: 'A word from Bishop Gwin or the church office', kinds: ['church-word'] },
   { key: 'people', start: true, says: 'Someone writes to you or asks you for something', kinds: ['message', 'grace-help', 'job-new', 'church-new', 'shop-new', 'claim-new'] },
-  { key: 'rentals', start: true, says: 'Applicants and tenants, for the people who run the homes', kinds: ['application-new', 'tenant-form-new'] },
+  { key: 'rentals', start: true, says: 'Applicants and tenants, for the people who run the homes', kinds: ['application-new', 'tenant-form-new', 'tenant-wrote'] },
   { key: 'other-videos', start: false, says: 'Other videos on the church channel', kinds: [] },
   { key: 'lessons', start: false, says: 'New lessons in Learn', kinds: ['lesson-new'] },
   {

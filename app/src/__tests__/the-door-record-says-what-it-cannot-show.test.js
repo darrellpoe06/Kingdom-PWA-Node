@@ -171,8 +171,11 @@ describe('the surfaces that carry it', () => {
       join(dirname(fileURLToPath(import.meta.url)), '..', 'modules', 'properties', 'PropertiesApp.jsx'),
       'utf8',
     );
-    expect(src).toContain('data-testid="history-unread"');
-    expect(src).toContain('data-testid="history-unseen"');
+    // History is its own file since DR-2701, drawn by the same one module.
+    const history = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'modules', 'properties', 'HomeHistory.jsx'), 'utf8');
+    expect(src).toContain('<HomeHistory ');
+    expect(history).toContain('data-testid="history-unread"');
+    expect(history).toContain('data-testid="history-unseen"');
     expect(src).toContain('data-testid="thread-unread"');
     // One module, mounted by BOTH apps — so PoeTech and the Poe Properties
     // door cannot tell different stories about the same door.

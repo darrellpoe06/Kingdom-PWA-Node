@@ -158,7 +158,7 @@ export function TimelineTab({ tenancies = [], events = [], photos = [], docs = [
       <Card title="Latest at this door">
         {stream.length === 0 ? <Empty>Nothing recorded yet.</Empty> : (
           <ul className="space-y-1.5">
-            {[...latest.transitions, ...latest.documents, ...latest.notes].slice(0, 5).map((e) => (
+            {stream.filter((e) => [...latest.transitions, ...latest.documents, ...latest.notes].includes(e)).slice(0, 5).map((e) => (
               <EventRow key={`latest-${e.id}`} e={e} />
             ))}
           </ul>
@@ -209,6 +209,7 @@ export function TimelineTab({ tenancies = [], events = [], photos = [], docs = [
                 {' '}
                 {t.complete
                   ? 'Both condition sets are on file — what was left, and what the next household walked into.'
+                  : t.movedOut.length + t.turn.length + t.movedIn.length === 0 ? 'No pictures from between them are on file, so the pair a deposit argument needs is not there.'
                   : 'Only one side of the turn was photographed, so the pair a deposit argument needs is incomplete.'}
               </p>
               <ul className="space-y-1.5">{c.events.map((e) => <EventRow key={e.id} e={e} />)}</ul>
@@ -229,12 +230,12 @@ export function TimelineTab({ tenancies = [], events = [], photos = [], docs = [
             title={c.label}
             right={
               <span className="text-[0.6875rem] text-[#6B665E]">
-                {c.undated ? 'no dates recorded' : `${when(c.movedIn)} → ${c.current ? 'still here' : when(c.movedOut)}`}
+                {c.empty ? 'the home itself' : c.undated ? 'no dates recorded' : `${when(c.movedIn)} → ${c.current ? 'still here' : when(c.movedOut)}`}
               </span>
             }
           >
             {c.events.length === 0
-              ? <Empty>Nothing was recorded during this tenancy.</Empty>
+              ? <Empty>{c.empty ? 'Nothing was recorded while the home was empty.' : 'Nothing was recorded during this tenancy.'}</Empty>
               : <ul className="space-y-1.5">{c.events.map((e) => <EventRow key={e.id} e={e} />)}</ul>}
             {afterChapter && !c.current && c.tenancyId ? afterChapter(c.tenancyId) : null}
           </Card>

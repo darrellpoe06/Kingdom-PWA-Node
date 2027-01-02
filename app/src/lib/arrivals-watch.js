@@ -29,7 +29,7 @@ import { jobArrivals } from './assigned-work.js';
 import { homeName } from '../modules/properties/homes.js';
 import { isReviewerStranger } from './reviewer-lens.js';
 import {
-  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, questionArrivals, tenantFormArrivals, graceArrivals, churchWordArrivals, newcomerArrivals, shopArrivals, claimArrivals, arrivalsAtDoor,
+  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, questionArrivals, tenantFormArrivals, tenantWroteArrivals, graceArrivals, churchWordArrivals, newcomerArrivals, shopArrivals, claimArrivals, arrivalsAtDoor,
   combineArrivals, loadSeen, saveSeen, markSeen, unseenArrivals, arrivalCount, badgeText, ringableIds, newSince,
   arrivalNotification, arrivalLanding, catalogArrivals, catalogSince, serviceArrivals,
   markIdSeen, markIdsSeen, stillWaiting, peekArrivalOpened, clearArrivalOpened, loadRung, addRung,
@@ -143,6 +143,8 @@ const defaultLoaders = {
   },
   // The form a current tenant fills in (0358); read by the landlord's own people alone.
   tenantForms: async () => (await import('../modules/properties/tenant-form-cloud.js')).loadTenantForms,
+  // Homes where the tenant had the last word (0518); none for anyone but the ones who hear that home.
+  tenantsWrote: async () => async (client) => client.rpc('tenants_waiting'),
   // Help asked for with a conversation (DR-2328): the office's and one's own; [] for everyone else.
   graceHelp: async () => (await import('./with-grace.js')).loadHelp,
   churchWords: async () => (await import('./church-word.js')).wordsNow,
@@ -371,6 +373,10 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
         // A tenant reads back their own form; only somebody else's is news.
         if (!cancelled && f && f.ok) state.parts.tenantForms = tenantFormArrivals(f.requests.filter((q) => q.requested_by !== uid), state.homes);
       } catch { /* the last picture of the forms stands */ }
+      try {
+        const w = await (await loaders.tenantsWrote())(client);
+        if (!cancelled && w && !w.error) state.parts.tenantsWrote = tenantWroteArrivals(w.data);
+      } catch { /* the last picture stands */ }
       // What is read already is shown now; it does not prime the ringer, so nothing rings twice when the rest comes.
       if (!cancelled) {
         if (state.early.length) state.seen = markSeen(state.seen, combineArrivals(state.parts), state.early);
@@ -407,6 +413,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
         // Somebody applied, or a tenant sent their form (0361): heard as it lands.
         .on('postgres_changes', { event: '*', schema: 'public', table: 'rental_applications' }, () => { refresh(); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tenant_portal_requests' }, () => { refresh(); })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'tenant_messages' }, () => { refresh(); })
         .subscribe();
     } catch { channel = null; }
     timer = setInterval(() => { refresh(); }, ARRIVALS_HEARTBEAT_MS);

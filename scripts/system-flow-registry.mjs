@@ -2163,6 +2163,15 @@ const NODES = [
     ],
     seeds: [], ends: 'The owners see who was texted and by whom, and each person sees what was chosen for them.',
   }),
+  app('app/src/components/TenantsWaiting.jsx', {
+    id: 'a-tenant-waits', name: 'A tenant is waiting for an answer (DR-2705)', purpose: 'Each home where the tenant had the last word, at the top of every page and in the bell, until somebody answers or says it needs none.',
+    reads: [
+      { res: 'db:tenant_messages', file: 'app/src/lib/arrivals-watch.js', token: "'tenants_waiting'" },
+      { res: 'db:tenant_message_settled', file: 'app/src/lib/arrivals-watch.js', token: "'tenants_waiting'" },
+    ],
+    writes: [{ res: 'db:tenant_message_settled', token: "'tenant_needs_no_answer'" }],
+    seeds: [], ends: 'Whoever hears that home answers, and it clears for everybody.',
+  }),
   app('app/src/modules/properties/worker-info.js', {
     id: 'worker-info', name: 'What we need from a 1099 worker (DR-2491)', purpose: 'A worker, or an owner for them, writes what work they do, when they can come, who to call and how they are paid; the owner sees what is still to get.',
     reads: [{ res: 'db:worker_details', token: "'worker_info'" }],

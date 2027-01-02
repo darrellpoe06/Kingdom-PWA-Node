@@ -123,7 +123,7 @@ describe('the door stream', () => {
     expect(first.label).toBe('Rowan Fitch'); // newest chapter first
     expect(first.current).toBe(true);
     expect(second.current).toBe(false);
-    expect(second.movedOut).toBe('2023-06-30T00:00:00.000Z');
+    expect(second.movedOut).toBe('2023-06-30T12:00:00.000Z'); // noon, so it is June 30 in Illinois too (DR-2705)
   });
 
   it('never silently drops an event that fits no chapter or turn', () => {

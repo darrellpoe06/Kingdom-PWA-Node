@@ -24,7 +24,7 @@ A landlord could believe a tenant was told when no phone rang.
 2. After sending, it says how many will hear a phone ring, and offers a text to every one who will not.
 3. It never says why a phone will not ring. A person's own choice of quiet stays theirs. A tenant cannot read any of this.
 4. A phone counts when it belongs to the tenant, to their household, or to an account joined to theirs.
-5. After the clock sends reminders it asks for the ring. That request names nobody, and only what the app itself sent can ring from it. Reminders themselves stay off until an owner turns them on.
+5. After the clock sends reminders it asks for the ring. That request names nobody. (Until DR-2701 only what the app itself sent could ring from it; now a message that never rang does too.) Reminders themselves stay off until an owner turns them on.
 
 ## Gaps
 

@@ -100,6 +100,7 @@ export const STRANGER_HIDES = Object.freeze([
   Object.freeze({ what: 'research', module: 'components/ResearchSection.jsx' }),
   Object.freeze({ what: 'payments', module: 'components/PaymentsLedgerPanel.jsx' }),
   Object.freeze({ what: 'applicants', module: 'components/RentalsWaiting.jsx' }),
+  Object.freeze({ what: 'tenants', module: 'components/TenantsWaiting.jsx' }),
   Object.freeze({ what: 'alerts', module: 'lib/arrivals-watch.js' }),
 ]);
 
