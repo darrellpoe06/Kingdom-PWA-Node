@@ -384,11 +384,14 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  echo "---FLYERS---"
-  psql_q "SELECT max(fname) FROM public._sovereign_replay"
-  psql_q "SELECT o.title||' | days='||count(*)||' with flyer='||count(o.picture_site)||' | '||min(o.week_of)||' to '||max(o.week_of) FROM public.ministry_ops o WHERE o.ministry='calendar' AND o.archived_at IS NULL AND (o.title ~* 'griefshare|reading program|family fun') GROUP BY o.title ORDER BY 1"
-  psql_q "SELECT 'open to everybody, Jan 22: '||coalesce(string_agg(x->>'title','; '),'none') FROM jsonb_array_elements(public.community_calendar('colg','2027-01-22','2027-01-22')) x"
-  R=/volume1/PoeTech/repos/Kingdom-PWA-Node; date; timeout 190 sudo -n "$DOCKER" run --rm --memory 700m -e OMP_THREAD_LIMIT=2 -v "$R/scripts/church-days:/days:ro" poetech/church-days:1 python /days/read_days.py --site 2>\&1 | tail -c 1500; echo "exit ${PIPESTATUS[0]}"; date
+  echo "---ONE---"
+  psql_q "SELECT left(u.id::text,8)||' | '||coalesce(public.name_they_gave(u.id),'-')||' | meta='||coalesce(u.raw_user_meta_data->>'full_name',u.raw_user_meta_data->>'name','-')||' | '||CASE WHEN u.email LIKE '%@phone.poetech.us' THEN 'cell door' ELSE 'email '||split_part(u.email,'@',2) END||' | prov='||coalesce(u.raw_app_meta_data->>'providers','-')||' | made='||to_char(u.created_at AT TIME ZONE 'America/Chicago','YYYY-MM-DD HH24:MI')||' | last='||coalesce(to_char(u.last_sign_in_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI'),'never')||' | person accounts='||cardinality(public.accounts_of_person(u.id)) FROM auth.users u WHERE public.name_they_gave(u.id) ~* 'clift|reed' OR u.raw_user_meta_data::text ~* 'clifton|reed' OR u.email ~* 'clift|reed' OR u.id IN (SELECT user_id FROM public.instance_members WHERE display_name ~* 'clifton')"
+  echo "---MEMBER---"
+  psql_q "SELECT left(m.user_id::text,8)||' | '||i.slug||' | '||m.role||' | '||coalesce(m.display_name,'-')||' | '||(to_jsonb(m)-'user_id'-'instance_id'-'role'-'display_name')::text FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE m.display_name ~* 'clifton' OR m.user_id IN (SELECT u.id FROM auth.users u WHERE public.name_they_gave(u.id) ~* 'clifton' OR u.raw_user_meta_data::text ~* 'clifton' OR u.email ~* 'clift')"
+  echo "---TABLES---"
+  psql_q "SELECT table_name||': '||string_agg(column_name, ',' ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema='public' AND table_name ~ 'person_|same_person|account_join|newcomer|church_people|member_cap|ministry_member|ministry_role|user_phone|linked' GROUP BY table_name"
+  echo "---WORDS---"
+  for q in $(psql_q "SELECT table_name||'.'||column_name FROM information_schema.columns c JOIN information_schema.tables t USING (table_schema,table_name) WHERE table_schema='public' AND table_type='BASE TABLE' AND data_type='text' AND column_name ~ '^(name|full_name|display_name|person_name|leader|who|member_name|assigned_to_label)$'"); do t=${q%%.*}; c=${q##*.}; n=$(psql_q "SELECT count(*) FROM public.$t WHERE $c ~* 'clifton'" 2>/dev/null); [ "${n:-0}" != 0 ] && echo "$q $n"; done
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
