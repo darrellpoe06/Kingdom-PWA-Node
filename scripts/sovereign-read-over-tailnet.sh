@@ -384,8 +384,10 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "SELECT 'live: '||count(*) FROM pg_proc WHERE proname='note_context'"
-  psql_q "WITH d AS (SELECT m.user_id FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.slug='poe-family' AND m.role='owner' ORDER BY (SELECT count(*) FROM public.content_reactions r WHERE r.user_id=m.user_id) DESC LIMIT 1), s AS MATERIALIZED (SELECT set_config('request.jwt.claims', json_build_object('sub',(SELECT user_id FROM d),'role','authenticated')::text, true) c) SELECT k||': '||jsonb_array_length(x)||' notes, pictures '||(SELECT coalesce(sum((e->>'pictures')::int),0) FROM jsonb_array_elements(x) e)||', readable '||(SELECT count(*) FROM jsonb_array_elements(x) e WHERE e->>'words' IS NOT NULL)||', with app '||(SELECT count(*) FROM jsonb_array_elements(x) e WHERE e->>'app' IS NOT NULL)||', sign-in for a name '||(SELECT count(*) FROM jsonb_array_elements(x) e WHERE public.looks_like_a_sign_in(e->>'who')) FROM s, unnest(ARRAY['notes-approved-not-done','feedback-not-read','from-everyone-else','requests-approved-not-built']) k, LATERAL (SELECT public.waiting_items(k) x WHERE s.c IS NOT NULL) y"
+  psql_q "SELECT left(id::text,8)||' len '||length(body)||' '||to_char(created_at,'MM-DD')||' tags '||left(tags::text,200)||' // '||replace(left(body,160),chr(10),' ')||' ... '||replace(right(body,140),chr(10),' ') FROM public.agent_inbox WHERE id='100ad0a8-ac6a-4ae1-99c8-375adca8dc4f'"
+  psql_q "SELECT 'biggest: '||string_agg(l::text,',') FROM (SELECT length(body) l FROM public.agent_inbox ORDER BY 1 DESC LIMIT 25) q"
+  psql_q "SELECT 'near same length: '||length(body)/1000||'k x'||count(*) FROM public.agent_inbox WHERE length(body)>20000 GROUP BY length(body)/1000 ORDER BY 1" | tr '\n' ';'
+  psql_q "SELECT 'checks '||string_agg(pg_get_constraintdef(oid),' | ') FROM pg_constraint WHERE conrelid='public.agent_inbox'::regclass AND contype='c'"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
