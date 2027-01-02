@@ -101,6 +101,16 @@ export function withPlan(moneyPlan, { month = null, plan, who = null, now = new 
   return { ...mp, budget: b, updatedAt: now };
 }
 
+/** Keep the workbook's own debt list with the plan (its estimates, labelled as such); it is never added to the ledger's debts. */
+export function withWorkbookDebts(moneyPlan, { list, source = '', who = null, now = new Date().toISOString() }) {
+  const mp = moneyPlan || {};
+  const b = { ...emptyBudget(), ...(mp.budget || {}) };
+  b.debtList = { items: list.map((d) => ({ label: d.label, opening: d.opening, rate: d.rate, regular: d.regular })), source, savedAt: now };
+  b.updatedAt = now;
+  b.approvedBy = who || b.approvedBy;
+  return { ...mp, budget: b, updatedAt: now };
+}
+
 // Which entity type an account belongs to: 'household' | 'business' | 'excluded' | 'unknown'.
 export function accountScopeOf(account, entities, settings) {
   const chosen = settings.accountScope && settings.accountScope[account.id];
