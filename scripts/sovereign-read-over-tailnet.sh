@@ -384,10 +384,11 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "select 'use', door, kind, name, count(*), count(distinct owner), max(at)::date from usage_events where door ilike '%propert%' group by 2,3,4 order by 5 desc limit 60"
-  psql_q "select 'tnotes', count(*) filter (where nullif(btrim(notes),'') is not null), count(*) filter (where nullif(btrim(notes),'') is not null and tenant_user_id is not null), count(*) from rental_tenancies"
-  psql_q "select 'reset', count(*) from _sovereign_replay where fname like 'hosted-baseline%'"
-  psql_q "select 'kinds', from_role, count(*) from tenant_messages group by 2"
+  psql_q "select 'priv', r, p, has_table_privilege(r,'public._sovereign_replay',p) from unnest(array['anon','authenticated']) r, unnest(array['SELECT','INSERT','DELETE']) p"
+  psql_q "select 'led', fname, applied_at from _sovereign_replay where fname >= '0511' order by 1"
+  psql_q "select 'fri', count(*) from ministry_ops where (to_jsonb(ministry_ops)->>'title') ilike '%friday%fun%'"
+  psql_q "select 'auto', proname from pg_proc where proname ~ 'lesson_day|days_owed|grace'"
+  psql_q "select 'waits', count(*) from rental_tenancies where nullif(btrim(notes),'') is not null"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
