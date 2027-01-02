@@ -120,6 +120,5 @@ export const PUT_OUT = Object.freeze([
   S('2026-12-06', BISHOP, 'sunday-worship-service'),
   S('2026-12-20', 'Church Sweater Sunday, Pastor Ken McCray, guest speaker'),
   S('2026-12-27', BISHOP, 'sundays-at-eleven'),
-  // What is coming is an event on the calendar, where the office can move it or take it off (0505). This gives it its flyer.
-  ...['2027-01-22', '2027-02-19', '2027-03-05', '2027-04-23', '2027-05-14'].map((day) => ({ ...fun(day, ''), title: 'Friday Family Fun Night', lent: true })),
+  // The five later nights on the Friday flyer are not here: they are not coming (DR-2700).
 ]);
