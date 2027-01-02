@@ -384,10 +384,9 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "select 'who', left(md5(user_id::text),4), starts, cents, set_at from lesson_day_people order by 2"
-  psql_q "select 'mem', left(md5(m.user_id::text),4), split_part(m.display_name,' ',1), m.role, coalesce(m.relationship,''), m.joined_at::date, (select count(*) from learner_lesson_records r where r.user_id=m.user_id), (select count(*) from lesson_days_done(m.user_id,'2026-01-01')), (select min(d) from lesson_days_done(m.user_id,'2026-01-01') d), (select max(d) from lesson_days_done(m.user_id,'2026-01-01') d), (select last_sign_in_at::date from auth.users u where u.id=m.user_id) from instance_members m where instance_id=(select id from instances where slug='poe-family') order by 3"
-  psql_q "select 'fnp', proname, pg_get_function_identity_arguments(oid) from pg_proc where proname ~ 'same_person|one_person|person_accounts|is_me|my_accounts|tied|person_of'"
-  psql_q "select 'tbp', table_name, string_agg(column_name,',' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name ~ 'person|one_person|account_tie|same_as' group by 2"
+  psql_q "select 'ev', o.week_of, to_char(o.week_of,'Dy'), o.title, coalesce(regexp_replace(o.picture_site,'^.*/',''),''), coalesce(b.state,'typed'), coalesce(b.found_in,''), coalesce(b.key,''), coalesce(o.read_from,''), (o.reused_from is not null), o.repeats, o.created_at::date, substr(coalesce(o.detail,''),1,90) from ministry_ops o left join calendar_book b on b.event_id=o.id where o.ministry='calendar' and o.archived_at is null and o.week_of >= '2027-01-01' order by 2,4"
+  psql_q "select 'arch', kind, month, regexp_replace(source_url,'^.*/',''), first_seen::date from church_site_archive where source_url ~* 'hair|fun-night' order by 5"
+  psql_q "select 'cols', string_agg(column_name,',') from information_schema.columns where table_name='church_site_archive'"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
