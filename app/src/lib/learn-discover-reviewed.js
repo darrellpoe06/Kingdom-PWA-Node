@@ -156,6 +156,10 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // L711 — Add Thou Not Unto His Words: every tongue real, the sums of digits weighed (DR-2695)
+    'll711-',
+    // L709 (DR-2693): meditate day and night, then do; the imagination brought captive
+    'll709-',
     // L700 (DR-2677): one Lord in every book, His kingdom not of this world, and the sword
     'll700-',
     // L699 (DR-2675): words carry death and life, so refuse fables and prove all things
@@ -300,6 +304,8 @@ export const REVIEWED = Object.freeze({
   // L589 black capitalism 1968: the wall built together, the borrower (DR-2242)
   // 2026-12-25, train 24: the Chitlin' Circuit, clean hands, and holding the door open.
   history: [
+    // L705 (DR-2683): the image in every person, His law against manstealing, and His name carried badly
+    'll705-',
     // L684 Raye Montague: the gift He gives, honor and wages due, a wrong answered without bitterness (DR-2553)
     'll684-',
     // L683 Redoshi and the Clotilda: the stealing of a man, the cry He hears, telling the next generation (DR-2552)
@@ -382,6 +388,12 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 25: justice delayed and justice done, and a gift earned.
   // 2026-12-25, train 25: the Word as the measuring stick after the midterms.
   leadership: [
+    // L708 (DR-2691): divers weights in the law, and every soul for its own deed
+    'll708-',
+    // L707 (DR-2690): no false report, each for his own sin, and one scale in every direction
+    'll707-',
+    // L706 (DR-2689): a word kept under oath, public money as appointed, and the veterans it serves
+    'll706-',
     // L697 (DR-2673): the standard for judges who clear the powerful, and the hearer who searches
     'll697-',
     'll673-',
@@ -439,6 +451,8 @@ export const REVIEWED = Object.freeze({
   // ll576 In the Sweat of Thy Face (DR-2227): Genesis 3 and 1 Timothy 5 read whole, the work a man does and the Provider who sustains the house (Genesis 22:14; Deuteronomy 8:18; 1 Peter 5:7).
   // L609 (DR-2285): the money comparisons of Yahweh, from the prophets to the parables, worked; money.
   money: [
+    // L704 (DR-2682): Einstein’s essay weighed by the love of money and Yahweh’s own economy
+    'll704-',
     // L702 (DR-2679): leverage the Word calls extortion, and power spent serving
     'll702-',
     // L698 (DR-2674): bought with a price, whom we serve, and the borrower’s place
@@ -481,6 +495,8 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 24: honest labour that increases, and no get-rich-quick.
   // 2026-12-25, train 24: count the cost, value first, and a business that is no scam.
   business: [
+    // L710 (DR-2694): the hired servant, no respect of persons in hiring, and work when jobs are lost
+    'll710-',
     // L701 (DR-2678): faithful in another’s first, owning the work of your hands, and who gives the power
     'll701-',
     // L682 — plans held open to Yahweh, learning under the wise, small honest tests, the promise the Word corrects (DR-2513)
