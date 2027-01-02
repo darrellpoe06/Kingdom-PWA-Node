@@ -301,6 +301,7 @@ elif [ "$MODE" = "academy" ]; then
   # answer key together (a single question's would give its answer away by trying each choice).
   psql_q "SELECT 'bodymd5 '||id||' '||md5(body) FROM public.academy_lessons ORDER BY id"
   psql_q "SELECT 'answer key md5 '||md5(string_agg(z.lesson_id||chr(31)||x.prompt||chr(31)||array_to_string(x.choices, chr(30))||chr(31)||k.correct, chr(10) ORDER BY z.lesson_id COLLATE \"C\", x.prompt COLLATE \"C\")) FROM public.academy_quiz_questions x JOIN public.academy_quizzes z ON z.id=x.quiz_id AND z.status='published' JOIN public.academy_quiz_keys k ON k.question_id=x.id"
+  psql_q "SELECT 'linemd5 '||l.id||' '||t.n||' '||md5(t.line)||' '||length(t.line)||' '||to_char(l.updated_at,'MM-DD_HH24:MI')||' '||to_char(l.created_at,'MM-DD_HH24:MI') FROM public.academy_lessons l, regexp_split_to_table(l.body, chr(10)) WITH ORDINALITY AS t(line,n) WHERE l.id IN ('financial-freedom-c1-2','financial-freedom-c7-1','homeowner-c9-3','investor-c15-5','empire-c17-1','empire-c17-2','empire-c18-1','empire-c20-5','empire-c21-4','empire-c22-5','empire-c23-1','empire-c23-3') ORDER BY l.id, t.n"
   echo "---ACADEMY-STORE---"
   psql_q "SELECT 'product '||p.id||': price='||p.price_cents||' '||p.status||' files='||(SELECT count(*) FROM public.academy_product_files f WHERE f.product_id=p.id) FROM public.academy_products p ORDER BY p.id"
   psql_q "SELECT 'recordings='||count(*) FROM public.academy_media"
