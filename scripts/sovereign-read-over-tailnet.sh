@@ -384,9 +384,12 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "select 'tbl', table_name, string_agg(column_name,',' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name in ('messages','push_outbox','push_subscriptions','message_marks','home_question_messages','application_messages','property_messages','direct_messages','ring_choices') group by 2"
-  psql_q "select 'ob', kind, count(*), max(created_at)::timestamp(0), count(*) filter (where created_at > now()-interval '2 days') from push_outbox group by 2 order by 4 desc limit 30"
-  psql_q "select 'tabs', table_name from information_schema.tables where table_schema='public' and table_name ~ 'push|ring|notify|arriv|message'"
+  psql_q "select 'cols', table_name, string_agg(column_name,',' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name in ('tenant_messages','push_sends','arrivals_looked_at') group by 2"
+  psql_q "select 'msg', left(id::text,6), left(tenancy_id::text,4), from_role, left(md5(sender_user_id::text),4), (sent_at at time zone 'America/Chicago')::timestamp(0), length(body) from tenant_messages where sent_at > now()-interval '10 days' order by sent_at desc limit 40"
+  psql_q "select 'forms', table_name from information_schema.tables where table_schema='public' and table_name ~ 'tenant|rental' order by 2"
+  psql_q "select 'who', left(md5(m.user_id::text),4), m.role, (select count(*) from push_subscriptions s where s.user_id=m.user_id and s.disabled_at is null), (select max(s.last_success_at) at time zone 'America/Chicago' from push_subscriptions s where s.user_id=m.user_id)::timestamp(0), (select string_agg(distinct coalesce(s.label,left(s.user_agent,30)),'/') from push_subscriptions s where s.user_id=m.user_id and s.disabled_at is null), (select rings::text||' q'||quiet_days::text from arrival_choices c where c.user_id=m.user_id) from instance_members m join instances i on i.id=m.instance_id where i.slug in ('poe-properties','poe-family') order by i.slug, 3"
+  psql_q "select 'send', to_jsonb(p)::text from (select * from push_sends order by 1 desc limit 1) p"
+  psql_q "select 'fn', proname, pg_get_function_identity_arguments(oid) from pg_proc where proname ~ 'phones_to_ring|ring_log|rung|who_rings'"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
