@@ -384,7 +384,12 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "select 'ev', e->>'title', e->>'day', e->>'repeats', e->>'until', replace(e->>'detail', chr(10), ' / ') from jsonb_array_elements(community_calendar('colg', current_date-60, current_date+70)) e"
+  psql_q "select 'mig', fname from _sovereign_replay where fname >= '0513' order by 1"
+  psql_q "select 'fri', count(*) from ministry_ops where title ilike '%family fun night%' and week_of >= current_date"
+  psql_q "select 'cal', e->>'title', e->>'day' from jsonb_array_elements(community_calendar('colg', current_date, current_date+140)) e"
+  psql_q "select 'lease', count(*) from rental_tenancies where nullif(btrim(coalesce(to_jsonb(rental_tenancies)->>'notes','')),'') is not null"
+  psql_q "select 'msgs', count(*) from tenant_messages"
+  psql_q "select 'seejobs', has_function_privilege('authenticated','public.tenants_waiting()','execute')"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
