@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 474,
+    "tables": 475,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -3278,6 +3278,12 @@
       "definedIn": "infra/supabase/schema-v1.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "tenant_message_settled",
+      "definedIn": "infra/supabase/migrations-auto/0518-a-tenant-is-waiting-until-somebody-answers.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "tenant_messages",

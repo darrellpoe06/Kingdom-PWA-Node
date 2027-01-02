@@ -1,35 +1,31 @@
-// A home's History: what is waiting, the box to write in, and what happened, before anything else (DR-2701).
+// A home's History: the box to write in and what happened, before anything else (DR-2701).
+// Whose time each line was is said on it, by the same rule as Messages and Door history (DR-2705).
 //
 // Darrell, 2027-01-02, on a home with twelve people who applied listed above its history: "it's buried beneath other things on that tab.
 // Make things that we need to do often in the places at the top."
 import React, { useState } from 'react';
 import { Btn, Card, Empty } from './tab-kit.jsx';
+import { newestFirst } from '../../lib/newest-first.js';
+import { timeWords } from './whose-time.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
-const THEIRS = ['tenant', 'household'];
 
-/** The last word between us and the tenant: whose it was, and when. Null when nobody has written. */
-export function lastWord(messages = []) {
-  const last = [...messages].filter((m) => m?.sent_at).sort((a, b) => String(b.sent_at).localeCompare(String(a.sent_at)))[0];
-  return last ? { at: last.sent_at, waiting: THEIRS.includes(last.from_role) } : null;
+/** Everybody we wrote with before, each under their own name, kept when they move out (DR-2705). */
+export function EarlierMessages({ groups = [], line }) {
+  return groups.map((g) => (
+    <details key={g.key || 'home'} className="border-t border-[#E8E4DC]" data-testid="earlier-messages">
+      <summary className="cursor-pointer min-h-[44px] py-3 text-sm text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#2F5D50]">
+        {g.name ? `With ${g.name}${g.left ? ', who has moved out' : ''}` : 'Kept on the home, with no tenant named'} ({g.messages.length})
+      </summary>
+      {newestFirst(g.messages).map(line)}
+    </details>
+  ));
 }
 
-export default function HomeHistory({
-  history,
-  labels,
-  when,
-  onNote,
-  unread = null,
-  unseen = [],
-  family = false,
-  office = false,
-  messages = [],
-  onAnswer = null,
-}) {
+export default function HomeHistory({ history, labels, when, onNote, unread = null, unseen = [], family = false, tenancies = [], home = null }) {
   const [body, setBody] = useState('');
   const [familyOnly, setFamilyOnly] = useState(false);
   const [kind, setKind] = useState('');
-  const word = office ? lastWord(messages) : null;
   const kinds = [...new Set(history.map((e) => e.kind))];
   const shown = kinds.includes(kind) ? history.filter((e) => e.kind === kind) : history;
   const name = (k) => labels[k] || k;
@@ -41,16 +37,6 @@ export default function HomeHistory({
         <p className="text-xs text-[#9B2C1E] mb-2" style={serif} data-testid="history-unread">
           {unread}
         </p>
-      )}
-      {word?.waiting && (
-        <div className="bg-white border-2 border-[#8C2F2F] p-3 mb-3 flex flex-wrap items-center gap-3" role="status" data-testid="tenant-waiting">
-          <p className="text-sm text-[#1A1815]">The tenant wrote {when(word.at)}, and nobody has answered here.</p>
-          {onAnswer && (
-            <Btn tone="primary" onClick={onAnswer}>
-              Read and answer
-            </Btn>
-          )}
-        </div>
       )}
       <Card title="Add to the record">
         <textarea
@@ -102,6 +88,7 @@ export default function HomeHistory({
               <div className="text-[0.625rem] uppercase tracking-wider text-[#6B665E]">
                 {name(e.kind)} · {when(e.at, e.undated)}
                 {e.who ? ` · ${e.who}` : ''}
+                {timeWords(e, tenancies, home) ? ` · ${timeWords(e, tenancies, home)}` : ''}
               </div>
               <div className="text-sm text-[#1A1815]" style={serif}>
                 {e.summary}

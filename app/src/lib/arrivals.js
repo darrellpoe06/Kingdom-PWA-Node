@@ -69,7 +69,7 @@ import { lessonQuery } from './lesson-links.js';
 import { jobLanding } from './assigned-work.js';
 import { LIVING_LESSONS_KEY } from './lesson-links.js';
 
-export const ARRIVAL_KINDS = Object.freeze(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new', 'application-new', 'tenant-form-new', 'grace-help', 'church-new', 'shop-new', 'claim-new', 'church-word']);
+export const ARRIVAL_KINDS = Object.freeze(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new', 'application-new', 'tenant-form-new', 'grace-help', 'church-new', 'shop-new', 'claim-new', 'church-word', 'tenant-wrote']);
 
 /** The kinds a screen marks seen when it opens. One source for every screen. */
 export const SCREEN_KINDS = Object.freeze({
@@ -313,6 +313,25 @@ export function tenantFormArrivals(rows, homes = {}) {
     }));
 }
 
+/** A tenant had the last word at a home (tenants_waiting, 0518). It waits until somebody answers, whoever has looked (DR-2705). */
+export function tenantWroteArrivals(rows) {
+  return (Array.isArray(rows) ? rows : [])
+    .filter((r) => r && r.message_id)
+    .map((r) => ({
+      kind: 'tenant-wrote',
+      id: `tenant-wrote:${r.message_id}`,
+      at: iso(r.at),
+      title: 'A tenant wrote and is waiting for an answer',
+      detail: `${[r.who, r.home].filter(Boolean).join(', ')}. Opens their messages.`,
+      waiting: true,
+      who: r.who || 'A tenant',
+      place: r.home || '',
+      messageId: r.message_id,
+      href: `/properties/app/?p=thread&door=${r.tenancy_id}`,
+      screen: 'properties-messages',
+    }));
+}
+
 /** Approved and on the waiting list, and the day they said they would have the money is here (DR-2566). */
 const moneyDayIsHere = (r, rows) =>
   r.status === 'waitlisted' &&
@@ -494,8 +513,8 @@ export function claimArrivals(rows) {
 }
 
 /** Every arrival, newest first. An item with no time sorts last, never first. */
-export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [], questions = [], tenantForms = [], graceHelp = [], newcomers = [], shop = [], claims = [], churchWords = [] } = {}) {
-  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications, ...questions, ...tenantForms, ...graceHelp, ...newcomers, ...shop, ...claims, ...churchWords];
+export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [], questions = [], tenantForms = [], graceHelp = [], newcomers = [], shop = [], claims = [], churchWords = [], tenantsWrote = [] } = {}) {
+  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications, ...questions, ...tenantForms, ...graceHelp, ...newcomers, ...shop, ...claims, ...churchWords, ...tenantsWrote];
   return all.sort((a, b) => {
     if (a.at && b.at) return a.at < b.at ? 1 : a.at > b.at ? -1 : 0;
     if (a.at) return -1;
@@ -619,7 +638,7 @@ export function markIdsSeen(seen, ids) {
 }
 
 /** Somebody is waiting on this person: said first, and listed until they are answered (DR-2278). */
-export const PEOPLE_KINDS = Object.freeze(['application-new', 'tenant-form-new', 'job-new', 'message', 'grace-help', 'church-new', 'shop-new', 'claim-new', 'review-queue']);
+export const PEOPLE_KINDS = Object.freeze(['tenant-wrote', 'application-new', 'tenant-form-new', 'job-new', 'message', 'grace-help', 'church-new', 'shop-new', 'claim-new', 'review-queue']);
 export const isPeople = (item) => !!item && PEOPLE_KINDS.includes(item.kind);
 
 /** Seen already, and still waiting for an answer: listed, no longer counted. */
@@ -634,7 +653,7 @@ export function unseenArrivals(items, seen) {
 
 // Rental business is Poe Properties' (DR-2329). The database already gives it only to the
 // people who run it; this keeps it off a church screen somebody else may be looking at.
-export const RENTAL_KINDS = Object.freeze(['application-new', 'tenant-form-new', 'job-new']);
+export const RENTAL_KINDS = Object.freeze(['tenant-wrote', 'application-new', 'tenant-form-new', 'job-new']);
 const RENTAL_DOORS = ['poetech', 'properties'];
 
 /** What this door lists and counts, and how many rental items wait at Poe Properties instead. */
@@ -683,6 +702,7 @@ export function arrivalLanding({ pathname = '', search = '', item } = {}) {
   if (item.kind === 'message') return messageLandingHere({ pathname, search, peerUserId: item.peerUserId });
   if (item.kind === 'grace-help') return messageLandingHere({ pathname, search });
   if (item.kind === 'application-new' || item.kind === 'tenant-form-new') return '/properties/app/?p=applications'; // the landlord's list (DR-2214)
+  if (item.kind === 'tenant-wrote') return item.href; // that home's Messages (DR-2705)
   if (item.kind === 'claim-new') return '/poetech-app/?view=admin&open=invites'; // where the yes is given (DR-2515)
   if (item.kind === 'shop-new') return '/moore/app/'; // the shop's own board (DR-2514)
   if (item.kind === 'church-word') return item.href; // the flyer, on its day (DR-2640)
@@ -703,6 +723,7 @@ export function arrivalNotification(item) {
   if (item.kind === 'application-new' || item.kind === 'tenant-form-new') {
     return { title: 'Poe Properties', body: 'Something is waiting for you in Applications.', tag: `poetech-arrival:${item.id}` };
   }
+  if (item.kind === 'tenant-wrote') return { title: 'Poe Properties', body: 'A tenant wrote. Tap to read it and answer.', tag: `poetech-arrival:${item.id}` };
   if (item.kind === 'claim-new') return { title: 'PoeTech', body: `${item.title}.`, tag: `poetech-arrival:${item.id}` };
   if (item.kind === 'shop-new') return { title: 'Moore Divahs', body: `${item.title}.`, tag: `poetech-arrival:${item.id}` };
   if (item.kind === 'church-new') return { title: 'The Love Corner', body: 'Somebody is waiting for you in Members.', tag: `poetech-arrival:${item.id}` };

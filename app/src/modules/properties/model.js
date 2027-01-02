@@ -416,6 +416,7 @@ export function buildHistory({
       undated: !stamp,
       summary,
       who: who || '',
+      tenancyId: row.tenancy_id || null, // Door history files each thing under its tenant by this (DR-2705)
       raw: row,
     });
   };

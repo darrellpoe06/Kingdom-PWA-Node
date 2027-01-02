@@ -3,7 +3,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import WhoHears from '../modules/properties/WhoHears.jsx';
-import HomeHistory, { lastWord } from '../modules/properties/HomeHistory.jsx';
+import HomeHistory from '../modules/properties/HomeHistory.jsx';
 import HowItWorks from '../modules/properties/HowItWorks.jsx';
 import { everyLine, howItWorks, linesFor, THE_ROAD } from '../modules/properties/how-it-works.js';
 import { MANAGER_TABS, TENANT_TABS, WORKER_TABS } from '../modules/properties/model.js';
@@ -56,24 +56,11 @@ describe('who hears it is on the page', () => {
 });
 
 describe('History opens on what is going on', () => {
-  const base = { labels: { message: 'Message', note: 'Note' }, when: (x) => x, onNote: () => {}, office: true };
+  const base = { labels: { message: 'Message', note: 'Note' }, when: (x) => x, onNote: () => {} };
   const history = [
     { id: 1, kind: 'message', at: 'b', summary: 'the key' },
     { id: 2, kind: 'note', at: 'a', summary: 'the gate' },
   ];
-  it('an unanswered tenant is first, and one press answers', async () => {
-    const onAnswer = vi.fn();
-    const messages = [
-      { from_role: 'landlord', sent_at: '2027-01-01' },
-      { from_role: 'tenant', sent_at: '2027-01-02' },
-    ];
-    await show(<HomeHistory {...base} history={history} messages={messages} onAnswer={onAnswer} />);
-    expect(host.firstElementChild).toBe(at('tenant-waiting'));
-    await press('Read and answer');
-    expect(onAnswer).toHaveBeenCalled();
-    expect(lastWord([...messages, { from_role: 'landlord', sent_at: '2027-01-03' }]).waiting).toBe(false);
-    expect(lastWord([])).toBeNull();
-  });
   it('one kind at a time, and everything again', async () => {
     await show(<HomeHistory {...base} history={history} />);
     await press('Note (1)');

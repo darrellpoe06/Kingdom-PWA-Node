@@ -15,14 +15,14 @@ const OFFICE = [
   row(
     'thread',
     'Write to a tenant, or answer one',
-    'It goes to the tenant of that home and nobody else who rents from us. When they write, the owners and that home’s managers are told. Open Messages to see whose phone will ring.',
+    'It goes to the tenant of that home and nobody else who rents from us. When they write, the owners and that home’s managers are told. It stays at the top of every page until somebody answers. Messages with tenants who moved out are kept under their names.',
     'One place for every word, so nobody has to ask what was said.',
     ['message', 'reminders', 'home-ask']
   ),
   row(
     'history',
     'Read everything that happened at a home, or write down what happened',
-    'Your note joins the messages, work and payments, newest first. A tenant never reads our notes.',
+    'Your note joins every message, job and payment at this home, newest first, and each says whose time it was. A tenant never reads our notes.',
     'The next person knows what happened without calling you.'
   ),
   row(
@@ -41,7 +41,7 @@ const OFFICE = [
   row(
     'timeline',
     'See every tenant a home has had',
-    'Move-ins, move-outs, and what was fixed between them.',
+    'The same things as History, put under each person who lived there, and what happened between them.',
     'A home’s story does not start over with each tenant.'
   ),
   row('calendar', 'See what is coming at every home', 'Work, stays, moves and leases ending, by day.', 'Nothing with a date is a surprise.'),

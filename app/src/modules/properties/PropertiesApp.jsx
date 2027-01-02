@@ -45,7 +45,7 @@ import { pickPreviewDoor, previewScope, previewDoorData, previewSeesPhoto } from
 import { setDoorCameraGrant } from './door-cameras.js';
 import { stageFromRecord, confirmDraft, tenancyRowFromDraft, vacantUnitRow } from './staging.js';
 import DocumentsDesk from './DocumentsDesk.jsx'; import MyInformation from './MyInformation.jsx'; import HowToReachMe from './HowToReachMe.jsx'; import EverythingISent from './EverythingISent.jsx';
-import ApplicationsTab from './ApplicationsTab.jsx'; import PlacePeople from './PlacePeople.jsx'; import RentalsWaiting from '../../components/RentalsWaiting.jsx'; import TenantForms from './TenantForms.jsx';
+import ApplicationsTab from './ApplicationsTab.jsx'; import PlacePeople from './PlacePeople.jsx'; import RentalsWaiting from '../../components/RentalsWaiting.jsx'; import TenantsWaiting from '../../components/TenantsWaiting.jsx'; import TenantForms from './TenantForms.jsx';
 import { TimelineTab, RoomsTab, DoorsBoard, GalleryTab, FilesTab, FULL_MAX_WIDTH, FULL_QUALITY } from './DoorTabs.jsx';
 import { SystemsTab } from './SystemsTab.jsx';
 import { EnergyTab } from './EnergyTab.jsx';
@@ -103,7 +103,7 @@ import { holdTheRecords } from './hold-the-record.js';
 import { doorKey, earlierOnDoor, recordOnDoor, failedRecord, workKey } from './door-scope.js';
 import { PROPERTY_CHANNELS } from '../../lib/nas-photos.js';
 import DoorMapButton, { doorMapGroup } from '../../components/shell/DoorMapButton.jsx';
-import HomeHistory from './HomeHistory.jsx'; import WhoHears from './WhoHears.jsx'; import HowItWorks, { HowThisPageWorks } from './HowItWorks.jsx';
+import HomeHistory, { EarlierMessages } from './HomeHistory.jsx'; import { byWhoseTime } from './whose-time.js'; import WhoHears from './WhoHears.jsx'; import HowItWorks, { HowThisPageWorks } from './HowItWorks.jsx';
 import { newestFirst as latestFirst } from '../../lib/newest-first.js';
 
 const ACCENT = '#2F5D50';
@@ -621,7 +621,8 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
         && (d.rental_ref === picked.slug || d.rental_ref === picked.id));
       return onDoor.find((d) => d.status === 'active')
         || onDoor.find((d) => d.status === 'pending')
-        || onDoor[0] || null;
+        // Everybody has moved out: the home is empty. Their thread is kept under their name, and nothing new is written on it (DR-2705).
+        || onDoor.find((d) => d.status !== 'ended') || null;
     }
     return doors[0] || null;
   }, [doors, activeId, rentals]);
@@ -1492,6 +1493,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
         )}
       </div>
 
+      {!preview && (role === 'owner' || role === 'manager') && surface === 'door' && <TenantsWaiting onAnswer={(href) => { setActiveId(new URLSearchParams(href.split('?')[1]).get('door')); setTab('thread'); }} />}
       {!preview && (role === 'owner' || role === 'manager') && activeTab !== 'applications' && surface === 'door' && <RentalsWaiting everyHome onOpen={() => setTab('applications')} />}
       <div className="flex flex-wrap gap-1 mb-3">
         {/* DR-1627: this face's places as one sheet; door only, PoeTech's own menu lists Properties. */ surface === 'door' && <DoorMapButton appName="Poe Properties" groups={doorMapGroup('Poe Properties', face.tabs, activeTab, { icon: 'home' })} onGo={(it) => setTab(it.id)} />}
@@ -1654,7 +1656,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               // is part of the same story as the move-out photos around it.
               tenancies={doorData.tenancies}
               events={[...history, ...toTimelineEvents(doorData.systemEvents, doorData.systems)]}
-              photos={doorData.photos}
+              photos={doorData.photos} docs={(doorData.documents || []).map((d) => ({ ...d, created_at: d.uploaded_at }))}
               // The ledger is this tenancy's, against its rent; the door's whole
               // money (every tenant, and none) is on the Rent tab (DR-0903).
               rent={activeDoor ? record.rent.filter((r) => r.tenancy_id === activeDoor.id) : []}
@@ -1900,12 +1902,11 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           case 'dispatch':
             return <DispatchTab door={activeDoor} rental={activeRental} open={openWork} workers={workers} onDispatch={dispatchJob} />;
           case 'thread':
-            return <ThreadTab messages={seen.messages} notIn={(role === 'owner' || role === 'manager') && activeDoor && !activeDoor.tenant_user_id && activeDoor.tenant_name ? activeDoor.tenant_name : ''} names={speakerNames} me={preview ? null : me} toTeam={role === 'field_worker'} tenant={role === 'tenant'} office={!preview && (role === 'owner' || role === 'manager')} home={activeDoor?.id || null} onSend={role === 'field_worker' ? addNote : sendMessage}
+            return <ThreadTab messages={seen.messages} tenancies={landlordSees && !preview ? doorData.tenancies : []} notIn={(role === 'owner' || role === 'manager') && activeDoor && !activeDoor.tenant_user_id && activeDoor.tenant_name ? activeDoor.tenant_name : ''} names={speakerNames} me={preview ? null : me} toTeam={role === 'field_worker'} tenant={role === 'tenant'} office={!preview && (role === 'owner' || role === 'manager')} home={activeDoor?.id || null} onSend={role === 'field_worker' ? addNote : sendMessage}
               unread={unreadNote(record.unreadable)} />;
           case 'history':
             // What happened and the box to write it in come first; who applied and who lived here is below (DR-2701).
-            return <><HomeHistory history={history} labels={KIND_LABEL} when={when} onNote={addNote} family={role === 'owner'} office={role === 'owner' || role === 'manager'}
-              messages={seen.messages} onAnswer={face.tabs.some((t) => t.id === 'thread' && !t.locked) ? () => setTab('thread') : null}
+            return <><HomeHistory history={history} labels={KIND_LABEL} when={when} onNote={addNote} family={role === 'owner'} tenancies={landlordSees && !preview ? doorData.tenancies : []} home={activeDoor?.id || null}
               unread={unreadNote(record.unreadable)} unseen={unseenByThisFace(role, grants, { since: seen.since })} />{homePeople}</>;
           case 'rent':
             return (
@@ -2491,7 +2492,7 @@ function DispatchTab({ door, rental, open, workers = [], onDispatch }) {
 /** Told early, we can work with it (DR-2301). It fills the box; the tenant reads it, changes it and sends it. */
 const TELL_US_EARLY = 'My rent may be late. What happened: \nWhat I am doing about it: \nWhen I expect to pay, and how much: ';
 
-export function ThreadTab({ notIn = '', messages, names = null, onSend, unread = null, toTeam = false, me = null, tenant = false, office = false, home = null }) {
+export function ThreadTab({ notIn = '', messages, names = null, onSend, unread = null, toTeam = false, me = null, tenant = false, office = false, home = null, tenancies = [] }) {
   const [body, setBody] = useState('');
   const [marks, setMark] = useMyMarks(me);
   return (
@@ -2511,8 +2512,8 @@ export function ThreadTab({ notIn = '', messages, names = null, onSend, unread =
         className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
       <Btn tone="primary" disabled={!body.trim()} onClick={() => { onSend(body); setBody(''); }}>{toTeam ? 'Tell the team' : 'Send'}</Btn>
       {toTeam && <Empty>This goes to Poe Properties, not to the tenant. We find out what is true, make the plan, and tell the tenant ourselves.</Empty>}
-      <div className="max-h-80 overflow-y-auto mb-2">
-        {messages.length === 0 ? <Empty>No messages yet.</Empty> : latestFirst(messages).map((m) => (
+      {(() => {
+        const line = (m) => (
           <div key={m.id} className="border-b border-[#F0EDE6] py-2">
             <div className="text-[0.625rem] uppercase tracking-wider text-[#6B665E]">
               {(names && m.sender_user_id && names.get(m.sender_user_id)) || m.from_role} · {when(m.sent_at)}
@@ -2520,8 +2521,15 @@ export function ThreadTab({ notIn = '', messages, names = null, onSend, unread =
             <div className="text-sm text-[#1A1815]" style={serif}><MessageWords text={m.body} /></div>
             {me && <MarkMessage message={m} mine={m.sender_user_id === me} marked={marks.has(m.id)} onMarked={setMark} />}
           </div>
-        ))}
-      </div>
+        );
+        const { now, before } = office ? byWhoseTime(messages, tenancies, home) : { now: messages, before: [] };
+        return (
+          <>
+            <div className="max-h-80 overflow-y-auto mb-2">{now.length === 0 ? <Empty>{before.length ? 'No messages with whoever lives here now.' : 'No messages yet.'}</Empty> : latestFirst(now).map(line)}</div>
+            <EarlierMessages groups={before} line={line} />
+          </>
+        );
+      })()}
     </Card>
   );
 }
