@@ -16670,6 +16670,21 @@
       "notes": ""
     },
     {
+      "id": "add-button-count-2027-01-02",
+      "date": "2027-01-02",
+      "task": "The Add to the books button counts the same rows the summary shows",
+      "drs": [
+        "DR-2703"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
+      "notes": ""
+    },
+    {
       "id": "budget-workbook-2027-01-02",
       "date": "2027-01-02",
       "task": "Upload reads a household budget workbook and Money Overview shows it for one approval",
