@@ -57,6 +57,7 @@ import {
   subscribeRegistrations, setRegistrationStatus as setPublicRegStatus,
   aggregateRegistrationMeals, totalHeads,
 } from '../lib/conference-register.js';
+import { forThisConference, pickConference } from '../lib/conference-now.js';
 import SectionBoundary from './SectionBoundary.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import ConferenceSetupChecklist from './ConferenceSetupChecklist.jsx';
@@ -197,8 +198,6 @@ function EventCenterModuleInner() {
     const unsub = subscribeRegistrations((rows) => setPublicRegs(rows || []));
     return () => { try { unsub(); } catch { /* noop */ } };
   }, [isOrganizer]);
-  const regMeals = useMemo(() => aggregateRegistrationMeals(publicRegs), [publicRegs]);
-  const regHeads = useMemo(() => totalHeads(publicRegs), [publicRegs]);
 
   const activeVenues = useMemo(() => venues.filter((v) => v.status !== 'archived'), [venues]);
   // Which building is being viewed/managed; 'all' = every building.
@@ -206,9 +205,14 @@ function EventCenterModuleInner() {
 
   // The active conference: first active row (most churches run one at a time).
   const conference = useMemo(
-    () => conferences.find((c) => c.status !== 'archived') || conferences[0] || null,
+    () => pickConference(conferences) || conferences[0] || null, // one rule with the public page (DR-2715)
     [conferences],
   );
+  // Who is coming to THIS conference; the ones sent in for another stay one tap away, never mixed into its count (DR-2715).
+  const [showOthers, setShowOthers] = useState(false);
+  const { mine: regsHere, others: regsElsewhere } = useMemo(() => forThisConference(publicRegs, conference), [publicRegs, conference]);
+  const regMeals = useMemo(() => aggregateRegistrationMeals(regsHere), [regsHere]);
+  const regHeads = useMemo(() => totalHeads(regsHere), [regsHere]);
   const confSessions = useMemo(
     () => (conference ? sessions.filter((s) => s.conferenceId === conference.id && s.status !== 'archived') : []),
     [sessions, conference],
@@ -387,41 +391,16 @@ function EventCenterModuleInner() {
   };
 
   // ---- render ---------------------------------------------------------------
-  if (mode === 'loading') {
-    return (
-      <section className={card} aria-labelledby="eventcenter-h">
-        <h2 id="eventcenter-h" className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">Rooms &amp; Sessions</h2>
-        <p className="text-sm text-[#5A5751] mt-2" style={{ fontFamily: '"Fraunces", serif' }}>Loading the shared conference system…</p>
-      </section>
-    );
-  }
+  if (mode === 'loading') return null; // nothing is shown until it is known who is looking
 
-  // Non-organizers don't get the operational tooling. A signed-in plain member
-  // (synced) just sees a note. A signed-OUT visitor (local) additionally gets a
-  // READ-ONLY setup-checklist PREVIEW (no data, no edits) so a leader evaluating
-  // on their own device can see the setup map before signing in.
+  // THE OFFICE'S WORK IS THE OFFICE'S (DR-2715). Darrell 2027-01-02, over the setup list a visitor was shown: "This should not be
+  // shown to just a person coming... set up the conference, edit, and all of that. That should be behind some sort of wall."
+  // Nobody else gets a box here, not even one that says whose it is. The schedule a visitor needs is on the front door above.
+  // Somebody signed in whose place could not be read is told that, so a leader never thinks the work is gone.
   if (!isOrganizer) {
-    return (
-      <section className={card} aria-labelledby="eventcenter-h">
-        <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">Rooms &amp; Sessions</div>
-        <p className="text-sm text-[#5A5751] mt-2" style={{ fontFamily: '"Fraunces", serif' }}>
-          Rooms, sessions, capacity, and the registration roll are managed by church leadership. To register, use the form above.
-        </p>
-        {mode === 'local' && (
-          <div className="mt-4">
-            <p className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] mb-1.5">Setup preview · sign in as a leader to manage</p>
-            <ConferenceSetupChecklist
-              conference={conference}
-              venues={activeVenues}
-              rooms={activeRooms}
-              sessions={confSessions}
-              registrations={[]}
-              headCount={0}
-            />
-          </div>
-        )}
-      </section>
-    );
+    return access.signedIn && access.unavailable ? (
+      <p className="text-sm text-[#5A5751]" role="status">We could not check your place at the church just now. If you help run the conference, close this page and open it again.</p>
+    ) : null;
   }
 
   // Live present mode takes over the surface — only an organizer reaches here.
@@ -448,7 +427,7 @@ function EventCenterModuleInner() {
           venues={activeVenues}
           rooms={activeRooms}
           sessions={confSessions}
-          registrations={publicRegs}
+          registrations={regsHere}
           headCount={regHeads}
         />
       </div>
@@ -466,9 +445,14 @@ function EventCenterModuleInner() {
       <div className="mt-4 pt-3 border-t border-[#E8E4DC]">
         <div className="flex items-baseline justify-between gap-2 mb-2">
           <h3 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751] font-semibold">🙋 Congregation registrations · {regHeads} {regHeads === 1 ? 'person' : 'people'}</h3>
-          <span className="text-[0.625rem] text-[#5A5751]">{publicRegs.length} {publicRegs.length === 1 ? 'entry' : 'entries'}</span>
+          <span className="text-[0.625rem] text-[#5A5751]">{regsHere.length} {regsHere.length === 1 ? 'entry' : 'entries'}</span>
         </div>
-        {publicRegs.length === 0 ? (
+        {regsElsewhere.length > 0 && (
+          <button type="button" aria-pressed={showOthers} onClick={() => setShowOthers((v) => !v)} className="min-h-[44px] text-xs underline text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">
+            {showOthers ? 'Hide' : 'Show'} {regsElsewhere.length} sent in for another conference
+          </button>
+        )}
+        {regsHere.length === 0 && !showOthers ? (
           <p className="text-[0.6875rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No registrations yet — share the open link (in the Conference front door above) so the congregation can sign up.</p>
         ) : (
           <>
@@ -479,13 +463,14 @@ function EventCenterModuleInner() {
               </p>
             )}
             <ul className="space-y-1 max-h-72 overflow-auto">
-              {publicRegs.map((r) => (
+              {(showOthers ? [...regsHere, ...regsElsewhere] : regsHere).map((r) => (
                 <li key={r.id} className="flex items-center gap-2 text-[0.6875rem] py-0.5" style={{ fontFamily: '"Fraunces", serif' }}>
                   <span className={`flex-1 min-w-0 ${r.status === 'cancelled' ? 'line-through text-[#5A5751]' : ''}`}>
                     <span className="font-semibold text-[#1A1815]">{r.name}{r.partySize > 1 ? <span className="text-[#5A5751] font-normal"> +{r.partySize - 1}</span> : null}</span>
                     <span className="text-[#5A5751]"> · {r.mealType}</span>
                     {r.dietary ? <span className="text-[#5A6E3D]"> · {r.dietary}</span> : null}
                     {r.days ? <span className="text-[#5A5751]"> · {r.days}</span> : null}
+                    {showOthers && r.conferenceName && r.conferenceName !== conference?.name ? <span className="text-[#5A5751]"> · for {r.conferenceName}</span> : null}
                     {(r.email || r.phone) ? <span className="text-[#5A5751]"> · {r.email || r.phone}</span> : null}
                   </span>
                   <select aria-label={`Status for ${r.name}`} value={r.status} onChange={(e) => setPublicRegStatus(r.id, e.target.value)} className="text-[0.625rem] border border-[#E8E4DC] bg-[#FAF8F4] p-1">

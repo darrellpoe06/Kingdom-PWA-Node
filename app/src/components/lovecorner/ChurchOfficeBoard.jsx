@@ -9,7 +9,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CardRow } from '../OpenRow.jsx';
 import { loadChurchSite, digestHasNews, siteIsTheChurchs } from '../../lib/church-site.js';
 import { currentFlyers } from '../../lib/church-flyers.js';
-import { upcomingEvents, longDate } from '../../lib/church-calendar.js';
+import { upcomingEvents, longDate, addDays } from '../../lib/church-calendar.js';
+import { churchDateKey } from '../../lib/home-week.js';
+import { clockWords, occurrences } from '../../lib/live-calendar.js';
+import { readCommunity } from '../../lib/live-calendar-sync.js';
 import { BTN } from '../wall/wall-look.js';
 import { PictureViewer } from '../WallPicture.jsx';
 
@@ -44,6 +47,44 @@ export function useChurchSite(site, loader = loadChurchSite) {
     };
   }, [enabled, loader]);
   return digest;
+}
+
+/**
+ * What the church's own calendar says, for anybody, signed in or not (DR-2715). The home page handed this board no calendar and no
+ * day, so a flyer for a night that was over stood there as the latest and the next one was not shown. The board asks for itself now.
+ * [] until it is read, and when it cannot be: then the office's newest flyer is called the latest, as before.
+ */
+export function useChurchDays(today, read = readCommunity, on = true) {
+  const [days, setDays] = useState([]);
+  useEffect(() => {
+    if (!on) return undefined;
+    let here = true;
+    const [from, to] = [addDays(today, -60), addDays(today, 70)];
+    Promise.resolve()
+      .then(() => read(from, to))
+      .then((r) => {
+        if (!here || !r?.ok) return;
+        setDays(
+          (r.things || [])
+            .filter((t) => !t.off)
+            .flatMap((t) => occurrences(t, from, to))
+            .map((o) => ({
+              id: `${o.key}:${o.on}`,
+              name: o.title,
+              date: o.on,
+              endDate: o.ends > o.on ? o.ends : '',
+              time: clockWords(o.clock),
+              picture: o.picture,
+            }))
+            .sort((a, b) => a.date.localeCompare(b.date))
+        );
+      })
+      .catch(() => {});
+    return () => {
+      here = false;
+    };
+  }, [today, read, on]);
+  return days;
 }
 
 function readAt(iso) {
@@ -87,7 +128,9 @@ export function FullPicture({ open, onClose, closeRef }) {
   );
 }
 
-export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', heading = 'From the church office', onMore = null }) {
+export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', heading = 'From the church office', onMore = null, readDays = readCommunity }) {
+  const today = todayKey || churchDateKey(new Date());
+  const days = useChurchDays(today, readDays, digestHasNews(digest));
   const [open, setOpen] = useState(null);
   const closeRef = useRef(null);
   useEffect(() => {
@@ -96,13 +139,21 @@ export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', 
   if (!digestHasNews(digest)) return null;
   const when = readAt(digest.fetchedAt);
   // A flyer whose day has passed is not a current event (DR-2267).
-  const flyers = currentFlyers(digest.events ? digest.events.flyers : [], events, todayKey);
-  const next = todayKey ? upcomingEvents(events, todayKey).slice(0, 4) : [];
+  const all = days.length ? days : events;
+  const flyers = currentFlyers(digest.events ? digest.events.flyers : [], all, today);
+  const next = upcomingEvents(all, today).slice(0, 4);
   const strip = (list) =>
     list.length > 0 && (
       <CardRow what="flyers" slides="lc-office-strip" wraps="lc-office-all">
         {list.map((f) => (
-          <Picture key={f.path} item={f} alt={`${f.name} flyer`} caption={f.name} onOpen={setOpen} testid="church-office-flyer" />
+          <Picture
+            key={f.path}
+            item={f}
+            alt={`${f.name} flyer`}
+            caption={f.day ? `${f.name} · ${longDate(f.day)}` : f.name}
+            onOpen={setOpen}
+            testid="church-office-flyer"
+          />
         ))}
       </CardRow>
     );
@@ -143,7 +194,7 @@ export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', 
           />
         )}
       </div>
-      {(next.length > 0 || (digest.events && (digest.events.flyers.length > 0 || digest.events.intro))) && (
+      {(next.length > 0 || flyers.current.length > 0 || (digest.events && (digest.events.flyers.length > 0 || digest.events.intro))) && (
         <div className="lc-office-events" data-testid="church-office-events">
           <b className="lc-h3">{next.length > 0 || flyers.current.length > 0 ? 'Coming up' : 'Flyers from the office'}</b>
           {next.length > 0 && (
@@ -156,7 +207,7 @@ export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', 
               ))}
             </ul>
           )}
-          {flyers.current.length > 0 && digest.events.intro && <p className="lc-p">{digest.events.intro}</p>}
+          {flyers.current.length > 0 && digest.events?.intro && <p className="lc-p">{digest.events.intro}</p>}
           {strip(flyers.current)}
           {flyers.latest && (
             <>

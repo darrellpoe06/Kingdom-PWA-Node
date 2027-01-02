@@ -14,7 +14,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock('../lib/supabase.js', () => {
   const supabase = {
     auth: { getSession: () => Promise.resolve({ data: { session: null } }) },
-    rpc: () => Promise.resolve({ data: null, error: null }),
+    rpc: () => Promise.resolve({ data: [{ id: 'b', name: '78th National Assembly', theme: 'Positioned for Purpose', dates_label: 'July 14 - 16, 2099', status: 'active' }], error: null }),
     from: () => ({ insert: () => Promise.resolve({ error: null }), select() { return this; }, order: () => Promise.resolve({ data: [], error: null }) }),
     channel: () => ({ on: () => ({ subscribe: () => ({}) }) }),
     removeChannel: () => {},
@@ -51,7 +51,7 @@ describe('ConferenceRegister presents as PoeTech’s branded outward face', () =
     await mount();
     const text = container.textContent;
     expect(text).toMatch(/You’re invited|You're invited/i);
-    expect(text).toMatch(/77th National Assembly/);          // the experience they feel
+    expect(text).toMatch(/78th National Assembly/);          // the experience they feel
     expect(text).toMatch(/Positioned for Purpose/);          // the announced theme carries
     expect(text).toMatch(/no account needed/i);              // the easy path is promised
   });

@@ -19,7 +19,8 @@
 // the branded page around it stays up. The app-wide ErrorBoundary wraps this too.
 import React, { useState } from 'react';
 import { CONFERENCE_IDENTITY } from '../lib/conference-identity.js';
-import ConferenceRegisterForm from './ConferenceRegisterForm.jsx';
+import { useConferenceNow } from '../lib/conference-now.js';
+import ConferenceSignUp, { ConferenceSchedule } from './ConferenceSignUp.jsx';
 import SectionBoundary from './SectionBoundary.jsx';
 import TextSizeControl from './TextSizeControl.jsx';
 
@@ -36,7 +37,9 @@ function ValuePoint({ icon, title, children }) {
 }
 
 export default function ConferenceRegister() {
-  const conf = CONFERENCE_IDENTITY;
+  // The conference the office put up, never one written here (DR-2715).
+  const { state, conf: put, again } = useConferenceNow();
+  const conf = { name: put?.name || 'Conference', theme: put?.theme || '', host: put?.host || CONFERENCE_IDENTITY.host, location: put?.location || (put ? CONFERENCE_IDENTITY.location : ''), dates: put?.datesLabel || '' };
   const [aboutOpen, setAboutOpen] = useState(false);
 
   return (
@@ -58,16 +61,17 @@ export default function ConferenceRegister() {
           <h1 className="text-2xl sm:text-3xl mt-1 text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }}>{conf.name}</h1>
           {conf.theme && <p className="text-sm text-[#5A6E3D] font-semibold mt-1" style={{ fontFamily: '"Fraunces", serif' }}>“{conf.theme}”</p>}
           <p className="text-xs text-[#5A5751] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>
-            {conf.location}{conf.dates ? ` · ${conf.dates}` : ''}
+            {[conf.location, conf.dates].filter(Boolean).join(' · ')}
           </p>
           <p className="text-sm text-[#1A1815] mt-4 mb-4 leading-relaxed" style={{ fontFamily: '"Fraunces", serif' }}>
-            Come for worship, teaching, and fellowship with the whole assembly. Reserve your place below — it takes a moment, no account needed, and we’ll save your seat and plan meals around you.
+            Come for worship, teaching, and fellowship with the whole assembly.{state === 'open' ? ' Reserve your place below — it takes a moment, no account needed, and we’ll save your seat and plan meals around you.' : ''}
           </p>
 
           {/* THE EASY FRONT DOOR — instant, no gate. Wrapped so a hiccup degrades to
               a recoverable card without taking down the brand/value around it. */}
           <SectionBoundary name="Registration">
-            <ConferenceRegisterForm conferenceName={conf.name} source="public-link" />
+            <ConferenceSignUp state={state} conf={put} again={again} source="public-link" />
+            <ConferenceSchedule sessions={state === 'open' ? put?.sessions : []} />
           </SectionBoundary>
         </div>
 

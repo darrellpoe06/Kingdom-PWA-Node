@@ -110,7 +110,7 @@ describe('the Love Corner door reads the site through the relay', () => {
     act(() => root.render(createElement(LoveCornerHome, { church: COLG_DEFAULT_CHURCH, now: MON_9AM })));
     await flush();
     await flush();
-    expect(fetchImpl.mock.calls.map((c) => c[0]).filter((u) => !/church_words_now$/.test(u)).sort()).toEqual([
+    expect(fetchImpl.mock.calls.map((c) => c[0]).filter((u) => !/(church_words_now|community_calendar)$/.test(u)).sort()).toEqual([
       '/api/church-site?page=calendar',
       '/api/church-site?page=current-events',
       '/api/church-site?page=home',

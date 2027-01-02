@@ -20,7 +20,7 @@ const h = vi.hoisted(() => ({ upload: vi.fn(() => Promise.resolve({ uploaded: tr
 
 vi.mock('../lib/feedback-sync.js', () => ({ uploadFeedback: h.upload }));
 vi.mock('../lib/conference-sync.js', () => ({
-  getConferenceAccess: () => Promise.resolve({ signedIn: false, canSee: false, canEdit: false }),
+  getConferenceAccess: () => Promise.resolve({ signedIn: true, canSee: true, canEdit: true }),
   subscribeConferences: () => () => {},
   saveConference: () => Promise.resolve({ skipped: true }),
 }));
@@ -70,7 +70,7 @@ describe('conference feedback writes to Supabase, not n8n', () => {
     await submitFeedback('We need a printable program');
     expect(h.upload).toHaveBeenCalledTimes(1);
     expect(h.upload.mock.calls[0][0].text).toBe('We need a printable program');
-    expect(fetch).not.toHaveBeenCalled();
+    expect(globalThis.fetch.mock.calls.map((c) => String(c[0])).filter((u) => !u.endsWith('/church_conferences'))).toEqual([]);
     expect(container.textContent).toMatch(/Received/i);
   });
 

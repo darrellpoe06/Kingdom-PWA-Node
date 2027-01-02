@@ -20,7 +20,8 @@ import React, { useEffect, useState } from 'react';
 import { getConferenceAccess, subscribeConferences, saveConference } from '../lib/conference-sync.js';
 import { uploadFeedback } from '../lib/feedback-sync.js';
 import { CONFERENCE_IDENTITY } from '../lib/conference-identity.js';
-import ConferenceRegisterForm from './ConferenceRegisterForm.jsx';
+import ConferenceSignUp, { ConferenceSchedule } from './ConferenceSignUp.jsx';
+import { isOver, pickConference, useConferenceNow } from '../lib/conference-now.js';
 import SectionBoundary from './SectionBoundary.jsx';
 
 // Back-compat export (was the local seed); identity now lives in conference-identity.js.
@@ -52,24 +53,26 @@ function ConferenceModuleInner() {
       if (acc.signedIn && acc.canSee) {
         unsub = subscribeConferences((rows) => {
           if (cancelled) return;
-          const active = (rows || []).find((c) => c.status !== 'archived') || (rows || [])[0] || null;
-          setConf(active);
+          setConf(pickConference(rows) || (rows || [])[0] || null);
         });
       }
     })();
     return () => { cancelled = true; try { unsub(); } catch { /* noop */ } };
   }, []);
 
-  // The identity actually shown: the synced conference if present, else the COLG
-  // constant (so signed-out visitors + an un-set-up instance still see a real face).
+  // What everybody is shown is what the office put up (DR-2715), signed in or not. The words written in the app stood in for it
+  // and told every visitor about the 77th, over since July, after the 78th was up. Only the church's name and its channel stand in now.
+  const shown = useConferenceNow();
+  const now = conf || shown.conf;
+  const state = conf ? (isOver(conf) ? 'over' : 'open') : shown.state;
   const view = {
-    name: conf?.name || CONFERENCE_IDENTITY.name,
-    theme: conf?.theme ?? CONFERENCE_IDENTITY.theme,
-    host: conf?.host || CONFERENCE_IDENTITY.host,
-    location: conf?.location || CONFERENCE_IDENTITY.location,
-    dates: conf?.datesLabel || CONFERENCE_IDENTITY.dates,
-    livestreamUrl: conf?.livestreamUrl || CONFERENCE_IDENTITY.livestreamUrl,
-    siteUrl: conf?.siteUrl || CONFERENCE_IDENTITY.siteUrl,
+    name: now?.name || 'Conference',
+    theme: now?.theme || '',
+    host: now?.host || CONFERENCE_IDENTITY.host,
+    location: now?.location || (now ? CONFERENCE_IDENTITY.location : ''),
+    dates: now?.datesLabel || '',
+    livestreamUrl: now?.livestreamUrl || CONFERENCE_IDENTITY.livestreamUrl,
+    siteUrl: now?.siteUrl || '',
   };
 
   const openEdit = () => {
@@ -130,9 +133,9 @@ function ConferenceModuleInner() {
           <h2 id="conference-h" className="text-xl sm:text-2xl mt-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }}>{view.name}</h2>
           {view.theme && <p className="text-sm text-[#5A6E3D] font-semibold mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}>“{view.theme}”</p>}
           <p className="text-xs text-[#5A5751] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>
-            {view.host} · {view.location}{view.dates ? ` · ${view.dates}` : ''}
+            {[view.host, view.location, view.dates].filter(Boolean).join(' · ')}
           </p>
-          {!view.dates && <p className="text-[0.625rem] text-[#B85838] italic mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}>Dates not set yet{access.canEdit ? ' — tap Edit and add them when they’re confirmed.' : ' — check back soon.'}</p>}
+          {now && !view.dates && <p className="text-[0.625rem] text-[#B85838] italic mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}>Dates not set yet{access.canEdit ? ' — tap Edit and add them when they’re confirmed.' : ' — check back soon.'}</p>}
         </div>
         <div className="flex gap-2 shrink-0">
           {view.livestreamUrl && <a href={view.livestreamUrl} target="_blank" rel="noopener noreferrer" className="text-[0.625rem] uppercase tracking-wider px-3 py-1.5 min-h-[36px] inline-flex items-center border border-[#B85838] text-[#B85838] hover:bg-[#B85838] hover:text-white no-underline">▶ Livestream</a>}
@@ -160,11 +163,14 @@ function ConferenceModuleInner() {
 
       {/* REGISTER — the ONE simple, open, no-login registration */}
       <div className="mt-4 pt-3 border-t border-[#E8E4DC]">
-        <h3 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751] font-semibold mb-1">🙋 Register for the Assembly</h3>
-        <p className="text-[0.6875rem] text-[#5A5751] italic mb-3" style={{ fontFamily: '"Fraunces", serif' }}>
-          Let us know you’re coming so we can plan seating and meals — no account needed.
-        </p>
-        <ConferenceRegisterForm conferenceName={view.name} source="in-app" />
+        <h3 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751] font-semibold mb-1">🙋 Register</h3>
+        {state === 'open' && (
+          <p className="text-[0.6875rem] text-[#5A5751] italic mb-3" style={{ fontFamily: '"Fraunces", serif' }}>
+            Let us know you’re coming so we can plan seating and meals — no account needed.
+          </p>
+        )}
+        <ConferenceSignUp state={state} conf={now} again={shown.again} source="in-app" />
+        <ConferenceSchedule sessions={state === 'open' ? shown.conf?.sessions : []} />
       </div>
 
       {/* SHARE — organizers text the open link to the congregation */}
@@ -179,8 +185,8 @@ function ConferenceModuleInner() {
         </div>
       )}
 
-      {/* BISHOP'S FEEDBACK — the direct line that shapes this module (wf30) */}
-      <div className="mt-4 pt-3 border-t border-[#E8E4DC]">
+      {/* BISHOP'S FEEDBACK — for the people who run it; a visitor cannot send it and is not asked to (DR-2715) */}
+      {access.canEdit && <div className="mt-4 pt-3 border-t border-[#E8E4DC]">
         <h3 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A6E3D] font-semibold mb-1">📣 Bishop’s feedback · shapes what we build next</h3>
         <p className="text-[0.6875rem] text-[#5A5751] italic mb-2" style={{ fontFamily: '"Fraunces", serif' }}>
           What’s missing? What would actually help the Assembly run well? Say it plainly — it goes straight onto the build list.
@@ -191,7 +197,7 @@ function ConferenceModuleInner() {
           {fbSent === 'sent' && <span className="text-[0.6875rem] text-[#5A6E3D] font-semibold" style={{ fontFamily: '"Fraunces", serif' }}>✓ Received — thank you, Bishop.</span>}
           {fbSent === 'offline' && <span className="text-[0.6875rem] text-[#8A6E1F] font-semibold" style={{ fontFamily: '"Fraunces", serif' }}>Couldn’t reach PoeTech just now — please mention it to Darrell directly.</span>}
         </div>
-      </div>
+      </div>}
     </section>
   );
 }
