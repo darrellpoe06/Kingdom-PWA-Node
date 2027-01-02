@@ -16365,6 +16365,21 @@
       "notes": ""
     },
     {
+      "id": "l707-thou-shalt-not-raise-a-false-report",
+      "date": "2027-01-02",
+      "task": "Living Lesson L707 from an app row (news framing reel)",
+      "drs": [
+        "DR-2690"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "2026-12-31-names-and-leading-together",
       "date": "2026-12-31",
       "task": "Real names on every list; those who lead together are side by side",
