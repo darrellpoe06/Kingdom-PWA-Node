@@ -2,8 +2,8 @@
 // Asked for by Darrell in the build channel, 2027-01-02, 1:19 PM Central: a lesson out of what had just occurred, when somebody who
 // rents a home wrote in the app and the people who look after it were not told.
 //
-// THE RECORD is our own, read from our own system that day: 17 saved addresses tried, 12 failed, none let go and nothing said (DR-2701);
-// three pages that each told the same history differently (DR-2705). Who wrote, and what was written, is not in this lesson.
+// THE RECORD is our own, read from our own system that day: 17 saved addresses tried, 12 failed, none let go and nothing said;
+// three pages that each told the same history differently. Who wrote, and what was written, is not in this lesson.
 export const ORDER = 714;
 export const ADDED = '2027-01-02';
 

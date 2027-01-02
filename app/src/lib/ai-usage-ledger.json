@@ -3889,6 +3889,21 @@
       "notes": "Measured 14:20Z to the commit on claude/integrity-lesson-n55fvt, inside the same session as DR-1353 and the five History Lesson links. Tokens and dollars null: no meter was exposed to this session. Estimate is this session's own for a pure catalog-and-reader module over 1,800 repository documents, an admin surface held to UX-PATTERNS 2e/2g and DR-0381, an 11-case suite on the real repository with two proven-to-catch cases, and a decision record."
     },
     {
+      "id": "l704-the-love-of-money-is-the-root",
+      "date": "2027-01-02",
+      "task": "Living Lesson L704 from an app row (Einstein essay reel)",
+      "drs": [
+        "DR-2682"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "every-course-option-institute-text-size",
       "date": "2026-11-26",
       "task": "Every classic course option in the new look (parts, divisions, folds, Play, Recently opened); the Institute at every text size; probes name the classic reader",
@@ -5117,6 +5132,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
       "notes": "Lesson train 10, PR #3297"
+    },
+    {
+      "id": "l709-thou-shalt-meditate-therein-day-and-night",
+      "date": "2027-01-02",
+      "task": "Living Lesson L709 from an app row (meditation reel)",
+      "drs": [
+        "DR-2693"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-1818-mirror-window-and-writers-line",
@@ -8265,6 +8295,21 @@
       "notes": ""
     },
     {
+      "id": "l705-made-in-his-image",
+      "date": "2027-01-02",
+      "task": "Living Lesson L705 from an app row (image of God reel)",
+      "drs": [
+        "DR-2683"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1407-one-person-one-house",
       "date": "2026-11-10",
       "task": "Christina's two sign-ins hold the same houses (0319, smoke on Postgres) and the triage card names its reader and what it cannot read",
@@ -8695,6 +8740,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 10,
       "notes": "rendered in three themes; contrast gate"
+    },
+    {
+      "id": "l708-divers-weights-and-divers-measures",
+      "date": "2027-01-02",
+      "task": "Living Lesson L708 from an app row (sentencing reel)",
+      "drs": [
+        "DR-2691"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "2027-01-01-feedback-board",
@@ -12527,6 +12587,21 @@
       "notes": ""
     },
     {
+      "id": "l706-he-that-sweareth-to-his-own-hurt",
+      "date": "2027-01-02",
+      "task": "Living Lesson L706 from an app row (hearing under oath reel)",
+      "drs": [
+        "DR-2689"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l645-boast-not-against-branches",
       "date": "2026-12-25",
       "task": "Lesson L645 from app row 846c5a2d",
@@ -13065,6 +13140,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 3,
       "notes": "8 rings died at the tailnet join; DR-1431 shape applied to the bell"
+    },
+    {
+      "id": "l711-add-thou-not-unto-his-words",
+      "date": "2027-01-02",
+      "task": "Living Lesson L711 from an app row (Hebrew and digit-sum reel)",
+      "drs": [
+        "DR-2695"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "every-picture-seen-2026-12-24",
@@ -15727,6 +15817,21 @@
       "notes": "Last per-lesson edited line removed; proven to catch."
     },
     {
+      "id": "l710-thou-shalt-not-oppress-an-hired-servant",
+      "date": "2027-01-02",
+      "task": "Living Lesson L710 from an app row (unemployment reel)",
+      "drs": [
+        "DR-2694"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "everybody-on-the-team",
       "date": "2026-12-28",
       "task": "Team talk picks from everybody; a video link plays in the message",
@@ -16515,6 +16620,21 @@
       "notes": ""
     },
     {
+      "id": "l707-thou-shalt-not-raise-a-false-report",
+      "date": "2027-01-02",
+      "task": "Living Lesson L707 from an app row (news framing reel)",
+      "drs": [
+        "DR-2690"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "2026-12-31-names-and-leading-together",
       "date": "2026-12-31",
       "task": "Real names on every list; those who lead together are side by side",
@@ -16712,6 +16832,21 @@
       "costUsd": null,
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
+      "id": "add-button-count-2027-01-02",
+      "date": "2027-01-02",
+      "task": "The Add to the books button counts the same rows the summary shows",
+      "drs": [
+        "DR-2703"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
       "notes": ""
     },
     {

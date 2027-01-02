@@ -6,7 +6,7 @@
 - **Type:** lesson
 **Area:** `app/src/lib/living-lessons/ll717-receive-him-for-ever-the-neighbor-you-will-see-in-eternity.js`, its test
 **Asked for by:** Darrell, 2027-01-02, 2:18 PM: "these are eternal relationships... Word first lesson on that"
-**Pairs with:** DR-1353, DR-0098, DR-2359, DR-2680 (L702)
+**Pairs with:** DR-1353, DR-0098, DR-2359
 
 ## Context
 
