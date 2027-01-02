@@ -384,8 +384,9 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "select 'arch', kind, coalesce(for_year::text,''), coalesce(for_month::text,''), month_from, regexp_replace(source_path,'^.*/',''), source_page, found_via, first_seen_at::date, last_seen_at::date, seen_count from church_site_archive where source_path ~* 'hair|fun|jan|2027|calendar' order by first_seen_at desc limit 40"
-  psql_q "select 'past', title, week_of, picture_site is not null from ministry_ops where ministry='calendar' and archived_at is null and week_of between '2026-01-01' and '2026-03-15' order by 3"
+  psql_q "select 'tbl', table_name, string_agg(column_name,',' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name in ('messages','push_outbox','push_subscriptions','message_marks','home_question_messages','application_messages','property_messages','direct_messages','ring_choices') group by 2"
+  psql_q "select 'ob', kind, count(*), max(created_at)::timestamp(0), count(*) filter (where created_at > now()-interval '2 days') from push_outbox group by 2 order by 4 desc limit 30"
+  psql_q "select 'tabs', table_name from information_schema.tables where table_schema='public' and table_name ~ 'push|ring|notify|arriv|message'"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
