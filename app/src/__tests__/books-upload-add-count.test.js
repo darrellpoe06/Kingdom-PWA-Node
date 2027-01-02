@@ -7,7 +7,10 @@ describe('the Add button count matches the summary', () => {
     expect(addCount(plan)).toBe(190);
   });
   it('does not count rows the person left out', () => {
-    const plan = { rows: new Array(5).fill({}), rowStatuses: [{ status: 'new' }, { status: 'new' }, { status: 'excluded' }, { status: 'duplicate' }, { status: 'new' }] };
+    const plan = {
+      rows: new Array(5).fill({}),
+      rowStatuses: [{ status: 'new' }, { status: 'new' }, { status: 'excluded' }, { status: 'duplicate' }, { status: 'new' }],
+    };
     expect(addCount(plan)).toBe(3);
   });
   it('falls back to the row list when no statuses were stored', () => {
