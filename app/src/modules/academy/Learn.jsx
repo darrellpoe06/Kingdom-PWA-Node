@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import supabase from '../../lib/supabase.js';
 import { Go, useNav } from './nav.jsx';
-import { COURSES, courseById, toolById } from './catalog.js';
+import { CONTACT_EMAIL, COURSES, courseById, toolById } from './catalog.js';
 import { useSession, Frame } from './Account.jsx';
 import * as L from './lms.js';
 import { Quiz, Certificate } from './Assess.jsx';
@@ -10,6 +10,7 @@ import ReadAloud from './ReadAloud.jsx';
 import LessonText from './LessonText.jsx';
 import { CHAPTER_TOOLS } from './chapterTools.js';
 import Downloads from './Downloads.jsx';
+import { usePaidReturn } from './paidReturn.js';
 
 const FOCUS = 'focus:outline focus:outline-2';
 const SAVE_EVERY = 15; // seconds of playback between position saves
@@ -36,11 +37,18 @@ const Said = ({ result }) => (
   </p>
 );
 
+const PAID = {
+  waiting: 'Thank you. We are waiting for Square to confirm your payment. This page updates by itself.',
+  paid: 'Payment received. Your purchase is below.',
+  late: `Square has not confirmed the payment yet. Reload this page in a few minutes, or write to ${CONTACT_EMAIL}.`,
+};
+
 export function Dashboard() {
   const session = useSession();
   const [lib, setLib] = useState(null);
   const user = session?.user;
   const uid = user?.id;
+  const paid = usePaidReturn(uid);
   useEffect(() => {
     if (!uid) return undefined;
     let on = true;
@@ -48,7 +56,7 @@ export function Dashboard() {
     return () => {
       on = false;
     };
-  }, [uid]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [uid, paid]); // eslint-disable-line react-hooks/exhaustive-deps
   if (session === undefined) return <Frame title="My courses" lead="One moment…" />;
   if (!session) return <SignIn title="My courses" />;
   const mine = lib?.ok ? COURSES.filter((c) => lib.held.includes(c.id) || lib.lessons.some((l) => l.course_id === c.id)) : [];
@@ -56,9 +64,9 @@ export function Dashboard() {
     <section className="pa-sec">
       <div className="pa-wrap">
         <h1 className="pa-h2">My courses</h1>
-        {/[?&]square_order=/.test(window.location.search) && (
+        {paid && (
           <p role="status" className="pa-demo">
-            Thank you. Your course appears here once Square confirms the payment. If it is not listed, reload this page in a minute.
+            {PAID[paid]}
           </p>
         )}
         <div className="pa-rule" />
@@ -106,7 +114,7 @@ export function Dashboard() {
             );
           })}
         </div>
-        <Downloads />
+        <Downloads key={paid === 'paid' ? 'paid' : 'held'} />
         <p className="pa-row">
           <Go to="account">My account</Go>
         </p>

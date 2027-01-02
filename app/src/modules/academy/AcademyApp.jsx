@@ -11,6 +11,7 @@ import AdminScreen from './AdminScreen.jsx';
 import Tool from './Tools.jsx';
 import Enroll from './Enroll.jsx';
 import { courseById } from './catalog.js';
+import { keepAdClick, track } from './pixel.js';
 import { Dashboard, Lesson } from './Learn.jsx';
 import { Verify } from './Assess.jsx';
 import { Login, Register, Reset, Account } from './Account.jsx';
@@ -90,6 +91,14 @@ export default function AcademyApp({ preview = true, holding = null }) {
     window.scrollTo(0, 0);
     document.getElementById('pa-main')?.focus({ preventScroll: true });
   }, []);
+  useEffect(() => keepAdClick(), []);
+  // Only the pages anyone may read are counted as visits.
+  useEffect(() => {
+    if (!preview || OPEN_PAGES.includes(at.page) || at.page === 'admin') return;
+    const c = at.page === 'course' ? courseById(at.id) : null;
+    track('PageView');
+    if (c) track('ViewContent', { value: c.price, name: c.title });
+  }, [at, preview]);
   useEffect(() => {
     const t = at.page === 'course' ? courseById(at.id)?.title : TITLES[at.page];
     document.title = t ? `${t} · Poe Properties Academy` : 'Poe Properties Academy';

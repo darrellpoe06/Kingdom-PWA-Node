@@ -69,7 +69,7 @@ export const ACADEMY_CSS = `
 .pa-course-no{font-family:var(--serif);font-size:.8125rem;letter-spacing:.24em}
 .pa-course-body{display:flex;flex-direction:column;gap:.7rem;padding:1.1rem 1.4rem 1.4rem;flex:1}
 .pa-price{font-family:var(--serif);font-size:2rem;color:var(--gold2);line-height:1.1}
-.pa-price small{display:block;font-family:var(--sans);font-size:.75rem;color:var(--cream)}
+.pa-price small{display:block;margin-top:.35rem;line-height:1.4;font-family:var(--sans);font-size:.75rem;color:var(--cream)}
 .pa-muted{color:var(--cream);font-size:.9375rem}
 .pa-list{margin:0;padding:0;list-style:none;font-size:.9rem;color:var(--cream)}
 .pa-list li{position:relative;padding:.2rem 0 .2rem 1.25rem}

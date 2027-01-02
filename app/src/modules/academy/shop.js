@@ -23,7 +23,7 @@ export async function checkoutMode({ fetchImpl = fetch, ms = TIMEOUT_MS } = {}) 
   }
 }
 
-export async function startCheckout(client, productId, { fetchImpl = fetch, ms = TIMEOUT_MS } = {}) {
+export async function startCheckout(client, productId, { fetchImpl = fetch, ms = TIMEOUT_MS, fbc = '' } = {}) {
   const s = await call(client.auth.getSession(), ms);
   const token = s.ok ? s.data?.session?.access_token : null;
   if (!token) return no(WHY['sign-in-required']);
@@ -31,7 +31,7 @@ export async function startCheckout(client, productId, { fetchImpl = fetch, ms =
     const r = await fetchImpl('/api/academy-checkout', {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ productId }),
+      body: JSON.stringify(fbc ? { productId, fbc } : { productId }),
       signal: AbortSignal.timeout(ms),
     });
     const data = await r.json().catch(() => null);

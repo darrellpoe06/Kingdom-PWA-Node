@@ -2,7 +2,9 @@
 import React, { useEffect, useState } from 'react';
 import supabase from '../../lib/supabase.js';
 import { Go, useNav } from './nav.jsx';
-import { BOOKS, COMPLETE, CONTACT_EMAIL, courseById, money } from './catalog.js';
+import { BOOKS, COMPLETE, CONTACT_EMAIL, COURSES, money } from './catalog.js';
+import { itemFor, keepIntent } from './intent.js';
+import { adClick, track } from './pixel.js';
 import { Heading } from './blocks.jsx';
 import { useSession } from './Account.jsx';
 import { checkoutMode, productFor, startCheckout } from './shop.js';
@@ -20,19 +22,23 @@ export default function Enroll() {
       on = false;
     };
   }, []);
-  const c = courseById(id);
-  const book = BOOKS.find((b) => b.id === id && !b.later);
-  const item = c || (id === 'complete' ? COMPLETE : book && { title: book.name, price: book.price });
+  const item = itemFor(id);
   const what = item ? `${item.title} — ${money(item.price)}` : null;
   const open = Boolean(mode && what);
+  useEffect(() => keepIntent(id), [id]);
   const pay = async () => {
     setBusy(true);
     setSaid('');
-    const r = await startCheckout(supabase, productFor(id));
-    if (r.ok) return window.location.assign(r.url);
+    const r = await startCheckout(supabase, productFor(id), { fbc: adClick() });
+    if (r.ok) {
+      track('InitiateCheckout', { value: item.price, name: item.title });
+      return window.location.assign(r.url);
+    }
     setSaid(r.message);
     return setBusy(false);
   };
+  // "Enroll Now" with nothing chosen: offer everything that is for sale, once payments are open.
+  if (mode && !item) return <Choose />;
   return (
     <section className="pa-sec">
       <div className="pa-wrap">
@@ -65,9 +71,14 @@ export default function Enroll() {
               </button>
             )}
             {open && !session && (
-              <Go to="login" className="pa-btn pa-btn-red">
-                Sign in to enroll
-              </Go>
+              <>
+                <Go to="register" className="pa-btn pa-btn-red">
+                  Create your account
+                </Go>
+                <Go to="login" className="pa-btn pa-btn-line">
+                  Sign in to enroll
+                </Go>
+              </>
             )}
             {!open && (
               <a className="pa-btn pa-btn-red" href={`mailto:${CONTACT_EMAIL}?subject=Poe%20Properties%20Academy%20interest`}>
@@ -90,3 +101,28 @@ export default function Enroll() {
     </section>
   );
 }
+
+const forSale = [
+  { id: 'complete', title: COMPLETE.title, price: COMPLETE.price },
+  ...COURSES.map((c) => ({ id: c.id, title: c.title, price: c.price })),
+  ...BOOKS.filter((b) => !b.later).map((b) => ({ id: b.id, title: b.name, price: b.price })),
+];
+
+const Choose = () => (
+  <section className="pa-sec">
+    <div className="pa-wrap">
+      <Heading level={1} title="Choose what to enroll in" lead="You pay on Square’s secure page." />
+      <div className="pa-card pa-center">
+        <ul className="pa-list" style={{ paddingLeft: 0 }}>
+          {forSale.map((x) => (
+            <li key={x.id} style={{ listStyle: 'none' }}>
+              <Go to="enroll" id={x.id} className="pa-btn pa-btn-line">
+                {x.title} — {money(x.price)}
+              </Go>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+);

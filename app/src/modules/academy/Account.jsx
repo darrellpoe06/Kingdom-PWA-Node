@@ -4,6 +4,9 @@ import supabase, { signOutHere } from '../../lib/supabase.js';
 import { Go } from './nav.jsx';
 import { Heading } from './blocks.jsx';
 import * as A from './account.js';
+import { itemFor, readIntent } from './intent.js';
+import { track } from './pixel.js';
+import { money } from './catalog.js';
 
 export function useSession() {
   const [session, setSession] = useState(undefined);
@@ -89,6 +92,7 @@ export function Login() {
         <Go to="reset">Forgot your password?</Go>
         {A.mayRegister(session) && <Go to="register">Create an account</Go>}
       </p>
+      <Kept />
     </Frame>
   );
 }
@@ -97,9 +101,16 @@ export function Register() {
   const session = useSession();
   const [v, set] = useFields({ name: '', email: '', password: '', marketing: false });
   const open = A.mayRegister(session);
+  const create = async () => {
+    const r = await A.register(supabase, v, { origin: origin() });
+    if (r.ok) track('CompleteRegistration');
+    return r;
+  };
+  // Signed in already (a new account signs in at once): their account page carries the next step.
+  if (session) return <Account />;
   return (
     <Frame title="Create your student account" lead={open ? undefined : 'Registration is not open yet.'}>
-      <Form button="Create account" disabled={!open} onSubmit={() => A.register(supabase, v, { origin: origin() })}>
+      <Form button="Create account" disabled={!open} onSubmit={create}>
         <Field label="Full name" id="name" autoComplete="name" value={v.name} onChange={set('name')} />
         <Field label="Email" id="email" type="email" autoComplete="email" value={v.email} onChange={set('email')} />
         <Field
@@ -118,30 +129,70 @@ export function Register() {
       <p className="pa-row">
         <Go to="login">I already have an account</Go>
       </p>
+      <Kept />
     </Frame>
   );
 }
 
+/** The reset link's token, read once and then taken out of the address bar. */
+function useResetToken() {
+  const [token] = useState(() => new URLSearchParams(window.location.search).get('token_hash') || '');
+  useEffect(() => {
+    if (token) window.history.replaceState({}, '', window.location.pathname);
+  }, [token]);
+  return token;
+}
+
 export function Reset() {
   const session = useSession();
+  const token = useResetToken();
   const [v, set] = useFields({ email: '', password: '', again: '' });
+  const [done, setDone] = useState(false);
+  const save = async () => {
+    const r = token && !done ? await A.resetWithToken(supabase, token, v.password, v.again) : await A.setPassword(supabase, v.password, v.again);
+    if (r.ok) setDone(true);
+    return r;
+  };
   if (session === undefined) return <Frame title="Password" lead="One moment…" />;
-  return session ? (
+  return session || token ? (
     <Frame title="Choose a new password">
-      <Form button="Save new password" onSubmit={() => A.setPassword(supabase, v.password, v.again)}>
+      <Form button="Save new password" onSubmit={save}>
         <Field label="New password" id="password" type="password" autoComplete="new-password" value={v.password} onChange={set('password')} />
         <Field label="The same again" id="again" type="password" autoComplete="new-password" value={v.again} onChange={set('again')} />
       </Form>
+      {done && (
+        <p className="pa-row">
+          <Go to="dashboard">My courses</Go>
+        </p>
+      )}
     </Frame>
   ) : (
     <Frame title="Reset your password">
-      <Form button="Send reset link" onSubmit={() => A.requestReset(supabase, v.email, { origin: origin() })}>
+      <Form button="Send reset link" onSubmit={() => A.requestReset(v.email)}>
         <Field label="Email" id="email" type="email" autoComplete="email" value={v.email} onChange={set('email')} />
       </Form>
       <p className="pa-row">
         <Go to="login">Back to sign in</Go>
       </p>
     </Frame>
+  );
+}
+
+/** What they came to buy, so making an account or confirming an email does not lose it. */
+function Kept({ ready }) {
+  const id = readIntent();
+  const item = id && itemFor(id);
+  if (!item) return null;
+  return ready ? (
+    <p className="pa-row">
+      <Go to="enroll" id={id} className="pa-btn pa-btn-red">
+        Continue your order: {item.title}, {money(item.price)}
+      </Go>
+    </p>
+  ) : (
+    <p className="pa-muted pa-center">
+      You were enrolling in {item.title}. We keep your place. <Go to="enroll" id={id}>Back to it</Go>.
+    </p>
   );
 }
 
@@ -226,9 +277,10 @@ export function Account() {
       )}
       {state?.profile && !proved(state.profile, user) && (
         <Form button="Send the confirmation link" onSubmit={() => A.sendVerification(supabase)}>
-          <p className="pa-lead">Confirm your email address before your first purchase.</p>
+          <p className="pa-lead">Confirm your email address before your first purchase. Open the link we emailed you, or send a new one.</p>
         </Form>
       )}
+      {state?.profile && proved(state.profile, user) && <Kept ready />}
       {state?.profile && (
         <Form button="Save profile" onSubmit={() => A.saveProfile(supabase, user, v)}>
           <Field label="Full name" id="full_name" autoComplete="name" value={v.full_name} onChange={set('full_name')} />

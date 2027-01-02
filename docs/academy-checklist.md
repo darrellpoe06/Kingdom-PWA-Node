@@ -131,3 +131,17 @@ In this order:
 5. Chapter 22 stops mid-sentence (page 604) and lacks its closing sections: decide the wording.
 6. Live Square credentials with a linked bank account, and a decision on sales tax.
 7. Final approval of payments, registration and launch.
+
+## Production-readiness audit (2027-01-02, DR-2709)
+
+**Read from the live system:** 190 lessons (all the first load; the corrected file replaces 20), 26 quizzes and 130
+questions (the first quiz file; the corrected one changes 28), 0 free lessons, 0 product files, 8 products to sell all
+off sale, no mail password, no live Square.
+
+**Fixed:** "Enroll Now"; the Complete Academy's title; the chosen course kept through sign-up; the return from Square;
+the password link; unfinished wording after launch; overlapping price text; link preview; Meta measurement (silent
+until a pixel number); a lane that readies live Square with the checkout closed.
+
+**Still needs the owner:** mail password; one admin visit (two corrected files, two product files, one free lesson);
+the support address; approval of the terms; live Square keys and bank account; sales tax; Meta pixel number; final
+approval.

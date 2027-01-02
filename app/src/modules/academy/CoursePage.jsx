@@ -9,7 +9,7 @@ export default function CoursePage({ course: c }) {
   const worksheets = c.chapters.flatMap((ch) => ch.worksheets.map((w) => ({ ch: ch.n, w })));
   const faqs = [
     { q: 'What does this program cover?', a: `${c.range} of From Property to Prosperity: ${c.chapters.map((ch) => ch.title).join('; ')}.` },
-    { q: 'Can I enroll today?', a: 'Not yet. This is a preview; enrollment and payments are not active.' },
+    { q: 'Can I enroll today?', a: LAUNCHED ? 'Yes. Choose “Enroll in this Course”.' : 'Not yet. This is a preview; enrollment and payments are not active.' },
     { q: 'Is this individualized advice?', a: 'No. It is general education. Consult qualified professionals about your own circumstances.' },
   ];
   return (
@@ -53,8 +53,12 @@ export default function CoursePage({ course: c }) {
             <h2 className="pa-h2">Who it is for</h2>
             <div className="pa-rule" />
             <p className="pa-muted">{c.audience}</p>
-            <h3 style={{ margin: '1.5rem 0 .5rem', fontSize: '1.2rem' }}>Course preview</h3>
-            <div className="pa-demo">Preview video and sample lesson are not produced yet.</div>
+            {!LAUNCHED && (
+              <>
+                <h3 style={{ margin: '1.5rem 0 .5rem', fontSize: '1.2rem' }}>Course preview</h3>
+                <div className="pa-demo">Preview video and sample lesson are not produced yet.</div>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -63,7 +67,7 @@ export default function CoursePage({ course: c }) {
         <div className="pa-wrap">
           <Heading
             title="Chapter and lesson breakdown"
-            lead="Chapter titles and lesson headings are taken from the book. The lessons themselves are not published yet."
+            lead={`Chapter titles and lesson headings are taken from the book.${LAUNCHED ? '' : ' The lessons themselves are not published yet.'}`}
           />
           <div style={{ margin: '2rem 0 0' }}>
             {c.chapters.map((ch, i) => (

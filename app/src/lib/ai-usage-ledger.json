@@ -11659,6 +11659,21 @@
       "notes": ""
     },
     {
+      "id": "academy-audit-2709",
+      "date": "2027-01-02",
+      "task": "Poe Properties Academy production-readiness audit and buying-path fixes",
+      "drs": [
+        "DR-2709"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "ll541-neither-fear-ye-their-fear",
       "date": "2026-12-22",
       "task": "L541 Neither Fear Ye Their Fear (DR-2159)",

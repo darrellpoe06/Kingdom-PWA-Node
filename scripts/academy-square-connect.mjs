@@ -28,11 +28,13 @@ function client(token, fetchImpl) {
   };
 }
 
-/** Order email is installed only when both of its secrets exist. It uses its own sender, not the family mailbox. */
-export const mailSettings = (env) =>
-  env.ACADEMY_MAIL_ADDRESS && env.ACADEMY_MAIL_APP_PASSWORD
+/** Email is installed only when both of its values exist; Meta sale reporting only when its token does. */
+export const mailSettings = (env) => ({
+  ...(env.ACADEMY_MAIL_ADDRESS && env.ACADEMY_MAIL_APP_PASSWORD
     ? { ACADEMY_MAIL_ADDRESS: env.ACADEMY_MAIL_ADDRESS, ACADEMY_MAIL_APP_PASSWORD: env.ACADEMY_MAIL_APP_PASSWORD }
-    : {};
+    : {}),
+  ...(env.ACADEMY_META_CAPI_TOKEN ? { ACADEMY_META_CAPI_TOKEN: env.ACADEMY_META_CAPI_TOKEN } : {}),
+});
 
 export async function connect(token, { fetchImpl = fetch, idempotencyKey = `academy-${Date.now()}` } = {}) {
   if (!token) throw new Error('The secret ACADEMY_SQUARE_SANDBOX_TOKEN is empty.');
