@@ -384,9 +384,7 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "SELECT 'PUB '||to_char(created_at,'MM-DD')||' '||regexp_replace(tags::text,'(research-source|from-research|mirrored|stale-alarm)[^,]*,?','','g') FROM public.agent_inbox WHERE tags ? 'lesson-published' ORDER BY created_at DESC LIMIT 8"
-  ls -t /volume1/PoeTech/*/lesson-builder* /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-lesson-builder/ 2>/dev/null | head -30
-  F=$(ls -t /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-loops/state/*lesson-builder*.out /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-lesson-builder/state/* 2>/dev/null | head -1); echo "LOG $F"; tail -40 "$F" | cut -c1-260
+  psql_q "SELECT 'WHOLEB64 '||replace(encode(convert_to((SELECT w.words FROM public.lesson_sources w WHERE w.kind='answer' AND w.about_row='978c408a-e0f3-4a2f-a38b-cb2c548b2cf1' ORDER BY length(w.words) DESC LIMIT 1),'UTF8'),'base64'),chr(10),'')"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
