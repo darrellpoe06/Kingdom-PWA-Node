@@ -1427,6 +1427,21 @@
       "notes": ""
     },
     {
+      "id": "l697-he-that-justifieth-the-wicked",
+      "date": "2027-01-02",
+      "task": "Living Lesson L697 from an app row (release-of-claims reel)",
+      "drs": [
+        "DR-2673"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "picture-tabs-2026-12-24",
       "date": "2026-12-24",
       "task": "Pictures: one row of tabs, one thing under it",
@@ -2582,6 +2597,21 @@
       "wallClockHours": 0.7,
       "estimateWithoutAiHours": 2,
       "notes": "A reorder of two workflows was withdrawn before commit."
+    },
+    {
+      "id": "l701-that-which-is-your-own",
+      "date": "2027-01-02",
+      "task": "Living Lesson L701 from an app row (athlete brand reel)",
+      "drs": [
+        "DR-2678"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "seven-lessons-trimmed-2207",
@@ -6581,6 +6611,21 @@
       "notes": ""
     },
     {
+      "id": "sov148-through-wisdom-is-an-house-builded",
+      "date": "2027-01-02",
+      "task": "Sovereign A.I. week 148 from an app row (code map video)",
+      "drs": [
+        "DR-2676"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll371-bought-to-hold-given-away",
       "date": "2026-12-08",
       "task": "L371 Bought to Hold, Given Away: a forwarded daily digest's reported death of a long-hold investor taught from the Word (the slow way, contentment, Luke 12:20, 1 Timothy 6:17-19); 149 quotations from the corpus; shared gate 9/9",
@@ -6609,6 +6654,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 10,
       "notes": "Spoken mid-build of DR-1386."
+    },
+    {
+      "id": "l700-my-kingdom-is-not-of-this-world",
+      "date": "2027-01-02",
+      "task": "Living Lesson L700 from an app row (sword reel)",
+      "drs": [
+        "DR-2677"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "properties-job-crew-privacy",
@@ -7842,6 +7902,21 @@
       "wallClockHours": 0.2,
       "estimateWithoutAiHours": 5,
       "notes": "claude-opus-5-6"
+    },
+    {
+      "id": "l698-ye-are-bought-with-a-price",
+      "date": "2027-01-02",
+      "task": "Living Lesson L698 from an app row (American dream reel)",
+      "drs": [
+        "DR-2674"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "l558-know-the-state-of-thy-flocks",
@@ -11677,6 +11752,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "l699-neither-give-heed-to-fables",
+      "date": "2027-01-02",
+      "task": "Living Lesson L699 from an app row (etymology reel)",
+      "drs": [
+        "DR-2675"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l390-not-after-the-flesh",
       "date": "2026-12-09",
       "task": "L390 Not After the Flesh: a Living Lesson from a video montage on bloodline claims, Word first on 2 Corinthians 5:16, claims tiered documented or held as claims",
@@ -11841,6 +11931,21 @@
       "costUsd": null,
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
+      "id": "l702-because-it-is-in-the-power-of-their-hand",
+      "date": "2027-01-02",
+      "task": "Living Lesson L702 from an app row (leverage reel)",
+      "drs": [
+        "DR-2679"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -12720,6 +12825,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 3,
       "notes": "Measured over the house runner; seat cap in consider(); four tests proven to catch."
+    },
+    {
+      "id": "sov149-a-stumblingblock-before-the-blind",
+      "date": "2027-01-02",
+      "task": "Sovereign A.I. week 149 from an app row (vibe-coded app video)",
+      "drs": [
+        "DR-2680"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "the-clothes-list-is-tapped",
