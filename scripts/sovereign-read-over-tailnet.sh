@@ -384,11 +384,12 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "SELECT 'CUT '||left(l.id::text,8)||' at '||length(l.body)||' of '||length(r.body)||' '||to_char(l.created_at,'MM-DD')||' | '||coalesce(substring(l.tags::text from 'lesson-published:[^\"]*'), substring(l.tags::text from 'living-lessons-[^\"]*'),'-')||' | lesson last time '||coalesce((SELECT (regexp_matches(l.body,'\[([0-9:]+)\]','g'))[1] ORDER BY 1 DESC LIMIT 1),'-') FROM public.agent_inbox l LEFT JOIN public.agent_inbox r ON r.id::text=substring(l.body from 'stays on research item ([0-9a-f-]{36})') WHERE l.body LIKE '%research ran longer than one request%'"
-  psql_q "SELECT 'total cut '||count(*) FROM public.agent_inbox WHERE body LIKE '%research ran longer than one request%'"
-  psql_q "SELECT 'words past end '||count(*) FROM public.agent_inbox WHERE body LIKE '%The words ran past%'"
-  psql_q "SELECT 'WHOLE '||length(body)||' first '||coalesce((regexp_match(body,'\[([0-9:]+)\]'))[1],'-')||' last '||coalesce((SELECT m[1] FROM regexp_matches(body,'\[([0-9]+:[0-9:]+)\]','g') WITH ORDINALITY t(m,o) ORDER BY o DESC LIMIT 1),'-')||' end: '||replace(right(body,500),chr(10),' ') FROM public.agent_inbox WHERE id='978c408a-e0f3-4a2f-a38b-cb2c548b2cf1'"
-  psql_q "SELECT 'TAGS '||tags::text FROM public.agent_inbox WHERE id='100ad0a8-ac6a-4ae1-99c8-375adca8dc4f'"
+  psql_q "WITH c AS (SELECT l.id, l.tags, length(l.body) n, substring(l.body from 'stays on research item ([0-9a-f-]{36})') r FROM public.agent_inbox l WHERE l.body LIKE '%research ran longer than one request%') SELECT 'CUT '||left(c.id::text,8)||' whole '||coalesce((SELECT max(length(w.words)) FROM public.lesson_sources w WHERE w.kind='answer' AND w.about_row::text=c.r)::text,'-')||' | '||coalesce(substring(c.tags::text from 'lesson-id:([^\"]*)'),'-')||' | '||concat_ws(',',CASE WHEN c.tags ? 'lesson-published' THEN 'published' END,CASE WHEN c.tags ? 'withdrawn' THEN 'withdrawn' END,CASE WHEN c.tags ? 'lesson-captured' THEN 'captured' END) FROM c ORDER BY 1"
+  psql_q "SELECT 'ORDER '||to_char(o.asked_at,'MM-DD HH24:MI')||' '||o.what||' '||o.status||' '||left(o.asked,70)||' | '||coalesce((SELECT string_agg(st||' '||n,', ') FROM (SELECT i.status st,count(*) n FROM public.lesson_redo_items i WHERE i.order_id=o.id GROUP BY 1) q),'-') FROM public.lesson_redo_orders o ORDER BY o.asked_at DESC LIMIT 12"
+  psql_q "SELECT 'WHY '||i.status||' '||left(coalesce(i.why,''),160)||' x'||count(*) FROM public.lesson_redo_items i JOIN public.lesson_redo_orders o ON o.id=i.order_id WHERE o.what='whole' GROUP BY i.status,left(coalesce(i.why,''),160) ORDER BY count(*) DESC LIMIT 12"
+  psql_q "SELECT 'BUILT '||coalesce(substring(tags::text from 'writer:[^\"]*'),substring(tags::text from 'built-by:[^\"]*'),'?')||' x'||count(*) FROM public.agent_inbox WHERE tags ? 'lesson-published' AND created_at>now()-interval '20 days' GROUP BY 1 ORDER BY 1"
+  psql_q "SELECT 'WAITING '||count(*) FROM public.agent_inbox WHERE tags ? 'lesson' AND NOT tags ? 'lesson-captured'"
+  grep -h "writer\|limit" /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-lesson-builder/state/*.out 2>/dev/null | tail -8 | cut -c1-260
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
