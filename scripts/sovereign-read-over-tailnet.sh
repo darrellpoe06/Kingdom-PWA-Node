@@ -384,9 +384,8 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "select 'ev', o.week_of, to_char(o.week_of,'Dy'), o.title, coalesce(regexp_replace(o.picture_site,'^.*/',''),''), coalesce(b.state,'typed'), coalesce(b.found_in,''), coalesce(b.key,''), coalesce(o.read_from,''), (o.reused_from is not null), o.repeats, o.created_at::date, substr(coalesce(o.detail,''),1,90) from ministry_ops o left join calendar_book b on b.event_id=o.id where o.ministry='calendar' and o.archived_at is null and o.week_of >= '2027-01-01' order by 2,4"
-  psql_q "select 'arch', kind, month, regexp_replace(source_url,'^.*/',''), first_seen::date from church_site_archive where source_url ~* 'hair|fun-night' order by 5"
-  psql_q "select 'cols', string_agg(column_name,',') from information_schema.columns where table_name='church_site_archive'"
+  psql_q "select 'arch', kind, coalesce(for_year::text,''), coalesce(for_month::text,''), month_from, regexp_replace(source_path,'^.*/',''), source_page, found_via, first_seen_at::date, last_seen_at::date, seen_count from church_site_archive where source_path ~* 'hair|fun|jan|2027|calendar' order by first_seen_at desc limit 40"
+  psql_q "select 'past', title, week_of, picture_site is not null from ministry_ops where ministry='calendar' and archived_at is null and week_of between '2026-01-01' and '2026-03-15' order by 3"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
