@@ -384,12 +384,9 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  echo "---JOIN---"
-  psql_q "SELECT left(j.kept::text,8)||' kept, '||left(j.retired::text,8)||' retired, '||to_char(j.joined_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS')||' undone='||(j.undone_at IS NOT NULL)||' moved='||(SELECT count(*) FILTER (WHERE moved)||' left='||count(*) FILTER (WHERE NOT moved) FROM public.account_join_moves m WHERE m.join_id=j.id) FROM public.account_joins j ORDER BY j.joined_at DESC LIMIT 3"
-  psql_q "SELECT to_char(created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS')||' '||coalesce(note,'-')||' by '||coalesce(public.name_they_gave(user_id),'-') FROM public.audit_log WHERE note ~ 'same_person|answer_newcomer|tie_church' ORDER BY created_at DESC LIMIT 12" || psql_q "SELECT column_name FROM information_schema.columns WHERE table_name='audit_log'"
-  psql_q "SELECT i.slug||' '||m.role FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE left(m.user_id::text,8)='77f6932e'"
-  psql_q "SELECT 'phones on the kept account: '||count(*) FROM public.account_phones WHERE left(user_id::text,8)='77f6932e'"
-  psql_q "SELECT 'sessions: '||left(user_id::text,8)||' '||count(*)||' last '||to_char(max(created_at) AT TIME ZONE 'America/Chicago','MM-DD HH24:MI') FROM auth.sessions WHERE left(user_id::text,8) IN ('a9fcc51c','77f6932e') GROUP BY user_id"
+  D=/volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-church-archive
+  git -C /volume1/PoeTech/repos/Kingdom-PWA-Node log -1 --format='%h %cd' 2>&1 | head -1; grep -c -- '--cpus' $D/install.sh
+  ls -la --time-style=full-iso $D/state; tail -25 $D/state/church-archive.out | cut -c1-240; docker ps --format '{{.Names}} {{.Status}}' 2>/dev/null | grep -i -E 'church|archive'; date
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
