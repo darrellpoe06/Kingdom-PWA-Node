@@ -1,5 +1,7 @@
 // Reads the live site from outside, with only what any visitor's browser is given: are the Academy tables there,
 // are the protected ones closed, and how is sign-up set. Prints statuses and yes/no answers, never a key.
+import { resolveMx } from 'node:dns/promises';
+
 const SITE = process.env.SITE || 'https://poetech.us';
 const get = async (url, headers = {}) => {
   const r = await fetch(url, { headers, redirect: 'follow', signal: AbortSignal.timeout(30000) });
@@ -42,6 +44,10 @@ for (const d of doors) {
   }
 }
 if (!door) throw new Error('No door answered.');
+
+// The Academy's support address is only as good as its mail records (DR-2703): without an MX, mail to it bounces.
+const mx = await resolveMx('poetech.us').catch((e) => e.code || 'failed');
+console.log(`mail to poetech.us is received by: ${Array.isArray(mx) ? mx.map((r) => r.exchange).join(', ') || 'NOBODY (no MX record)' : `NOBODY (${mx})`}`);
 
 let missing = 0;
 for (const table of ['products', 'lessons', 'quizzes', 'quiz_keys', 'customers', 'orders', 'entitlements', 'product_files', 'media']) {
