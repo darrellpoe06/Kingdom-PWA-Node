@@ -16,6 +16,7 @@ import { categoryLabel } from '../../lib/categorize.js';
 import { syncStatus } from '../../lib/money-plan.js';
 import { fmt } from '../../lib/format.js';
 import { proposeFromWorkbook } from '../../lib/household-budget-proposal.js';
+import MoneyBudgetWorkbookCard from './MoneyBudgetWorkbookCard.jsx';
 import { idbStagingStore } from '../../lib/money-staging-store.js';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
@@ -220,6 +221,8 @@ export default function MoneyHouseholdBudget({ money: ctx }) {
         </div>
       )}
 
+      <MoneyBudgetWorkbookCard data={data} setData={setData} />
+
       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4" data-testid="hb-answers">
         <div>
           <dt className="text-[0.75rem] text-[#5A5751]">1. Came into our household</dt>
@@ -292,6 +295,13 @@ export default function MoneyHouseholdBudget({ money: ctx }) {
               )}
               {m.debt.other.count > 0 && <> · business debts {money(m.debt.other.total)} are kept apart</>}
             </div>
+            {settings.debtList && settings.debtList.items && settings.debtList.items.length > 0 && (
+              <div data-testid="hb-debt-workbook" className="text-[0.75rem] text-[#5A5751] mt-1">
+                Workbook's own debt list (estimates to check, not counted above): {settings.debtList.items.length} accounts, opening{' '}
+                {money(settings.debtList.items.reduce((a, d) => a + d.opening, 0))}, regular payments{' '}
+                {money(settings.debtList.items.reduce((a, d) => a + d.regular, 0))} a month.
+              </div>
+            )}
           </dd>
         </div>
       </dl>
