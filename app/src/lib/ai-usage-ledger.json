@@ -6641,6 +6641,21 @@
       "notes": "Spoken mid-build of DR-1386."
     },
     {
+      "id": "l700-my-kingdom-is-not-of-this-world",
+      "date": "2027-01-02",
+      "task": "Living Lesson L700 from an app row (sword reel)",
+      "drs": [
+        "DR-2677"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "properties-job-crew-privacy",
       "date": "2026-12-24",
       "task": "A job has a crew with a link, switches and answers; our notes closed to tenants; tenant updates with a day; room lease opens",
