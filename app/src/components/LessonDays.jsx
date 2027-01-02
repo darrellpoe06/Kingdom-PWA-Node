@@ -4,7 +4,6 @@
 // cost; grace and mercy wait until the one who missed it has seen it or owned it.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { KINDS, bestRun, byMonth, dollars, loadLessonDays, periods, sawIt, sayDay, sayIt, setLessonDays, settle, tally } from '../lib/lesson-days.js';
-import { recordedLessonTitle } from '../lib/recorded-lesson-title.js';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-[#B85838]';
 const SMALL = 'text-[0.75rem] text-[#5A5751]';
@@ -89,12 +88,26 @@ function Marks({ busy, onMark, wait = false }) {
 
 /** The lessons a day rests on, by name. */
 function Proof({ list }) {
+  // The names of the lessons come from the lesson books, so they are asked for only when a day is opened, never by the first screen.
+  const [name, setName] = useState(null);
+  const some = list.length > 0;
+  useEffect(() => {
+    let on = true;
+    if (some)
+      import('../lib/recorded-lesson-title.js').then(
+        (m) => on && setName(() => m.recordedLessonTitle),
+        () => {}
+      );
+    return () => {
+      on = false;
+    };
+  }, [some]);
   if (!list.length) return null;
   return (
     <ul className="mt-1 list-disc pl-5" data-testid="lesson-proof">
       {list.map((x) => (
         <li key={x.lesson}>
-          {recordedLessonTitle(x.lesson)}: {x.how.map((h) => HOW[h] || h).join(', ')}.
+          {name ? name(x.lesson) : 'A lesson'}: {x.how.map((h) => HOW[h] || h).join(', ')}.
           {x.copied && ' This was copied here from another person’s phone, so it may not be theirs.'}
         </li>
       ))}
