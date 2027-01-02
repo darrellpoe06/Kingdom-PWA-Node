@@ -1,7 +1,7 @@
 // =============================================================================
 // budget-workbook — read a household's own monthly budget workbook
 // =============================================================================
-// Darrell and Christina's "Monthly budget and Snowball" workbook holds a year of
+// A household's "Monthly budget" and "Debt snowball" workbook holds a year of
 // planned amounts by line, in sections (money in, a rental business, a practice,
 // home and family, loans, cards), and a debt list with balances, rates and
 // payments. The Upload card reads bank activity; it cannot read a PLAN. This reads
@@ -41,7 +41,10 @@ const SECTION_SIDE = (name) => {
 const SUGGEST_HOME = [
   [/giving|tithe|offering/i, 'giving'],
   [/hair|nails|fun|gift|birthday|christmas|subscription|streaming|dining|entertain/i, 'discretionary'],
-  [/mortgage|electric|gas \(|ameren|water|sanitary|recycling|internet|comcast|phone|insurance|state farm|food|grocer|household|charging|upkeep|tuition|orthodont|medical|dental/i, 'necessities'],
+  [
+    /mortgage|electric|gas|utilit|water|sanitary|recycling|internet|cable|phone|insurance|food|grocer|household|charging|upkeep|tuition|orthodont|medical|dental/i,
+    'necessities',
+  ],
 ];
 export function suggestBucket(sectionName, label) {
   const side = SECTION_SIDE(sectionName);
@@ -52,7 +55,9 @@ export function suggestBucket(sectionName, label) {
     if (/payroll|church|salary|wage/i.test(label)) return 'income';
     return 'review';
   }
-  if (side === 'home') { for (const [re, b] of SUGGEST_HOME) if (re.test(label)) return b; }
+  if (side === 'home') {
+    for (const [re, b] of SUGGEST_HOME) if (re.test(label)) return b;
+  }
   return 'review';
 }
 
@@ -61,15 +66,19 @@ export function parseBudgetSheets(sheets) {
   const rows = sheets['Monthly budget'] || [];
   const title = text(rows[0] && rows[0][0]);
   const year = Number((title.match(/\b(20\d\d)\b/) || [])[1]) || null;
-  const sections = []; let cur = null;
+  const sections = [];
+  let cur = null;
   for (const r of rows) {
     const label = text(r[0]);
     if (!label) continue;
-    const monthly = num(r[1]); const byMonth = MONTHS.map((_, i) => num(r[2 + i]));
+    const monthly = num(r[1]);
+    const byMonth = MONTHS.map((_, i) => num(r[2 + i]));
     const isLine = monthly != null || byMonth.some((v) => v != null);
     if (!isLine) {
       if (/^(item|month)$/i.test(label) || /monthly budget|planning estimates/i.test(label)) continue;
-      cur = { name: label, lines: [] }; sections.push(cur); continue;
+      cur = { name: label, lines: [] };
+      sections.push(cur);
+      continue;
     }
     if (!cur || /total|left over|shortage|extra to|cushion|balance|changes to try|refund/i.test(label)) continue;
     cur.lines.push({ label, monthly: monthly == null ? 0 : round2(monthly), byMonth: byMonth.map((v) => (v == null ? 0 : round2(v))), note: text(r[15]) });
@@ -81,10 +90,12 @@ export function parseBudgetSheets(sheets) {
     const cols = snow[head].map(text);
     const monthStart = cols.findIndex((c) => c === 'Jan');
     for (let i = head + 1; i < snow.length; i += 1) {
-      const r = snow[i]; const label = text(r[0]);
+      const r = snow[i];
+      const label = text(r[0]);
       if (!label) continue;
       if (/^total$/i.test(label)) break;
-      const opening = num(r[1]); if (opening == null) continue;
+      const opening = num(r[1]);
+      if (opening == null) continue;
       const bal = monthStart >= 0 ? MONTHS.map((_, k) => num(r[monthStart + k])) : [];
       debts.push({ label, opening: round2(opening), rate: num(r[2]), regular: round2(num(r[3]) || 0), third: round2(num(r[4]) || 0), monthEnd: bal });
     }
@@ -98,7 +109,9 @@ export function parseBudgetSheets(sheets) {
  */
 export function planFromBudget(parsed, choices = {}) {
   const year = parsed.year || new Date().getFullYear();
-  const months = {}; const left = []; const apart = { properties: { in: 0, out: 0 }, practice: { in: 0, out: 0 } };
+  const months = {};
+  const left = [];
+  const apart = { properties: { in: 0, out: 0 }, practice: { in: 0, out: 0 } };
   const lines = [];
   for (const sec of parsed.sections) {
     for (const ln of sec.lines) {
@@ -106,7 +119,10 @@ export function planFromBudget(parsed, choices = {}) {
       const suggested = suggestBucket(sec.name, ln.label);
       const bucket = choices[ln.label] || suggested;
       lines.push({ section: sec.name, side, label: ln.label, monthly: ln.monthly, suggested, bucket, note: ln.note });
-      if (bucket === 'review') { left.push({ label: ln.label, monthly: ln.monthly }); continue; }
+      if (bucket === 'review') {
+        left.push({ label: ln.label, monthly: ln.monthly });
+        continue;
+      }
       if (bucket === 'business') {
         const k = side === 'practice' ? 'practice' : 'properties';
         if (sec.name.toLowerCase().includes('money in')) apart[/tlc/i.test(ln.label) ? 'practice' : 'properties'].in += ln.monthly;
@@ -129,6 +145,9 @@ export function planFromBudget(parsed, choices = {}) {
     yearEnd: parsed.debts.length && parsed.debts.every((d) => d.monthEnd[11] != null) ? round2(parsed.debts.reduce((s, d) => s + d.monthEnd[11], 0)) : null,
     count: parsed.debts.length,
   };
-  for (const k of ['properties', 'practice']) { apart[k].in = round2(apart[k].in); apart[k].out = round2(apart[k].out); }
+  for (const k of ['properties', 'practice']) {
+    apart[k].in = round2(apart[k].in);
+    apart[k].out = round2(apart[k].out);
+  }
   return { year, months, lines, left, leftTotal: round2(left.reduce((s, l) => s + l.monthly, 0)), apart, debtTotals };
 }

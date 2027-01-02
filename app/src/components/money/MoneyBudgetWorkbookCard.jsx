@@ -69,7 +69,12 @@ export default function MoneyBudgetWorkbookCard({ data, setData }) {
             {plan.left.map((l) => (
               <li key={l.label} className="flex flex-wrap items-center gap-2">
                 <span className="flex-1 min-w-[8rem]">{`${l.label} · ${money(l.monthly)}`}</span>
-                <select aria-label={`Where ${l.label} belongs`} value={choices[l.label] || 'review'} onChange={(e) => setChoices((c) => ({ ...c, [l.label]: e.target.value }))} className={SEL}>
+                <select
+                  aria-label={`Where ${l.label} belongs`}
+                  value={choices[l.label] || 'review'}
+                  onChange={(e) => setChoices((c) => ({ ...c, [l.label]: e.target.value }))}
+                  className={SEL}
+                >
                   {CHOICES.map(([v, t]) => (
                     <option key={v} value={v}>
                       {t}
@@ -86,10 +91,18 @@ export default function MoneyBudgetWorkbookCard({ data, setData }) {
         <table className="w-full text-[0.75rem] mt-2">
           <thead>
             <tr>
-              <th scope="col" className="text-left">Line</th>
-              <th scope="col" className="text-left">Workbook section</th>
-              <th scope="col" className="text-right">A month</th>
-              <th scope="col" className="text-left">Counts as</th>
+              <th scope="col" className="text-left">
+                Line
+              </th>
+              <th scope="col" className="text-left">
+                Workbook section
+              </th>
+              <th scope="col" className="text-right">
+                A month
+              </th>
+              <th scope="col" className="text-left">
+                Counts as
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -104,7 +117,10 @@ export default function MoneyBudgetWorkbookCard({ data, setData }) {
           </tbody>
         </table>
       </details>
-      <p>{fresh.length < months.length ? `${months.length - fresh.length} months already have your own plan and are not changed. ` : ''}Balances and rates in the workbook are its own estimates; nothing here changes your bank records.</p>
+      <p>
+        {fresh.length < months.length ? `${months.length - fresh.length} months already have your own plan and are not changed. ` : ''}Balances and rates in the
+        workbook are its own estimates; nothing here changes your bank records.
+      </p>
       <button type="button" data-testid="hb-workbook-approve" onClick={approve} disabled={fresh.length === 0 && !prop.parsed.debts.length} className={BTN}>
         Approve this budget
       </button>

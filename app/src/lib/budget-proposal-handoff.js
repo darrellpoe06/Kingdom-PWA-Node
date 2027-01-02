@@ -42,7 +42,10 @@ export async function readBudgetFile(file, loadXlsx = null) {
   }
 }
 
-export function saveBudgetProposal(parsed, { name = '', storage = typeof localStorage !== 'undefined' ? localStorage : null, now = new Date().toISOString() } = {}) {
+export function saveBudgetProposal(
+  parsed,
+  { name = '', storage = typeof localStorage !== 'undefined' ? localStorage : null, now = new Date().toISOString() } = {}
+) {
   if (!storage || !parsed) return false;
   try {
     storage.setItem(PROPOSAL_KEY, JSON.stringify({ parsed, name, readAt: now }));

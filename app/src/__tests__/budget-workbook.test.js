@@ -6,17 +6,35 @@ const line = (label, monthly, over = {}) => [label, monthly, ...M.map((_, i) => 
 // Invented figures; the layout mirrors a planning workbook.
 const sheets = {
   'Monthly budget': [
-    ['2031 monthly budget'], ['Planning estimates.'],
+    ['2031 monthly budget'],
+    ['Planning estimates.'],
     ['Item', 'Monthly amount', ...M, 'Year', 'Basis'],
-    ['MONEY IN'], line('Main payroll', 3000, { 5: 4000 }), line('Side rent', 1000), line('TLC receipts', 500), line('Total in', 4500),
-    ['POE PROPERTIES'], line('Rental mortgage', 400), line('Rental total', 400),
-    ['TLC THERAPY'], line('Software', 100),
-    ['HOME AND FAMILY'], line('Home mortgage', 1200), line('Giving', 300), line('Hair, nails, fun', 80), line('Mystery item', 55), line('Home and family total', 1635),
-    ['LOANS'], line('Car loan', 250), line('Loans total', 250),
-    ['RESULT'], line('Total out', 2385), line('Left over as things stand', 2115),
+    ['MONEY IN'],
+    line('Main payroll', 3000, { 5: 4000 }),
+    line('Side rent', 1000),
+    line('TLC receipts', 500),
+    line('Total in', 4500),
+    ['POE PROPERTIES'],
+    line('Rental mortgage', 400),
+    line('Rental total', 400),
+    ['TLC THERAPY'],
+    line('Software', 100),
+    ['HOME AND FAMILY'],
+    line('Home mortgage', 1200),
+    line('Giving', 300),
+    line('Hair, nails, fun', 80),
+    line('Mystery item', 55),
+    line('Home and family total', 1635),
+    ['LOANS'],
+    line('Car loan', 250),
+    line('Loans total', 250),
+    ['RESULT'],
+    line('Total out', 2385),
+    line('Left over as things stand', 2115),
   ],
   'Debt snowball': [
-    ['Debt snowball 2031'], ['note'],
+    ['Debt snowball 2031'],
+    ['note'],
     ['Balance at month end', 'Opening balance', 'Interest rate', 'Regular monthly payment', 'Third payment', ...M],
     ['Card A', 500, 0.2, 50, 0, ...M.map((_, i) => 500 - 40 * (i + 1))],
     ['Card B', 1000, 0, 100, 50, ...M.map((_, i) => 1000 - 100 * (i + 1))],
@@ -76,7 +94,7 @@ describe('reading a household budget workbook', () => {
     const m = planFromBudget(parseBudgetSheets(sheets)).months['2031-01'];
     expect(m.savings).toBeNull();
   });
-  it('totals the debt list as the file states it, labelled as the workbook\'s own', () => {
+  it("totals the debt list as the file states it, labelled as the workbook's own", () => {
     const t = planFromBudget(parseBudgetSheets(sheets)).debtTotals;
     expect(t).toEqual({ opening: 1500, regular: 150, yearEnd: 20 + -200, count: 2 });
   });
