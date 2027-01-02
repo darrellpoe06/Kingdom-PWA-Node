@@ -55,6 +55,7 @@ export function makeProject(partial = {}, { now = '' } = {}) {
     areaId: churchArea(p.areaId) ? p.areaId : 'other',
     stage: STAGE_IDS.includes(p.stage) ? p.stage : 'research',
     owner: asStr(p.owner),
+    startOn: asStr(p.startOn) || null,
     dueOn: asStr(p.dueOn) || null,
     doneOn: asStr(p.doneOn) || null,
     notes: asStr(p.notes),
@@ -64,6 +65,9 @@ export function makeProject(partial = {}, { now = '' } = {}) {
 
 export function validateProject(partial) {
   if (!asStr(partial && partial.title).trim()) return { ok: false, error: 'A project title is required.' };
+  const start = asStr(partial.startOn).slice(0, 10);
+  const end = asStr(partial.dueOn).slice(0, 10);
+  if (start && end && end < start) return { ok: false, error: 'The end is before the start. Please check the two dates.' };
   return { ok: true };
 }
 
@@ -95,6 +99,17 @@ export function projectStats(projects) {
 export function dueDay(iso) {
   const m = asStr(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+}
+
+const dayWords = (iso, year) => dueDay(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}) });
+/** "Feb 1 to Apr 15", "starts Feb 1", "due Apr 15", or nothing (DR-2671). The year is said when it is not this one. */
+export function projectDays(p, now = new Date()) {
+  const start = dueDay(p.startOn);
+  const end = dueDay(p.dueOn);
+  const year = [start, end].some((d) => d && d.getFullYear() !== now.getFullYear());
+  if (start && end) return p.startOn.slice(0, 10) === p.dueOn.slice(0, 10) ? dayWords(p.startOn, year) : `${dayWords(p.startOn, year)} to ${dayWords(p.dueOn, year)}`;
+  if (start) return `starts ${dayWords(p.startOn, year)}`;
+  return end ? `due ${dayWords(p.dueOn, year)}` : '';
 }
 
 // Projects with a due date on/before `now` that aren't done/parked — overdue.

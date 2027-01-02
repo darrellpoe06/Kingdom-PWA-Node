@@ -14,7 +14,7 @@ import SectionTabs from './SectionTabs.jsx';
 import { useChurchBoard } from '../lib/use-church-projects.js';
 import {
   STAGES, WORKING_STAGES, CHURCH_AREAS, stageMeta, churchArea,
-  projectsByStage, projectStats, overdueProjects, validateProject, dueDay,
+  projectsByStage, projectStats, overdueProjects, validateProject, dueDay, projectDays,
 } from '../lib/church-projects.js';
 
 const num = (n) => (Number(n) || 0).toLocaleString();
@@ -143,7 +143,7 @@ function ProjectCard({ project, isChurchStaff, board }) {
         <span className="text-xs font-semibold text-[#1A1815] leading-snug">{project.title}</span>
         {area && <span className="shrink-0 text-[#8A857C]" title={area.label}><UiIcon name={area.icon} /></span>}
       </div>
-      <div className="mt-0.5 text-[0.625rem] text-[#8A857C]">{area ? area.label : ''}{project.owner ? ` · ${project.owner}` : ''}{project.dueOn ? ` · due ${shortDate(project.dueOn)}` : ''}{project.stage === 'done' && project.doneOn ? ` · done ${shortDate(project.doneOn)}` : ''}</div>
+      <div className="mt-0.5 text-[0.625rem] text-[#8A857C]">{area ? area.label : ''}{project.owner ? ` · ${project.owner}` : ''}{projectDays(project) ? ` · ${projectDays(project)}` : ''}{project.stage === 'done' && project.doneOn ? ` · done ${shortDate(project.doneOn)}` : ''}</div>
       {project.notes && <div className="mt-1 text-[0.6875rem] text-[#5A5751] leading-relaxed">{project.notes}</div>}
       {isChurchStaff && (
         <div className="mt-1.5 flex flex-wrap items-center gap-1">
@@ -178,7 +178,7 @@ function AreasSection({ stats, projects, isChurchStaff }) {
                   {p.owner && <span className="ml-1.5 text-[0.625rem] text-[#8A857C]">{p.owner}</span>}
                 </div>
                 <span className="flex items-center gap-1.5">
-                  {p.stage === 'done' && p.doneOn ? <span className="text-[0.625rem] text-[#8A857C]">done {shortDate(p.doneOn)}</span> : p.dueOn && <span className="text-[0.625rem] text-[#8A857C]">{shortDate(p.dueOn)}</span>}
+                  {p.stage === 'done' && p.doneOn ? <span className="text-[0.625rem] text-[#8A857C]">done {shortDate(p.doneOn)}</span> : projectDays(p) && <span className="text-[0.625rem] text-[#8A857C]">{projectDays(p)}</span>}
                   <Badge cls={STAGE_BADGE[p.stage]}>{stageMeta(p.stage).label}</Badge>
                 </span>
               </div>
@@ -192,9 +192,9 @@ function AreasSection({ stats, projects, isChurchStaff }) {
   );
 }
 
-const BLANK = { title: '', areaId: 'worship-av', stage: 'research', owner: '', dueOn: '', doneOn: '', notes: '' };
+const BLANK = { title: '', areaId: 'worship-av', stage: 'research', owner: '', startOn: '', dueOn: '', doneOn: '', notes: '' };
 function ProjectForm({ heading, press, start = null, onSave, onClose = null }) {
-  const [f, setF] = useState(() => (start ? { ...BLANK, ...start, dueOn: (start.dueOn || '').slice(0, 10), doneOn: (start.doneOn || '').slice(0, 10) } : BLANK));
+  const [f, setF] = useState(() => (start ? { ...BLANK, ...start, startOn: (start.startOn || '').slice(0, 10), dueOn: (start.dueOn || '').slice(0, 10), doneOn: (start.doneOn || '').slice(0, 10) } : BLANK));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (k) => (e) => setF((cur) => ({ ...cur, [k]: e.target.value }));
@@ -222,7 +222,14 @@ function ProjectForm({ heading, press, start = null, onSave, onClose = null }) {
           {STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
         </select>
         <input value={f.owner} onChange={set('owner')} placeholder="Owner / team" className="border border-[#C9C2B4] bg-white px-2 py-1 text-sm" aria-label="Owner" />
-        <input value={f.dueOn} onChange={set('dueOn')} type="date" className="border border-[#C9C2B4] bg-white px-2 py-1 text-sm" aria-label="Due date" />
+        <div className="grid grid-cols-2 gap-2 sm:col-span-2">
+          {[['startOn', 'Starts'], ['dueOn', 'Ends']].map(([k, words]) => (
+            <label key={k} className="text-xs text-[#5A5751] block min-w-0">
+              {words}
+              <input value={f[k]} onChange={set(k)} type="date" min={k === 'dueOn' && f.startOn ? f.startOn : undefined} className="mt-0.5 block w-full min-w-0 min-h-[44px] border border-[#C9C2B4] bg-white px-2 py-1 text-sm focus:outline focus:outline-2 focus:outline-[#B85838]" />
+            </label>
+          ))}
+        </div>
         {f.stage === 'done' && (
           <label className="text-xs text-[#5A5751] flex items-center gap-2">
             Finished on
