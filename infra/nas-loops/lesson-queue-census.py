@@ -455,6 +455,12 @@ PROBLEM_KINDS = (
     ('"god of" a name construct', "God-of-a-name"),
     ('the possessive "god\'s"', "God-possessive"),
     ('"god the" a title construct', "God-the-a-title"),
+    # "the living God", "almighty God" -- the shape the EDITOR declines to
+    # convert ("the living Yahweh" is the corruption the rule forbids), so the
+    # gate allowing it is the only way such a draft can ever pass (DR-1782).
+    # Unreachable by policy like `God-of-a-name`, and carried for the same
+    # reason: if the decision is reversed the vocabulary is already in step.
+    ('the qualified "god" phrase', "God-qualified"),
     ('the generic "god" in our own voice', "generic-God-not-Yahweh"),
     # Tight on purpose: lesson_gates.py:279 and :282 interpolate a NAME into
     # these two, and a loose `capitalises ` or `writes ` would match prose all
