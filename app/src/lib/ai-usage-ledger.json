@@ -12827,6 +12827,21 @@
       "notes": "Measured over the house runner; seat cap in consider(); four tests proven to catch."
     },
     {
+      "id": "sov149-a-stumblingblock-before-the-blind",
+      "date": "2027-01-02",
+      "task": "Sovereign A.I. week 149 from an app row (vibe-coded app video)",
+      "drs": [
+        "DR-2680"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-clothes-list-is-tapped",
       "date": "2027-01-01",
       "task": "A list of clothes and sizes to tap, that the ministry changes",
