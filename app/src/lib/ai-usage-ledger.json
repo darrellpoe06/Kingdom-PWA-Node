@@ -3889,6 +3889,21 @@
       "notes": "Measured 14:20Z to the commit on claude/integrity-lesson-n55fvt, inside the same session as DR-1353 and the five History Lesson links. Tokens and dollars null: no meter was exposed to this session. Estimate is this session's own for a pure catalog-and-reader module over 1,800 repository documents, an admin surface held to UX-PATTERNS 2e/2g and DR-0381, an 11-case suite on the real repository with two proven-to-catch cases, and a decision record."
     },
     {
+      "id": "l704-the-love-of-money-is-the-root",
+      "date": "2027-01-02",
+      "task": "Living Lesson L704 from an app row (Einstein essay reel)",
+      "drs": [
+        "DR-2682"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "every-course-option-institute-text-size",
       "date": "2026-11-26",
       "task": "Every classic course option in the new look (parts, divisions, folds, Play, Recently opened); the Institute at every text size; probes name the classic reader",
