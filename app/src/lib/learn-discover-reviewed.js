@@ -300,6 +300,8 @@ export const REVIEWED = Object.freeze({
   // L589 black capitalism 1968: the wall built together, the borrower (DR-2242)
   // 2026-12-25, train 24: the Chitlin' Circuit, clean hands, and holding the door open.
   history: [
+    // L705 (DR-2683): the image in every person, His law against manstealing, and His name carried badly
+    'll705-',
     // L684 Raye Montague: the gift He gives, honor and wages due, a wrong answered without bitterness (DR-2553)
     'll684-',
     // L683 Redoshi and the Clotilda: the stealing of a man, the cry He hears, telling the next generation (DR-2552)

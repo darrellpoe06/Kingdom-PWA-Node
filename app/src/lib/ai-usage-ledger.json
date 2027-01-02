@@ -8265,6 +8265,21 @@
       "notes": ""
     },
     {
+      "id": "l705-made-in-his-image",
+      "date": "2027-01-02",
+      "task": "Living Lesson L705 from an app row (image of God reel)",
+      "drs": [
+        "DR-2683"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1407-one-person-one-house",
       "date": "2026-11-10",
       "task": "Christina's two sign-ins hold the same houses (0319, smoke on Postgres) and the triage card names its reader and what it cannot read",
