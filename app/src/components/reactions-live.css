@@ -306,3 +306,46 @@
     display: none;
   }
 }
+
+/* Who hearted it (DR-2670): one line under the row, and everybody at a tap. */
+.rx-who {
+  flex: 1 0 100%;
+  min-width: 0;
+  text-align: left;
+}
+.rx-who-line {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.rx-who-all {
+  padding: 4px 0 12px;
+  font-size: 1rem;
+}
+.rx-who-all li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  overflow-wrap: anywhere;
+}
+.rx-who-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 8px;
+}
+.rx-who-me input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}

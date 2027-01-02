@@ -3104,6 +3104,13 @@ const NODES = [
     writes: [{ res: 'db:church_two_people', file: 'infra/supabase/migrations-auto/0506-somebody-already-here-is-known.sql', token: 'INSERT INTO church_two_people' }],
     ends: 'The two are made one, or the church is not asked about that pair again.',
   }),
+  app('app/src/components/HeartedBy.jsx', {
+    id: 'who-hearted-it', name: 'Who hearted a lesson, by name (DR-2670)',
+    purpose: 'Somebody of the same church or family sees whose heart is on a lesson, and reads it too; anybody can turn their own name off',
+    reads: [{ res: 'db:content_reactions', file: 'infra/supabase/migrations-auto/0507-who-hearted-it.sql', token: 'FROM content_reactions' }, { res: 'db:heart_names_off', file: 'infra/supabase/migrations-auto/0507-who-hearted-it.sql', token: 'FROM heart_names_off' }],
+    writes: [{ res: 'db:content_reactions', file: 'app/src/lib/likes-store.js', token: "rpc('react_to'" }, { res: 'db:heart_names_off', file: 'infra/supabase/migrations-auto/0507-who-hearted-it.sql', token: 'INSERT INTO heart_names_off' }],
+    ends: 'The reader opens a lesson because somebody they know hearted it.',
+  }),
   app('app/src/modules/properties/people-cloud.js', {
     id: 'a-place-on-the-rentals', name: 'Someone is given a place on the rentals, by name (Poe Properties, DR-2473)',
     purpose: 'One invitation holds the name, the number and the email; whichever they sign in with opens it',

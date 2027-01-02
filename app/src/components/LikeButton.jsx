@@ -11,51 +11,20 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import UiIcon from './UiIcon.jsx';
-import ReactionIcon from './ReactionIcon.jsx';
+import { Bubble, COLOR, colorOf } from './LikeBubble.jsx';
+import HeartedBy from './HeartedBy.jsx';
 import AuthModal from './AuthModal.jsx';
 import { REACTION_GROUPS, reactionsInGroup, reactionDef } from '../lib/reactions.js';
-import { useLike, react, loadLikes, whoLikes, likesOf } from '../lib/likes.js';
+import { useLike, react, loadLikes, loadWho, whoLikes, likesOf } from '../lib/likes.js';
 import './reactions-live.css';
 
 const HEART = 'love';
 export const QUICK = ['love', 'thumbs-up', 'lion', 'lamb', 'crown', 'dove', 'fire'];
-// Each its own color. True red is the Blood's (DR-0099): only the Lamb wears it.
-const COLOR = {
-  love: '#d9486e',
-  like: '#2f6fde',
-  'thumbs-up': '#a8700f',
-  'thumbs-down': '#6b6560',
-  lamb: '#a3121a',
-  lion: '#b8650f',
-  crown: '#9a7410',
-  fire: '#c94f0e',
-  dove: '#3578b0',
-  bread: '#96632d',
-  vine: '#4f7a3a',
-  water: '#1f7796',
-  star: '#5a55a8',
-  sun: '#b8650f',
-  sword: '#55606b',
-  shepherd: '#4f7a3a',
-  wind: '#4b7f8c',
-  oil: '#8a6d1a',
-  light: '#9a7410',
-};
-const colorOf = (k) => ({ '--rx': COLOR[k] || '#5a55a8' });
 const HOLD_MS = 350;
 const SPARKS = [0, 60, 120, 180, 240, 300].map((d) => ({
   '--dx': `${Math.round(Math.cos((d * Math.PI) / 180) * 34)}px`,
   '--dy': `${Math.round(Math.sin((d * Math.PI) / 180) * 34)}px`,
 }));
-
-export function Bubble({ k, label = false }) {
-  const def = reactionDef(k);
-  return (
-    <span className="rx-bubble" style={colorOf(k)}>
-      {k === HEART ? <UiIcon name="heartFilled" /> : <ReactionIcon name={(def && def.icon) || 'like'} title={label && def ? def.label : undefined} />}
-    </span>
-  );
-}
 
 function Tray({ at, mine, over, pick, close }) {
   const [all, setAll] = useState(false);
@@ -186,6 +155,7 @@ export function useReact(kind, id, save = react) {
       onSignedIn={async () => {
         setSignIn(null);
         await loadLikes(kind, { again: true });
+        loadWho(kind, { again: true });
         go(signIn);
       }}
     />
@@ -318,7 +288,17 @@ export default function LikeButton({ kind = 'lesson', id, what = 'this lesson', 
       )}
       {(words || !look) && (
         <span className="rx-words" data-testid="like-count" aria-hidden={look ? 'true' : undefined}>
-          {look ? (all ? <span key={all} className="rx-tick">{all}</span> : '') : words || 'Be the first. Hold for more'}
+          {look ? (
+            all ? (
+              <span key={all} className="rx-tick">
+                {all}
+              </span>
+            ) : (
+              ''
+            )
+          ) : (
+            words || 'Be the first. Hold for more'
+          )}
         </span>
       )}
       {said && (
@@ -326,6 +306,7 @@ export default function LikeButton({ kind = 'lesson', id, what = 'this lesson', 
           {said}
         </p>
       )}
+      {!look && <HeartedBy kind={kind} id={id} />}
       {open && <Tray at={heart} mine={row.key} over={over} pick={pick} close={close} />}
       {modal}
     </div>
