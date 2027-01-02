@@ -384,7 +384,7 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "select 'owed', left(md5(p.user_id::text),4), (select count(*) from lesson_days_missed(p.family_id, p.user_id)), to_jsonb(p)->>'cents', (select count(*) from lesson_day_settled s where s.user_id=p.user_id) from lesson_day_people p" || true
+  psql_q "select 'owed', left(md5(p.user_id::text),4), (select count(*) from lesson_days_missed(p.instance_id, p.user_id)), to_jsonb(p)->>'cents', (select count(*) from lesson_day_settled s where s.user_id=p.user_id) from lesson_day_people p" || true
   psql_q "select 'cols', string_agg(column_name,',') from information_schema.columns where table_name='lesson_day_people'"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
