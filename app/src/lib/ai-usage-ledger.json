@@ -15607,6 +15607,21 @@
       "notes": "Last per-lesson edited line removed; proven to catch."
     },
     {
+      "id": "l710-thou-shalt-not-oppress-an-hired-servant",
+      "date": "2027-01-02",
+      "task": "Living Lesson L710 from an app row (unemployment reel)",
+      "drs": [
+        "DR-2694"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "everybody-on-the-team",
       "date": "2026-12-28",
       "task": "Team talk picks from everybody; a video link plays in the message",
