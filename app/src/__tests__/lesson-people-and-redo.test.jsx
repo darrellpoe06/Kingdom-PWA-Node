@@ -259,6 +259,16 @@ describe('all of it, or in parts', () => {
     );
     expect(el.textContent).toBe('');
   });
+  it('Lesson 682 opens whole and offers no parts; the others keep the choice (DR-2675)', async () => {
+    const one = LIVING_LESSONS_MODULES.find((m) => m.id.startsWith('ll682-'));
+    expect(LIVING_LESSONS_MODULES.filter((m) => m.whole).map((m) => m.id)).toEqual([one.id]);
+    for (const level of Object.keys(people.SITTING)) expect(people.sittings(one, level, false), level).toBe(1);
+    expect(people.sittings(lesson, 'adult', false)).toBeGreaterThan(1);
+    const quiet = () => ({ load() {}, play() {}, pause() {}, stop() {}, setRate() {}, onUpdate() {}, dispose() {} });
+    await show(<LessonInParts lesson={one} initialMode="read" initialLevel="adult" record={{ courseKey: 'living-lessons' }} createNarrator={quiet} />);
+    expect(el.textContent).toContain('WHAT THE PEOPLE SAID.');
+    expect(el.textContent).not.toMatch(/Go on to Part|In \d parts/);
+  });
   it('the real reader offers it, and goes on to Part 2 and back', async () => {
     const quiet = () => ({ load() {}, play() {}, pause() {}, stop() {}, setRate() {}, onUpdate() {}, dispose() {} });
     await show(<LessonInParts lesson={lesson} initialMode="read" initialLevel="adult" record={{ courseKey: 'living-lessons' }} createNarrator={quiet} />);

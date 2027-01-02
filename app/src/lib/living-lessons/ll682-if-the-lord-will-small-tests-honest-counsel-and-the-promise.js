@@ -27,6 +27,7 @@ export const UNCHECKED =
 export default {
   id: 'll682-if-the-lord-will-small-tests-honest-counsel-and-the-promise',
   title: 'Do This, or That: Small Tests, Honest Counsel, and the Promise That Anything Can Make Money',
+  whole: true, // never in parts (DR-2675)
   bigIdea: `DO THIS, OR THAT: SMALL TESTS, HONEST COUNSEL, AND THE PROMISE THAT ANYTHING CAN MAKE MONEY. Two entrepreneurs on a long podcast give counsel for starting a business: learn under a founder first, test small before spending big, serve people who already spend, and keep your own mind. They also promise an age in which anything can make money. The Word keeps the good counsel and corrects the promise: "For that ye ought to say, If the Lord will, we shall live, and do this, or that." (James 4:15)`,
   inApp: `This week, do four things. Read Proverbs 20:18 and ask one person who has built what you hope to build for an hour of counsel. Read Proverbs 14:23 and do one small, cheap test of an idea instead of only talking about it. Read 1 Peter 4:10 and write down one gift Yahweh gave you that could serve others. Read James 4:15 and say it over every plan you make. Provenance, stated plainly: sent in through the app as a podcast of 2 hours and 45 minutes, read in machine captions to its end; every earnings figure and prediction is the speakers’ own account, tested here where arithmetic can test it.`,
   anchor: {
