@@ -34,6 +34,7 @@ import { saveLearnerRecord } from '../../lib/learner-records-sync.js';
 import { printDocument, downloadText, sheetFileName } from '../ColoringSheet.jsx';
 import { Shot, ShotSlot, GuideBubble, KidsIcon, kidsAsset, KZ_FOCUS } from './GuideArt.jsx';
 import { TextSizePair } from './KidsReader.jsx';
+import { testLeftOpen, useTestTaking } from '../../lib/somebody-here.js';
 
 export const STORYBOOK_COURSE_KEY = 'kids-storybooks';
 /** How long a page takes to turn; the class comes off the book after it. */
@@ -193,8 +194,9 @@ export default function Storybook({
     };
   }, [full]);
   const [texts, setTexts] = useState({});
-  const [picks, setPicks] = useState({});
+  const [picks, setPicks] = useState(() => testLeftOpen(`story:${book.id}`)?.answers || {});
   const [saved, setSaved] = useState(null);
+  useTestTaking(`story:${book.id}`, picks, book.questions.length, { done: !!saved });
   const [auto, setAuto] = useState(false); // Read to me: verse, caption, next page, on its own
   const autoStarted = useRef(false);
   const phase = useRef(null); // what the device reader is reading for Read to me: 'verse' | 'caption' | null

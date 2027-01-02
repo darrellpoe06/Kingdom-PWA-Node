@@ -43,7 +43,7 @@ import TextSizeControl from './TextSizeControl.jsx';
 import TTSControl from './TTSControl.jsx';
 import { buildLessonArc } from '../lib/lesson-flow.js';
 import { LessonFlowAudience } from './LessonFlow.jsx';
-import { LEARN_LEVELS, DEFAULT_LEVEL, gradeQuiz } from '../lib/learn-framework.js';
+import { LEARN_LEVELS, DEFAULT_LEVEL, gradeQuiz } from '../lib/learn-framework.js'; import { testKey, testLeftOpen, useTestTaking } from '../lib/somebody-here.js';
 import {
   ACADEMY_AUDIENCES, visibleAudiences, canSeeAudience, defaultAudience, getAudience,
   audienceTracks, outcomesFor, trackCompletion, moduleComplete,
@@ -873,9 +873,8 @@ function AssignedPanel({ rows, forMe, onOpen, onRemove, message }) {
 // -----------------------------------------------------------------------------
 function QuizBlock({ module, saved, onRecord, onMarkRead }) {
   const questions = (module.quiz && Array.isArray(module.quiz.questions)) ? module.quiz.questions : [];
-  const [answers, setAnswers] = useState({});
-  const [graded, setGraded] = useState(null);
-
+  const [answers, setAnswers] = useState(() => testLeftOpen(testKey('practice', module.id, questions))?.answers || {}); const [graded, setGraded] = useState(null);
+  useTestTaking(testKey('practice', module.id, questions), answers, questions.length, { done: !!graded });
   if (questions.length === 0) {
     return (
       <div>

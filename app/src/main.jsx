@@ -8,7 +8,8 @@ import { adoptGrantFromUrl } from './lib/cameras.js';
 import { wireChunkHeal } from './lib/chunk-reload-heal.js';
 import { showBootFallback } from './lib/boot-fallback.js';
 import { installGlobalErrorCapture, onRecordedError } from './lib/error-journal.js';
-import { noteTrouble } from './lib/usage-events.js';
+import { noteTakenAway, noteTrouble } from './lib/usage-events.js';
+import { wasItTakenAway } from './lib/somebody-here.js';
 import { initTextSize } from './lib/text-size.js';
 import { wireDatePickerTap } from './lib/date-picker-tap.js';
 import { watchForBoxes } from './lib/speak-anywhere-boot.js';
@@ -94,6 +95,8 @@ watchUse(document, { win: window });
 // handlers can never throw. Wired first so boot-time failures are captured too.
 installGlobalErrorCapture(window);
 onRecordedError(noteTrouble); // which screen it broke on, for whoever runs the app (DR-2536)
+// Did this start take the app away from somebody in a lesson or a test? It must always be zero (DR-2697).
+wasItTakenAway({ tell: noteTakenAway, own: performance.getEntriesByType?.('navigation')[0]?.type === 'reload' });
 
 // Large-print accessibility (WCAG 1.4.4): apply the per-device text-size choice
 // BEFORE React paints, so there is no flash of default text that then jumps.

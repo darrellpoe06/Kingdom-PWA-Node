@@ -38,6 +38,8 @@ import { fetchSchemaHealth, summary as migrationSummary, healthKpiStatus, health
 import { subscribeOpsCommands } from '../lib/ops-commands.js';
 import { fetchLedger } from '../lib/harvest-ledger.js';
 import { normalizeInterconnect, interconnectHeadline } from '../lib/interconnect-loops.js';
+import { kpiSummary, readKpi, whereWords } from '../lib/somebody-here.js';
+import { intakeWords } from '../lib/intake-guard.js';
 import { readErrorJournal, errorJournalSummary, healJournalSummary } from '../lib/error-journal.js';
 import { localWhen } from '../lib/local-when.js';
 
@@ -125,6 +127,7 @@ export default function QualityThroughput() {
   // Refresh button re-renders — so a just-caught error shows without wiring.
   const errs = errorJournalSummary(readErrorJournal());
   const heals = healJournalSummary(readErrorJournal());
+  const here = kpiSummary(readKpi());
   const audit = auditTile(auditArtifact);
   const harvest = harvestTile(ledger);
   const mig = migrations && migrations.status === 'ok' ? migrationSummary(migrations.data) : null;
@@ -223,6 +226,26 @@ export default function QualityThroughput() {
           label={errs.label}
           source="poe-error-journal (localStorage, device-local — boundaries + window capture)"
           metric="errors"
+        />
+        <Metric
+          name="Taken away from somebody in a lesson or a test (this device)"
+          value={
+            here.cut
+              ? `${here.cut} time${here.cut === 1 ? '' : 's'}, and it must be 0 · last: ${localWhen(new Date(here.last.at).toISOString())} · ${whereWords(here.last)} · ${here.last.why}`
+              : 'Never. That is the only good number.'
+          }
+          status={here.status}
+          label={here.cut ? `${here.day} in 24h` : '0'}
+          source="poe-somebody-here-kpi: a start that finds a lesson or a test still open (DR-2697)"
+          metric="taken-away"
+        />
+        <Metric
+          name="Updates that waited for somebody (this device)"
+          value={`${here.waited} waited.${intakeWords() ? ` Right now: ${intakeWords()}.` : ''}`}
+          status="good"
+          label={String(here.waited)}
+          source="poe-somebody-here-kpi and the holds in intake-guard (DR-2697)"
+          metric="updates-waited"
         />
         <Metric
           name="Self-heals (this device)"

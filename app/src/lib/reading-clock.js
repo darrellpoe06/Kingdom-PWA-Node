@@ -7,6 +7,7 @@
 import { useEffect, useRef } from 'react';
 import defaultClient from './supabase.js';
 import { readingReached } from './test-integrity.js';
+import { useLessonOpen } from './somebody-here.js';
 
 export const STILL_WITH_IT_MS = 90000;
 export const TICK_MS = 5000;
@@ -111,6 +112,8 @@ export function startReadingClock({ lessonId, facts, send = sendReading, win = w
 export function useReadingClock(lessonId, { courseKey = null, band = null, words = 0, listening = false, reached = 0, send = sendReading } = {}) {
   const facts = useRef(null);
   facts.current = { courseKey, band, words, listening, reached };
+  // The same open lesson holds the app still: an update never lands on it (DR-2697).
+  useLessonOpen(lessonId, () => facts.current.listening || somethingSpeaks());
   useEffect(() => {
     if (!lessonId || typeof window === 'undefined') return undefined;
     return startReadingClock({ lessonId, facts: () => facts.current, send });

@@ -175,7 +175,7 @@ import PoeTechShowcase from './PoeTechShowcase.jsx'; // DR-1428: a PoeTech subje
 import LessonPeople, { HeardAcross } from './LessonPeople.jsx'; import LessonVideo from './LessonVideo.jsx'; // DR-1448: the lesson's walk-through, when one is recorded
 import { LESSON_DIAGRAMS } from './lesson-diagrams.jsx'; // DR-1611: lesson figures authored outside this file
 import { useReturnToNewLook } from '../lib/use-return-to-new-look.js';
-import { withLevelQuiz } from '../lib/quiz-at-level.js'; import { ALL_TRUE } from '../lib/quiz-all-true.js';
+import { withLevelQuiz } from '../lib/quiz-at-level.js'; import { ALL_TRUE } from '../lib/quiz-all-true.js'; import { testKey, testLeftOpen, useTestTaking } from '../lib/somebody-here.js';
 import LearnStudioPreview, { isLearnStudioOn } from './learn-studio/LearnStudioPreview.jsx'; // the redesigned Learn: owner preview, this device only
 import LessonExperienceDoor, { isExperienceLesson } from './learn-studio/LessonExperienceDoor.jsx'; import { experienceTools } from './learn-studio/LessonExperienceTools.jsx'; // the four-mode look for lessons with their own approved cover; the classic space's own tools travel with it
 
@@ -448,8 +448,8 @@ function MediaList({ module }) {
 // QuizBlock — the per-week check-for-understanding. Real assessment: grades the
 // learner's answers, records the result, and shows the score + explanations.
 export function QuizBlock({ module, saved, onRecord }) {
-  const [answers, setAnswers] = useState({});
-  const [graded, setGraded] = useState(null);
+  const test = testKey('lesson', module.id, module.quiz?.questions); const [answers, setAnswers] = useState(() => testLeftOpen(test)?.answers || {}); // kept through a restart (DR-2697)
+  const [graded, setGraded] = useState(null); useTestTaking(test, answers, module.quiz?.questions?.length || 0, { done: !!graded });
   const [integrity, setIntegrity] = useState(null);
   const firstAnswerAt = React.useRef(null);
   // THE CHECK READS ITS CHOICES TO A LITTLE LEARNER (DR-0431). A pre-K child

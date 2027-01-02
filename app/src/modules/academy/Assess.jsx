@@ -4,6 +4,7 @@ import supabase from '../../lib/supabase.js';
 import { Go, useNav } from './nav.jsx';
 import { Frame } from './Account.jsx';
 import * as L from './lms.js';
+import { testLeftOpen, useTestTaking } from '../../lib/somebody-here.js';
 
 const FOCUS = 'focus:outline focus:outline-2';
 const CREDENTIAL_NOTE = 'A certificate of completion from Poe Properties Academy. It is not an academic credential or a license.';
@@ -15,15 +16,16 @@ const Said = ({ result }) => (
 );
 
 function OneQuiz({ quiz }) {
-  const [answers, setAnswers] = useState({});
+  const [answers, setAnswers] = useState(() => testLeftOpen(`academy:${quiz.id}`)?.answers || {});
   const [said, setSaid] = useState(null);
   const [busy, setBusy] = useState(false);
+  useTestTaking(`academy:${quiz.id}`, answers, quiz.questions.length, { done: !!said?.graded });
   const all = quiz.questions.every((q) => answers[q.id] !== undefined);
   const send = async (e) => {
     e.preventDefault();
     setBusy(true);
     const r = await L.submitQuiz(supabase, quiz.id, answers);
-    setSaid(r.ok ? { ok: r.data.passed, message: `You scored ${r.data.score}%. ${r.data.passed ? 'Passed.' : `${r.data.passPct}% passes.`}` } : r);
+    setSaid(r.ok ? { ok: r.data.passed, graded: true, message: `You scored ${r.data.score}%. ${r.data.passed ? 'Passed.' : `${r.data.passPct}% passes.`}` } : r);
     setBusy(false);
   };
   return (
