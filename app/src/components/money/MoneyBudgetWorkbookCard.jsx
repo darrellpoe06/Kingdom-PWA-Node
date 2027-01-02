@@ -6,7 +6,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { fmt } from '../../lib/format.js';
 import { planFromBudget } from '../../lib/budget-workbook.js';
 import { loadBudgetProposal, clearBudgetProposal } from '../../lib/budget-proposal-handoff.js';
-import { budgetSettings, withPlan, withWorkbookDebts } from '../../lib/household-budget.js';
+import { budgetSettings, withPlan, withPlanGaps, withWorkbookDebts } from '../../lib/household-budget.js';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
 const BTN = `min-h-[44px] px-4 text-[0.75rem] uppercase tracking-wider rounded-full border-2 border-[#1A1815] bg-[#1A1815] text-white hover:bg-[#B85838] hover:border-[#B85838] ${FOCUS}`;
@@ -41,6 +41,7 @@ export default function MoneyBudgetWorkbookCard({ data, setData }) {
       setData((d) => {
         let mp = toWrite.reduce((acc, [k, p]) => withPlan(acc, { month: k, plan: p, who: 'household' }), d.moneyPlan);
         if (prop.parsed.debts.length) mp = withWorkbookDebts(mp, { list: prop.parsed.debts, source: prop.name, who: 'household' });
+        mp = withPlanGaps(mp, { items: plan.left, who: 'household' });
         return { ...d, moneyPlan: mp };
       });
     clearBudgetProposal();
@@ -64,7 +65,7 @@ export default function MoneyBudgetWorkbookCard({ data, setData }) {
       )}
       {plan.left.length > 0 && (
         <div data-testid="hb-workbook-left">
-          <p>{`${plan.left.length} lines (${money(plan.leftTotal)} a month) are unclear, so they are left out of the totals until you choose:`}</p>
+          <p>{`${plan.left.length} lines (${money(plan.leftTotal)} a month) are unclear. If you approve before placing them, they stay out and every month says INCOMPLETE, because planned amounts run short by that much:`}</p>
           <ul className="mt-1 space-y-1">
             {plan.left.map((l) => (
               <li key={l.label} className="flex flex-wrap items-center gap-2">

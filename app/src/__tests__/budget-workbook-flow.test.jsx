@@ -103,3 +103,41 @@ describe('from the Upload card to the household plan', () => {
     expect(loadBudgetProposal()).toBeNull();
   });
 });
+
+describe('a line left out never hides', () => {
+  it('every month says the plan is short until the lines are placed', async () => {
+    const { householdMonth, withPlanGaps } = await import('../lib/household-budget.js');
+    const base = {
+      entities: [{ id: 'e', name: 'Home', type: 'personal' }],
+      accounts: [{ id: 'a', entityId: 'e', name: 'Checking', type: 'checking' }],
+      transactions: [],
+    };
+    const gap = withPlanGaps({}, { items: [{ label: 'Mystery item', monthly: 55 }] });
+    const m = householdMonth({ ...base, moneyPlan: gap }, { month: '2031-03', debts: [], currentDate: new Date(2031, 2, 15) });
+    expect(m.coverage.complete).toBe(false);
+    expect(m.coverage.reasons.join(' ')).toContain('Mystery item');
+    expect(m.coverage.reasons.join(' ')).toContain('55.00 a month');
+    const placed = withPlanGaps(gap, { items: [] });
+    const n = householdMonth({ ...base, moneyPlan: placed }, { month: '2031-03', debts: [], currentDate: new Date(2031, 2, 15) });
+    expect(n.coverage.reasons.join(' ')).not.toContain('Mystery item');
+  });
+  it('approving with a line unplaced records it', () => {
+    saveBudgetProposal(parseBudgetSheets(sheets), { name: 'b.xlsx' });
+    let data = {};
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+    act(() =>
+      root.render(
+        createElement(MoneyBudgetWorkbookCard, {
+          data,
+          setData: (fn) => {
+            data = fn(data);
+          },
+        })
+      )
+    );
+    act(() => q('hb-workbook-approve').click());
+    expect(data.moneyPlan.budget.planGaps.items).toEqual([{ label: 'Mystery item', monthly: 55 }]);
+  });
+});
