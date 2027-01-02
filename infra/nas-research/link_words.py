@@ -52,12 +52,12 @@ YTDLP_DEFAULT = "/volume1/PoeTech/yt-dlp/yt-dlp"
 # Capacity, not a gate (Darrell 2026-10-22: "We wanted all capacity and
 # capabilities"). Four hours holds a whole service; a GB holds its audio many
 # times over. These exist only so one stuck download cannot hold the box.
-MAX_SECONDS = int(os.environ.get("LINK_WORDS_MAX_SECONDS", str(4 * 3600)))
+MAX_SECONDS = int(os.environ.get("LINK_WORDS_MAX_SECONDS", str(12 * 3600)))
 MAX_BYTES = int(os.environ.get("LINK_WORDS_MAX_BYTES", str(1024 * 1024 * 1024)))
 META_TIMEOUT = 120
 FETCH_TIMEOUT = 1800
 BUDGET_SECONDS = int(os.environ.get("LINK_WORDS_BUDGET_SECONDS", "2400"))
-MAX_TEXT = 400000
+MAX_TEXT = 1000000
 # BOTTLENECK GUARD (DR-1202): items run side by side, and when the tower is
 # asleep every one of them lands on the NAS CPU. At most SLOTS transcriptions
 # run on this box at once; the rest WAIT for a slot (inside their budget)

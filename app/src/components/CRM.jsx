@@ -28,6 +28,8 @@ import {
   leadFromInquiry, leadFromPracticeAcquisition, GUARDRAILS,
 } from '../lib/crm-engine.js';
 import { crmLeadsSync, addActivity } from '../lib/crm-sync.js';
+import { triesSync } from '../lib/marketing-tries.js';
+import MarketingTries from './MarketingTries.jsx';
 import {
   OUTREACH_COHORTS, categoriesForCohort, targetsForCategory,
   targetToLead, targetLeadId, TLC_OUTREACH_PROVENANCE,
@@ -48,10 +50,11 @@ function CRM({ inquiries = [], practiceLeads = [], currentUserId = null }) {
   const [showGuardrails, setShowGuardrails] = useState(false);
   const [remoteLeads, setRemoteLeads] = useState([]); // net-new crm_leads (live)
   const [localLeads, setLocalLeads] = useState([]);    // optimistic / signed-out session adds
+  const [tries, setTries] = useState([]); // what we tried, for every business (DR-2687)
   const [form, setForm] = useState(emptyForm());
 
   function emptyForm() {
-    return { name: '', contactMethod: 'email', contactValue: '', source: 'website', sourceDetail: '', notes: '', consentOk: false };
+    return { name: '', contactMethod: 'email', contactValue: '', source: 'website', sourceDetail: '', tryId: '', notes: '', consentOk: false };
   }
 
   // Live subscribe to crm_leads (no-op when signed out — board still shows the
@@ -60,6 +63,8 @@ function CRM({ inquiries = [], practiceLeads = [], currentUserId = null }) {
     const unsub = crmLeadsSync.subscribe((items) => setRemoteLeads(items || []));
     return unsub;
   }, []);
+
+  useEffect(() => triesSync.subscribe((items) => setTries(items || [])), []);
 
   // When the business changes, snap the pipeline to that business's first.
   useEffect(() => {
@@ -124,6 +129,7 @@ function CRM({ inquiries = [], practiceLeads = [], currentUserId = null }) {
       business, pipeline,
       name: form.name, contactMethod: form.contactMethod, contactValue: form.contactValue,
       source: form.source, sourceDetail: form.sourceDetail, notes: form.notes,
+      links: form.tryId ? { tryId: form.tryId } : {},
       consent: { outreachOk: form.consentOk, channels: form.consentOk ? [form.contactMethod] : [], capturedAt: form.consentOk ? new Date().toISOString() : null, note: form.consentOk ? 'Consent recorded at capture' : '' },
     });
     setLocalLeads((prev) => upsert(prev, lead));
@@ -131,6 +137,10 @@ function CRM({ inquiries = [], practiceLeads = [], currentUserId = null }) {
     setForm(emptyForm());
     setShowCapture(false);
   };
+
+  // Which of the things we tried brought them: said by a person, never guessed.
+  const onTry = (lead, tryId) => patchLead(lead, { links: { ...(lead.links || {}), tryId: tryId || null } });
+  const bizTries = tries.filter((t) => t.business === business);
 
   const onDelete = (lead) => {
     if (!confirm(`Remove lead ${lead.name || lead.id}?`)) return;
@@ -208,6 +218,8 @@ function CRM({ inquiries = [], practiceLeads = [], currentUserId = null }) {
             <MetricCell label="Consented" value={`${stats.consented}`} sub="can reach" small />
           </section>
 
+          <MarketingTries business={business} label={biz.label} tries={tries} leads={allLeads} io={triesSync} onSaved={(t) => setTries((prev) => upsert(prev, t))} />
+
           {/* Capture */}
           <section>
             <div className="flex items-baseline justify-between mb-2 pb-2 border-b border-[#1A1815] gap-2 flex-wrap">
@@ -246,6 +258,7 @@ function CRM({ inquiries = [], practiceLeads = [], currentUserId = null }) {
                     <input className="w-full p-2 border border-[#E8E4DC] text-sm bg-[#FAF8F4]" value={form.sourceDetail} onChange={(e) => setForm({ ...form, sourceDetail: e.target.value })} />
                   </div>
                 </div>
+                <WhatBrought tries={bizTries} value={form.tryId} onChange={(tryId) => setForm({ ...form, tryId })} />
                 <div>
                   <label className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Notes (contact-level only — no clinical, no payment)</label>
                   <textarea rows="2" className="w-full p-2 border border-[#E8E4DC] text-sm bg-[#FAF8F4]" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
@@ -303,7 +316,7 @@ function CRM({ inquiries = [], practiceLeads = [], currentUserId = null }) {
               if (leadsInStage.length === 0) return null;
               return (
                 <StageLeads key={sd.key} stage={sd} leads={leadsInStage} pipeline={pipeline}
-                  onMove={onMove} onToggleConsent={onToggleConsent} onDelete={onDelete} />
+                  onMove={onMove} onToggleConsent={onToggleConsent} onDelete={onDelete} tries={bizTries} onTry={onTry} />
               );
             })}
             {pipeLeads.length === 0 && (
@@ -379,7 +392,7 @@ function OutreachDirectory({ existingIds, onAdd }) {
 // One stage's lead list, windowed: the first pageSize leads render, the rest
 // wait behind an honest "Show more" (BooksTransactions' consumer-familiar
 // pattern, sized for cards). Resets when the stage's list identity changes.
-function StageLeads({ stage, leads, pipeline, onMove, onToggleConsent, onDelete }) {
+function StageLeads({ stage, leads, pipeline, onMove, onToggleConsent, onDelete, tries, onTry }) {
   const pageSize = 24;
   const [visibleCount, setVisibleCount] = useState(pageSize);
   useEffect(() => { setVisibleCount(pageSize); }, [pipeline, stage.key]);
@@ -389,7 +402,7 @@ function StageLeads({ stage, leads, pipeline, onMove, onToggleConsent, onDelete 
       <div className={`text-[0.625rem] uppercase tracking-[0.25em] font-semibold mb-1.5 ${stageColor(stage.group)}`}>{stage.label} · {leads.length}</div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {shown.map((lead) => (
-          <LeadCard key={lead.id} lead={lead} pipeline={pipeline} onMove={onMove} onToggleConsent={onToggleConsent} onDelete={onDelete} />
+          <LeadCard key={lead.id} lead={lead} pipeline={pipeline} onMove={onMove} onToggleConsent={onToggleConsent} onDelete={onDelete} tries={tries} onTry={onTry} />
         ))}
       </div>
       {leads.length > visibleCount && (
@@ -402,7 +415,21 @@ function StageLeads({ stage, leads, pipeline, onMove, onToggleConsent, onDelete 
   );
 }
 
-function LeadCard({ lead, pipeline, onMove, onToggleConsent, onDelete }) {
+/** Which of the things we tried brought this person. Not shown until something has been written down. */
+function WhatBrought({ tries, value, onChange }) {
+  if (!tries.length) return null;
+  return (
+    <label className="block text-xs text-[#5A5751]">
+      What brought them?
+      <select className="mt-1 w-full p-2 border border-[#E8E4DC] text-sm bg-[#FAF8F4]" value={value || ''} onChange={(e) => onChange(e.target.value)}>
+        <option value="">We do not know</option>
+        {tries.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function LeadCard({ lead, pipeline, onMove, onToggleConsent, onDelete, tries = [], onTry }) {
   const [open, setOpen] = useState(false);
   const consented = canOutreach(lead);
   const seed = isSeedLead(lead);
@@ -428,6 +455,7 @@ function LeadCard({ lead, pipeline, onMove, onToggleConsent, onDelete }) {
         <div className="mt-2 pt-2 border-t border-[#E8E4DC] space-y-2 text-xs">
           {lead.contactValue && <div><span className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Contact</span><div style={{ fontFamily: '"Fraunces", serif' }}>{lead.contactValue} · {lead.contactMethod}</div></div>}
           {lead.notes && <div><span className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Notes</span><div style={{ fontFamily: '"Fraunces", serif' }}>{lead.notes}</div></div>}
+          {lead.remoteUuid && onTry && <WhatBrought tries={tries} value={lead.links && lead.links.tryId} onChange={(id) => onTry(lead, id)} />}
           {!consented && reason && <div className="text-[0.6875rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>{reason}</div>}
           <div className="flex flex-wrap gap-1.5 pt-1">
             <button type="button" onClick={() => onToggleConsent(lead)} className="text-[0.625rem] uppercase tracking-wider px-2 py-1.5 border border-[#E8E4DC] hover:border-[#5A6E3D]">{consented ? 'Revoke consent' : 'Record consent'}</button>
@@ -457,6 +485,7 @@ function toPatchRow(patch) {
   if ('consent' in patch) row.consent = patch.consent;
   if ('nurtureStep' in patch) row.nurture_step = patch.nurtureStep;
   if ('notes' in patch) row.notes = patch.notes;
+  if ('links' in patch) row.links = patch.links;
   return row;
 }
 
