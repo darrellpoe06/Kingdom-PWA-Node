@@ -101,6 +101,26 @@ export function withPlan(moneyPlan, { month = null, plan, who = null, now = new 
   return { ...mp, budget: b, updatedAt: now };
 }
 
+/** Record the workbook lines the household has not placed yet, so every month says its plan is short by them. An empty list clears it. */
+export function withPlanGaps(moneyPlan, { items, who = null, now = new Date().toISOString() }) {
+  const mp = moneyPlan || {};
+  const b = { ...emptyBudget(), ...(mp.budget || {}) };
+  b.planGaps = { items: items.map((i) => ({ label: i.label, monthly: i.monthly })), savedAt: now };
+  b.updatedAt = now;
+  b.approvedBy = who || b.approvedBy;
+  return { ...mp, budget: b, updatedAt: now };
+}
+
+/** Keep the workbook's own debt list with the plan (its estimates, labelled as such); it is never added to the ledger's debts. */
+export function withWorkbookDebts(moneyPlan, { list, source = '', who = null, now = new Date().toISOString() }) {
+  const mp = moneyPlan || {};
+  const b = { ...emptyBudget(), ...(mp.budget || {}) };
+  b.debtList = { items: list.map((d) => ({ label: d.label, opening: d.opening, rate: d.rate, regular: d.regular })), source, savedAt: now };
+  b.updatedAt = now;
+  b.approvedBy = who || b.approvedBy;
+  return { ...mp, budget: b, updatedAt: now };
+}
+
 // Which entity type an account belongs to: 'household' | 'business' | 'excluded' | 'unknown'.
 export function accountScopeOf(account, entities, settings) {
   const chosen = settings.accountScope && settings.accountScope[account.id];
@@ -293,6 +313,11 @@ export function householdMonth(data, { month, debts = [], currentDate = new Date
   if (missing.length) reasons.push(`No records this month for: ${missing.join(', ')}.`);
   if (out.unclassified.rows.length) reasons.push(`${out.unclassified.rows.length} rows are not classified yet.`);
   if (out.setAside.unmatched.length) reasons.push(`${out.setAside.unmatched.length} transfers have no matching account.`);
+  const gaps = (settings.planGaps && settings.planGaps.items) || [];
+  if (gaps.length) {
+    const total = Math.round(gaps.reduce((a, g) => a + (Number(g.monthly) || 0), 0) * 100) / 100;
+    reasons.push(`The saved plan leaves out ${gaps.length} workbook line${gaps.length === 1 ? '' : 's'} not yet placed (${gaps.map((g) => g.label).join(', ')}; ${total.toFixed(2)} a month), so planned amounts run short.`);
+  }
   if (outdated.length) reasons.push(`Bank balance outdated or never checked: ${outdated.map((o) => o.account).join(', ')}.`);
   out.coverage = { complete: reasons.length === 0, reasons, missingAccounts: missing, outdatedBalances: outdated, rowsThisMonth: rowsIn.length };
   out.scope = {
