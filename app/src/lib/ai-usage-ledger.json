@@ -14924,6 +14924,96 @@
       "notes": ""
     },
     {
+      "id": "2027-01-02-the-whole-of-what-was-sent",
+      "date": "2027-01-02",
+      "task": "A lesson is made from the whole of what was sent",
+      "drs": [
+        "DR-2684"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
+      "id": "2027-01-02-l682-to-the-end",
+      "date": "2027-01-02",
+      "task": "Lesson 682 taught to the end of the video",
+      "drs": [
+        "DR-2685"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
+      "id": "2027-01-02-l682-opens-whole",
+      "date": "2027-01-02",
+      "task": "Lesson 682 opens whole",
+      "drs": [
+        "DR-2686"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
+      "id": "2027-01-02-what-we-tried",
+      "date": "2027-01-02",
+      "task": "What we tried to bring people in, and what came of it",
+      "drs": [
+        "DR-2687"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
+      "id": "2027-01-02-read-first-on-the-screens",
+      "date": "2027-01-02",
+      "task": "A decision is read first on the screens too, and nothing goes without a yes",
+      "drs": [
+        "DR-2688"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
+      "id": "2027-01-02-l703",
+      "date": "2027-01-02",
+      "task": "L703, Take Forth the Precious From the Vile",
+      "drs": [
+        "DR-2681"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll367",
       "date": "2026-12-07",
       "task": "L367 A Just Weight Is His Delight: a Living Lesson from a forwarded markets newsletter (prediction-market insider trading)",
