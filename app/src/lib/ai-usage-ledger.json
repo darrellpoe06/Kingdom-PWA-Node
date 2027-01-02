@@ -13097,6 +13097,21 @@
       "notes": "8 rings died at the tailnet join; DR-1431 shape applied to the bell"
     },
     {
+      "id": "l711-add-thou-not-unto-his-words",
+      "date": "2027-01-02",
+      "task": "Living Lesson L711 from an app row (Hebrew and digit-sum reel)",
+      "drs": [
+        "DR-2695"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "every-picture-seen-2026-12-24",
       "date": "2026-12-24",
       "task": "Every NAS picture can be seen, found and made the front picture",

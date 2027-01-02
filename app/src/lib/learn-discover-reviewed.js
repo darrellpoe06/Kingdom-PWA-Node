@@ -156,6 +156,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // L711 — Add Thou Not Unto His Words: every tongue real, the sums of digits weighed (DR-2695)
+    'll711-',
     // L709 (DR-2693): meditate day and night, then do; the imagination brought captive
     'll709-',
     // L700 (DR-2677): one Lord in every book, His kingdom not of this world, and the sword
