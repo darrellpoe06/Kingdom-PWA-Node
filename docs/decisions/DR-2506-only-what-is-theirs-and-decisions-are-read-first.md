@@ -53,7 +53,7 @@ What was decided before, and how it stands:
 | When it fails: it names the table, the person and the space | proven with a hole | closed |
 | Who watches it: every release | wired with the practice people | closed |
 | Signed in as them: ten kinds of people | tried on every table | closed |
-| A decision changed in the app's code, not the database | the check reads the database's rules only | open: the same for screens; re-review: 2027-01-04 |
+| A decision changed in the app's code, not the database | the check reads the database's rules only | closed 2027-01-02: the screens too (DR-2677) |
 
 ## Verification
 
