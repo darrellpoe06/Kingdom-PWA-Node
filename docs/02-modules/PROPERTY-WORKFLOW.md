@@ -17,6 +17,10 @@ Who does each step, where in the app, what it writes, and what reads it next. On
 | 11. What the team did | Owner only | People | reads the same clock, by person | who is on call, a worker or a manager (DR-2289) | With DR-2265 |
 | 12. Notes | Everyone on the home | History | `tenancy_notes`, with "family only" | the home's history | Working |
 
+## In the app
+
+The same map is in Poe Properties: "How it works" beside the tabs, and a line at the top of each page (`how-it-works.js`, DR-2701). Who hears a message is read live in Messages. A tab or a bell with no line there fails the build.
+
 ## Who manages whom
 
 - **The owner** invites managers and workers, sets what each may do with check marks, changes them later, and takes access away. Taking it away ends it at once (DR-2222).

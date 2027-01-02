@@ -9,29 +9,32 @@ import { doorReady } from '../../lib/push-stays.js';
 import { useVapidPublicKey } from '../../lib/push-key.js';
 
 const KEY = 'poe-properties-ring-answered';
-const answered = () => {
+const OFFICE = 'poe-properties-office-ring-answered'; // ours and a tenant's are two questions
+const answered = (key) => {
   try {
-    return Boolean(window.localStorage.getItem(KEY));
+    return Boolean(window.localStorage.getItem(key));
   } catch {
     return false;
   }
 };
-const keepAnswer = (said) => {
+const keepAnswer = (key, said) => {
   try {
-    window.localStorage.setItem(KEY, said);
+    window.localStorage.setItem(key, said);
   } catch {
     /* a private window: asked again next visit */
   }
 };
 
-export default function RingMyPhone({ status = pushStatus, Control = PushNotifications, vapidPublicKey }) {
+export default function RingMyPhone({ status = pushStatus, Control = PushNotifications, vapidPublicKey, office = false }) {
+  const kept = office ? OFFICE : KEY;
+  const who = office ? 'a tenant writes' : 'we write to you';
   const key = useVapidPublicKey({ skip: vapidPublicKey !== undefined });
   const works = Boolean(vapidPublicKey === undefined ? key : vapidPublicKey);
   const [ask, setAsk] = useState(false);
   const [rings, setRings] = useState(false);
   useEffect(() => {
     let here = true;
-    if (works && !answered())
+    if (works && !answered(kept))
       doorReady()
         .then((registration) => status({ registration }))
         .then(
@@ -41,23 +44,23 @@ export default function RingMyPhone({ status = pushStatus, Control = PushNotific
     return () => {
       here = false;
     };
-  }, [works, status]);
+  }, [works, status, kept]);
   if (rings)
     return (
       <p role="status" className="text-sm text-[#1A1815] mb-2" data-testid="ring-on">
-        Done. This phone will ring when we write to you.
+        Done. This phone will ring when {who}.
       </p>
     );
   if (!ask) return null;
   return (
     <div className="mb-3 border border-[#E8E4DC] p-3" data-testid="ring-my-phone">
-      <p className="text-sm text-[#1A1815] mb-2">Want this phone to ring when we write to you? It costs nothing, and you can turn it off any time.</p>
+      <p className="text-sm text-[#1A1815] mb-2">Want this phone to ring when {who}? It costs nothing, and you can turn it off any time.</p>
       <Control
         topic="message"
         prompt="Only for messages meant for you."
         onChange={(r) => {
           if (!r?.ok) return;
-          keepAnswer('yes');
+          keepAnswer(kept, 'yes');
           setRings(true);
         }}
       />
@@ -65,7 +68,7 @@ export default function RingMyPhone({ status = pushStatus, Control = PushNotific
         type="button"
         className="underline text-sm min-h-[44px] text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
         onClick={() => {
-          keepAnswer('no');
+          keepAnswer(kept, 'no');
           setAsk(false);
         }}
       >

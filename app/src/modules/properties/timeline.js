@@ -39,8 +39,9 @@ const ms = (value) => {
   return Number.isFinite(t) ? t : null;
 };
 
+// A plain day ("2026-10-31") is that day everywhere: read as midnight in London it showed here as the day before (DR-2705).
 const iso = (value) => {
-  const t = ms(value);
+  const t = ms(/^\d{4}-\d{2}-\d{2}$/.test(String(value ?? '')) ? `${value}T12:00:00Z` : value);
   return t === null ? null : new Date(t).toISOString();
 };
 
@@ -58,10 +59,19 @@ export function hasEnded(tenancy = {}, all = []) {
   return (all || []).some((o) => o && o.id !== tenancy.id && o.rental_ref === tenancy.rental_ref && o.instance_id === tenancy.instance_id && ms(o.lease_start) !== null && ms(o.lease_start) >= endMs - TURN_GRACE_MS);
 }
 
+/** The home's own record, with nobody on it. */
+export const isEmptyHome = (t = {}) =>
+  t.status === 'pending' && !t.tenant_user_id && !['tenant_name', 'tenant_email', 'tenant_phone'].some((k) => String(t[k] ?? '').trim());
+
+/** When a tenancy began, as well as the record can say: the lease, else the day somebody was first on it, else the day it was written. */
+const began = (t) => ms(t.lease_start) ?? ms(t.tenant_from) ?? ms(t.created_at);
+
 /** The human label for a tenancy chapter — never blank, never invented. */
 export function tenancyLabel(tenancy = {}) {
   const name = String(tenancy.tenant_name ?? '').trim();
   if (name) return name;
+  // The empty home's own record, kept so work and words have a place before anybody moves in (DR-0870). Not a household.
+  if (isEmptyHome(tenancy)) return 'Nobody living here';
   // A subsidised door whose household is genuinely unnamed in the record (the
   // 1003 Koehn case) must not be labelled "Unknown" as though something were
   // lost — nothing was recorded to lose.
@@ -172,8 +182,8 @@ export function buildPropertyTimeline({ tenancies = [], events = [], photos = []
 
   // Tenancies newest-first by start, so chapter order matches the stream.
   const chapters = [...tenancies].sort((a, b) => {
-    const am = ms(a.lease_start);
-    const bm = ms(b.lease_start);
+    const am = began(a);
+    const bm = began(b);
     if (am === null && bm === null) return String(a.id).localeCompare(String(b.id));
     if (am === null) return 1;
     if (bm === null) return -1;
@@ -183,9 +193,13 @@ export function buildPropertyTimeline({ tenancies = [], events = [], photos = []
   const byTenancy = new Map(chapters.map((t) => [t.id, []]));
   const unanchored = [];
   for (const e of stream) {
-    if (e.tenancyId && byTenancy.has(e.tenancyId)) byTenancy.get(e.tenancyId).push(e);
+    // On this tenancy, and from the day the home was theirs (0306). What was written on the record before them is the home's (DR-2705).
+    const t = e.tenancyId ? chapters.find((c) => c.id === e.tenancyId) : null;
+    const from = t && !isEmptyHome(t) && e.kind !== 'move-in' && e.kind !== 'photo' ? ms(t.tenant_from) : null;
+    if (t && (from === null || e.ms === null || !Number.isFinite(e.ms) || e.ms >= from)) byTenancy.get(t.id).push(e);
     else unanchored.push(e);
   }
+  const taken = new Set();
 
   const out = [];
   for (let i = 0; i < chapters.length; i += 1) {
@@ -194,7 +208,7 @@ export function buildPropertyTimeline({ tenancies = [], events = [], photos = []
 
     // The turn sits between this tenancy's start and the previous one's end.
     // An event with no tenancy of its own falls in the gap it happened in.
-    const startMs = ms(t.lease_start);
+    const startMs = began(t);
     const priorEndMs = next ? ms(next.lease_end) : null;
     // The window is the gap, WIDENED BY A GRACE PERIOD at both ends. A move-out
     // condition set is shot in the days BEFORE the lease ends and a move-in set
@@ -205,11 +219,16 @@ export function buildPropertyTimeline({ tenancies = [], events = [], photos = []
     const lo = priorEndMs === null ? null : priorEndMs - TURN_GRACE_MS;
     const hi = startMs === null ? null : startMs + TURN_GRACE_MS;
     const inTurn = unanchored.filter((e) => {
-      if (e.ms === null) return false;
+      if (e.ms === null || taken.has(e)) return false;
       if (hi !== null && e.ms > hi) return false;
       if (lo !== null && e.ms < lo) return false;
       return true;
     });
+    // Written on the home itself while they lived there: it is in their time, so it is under their name (DR-2705).
+    const leftMs = hasEnded(t, tenancies) ? ms(t.lease_end) : Infinity;
+    const during =
+      hi === null || leftMs === null ? [] : unanchored.filter((e) => Number.isFinite(e.ms) && !taken.has(e) && e.ms > hi && e.ms <= leftMs + TURN_GRACE_MS);
+    for (const e of [...inTurn, ...during]) taken.add(e);
 
     out.push({
       type: 'tenancy',
@@ -218,8 +237,9 @@ export function buildPropertyTimeline({ tenancies = [], events = [], photos = []
       movedIn: iso(t.lease_start),
       movedOut: hasEnded(t, tenancies) ? iso(t.lease_end) : null,
       current: !hasEnded(t, tenancies),
-      undated: startMs === null,
-      events: byTenancy.get(t.id) ?? [],
+      undated: ms(t.lease_start) === null,
+      empty: isEmptyHome(t),
+      events: [...(byTenancy.get(t.id) ?? []), ...during].sort(newestFirstCmp),
     });
 
     if (inTurn.length > 0) {
@@ -228,7 +248,7 @@ export function buildPropertyTimeline({ tenancies = [], events = [], photos = []
         after: next ? tenancyLabel(next) : null,
         before: tenancyLabel(t),
         from: priorEndMs === null ? null : iso(next.lease_end),
-        to: startMs === null ? null : iso(t.lease_start),
+        to: startMs === null ? null : iso(t.lease_start) ?? new Date(startMs).toISOString(),
         events: inTurn.sort(newestFirstCmp),
         photos: inTurn.filter((e) => e.kind === 'photo').length,
       });
@@ -237,8 +257,8 @@ export function buildPropertyTimeline({ tenancies = [], events = [], photos = []
 
   // Anything that landed in no chapter and no turn is still shown — dropping an
   // event silently would make the timeline lie about being complete.
-  const placed = new Set(out.flatMap((c) => c.events.map((e) => e.id)));
-  const orphans = stream.filter((e) => !placed.has(e.id));
+  const placed = new Set(out.flatMap((c) => c.events)); // the thing itself: a job and its closing share an id
+  const orphans = stream.filter((e) => !placed.has(e));
   if (orphans.length > 0) {
     out.push({
       type: 'unplaced',

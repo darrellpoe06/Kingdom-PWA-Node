@@ -129,7 +129,8 @@ describe('ChurchCalendarPlanning', () => {
     mount({ events: [...fromAnnounced(C.announcedEvents), ev('Fixture A', '2025-12-05', { place: 'Sanctuary' })] });
     const t = q('church-calendar-past').textContent;
     expect(t).toMatch(/Fixture AHeld Dec 5, 2025 \(last year\) · Sanctuary/);
-    expect(t).toMatch(/would be around Saturday, December 5, 2026\. It is not on this year’s calendar unless it is listed above\./);
+    expect(t).toMatch(/It is not planned for this year unless it is on the calendar above\./);
+    expect(t).not.toMatch(/would be|coming again/);
     expect(t).not.toMatch(/will be|is coming|expect it/i);
     expect(q('church-calendar-years').textContent).toBe('Dated events on record: 2026 (2), 2025 (1).');
   });

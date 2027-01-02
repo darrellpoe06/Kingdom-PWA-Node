@@ -37,6 +37,8 @@ import CalendarRecord from './CalendarRecord.jsx';
 import CalendarThing from './CalendarThing.jsx';
 import SendToEverybody from './SendToEverybody.jsx';
 import ComesAround from './ComesAround.jsx';
+import WaitingForTheOffice from './WaitingForTheOffice.jsx';
+import { useSwipe } from '../../lib/swipe.js';
 import ServiceParts, { isService } from './ServiceParts.jsx';
 import { FlyersView, HoursView, ListView, MonthView, TimelineView } from './CalendarViews.jsx';
 
@@ -188,6 +190,7 @@ export default function LiveCalendar({
     ministryName(a).localeCompare(ministryName(b))
   );
   const office = community && signedIn ? places.find((p) => p.all && p.kind === 'church') : null;
+  const overseen = community && signedIn ? places.find((p) => p.oversees && p.kind === 'church') : null;
   const spots = places.filter((p) => !pick.apps.length || pick.apps.includes(appOfPlace(p)));
   const twoOfOne = new Set(spots.map(appOfPlace)).size < spots.length;
 
@@ -198,6 +201,7 @@ export default function LiveCalendar({
     else if (view === 'month') setDay(stepDay('month', day, dir));
     else setDay(addDays(day, (STEP[view] || LIST_DAYS) * dir));
   };
+  const swipe = useSwipe(move);
   const words =
     view === 'timeline'
       ? rangeWords(scale, day)
@@ -272,6 +276,7 @@ export default function LiveCalendar({
           }}
         />
       )}
+      {overseen && <WaitingForTheOffice instance={overseen.instance} today={today} io={io} onDone={again} />}
       {office && got.at === 'ok' && <SendToEverybody instance={office.instance} flyers={flyersToSend(all, today)} today={today} />}
       <div className="flex flex-wrap gap-2" role="group" aria-label="How to look at it">
         {Object.entries(VIEWS)
@@ -447,6 +452,7 @@ export default function LiveCalendar({
           onOff={off}
           onGone={gone}
           onBare={bare}
+          know={overseen && open.kind === 'church-event' ? io.howWeKnow : null}
           onChange={
             mayAdd.length || open.mine
               ? (o) => {
@@ -457,52 +463,55 @@ export default function LiveCalendar({
           }
         />
       )}
-      {got.at !== 'loading' && view === 'month' && (
-        <MonthView
-          list={list}
-          day={day}
-          today={today}
-          onDay={(k) => {
-            setDay(k);
-            setOpen(null);
-          }}
-          onPick={setOpen}
-        />
-      )}
-      {community && got.at === 'ok' && view === 'month' && day.slice(0, 7) >= today.slice(0, 7) && (
-        <ComesAround month={day.slice(0, 7)} now={all} read={io.readCommunity} onGone={office ? gone : null} />
-      )}
-      {got.at !== 'loading' && STEP[view] && (
-        <HoursView
-          list={list}
-          look={view}
-          day={day}
-          today={today}
-          clock={clockNow()}
-          onPick={setOpen}
-          onDay={(k) => {
-            setDay(k);
-            setOpen(null);
-          }}
-        />
-      )}
-      {got.at !== 'loading' && view === 'flyers' && <FlyersView list={list} today={today} onPick={setOpen} />}
-      {got.at !== 'loading' && view === 'list' && <ListView list={list} from={range.from} to={range.to} onPick={setOpen} />}
-      {got.at !== 'loading' && view === 'timeline' && (
-        <TimelineView
-          list={list}
-          scale={scale}
-          day={day}
-          today={today}
-          clock={clockNow()}
-          onPick={setOpen}
-          onDay={(k) => {
-            setScale('day');
-            setDay(k);
-            setOpen(null);
-          }}
-        />
-      )}
+      {/* Swiped left it goes to what is next, right to what was before, as the arrows do. */}
+      <div {...swipe} data-testid="calendar-swipe" className="space-y-4">
+        {got.at !== 'loading' && view === 'month' && (
+          <MonthView
+            list={list}
+            day={day}
+            today={today}
+            onDay={(k) => {
+              setDay(k);
+              setOpen(null);
+            }}
+            onPick={setOpen}
+          />
+        )}
+        {community && got.at === 'ok' && view === 'month' && day.slice(0, 7) >= today.slice(0, 7) && (
+          <ComesAround month={day.slice(0, 7)} now={all} read={io.readCommunity} onGone={office ? gone : null} onOnce={overseen ? io.oneTime : null} />
+        )}
+        {got.at !== 'loading' && STEP[view] && (
+          <HoursView
+            list={list}
+            look={view}
+            day={day}
+            today={today}
+            clock={clockNow()}
+            onPick={setOpen}
+            onDay={(k) => {
+              setDay(k);
+              setOpen(null);
+            }}
+          />
+        )}
+        {got.at !== 'loading' && view === 'flyers' && <FlyersView list={list} today={today} onPick={setOpen} />}
+        {got.at !== 'loading' && view === 'list' && <ListView list={list} from={range.from} to={range.to} onPick={setOpen} />}
+        {got.at !== 'loading' && view === 'timeline' && (
+          <TimelineView
+            list={list}
+            scale={scale}
+            day={day}
+            today={today}
+            clock={clockNow()}
+            onPick={setOpen}
+            onDay={(k) => {
+              setScale('day');
+              setDay(k);
+              setOpen(null);
+            }}
+          />
+        )}
+      </div>
       {/* One day, looked at by itself: the service is opened up, part by part. */}
       {got.at !== 'loading' &&
         !open &&

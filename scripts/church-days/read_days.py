@@ -14,6 +14,11 @@ comes from where the square stands and never from a digit misread.
 What a flyer's picture cannot say plainly is in known.json, read by eye, by the
 picture's own name. A flyer nobody can date is named and left off: a day is
 never guessed.
+
+A flyer is a plan (DR-2698). The office may make one only to have it ready. So
+what comes from a flyer alone, for a day still to come, goes out marked
+"sure": false, and waits for the office to agree to it. What the church prints
+on its own month is agreed already. What is past is only what the flyer said.
 """
 
 import argparse
@@ -331,18 +336,23 @@ def read_month(data, year, month):
     return out
 
 
-def flyer_day(text, name, today):
-    """The day a flyer is for, when it says one and its weekday agrees. (day, time) or (None, '')."""
+def other_years(day):
+    """The other years near it when the same date falls on the same weekday: why a weekday alone proves no year."""
+    return [
+        y
+        for y in range(day.year - 11, day.year)
+        if not (day.month == 2 and day.day == 29 and not calendar.isleap(y))
+        and dt.date(y, day.month, day.day).weekday() == day.weekday()
+    ]
+
+
+def flyer_day(text, name, today, past=False):
+    """The day a flyer is for, when it says one and nothing on it disagrees: (day, time, how we know). (None, '', '') when not.
+
+    `past`: it stands on the page of what has been, so no day of it is still to come.
+    """
     when = re.search(TIME, text, re.IGNORECASE)
     when = clock(when.group(0)) if when else ""
-    m = re.search(r"(?:^|[-_])(\d{2})(\d{2})(20\d{2})(?=[-_.]|$)", name)
-    if m and 1 <= int(m.group(1)) <= 12:
-        try:
-            return dt.date(
-                int(m.group(3)), int(m.group(1)), int(m.group(2))
-            ).isoformat(), when
-        except ValueError:
-            pass
     flat = " ".join(text.split())
     hit = re.search(
         r"(?:(SUN|MON|TUES|WEDNES|THURS|FRI|SATUR)DAY\W{0,4})?\b("
@@ -351,24 +361,62 @@ def flyer_day(text, name, today):
         flat,
         re.IGNORECASE,
     )
-    if not hit:
-        return None, when
-    month, number = MONTHS.index(hit.group(2).lower()), int(hit.group(3))
     week = ["MON", "TUES", "WEDNES", "THURS", "FRI", "SATUR", "SUN"]
-    years = (
-        [int(hit.group(4))]
-        if hit.group(4)
-        else [today.year, today.year + 1, today.year - 1]
-    )
-    for y in years:
+
+    def agrees(d):
+        """What is printed on it says the same day."""
+        return not hit or (
+            (MONTHS.index(hit.group(2).lower()), int(hit.group(3))) == (d.month, d.day)
+            and (not hit.group(1) or week[d.weekday()] == hit.group(1).upper())
+            and (not hit.group(4) or int(hit.group(4)) == d.year)
+        )
+
+    m = re.search(r"(?:^|[-_])(\d{2})(\d{2})(20\d{2})(?=[-_.]|$)", name)
+    if m and 1 <= int(m.group(1)) <= 12:
+        try:
+            d = dt.date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
+        except ValueError:
+            d = None
+        if d and agrees(d):
+            return d.isoformat(), when, "The picture's own name has the whole date."
+        if d:
+            return None, when, ""  # its name and its words say two different days
+    if not hit:
+        return None, when, ""
+    month, number = MONTHS.index(hit.group(2).lower()), int(hit.group(3))
+    if hit.group(4):
+        try:
+            d = dt.date(int(hit.group(4)), month, number)
+        except ValueError:
+            return None, when, ""
+        return (
+            (d.isoformat(), when, "The year is printed on it.")
+            if agrees(d)
+            else (None, when, "")
+        )
+    # With no year printed, the weekday has to say which one it is, and it is the one nearest to now.
+    fits = []
+    for y in range(today.year - 3, today.year + 2):
         try:
             d = dt.date(y, month, number)
         except ValueError:
             continue
-        # With no year printed, the weekday has to say which one it is.
-        if hit.group(4) or (hit.group(1) and week[d.weekday()] == hit.group(1).upper()):
-            return d.isoformat(), when
-    return None, when
+        if (
+            hit.group(1)
+            and agrees(d)
+            and (d < today if past else d <= today + dt.timedelta(days=300))
+        ):
+            fits.append(d)
+    if not fits:
+        return None, when, ""
+    d = min(fits, key=lambda x: abs((x - today).days))
+    same = [str(y) for y in other_years(d)]
+    return (
+        d.isoformat(),
+        when,
+        f"No year is printed on it. {calendar.month_name[month]} {number} is a {calendar.day_name[d.weekday()]} in {d.year}"
+        + (f", and was in {' and '.join(same)} too." if same else "."),
+    )
 
 
 def flyer_name(path):
@@ -544,9 +592,25 @@ def put_together(events, seen=None):
         for k in ("time", "place", "note", "picture", "last"):
             if e.get(k) and not twin.get(k):
                 twin[k] = e[k]
+        # Told by the church's own month as well as by a flyer: the month settles it.
+        if "sure" in twin and "sure" not in e:
+            del twin["sure"]
+            twin["proof"] = e.get("proof", "")
+            twin["found_in"] = e.get("found_in", twin.get("found_in"))
     for e in out:
         e["key"] = key_of(e)
     return out
+
+
+def a_plan(e, today):
+    """From a flyer alone, for a day still to come: the office has to agree to it first."""
+    if e["day"] >= today.isoformat():
+        e["sure"] = False
+        e["proof"] = (
+            "It comes from a flyer, and the church's own month does not have it. "
+            + (e.get("proof") or "")
+        ).strip()
+    return e
 
 
 def known():
@@ -576,6 +640,7 @@ def read_site(today):
                 dict(
                     e,
                     found_in=f"the church calendar for {calendar.month_name[month]} {year}",
+                    proof=f"The church printed it on its own calendar for {calendar.month_name[month]} {year}.",
                 )
                 for e in found
             ]
@@ -600,23 +665,29 @@ def read_site(today):
             except FAULTS as e:
                 trouble.append(f"{name}: {e}")
                 continue
-            day, when = flyer_day(text, name, today)
+            day, when, proof = flyer_day(
+                text, name, today, past=page.startswith("/previous")
+            )
             if day:
                 events.append(
-                    {
-                        "title": flyer_name(p),
-                        "day": day,
-                        "time": when,
-                        "place": "",
-                        "picture": p,
-                        "found_in": "its flyer",
-                    }
+                    a_plan(
+                        {
+                            "title": flyer_name(p),
+                            "day": day,
+                            "time": when,
+                            "place": "",
+                            "picture": p,
+                            "found_in": "its flyer",
+                            "proof": proof,
+                        },
+                        today,
+                    )
                 )
             else:
                 not_dated.append(name)
     for f in told["flyers"].values():
         if f.get("day"):
-            events.append(dict(f, found_in="its flyer"))
+            events.append(a_plan(dict(f, found_in="its flyer"), today))
     events += [
         dict(e, found_in=e.get("found_in", "the church calendar")) for e in told["days"]
     ]
@@ -684,14 +755,40 @@ def selftest():
         ("2026-12-20", "Hospitality meeting", "12:30 PM"),
     ], third
     now = dt.date(2026, 12, 31)
-    assert flyer_day(
-        "THURSDAY, DECEMBER : 31ST 10:30 PM", "new-year-s-eve-2.jpg", now
-    ) == ("2026-12-31", "10:30 PM")
+    assert flyer_day("THURSDAY, DECEMBER : 31ST 10:30 PM", "new-year-s-eve-2.jpg", now)[
+        :2
+    ] == ("2026-12-31", "10:30 PM")
     assert flyer_day("JOIN US JULY 4TH", "x.jpg", now)[0] is None, (
         "no year and no weekday is not a day"
     )
     assert flyer_day("FRIDAY, JULY 4TH", "x.jpg", now)[0] == "2025-07-04"
     assert flyer_day("", "battle-cry-sunday-11092025-x.jpg", now)[0] == "2025-11-09"
+    # The same weekday comes round again: January 3 was a Sunday in 2021, and is one in 2027. That is said, never taken for proof.
+    old = flyer_day("FREE HAIRCUTS SUNDAY, JANUARY 3RD 12:30 PM", "x.jpg", now)
+    assert old[0] == "2027-01-03" and "2021" in old[2], old
+    assert flyer_day("SUNDAY, JANUARY 3RD", "x.jpg", now, past=True)[0] is None, (
+        "what stands with what has been is never still to come"
+    )
+    assert flyer_day("SUNDAY, NOVEMBER 9TH", "x-11102025-.jpg", now)[0] is None, (
+        "its name and its words disagree"
+    )
+    assert flyer_day("FRIDAY, JULY 4TH, 2026", "x.jpg", now)[0] is None, (
+        "July 4, 2026 was a Saturday"
+    )
+    plan = a_plan(
+        {"title": "Chess Night", "day": "2027-01-22", "picture": "/uploads/c.jpg"}, now
+    )
+    assert plan["sure"] is False, "a flyer alone is a plan"
+    assert "sure" not in a_plan({"title": "Was", "day": "2026-12-01"}, now)
+    both = put_together(
+        [
+            dict(plan),
+            {"title": "Chess Night", "day": "2027-01-22", "proof": "printed"},
+        ]
+    )
+    assert len(both) == 1 and "sure" not in both[0] and both[0]["picture"], (
+        "the church's own month settles it"
+    )
     one = put_together(
         [
             {

@@ -161,6 +161,7 @@ export function readThing(raw = {}) {
     community: raw.community === true,
     asked: raw.asked === true,
     off: raw.off === true,
+    once: raw.once === true, // somebody said it was a one-off (0514)
     stuck: raw.stuck === true,
     me: raw.me === true,
     waiting: raw._waiting === true,
