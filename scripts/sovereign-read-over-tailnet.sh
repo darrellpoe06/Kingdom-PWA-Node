@@ -387,6 +387,11 @@ elif [ "$MODE" = "accounts" ]; then
   D=/volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-church-archive
   git -C /volume1/PoeTech/repos/Kingdom-PWA-Node log -1 --format='%h %cd' 2>&1 | head -1; grep -c -- '--cpus' $D/install.sh
   ls -la --time-style=full-iso $D/state; tail -25 $D/state/church-archive.out | cut -c1-240; docker ps --format '{{.Names}} {{.Status}}' 2>/dev/null | grep -i -E 'church|archive'; date
+  psql_q "SELECT 'functions live: '||count(*) FROM pg_proc WHERE proname IN ('church_already_here','church_say_two_people','account_been_here','ask_been_here','say_been_here')"
+  psql_q "SELECT 'tables: '||coalesce(to_regclass('public.church_two_people')::text,'-')||' '||coalesce(to_regclass('public.account_asked')::text,'-')"
+  psql_q "SELECT 'been-here service only: '||bool_and(NOT has_function_privilege('authenticated',oid,'execute'))::text FROM pg_proc WHERE proname='account_been_here'"
+  psql_q "SELECT 'accounts '||count(*)||', google '||count(*) FILTER (WHERE EXISTS (SELECT 1 FROM auth.identities i WHERE i.user_id=u.id AND i.provider='google')) FROM auth.users u WHERE email NOT LIKE '%@joined.poetech.us'"
+  psql_q "SELECT 'asked so far: '||count(*) FROM public.account_asked"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
