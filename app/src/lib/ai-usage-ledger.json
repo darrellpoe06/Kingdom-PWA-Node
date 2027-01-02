@@ -4054,6 +4054,21 @@
       "notes": ""
     },
     {
+      "id": "2027-01-02-l712",
+      "date": "2027-01-02",
+      "task": "L712, Which Teacheth Thee to Profit",
+      "drs": [
+        "DR-2704"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "l547-the-labourer-is-worthy",
       "date": "2026-12-22",
       "task": "L547: the labourer is worthy of his hire",
@@ -9281,6 +9296,21 @@
       "notes": "Row 7a79db92-f370-4a7a-830b-24e77caa4ace. Studied the NAS auto-caption transcript; sefaria, congress.gov and govinfo refused (proxy 403); tiers are in the record."
     },
     {
+      "id": "2027-01-02-l714",
+      "date": "2027-01-02",
+      "task": "L714, the Message That Rang and Nobody Heard",
+      "drs": [
+        "DR-2708"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "ll392-no-respect-of-persons-at-work",
       "date": "2026-12-09",
       "task": "L392 No Respect of Persons at Work: a video sent through the Research lesson door, researched first (Griggs, weathering, Katherine Johnson tiered), then one Living Lesson in four bands with its gate test",
@@ -11806,6 +11836,21 @@
       "costUsd": null,
       "wallClockHours": 0.2,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "2027-01-02-l713",
+      "date": "2027-01-02",
+      "task": "L713, the Best Deal in Town",
+      "drs": [
+        "DR-2707"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
       "notes": ""
     },
     {
@@ -17484,6 +17529,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 4,
       "notes": "Proven to catch: the new test and the new guard rule both fail on the old code."
+    },
+    {
+      "id": "2027-01-02-l717",
+      "date": "2027-01-02",
+      "task": "L717, That Thou Shouldest Receive Him for Ever",
+      "drs": [
+        "DR-2712"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
     },
     {
       "id": "nobody-not-knowing-2026-12-31",
