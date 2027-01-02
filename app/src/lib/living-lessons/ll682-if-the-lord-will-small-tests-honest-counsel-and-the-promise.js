@@ -202,7 +202,7 @@ WHY HE ALLOWS IT. The speakers say good jobs are hard to get and many ideas fail
 
 WEIGHED BY THE WORD. Daniel Priestley and Chris Koerner are near His Ways in saying learn under a founder (Proverbs 13:20), get counsel (Proverbs 20:18), test small (Proverbs 14:23), listen to buyers (Proverbs 18:13) and keep your own mind (Proverbs 4:23). They are far from His Ways in promising that anything can make money (1 Timothy 6:9) and planning gain with no if the Lord will (James 4:13). We weigh the words, not the worth of the people.
 
-THE CLOSE. "work with your own hands" (1 Thessalonians 4:11) Put His kingdom first (Matthew 6:33).
+THE CLOSE. Do honest work, as Paul said: "work with your own hands" (1 Thessalonians 4:11) Then hold every plan open, and put His kingdom first (Matthew 6:33).
 
 TALK ABOUT IT TOGETHER. Parents, ask your kids what gift Yahweh has given them, and read 1 Peter 4:10 together. Ask your parents or grandparents who taught them their work. Read James 4:15 with a friend and talk about holding plans loosely.`,
     teen: `DO THIS, OR THAT: SMALL TESTS, HONEST COUNSEL, AND THE PROMISE THAT ANYTHING CAN MAKE MONEY. This lesson weighs a business podcast’s counsel and its promises side by side with the Word.

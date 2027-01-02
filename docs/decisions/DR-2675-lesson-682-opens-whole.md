@@ -37,6 +37,7 @@ He reads or hears 682 once, to its end.
 | Every road in | One reader behind every road | done |
 | What was already there | The choice on every other lesson | kept, and tested |
 | What could be lost | Nothing: the same words, in one reading | done |
+| Not in the app yet | Nothing | done |
 | When it fails | The reader's own error page | done |
 | Who watches it | A test that only 682 is marked, and that the others still offer parts | done |
 | Signed in as them | 682 on his phone | open: Darrell; re-review: 2027-01-04 |

@@ -26,7 +26,7 @@ DROP TRIGGER IF EXISTS marketing_tries_touch_updated ON public.marketing_tries;
 CREATE TRIGGER marketing_tries_touch_updated BEFORE UPDATE ON public.marketing_tries FOR EACH ROW EXECUTE FUNCTION public.engagement_touch_updated_at();
 
 ALTER TABLE public.marketing_tries ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.marketing_tries FROM PUBLIC, anon;
+REVOKE ALL ON public.marketing_tries FROM PUBLIC, anon, authenticated; -- nobody empties it whole
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.marketing_tries TO authenticated;
 -- The same people who read and write the client list (0046). Only an owner or admin takes a record away.
 DROP POLICY IF EXISTS marketing_tries_read ON public.marketing_tries;

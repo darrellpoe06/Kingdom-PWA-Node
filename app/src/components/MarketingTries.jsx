@@ -4,8 +4,8 @@ import { SOURCES, sourceLabel } from '../lib/crm-engine.js';
 import { VERDICTS, faultsOf, resultWords, tally, toTryRow, verdictLabel } from '../lib/marketing-tries.js';
 
 const LABEL = 'block text-xs text-[#5A5751]';
-const FIELD = 'mt-1 w-full p-2 border border-[#E8E4DC] text-sm bg-[#FAF8F4]';
-const BUTTON = 'min-h-[44px] px-3 py-2 text-sm border border-[#1A1815] hover:border-[#B85838]';
+const FIELD = 'focus:outline focus:outline-2 focus:outline-[#B85838] mt-1 w-full p-2 border border-[#E8E4DC] text-sm bg-[#FAF8F4]';
+const BUTTON = 'focus:outline focus:outline-2 focus:outline-[#B85838] min-h-[44px] px-3 py-2 text-sm border border-[#1A1815] hover:border-[#B85838]';
 const blank = (business) => ({
   business,
   title: '',
@@ -97,7 +97,11 @@ function TryForm({ start, onSave, onClose }) {
         </ul>
       )}
       <div className="flex gap-2">
-        <button type="submit" className="min-h-[44px] px-3 py-2 text-sm bg-[#1A1815] text-[#FAF8F4]" disabled={busy}>
+        <button
+          type="submit"
+          className="focus:outline focus:outline-2 focus:outline-[#B85838] min-h-[44px] px-3 py-2 text-sm bg-[#1A1815] text-[#FAF8F4]"
+          disabled={busy}
+        >
           {busy ? 'Saving…' : 'Save it'}
         </button>
         <button type="button" className={BUTTON} onClick={onClose}>
@@ -156,7 +160,11 @@ export default function MarketingTries({ business, label, tries = [], leads = []
             {open === t.id ? (
               <TryForm start={t} onSave={save} onClose={() => setOpen(null)} />
             ) : (
-              <button type="button" className="min-h-[44px] text-sm underline py-2" onClick={() => setOpen(t.id)}>
+              <button
+                type="button"
+                className="focus:outline focus:outline-2 focus:outline-[#B85838] min-h-[44px] text-sm underline py-2"
+                onClick={() => setOpen(t.id)}
+              >
                 Change it, or say how it went
               </button>
             )}
