@@ -38,7 +38,7 @@ People use the account they already have, and nobody has to carry a secret.
 | Not in the app yet | Nothing left out | done |
 | An app opened before the change | It asked the old address and was told “missing OAuth secret” (Christina, 1:34 PM). The server now sends it to the road that works | done |
 | What was already there | The button and its plain words when Google is off | kept |
-| What could be lost | A person’s account: the same confirmed email is the same account | done |
+| What could be lost | A person’s account: the same confirmed email is the same account. Somebody who came by cell and PIN got a second one: closed by DR-2669 | done |
 | Every road in | A small window on a computer, the page itself on a phone | done |
 | When it fails | It says nothing was changed and names the other ways | done |
 | Who watches it | `google-sign-in-works.test.js`, and the sign-in server’s own list of what is on | done |

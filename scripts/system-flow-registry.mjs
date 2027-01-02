@@ -3090,6 +3090,20 @@ const NODES = [
     writes: [{ res: 'db:account_devices', file: 'infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql', token: 'INSERT INTO account_devices' }],
     ends: 'The person types the PIN, or the owner says yes, and the two are one account (account_join).',
   }),
+  app('app/src/components/BeenHere.jsx', {
+    id: 'been-here-before', name: 'Somebody who was here before is asked, once (DR-2669)',
+    purpose: 'A new way in, or a name another account carries: the person proves it with their own PIN or password, and it is one account',
+    reads: [{ res: 'db:account_asked', file: 'infra/supabase/migrations-auto/0506-somebody-already-here-is-known.sql', token: 'FROM account_asked' }],
+    writes: [{ res: 'db:account_asked', file: 'infra/supabase/migrations-auto/0506-somebody-already-here-is-known.sql', token: 'INSERT INTO account_asked' }],
+    ends: 'They are one person with one account, and every email and number they have is on it.',
+  }),
+  app('app/src/components/AlreadyHere.jsx', {
+    id: 'already-in-the-church', name: 'The office is told who is already here, before bringing anybody in (DR-2669)',
+    purpose: 'The same name waiting and in the church, with what they already do: the same person, or two different people',
+    reads: [{ res: 'db:church_two_people', file: 'infra/supabase/migrations-auto/0506-somebody-already-here-is-known.sql', token: 'FROM church_two_people' }],
+    writes: [{ res: 'db:church_two_people', file: 'infra/supabase/migrations-auto/0506-somebody-already-here-is-known.sql', token: 'INSERT INTO church_two_people' }],
+    ends: 'The two are made one, or the church is not asked about that pair again.',
+  }),
   app('app/src/modules/properties/people-cloud.js', {
     id: 'a-place-on-the-rentals', name: 'Someone is given a place on the rentals, by name (Poe Properties, DR-2473)',
     purpose: 'One invitation holds the name, the number and the email; whichever they sign in with opens it',

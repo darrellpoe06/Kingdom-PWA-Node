@@ -11,6 +11,7 @@
 //   here           {}                   signed in: this account is open on this Wi-Fi
 //   add-phone      { phone, pin }       signed in: this phone opens my account too
 //   add-email      { email, password }  signed in: this email opens my account too
+//   been-here      { who, secret }      signed in: the account this already opens and mine become one; it adds nothing
 //   come-home      {}                   a device still on an account that was joined
 //                                       into another moves to the one that was kept
 // The service key never leaves this function, and no PIN or password is logged,
@@ -133,6 +134,17 @@ export async function onRequestPost({ request, env }) {
       if (!kept) return json({ home: true });
       const session = await s.session(kept);
       return session ? json(session) : refuse();
+    }
+    if (what === 'been-here') {
+      const who = asStr(body.who);
+      const r = await s.rpc('account_been_here', {
+        p_user: me,
+        p_who: who.includes('@') ? who : normalizePhone(who),
+        p_secret: typeof body.secret === 'string' ? body.secret : '',
+        p_from: from,
+      });
+      if (!r.ok || !r.body) return refuse();
+      return r.body.joined ? json({ joined: true }) : refuse(r.body.reason);
     }
     if (what === 'add-phone' || what === 'add-email') {
       const r =

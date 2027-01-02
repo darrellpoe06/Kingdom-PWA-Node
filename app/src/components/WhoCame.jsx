@@ -4,14 +4,15 @@ import { markArrivalsSeen, SCREEN_KINDS } from '../lib/arrivals.js';
 import { messageLandingHere } from '../lib/app-doors.js';
 import { CHURCH_JOBS, giveJob } from '../lib/church-areas.js';
 import { setMemberCapability } from '../lib/member-roles.js';
-import { answerNewcomer, loadNewcomers, loadSameNames, loadSince } from '../lib/church-newcomers.js';
+import { answerNewcomer, loadAlreadyHere, loadNewcomers, loadSameNames, loadSince } from '../lib/church-newcomers.js';
 import { onList } from './SameNames.jsx';
+import AlreadyHere from './AlreadyHere.jsx';
 
 const serif = { fontFamily: 'Fraunces, serif' };
 const BTN = 'text-xs px-3 min-h-[44px] border border-[#1A1815] font-semibold disabled:opacity-50 focus:outline focus:outline-2 focus:outline-[#B85838]';
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 
-function Came({ r, busy, onAnswer, since = null, alike = [] }) {
+function Came({ r, busy, onAnswer, since = null, alike = [], already = [], onSettled }) {
   const name = r.name || 'No name given';
   return (
     <li className="border border-[#E8E4DC] p-3" data-testid="who-came">
@@ -33,45 +34,52 @@ function Came({ r, busy, onAnswer, since = null, alike = [] }) {
           Same cell or email you already have for {w}.
         </p>
       ))}
-      <div className="mt-2 flex gap-2 flex-wrap">
-        <button
-          type="button"
-          disabled={busy}
-          className={`${BTN} bg-[#1A1815] text-white`}
-          aria-label={`Bring ${name} in as a member`}
-          onClick={() => onAnswer(r, 'member')}
-        >
-          Bring in as a member
-        </button>
-        {CHURCH_JOBS.map((j) => (
-          <button
-            key={j.key}
-            type="button"
-            disabled={busy}
-            className={`${BTN} bg-white text-[#1A1815]`}
-            aria-label={`Bring ${name} in to the ${j.name}`}
-            onClick={() => onAnswer(r, 'member', j)}
-          >
-            Bring in to the {j.name}
-          </button>
-        ))}
-        {!r.visitor && (
-          <button
-            type="button"
-            disabled={busy}
-            className={`${BTN} bg-white text-[#1A1815]`}
-            aria-label={`${name} is a visitor`}
-            onClick={() => onAnswer(r, 'visitor')}
-          >
-            A visitor
-          </button>
-        )}
-      </div>
-      {CHURCH_JOBS.map((j) => (
-        <p key={j.key} className="text-xs text-[#5A5751] mt-1" style={serif}>
-          {j.name}: {j.note}
-        </p>
+      {already.map((m) => (
+        <AlreadyHere key={m.member_id} m={m} onDone={onSettled} />
       ))}
+      {/* Somebody who may already be here is settled first, so nobody is brought in twice (DR-2669). "Two different people" brings these back. */}
+      {already.length === 0 && (
+        <div className="mt-2 flex gap-2 flex-wrap">
+          <button
+            type="button"
+            disabled={busy}
+            className={`${BTN} bg-[#1A1815] text-white`}
+            aria-label={`Bring ${name} in as a member`}
+            onClick={() => onAnswer(r, 'member')}
+          >
+            Bring in as a member
+          </button>
+          {CHURCH_JOBS.map((j) => (
+            <button
+              key={j.key}
+              type="button"
+              disabled={busy}
+              className={`${BTN} bg-white text-[#1A1815]`}
+              aria-label={`Bring ${name} in to the ${j.name}`}
+              onClick={() => onAnswer(r, 'member', j)}
+            >
+              Bring in to the {j.name}
+            </button>
+          ))}
+          {!r.visitor && (
+            <button
+              type="button"
+              disabled={busy}
+              className={`${BTN} bg-white text-[#1A1815]`}
+              aria-label={`${name} is a visitor`}
+              onClick={() => onAnswer(r, 'visitor')}
+            >
+              A visitor
+            </button>
+          )}
+        </div>
+      )}
+      {already.length === 0 &&
+        CHURCH_JOBS.map((j) => (
+          <p key={j.key} className="text-xs text-[#5A5751] mt-1" style={serif}>
+            {j.name}: {j.note}
+          </p>
+        ))}
     </li>
   );
 }
@@ -79,13 +87,15 @@ function Came({ r, busy, onAnswer, since = null, alike = [] }) {
 export default function WhoCame({ onAnswered = null }) {
   const [rows, setRows] = useState([]);
   const [more, setMore] = useState({ since: {}, alike: [] });
+  const [here, setHere] = useState([]);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState('');
   const [said, setSaid] = useState('');
   const [hello, setHello] = useState(null); // who was just brought in: only then may the office write to them (DR-0181)
   const load = useCallback(async () => {
-    const got = await loadNewcomers();
+    const [got, known] = await Promise.all([loadNewcomers(), loadAlreadyHere()]);
     setFailed(!got);
+    setHere(known);
     if (got) {
       setRows(got);
       markArrivalsSeen(SCREEN_KINDS['church-members']);
@@ -115,10 +125,10 @@ export default function WhoCame({ onAnswered = null }) {
       given && !given.ok
         ? `${name} is in as a member, but not everything the ${job.name} needs was opened. Open People, then their Rights, and press it again.`
         : given
-        ? `${name} is in the ${job.name}. Their tabs open the next time they open the app.`
-        : as === 'member'
-        ? `${name} is in. The church\u2019s pages open the next time they open the app.`
-        : `${name} is kept as a visitor. You can still bring them in.`
+          ? `${name} is in the ${job.name}. Their tabs open the next time they open the app.`
+          : as === 'member'
+            ? `${name} is in. The church\u2019s pages open the next time they open the app.`
+            : `${name} is kept as a visitor. You can still bring them in.`
     );
     if (as === 'member') setHello(r);
     await load();
@@ -127,11 +137,25 @@ export default function WhoCame({ onAnswered = null }) {
 
   const waiting = rows.filter((r) => !r.visitor);
   const visitors = rows.filter((r) => r.visitor);
-  if (!rows.length && !failed && !said) return null;
+  const twice = here.filter((m) => !m.waiting);
+  const settled = async () => {
+    await load();
+    if (onAnswered) onAnswered();
+  };
+  if (!rows.length && !failed && !said && !twice.length) return null;
   const list = (some) => (
     <ul className="mt-2 space-y-2">
       {some.map((r) => (
-        <Came key={r.user_id} r={r} since={more.since[r.user_id]} alike={more.alike.filter((s) => s.user_id === r.user_id)} busy={busy === r.user_id} onAnswer={answer} />
+        <Came
+          key={r.user_id}
+          r={r}
+          since={more.since[r.user_id]}
+          alike={more.alike.filter((s) => s.user_id === r.user_id)}
+          already={here.filter((m) => m.waiting && m.user_id === r.user_id)}
+          onSettled={settled}
+          busy={busy === r.user_id}
+          onAnswer={answer}
+        />
       ))}
     </ul>
   );
@@ -162,6 +186,9 @@ export default function WhoCame({ onAnswered = null }) {
         </a>
       )}
       {list(waiting)}
+      {twice.map((m) => (
+        <AlreadyHere key={m.user_id + m.member_id} m={m} onDone={settled} />
+      ))}
       {visitors.length > 0 && (
         <details className="mt-3">
           <summary className="text-xs min-h-[44px] flex items-center cursor-pointer text-[#1A1815]" style={serif}>
