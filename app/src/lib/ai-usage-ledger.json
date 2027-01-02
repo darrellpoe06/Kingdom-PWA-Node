@@ -11934,6 +11934,21 @@
       "notes": ""
     },
     {
+      "id": "l702-because-it-is-in-the-power-of-their-hand",
+      "date": "2027-01-02",
+      "task": "Living Lesson L702 from an app row (leverage reel)",
+      "drs": [
+        "DR-2679"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "poetech-plus-checkout",
       "date": "2026-11-12",
       "task": "PoeTech+ checkout: verified buyer, member_subscriptions row (0321), webhook lifecycle, money counted once, truthful button in both apps, cancel portal, one-secret keys workflow",

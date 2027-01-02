@@ -439,6 +439,8 @@ export const REVIEWED = Object.freeze({
   // ll576 In the Sweat of Thy Face (DR-2227): Genesis 3 and 1 Timothy 5 read whole, the work a man does and the Provider who sustains the house (Genesis 22:14; Deuteronomy 8:18; 1 Peter 5:7).
   // L609 (DR-2285): the money comparisons of Yahweh, from the prophets to the parables, worked; money.
   money: [
+    // L702 (DR-2679): leverage the Word calls extortion, and power spent serving
+    'll702-',
     // L698 (DR-2674): bought with a price, whom we serve, and the borrower’s place
     'll698-',
     // L695 (DR-2658): a home for the family and homes for neighbors, counted by the Word
