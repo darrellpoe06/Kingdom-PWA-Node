@@ -536,15 +536,16 @@ describe('a flyer is on its day', () => {
         .filter((o) => /meet and greet/i.test(o.title))
         .map((o) => o.picture)
     ).toEqual([theirs.picture]);
-    // What is coming is the calendar's: taken off there, this list does not put it back.
-    expect(names('2027-01-22')).toEqual([]);
-    const chess = readThing({ kind: 'church-event', id: 'c', title: 'Friday Family Fun Night: Chess Night', day: '2027-01-22', clock: '18:00' });
-    expect(at('2027-01-22', [chess])[0].picture).toContain('friday-family-fun-nights');
+    // This list is what was. It never puts anything on a day still to come, nor gives one a picture (DR-2700).
+    for (const d of ['2027-01-22', '2027-02-19', '2027-03-05', '2027-04-23', '2027-05-14']) expect(names(d), d).toEqual([]);
+    expect(PUT_OUT.filter((f) => f.day > '2027-01-02')).toEqual([]);
+    expect(names('2026-10-23')).toEqual(['Friday Family Fun Night: Game Night']);
+    const coming = readThing({ kind: 'church-event', id: 'c', title: 'Haircuts', day: '2027-01-03', clock: '12:30', picture: 'https://x.test/cuts.jpg' });
     // No church on this calendar, no church flyers on it.
     expect(happening([], [], '2026-05-30', '2026-05-31')).toEqual([]);
     for (const f of PUT_OUT) if (f.sunday) expect(new Date(`${f.day}T12:00:00Z`).getUTCDay(), f.day).toBe(0);
-    const wall = flyersOf([...happening([], weeklyServices(visitor), '2026-01-01', '2026-12-31'), ...at('2027-01-22', [chess])], '2027-01-01');
-    expect(wall.coming.map((x) => x.o.title)).toEqual(['Friday Family Fun Night: Chess Night']);
+    const wall = flyersOf([...happening([], weeklyServices(visitor), '2026-01-01', '2026-12-31'), ...at('2027-01-03', [coming])], '2027-01-01');
+    expect(wall.coming.map((x) => x.o.title)).toEqual(['Haircuts']);
     expect(wall.been[0].o.on).toBe('2026-12-27');
     expect(new Set(wall.been.map((x) => x.o.picture)).size).toBe(wall.been.length);
   });

@@ -119,6 +119,30 @@ export async function flyerOff(id) {
   if (r.ok && r.value === true) return { ok: true };
   return { ok: false, words: r.ok ? 'That flyer is not yours to take off.' : 'That did not go through. The flyer is still on.' };
 }
+/** Plans that wait for the office's yes: { ok, rows } (0514). */
+export async function readPlans(instance) {
+  const r = await call('calendar_questions', { p_instance: instance });
+  return { ok: r.ok, rows: r.ok && Array.isArray(r.value) ? r.value : [] };
+}
+/** The office's answer. `day`: on another day than the flyer said. */
+export async function answerPlan(id, yes, day = null) {
+  const r = await call('calendar_answer', { p_id: id, p_yes: yes, p_day: day });
+  if (r.ok && r.value === true) return { ok: true };
+  return {
+    ok: false,
+    words: r.ok ? 'Only the church office can answer that, and somebody may have answered it already.' : 'That did not go through. Nothing was changed.',
+  };
+}
+/** How we know an event is on, in plain words, for whoever oversees the calendar; '' for anybody else. */
+export async function howWeKnow(id) {
+  const r = await call('calendar_how_we_know', { p_id: id });
+  return r.ok && typeof r.value === 'string' ? r.value : '';
+}
+/** A past event that was a one-off: it stays in the record, and is not listed as something the month has held before. */
+export async function oneTime(id) {
+  const r = await call('calendar_one_time', { p_id: id, p_once: true });
+  return r.ok && r.value === true;
+}
 /** What was put on, changed and taken off, newest first, for whoever oversees it: { ok, rows } (0486). `before`: older than that one. */
 export async function readRecord(instance, before = null) {
   const r = await call('calendar_record', { p_instance: instance, p_before: before });

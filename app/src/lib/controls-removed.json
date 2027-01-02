@@ -72,6 +72,17 @@
         "by": "Darrell",
         "on": "2027-01-02"
       }
+    },
+    {
+      "name": "open-live-calendar",
+      "why": "It led from Events to the new calendar. Events opens on that calendar now (DR-2698).",
+      "now": "The calendar itself, at the top of Events.",
+      "yes": {
+        "asked": "Should the new calendar open on Events in place of what stood there? He said so himself, before it was asked. Is that right?",
+        "said": "make sure that our calendar of events pops up here as opposed to the other thing",
+        "by": "Darrell",
+        "on": "2027-01-02"
+      }
     }
   ]
 }
