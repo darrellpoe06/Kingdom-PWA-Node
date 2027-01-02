@@ -384,13 +384,8 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "select 'conf', left(c.id::text,4), i.slug, c.status, c.name, c.theme, c.dates_label, c.start_date, c.end_date, c.created_at::date, c.updated_at::date from conferences c join instances i on i.id=c.instance_id"
-  psql_q "select 'reg', count(*), min(created_at)::date, max(created_at)::date, count(*) filter (where status='cancelled'), sum(party_size) from conference_public_registrations"
-  psql_q "select 'regby', conference_name, source, count(*), max(created_at)::date from conference_public_registrations group by 2,3"
-  psql_q "select 'sess', count(*), min(session_date), max(session_date) from conference_sessions"
-  psql_q "select 'rooms', count(*) from room_resources"
-  psql_q "select 'part', count(*) from event_participants"
-  psql_q "select 'role', m.role, count(*), count(*) filter (where u.raw_user_meta_data::text ilike '%gwin%' or m.display_name ilike '%gwin%') from instance_members m join instances i on i.id=m.instance_id join auth.users u on u.id=m.user_id where i.slug='colg' group by 2"
+  psql_q "select 'ev', jsonb_array_length(x), (select string_agg(e->>'title' || ' @ ' || (e->>'day') || ' f=' || coalesce(nullif(left(coalesce(e->>'flyer',e->>'picture',e->>'image',''),90),''),'-'), ' ;; ') from jsonb_array_elements(x) e) from (select community_calendar('colg', current_date, current_date+70) x) q"
+  psql_q "select 'keys', (select string_agg(distinct k, ',') from jsonb_array_elements(community_calendar('colg', current_date, current_date+70)) e, jsonb_object_keys(e) k)"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
