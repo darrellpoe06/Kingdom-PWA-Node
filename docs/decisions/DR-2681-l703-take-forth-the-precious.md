@@ -6,7 +6,7 @@
 - **Type:** lesson
 **Area:** `app/src/lib/living-lessons/ll703-take-forth-the-precious-from-the-vile-when-what-helps-you.js`, its test
 **Asked for by:** Darrell, 2027-01-02, 9:24 AM: "Lesson on your undermining", and what he spoke until 9:57 AM
-**Pairs with:** DR-2635 (L694, the watch), DR-2677 (the checks it teaches), DR-0100, DR-1353, DR-0333
+**Pairs with:** DR-2635 (L694, the watch), DR-2688 (the checks it teaches), DR-0100, DR-1353, DR-0333
 
 ## Context
 

@@ -55,7 +55,7 @@ export function unread(migrations, recordOf, from = FROM) {
 }
 
 /**
- * THE SCREENS TOO (DR-2677; the gap DR-2506 left open). Code says which decision it carries out, in the words beside it. Pure:
+ * THE SCREENS TOO (DR-2688; the gap DR-2506 left open). Code says which decision it carries out, in the words beside it. Pure:
  * the decisions whose words were in a file before this change and are nowhere in the app's code after it, and that the change's own
  * records do not name. [{ file, owes }]
  */

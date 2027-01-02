@@ -1,4 +1,4 @@
-// What we tried, on the client list, for the business that is open (DR-2676). What did not work is kept beside what did.
+// What we tried, on the client list, for the business that is open (DR-2687). What did not work is kept beside what did.
 import React, { useState } from 'react';
 import { SOURCES, sourceLabel } from '../lib/crm-engine.js';
 import { VERDICTS, faultsOf, resultWords, tally, toTryRow, verdictLabel } from '../lib/marketing-tries.js';

@@ -1,4 +1,4 @@
-# DR-2676: What we tried to bring people in, and what came of it
+# DR-2687: What we tried to bring people in, and what came of it
 
 **Date:** 2027-01-02
 **Status:** Accepted

@@ -3,7 +3,7 @@
 // taking the good from a tool and leaving the bad, on stolen labour, thirty years for a house, a sound mind, and suffering with Christ.
 // His childhood was spoken of in the same hour and is NOT in the lesson, by our choice; only the general teaching is.
 //
-// THE RECORD. The times and the 3,899 and 3,500 words are from our own build that morning (DR-2674, DR-2675, DR-2677; the limit is
+// THE RECORD. The times and the 3,899 and 3,500 words are from our own build that morning (DR-2685, DR-2686, DR-2688; the limit is
 // DR-1353). The company: The Register, 2026-04-20 (Claude Desktop for macOS), and Fortune, 2026-04-24 (its three causes). Retirement
 // age 67 for those born 1960 or later: the 1983 amendments. The 15-year gap: Chetty and others, 2016, men, richest and poorest 1 percent.
 // Redlining: the 1930s federal maps and loan rules, and the Fair Housing Act of 1968. He said the age was above 70; the record is given.

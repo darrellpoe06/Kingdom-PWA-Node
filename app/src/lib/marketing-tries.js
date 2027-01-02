@@ -1,4 +1,4 @@
-// What we tried to bring people in, and what came of it (DR-2676). Darrell, 2027-01-02: "We have to market the app from inside and
+// What we tried to bring people in, and what came of it (DR-2687). Darrell, 2027-01-02: "We have to market the app from inside and
 // keep records of what works and doesn't." The people stay in the one client list (DR-0081): a lead points at the try that
 // brought them by links.tryId, and every count here is counted from those leads. Nothing is estimated.
 import { createTableSync } from './table-sync.js';

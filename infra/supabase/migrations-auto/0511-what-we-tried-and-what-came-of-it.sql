@@ -1,4 +1,4 @@
--- 0511: what we tried to bring people in, and what came of it (DR-2676). Not a second list of people: who came stays in crm_leads
+-- 0511: what we tried to bring people in, and what came of it (DR-2687). Not a second list of people: who came stays in crm_leads
 -- (DR-0081), and each of them may point at the try that brought them by links->>'tryId'. Nothing here names a client.
 CREATE TABLE IF NOT EXISTS public.marketing_tries (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -1,4 +1,4 @@
-# DR-2677: A decision is read before it is changed on the screens too, and nothing goes without a yes
+# DR-2688: A decision is read before it is changed on the screens too, and nothing goes without a yes
 
 **Date:** 2027-01-02
 **Status:** Accepted

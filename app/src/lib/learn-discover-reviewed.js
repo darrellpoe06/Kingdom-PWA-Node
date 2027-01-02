@@ -156,6 +156,10 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // L700 (DR-2677): one Lord in every book, His kingdom not of this world, and the sword
+    'll700-',
+    // L699 (DR-2675): words carry death and life, so refuse fables and prove all things
+    'll699-',
     // L693 the loop that stopped the church's network, and the way out of a circle (DR-2619)
     'll693-',
     'll694-',
@@ -378,6 +382,8 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 25: justice delayed and justice done, and a gift earned.
   // 2026-12-25, train 25: the Word as the measuring stick after the midterms.
   leadership: [
+    // L697 (DR-2673): the standard for judges who clear the powerful, and the hearer who searches
+    'll697-',
     'll673-',
     // L669 the Word as the curriculum (DR-2431)
     'll669-',
@@ -433,6 +439,10 @@ export const REVIEWED = Object.freeze({
   // ll576 In the Sweat of Thy Face (DR-2227): Genesis 3 and 1 Timothy 5 read whole, the work a man does and the Provider who sustains the house (Genesis 22:14; Deuteronomy 8:18; 1 Peter 5:7).
   // L609 (DR-2285): the money comparisons of Yahweh, from the prophets to the parables, worked; money.
   money: [
+    // L702 (DR-2679): leverage the Word calls extortion, and power spent serving
+    'll702-',
+    // L698 (DR-2674): bought with a price, whom we serve, and the borrower’s place
+    'll698-',
     // L695 (DR-2658): a home for the family and homes for neighbors, counted by the Word
     'll695-',
     // L676 know your flock: less disclosure, honest value and the time value of money (DR-2442)
@@ -471,6 +481,8 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 24: honest labour that increases, and no get-rich-quick.
   // 2026-12-25, train 24: count the cost, value first, and a business that is no scam.
   business: [
+    // L701 (DR-2678): faithful in another’s first, owning the work of your hands, and who gives the power
+    'll701-',
     // L682 — plans held open to Yahweh, learning under the wise, small honest tests, the promise the Word corrects (DR-2513)
     'll682-',
     // L681 — a door you own at the end of every road; many honest doors; a good name carried by others (DR-2512)

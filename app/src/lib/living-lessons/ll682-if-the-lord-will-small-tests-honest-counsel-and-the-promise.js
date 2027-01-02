@@ -2,7 +2,7 @@
 // Sent in through the app as one row, lesson train 33 (TEACHING 2): row 100ad0a8-ac6a-4ae1-99c8-375adca8dc4f, a long
 // interview podcast in which a host questions the entrepreneurs Daniel Priestley and Chris Koerner on finding, testing and
 // starting a business going into 2027. Machine captions. First written from the opening forty minutes only, because our own filing cut
-// the request at 60,000 characters; FINISHED 2027-01-02 from the whole video, to 2:45:17 (DR-2674). Nothing taught before
+// the request at 60,000 characters; FINISHED 2027-01-02 from the whole video, to 2:45:17 (DR-2685). Nothing taught before
 // was taken out. Speakers are not labeled in the captions; attribution follows what each says of their own work.
 //
 // THE WHOLE WORD FIRST (DR-1913, DR-0671): verse_retrieval.py ran on the material before any verse was chosen; beside the
@@ -27,7 +27,7 @@ export const UNCHECKED =
 export default {
   id: 'll682-if-the-lord-will-small-tests-honest-counsel-and-the-promise',
   title: 'Do This, or That: Small Tests, Honest Counsel, and the Promise That Anything Can Make Money',
-  whole: true, // never in parts (DR-2675)
+  whole: true, // never in parts (DR-2686)
   bigIdea: `DO THIS, OR THAT: SMALL TESTS, HONEST COUNSEL, AND THE PROMISE THAT ANYTHING CAN MAKE MONEY. Two entrepreneurs on a long podcast give counsel for starting a business: learn under a founder first, test small before spending big, serve people who already spend, and keep your own mind. They also promise an age in which anything can make money. The Word keeps the good counsel and corrects the promise: "For that ye ought to say, If the Lord will, we shall live, and do this, or that." (James 4:15)`,
   inApp: `This week, do four things. Read Proverbs 20:18 and ask one person who has built what you hope to build for an hour of counsel. Read Proverbs 14:23 and do one small, cheap test of an idea instead of only talking about it. Read 1 Peter 4:10 and write down one gift Yahweh gave you that could serve others. Read James 4:15 and say it over every plan you make. Provenance, stated plainly: sent in through the app as a podcast of 2 hours and 45 minutes, read in machine captions to its end; every earnings figure and prediction is the speakers’ own account, tested here where arithmetic can test it.`,
   anchor: {

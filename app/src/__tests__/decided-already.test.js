@@ -27,7 +27,7 @@ describe('decided already', () => {
   });
 });
 
-describe('the screens too (DR-2677)', () => {
+describe('the screens too (DR-2688)', () => {
   const file = 'app/src/lib/reader.js';
   const was = '// All of it, or in parts (DR-2341).\nexport const parts = 2;';
   it('stops a change that takes a decision out of the code and never names it', () => {
@@ -45,7 +45,7 @@ describe('the screens too (DR-2677)', () => {
   });
 });
 
-describe('his yes, not our reason (DR-2677)', () => {
+describe('his yes, not our reason (DR-2688)', () => {
   const why = { name: 'In parts', why: 'He asked for it.', now: 'Every lesson is whole.' };
   const yes = { asked: 'Do you want “In parts” taken off every lesson?', said: 'Yes', by: 'Darrell', on: '2027-01-02' };
   const old = Array.from({ length: BEFORE_HIS_YES }, (_, i) => ({ name: `old ${i}`, why: 'w', now: 'n' }));

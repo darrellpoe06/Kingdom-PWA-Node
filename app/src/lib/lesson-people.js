@@ -183,7 +183,7 @@ const named = (p, level) =>
 export function peopleByAge(lesson, level = 'adult', chosen = wantsAll()) {
   const r = peopleOf(lesson);
   if (!r) return { here: '', parts: [], now: [] };
-  const all = chosen || lesson.whole === true; // one lesson he asked to be kept whole (DR-2675); every other keeps the choice
+  const all = chosen || lesson.whole === true; // one lesson he asked to be kept whole (DR-2686); every other keeps the choice
   const size = all ? { room: Infinity, points: Infinity, part: Infinity } : sitting(level);
   const points = said(r)
     .map((x, at) => ({ ...x, at, text: tell(x.s, level, x.p.name).replace(/\[\[([^\]]+)\]+/g, '($1)') }))

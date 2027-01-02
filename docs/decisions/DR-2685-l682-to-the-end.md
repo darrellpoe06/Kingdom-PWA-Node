@@ -1,4 +1,4 @@
-# DR-2674: Lesson 682 is one lesson, taught to the end of the video
+# DR-2685: Lesson 682 is one lesson, taught to the end of the video
 
 **Date:** 2027-01-02
 **Status:** Accepted
@@ -6,7 +6,7 @@
 - **Type:** lesson
 **Area:** `app/src/lib/living-lessons/ll682-if-the-lord-will-small-tests-honest-counsel-and-the-promise.js`, its test
 **Asked for by:** Darrell, 2027-01-02, 8:28 AM
-**Pairs with:** DR-2673 (why it was cut), DR-2513 (the lesson), DR-2382, DR-0100
+**Pairs with:** DR-2684 (why it was cut), DR-2513 (the lesson), DR-2382, DR-0100
 
 ## Context
 
@@ -27,7 +27,7 @@ labeled section, with a second sitting in the guide.
 
 1. **A lesson is never put in parts.** No "rest of the talk", no second sitting. Each new piece sits beside the teaching it
    belongs with, at all five levels. Nothing taught before is taken out. The other cut lessons are finished this same way.
-2. That our own system cut the words is kept here and in DR-2673, not in the lesson.
+2. That our own system cut the words is kept here and in DR-2684, not in the lesson.
 3. The Word added, across the five levels: on many seeds, open speech, just weight, honest work, truth, the old, and hope.
 4. Weighed far from His Ways: the bait and switch, a website that lets a caller think you are the tradesman, and the saying that it does not matter whether a memory is true.
 5. Every level sends a person with a hurt to a person they trust, never to a program. Older readers are told not to sign that day, and to have a lawyer of their own.

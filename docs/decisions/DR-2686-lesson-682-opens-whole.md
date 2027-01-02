@@ -1,4 +1,4 @@
-# DR-2675: Lesson 682 opens whole
+# DR-2686: Lesson 682 opens whole
 
 **Date:** 2027-01-02
 **Status:** Accepted
@@ -6,7 +6,7 @@
 - **Type:** correction
 **Area:** `app/src/lib/lesson-people.js` (`peopleByAge`), Lesson 682
 **Asked for by:** Darrell, 2027-01-02, 8:55 and 9:09 AM
-**Pairs with:** DR-2674, DR-2341 and DR-2596 (the "All of it / In parts" choice, which stands)
+**Pairs with:** DR-2685, DR-2341 and DR-2596 (the "All of it / In parts" choice, which stands)
 
 ## Context
 

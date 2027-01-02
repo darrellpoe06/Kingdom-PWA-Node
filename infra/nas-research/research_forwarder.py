@@ -139,7 +139,7 @@ MAX_READ_CHARS = 24000            # one PART: what the tower reads at once
 # read for its first twenty minutes. Now the words are cut into parts at a
 # paragraph or sentence edge, each part is read on its own, and the readings
 # are merged so every part contributes. Forty-two parts is the whole 1,000,000
-# characters an answer may hold (DR-2673; it was eight) -- inside one wall-clock
+# characters an answer may hold (DR-2684; it was eight) -- inside one wall-clock
 # budget, one tower, one at a time. Past that, or past the budget, the reply says exactly
 # how much was read (parts_read of parts); it never claims the whole.
 MAX_READ_PARTS = 42

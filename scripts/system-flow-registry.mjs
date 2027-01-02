@@ -1620,7 +1620,7 @@ const NODES = [
     seeds: [], ends: 'People sit where they chose, and the cause shows what came.',
   }),
   app('app/src/lib/marketing-tries.js', {
-    id: 'marketing-tries', name: 'What we tried, and what came of it (DR-2676)', purpose: 'For each business the family writes down what it tried to bring people in; who came is counted from the one client list.',
+    id: 'marketing-tries', name: 'What we tried, and what came of it (DR-2687)', purpose: 'For each business the family writes down what it tried to bring people in; who came is counted from the one client list.',
     reads: [{ res: 'db:marketing_tries', token: "remoteTable: 'marketing_tries'" }],
     writes: [{ res: 'db:marketing_tries', token: "remoteTable: 'marketing_tries'" }],
     seeds: [], ends: 'Read on the client list, so the next try starts from what worked.',

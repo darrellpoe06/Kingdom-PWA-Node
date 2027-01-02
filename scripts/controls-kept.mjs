@@ -20,7 +20,7 @@ export const controlsIn = (code) =>
     [...code.matchAll(NAMED)].map((m) => (m[1] || m[2] || m[3]).replace(/\$\{[^}]*\}/g, '…').trim()).filter((n) => /\p{L}{2}/u.test(n.replace(/…/g, '')))
   );
 
-// HIS YES, NOT OUR REASON (DR-2677). On 2027-01-02 "that one lesson that had 3 parts" became a choice taken off every lesson, and the
+// HIS YES, NOT OUR REASON (DR-2688). On 2027-01-02 "that one lesson that had 3 parts" became a choice taken off every lesson, and the
 // one who took it away could have written the reason too. The first ten were written before this rule. From then on, a thing goes only
 // when Darrell, or whoever owns that part, was asked about it by name and said yes: yes: { asked: '…?', said: '…', by: '…', on: 'YYYY-MM-DD' }.
 export const BEFORE_HIS_YES = 10;

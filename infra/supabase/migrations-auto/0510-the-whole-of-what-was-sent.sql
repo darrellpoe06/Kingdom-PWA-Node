@@ -1,4 +1,4 @@
--- 0510: a lesson request carries the whole of what was sent, not its first 60,000 letters (DR-2673).
+-- 0510: a lesson request carries the whole of what was sent, not its first 60,000 letters (DR-2684).
 --   New ones are filed whole by research-create.js. The ones still waiting are given the rest of their words from the answer we kept.
 --   Published ones are left alone: their sources are already kept whole in lesson_sources. A phone's own list stays as light as it was.
 CREATE OR REPLACE FUNCTION public.the_rest_of_it(p_cut text, p_whole text) RETURNS text LANGUAGE plpgsql IMMUTABLE SET search_path = public AS $$

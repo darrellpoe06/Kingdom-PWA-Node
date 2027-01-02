@@ -1,4 +1,4 @@
-# DR-2673: A lesson is made from the whole of what was sent
+# DR-2684: A lesson is made from the whole of what was sent
 
 **Date:** 2027-01-02
 **Status:** Accepted

@@ -48,7 +48,7 @@ describe('L682 — if the Lord will, learning under the wise, small honest tests
     for (const n of ['L628', 'L675', 'L624', 'L650', 'L676', 'Builder’s Road']) expect(lesson.lesson).toContain(n);
     expect(UNCHECKED).toMatch(/re-review: 2027-03-29/);
   });
-  it('is ONE lesson to the end of the video in every band (DR-2674): no part, no seam, no second sitting', () => {
+  it('is ONE lesson to the end of the video in every band (DR-2685): no part, no seam, no second sitting', () => {
     for (const text of bands()) {
       expect(text).not.toMatch(/rest of the talk|part (one|two|1|2)\b|first taught|second sitting/i);
       expect(text).toMatch(/2 hours and 45 minutes/);

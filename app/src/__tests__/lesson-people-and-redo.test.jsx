@@ -259,7 +259,7 @@ describe('all of it, or in parts', () => {
     );
     expect(el.textContent).toBe('');
   });
-  it('Lesson 682 opens whole and offers no parts; the others keep the choice (DR-2675)', async () => {
+  it('Lesson 682 opens whole and offers no parts; the others keep the choice (DR-2686)', async () => {
     const one = LIVING_LESSONS_MODULES.find((m) => m.id.startsWith('ll682-'));
     expect(LIVING_LESSONS_MODULES.filter((m) => m.whole).map((m) => m.id)).toEqual([one.id]);
     for (const level of Object.keys(people.SITTING)) expect(people.sittings(one, level, false), level).toBe(1);
