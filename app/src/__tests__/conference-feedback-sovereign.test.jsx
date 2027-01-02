@@ -20,7 +20,7 @@ const h = vi.hoisted(() => ({ upload: vi.fn(() => Promise.resolve({ uploaded: tr
 
 vi.mock('../lib/feedback-sync.js', () => ({ uploadFeedback: h.upload }));
 vi.mock('../lib/conference-sync.js', () => ({
-  getConferenceAccess: () => Promise.resolve({ signedIn: false, canSee: false, canEdit: false }),
+  getConferenceAccess: () => Promise.resolve({ signedIn: true, canSee: true, canEdit: true }),
   subscribeConferences: () => () => {},
   saveConference: () => Promise.resolve({ skipped: true }),
 }));

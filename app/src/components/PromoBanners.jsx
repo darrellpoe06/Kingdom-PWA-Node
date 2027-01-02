@@ -148,7 +148,7 @@ export function AdvisementBanner() {
       ink: 'text-[#5A6E3D]',
     },
     {
-      brand: `COLG · ${FAMILY_MINISTRIES.assembly.name}`,
+      brand: 'COLG · National Assembly',
       tagline: 'Annual gathering · Faith, fellowship, growth',
       detail: 'Find dates and registration on the church site',
       cta: 'Learn more →',

@@ -92,7 +92,7 @@ export function flyerName(path) {
     .replace(/\.[a-z0-9]+$/i, '')
     .replace(/_orig$/i, '');
   const words = base.split(/[-_]+/).filter((w) => w && !/^(flyer|img|image|photo|\d{1,3})$/i.test(w));
-  return words.map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+  return words.map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ').replace(/(\w) S(?= |$)/g, '$1’s'); // new-year-s-eve is New Year’s Eve
 }
 
 /** The first day a text or a file name says: '12/30/2026', '12-30-2026-quiz', 'trivia-question-12302026' → '2026-12-30'; else ''. */

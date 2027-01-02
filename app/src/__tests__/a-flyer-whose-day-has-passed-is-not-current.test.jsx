@@ -8,6 +8,7 @@ import { slideshowPictures, uploadPictures } from '../../functions/api/church-si
 import { digestChurchSite, parseChurchPage } from '../lib/church-site.js';
 import { currentFlyers } from '../lib/church-flyers.js';
 import { makeEvent } from '../lib/church-calendar.js';
+import { readThing } from '../lib/live-calendar.js';
 import ChurchOfficeBoard from '../components/lovecorner/ChurchOfficeBoard.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -22,13 +23,14 @@ const EVENTS = [
   makeEvent({ name: 'Church Sweater Day', date: '2026-12-20' }),
   makeEvent({ name: 'New Year’s Eve Worship Celebration', date: '2026-12-31', time: '10:30 PM' }),
 ];
+const noDays = async () => ({ ok: false });
 const names = (l) => l.map((f) => f.name);
 
 let root, host;
 const show = async (props) => {
   host = document.body.appendChild(document.createElement('div'));
   root = createRoot(host);
-  await act(async () => root.render(<ChurchOfficeBoard digest={digest} {...props} />));
+  await act(async () => root.render(<ChurchOfficeBoard digest={digest} readDays={noDays} {...props} />));
 };
 afterEach(async () => {
   if (root) await act(async () => root.unmount());
@@ -39,7 +41,7 @@ afterEach(async () => {
 describe('the office’s flyers', () => {
   it('PROVEN TO CATCH: every slide is read, not only the first', () => {
     expect(uploadPictures(PAGE)).toHaveLength(1);
-    expect(names(digest.events.flyers)).toEqual(['Youth Christmas Service', 'Church Sweater Sunday', 'Evangelist Jadawn Bryant', 'Men S Fellowship 06272026']);
+    expect(names(digest.events.flyers)).toEqual(['Youth Christmas Service', 'Church Sweater Sunday', 'Evangelist Jadawn Bryant', 'Men’s Fellowship 06272026']);
   });
 
   it('PROVEN TO CATCH: a flyer whose day has passed is not coming up', () => {
@@ -65,5 +67,53 @@ describe('the office’s flyers', () => {
     );
     expect(host.querySelector('[data-testid="church-office-earlier"]').open).toBe(false);
     expect(host.querySelectorAll('[data-testid="church-office-flyer"]')).toHaveLength(4);
+  });
+
+  // Darrell 2027-01-02, over the New Year's Eve flyer on January 2: "Shouldn't this show the upcoming flyer as well, and the haircuts".
+  const PIC = (p) => `/uploads/6/0/6/7/6067835/${p}`;
+  const nye = digestChurchSite({
+    events: parseChurchPage({
+      html: '',
+      images: [],
+      slides: [PIC('new-year-s-eve-2.jpg'), PIC('church-sweater-sunday-1.jpg')],
+      fetchedAt: '2027-01-02T20:00:00Z',
+    }),
+  });
+  const church = async () => ({
+    ok: true,
+    things: [
+      readThing({
+        kind: 'church-event',
+        id: 'a',
+        title: 'New Year’s Eve Service',
+        day: '2026-12-31',
+        detail: '10:30 PM',
+        picture: PIC('new-year-s-eve-2.jpg'),
+      }),
+      readThing({
+        kind: 'church-event',
+        id: 'b',
+        title: 'Free Back to School Haircuts',
+        day: '2027-01-03',
+        detail: '1:00 PM',
+        picture: PIC('free-haircuts-sunday.jpg'),
+      }),
+      readThing({ kind: 'church-event', id: 'c', title: 'Taken Off', day: '2027-01-04', detail: '', off: true, picture: PIC('taken-off.jpg') }),
+    ],
+  });
+  it('PROVEN TO CATCH: with nobody signed in, the board asks the calendar itself: what is next leads, and a night that is over is an earlier flyer', async () => {
+    await show({ digest: nye, todayKey: '2027-01-02', readDays: church });
+    const board = host.querySelector('[data-testid="church-office-events"]');
+    expect(board.textContent).toMatch(/^Coming up/);
+    expect(board.textContent).not.toMatch(/The latest flyer|Taken Off/);
+    const first = host.querySelector('[data-testid="church-office-flyer"]');
+    expect(first.textContent).toBe('Free Back to School Haircuts · Sunday, January 3, 2027');
+    expect(first.querySelector('img').getAttribute('src')).toContain('free-haircuts-sunday.jpg');
+    const earlier = host.querySelector('[data-testid="church-office-earlier"]');
+    expect(earlier.textContent).toMatch(/Earlier flyers \(2\).*New Year’s Eve/);
+  });
+  it('the calendar could not be read: the newest is still only the latest, and nothing is called coming', async () => {
+    await show({ digest: nye, todayKey: '2027-01-02' });
+    expect(host.querySelector('[data-testid="church-office-events"]').textContent).toMatch(/The latest flyer the office posted/);
   });
 });

@@ -24,6 +24,7 @@
 // =============================================================================
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { KpiDot } from './KpiDot.jsx';
+import { forThisConference, pickConference } from '../lib/conference-now.js';
 import SectionBoundary from './SectionBoundary.jsx';
 import {
   getConferenceAccess, subscribeConferences, subscribeSessions, subscribeRooms, subscribeParticipants,
@@ -139,7 +140,7 @@ function VarianceLine({ name, cell, suffix = '' }) {
 }
 
 function ConferenceVarianceInner() {
-  const { access, loading, regs, conferences, sessions, rooms, participants, actuals } = useVarianceData();
+  const { access, loading, regs: everybody, conferences, sessions, rooms, participants, actuals } = useVarianceData();
   const [flash, setFlash] = useState(null);
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState('checkin'); // 'checkin' | 'variance'
@@ -150,9 +151,10 @@ function ConferenceVarianceInner() {
   const isOrganizer = access.signedIn && access.canEdit;
 
   const conference = useMemo(
-    () => conferences.find((c) => c.status !== 'archived') || conferences[0] || null,
+    () => pickConference(conferences) || conferences[0] || null, // one rule with the public page (DR-2715)
     [conferences],
   );
+  const regs = useMemo(() => forThisConference(everybody, conference).mine, [everybody, conference]); // another year's people are not late for this one
   const confSessions = useMemo(
     () => (conference ? sessions.filter((s) => s.conferenceId === conference.id && s.status !== 'archived') : []),
     [sessions, conference],
@@ -204,14 +206,7 @@ function ConferenceVarianceInner() {
     if (res.skipped) setFlash(`Couldn't save the ${scope} actual (${res.skipped}).`);
   }, [conference]);
 
-  if (loading) {
-    return (
-      <section className={card} aria-labelledby="conf-var-h">
-        <h2 id="conf-var-h" className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">📊 Anticipated vs Actual</h2>
-        <p className="text-sm text-[#5A5751] mt-2" style={{ fontFamily: '"Fraunces", serif' }}>Loading…</p>
-      </section>
-    );
-  }
+  if (loading) return null; // nothing is shown until it is known who is looking (DR-2715)
 
   // Non-organizers: the Event Center above already explains the area. Stay quiet
   // here rather than duplicating the message (this surface is leadership-only).

@@ -33,6 +33,13 @@ function dayInName(path) {
 
 /** The last day of the event a flyer is for, as YYYY-MM-DD, or '' when nobody has said. */
 export function flyerDay(flyer = {}, events = []) {
+  // The calendar holds this very picture on a day: nobody has to work it out from a name (DR-2715).
+  const held = (events || []).filter((e) => e?.picture && (e.picture === flyer.src || e.picture === flyer.path));
+  if (held.length)
+    return held
+      .map((e) => e.endDate || e.date)
+      .sort()
+      .at(-1);
   const named = dayInName(flyer.path);
   if (named) return named;
   const mine = telling(flyer.name);
@@ -57,7 +64,14 @@ export function flyerDay(flyer = {}, events = []) {
  */
 export function currentFlyers(flyers = [], events = [], todayKey = '') {
   const days = flyers.map((f) => flyerDay(f, events));
-  const current = flyers.filter((_, i) => todayKey && days[i] && days[i] >= todayKey);
-  const latest = flyers.length && !days[0] ? flyers[0] : null;
-  return { current, latest, earlier: flyers.filter((f) => f !== latest && !current.includes(f)) };
+  const coming = (e) => todayKey && (e.endDate || e.date) >= todayKey;
+  // A flyer the calendar has for a day to come is shown, on the website's page or not, soonest first and with its day (DR-2715).
+  const held = [];
+  for (const e of [...(events || [])].sort((a, b) => String(a.date).localeCompare(String(b.date))))
+    if (e.picture && coming(e) && !held.some((h) => h.src === e.picture))
+      held.push({ path: `${e.picture}:${e.date}`, src: e.picture, name: e.name, day: e.date });
+  const site = flyers.filter((f, i) => todayKey && days[i] && days[i] >= todayKey && !held.some((h) => h.src === f.src || h.src === f.path));
+  const current = [...held, ...site];
+  const latest = flyers.length && !days[0] && !held.some((h) => h.src === flyers[0].src) ? flyers[0] : null;
+  return { current, latest, earlier: flyers.filter((f) => f !== latest && !site.includes(f) && !held.some((h) => h.src === f.src || h.src === f.path)) };
 }
