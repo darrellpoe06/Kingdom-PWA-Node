@@ -36,6 +36,7 @@ import HelpButton from '../HelpButton.jsx';
 import { buildSafeToSpend, extraDebtCapacity, PERIODS } from '../../lib/safe-to-spend.js';
 import MoneyComingUp from './MoneyComingUp.jsx';
 import MoneyHouseholdBudget from './MoneyHouseholdBudget.jsx';
+import MoneyBankReport from './MoneyBankReport.jsx';
 import BankReconcile from './BankReconcile.jsx';
 import { moneySettings, patchMoneyPlan, setupSteps, syncStatus, balanceSource } from '../../lib/money-plan.js';
 import { goalsSync } from '../../lib/goals-sync.js';
@@ -125,6 +126,7 @@ export default function MoneyOverview({ money }) {
 
   return (
     <div data-testid="money-overview" className="space-y-3 sm:space-y-4">
+      <MoneyBankReport money={money} />
       <MoneyHouseholdBudget money={money} />
       {/* THE CARD — first on every width; on a phone the amount owns the row */}
       <section aria-labelledby="sts-h" data-testid="safe-to-spend-card" className="bg-[#1F3A2E] text-[#F6F1E7] rounded-2xl p-4 sm:p-6">
