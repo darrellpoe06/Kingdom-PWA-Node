@@ -11707,6 +11707,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "l699-neither-give-heed-to-fables",
+      "date": "2027-01-02",
+      "task": "Living Lesson L699 from an app row (etymology reel)",
+      "drs": [
+        "DR-2675"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l390-not-after-the-flesh",
       "date": "2026-12-09",
       "task": "L390 Not After the Flesh: a Living Lesson from a video montage on bloodline claims, Word first on 2 Corinthians 5:16, claims tiered documented or held as claims",

@@ -156,6 +156,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // L699 (DR-2675): words carry death and life, so refuse fables and prove all things
+    'll699-',
     // L693 the loop that stopped the church's network, and the way out of a circle (DR-2619)
     'll693-',
     'll694-',
