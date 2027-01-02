@@ -21,8 +21,7 @@ export function adMetadata(env = {}, userAgent = '', fbc = '') {
 export async function reportSale(db, env, squareOrder, { settings, pixel = META_PIXEL_ID, fetchImpl = fetch, now = Date.now() } = {}) {
   const token = String(env.ACADEMY_META_CAPI_TOKEN || '').trim();
   if (!token || !pixel) return false;
-  const [order] =
-    (await db(`/rest/v1/academy_orders?square_order_id=eq.${encodeURIComponent(squareOrder)}&select=id,buyer_email,price_cents,test`)) || [];
+  const [order] = (await db(`/rest/v1/academy_orders?square_order_id=eq.${encodeURIComponent(squareOrder)}&select=id,buyer_email,price_cents,test`)) || [];
   if (!order || order.test) return false;
   let kept = {};
   try {

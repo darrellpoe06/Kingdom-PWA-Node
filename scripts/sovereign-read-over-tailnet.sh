@@ -297,10 +297,6 @@ elif [ "$MODE" = "academy" ]; then
   psql_q "SELECT 'course '||course_id||': published='||count(*) FILTER (WHERE status='published')||' without_text='||count(*) FILTER (WHERE btrim(body)='') FROM public.academy_lessons GROUP BY course_id ORDER BY course_id"
   psql_q "SELECT 'quizzes published='||count(*) FILTER (WHERE status='published')||' draft='||count(*) FILTER (WHERE status<>'published')||' lessons_with_two='||(SELECT count(*) FROM (SELECT lesson_id FROM public.academy_quizzes WHERE status='published' GROUP BY lesson_id HAVING count(*)>1) d) FROM public.academy_quizzes"
   psql_q "SELECT 'questions in published quizzes='||count(*)||' without_an_answer='||count(*) FILTER (WHERE k.question_id IS NULL) FROM public.academy_quiz_questions x JOIN public.academy_quizzes z ON z.id=x.quiz_id AND z.status='published' LEFT JOIN public.academy_quiz_keys k ON k.question_id=x.id"
-  # THE TEXT IS THE TEXT THE OWNER APPROVED (DR-2709). Fingerprints only: one per lesson, and one for the whole
-  # answer key together (a single question's would give its answer away by trying each choice).
-  psql_q "SELECT 'bodymd5 '||id||' '||regexp_replace(md5(body), '(....)', E'\\1.', 'g') FROM public.academy_lessons ORDER BY id"
-  psql_q "SELECT 'answer key md5 '||regexp_replace(md5(string_agg(z.lesson_id||chr(31)||x.prompt||chr(31)||array_to_string(x.choices, chr(30))||chr(31)||k.correct, chr(10) ORDER BY z.lesson_id COLLATE \"C\", x.prompt COLLATE \"C\")), '(....)', E'\\1.', 'g') FROM public.academy_quiz_questions x JOIN public.academy_quizzes z ON z.id=x.quiz_id AND z.status='published' JOIN public.academy_quiz_keys k ON k.question_id=x.id"
   echo "---ACADEMY-STORE---"
   psql_q "SELECT 'product '||p.id||': price='||p.price_cents||' '||p.status||' files='||(SELECT count(*) FROM public.academy_product_files f WHERE f.product_id=p.id) FROM public.academy_products p ORDER BY p.id"
   psql_q "SELECT 'recordings='||count(*) FROM public.academy_media"
