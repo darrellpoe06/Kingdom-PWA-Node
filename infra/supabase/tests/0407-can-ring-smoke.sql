@@ -70,12 +70,11 @@ BEGIN
   PERFORM pg_temp.same(pg_temp.say('d', q), '', 'a tenant reads none of it');
   PERFORM pg_temp.same(pg_temp.say('a', 'SELECT a_phone_rings(pg_temp.u(''f''))::text'), 'refused', 'nobody asks about one person');
 
-  -- The clock: only what the app sent by itself. A person's own message is not its business.
+  -- The clock rings for the app's own, and for a person's message nobody has rung for, once 0516 is in (DR-2701).
   INSERT INTO tenant_messages (instance_id, tenancy_id, sender_user_id, from_role, body) VALUES
     (pg_temp.i(), pg_temp.t('d'), NULL, 'landlord', 'app'), (pg_temp.i(), pg_temp.t('e'), pg_temp.u('a'), 'landlord', 'owner');
-  PERFORM pg_temp.want((SELECT count(*)::int FROM phones_to_ring(NULL) r WHERE r.instance_id = pg_temp.i()), 1, 'the clock rings only for the app''s own');
-  IF (SELECT r.home_id FROM phones_to_ring(NULL) r WHERE r.instance_id = pg_temp.i()) <> pg_temp.t('d') THEN RAISE EXCEPTION 'CAN RING SMOKE FAIL: the wrong home'; END IF;
-  PERFORM pg_temp.want((SELECT count(*)::int FROM phones_to_ring(pg_temp.i())), 2, 'a landlord''s key still answers for both');
+  PERFORM pg_temp.want((SELECT count(*)::int FROM phones_to_ring(NULL) r WHERE r.instance_id = pg_temp.i()), CASE WHEN to_regprocedure('public.home_hears(uuid, text)') IS NULL THEN 1 ELSE 2 END, 'the clock rings for both');
+  PERFORM pg_temp.want((SELECT count(*)::int FROM phones_to_ring(pg_temp.i())), 2, 'a landlord''s key answers for both');
 END $$;
 \echo CAN RING SMOKE: PASS
 ROLLBACK;

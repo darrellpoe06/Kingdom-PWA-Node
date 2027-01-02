@@ -26,7 +26,16 @@ export const flags = (o) =>
 
 const SENT = { shared: 'Sent.', copied: 'The link is copied. Paste it in a text or a post.', failed: 'That did not copy. Press and hold the link to copy it.' };
 
-export default function CalendarThing({ o, onClose, onOpen, onChange, onOff, onGone, onBare }) {
+export default function CalendarThing({ o, onClose, onOpen, onChange, onOff, onGone, onBare, know = null }) {
+  const [how, setHow] = useState('');
+  useEffect(() => {
+    let here = true;
+    setHow('');
+    if (know && o.id) know(o.id).then((w) => here && setHow(w || ''));
+    return () => {
+      here = false;
+    };
+  }, [know, o.id]);
   const [ask, setAsk] = useState(false);
   const [big, setBig] = useState(false);
   const [sent, setSent] = useState('');
@@ -92,6 +101,11 @@ export default function CalendarThing({ o, onClose, onOpen, onChange, onOff, onG
               ? 'Everybody sees it, signed in or not.'
               : 'Everybody in the church sees it.')}
       </p>
+      {how && (
+        <p className="text-sm text-[#5A5751]" data-testid="calendar-how">
+          How we know: {how}
+        </p>
+      )}
       {kind.from && <p className="text-sm text-[#5A5751]">This comes from {kind.from}. Change it there, and it changes here.</p>}
       {link && (
         <div className="mt-3">

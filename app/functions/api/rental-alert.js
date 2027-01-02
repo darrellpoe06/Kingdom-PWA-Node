@@ -107,6 +107,35 @@ const SOME = 60;
 const handfuls = (list) => Array.from({ length: Math.ceil(list.length / SOME) }, (_, i) => list.slice(i * SOME, (i + 1) * SOME));
 
 /**
+ * What became of each address is kept (DR-2701). One that is gone for good is let go, so the next ring is not spent on it. One that answered is
+ * marked, and one that failed says with what. Darrell's ring of 2027-01-02 went to 17 addresses, 12 failed, and nobody could say which or why.
+ */
+async function keepWhatHappened({ subscriptions, results, call }) {
+  const at = new Map(subscriptions.map((s) => [s.endpoint, s.id]));
+  const now = new Date().toISOString();
+  const these = (list) =>
+    `push_subscriptions?id=in.(${list
+      .map((r) => at.get(r.endpoint))
+      .filter(Boolean)
+      .join(',')})`;
+  const mark = (list, init) => (list.length ? call(these(list), { headers: { Prefer: 'return=minimal' }, ...init }).catch(() => null) : null);
+  await mark(
+    results.filter((r) => r.ok),
+    { method: 'PATCH', body: JSON.stringify({ last_success_at: now, failure_count: 0 }) }
+  );
+  await mark(
+    results.filter((r) => r.gone),
+    { method: 'DELETE' }
+  );
+  const failed = results.filter((r) => !r.ok && !r.gone);
+  for (const status of new Set(failed.map((r) => r.status)))
+    await mark(
+      failed.filter((r) => r.status === status),
+      { method: 'PATCH', body: JSON.stringify({ last_failure_at: now, last_failure_status: status }) }
+    );
+}
+
+/**
  * Messages written at one home, or across one landlord's homes, ring the phones of the
  * people they are for (0406). The database names them; this claims each message first,
  * all in one write, so two callers at once ring a phone once.
@@ -154,10 +183,22 @@ async function ringForMessages({ id = null, ask = 'phones_to_ring', call, vapid 
       dedupeKey: r.once,
       fetchImpl: fetch,
     });
+    await keepWhatHappened({ subscriptions, results: result.results, call });
+    // Nobody heard it and some of them may yet: the claim is given back, and the house clock tries again within three hours.
+    const again = !result.succeeded && result.results.some((x) => !x.gone);
     await call(`push_sends?id=eq.${mine.get(r.once)}`, {
-      method: 'PATCH',
+      method: again ? 'DELETE' : 'PATCH',
       headers: { Prefer: 'return=minimal' },
-      body: JSON.stringify({ device_count: result.attempted, success_count: result.succeeded, failure_count: result.failed }),
+      ...(again
+        ? {}
+        : {
+            body: JSON.stringify({
+              device_count: result.attempted,
+              success_count: result.succeeded,
+              failure_count: result.failed,
+              pruned_count: result.gone.length,
+            }),
+          }),
     }).catch(() => null);
   }
   return said({ ok: true });
@@ -179,7 +220,7 @@ export const RINGS = Object.freeze({
   work: 'work_to_ring', // a job given, a word about it, or the worker's answer (0498)
   'home-ask': 'asks_to_ring', // somebody not matched to a home wrote, or was answered (0435)
 });
-const OTHERS = ['application', 'tenant-form', 'application-moved', 'application-message', 'home-question'];
+export const OTHERS = ['application', 'tenant-form', 'application-moved', 'application-message', 'home-question'];
 
 export async function onRequestPost({ request, env = {} }) {
   const base = String(env.SUPABASE_URL || '')
@@ -195,7 +236,7 @@ export async function onRequestPost({ request, env = {} }) {
   } catch {
     return said({ error: 'bad-json' }, 400);
   }
-  // The house clock, after its reminders: no key, and only what the app itself sent can ring (DR-2402).
+  // The house clock, after its reminders: no key. What the app sent by itself rings, and any message nobody has rung for yet (DR-2402, DR-2701).
   const clock = ask?.kind === 'reminders';
   if (!clock && (!(Object.hasOwn(RINGS, ask?.kind || '') || OTHERS.includes(ask?.kind)) || !UUID.test(ask?.key || '')))
     return said({ error: 'bad-request' }, 400);
@@ -251,13 +292,15 @@ export async function onRequestPost({ request, env = {} }) {
     // Rides the `message` yes a phone already gave: "tell me when something is for me" (DR-0728).
     const devices = await call(`push_subscriptions?${audienceQuery({ topic: 'message', instanceId: row.instance_id, userIds: people })}`);
     if (!devices.ok) return said({ error: 'unreachable' }, 502);
+    const subscriptions = await devices.json();
     const result = await fanOut({
-      subscriptions: await devices.json(),
+      subscriptions,
       payload: buildPushPayload({ kind: 'rental', ...words, tag: once }),
       vapid,
       dedupeKey: once,
       fetchImpl: fetch,
     });
+    await keepWhatHappened({ subscriptions, results: result.results, call });
     if (sent?.id) {
       await call(`push_sends?id=eq.${sent.id}`, {
         method: 'PATCH',

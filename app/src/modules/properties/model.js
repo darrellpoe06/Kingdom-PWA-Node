@@ -168,19 +168,20 @@ export const MANAGER_TABS = [
   // First in the row because it is the one view that is not one door.
   TAB('overview', 'Overview', 'Every door at once: open work, the latest message, payments to confirm, sorted by what needs you.'),
   TAB('doors', 'Doors', 'The doors I manage and who lives in them.'),
-  TAB('calendar', 'Calendar', 'Every home at once by day: work orders, stays, leases ending, moves, and what you add.'),
+  // WHAT IS USED MOST COMES FIRST (DR-2701): this order is how often each was opened, read from the app's own count on 2027-01-02.
+  TAB('thread', 'Messages', 'Tenant threads for my doors.', 'message.tenant'),
+  TAB('history', 'History', 'The whole relationship record, notes included.'),
+  TAB('gallery', 'Pictures', 'This property\u2019s photographs. Listing shots are the only kind a stranger can see.'),
   // THE APPLICATIONS PEOPLE SENT (DR-2119). Darrell, 2026-12-20: "Tenant
   // application can't be found". They were saved and no screen read them.
   // Not one door's: an applicant names a door, and the landlord reads them all.
   TAB('applications', 'Applications', 'Everyone who has applied to rent: read what they sent, reach them, and record where it stands.', 'application.review'),
+  TAB('timeline', 'Door history', 'This door across every tenancy it has held — move-ins, move-outs, and the turn between.'),
+  TAB('calendar', 'Calendar', 'Every home at once by day: work orders, stays, leases ending, moves, and what you add.'),
+  TAB('rent', 'Rent', 'Confirm what came in; correct a balance with a reason.', 'rentroll.view'),
   TAB('board', 'Work board', 'The open work orders on this door.', 'request.manage'),
   TAB('dispatch', 'Dispatch', 'Send one of this door\u2019s jobs to a 1099 worker by text or call, and record it.', 'request.manage'),
-  TAB('thread', 'Messages', 'Tenant threads for my doors.', 'message.tenant'),
-  TAB('rent', 'Rent', 'Confirm what came in; correct a balance with a reason.', 'rentroll.view'),
-  TAB('history', 'History', 'The whole relationship record, notes included.'),
-  TAB('timeline', 'Door history', 'This door across every tenancy it has held — move-ins, move-outs, and the turn between.'),
   TAB('rooms', 'Rooms', 'The rooms in this unit and their pictures. Add or remove one without a code change.'),
-  TAB('gallery', 'Pictures', 'This property\u2019s photographs. Listing shots are the only kind a stranger can see.'),
   TAB('files', 'Files', 'The signed lease, permits, insurance, receipts \u2014 the papers this door already has.'),
   // Every property, our own home included \u2014 "keeping a mechanical history of
   // the system's and issues like all our properties" (Darrell, 2026-08-28).
@@ -415,6 +416,7 @@ export function buildHistory({
       undated: !stamp,
       summary,
       who: who || '',
+      tenancyId: row.tenancy_id || null, // Door history files each thing under its tenant by this (DR-2705)
       raw: row,
     });
   };

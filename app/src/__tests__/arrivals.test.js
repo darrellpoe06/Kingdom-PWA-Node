@@ -21,7 +21,7 @@ const item = (over = {}) => ({
 
 describe('every kind, read from the rows each screen already reads', () => {
   it('names every kind and which screen marks which seen', () => {
-    expect(ARRIVAL_KINDS).toEqual(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new', 'application-new', 'tenant-form-new', 'grace-help', 'church-new', 'shop-new', 'claim-new', 'church-word']);
+    expect(ARRIVAL_KINDS).toEqual(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new', 'application-new', 'tenant-form-new', 'grace-help', 'church-new', 'shop-new', 'claim-new', 'church-word', 'tenant-wrote']);
     expect(SCREEN_KINDS.messages).toEqual(['grace-help']);
     expect(SCREEN_KINDS.learn).toEqual(['lesson-new']);
     expect(SCREEN_KINDS['your-lessons']).toEqual(['lesson-ready', 'lesson-review', 'lesson-published']);

@@ -56,6 +56,7 @@ export const KIND_WORDS = Object.freeze({
   'job-new': 'Work order',
   'application-new': 'Rental application',
   'tenant-form-new': 'Tenant form',
+  'tenant-wrote': 'Tenant message',
   'grace-help': 'Request for help',
   'church-new': 'New at church',
   'shop-new': 'From a customer',

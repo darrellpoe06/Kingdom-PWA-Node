@@ -13,11 +13,24 @@ import React, { useEffect, useState } from 'react';
 import { ARRIVALS_EVENT } from '../lib/arrivals-event.js';
 import { currentDoor } from '../lib/app-doors.js';
 import { isReviewerStranger } from '../lib/reviewer-lens.js';
+import TenantsWaiting from './TenantsWaiting.jsx';
 
 const KINDS = ['application-new', 'tenant-form-new'];
 export const waitingOnLandlord = (snap) => (snap?.all || []).filter((i) => i && i.waiting && KINDS.includes(i.kind));
 
-export default function RentalsWaiting({ onOpen = null, everyHome = false, win = typeof window !== 'undefined' ? window : undefined }) {
+/** At the top of PoeTech: a tenant waiting for an answer, then the forms. Poe Properties places the two itself (DR-2705). */
+export default function RentalsWaiting(props) {
+  const win = props.win || (typeof window !== 'undefined' ? window : undefined);
+  const poetech = !props.everyHome && currentDoor(win?.location?.pathname, win?.location?.search).key === 'poetech';
+  return (
+    <>
+      {poetech && <TenantsWaiting win={win} />}
+      <FormsWaiting {...props} />
+    </>
+  );
+}
+
+function FormsWaiting({ onOpen = null, everyHome = false, win = typeof window !== 'undefined' ? window : undefined }) {
   const [items, setItems] = useState(() => waitingOnLandlord(win?.__ptArrivals));
   useEffect(() => {
     if (!win) return undefined;
