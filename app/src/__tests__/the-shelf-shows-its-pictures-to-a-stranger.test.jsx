@@ -80,7 +80,6 @@ vi.mock('../modules/properties/cloud.js', async (orig) => ({
 vi.mock('../modules/properties/PropertiesApp.jsx', () => ({ default: () => createElement('div', { 'data-testid': 'properties-app' }, 'module') }));
 vi.mock('../components/PasswordAuth.jsx', () => ({ default: () => createElement('div', { 'data-testid': 'password-auth' }, 'Create your profile') }));
 
-const { default: PublicFrontDoor } = await import('../components/PublicFrontDoor.jsx');
 const { default: PropertiesDoor } = await import('../components/PropertiesDoor.jsx');
 const { vacancyUnit, vacancyUnits, readFailureLine } = await import('../modules/properties/vacancy-unit.js');
 const { heroSlides, heroFallbackWhy, slideTitle } = await import('../modules/properties/hero-slides.js');
@@ -134,14 +133,14 @@ describe('one reading of the row, for every door', () => {
   });
 });
 
-describe('the PoeTech front door, signed out', () => {
+describe('the homes at Poe Properties’ own door, signed out (they left PoeTech’s page in DR-2699)', () => {
   it('PROVEN TO CATCH: the card asks for the door\'s pictures by its id and shows one', async () => {
     shelfIsUp();
-    const el = await mount(PublicFrontDoor);
+    const el = await mount(PropertiesDoor);
     await flush(12);
     // The ask that never happened before the fix (pictures=0, measured).
     expect(loadVacancyPhotos).toHaveBeenCalledWith(DOOR);
-    const shelf = el.querySelector('[data-testid="front-door-shelf"]');
+    const shelf = el.querySelector('[data-testid="advertised-now-shelf"]');
     expect(shelf?.tagName).toBe('UL');
     const img = el.querySelector(`[data-testid="vacancy-card-${DOOR}"] img`);
     expect(img, 'a picture on the public card').toBeTruthy();
@@ -152,7 +151,7 @@ describe('the PoeTech front door, signed out', () => {
 
   it('the swipeable row: a thumb-sized tap for each picture, lazy, with alt text', async () => {
     shelfIsUp();
-    const el = await mount(PublicFrontDoor);
+    const el = await mount(PropertiesDoor);
     await flush(12);
     const strip = el.querySelector('[data-testid="vacancy-picture-strip"]');
     expect(strip, 'the row').toBeTruthy();
@@ -177,7 +176,7 @@ describe('the PoeTech front door, signed out', () => {
 
   it('never the street: a held door shows the town and no street line (DR-0933)', async () => {
     shelfIsUp();
-    const el = await mount(PublicFrontDoor);
+    const el = await mount(PropertiesDoor);
     await flush(12);
     expect(el.querySelector('[data-testid="vacancy-street"]')).toBeNull();
     expect(el.textContent).toContain('Champaign, Illinois');
@@ -185,7 +184,7 @@ describe('the PoeTech front door, signed out', () => {
 
   it('a read that failed says WHAT failed in one line, and Try again asks once more', async () => {
     loadPublicVacancies.mockResolvedValueOnce({ ok: false, reason: 'rpc-error', error: 'PGRST000 could not connect' });
-    const el = await mount(PublicFrontDoor);
+    const el = await mount(PropertiesDoor);
     const box = el.querySelector('[data-testid="front-door-unreadable"]');
     expect(box).toBeTruthy();
     expect(box.textContent).toMatch(/could not be loaded/);

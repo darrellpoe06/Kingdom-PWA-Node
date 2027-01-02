@@ -46,6 +46,7 @@
 // detect a too-soon second failure = loop, instead of spinning.
 import { recordError } from './error-journal.js';
 import { intakeHeld, intakeWords, whenIntakeFree } from './intake-guard.js';
+import { restarting } from './somebody-here.js';
 
 export const HEAL_TS_KEY = 'poetech:chunk-heal-ts';
 
@@ -99,6 +100,7 @@ export function wireChunkHeal(win, opts = {}) {
   if (!w || typeof w.addEventListener !== 'function') return () => {};
   const nowFn = opts.now || (() => Date.now());
   const reload = opts.reload || (() => {
+    restarting('a part of the app was out of date');
     try {
       // Prefer a forced reload; fall back to plain reload() across engines.
       if (w.location && typeof w.location.reload === 'function') w.location.reload();

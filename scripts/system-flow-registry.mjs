@@ -2298,8 +2298,8 @@ const NODES = [
   }),
   app('app/src/lib/lesson-days.js', {
     id: 'lesson-days', name: 'A lesson every day (DR-2655)', purpose: 'The family sees each day a child did or did not do a lesson, what is owed, and what was paid or given as grace or mercy.',
-    reads: [{ res: 'db:lesson_day_people', token: "'family_lesson_days'" }, { res: 'db:lesson_day_settled', token: "'family_lesson_days'" }],
-    writes: [{ res: 'db:lesson_day_people', token: "'family_lesson_days_set'" }, { res: 'db:lesson_day_settled', token: "'family_lesson_days_settle'" }],
+    reads: [{ res: 'db:lesson_day_people', token: "'family_lesson_days'" }, { res: 'db:lesson_day_settled', token: "'family_lesson_days'" }, { res: 'db:lesson_day_seen', token: "'family_lesson_days'" }],
+    writes: [{ res: 'db:lesson_day_people', token: "'family_lesson_days_set'" }, { res: 'db:lesson_day_settled', token: "'family_lesson_days_settle'" }, { res: 'db:lesson_day_seen', token: "'family_lesson_days_say'" }],
     seeds: [],
     ends: 'The family reads the balance on the PoeTech home and at the top of Learn; money changes hands in person, never in the app.',
   }),

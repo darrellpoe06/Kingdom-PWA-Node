@@ -71,7 +71,7 @@ export const TYPING_IDLE_MS = 2 * 60 * 1000;
  */
 export const USE_IDLE_MS = 45 * 1000;
 
-export const INTAKE_KINDS = Object.freeze(['recording', 'recording-kept', 'dictation', 'typing', 'reading', 'download', 'use']);
+export const INTAKE_KINDS = Object.freeze(['recording', 'recording-kept', 'dictation', 'typing', 'reading', 'download', 'use', 'lesson', 'test']);
 
 const KIND_WORDS = Object.freeze({
   recording: 'you are recording',
@@ -81,6 +81,8 @@ const KIND_WORDS = Object.freeze({
   reading: 'a reading is playing',
   download: 'a download is running',
   use: 'you are using the app',
+  lesson: 'a lesson is open',
+  test: 'you are taking a test',
 });
 
 const holds = new Map();      // id -> { kind, since }

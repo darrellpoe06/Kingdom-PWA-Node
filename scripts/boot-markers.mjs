@@ -26,7 +26,8 @@ export const MOUNT_MARKERS = [
   'PROJECTIONS, NOT PROMISES',       // the disclaimer bar: signed-in and welcome
   'SIGNED IN AS',                    // a signed-in session
   'Create your profile',             // the PIN wall — still reachable behind Sign in
-  'Poe Properties — places to live', // the public front door (DR-0958)
+  'One app for the whole house.',    // the public front door (DR-2699)
+  'Poe Properties — places to live', // the front door before DR-2699, on a phone that has not updated yet
 ];
 
 // Recovery-screen headlines = the app did NOT boot.

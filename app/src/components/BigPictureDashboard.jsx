@@ -24,6 +24,7 @@ import { LifeGallery } from './LifeGallery.jsx';
 import { PhoneBackup } from './PhoneBackup.jsx';
 import HomeAccounts from './HomeAccounts.jsx';
 import LessonDays from './LessonDays.jsx';
+import { openLearnArea } from '../lib/learn-discover-nav.js';
 import { isIsolatedPreview } from '../lib/preview-isolation.js';
 import CamerasTile from './CamerasTile.jsx';
 import { fmt, fmtCompact } from '../lib/format.js';
@@ -74,7 +75,9 @@ const URGENCY_ACCENT_CLS = {
 export function Home(props) {
   const { homeView } = useHomePrefs();
   // What each child owes, the first thing on either home (DR-2655).
-  const balances = <LessonDays brief demo={isIsolatedPreview()} />;
+  // A name opens that child's record, in Learn (DR-2696).
+  const openRecord = () => openLearnArea('record', { openLearn: () => { props.setView?.('church'); props.setChurchView?.('learn'); } });
+  const balances = <LessonDays brief demo={isIsolatedPreview()} onOpen={props.setView && props.setChurchView ? openRecord : null} />;
   if (homeView === 'lifehub') {
     return (
       <>
@@ -90,7 +93,6 @@ export function Home(props) {
         surfaces={props.surfaces || null}
         workOrderOps={{ updateIncident: props.updateIncident || null, addIncident: props.addIncident || null, workerOps: props.workerOps || null, contractors: props.contractors || [], movers: { poetech: props.sendToPoeTech || null, pastor: props.addChurchVoice || null, prayer: props.addPrayerRequest || null, private: props.addNote || null } }}
       />
-      <LessonDays demo={isIsolatedPreview()} />
       </>
     );
   }
