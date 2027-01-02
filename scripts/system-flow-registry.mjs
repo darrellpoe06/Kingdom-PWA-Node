@@ -1619,6 +1619,12 @@ const NODES = [
     writes: [{ res: 'db:church_movie_nights', token: 'nights().update(n)' }, { res: 'db:church_movie_causes', token: '.insert({ ...c' }, { res: 'db:church_movie_holds', token: "'movie_hold_mark'" }, { res: 'db:church_movie_seats', token: "'movie_seats_ask'" }],
     seeds: [], ends: 'People sit where they chose, and the cause shows what came.',
   }),
+  app('app/src/lib/marketing-tries.js', {
+    id: 'marketing-tries', name: 'What we tried, and what came of it (DR-2676)', purpose: 'For each business the family writes down what it tried to bring people in; who came is counted from the one client list.',
+    reads: [{ res: 'db:marketing_tries', token: "remoteTable: 'marketing_tries'" }],
+    writes: [{ res: 'db:marketing_tries', token: "remoteTable: 'marketing_tries'" }],
+    seeds: [], ends: 'Read on the client list, so the next try starts from what worked.',
+  }),
   app('app/src/lib/use-church-projects.js', {
     id: 'church-projects', name: 'The church\u2019s one project board (DR-2327)', purpose: 'Everybody in the church reads one board; the office changes it; what a steward\u2019s phone held before comes in once.',
     reads: [{ res: 'db:church_projects', token: "rpc('church_board'" }],
