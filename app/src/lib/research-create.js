@@ -49,7 +49,10 @@ export const INTENTS = Object.freeze({
 export const CREATE_TAG_PREFIX = 'create:';
 export const CREATED_TAG = 'research-created';
 export const SOURCE_TAG_PREFIX = 'research-source:';
-export const MAX_FILED_CHARS = 60000;
+// THE WHOLE OF IT (DR-2673). Darrell 2027-01-02: "Why would it end there if we say we can do as long as we want?" This was 60,000,
+// about forty minutes of speech, so 54 requests were cut and the lessons taught only the start. Now it holds the longest answer
+// the research road writes (1,000,000) with its heading and its reading.
+export const MAX_FILED_CHARS = 1100000;
 
 const URLS = /\bhttps?:\/\/[^\s<>"']+/gi;
 

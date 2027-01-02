@@ -31,7 +31,7 @@
 #             time (the claim query's LIMIT 6 is run as LIMIT 1, so nothing is
 #             claimed that this run will not answer), a wall-clock budget
 #             (RESEARCH_NAS_BUDGET_SECONDS, 3000) checked before each claim,
-#             the link road's own 45-minute ceiling, a 400,000-character cap
+#             the link road's own 45-minute ceiling, a 1,000,000-character cap
 #             on an answer, one reading and ten filings from the backlog.
 #   Lock   -- one run at a time: a lock directory holding the run's pid; a run
 #             that finds it held by a live pid SKIPS. The real single-reader
@@ -215,7 +215,7 @@ work_item() {
       VERDICT=answered; FROM=words
     fi
   fi
-  python3 -c "import sys; p=sys.argv[1]; t=open(p, encoding='utf-8', errors='replace').read(); n=len(t); t=t[:400000]; open(p, 'w', encoding='utf-8').write(t + ('\n\n(The words ran past 400,000 characters; they are kept to that length.)' if n > 400000 else ''))" "$W/answer.txt" || true
+  python3 -c "import sys; p=sys.argv[1]; t=open(p, encoding='utf-8', errors='replace').read(); n=len(t); t=t[:1000000]; open(p, 'w', encoding='utf-8').write(t + ('\n\n(The words ran past 1,000,000 characters; they are kept to that length.)' if n > 1000000 else ''))" "$W/answer.txt" || true
 
   local TAG
   if [ "$VERDICT" = answered ] && [ "$FROM" = words ]; then

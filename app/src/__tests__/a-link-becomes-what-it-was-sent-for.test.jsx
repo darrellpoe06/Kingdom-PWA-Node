@@ -146,6 +146,16 @@ describe('what is filed', () => {
   it('a reading not yet made is said, not invented', () => {
     expect(lessonRequestBody({ itemId: ID, itemBody: REEL, answer: ANSWER, reading: null })).toMatch(/Reading: not made yet/);
   });
+  it('a video of two hours and forty-six minutes is filed to its last word (DR-2673)', () => {
+    const said = `${Array.from({ length: 6000 }, (_, i) => `[${Math.floor(i / 36)}:${String(i % 60).padStart(2, '0')}] words that were said ${i}`).join('\n')}\nTHE LAST WORD`;
+    expect(said.length).toBeGreaterThan(200000);
+    const b = lessonRequestBody({ itemId: ID, itemBody: REEL, answer: `${UNVERIFIED}\n\n${said}`, reading: null });
+    expect(b).toContain('THE LAST WORD');
+    expect(b).not.toContain('ran longer');
+    // It holds the longest answer the research road writes, so nothing is cut between the two.
+    const road = Number(readFileSync(join(ROOT, 'infra/nas-research/link_words.py'), 'utf8').match(/^MAX_TEXT = (\d+)/m)[1]);
+    expect(MAX_FILED_CHARS).toBeGreaterThanOrEqual(road + 50000);
+  });
   it('a very long research is capped and names the item it came from', () => {
     const b = lessonRequestBody({ itemId: ID, itemBody: REEL, answer: `${UNVERIFIED}\n\n${'x'.repeat(MAX_FILED_CHARS + 10)}`, reading: null });
     expect(b.length).toBeLessThan(MAX_FILED_CHARS + 300);
