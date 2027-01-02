@@ -391,6 +391,8 @@ elif [ "$MODE" = "accounts" ]; then
   psql_q "SELECT 'tables: '||coalesce(to_regclass('public.church_two_people')::text,'-')||' '||coalesce(to_regclass('public.account_asked')::text,'-')"
   psql_q "SELECT 'been-here service only: '||bool_and(NOT has_function_privilege('authenticated',oid,'execute'))::text FROM pg_proc WHERE proname='account_been_here'"
   psql_q "SELECT 'accounts '||count(*)||', google '||count(*) FILTER (WHERE EXISTS (SELECT 1 FROM auth.identities i WHERE i.user_id=u.id AND i.provider='google')) FROM auth.users u WHERE email NOT LIKE '%@joined.poetech.us'"
+  psql_q "SELECT to_char(at AT TIME ZONE 'America/Chicago','HH24:MI')||' '||did||' | '||title||' | '||day||' | '||left(words,120) FROM public.calendar_log WHERE at > now()-interval '90 minutes' ORDER BY at" | cut -c1-300
+  psql_q "SELECT 'twice: '||week_of||' '||string_agg(title,' // ') FROM public.ministry_ops WHERE archived_at IS NULL AND week_of BETWEEN '2026-12-28' AND '2027-02-10' AND kind='event' GROUP BY week_of HAVING count(*)>1" | cut -c1-400
   psql_q "SELECT 'asked so far: '||count(*) FROM public.account_asked"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
