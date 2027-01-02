@@ -982,6 +982,11 @@ export function FeedbackPromotePanel({ feedback: sent = [], addProject, addIncid
                 {new Date(f.createdAt).toLocaleString()}
               </span>
             </div>
+            {(f.displayName || f.deviceLabel || f.appVersion || f.categories?.length > 0) && (
+              <p className="text-sm text-[#5A5751] mb-2 break-words" data-testid="note-from">
+                {[f.displayName && `From ${f.displayName}`, f.deviceLabel, f.appVersion && `version ${f.appVersion}`, f.categories?.length > 0 && `marked ${f.categories.join(', ')}`, f.isConfidential && 'private'].filter(Boolean).join(' · ')}
+              </p>
+            )}
             {f.whatsWorking && (
               <div className="mb-2">
                 <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold">✓ Working</div>
