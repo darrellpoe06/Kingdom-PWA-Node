@@ -384,10 +384,14 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "select 'crm', pipeline, source, stage, count(*), min(created_at)::date, max(created_at)::date from crm_leads group by 2,3,4 order by 5 desc limit 40"
-  psql_q "select 'act', kind, count(*) from crm_activities group by 2"
-  psql_q "select 'tab', relname, n_live_tup from pg_stat_user_tables where relname ~ 'inquir|lead|rental_appl|appoint|referr|share|listing|waitlist|signup|campaign|opener|flyer' order by 2"
-  psql_q "select 'col', table_name, string_agg(column_name, ',' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name in ('crm_leads','crm_activities','inquiries','practice_leads','rental_applications') group by 2"
+  psql_q "select 'mig', count(*) from _schema_migrations where filename ~ '^(0510|0511)-'"
+  psql_q "select 'fn', count(*) from pg_proc where proname='the_rest_of_it'"
+  psql_q "select 'tries', count(*), has_table_privilege('authenticated','marketing_tries','TRUNCATE') from marketing_tries"
+  psql_q "select 'who', left(md5(user_id::text),4), starts, cents, set_at::date from lesson_day_people order by 2"
+  psql_q "select 'set', left(md5(user_id::text),4), kind, count(*), min(for_day), max(for_day), count(undone_at), sum(cents), min(settled_at) from lesson_day_settled group by 2,3"
+  psql_q "with p as (select user_id, starts from lesson_day_people), g as (select user_id, d::date d from p, generate_series(starts::timestamp, (now() at time zone 'America/Chicago')::date::timestamp - interval '1 day', interval '1 day') d) select 'mon', left(md5(g.user_id::text),4), to_char(g.d,'YYYY-MM'), count(*), count(*) filter (where g.d in (select * from lesson_days_done(g.user_id, '2026-01-01'))) from g group by 2,3 order by 2,3"
+  psql_q "select 'dec', left(md5(p.user_id::text),4), string_agg(to_char(d,'MMDD'), ' ' order by d) from lesson_day_people p, lesson_days_done(p.user_id, '2026-11-15') d group by 2"
+  psql_q "with x as (select user_id, lesson_id, (e ->> 'at')::timestamptz t, 'quiz' k from learner_lesson_records, jsonb_array_elements(quiz_history) e where e ->> 'at' is not null union all select user_id, lesson_id, completed_at,'completed' from learner_lesson_records where completed_at is not null union all select user_id, lesson_id, read_evidence_at,'read' from learner_lesson_records where read_evidence_at is not null union all select user_id, lesson_id, day::timestamp at time zone 'America/Chicago' + interval '12 hours','rday' from lesson_reading_days where reached>=90) select 'evd', left(md5(x.user_id::text),4), to_char((t at time zone 'America/Chicago')::date,'MMDD'), count(distinct lesson_id), string_agg(distinct k, ','), count(distinct lesson_id) filter (where k<>'rday' and not exists (select 1 from x y where y.user_id<>x.user_id and y.lesson_id=x.lesson_id and y.t=x.t and y.k<>'rday')) own from x where user_id in (select user_id from lesson_day_people) and lesson_id !~ '^(storybook|order|memory|whoami|episode)-' group by 2,3 order by 2,3"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
