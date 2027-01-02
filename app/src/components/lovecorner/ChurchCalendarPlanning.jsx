@@ -24,10 +24,10 @@ import {
   suggestionText,
   extractCalendarSuggestions,
   whenLine,
-  longDate,
   partsOf,
   SUGGESTION_MAX,
 } from '../../lib/church-calendar.js';
+import { comesRound } from '../../lib/comes-around.js';
 
 // The ring's width and offset; its color is the app's one global ring (index.css :focus-visible), never set here.
 const FOCUS = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2';
@@ -45,7 +45,7 @@ export default function ChurchCalendarPlanning({
   onArchive = null,
 }) {
   const dated = useMemo(() => events.filter((e) => e.source !== 'service'), [events]);
-  const past = useMemo(() => comingUpFromPastYears(dated, todayKey), [dated, todayKey]);
+  const past = useMemo(() => comingUpFromPastYears(dated, todayKey).filter((p) => comesRound(p.event.name)), [dated, todayKey]);
   const soon = useMemo(() => upcomingEvents(dated, todayKey), [dated, todayKey]);
   const years = useMemo(() => yearsOnRecord(dated), [dated]);
   const received = useMemo(() => extractCalendarSuggestions(feedback), [feedback]);
@@ -88,9 +88,7 @@ export default function ChurchCalendarPlanning({
                 <span className="cc-item-meta">
                   Held {whenLine(p.event)}, {partsOf(p.event.date).year} ({ago(p.yearsAgo)}){p.event.place ? ` · ${p.event.place}` : ''}
                 </span>
-                <span className="cc-item-detail">
-                  The same time this year would be around {longDate(p.around)}. It is not on this year’s calendar unless it is listed above.
-                </span>
+                <span className="cc-item-detail">That was then. It is not planned for this year unless it is on the calendar above.</span>
               </div>
             </li>
           ))}

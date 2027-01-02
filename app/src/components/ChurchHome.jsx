@@ -16,7 +16,7 @@
 // ChurchOneVoice) came along untouched; COLG_DEFAULT_CHURCH moved to
 // lib/default-church.js so the shell's seed and this module share one record.
 // =============================================================================
-import { announcedBy } from '../lib/default-church.js';
+import { announcedBy, weeklyServices } from '../lib/default-church.js';
 import { useWhatWeHave } from '../lib/what-we-have.js';
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { openFloating, closeFloating, isFloating, subscribeFloating } from '../lib/floating-player.js';
@@ -53,6 +53,7 @@ import { servicesAsEvents, servicesTold } from '../lib/services-told.js';
 import { nightsAsEvents, openNights } from '../lib/movie-night.js';
 import { useChurchCalendarRows, useCalendarAccess, addCalendarEvents, postCalendarEvent, removeCalendarEvent } from '../lib/church-calendar-sync.js';
 import { churchDateKey } from '../lib/home-week.js';
+import { onlyChurch, isChurchPlace } from '../lib/live-calendar.js';
 import { siteIsTheChurchs } from '../lib/church-site.js';
 import { askForTheList, fromOurRecords } from '../lib/past-sermons.js';
 import { fetchPublicSermons } from '../lib/choir-sync.js';
@@ -69,6 +70,7 @@ export function serviceDate(published) {
   }
 }
 
+const LiveCalendar = React.lazy(() => import('./calendar/LiveCalendar.jsx'));
 // initialSection (DR-0142): a launch target may open a SPECIFIC section — the
 // Council Chamber is the Speak section of this surface, and "Open the Council
 // Chamber" landing on the Worship video was the 2026-07-10 premise miss.
@@ -1098,10 +1100,27 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
       icon: 'calendar',
       render: () => (
         <>
-      {/* FROM THE CHURCH OFFICE (DR-1550): the month's calendar, the letter, the flyers */}
-      {setChurchView && signedIn && (
-        <button type="button" onClick={() => setChurchView('calendar')} className="min-h-[44px] px-4 mb-4 border border-[#1A1815] bg-white text-[#1A1815] text-sm font-semibold focus:outline focus:outline-2 focus:outline-[#B85838]" data-testid="open-live-calendar">See every ministry’s calendar: month, week and timeline</button>
+      {/* THE CALENDAR (DR-2698): Events opens on the church's one calendar, the same one as the Calendar tab. Everything that stood here before is
+          under it: the week as buttons, adding and uploading, unit leaders, suggestions, past years and the archive. */}
+      {siteIsTheChurchs(c.site) && (
+        <React.Suspense fallback={<p role="status">Reading the calendar…</p>}>
+          <LiveCalendar
+            id="church"
+            title="Church calendar"
+            services={weeklyServices(c)}
+            announced={announcedBy(c)}
+            signedIn={signedIn}
+            community
+            only={onlyChurch}
+            placeOk={isChurchPlace}
+            onOpen={(to, ask) => (ask ? to.view === 'church' && !!setChurchView : setChurchView(to.sub))}
+          />
+        </React.Suspense>
       )}
+      <details className="cc-more" open={!siteIsTheChurchs(c.site)} data-testid="church-calendar-more">
+        <summary className="min-h-[44px] flex items-center cursor-pointer text-base font-semibold underline focus:outline focus:outline-2 focus:outline-[#B85838]">
+          Suggest an event, upload a calendar, unit leaders, past years and the archive
+        </summary>
       <ChurchCalendar
         events={calendarEvents}
         services={c.services || []}
@@ -1142,6 +1161,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
           <ChurchArchive status={signedIn ? archiveRows.status : 'signed-out'} rows={archiveRows.rows} archivedEvents={archivedOfficeEvents} />
         )}
       </ChurchCalendar>
+      </details>
       <ChurchOfficeBoard digest={office} events={calendarEvents} todayKey={churchDateKey(new Date())} onMore={setChurchView ? () => setChurchView('posts') : null} />
       {/* SERVICE TIMES + SAVE TO CALENDAR */}
       {(c.services || []).length > 0 && (
