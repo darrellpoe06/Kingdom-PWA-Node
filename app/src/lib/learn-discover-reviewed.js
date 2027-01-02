@@ -479,6 +479,8 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 24: honest labour that increases, and no get-rich-quick.
   // 2026-12-25, train 24: count the cost, value first, and a business that is no scam.
   business: [
+    // L701 (DR-2678): faithful in another’s first, owning the work of your hands, and who gives the power
+    'll701-',
     // L682 — plans held open to Yahweh, learning under the wise, small honest tests, the promise the Word corrects (DR-2513)
     'll682-',
     // L681 — a door you own at the end of every road; many honest doors; a good name carried by others (DR-2512)

@@ -2599,6 +2599,21 @@
       "notes": "A reorder of two workflows was withdrawn before commit."
     },
     {
+      "id": "l701-that-which-is-your-own",
+      "date": "2027-01-02",
+      "task": "Living Lesson L701 from an app row (athlete brand reel)",
+      "drs": [
+        "DR-2678"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "seven-lessons-trimmed-2207",
       "date": "2026-12-22",
       "task": "Seven lessons trimmed: each sentence said once",
