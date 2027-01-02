@@ -47,9 +47,9 @@ on:
         required: false
         default: 'https://poetech.tail5a2f35.ts.net/sb'
       front:
-        description: 'The signed-out front door to render'
+        description: 'Another page that shows the homes, if any (PoeTech itself does not since DR-2699)'
         required: false
-        default: 'https://poetech.us/'
+        default: ''
       branded:
         description: 'The branded Poe Properties door to render'
         required: false
@@ -71,7 +71,7 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REPO: ${{ github.repository }}
       SB_URL: ${{ github.event.inputs.base || 'https://poetech.tail5a2f35.ts.net/sb' }}
-      FRONT: ${{ github.event.inputs.front || 'https://poetech.us/' }}
+      FRONT: ${{ github.event.inputs.front || '' }}
       BRANDED: ${{ github.event.inputs.branded || 'https://poetech.us/properties/app/' }}
       APP_ORIGIN: 'https://poetech.us'
       UA: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36'
