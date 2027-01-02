@@ -384,16 +384,11 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  D=/volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-church-archive
-  git -C /volume1/PoeTech/repos/Kingdom-PWA-Node log -1 --format='%h %cd' 2>&1 | head -1; grep -c -- '--cpus' $D/install.sh
-  ls -la --time-style=full-iso $D/state; tail -25 $D/state/church-archive.out | cut -c1-240; docker ps --format '{{.Names}} {{.Status}}' 2>/dev/null | grep -i -E 'church|archive'; date
-  psql_q "SELECT 'functions live: '||count(*) FROM pg_proc WHERE proname IN ('church_already_here','church_say_two_people','account_been_here','ask_been_here','say_been_here')"
-  psql_q "SELECT 'tables: '||coalesce(to_regclass('public.church_two_people')::text,'-')||' '||coalesce(to_regclass('public.account_asked')::text,'-')"
-  psql_q "SELECT 'been-here service only: '||bool_and(NOT has_function_privilege('authenticated',oid,'execute'))::text FROM pg_proc WHERE proname='account_been_here'"
-  psql_q "SELECT 'accounts '||count(*)||', google '||count(*) FILTER (WHERE EXISTS (SELECT 1 FROM auth.identities i WHERE i.user_id=u.id AND i.provider='google')) FROM auth.users u WHERE email NOT LIKE '%@joined.poetech.us'"
-  psql_q "SELECT to_char(at AT TIME ZONE 'America/Chicago','HH24:MI')||' '||did||' | '||title||' | '||day||' | '||left(words,120) FROM public.calendar_log WHERE at > now()-interval '90 minutes' ORDER BY at" | cut -c1-300
-  psql_q "SELECT 'twice: '||week_of||' '||string_agg(title,' // ') FROM public.ministry_ops WHERE archived_at IS NULL AND week_of BETWEEN '2026-12-28' AND '2027-02-10' AND kind='event' GROUP BY week_of HAVING count(*)>1" | cut -c1-400
-  psql_q "SELECT 'asked so far: '||count(*) FROM public.account_asked"
+  psql_q "SELECT 'hearts live: '||count(*) FROM pg_proc WHERE proname IN ('hearted_by','my_heart_name')"
+  psql_q "SELECT 'project start live: '||count(*) FROM information_schema.columns WHERE table_name='church_projects' AND column_name='start_on'"
+  psql_q "SELECT 'hearts on lessons: '||count(*)||' by '||count(DISTINCT user_id)||' people, on '||count(DISTINCT content_id) FROM public.content_reactions WHERE content_type='lesson' AND reaction_key<>'thumbs-down'"
+  psql_q "WITH d AS (SELECT m.user_id FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.slug='poe-family' AND m.role='owner' ORDER BY (SELECT count(*) FROM public.content_reactions r WHERE r.user_id=m.user_id) DESC LIMIT 1), s AS (SELECT set_config('request.jwt.claims', json_build_object('sub',(SELECT user_id FROM d))::text, true)) SELECT 'the one with most hearts: others hearted '||count(*) FILTER (WHERE NOT l.mine AND l.likes>0)||', own '||count(*) FILTER (WHERE l.mine) FROM s, public.liked('lesson') l"
+  psql_q "WITH d AS (SELECT m.user_id FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE i.slug='poe-family' AND m.role='owner' ORDER BY (SELECT count(*) FROM public.content_reactions r WHERE r.user_id=m.user_id) DESC LIMIT 1), s AS (SELECT set_config('request.jwt.claims', json_build_object('sub',(SELECT user_id FROM d))::text, true)) SELECT 'lessons with a name on them: '||count(*) FILTER (WHERE jsonb_array_length(h.names)>0)||', counted only: '||count(*) FILTER (WHERE jsonb_array_length(h.names)=0) FROM s, public.hearted_by('lesson') h"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
