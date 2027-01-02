@@ -18,6 +18,7 @@
 import React, { useRef, useState } from 'react';
 import { gradeQuiz } from '../../lib/learn-framework.js';
 import { ALL_TRUE } from '../../lib/quiz-all-true.js';
+import { testKey, testLeftOpen, useTestTaking } from '../../lib/somebody-here.js';
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CFA63C]';
 
@@ -27,14 +28,17 @@ const day = (iso) => {
 };
 
 export default function StudyQuiz({ lesson, tools = null }) {
-  const [picked, setPicked] = useState({});
+  const test = testKey('study', lesson.id, lesson.quiz && lesson.quiz.questions);
+  const [left] = useState(() => testLeftOpen(test)); // what was answered before a restart (DR-2697)
+  const [picked, setPicked] = useState(left ? left.answers : {});
   const [result, setResult] = useState(null);
   const firstAt = useRef(null);
   // Taken again, it asks the ones that were not asked the first time (DR-2659).
-  const [sitting, setSitting] = useState(0);
+  const [sitting, setSitting] = useState(left ? left.sitting : 0);
   const sets = lesson.quiz && lesson.quiz.sittings;
   const quiz = sets ? { ...lesson.quiz, questions: sets[sitting % sets.length] } : lesson.quiz;
   const questions = (quiz && quiz.questions) || [];
+  useTestTaking(test, picked, questions.length, { done: !!result, sitting });
   if (questions.length === 0) return null;
   const saved = tools && tools.quizSaved ? tools.quizSaved : null;
   const saves = !!(tools && tools.quizSaves && typeof tools.onRecordQuiz === 'function');

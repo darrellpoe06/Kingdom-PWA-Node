@@ -14999,6 +14999,36 @@
       "notes": ""
     },
     {
+      "id": "2027-01-02-grace-and-mercy",
+      "date": "2027-01-02",
+      "task": "Missed days owed until grace is given; a record for everybody in the home",
+      "drs": [
+        "DR-2696"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 40,
+      "notes": ""
+    },
+    {
+      "id": "2027-01-02-somebody-is-here",
+      "date": "2027-01-02",
+      "task": "The app never restarts on somebody in a lesson or a test, and it is counted",
+      "drs": [
+        "DR-2697"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "2027-01-02-l703",
       "date": "2027-01-02",
       "task": "L703, Take Forth the Precious From the Vile",

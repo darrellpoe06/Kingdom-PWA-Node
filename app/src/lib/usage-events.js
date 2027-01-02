@@ -153,6 +153,8 @@ export function noteTrouble({ message = '', kind } = {}) {
   recordKind('trouble', screenNow);
   return true;
 }
+/** The app was taken away from somebody in a lesson or a test (DR-2697): counted with where it broke, for whoever runs the app. */
+export const noteTakenAway = (words) => recordKind('trouble', words);
 export function forgetTroubleForTests() { toldOf.clear(); }
 
 /** The visits behind one count, newest first; null when it could not be read. No name reads everything (0455). */

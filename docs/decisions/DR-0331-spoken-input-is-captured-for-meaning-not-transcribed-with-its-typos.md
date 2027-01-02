@@ -69,6 +69,12 @@ rendered for MEANING.**
    per-lesson verse gates carry his spoken spans on an explicit
    `NOT_SCRIPTURE` allowlist rather than silently exempting them.
 
+6. **He never sounds slow in a lesson (added 2027-01-02, declared by Darrell).** *"If I misspeak, you're supposed to be able to
+   understand where I'm coming from and clarify and get it right."* This covers "Darrell says" sentences as much as quoted ones.
+   Before a lesson ships, read every sentence that speaks for him by itself: a stranger must get his meaning the first time, in
+   clear, whole English. L703 had "Keep a good people from the loan"; he had said that people shut out of loans end up working for
+   those who got them. Fourteen such sentences in it were made plain.
+
 ## Rationale
 
 Because the point of capturing his spoken teaching is to carry HIM into the app,

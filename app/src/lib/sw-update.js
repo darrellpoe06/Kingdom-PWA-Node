@@ -51,8 +51,9 @@
 // test" pattern (lib/multi-point-auth.js).
 
 import { recordError } from './error-journal.js';
-import { whenIntakeFree, intakeWords } from './intake-guard.js';
-import { offerUpdateWhileReading, readingHeld } from './update-while-reading.js';
+import { intakeHeld, whenIntakeFree, intakeKinds, intakeWords } from './intake-guard.js';
+import { offerUpdateWhileReading } from './update-while-reading.js';
+import { noteKpi, restarting } from './somebody-here.js';
 
 export const UPDATE_EVENT = 'poetech:update-available';
 export const UPDATED_EVENT = 'poetech:updated';
@@ -304,7 +305,7 @@ export function wireUpdates(registration, nav, win) {
     if (!hadController) return;
     if (state.reloaded) return;
     state.reloaded += 1;
-    const reload = () => { markReloading(win); doReload(win); };
+    const reload = () => { restarting('the app restarted for a new version'); markReloading(win); doReload(win); };
     let line = null;
     const { deferred, cancel } = whenIntakeFree(() => {
       if (line) line.stop();
@@ -313,6 +314,7 @@ export function wireUpdates(registration, nav, win) {
     if (deferred) {
       state.deferred += 1;
       state.deferredFor = intakeWords();
+      noteKpi({ what: 'waited', for: intakeKinds() });
       line = offerUpdateWhileReading({ key: 'sw', reload, cancel, win });
       try { recordError({ source: 'sw-update', kind: 'heal', message: `update reload waited: ${state.deferredFor}` }, win); } catch (_) { /* watcher never throws */ }
     }
@@ -439,12 +441,15 @@ export function watchLiveBuild(registration, win, opts = {}) {
         const reload = () => {
           state.reloads += 1;
           try { if (w) w.__pwaBehindSha = live.sha; } catch (_) { /* noop */ }
+          restarting('the app restarted for a new version');
           markReloading(w);
           doReload(w);
         };
-        if (!readingHeld()) { reload(); return; }
-        // A reading is playing: never reload mid-sentence without a tap. Wait
-        // for it as the worker path does, and say so once (DR-1503).
+        // EVERY hold, not only a reading (DR-2697). This road asked about a reading
+        // alone, so once the worker road had waited for somebody, this one
+        // restarted the app under their hands: Darrell, in a test, 2027-01-02.
+        if (!intakeHeld()) { reload(); return; }
+        noteKpi({ what: 'waited', for: intakeKinds() });
         let line = null;
         const wait = whenIntakeFree(() => { if (line) line.stop(); reload(); }, { setTimeout: setT });
         line = offerUpdateWhileReading({ key: live.sha, reload, cancel: wait.cancel, win: w });

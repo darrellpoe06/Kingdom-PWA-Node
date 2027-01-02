@@ -175,7 +175,7 @@ import PoeTechShowcase from './PoeTechShowcase.jsx'; // DR-1428: a PoeTech subje
 import LessonPeople, { HeardAcross } from './LessonPeople.jsx'; import LessonVideo from './LessonVideo.jsx'; // DR-1448: the lesson's walk-through, when one is recorded
 import { LESSON_DIAGRAMS } from './lesson-diagrams.jsx'; // DR-1611: lesson figures authored outside this file
 import { useReturnToNewLook } from '../lib/use-return-to-new-look.js';
-import { withLevelQuiz } from '../lib/quiz-at-level.js'; import { ALL_TRUE } from '../lib/quiz-all-true.js';
+import { withLevelQuiz } from '../lib/quiz-at-level.js'; import { ALL_TRUE } from '../lib/quiz-all-true.js'; import { testKey, testLeftOpen, useTestTaking } from '../lib/somebody-here.js';
 import LearnStudioPreview, { isLearnStudioOn } from './learn-studio/LearnStudioPreview.jsx'; // the redesigned Learn: owner preview, this device only
 import LessonExperienceDoor, { isExperienceLesson } from './learn-studio/LessonExperienceDoor.jsx'; import { experienceTools } from './learn-studio/LessonExperienceTools.jsx'; // the four-mode look for lessons with their own approved cover; the classic space's own tools travel with it
 
@@ -448,8 +448,8 @@ function MediaList({ module }) {
 // QuizBlock — the per-week check-for-understanding. Real assessment: grades the
 // learner's answers, records the result, and shows the score + explanations.
 export function QuizBlock({ module, saved, onRecord }) {
-  const [answers, setAnswers] = useState({});
-  const [graded, setGraded] = useState(null);
+  const test = testKey('lesson', module.id, module.quiz?.questions); const [answers, setAnswers] = useState(() => testLeftOpen(test)?.answers || {}); // kept through a restart (DR-2697)
+  const [graded, setGraded] = useState(null); useTestTaking(test, answers, module.quiz?.questions?.length || 0, { done: !!graded });
   const [integrity, setIntegrity] = useState(null);
   const firstAnswerAt = React.useRef(null);
   // THE CHECK READS ITS CHOICES TO A LITTLE LEARNER (DR-0431). A pre-K child
@@ -4947,7 +4947,7 @@ function ChurchLearn({
             <LatestLessons courses={courses} scope="every course" onOpen={openLessonFromList} onPlay={playLesson} onContinue={continueAndRead} recordFor={myRecordFor} onReadVersion={readVersion} ageBand={ageBand} />
           </div>
         )}
-        {!lessonFocus && learnArea === 'browse' && <LessonDays brief demo={isIsolatedPreview()} />}
+        {!lessonFocus && learnArea === 'browse' && <LessonDays brief demo={isIsolatedPreview()} onOpen={() => setLearnArea('record')} />}
         {!lessonFocus && learnArea === 'browse' && <LearnSquares courses={courses} ctx={sortCtx} onOpenLesson={openLessonFromList} onOpenCourse={openCourseDoor} />}
         {!lessonFocus && learnArea === 'latest' && (
           <LatestLessons
@@ -5658,6 +5658,7 @@ function ChurchLearn({
           learner's for the Governor, with completion measured against each
           course's real lesson count. Folded, so it never pushes the lessons
           down the page; it carries its own live summary on the summary line. */}
+      {learnArea === 'record' && !lessonFocus && <LessonDays demo={isIsolatedPreview()} />}
       {learnArea === 'record' && !lessonFocus && (
         // THE RECORD OPENS ON THE RECORD (DR-1393; Darrell 2026-11-10: "Record doesn't open a users record... we want the record").
         <details className="mb-4 border border-[#E8E4DC] bg-white print:hidden" data-testid="learn-class-record" open>
