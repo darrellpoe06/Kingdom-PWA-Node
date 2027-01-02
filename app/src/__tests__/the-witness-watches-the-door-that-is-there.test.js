@@ -76,7 +76,7 @@ describe('the mount markers know the door that production actually serves', () =
     // Pinned against the COMPONENT, not a copy, so changing the heading
     // without telling the witness fails here rather than on the next deploy.
     const door = readFileSync(join(here, '../components/PublicFrontDoor.jsx'), 'utf8');
-    const m = door.match(/\n\s*(Poe Properties[^\n<]*)\n/);
+    const m = door.match(/headline: '([^']+)'/);
     expect(m, 'PublicFrontDoor no longer carries a recognisable heading line').toBeTruthy();
     const heading = m[1].trim();
     const { hasMarker, MOUNT_MARKERS } = await load();

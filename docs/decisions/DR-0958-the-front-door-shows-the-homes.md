@@ -1,8 +1,9 @@
 # DR-0958 — The front door shows the homes, not a PIN pad
 
 **Date:** 2026-10-11 · **Status:** Accepted · **Declared by:** Darrell
+**Changed by:** DR-2699 (2027-01-02): the homes are advertised at Poe Properties' own door, not on PoeTech's page
 **Code:** `app/src/components/PublicFrontDoor.jsx`, `app/src/poe-financial-mvp-v28.jsx`
-**Gates:** `app/src/__tests__/the-front-door-shows-the-homes.test.jsx`
+**Gates:** `app/src/__tests__/poetech-does-not-advertise-the-homes.test.jsx`
 
 ## Context
 
