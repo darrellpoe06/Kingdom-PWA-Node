@@ -384,8 +384,11 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "begin; create function pg_temp.seen(t text) returns bigint language plpgsql as \$f\$ declare n bigint; begin execute format('select count(*) from public.%I', t) into n; return n; exception when others then return -1; end \$f\$; select set_config('request.jwt.claims', json_build_object('sub', gen_random_uuid(), 'role','authenticated')::text, true) is not null; select set_config('request.jwt.claim.sub', gen_random_uuid()::text, true) is not null; set local role authenticated; select 'see', c.relname, pg_temp.seen(c.relname) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind in ('r','v','m') and has_table_privilege('authenticated', c.oid, 'select') and pg_temp.seen(c.relname) <> 0 order by 2; rollback;"
-  psql_q "select 'inst', instance_type, count(*) from instances group by 2 order by 2"
+  psql_q "select 'msg', to_char(sent_at at time zone 'America/Chicago','MM-DD HH24:MI:SS'), from_role, left(id::text,4), left(tenancy_id::text,4), left(sender_user_id::text,4), length(body) from tenant_messages where sent_at > now()-interval '48 hours' order by sent_at"
+  psql_q "select 'rows', count(*), max(sent_at) from tenant_messages"
+  psql_q "select 'send', to_char(p.created_at at time zone 'America/Chicago','MM-DD HH24:MI:SS'), topic, regexp_replace(dedupe_key,'[0-9a-f]{4}-[0-9a-f-]+','..','g'), (to_jsonb(p) - 'title' - 'body' - 'dedupe_key' - 'id' - 'instance_id' - 'created_by' - 'url')::text from push_sends p where p.created_at > now()-interval '40 hours' and topic in ('rental','message') order by p.created_at"
+  psql_q "select 'subs', left(s.user_id::text,4), count(*), count(*) filter (where (to_jsonb(s)->>'last_success_at') is not null), max(to_jsonb(s)->>'last_success_at'), max(to_jsonb(s)->>'last_failure_at'), max((to_jsonb(s)->>'created_at'))::text from push_subscriptions s group by 2 order by 2"
+  psql_q "select 'mig', filename from _sovereign_replay where filename >= '0510' order by 1"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
