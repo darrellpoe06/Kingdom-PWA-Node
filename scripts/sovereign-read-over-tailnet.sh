@@ -384,11 +384,8 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "select 'priv', r, p, has_table_privilege(r,'public._sovereign_replay',p) from unnest(array['anon','authenticated']) r, unnest(array['SELECT','INSERT','DELETE']) p"
-  psql_q "select 'led', fname, applied_at from _sovereign_replay where fname >= '0511' order by 1"
-  psql_q "select 'fri', count(*) from ministry_ops where (to_jsonb(ministry_ops)->>'title') ilike '%friday%fun%'"
-  psql_q "select 'auto', proname from pg_proc where proname ~ 'lesson_day|days_owed|grace'"
-  psql_q "select 'waits', count(*) from rental_tenancies where nullif(btrim(notes),'') is not null"
+  psql_q "select 'owed', left(md5(p.user_id::text),4), (select count(*) from lesson_days_missed(p.family_id, p.user_id)), to_jsonb(p)->>'cents', (select count(*) from lesson_day_settled s where s.user_id=p.user_id) from lesson_day_people p" || true
+  psql_q "select 'cols', string_agg(column_name,',') from information_schema.columns where table_name='lesson_day_people'"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
