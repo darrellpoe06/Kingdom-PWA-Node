@@ -384,16 +384,12 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  echo "---HIS---"
-  psql_q "SELECT left(user_id::text,8)||' can '||string_agg(capability, ',' ORDER BY capability) FROM public.member_capabilities WHERE left(user_id::text,8) IN ('a9fcc51c','77f6932e') GROUP BY user_id"
-  psql_q "SELECT ministry||' '||display_name||' role='||coalesce(team_role,'-')||' job='||coalesce(job,'-')||' tied='||coalesce(left(user_id::text,8),'NOBODY') FROM public.ministry_members WHERE display_name ~* 'clifton' UNION ALL SELECT 'choir '||display_name||' role='||coalesce(choir_role,'-')||' tied='||coalesce(left(user_id::text,8),'NOBODY') FROM public.choir_members WHERE display_name ~* 'clifton'"
-  psql_q "SELECT left(owner::text,8)||' | '||coalesce(door,'-')||' | '||count(*)||' | '||to_char(min(at) AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' to '||to_char(max(at) AT TIME ZONE 'America/Chicago','MM-DD HH24:MI') FROM public.usage_events WHERE left(owner::text,8) IN ('a9fcc51c','77f6932e') GROUP BY owner, door"
-  psql_q "SELECT 'devices shared by both: '||count(*) FROM public.account_devices a JOIN public.account_devices b USING (mark_hash) WHERE left(a.user_id::text,8)='a9fcc51c' AND left(b.user_id::text,8)='77f6932e'"
-  psql_q "SELECT left(user_id::text,8)||' devices '||count(*) FROM public.account_devices WHERE left(user_id::text,8) IN ('a9fcc51c','77f6932e') GROUP BY user_id"
-  echo "---HOW MANY---"
-  psql_q "SELECT 'accounts '||count(*)||', google '||count(*) FILTER (WHERE raw_app_meta_data->'providers' ? 'google')||', phone '||count(*) FILTER (WHERE email LIKE '%@phone.poetech.us')||', joined away '||count(*) FILTER (WHERE email LIKE '%@joined.poetech.us') FROM auth.users"
-  psql_q "SELECT 'church seats of phone-only people: '||count(*) FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id JOIN auth.users u ON u.id=m.user_id WHERE i.slug='colg' AND u.email LIKE '%@phone.poetech.us'"
-  psql_q "SELECT 'pairs with one name, not joined: '||count(*)||' '||coalesce(string_agg(DISTINCT public.name_likeness(public.name_they_gave(a.id)), '; '),'') FROM auth.users a JOIN auth.users b ON a.id<b.id AND public.name_likeness(public.name_they_gave(a.id))=public.name_likeness(public.name_they_gave(b.id)) WHERE NOT b.id = ANY(public.accounts_of_person(a.id)) AND a.email NOT LIKE '%@joined.poetech.us' AND b.email NOT LIKE '%@joined.poetech.us'"
+  echo "---JOIN---"
+  psql_q "SELECT left(j.kept::text,8)||' kept, '||left(j.retired::text,8)||' retired, '||to_char(j.joined_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS')||' undone='||(j.undone_at IS NOT NULL)||' moved='||(SELECT count(*) FILTER (WHERE moved)||' left='||count(*) FILTER (WHERE NOT moved) FROM public.account_join_moves m WHERE m.join_id=j.id) FROM public.account_joins j ORDER BY j.joined_at DESC LIMIT 3"
+  psql_q "SELECT to_char(created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI:SS')||' '||coalesce(note,'-')||' by '||coalesce(public.name_they_gave(user_id),'-') FROM public.audit_log WHERE note ~ 'same_person|answer_newcomer|tie_church' ORDER BY created_at DESC LIMIT 12" || psql_q "SELECT column_name FROM information_schema.columns WHERE table_name='audit_log'"
+  psql_q "SELECT i.slug||' '||m.role FROM public.instance_members m JOIN public.instances i ON i.id=m.instance_id WHERE left(m.user_id::text,8)='77f6932e'"
+  psql_q "SELECT 'phones on the kept account: '||count(*) FROM public.account_phones WHERE left(user_id::text,8)='77f6932e'"
+  psql_q "SELECT 'sessions: '||left(user_id::text,8)||' '||count(*)||' last '||to_char(max(created_at) AT TIME ZONE 'America/Chicago','MM-DD HH24:MI') FROM auth.sessions WHERE left(user_id::text,8) IN ('a9fcc51c','77f6932e') GROUP BY user_id"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
