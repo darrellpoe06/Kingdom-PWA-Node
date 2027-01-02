@@ -76,6 +76,13 @@ function Question({ q, onAnswer, busy }) {
   );
 }
 
+// The number on the Add button is the SAME count the summary above it shows: rows still marked new.
+// A card read before a fix can carry a longer row list than its statuses; the statuses are what the save acts on.
+export function addCount(plan) {
+  const st = plan && Array.isArray(plan.rowStatuses) ? plan.rowStatuses : null;
+  return st ? st.filter((r) => r.status === 'new').length : ((plan && plan.rows) || []).length;
+}
+
 function DocCard({ doc, onAnswer, onConfirm, onDecide, busy, demo, today, acctName }) {
   const x = doc.extraction;
   const waiting = (doc.questions || []).filter((q) => q.status !== 'answered');
@@ -139,7 +146,7 @@ function DocCard({ doc, onAnswer, onConfirm, onDecide, busy, demo, today, acctNa
           className="text-xs uppercase tracking-wider px-4 min-h-[44px] border-2 border-[#1A1815] bg-[#1A1815] text-white hover:bg-[#B85838] hover:border-[#B85838] disabled:opacity-40">
           {demo ? 'Demo — nothing is added' : (doc.plan && doc.plan.kind === 'snapshot'
             ? `Approve: ${doc.plan.checkpoint && !doc.plan.checkpointAlreadyRecorded ? 'verified balance' : 'no new balance'}${doc.plan.rows ? ` + ${doc.plan.rows.length} new row${doc.plan.rows.length === 1 ? '' : 's'}` : ''}`
-            : `Add to the books${doc.plan && doc.plan.rows ? ` (${doc.plan.rows.length} new)` : ''}`)}
+            : `Add to the books${doc.plan && doc.plan.rows ? ` (${addCount(doc.plan)} new)` : ''}`)}
         </button>
       )}
     </li>

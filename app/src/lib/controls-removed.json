@@ -50,6 +50,28 @@
       "name": "Due date",
       "why": "A project starts on one day and ends on another; one box with no word on it asked for both (DR-2671).",
       "now": "Two boxes, Starts and Ends. Ends is the due date, with every one already written still in it."
+    },
+    {
+      "name": "front-door-shelf",
+      "why": "Poe Properties advertises its homes; PoeTech is about technology (DR-2699).",
+      "now": "The same homes, pictures and buttons at Poe Properties' own door, with no account.",
+      "yes": {
+        "asked": "Should the homes at the bottom of PoeTech go when nobody is signed in? He said so himself, before it was asked. Is that right?",
+        "said": "there should not be houses at the bottom of PoeTech when it's signed out. Rental properties at the bottom of it with nobody there.",
+        "by": "Darrell",
+        "on": "2027-01-02"
+      }
+    },
+    {
+      "name": "front-door-back-to-homes",
+      "why": "There are no homes behind the sign-in to go back to (DR-2699).",
+      "now": "front-door-back: the same button, back to the welcome.",
+      "yes": {
+        "asked": "Should the homes at the bottom of PoeTech go when nobody is signed in? He said so himself, before it was asked. Is that right?",
+        "said": "there should not be houses at the bottom of PoeTech when it's signed out. Rental properties at the bottom of it with nobody there.",
+        "by": "Darrell",
+        "on": "2027-01-02"
+      }
     }
   ]
 }

@@ -149,6 +149,8 @@ CREATE TABLE IF NOT EXISTS public._sovereign_replay (
   fname text PRIMARY KEY,
   applied_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE public._sovereign_replay ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public._sovereign_replay FROM PUBLIC, anon, authenticated;
 SQL
 
 # --- the hosted baseline: pg_dump of the real public schema + data ----------
@@ -175,6 +177,15 @@ AGENT_ENV="/volume1/docker/poetech/agent.env"
 CA_SRC="$REPO/infra/nas-agent/supabase-prod-ca-2021.crt"
 IN_LEDGER=$(PSQL -t -A -c "SELECT 1 FROM public._sovereign_replay WHERE fname='$MARKER';" 2>/dev/null | tr -d ' ')
 if [ "$IN_LEDGER" != "1" ]; then
+  # A house with people in it is never started over by itself (DR-2702). A
+  # missing line in the list is not a yes: the yes is a committed file that
+  # names this very marker.
+  LIVED_IN=$(PSQL -t -A -c "SELECT count(*) FROM public.instance_members;" 2>/dev/null | tr -d ' ')
+  SAID_YES=$(cat "$REPO/infra/nas-supabase/BASELINE-RESET-YES" 2>/dev/null | tr -d '[:space:]')
+  if [ "${LIVED_IN:-0}" != "0" ] && [ "$SAID_YES" != "$MARKER" ]; then
+    echo "replay: applied 0 this run, frontier: $MARKER FAILED: the list has no line for it and the house is lived in; nothing was changed"
+    exit 1
+  fi
   HOSTED_URL=$(grep '^AGENT_DB_URL=' "$AGENT_ENV" 2>/dev/null | head -1 | cut -d= -f2-)
   if [ -z "$HOSTED_URL" ]; then
     echo "replay: applied 0 this run, ledger 0/?, frontier: $MARKER FAILED: no AGENT_DB_URL in $AGENT_ENV"
@@ -248,6 +259,8 @@ CREATE TABLE IF NOT EXISTS public._sovereign_replay (
   fname text PRIMARY KEY,
   applied_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE public._sovereign_replay ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public._sovereign_replay FROM PUBLIC, anon, authenticated;
 INSERT INTO public._sovereign_replay (fname) VALUES ('$MARKER') ON CONFLICT DO NOTHING;
 LEDGER
   # Every migrations-auto file is already INSIDE the hosted state we just

@@ -14954,6 +14954,21 @@
       "notes": ""
     },
     {
+      "id": "2027-01-02-the-houses-own-list",
+      "date": "2027-01-02",
+      "task": "The list of database changes is the house's own, and a lived-in house is never started over",
+      "drs": [
+        "DR-2702"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "2027-01-02-l682-to-the-end",
       "date": "2027-01-02",
       "task": "Lesson 682 taught to the end of the video",
@@ -15056,6 +15071,21 @@
       "costUsd": null,
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
+      "id": "2027-01-02-poetech-front-page",
+      "date": "2027-01-02",
+      "task": "PoeTech signed out no longer advertises the rental homes",
+      "drs": [
+        "DR-2699"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-6",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
       "notes": ""
     },
     {
@@ -16667,6 +16697,21 @@
       "costUsd": null,
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
+      "id": "add-button-count-2027-01-02",
+      "date": "2027-01-02",
+      "task": "The Add to the books button counts the same rows the summary shows",
+      "drs": [
+        "DR-2703"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
       "notes": ""
     },
     {
