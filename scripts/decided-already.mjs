@@ -4,6 +4,7 @@
 // A migration that replaces a policy, a function or a trigger replaces something decided. The record it belongs to must name the
 // decision behind the newest earlier version and the first one, so whoever writes it has opened them. It cannot tell whether they
 // were understood; it can tell that they were never looked at.
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -53,6 +54,57 @@ export function unread(migrations, recordOf, from = FROM) {
   return bad;
 }
 
+/**
+ * THE SCREENS TOO (DR-2688; the gap DR-2506 left open). Code says which decision it carries out, in the words beside it. Pure:
+ * the decisions whose words were in a file before this change and are nowhere in the app's code after it, and that the change's own
+ * records do not name. [{ file, owes }]
+ */
+export function takenOut(files, after, said) {
+  const still = new Set(drs(after));
+  const named = new Set(drs(said));
+  return files.flatMap(({ file, was, now }) =>
+    drs(was)
+      .filter((d) => !drs(now).includes(d) && !still.has(d) && !named.has(d))
+      .map((owes) => ({ file, owes }))
+  );
+}
+
+/** The app's code and the scripts that run it: not the tests, and not the lessons, which are words. */
+export const isCode = (f) =>
+  /^(app\/src|app\/functions|infra|scripts)\/.*\.(jsx?|mjs|py|sh)$/.test(f) && !/__tests__|\/tests\/|living-lessons\/|-(class|course)\.js$/.test(f);
+
+function screensUnread() {
+  const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  let base;
+  try {
+    base = git('merge-base', 'origin/main', 'HEAD').trim();
+  } catch {
+    return null; // no main to compare with
+  }
+  const show = (f) => {
+    try {
+      return git('show', `${base}:${f}`);
+    } catch {
+      return ''; // new in this change
+    }
+  };
+  const here = (f) => {
+    try {
+      return readFileSync(join(ROOT, f), 'utf8');
+    } catch {
+      return ''; // taken away by this change
+    }
+  };
+  const touched = git('diff', '--name-only', '--no-renames', base).split('\n').filter(Boolean);
+  const files = touched.filter(isCode).map((file) => ({ file, was: show(file), now: here(file) }));
+  const said = touched
+    .filter((f) => f.startsWith('docs/decisions/DR-'))
+    .map(here)
+    .join('\n');
+  const after = git('ls-files', 'app/src', 'app/functions', 'infra', 'scripts').split('\n').filter(isCode).map(here).join('\n');
+  return takenOut(files, after, said);
+}
+
 function main() {
   const migrations = readdirSync(join(ROOT, DIR))
     .filter((f) => /^\d{4}-.*\.sql$/.test(f))
@@ -67,6 +119,13 @@ function main() {
   if (bad.length) {
     console.log(`decided-already: FAIL. ${bad.length} rule(s) already decided are changed by a record that does not name the decision:`);
     for (const b of bad) console.log(`  - ${b.file} replaces ${b.rule} (${b.from}). Read ${b.owes}, then say in the new record what is kept and what changes.`);
+    process.exit(1);
+  }
+  const screens = screensUnread();
+  if (screens && screens.length) {
+    console.log(`decided-already: FAIL. ${screens.length} decision(s) are taken out of the code by a change that does not name them:`);
+    for (const b of screens)
+      console.log(`  - ${b.file} no longer carries out ${b.owes}. Read it, then say in this change's record what is kept and what changes.`);
     process.exit(1);
   }
   console.log(`decided-already: OK. Every rule replaced since ${FROM} names the decision that made it.`);

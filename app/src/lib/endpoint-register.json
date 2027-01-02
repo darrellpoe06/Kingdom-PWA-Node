@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 472,
+    "tables": 473,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -2480,6 +2480,12 @@
       "definedIn": "infra/supabase/migrations-auto/0077-live-data-rails.sql",
       "rls": true,
       "policies": 3
+    },
+    {
+      "table": "marketing_tries",
+      "definedIn": "infra/supabase/migrations-auto/0511-what-we-tried-and-what-came-of-it.sql",
+      "rls": true,
+      "policies": 4
     },
     {
       "table": "matter_counsel",

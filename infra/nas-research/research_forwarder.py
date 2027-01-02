@@ -138,13 +138,13 @@ MAX_READ_CHARS = 24000            # one PART: what the tower reads at once
 # the first 24,000 characters and drop the rest, so an hour-long teaching was
 # read for its first twenty minutes. Now the words are cut into parts at a
 # paragraph or sentence edge, each part is read on its own, and the readings
-# are merged so every part contributes. Eight parts is 192,000 characters --
-# a long sermon or a full lecture -- inside one wall-clock budget, one tower,
-# one at a time. Past eight parts, or past the budget, the reply says exactly
+# are merged so every part contributes. Forty-two parts is the whole 1,000,000
+# characters an answer may hold (DR-2684; it was eight) -- inside one wall-clock
+# budget, one tower, one at a time. Past that, or past the budget, the reply says exactly
 # how much was read (parts_read of parts); it never claims the whole.
-MAX_READ_PARTS = 8
+MAX_READ_PARTS = 42
 READ_BUDGET = 900                 # seconds for every part of one reading together
-MAX_READ_BODY_BYTES = 400000 * 4 + 64 * 1024   # the link road's whole answer (400,000 characters) in UTF-8, with room; parts past eight are trimmed after
+MAX_READ_BODY_BYTES = 1000000 * 4 + 64 * 1024   # the link road's whole answer (1,000,000 characters) in UTF-8, with room; parts past the most are trimmed after
 MAX_NOTE_CHARS = 500
 READ_LIST_MAX = 5
 READ_LINE_MAX = 300
@@ -935,7 +935,7 @@ def _selftest():
     state["chat"] = json.dumps({"what": "x", "lands": "learn"})
     s, b, _ = req("POST", "/read", body={"text": ("w " * (MAX_READ_CHARS // 2)) * (MAX_READ_PARTS + 1)})
     check(s == 200 and b.get("parts") == MAX_READ_PARTS and b.get("truncated") is True,
-          "words past eight parts are read to eight parts and say so (truncated)")
+          "words past the most parts are read to that many and say so (truncated)")
 
     # --- one at a time ----------------------------------------------------
     hold = threading.Event()

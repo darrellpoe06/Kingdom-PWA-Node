@@ -62,7 +62,7 @@ CHARS_PER_TOKEN = 3.6
 # A prompt read at more characters per token than this was cut by the window.
 TRUNCATED_CHARS_PER_TOKEN = 6.5
 CHUNK_CHARS = 8000
-MAX_CHUNKS = 24
+MAX_CHUNKS = 45
 NOTE_CHARS = 1400
 # SIX MOVEMENTS AT MOST (DR-1924). The child's telling must be at least half the
 # adult lesson's own words (full-levels) AND under 2,000 words in all (the app's
