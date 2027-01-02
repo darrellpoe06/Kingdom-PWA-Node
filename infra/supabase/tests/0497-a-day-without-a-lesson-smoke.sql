@@ -26,6 +26,8 @@ BEGIN
   IF j #>> '{family,0,child}' IS NULL OR NOT (j ->> 'can_change')::boolean THEN RAISE EXCEPTION 'the owner cannot set it up: %', j; END IF;
   IF j #> '{people,0,done}' <> jsonb_build_array(t - 1) THEN RAISE EXCEPTION 'the days done are wrong: %', j #> '{people,0,done}'; END IF;
   PERFORM family_lesson_days_settle(kid, 'paid', NULL, 500);
+  -- Since 0512 grace and mercy wait until it has been seen; the owner says they looked at it together.
+  IF to_regprocedure('public.family_lesson_days_say(text,uuid)') IS NOT NULL THEN EXECUTE 'SELECT family_lesson_days_say(''seen'', $1)' USING kid; END IF;
   PERFORM family_lesson_days_settle(kid, 'grace', t - 2);
   PERFORM family_lesson_days_settle(kid, 'mercy', t - 2);
   PERFORM pg_temp.as_user(kid);

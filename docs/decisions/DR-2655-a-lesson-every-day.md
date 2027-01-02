@@ -6,6 +6,7 @@
 - **Type:** feature
 **Area:** `0497`, `LessonDays.jsx`, `lesson-days.js`, the PoeTech home, Learn
 **Asked for by:** Darrell, 2027-01-01, 1:25, 1:29 and 1:30 PM Central.
+**Changed by:** DR-2696 (points 3 and 5)
 **Pairs with:** DR-2654 (who really reads the lessons), DR-2269 (games are play, not lessons)
 
 ## Context

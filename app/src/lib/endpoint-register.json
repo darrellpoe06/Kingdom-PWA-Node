@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 473,
+    "tables": 474,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -2370,6 +2370,12 @@
     {
       "table": "lesson_day_people",
       "definedIn": "infra/supabase/migrations-auto/0497-a-day-without-a-lesson.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "lesson_day_seen",
+      "definedIn": "infra/supabase/migrations-auto/0512-the-days-missed-are-owed-until-grace-is-given.sql",
       "rls": true,
       "policies": 0
     },

@@ -4947,7 +4947,7 @@ function ChurchLearn({
             <LatestLessons courses={courses} scope="every course" onOpen={openLessonFromList} onPlay={playLesson} onContinue={continueAndRead} recordFor={myRecordFor} onReadVersion={readVersion} ageBand={ageBand} />
           </div>
         )}
-        {!lessonFocus && learnArea === 'browse' && <LessonDays brief demo={isIsolatedPreview()} />}
+        {!lessonFocus && learnArea === 'browse' && <LessonDays brief demo={isIsolatedPreview()} onOpen={() => setLearnArea('record')} />}
         {!lessonFocus && learnArea === 'browse' && <LearnSquares courses={courses} ctx={sortCtx} onOpenLesson={openLessonFromList} onOpenCourse={openCourseDoor} />}
         {!lessonFocus && learnArea === 'latest' && (
           <LatestLessons
@@ -5658,6 +5658,7 @@ function ChurchLearn({
           learner's for the Governor, with completion measured against each
           course's real lesson count. Folded, so it never pushes the lessons
           down the page; it carries its own live summary on the summary line. */}
+      {learnArea === 'record' && !lessonFocus && <LessonDays demo={isIsolatedPreview()} />}
       {learnArea === 'record' && !lessonFocus && (
         // THE RECORD OPENS ON THE RECORD (DR-1393; Darrell 2026-11-10: "Record doesn't open a users record... we want the record").
         <details className="mb-4 border border-[#E8E4DC] bg-white print:hidden" data-testid="learn-class-record" open>

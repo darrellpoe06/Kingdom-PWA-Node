@@ -47,11 +47,22 @@ export function tally(person, today) {
         if (d.slice(0, 7) === today.slice(0, 7)) month += person.cents;
       }
     }
+    let paid = state === 'settled' && entry.kind === 'paid' ? person.cents : 0;
+    let forgiven = state === 'settled' && entry.kind !== 'paid' ? person.cents : 0;
     for (const a of amounts.get(d) || []) {
       total -= a.cents;
       sum[a.kind] += a.cents;
+      if (a.kind === 'paid') paid += a.cents;
+      else forgiven += a.cents;
     }
-    days.push({ day: d, state, kind: state === 'settled' ? entry.kind : '', entry: state === 'settled' ? entry : null, total });
+    days.push({ day: d, state, kind: state === 'settled' ? entry.kind : '', entry: state === 'settled' ? entry : null, total, paid, forgiven });
+  }
+  // An amount paid or given covers the oldest days first, so a forgiven day never goes on looking owed.
+  let pool = [...amounts.values()].flat().reduce((n, a) => n + a.cents, 0);
+  for (const d of days) {
+    if (d.state !== 'missed' || !person.cents || pool < person.cents) continue;
+    pool -= person.cents;
+    d.covered = true;
   }
   let row = 0;
   for (let i = days.length - 1; i >= 0 && (days[i].state === 'done' || days[i].state === 'open'); i -= 1) row += days[i].state === 'done' ? 1 : 0;
@@ -71,6 +82,43 @@ export function byMonth(days) {
     .map(([k, list]) => ({ key: k, label: sayDay(`${k}-01`, { month: 'long', year: 'numeric' }), blanks: new Date(at(list[0].day)).getUTCDay(), days: list }));
 }
 
+/** The longest run of days in a row with a lesson. Pure. */
+export function bestRun(days) {
+  let best = 0;
+  let run = 0;
+  for (const d of days) {
+    run = d.state === 'done' ? run + 1 : d.state === 'open' ? run : 0;
+    best = Math.max(best, run);
+  }
+  return best;
+}
+
+/** The same days by week or by month, newest first: how many with a lesson, how many without, what that cost, what was given, what was owed at its end. */
+export function periods(days, cents, by = 'week') {
+  const m = new Map();
+  for (const d of days) {
+    const k = by === 'week' ? weekOf(d.day) : d.day.slice(0, 7);
+    if (!m.has(k)) m.set(k, { key: k, done: 0, missed: 0, forgiven: 0, paid: 0, total: 0 });
+    const p = m.get(k);
+    if (d.state === 'done') p.done += 1;
+    if (d.state === 'missed' || d.state === 'settled') p.missed += 1;
+    p.forgiven += d.forgiven;
+    p.paid += d.paid;
+    p.total = Math.max(0, d.total);
+  }
+  return [...m.values()].reverse().map((p) => ({
+    ...p,
+    cost: p.missed * cents,
+    label: by === 'week' ? `Week of ${sayDay(p.key, { month: 'short', day: 'numeric' })}` : sayDay(`${p.key}-01`, { month: 'long', year: 'numeric' }),
+  }));
+}
+
+/** Has the one who missed them seen it, or owned it, since the last day missed? Grace and mercy wait for that (DR-2696). */
+export function sawIt(person, days) {
+  const last = [...days].reverse().find((d) => d.state === 'missed' || d.state === 'settled');
+  return (person.seen || []).find((x) => !last || chicago(x.at) > last.day) || null;
+}
+
 const ask = async (name, args, client) => {
   try {
     const { data, error } = await client.rpc(name, args);
@@ -85,3 +133,5 @@ export const setLessonDays = ({ user, on, starts, cents }, client = defaultClien
 /** One day, or an amount, is paid or given; `undo` takes a mistake back. */
 export const settle = ({ user = null, kind = null, day: on = null, cents = null, undo = null }, client = defaultClient) =>
   ask('family_lesson_days_settle', { p_user: user, p_kind: kind, p_day: on, p_cents: cents, p_undo: undo }, client);
+/** They opened it ('seen'), or said it was so ('owned'). An owner may say only that they looked at it together. */
+export const sayIt = ({ kind, user = null }, client = defaultClient) => ask('family_lesson_days_say', { p_kind: kind, p_user: user }, client);
