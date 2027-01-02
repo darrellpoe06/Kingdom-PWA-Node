@@ -38,11 +38,20 @@ export const byHearts = (list, rows, idOf) =>
 /** What this person gave a heart, the most liked first. */
 export const mineLiked = (rows) => mostLiked(Object.fromEntries(Object.entries(rows || {}).filter(([, r]) => r.mine)));
 
+/** How many OTHER people gave it a heart. */
+export const othersCount = (r) => r.likes - (r.mine && r.key !== NO_LIKE ? 1 : 0);
+/** What other people gave a heart and this person did not (DR-2670), the most of them first. `kept`: ones hearted from this very list, which stay until it is opened again, so nothing moves under a finger. */
+export const othersLiked = (rows, kept = null) =>
+  Object.keys(rows || {})
+    .filter((id) => othersCount(rows[id]) > 0 && (!rows[id].mine || (kept && kept.has(id))))
+    .sort((a, b) => othersCount(rows[b]) - othersCount(rows[a]) || a.localeCompare(b));
+
 /** How All Lessons is sorted, remembered on this device; a door can ask for one before it opens. */
 export const ALL_SORTS = Object.freeze([
   { key: 'newest', label: 'Newest' },
   { key: 'hearts', label: 'Most hearts' },
   { key: 'mine', label: 'Your hearts' },
+  { key: 'others', label: 'Others’ hearts' },
 ]);
 const SORT_KEY = 'poe-learn-all-sort';
 export function allSort() {
@@ -85,6 +94,42 @@ export function loadLikes(kind, { client = null, again = false } = {}) {
     return s.rows;
   })();
   return s.asked;
+}
+
+const NOBODY = Object.freeze({ names: Object.freeze([]), more: 0 });
+export const whoKind = (kind) => `who:${kind}`;
+export const whoHearted = (kind, id) => storeOf(whoKind(kind)).rows[id] || NOBODY;
+/** Who hearted each thing, as far as this reader may be told (0507). Signed out, or an older database: nobody is named. */
+export function loadWho(kind, { client = null, again = false } = {}) {
+  const s = storeOf(whoKind(kind));
+  if (s.asked && !again) return s.asked;
+  s.asked = (async () => {
+    try {
+      const { data, error } = await (client || (await db())).rpc('hearted_by', { p_kind: kind });
+      if (error || !Array.isArray(data)) throw error || new Error('unread');
+      put(whoKind(kind), Object.fromEntries(data.map((r) => [r.id, { names: Array.isArray(r.names) ? r.names : [], more: Number(r.more) || 0 }])));
+    } catch {
+      put(whoKind(kind), {});
+    }
+    return s.rows;
+  })();
+  return s.asked;
+}
+/** "Ann Lee, Bo Cole and 3 more hearted this". Pure. */
+export function namesLine({ names, more }) {
+  if (!names.length) return '';
+  const first = names.slice(0, 2).map((p) => p.name);
+  const rest = names.length - first.length + more;
+  return `${rest ? `${first.join(', ')} and ${rest} more` : first.join(' and ')} hearted this`;
+}
+/** Is my name told? Given true or false it is set first. null: it could not be read or kept. */
+export async function myHeartName(shown = null, { client = null } = {}) {
+  try {
+    const { data, error } = await (client || (await db())).rpc('my_heart_name', { p_shown: shown });
+    return error || typeof data !== 'boolean' ? null : data;
+  } catch {
+    return null;
+  }
 }
 
 /** The server's row, as the screens read it. Before 0397 it has no kinds: they are plain likes. */

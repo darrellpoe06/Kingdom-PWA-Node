@@ -53,7 +53,8 @@
 // =============================================================================
 import React, { useMemo, useState } from 'react';
 import LikeButton from './LikeButton.jsx';
-import { useLikes, mostLiked, mineLiked, lessonLikeId, ALL_SORTS, allSort, setAllSort } from '../lib/likes.js';
+import HeartedBy from './HeartedBy.jsx';
+import { useLikes, mostLiked, mineLiked, othersLiked, lessonLikeId, ALL_SORTS, allSort, setAllSort } from '../lib/likes.js';
 import { latestLessons, latestCountLine, catalogReadings, readingsLine, readingsMeaning, monthReadings, countWords } from '../lib/learn-organize.js';
 import { formatAdded, withMonthHeadings } from '../lib/lesson-order.js';
 import { undatedReason } from '../lib/lesson-dates.js';
@@ -71,13 +72,15 @@ export default function LatestLessons({ courses, onOpen, onPlay = null, onContin
   // SORTED BY HEARTS (Darrell 2026-12-25: "how can we sort based on hearts?"): newest, what
   // everyone hearts most, or your own. The first is the list as it always was.
   const [sort, setSort] = useState(allSort);
-  const pickSort = (k) => { setSort(k); setAllSort(k); };
+  // A lesson hearted from "Others' hearts" stays in it until the list is picked again (DR-2670).
+  const [kept, setKept] = useState(() => new Set());
+  const pickSort = (k) => { setSort(k); setAllSort(k); setKept(new Set()); };
   const likes = useLikes('lesson');
   const latest = useMemo(() => latestLessons(courses), [courses]);
   const { rows } = latest;
   if (!rows.length) return null;
   const byId = new Map(rows.map((r) => [lessonLikeId(r.courseKey, r.lessonId), r]));
-  const hearted = sort === 'newest' ? null : (sort === 'mine' ? mineLiked(likes) : mostLiked(likes)).map((id) => byId.get(id)).filter(Boolean);
+  const hearted = sort === 'newest' ? null : (sort === 'mine' ? mineLiked(likes) : sort === 'others' ? othersLiked(likes, kept) : mostLiked(likes)).map((id) => byId.get(id)).filter(Boolean);
   // The lesson behind each row, for the version a band is served (an older
   // read, filed before the version was recorded, is attributed to it).
   const moduleOf = new Map();
@@ -91,7 +94,7 @@ export default function LatestLessons({ courses, onOpen, onPlay = null, onContin
   return (
     <nav aria-label={`Latest lessons, ${scope}`} data-testid="learn-latest-lessons" className="mb-4 border border-[#E8E4DC] bg-[#FAF8F4] p-3">
       <div className="text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold mb-1">
-        {hearted ? `${sort === 'mine' ? 'Your hearts' : 'Most hearts'} · ${scope} · ` : `Latest lessons · ${scope} · newest first · `}<span data-testid="learn-latest-count">{hearted ? hearted.length : rows.length}</span>
+        {hearted ? `${ALL_SORTS.find((o) => o.key === sort).label} · ${scope} · ` : `Latest lessons · ${scope} · newest first · `}<span data-testid="learn-latest-count">{hearted ? hearted.length : rows.length}</span>
       </div>
       <div role="group" aria-label="Sort lessons" className="flex flex-wrap gap-2 my-2" data-testid="all-sorts">
         {ALL_SORTS.map((o) => (
@@ -101,7 +104,7 @@ export default function LatestLessons({ courses, onOpen, onPlay = null, onContin
           </button>
         ))}
       </div>
-      {hearted && !hearted.length && <p className="text-base text-[#1A1815] py-3" data-testid="no-hearts">{sort === 'mine' ? 'You have not given a heart yet. Tap the heart on any lesson and it will be here.' : 'No hearts yet. Tap the heart on any lesson to be the first.'}</p>}
+      {hearted && !hearted.length && <p className="text-base text-[#1A1815] py-3" data-testid="no-hearts">{sort === 'mine' ? 'You have not given a heart yet. Tap the heart on any lesson and it will be here.' : sort === 'others' ? 'Nobody else has given a heart to a lesson you have not.' : 'No hearts yet. Tap the heart on any lesson to be the first.'}</p>}
       <p className="text-[0.6875rem] text-[#5A5751] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>
         <span data-testid="learn-latest-line">{latestCountLine(latest, undatedReason)}</span>
       </p>
@@ -206,7 +209,9 @@ export default function LatestLessons({ courses, onOpen, onPlay = null, onContin
                 />
               );
             })() : null}
-            <LikeButton id={lessonLikeId(r.courseKey, r.lessonId)} what={r.title} look="row" />
+            <span className="inline-flex" onClickCapture={() => setKept((was) => new Set(was).add(lessonLikeId(r.courseKey, r.lessonId)))}>
+              <LikeButton id={lessonLikeId(r.courseKey, r.lessonId)} what={r.title} look="row" />
+            </span>
             {/* THE SAME ▶ PLAY the course list carries: the big full-screen
                 reader on this one lesson — read it yourself, or read to you. */}
             {onPlay ? (
@@ -221,6 +226,7 @@ export default function LatestLessons({ courses, onOpen, onPlay = null, onContin
                 ▶ Play
               </button>
             ) : null}
+            <HeartedBy id={lessonLikeId(r.courseKey, r.lessonId)} />
           </li>
         )))}
       </ol>

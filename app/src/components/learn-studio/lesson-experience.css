@@ -1486,6 +1486,14 @@
   flex-basis: 100%;
   text-align: center;
 }
+.le-social .rx-who {
+  order: 10;
+  text-align: center;
+}
+.le-social .rx-who-all {
+  display: inline-block;
+  text-align: left;
+}
 .le-root .le-social .le-share {
   display: inline-flex;
   align-items: center;

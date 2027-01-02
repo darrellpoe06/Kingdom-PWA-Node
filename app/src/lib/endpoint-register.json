@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 471,
+    "tables": 472,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -2132,6 +2132,12 @@
       "definedIn": "infra/supabase/migrations-auto/0164-road-to-150-program-weight-and-water.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "heart_names_off",
+      "definedIn": "infra/supabase/migrations-auto/0507-who-hearted-it.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "home_accounts",

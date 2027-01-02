@@ -29,7 +29,7 @@ Every reader, signed in or not. Nothing they had is removed: the star is still t
    Double-tapping the lesson's picture likes it. The same heart is on every lesson card and list row.
    One set, from `lib/reactions.js`. True red is the Lamb's alone (DR-0099). Wrestling is kept and shown, never counted as a like.
 2. Signed out, the tap opens the sign-in and then keeps the like that was meant.
-3. Everyone sees how many. Nobody is shown who.
+3. Everyone sees how many. Nobody is shown who. *(Changed 2027-01-02 by DR-2670: people of the same church or family are shown who.)*
 4. "Most hearts" is an order for every course's list. All Lessons sorts by Newest, Most hearts or Your hearts, and remembers it. The front of Learn has a Most Hearts button; the Learn home has a shelf of each. (14:34 CT: "how can we sort based on hearts?")
    A tap never leaves a square around a control, in any app: the ring is for a keyboard. The heart on a picture stands without a box, and a like redraws that one heart alone.
 5. Decision records carry the same Like and a "Most liked first" order.
