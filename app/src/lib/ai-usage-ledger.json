@@ -1427,6 +1427,21 @@
       "notes": ""
     },
     {
+      "id": "l697-he-that-justifieth-the-wicked",
+      "date": "2027-01-02",
+      "task": "Living Lesson L697 from an app row (release-of-claims reel)",
+      "drs": [
+        "DR-2673"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "picture-tabs-2026-12-24",
       "date": "2026-12-24",
       "task": "Pictures: one row of tabs, one thing under it",

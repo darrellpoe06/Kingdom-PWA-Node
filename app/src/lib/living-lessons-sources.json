@@ -2917,7 +2917,7 @@
   "rows": [],
   "kind": "own",
   "sources": []
-  },
+ },
  "ll694": {
   "rows": [],
   "kind": "own",
@@ -2951,6 +2951,19 @@
     "link": "https://youtu.be/ylbjbZFhqD8",
     "title": "How to Build a 4-Plex with a residential home loan (YouTube video)",
     "maker": "Jerome Maldonado"
+   }
+  ]
+ },
+ "ll697": {
+  "rows": [
+   "44080a0b-e428-408f-bd31-4ad6dfbfbda3"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://www.instagram.com/reel/DhrU3A-tbaO",
+    "title": "A former pardon attorney reads a release of claims (Instagram reel)",
+    "maker": "Jamila Wright"
    }
   ]
  }
