@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import MoneyBudgetWorkbookCard from '../components/money/MoneyBudgetWorkbookCard.jsx';
-import { saveBudgetProposal, loadBudgetProposal, readBudgetFile, PROPOSAL_KEY } from '../lib/budget-proposal-handoff.js';
+import { saveBudgetProposal, loadBudgetProposal, readBudgetFile, PROPOSAL_SLOT } from '../lib/budget-proposal-handoff.js';
 import { parseBudgetSheets } from '../lib/budget-workbook.js';
 import { budgetSettings } from '../lib/household-budget.js';
 
@@ -70,7 +70,7 @@ describe('from the Upload card to the household plan', () => {
   it('keeps the proposal on the device only, and changes no saved record', () => {
     expect(saveBudgetProposal(parseBudgetSheets(sheets), { name: 'b.xlsx' })).toBe(true);
     expect(loadBudgetProposal().name).toBe('b.xlsx');
-    expect(localStorage.getItem(PROPOSAL_KEY)).toContain('Home mortgage');
+    expect(localStorage.getItem(PROPOSAL_SLOT)).toContain('Home mortgage');
   });
 
   it('shows the card, leaves an unclear line out, then one approval saves all months and the debt list', () => {

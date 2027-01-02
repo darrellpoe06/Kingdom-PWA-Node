@@ -10,7 +10,7 @@
 // =============================================================================
 import { isBudgetWorkbook, parseBudgetSheets } from './budget-workbook.js';
 
-export const PROPOSAL_KEY = 'poe.budgetProposal.v1';
+export const PROPOSAL_SLOT = 'poe.budgetProposal.v1';
 const READ_TIMEOUT_MS = 20000;
 
 function readBuffer(file) {
@@ -48,7 +48,7 @@ export function saveBudgetProposal(
 ) {
   if (!storage || !parsed) return false;
   try {
-    storage.setItem(PROPOSAL_KEY, JSON.stringify({ parsed, name, readAt: now }));
+    storage.setItem(PROPOSAL_SLOT, JSON.stringify({ parsed, name, readAt: now }));
     return true;
   } catch {
     return false;
@@ -58,7 +58,7 @@ export function saveBudgetProposal(
 export function loadBudgetProposal(storage = typeof localStorage !== 'undefined' ? localStorage : null) {
   if (!storage) return null;
   try {
-    const v = JSON.parse(storage.getItem(PROPOSAL_KEY) || 'null');
+    const v = JSON.parse(storage.getItem(PROPOSAL_SLOT) || 'null');
     return v && v.parsed && Array.isArray(v.parsed.sections) ? v : null;
   } catch {
     return null;
@@ -67,7 +67,7 @@ export function loadBudgetProposal(storage = typeof localStorage !== 'undefined'
 
 export function clearBudgetProposal(storage = typeof localStorage !== 'undefined' ? localStorage : null) {
   try {
-    storage && storage.removeItem(PROPOSAL_KEY);
+    storage && storage.removeItem(PROPOSAL_SLOT);
   } catch {
     /* nothing to clear */
   }
