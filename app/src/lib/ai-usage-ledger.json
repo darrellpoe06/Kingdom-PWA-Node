@@ -5119,6 +5119,21 @@
       "notes": "Lesson train 10, PR #3297"
     },
     {
+      "id": "l709-thou-shalt-meditate-therein-day-and-night",
+      "date": "2027-01-02",
+      "task": "Living Lesson L709 from an app row (meditation reel)",
+      "drs": [
+        "DR-2693"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1818-mirror-window-and-writers-line",
       "date": "2026-12-08",
       "task": "Mirror carries every waiting lesson; census names which writers answer",
