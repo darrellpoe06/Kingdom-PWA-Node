@@ -46,5 +46,6 @@ describe('L705 — the image in every person, His law against manstealing, and H
 
   it('names its siblings and does not re-teach them', () => {
     for (const id of ['L400', 'L397', 'L315']) expect(lesson.lesson).toContain(id);
+    expect(reader()).not.toMatch(/Satan|Lucifer/);
   });
 });
