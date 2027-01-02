@@ -42,7 +42,7 @@ Anyone who opens the calendar sees who is speaking, and a flyer posted at noon i
 | Every road in | The calendar, the day’s cards | done |
 | When it fails | The basic flyer stands; the last reading stands | done |
 | Who watches it | `one-live-calendar.test.jsx`, `church-archive-on-the-nas.test.js` | done |
-| Signed in as them | The first look on the NAS after it syncs | open; re-review: 2027-01-02 |
+| Signed in as them | The first look on the NAS, 5:03 PM: it ran, and the reading was refused (docker on this NAS takes no processor limit). The limit is gone; the same step then read the whole website there in 20 seconds | done |
 
 ## Verification
 

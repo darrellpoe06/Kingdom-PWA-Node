@@ -60,7 +60,8 @@ case "$1" in
   ps) exit 0 ;;
   image) [ -f "$E" ] ;;
   build) touch "$E"; echo build >> "$R" ;;
-  run) echo read >> "$R"; echo "{\\"things\\":3}"; exit "\${READ_EXIT:-0}" ;;
+  run) case " $* " in *" --cpus"*) echo "NanoCPUs can not be set, as your kernel does not support CPU CFS scheduler" >&2; exit 125 ;; esac # as the NAS answers
+    echo read >> "$R"; echo "{\\"things\\":3}"; exit "\${READ_EXIT:-0}" ;;
 esac
 `
   );
