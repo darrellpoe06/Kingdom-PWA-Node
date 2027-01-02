@@ -30,10 +30,18 @@ function Rows({ list, label }) {
         <caption className="sr-only">{label}</caption>
         <thead>
           <tr className="text-left text-[#5A5751]">
-            <th scope="col" className="pr-2 py-1">Date</th>
-            <th scope="col" className="pr-2">Bank description</th>
-            <th scope="col" className="pr-2 text-right">In</th>
-            <th scope="col" className="text-right">Out</th>
+            <th scope="col" className="pr-2 py-1">
+              Date
+            </th>
+            <th scope="col" className="pr-2">
+              Bank description
+            </th>
+            <th scope="col" className="pr-2 text-right">
+              In
+            </th>
+            <th scope="col" className="text-right">
+              Out
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -70,7 +78,9 @@ export default function MoneyBankReport({ money: ctx }) {
   if (!withRows.length) {
     return (
       <section data-testid="bank-report" aria-labelledby="br-h" className="bg-white border border-[#E8E4DC] rounded-2xl p-4">
-        <h2 id="br-h" className="text-lg text-[#1A1815]" style={SERIF}>What came in and what went out</h2>
+        <h2 id="br-h" className="text-lg text-[#1A1815]" style={SERIF}>
+          What came in and what went out
+        </h2>
         <p className="text-[0.8125rem] text-[#5A5751] mt-1" data-testid="bank-report-empty">
           No bank activity is saved yet. Upload a bank download and add it to the books, and the report appears here for both of us.
         </p>
@@ -90,39 +100,94 @@ export default function MoneyBankReport({ money: ctx }) {
   return (
     <section data-testid="bank-report" aria-labelledby="br-h" className="bg-white border border-[#E8E4DC] rounded-2xl p-4 sm:p-5 space-y-3">
       <div>
-        <h2 id="br-h" className="text-lg text-[#1A1815]" style={SERIF}>What came in and what went out</h2>
-        <p className="text-[0.8125rem] text-[#8B6F47] font-semibold" data-testid="bank-report-label">{label}</p>
+        <h2 id="br-h" className="text-lg text-[#1A1815]" style={SERIF}>
+          What came in and what went out
+        </h2>
+        <p className="text-[0.8125rem] text-[#8B6F47] font-semibold" data-testid="bank-report-label">
+          {label}
+        </p>
       </div>
       <div className="flex flex-wrap gap-2">
         {withRows.length > 1 && (
-          <select aria-label="Account" value={account.id} onChange={(e) => { setAccount(e.target.value); setMonth(null); }} className={SEL}>
-            {withRows.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          <select
+            aria-label="Account"
+            value={account.id}
+            onChange={(e) => {
+              setAccount(e.target.value);
+              setMonth(null);
+            }}
+            className={SEL}
+          >
+            {withRows.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name}
+              </option>
+            ))}
           </select>
         )}
         <select aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value)} className={SEL}>
-          {months.map((m) => <option key={m} value={m}>{m}</option>)}
+          {months.map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
         </select>
       </div>
       <table className="text-[0.8125rem] w-full max-w-md" data-testid="bank-report-totals">
         <caption className="sr-only">Totals for the account and dates</caption>
         <tbody>
-          <tr><th scope="row" className="text-left font-normal pr-3 py-0.5 text-[#5A5751]">Account</th><td>{account.name}</td></tr>
-          <tr><th scope="row" className="text-left font-normal pr-3 py-0.5 text-[#5A5751]">Dates</th><td data-testid="bank-report-dates">{a.from} to {a.to}</td></tr>
-          <tr><th scope="row" className="text-left font-normal pr-3 py-0.5 text-[#5A5751]">Total money in</th><td className="text-[#5A6E3D]" data-testid="bank-report-in">{money(a.regular.moneyIn)}</td></tr>
-          <tr><th scope="row" className="text-left font-normal pr-3 py-0.5 text-[#5A5751]">Total money out</th><td className="text-[#7A1F1F]" data-testid="bank-report-out">{money(a.regular.moneyOut)}</td></tr>
-          <tr className="border-t border-[#1A1815] font-semibold"><th scope="row" className="text-left pr-3 py-0.5">Difference</th><td data-testid="bank-report-diff">{sgn(a.regular.net)}</td></tr>
+          <tr>
+            <th scope="row" className="text-left font-normal pr-3 py-0.5 text-[#5A5751]">
+              Account
+            </th>
+            <td>{account.name}</td>
+          </tr>
+          <tr>
+            <th scope="row" className="text-left font-normal pr-3 py-0.5 text-[#5A5751]">
+              Dates
+            </th>
+            <td data-testid="bank-report-dates">
+              {a.from} to {a.to}
+            </td>
+          </tr>
+          <tr>
+            <th scope="row" className="text-left font-normal pr-3 py-0.5 text-[#5A5751]">
+              Total money in
+            </th>
+            <td className="text-[#5A6E3D]" data-testid="bank-report-in">
+              {money(a.regular.moneyIn)}
+            </td>
+          </tr>
+          <tr>
+            <th scope="row" className="text-left font-normal pr-3 py-0.5 text-[#5A5751]">
+              Total money out
+            </th>
+            <td className="text-[#7A1F1F]" data-testid="bank-report-out">
+              {money(a.regular.moneyOut)}
+            </td>
+          </tr>
+          <tr className="border-t border-[#1A1815] font-semibold">
+            <th scope="row" className="text-left pr-3 py-0.5">
+              Difference
+            </th>
+            <td data-testid="bank-report-diff">{sgn(a.regular.net)}</td>
+          </tr>
         </tbody>
       </table>
       <p className="text-[0.75rem] text-[#5A5751]" data-testid="bank-report-transfers">
         {`Transfers between accounts, kept apart and not counted above: ${transfers.length} row${transfers.length === 1 ? '' : 's'}, ${money(a.transfers.moneyIn)} in and ${money(a.transfers.moneyOut)} out.`}
       </p>
       <details data-testid="bank-report-list">
-        <summary className={`cursor-pointer min-h-[36px] inline-flex items-center text-[0.8125rem] text-[#1A1815] ${FOCUS}`}>{`The transactions (${regular.length}): tap to open`}</summary>
+        <summary
+          className={`cursor-pointer min-h-[36px] inline-flex items-center text-[0.8125rem] text-[#1A1815] ${FOCUS}`}
+        >{`The transactions (${regular.length}): tap to open`}</summary>
         <Rows list={regular} label="Transactions, as the bank wrote them" />
       </details>
       {transfers.length > 0 && (
         <details data-testid="bank-report-transfer-list">
-          <summary className={`cursor-pointer min-h-[36px] inline-flex items-center text-[0.8125rem] text-[#1A1815] ${FOCUS}`}>{`The transfers (${transfers.length}): tap to open`}</summary>
+          <summary
+            className={`cursor-pointer min-h-[36px] inline-flex items-center text-[0.8125rem] text-[#1A1815] ${FOCUS}`}
+          >{`The transfers (${transfers.length}): tap to open`}</summary>
           <Rows list={transfers} label="Transfers between accounts, as the bank wrote them" />
         </details>
       )}
