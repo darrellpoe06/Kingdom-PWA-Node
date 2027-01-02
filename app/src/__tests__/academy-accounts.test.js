@@ -73,11 +73,27 @@ describe('passwords and silence', () => {
     c.auth.signInWithPassword = () => new Promise(() => {});
     expect((await A.signIn(c, { email: good.email, password: 'x' }, { ms: 5 })).message).toMatch(/did not answer/);
   });
-  it('sends the reset link back to the Academy and does not promise delivery', async () => {
+  it('asks the Academy’s own server for the reset link and does not say whether the address is known', async () => {
+    const asked = [];
+    const fetchImpl = async (url, init) => {
+      asked.push([url, JSON.parse(init.body)]);
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+    const r = await A.requestReset(good.email, { fetchImpl });
+    expect(asked).toEqual([['/api/academy-reset-password', { email: good.email }]]);
+    expect(r.message).toMatch(/^If that address has an Academy account/);
+    const off = async () => new Response(JSON.stringify({ error: 'mail-off' }), { status: 503 });
+    expect((await A.requestReset(good.email, { fetchImpl: off })).message).toMatch(/not set up yet/);
+  });
+  it('opens the reset link only when the new password is good, and once', async () => {
     const c = fake();
-    const r = await A.requestReset(c, good.email, { origin });
-    expect(c.auth.resetPasswordForEmail).toHaveBeenCalledWith(good.email, { redirectTo: `${origin}/academy/reset` });
-    expect(r.message).toMatch(/If no email arrives/);
+    c.auth.verifyOtp = vi.fn(async () => ({ data: {}, error: null }));
+    expect((await A.resetWithToken(c, 'tok', 'short', 'short')).ok).toBe(false);
+    expect(c.auth.verifyOtp).not.toHaveBeenCalled();
+    expect((await A.resetWithToken(c, 'tok', 'long enough', 'long enough')).ok).toBe(true);
+    expect(c.auth.verifyOtp).toHaveBeenCalledWith({ type: 'recovery', token_hash: 'tok' });
+    c.auth.verifyOtp = vi.fn(async () => ({ data: null, error: { message: 'expired' } }));
+    expect((await A.resetWithToken(c, 'tok', 'long enough', 'long enough')).message).toMatch(/old or already used/);
   });
   it('needs the new password twice', async () => {
     const c = fake();

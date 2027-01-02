@@ -2066,7 +2066,7 @@ const NODES = [
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:push-env', token: 'VAPID' }], seeds: ['push-send'],
   }),
   wf('academy-square-connect.yml', {
-    id: 'academy-square-connect', name: 'Academy Square sandbox connection', purpose: "Turns the owner's one sandbox token into the checkout settings and webhook, then proves test mode on the live site.",
+    id: 'academy-square-connect', name: 'Academy Square connection', purpose: "Turns the owner's one Square token into the checkout settings and webhook: sandbox proves test mode; live-closed readies real payments and leaves the checkout shut.",
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:academy-square-env', token: 'wrangler' }], seeds: ['academy-checkout'],
   }),
   wf('academy-journey.yml', {

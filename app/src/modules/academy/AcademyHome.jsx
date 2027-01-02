@@ -10,7 +10,8 @@ import { Heading, CourseCards, CompletePackage, ToolCards, BookCards, Faq } from
 export function FreeCards() {
   return (
     <div className="pa-grid pa-grid-tight">
-      {FREE_PREVIEWS.map((f) => (
+      {/* Once open, only what can actually be read is offered. */}
+      {FREE_PREVIEWS.filter((f) => !LAUNCHED || ['lesson', 'chapter'].includes(f.id)).map((f) => (
         <article key={f.id} className="pa-card">
           {!['lesson', 'chapter'].includes(f.id) && <span className="pa-badge">Coming soon</span>}
           <h3 style={{ fontSize: '1.1rem' }}>{f.name}</h3>
@@ -105,7 +106,7 @@ export default function AcademyHome() {
 
       <section className="pa-sec" data-section="bookstore">
         <div className="pa-wrap">
-          <Heading title="Poe Properties Bookstore" lead={LAUNCHED ? 'The book, the audiobook and the workbook.' : 'Proposed products. Temporary covers are shown until the official artwork is ready.'} />
+          <Heading title="Poe Properties Bookstore" lead={LAUNCHED ? 'The book and the workbook.' : 'Proposed products. Temporary covers are shown until the official artwork is ready.'} />
           <BookCards />
         </div>
       </section>

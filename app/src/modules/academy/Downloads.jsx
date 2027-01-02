@@ -39,6 +39,7 @@ export default function Downloads() {
         {said}
       </p>
       <p className="pa-muted">A file you have downloaded is not refunded unless it is faulty.</p>
+      <p className="pa-muted">If a download does not start inside Facebook or Instagram, open this page in your phone’s browser.</p>
     </div>
   );
 }

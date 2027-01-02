@@ -8,6 +8,7 @@
 // to Square, and nothing is granted here: /api/academy-square-webhook grants on Square's signed word.
 // The Academy has its own ACADEMY_SQUARE_* settings so adding them opens nothing else.
 import { createSquarePaymentLink, squareConfigured } from '../_lib/square.js';
+import { adMetadata } from '../_lib/academy-capi.js';
 
 export const LIMIT_MS = 12000;
 const DOWNLOADS = ['ebook', 'audiobook', 'workbook'];
@@ -111,7 +112,7 @@ export async function onRequestPost({ request, env = {} }) {
           location_id: env.ACADEMY_SQUARE_LOCATION_ID,
           reference_id: order.id.replace(/-/g, '').slice(0, 40),
           line_items: [{ name: product.title.slice(0, 512), quantity: '1', base_price_money: { amount: product.price_cents, currency: 'USD' } }],
-          metadata: { house: 'academy', product: product.id },
+          metadata: { house: 'academy', product: product.id, ...adMetadata(env, request.headers.get('user-agent'), asStr(asked.fbc)) },
         },
         checkout_options: { enable_coupon: false, ask_for_shipping_address: posted, allow_tipping: false },
         ...(user.email ? { pre_populated_data: { buyer_email: String(user.email).slice(0, 256) } } : {}),

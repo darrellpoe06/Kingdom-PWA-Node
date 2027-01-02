@@ -2,6 +2,7 @@
 // (DR-2456); nothing here grants anything. Every call is bounded and answers { ok, message } instead of throwing.
 import { isAdminEmail } from '../../lib/admin-allowlist.js';
 import { LAUNCHED } from './launch.js';
+import { CONTACT_EMAIL } from './catalog.js';
 
 export const REGISTRATION_OPEN = LAUNCHED;
 export const MIN_PASSWORD = 8;
@@ -106,12 +107,32 @@ export async function signIn(client, { email, password }, { ms } = {}) {
   return call(client.auth.signInWithPassword({ email: mail, password }), ms);
 }
 
-export async function requestReset(client, email, { origin, ms } = {}) {
+/** The Academy mails its own reset link (academy-reset-password.js), so it does not lean on the shared sign-in mail. */
+export async function requestReset(email, { fetchImpl = fetch, ms = TIMEOUT_MS } = {}) {
   const mail = clean(email);
   if (badEmail(mail)) return no('Please enter a valid email address.');
-  const r = await call(client.auth.resetPasswordForEmail(mail, { redirectTo: `${origin}/academy/reset` }), ms);
-  // Delivery from this server has not been proven, so the answer promises nothing.
-  return r.ok ? { ok: true, message: 'Request sent. If no email arrives, write to contact@poetech.us.' } : r;
+  try {
+    const r = await fetchImpl('/api/academy-reset-password', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: mail }),
+      signal: AbortSignal.timeout(ms),
+    });
+    const data = await r.json().catch(() => null);
+    if (r.ok && data?.ok) return { ok: true, message: 'If that address has an Academy account, a link is on its way. Check your spam folder too.' };
+    return no(data?.error === 'mail-off' ? `Email is not set up yet. Write to ${CONTACT_EMAIL}.` : NOT_NOW);
+  } catch {
+    return no(NOT_NOW);
+  }
+}
+
+/** Opened from the reset link: the link's one-time token signs them in, then the new password is saved. */
+export async function resetWithToken(client, token, password, again, { ms } = {}) {
+  if (String(password || '').length < MIN_PASSWORD) return no(`Password must be at least ${MIN_PASSWORD} characters.`);
+  if (password !== again) return no('The two passwords do not match.');
+  const opened = await call(client.auth.verifyOtp({ type: 'recovery', token_hash: token }), ms);
+  if (!opened.ok) return no('That link is old or already used. Ask for a new one.');
+  return setPassword(client, password, again, { ms });
 }
 
 export async function setPassword(client, password, again, { ms } = {}) {

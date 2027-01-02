@@ -4,7 +4,7 @@ import { DISCLAIMER, FAQS, TOOLS } from './catalog.js';
 import { Heading, CourseCards, CompletePackage, ToolCards, BookCards, Faq } from './blocks.jsx';
 import { FreeCards } from './AcademyHome.jsx';
 import FreeLessons from './FreeLessons.jsx';
-import { LAUNCHED } from './launch.js';
+import { LAUNCHED, META_PIXEL_ID, POLICIES_APPROVED } from './launch.js';
 
 const Page = ({ children }) => (
   <section className="pa-sec">
@@ -58,13 +58,20 @@ const Legal = ({ title, children }) => (
     <div className="pa-lead pa-center">{children}</div>
   </Page>
 );
-const Draft = () => <p className="pa-demo">Draft for the owner’s approval. It is not in force.</p>;
+const Draft = () => (POLICIES_APPROVED ? null : <p className="pa-demo">Draft for the owner’s approval. It is not in force.</p>);
 export const Privacy = () => (
   <Legal title="Privacy Policy">
     <Draft />
     <p>We keep what you give us: your name, email address and, if you add it, your phone number.</p>
     <p>We keep what you do in the Academy: your purchases, lesson progress, downloads, quiz attempts, certificates, notes and saved figures.</p>
     <p>Payments are taken on Square’s page. We do not receive or store your card number. Square also collects a shipping address for printed books.</p>
+    {META_PIXEL_ID && (
+      <p>
+        To measure our advertising we tell Meta (Facebook and Instagram) when an Academy page is visited, an account is made or a purchase is completed.
+        A purchase report can include your email address in a scrambled (hashed) form, your browser type and the advertisement you came from. Meta
+        handles what it receives under its own privacy policy.
+      </p>
+    )}
     <p>
       Other students cannot see your records. Academy administrators can see your profile, purchases, progress and certificates, not your notes or saved
       figures.

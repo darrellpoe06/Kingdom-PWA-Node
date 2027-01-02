@@ -156,6 +156,12 @@ export async function openDownload(client, file, { ms } = {}) {
   return link.ok && link.data?.signedUrl ? { ok: true, url: link.data.signedUrl } : no('The file could not be opened. Please try again.');
 }
 
+/** The buyer's own order, by Square's number: 'pending', 'paid' or 'refunded'. */
+export async function loadOrder(client, squareOrder, { ms } = {}) {
+  const r = await call(client.from('academy_orders').select('id, status, price_cents, test').eq('square_order_id', squareOrder).maybeSingle(), ms);
+  return r.ok ? { ok: true, order: r.data || null } : r;
+}
+
 /** Published lessons the steward marked as free. The database answers only a signed-in person. */
 export async function loadFreeLessons(client, { ms } = {}) {
   return call(

@@ -117,6 +117,7 @@ export const COURSES = Object.freeze([
 export const INDIVIDUAL_VALUE = COURSES.reduce((sum, c) => sum + c.price, 0);
 
 export const COMPLETE = Object.freeze({
+  title: 'Complete Academy',
   price: 997,
   includes: [
     'All five educational programs',

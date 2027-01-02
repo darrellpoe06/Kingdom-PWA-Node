@@ -495,11 +495,11 @@ try {
   await open(student, 'reset');
   await student.getByLabel('Email').fill(email);
   await student.getByRole('button', { name: 'Send reset link' }).click();
-  const reset = linkIn(await mailTo(email, /reset|recover/i));
+  const reset = (await mailTo(email, /Reset your Poe Properties Academy password/))?.Text?.match(/https?:\/\/\S+\/academy\/reset\?token_hash=\S+/)?.[0];
   check('the password reset email arrives', reset);
   if (reset) {
     await student.goto(reset, { waitUntil: 'networkidle' });
-    await open(student, 'reset');
+    check('the reset link opens the new-password form, its token out of the address bar', (await shown(student.getByLabel('New password'))) && !student.url().includes('token_hash'));
     password = 'Practice-pass-2';
     await student.getByLabel('New password').fill(password);
     await student.getByLabel('The same again').fill(password);
@@ -507,7 +507,23 @@ try {
     check('the student sets a new password', await shown(student.getByText('Your password is changed.')));
     await open(student, 'account');
     await student.getByRole('button', { name: 'Sign out' }).click();
+    const again = await person();
+    await again.goto(reset, { waitUntil: 'networkidle' });
+    await again.getByLabel('New password').fill('Practice-pass-3');
+    await again.getByLabel('The same again').fill('Practice-pass-3');
+    await again.getByRole('button', { name: 'Save new password' }).click();
+    check('a reset link works only once', await shown(again.getByText('That link is old or already used. Ask for a new one.')));
+    await again.context().close();
   }
+  const visitor = await person(390);
+  await open(visitor, 'enroll');
+  check('“Enroll Now” offers everything on sale', await shown(visitor.getByRole('heading', { name: 'Choose what to enroll in' })));
+  await visitor.getByRole('link', { name: /^Complete Academy/ }).click();
+  check(
+    'a visitor is shown the price and offered an account',
+    (await shown(visitor.getByText('Complete Academy — $997'))) && (await shown(visitor.getByRole('link', { name: 'Create your account' })))
+  );
+  await visitor.context().close();
   check('the student signs in with the new password', await signIn(student, email, password));
   const token = await tokenFor(email, password);
   const userId = (await rest('/auth/v1/user', { key: env.ANON_KEY, token })).data?.id;
@@ -540,6 +556,8 @@ try {
     'a student cannot mark their own address proved',
     !(await rest(`/rest/v1/academy_customers?user_id=eq.${userId}`, { ...as, method: 'PATCH', body: { verified_email: email } })).ok
   );
+  await open(student, 'enroll/homeowner');
+  await shown(student.getByRole('button', { name: 'Continue to payment' }));
   await open(student, 'account');
   await student.getByRole('button', { name: 'Send the confirmation link' }).click();
   check('the Academy says the link was sent', await shown(student.getByText(/open the link we just sent/)));
@@ -547,6 +565,7 @@ try {
   check('the Academy confirmation email arrives', proof);
   if (proof) await student.goto(proof, { waitUntil: 'networkidle' });
   check('the link proves the address', await shown(student.getByText('Your email address is confirmed.')));
+  check('the student is brought back to what they came to buy', await shown(student.getByRole('link', { name: /^Continue your order: Becoming a Homeowner/ })));
 
   // Test mode, as the live site is set today: only an administrator may pay.
   await http(`${APP}/__test/env`, { method: 'POST', body: JSON.stringify({ ACADEMY_CHECKOUT: 'test', ACADEMY_SQUARE_ENV: 'sandbox' }) });
@@ -572,6 +591,8 @@ try {
     );
     const forged = await deliver('payment.updated', { payment: course.payment }, { key: 'wrong' });
     check('a message not signed by Square is refused', forged.status === 400);
+    await open(student, `dashboard?square_order=${course.order.square_order_id}`);
+    check('back from Square the buyer sees the payment received', await shown(student.getByText('Payment received. Your purchase is below.')));
     const receipt = await mailTo(email, /Academy order/);
     check('the buyer is emailed a confirmation with the price', receipt?.Text?.includes('$97.00') && receipt.Text.includes('/academy/dashboard'));
     check('the owner is emailed about the order', await mailTo('academy@example.com', /New Academy order/));
