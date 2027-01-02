@@ -1,8 +1,7 @@
 // A note somebody sent, with everything that came with it: who, when, where, on what, every word, and the pictures (DR-2672).
 // Darrell 2027-01-02: "Before we didn't have the words. Now we have the words without the screenshots. We literally need all context. Give me everything."
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { noteParts } from '../lib/intake-outcome.js';
-import { feedbackAreaName } from './FeedbackCenter.jsx';
 import FeedbackScreenshots from './FeedbackScreenshots.jsx';
 
 const FELT = {
@@ -14,10 +13,26 @@ const FELT = {
 };
 const sentAt = (d) => new Date(d).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
+/** The page's own name. The long list of pages lives with the feedback form, and is fetched only when a note is read. */
+function usePage(key) {
+  const [name, setName] = useState('');
+  useEffect(() => {
+    let here = true;
+    if (key)
+      import('./FeedbackCenter.jsx').then(
+        (m) => here && setName(m.feedbackAreaName(key)),
+        () => {}
+      );
+    return () => {
+      here = false;
+    };
+  }, [key]);
+  return name || key || '';
+}
+
 /** What we know about a note beside its words, one plain line each. Pure. */
-export function noteFacts(item) {
+export function noteFacts(item, page = item.where) {
   const p = noteParts({ text: item.words || '' });
-  const page = feedbackAreaName(item.where) || item.where || '';
   return [
     ['Page', page],
     ['App', item.app],
@@ -48,6 +63,7 @@ function Words({ text }) {
 
 export default function NoteInFull({ item, shots }) {
   const before = item.answers;
+  const page = usePage(item.where);
   return (
     <div className="space-y-2 text-base text-[#1A1815]" data-testid="note-in-full">
       <p className="font-semibold break-words">{[item.broken && 'Reported broken', item.who, sentAt(item.at)].filter(Boolean).join(' · ')}</p>
@@ -55,7 +71,7 @@ export default function NoteInFull({ item, shots }) {
       {item.pictures > 0 && <FeedbackScreenshots id={item.id} count={item.pictures} {...(shots ? { fetchImages: shots } : {})} />}
       {item.pictures === 0 && <p className="text-sm text-[#5A5751]">No picture came with this one.</p>}
       <dl className="text-sm grid grid-cols-[auto_1fr] gap-x-3 gap-y-1" data-testid="note-facts">
-        {noteFacts(item).map(([k, v]) => (
+        {noteFacts(item, page).map(([k, v]) => (
           <React.Fragment key={k}>
             <dt className="text-[#5A5751]">{k}</dt>
             <dd className="break-words min-w-0">{v}</dd>

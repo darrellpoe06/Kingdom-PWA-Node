@@ -61,7 +61,8 @@ it('the pictures are beside the words without a tap, and open full size', async 
   await act(async () => shots[0].click());
   expect(document.querySelector('[data-testid=feedback-shot-open] img').src).toBe(PIC);
 });
-it('every word, who, when, and what it came with', () => {
+it('every word, who, when, and what it came with', async () => {
+  await vi.waitFor(() => expect(item(0).textContent).toContain('Big Picture'), 20000);
   const t = item(0).textContent;
   for (const w of [
     'Dee Cole',
