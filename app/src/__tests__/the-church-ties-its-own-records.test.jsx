@@ -10,6 +10,7 @@ vi.mock('../lib/supabase.js', () => ({
     rpc: async (name, args) => {
       db.calls.push([name, args]);
       if (name === 'church_same_names') return { data: db.alike, error: null };
+      if (name === 'church_already_here') return { data: [], error: null };
       if (name === 'church_newcomers')
         return {
           data: [{ user_id: 'u1', name: 'Cal Reed', first_at: '2026-12-29T18:00:00Z', last_at: '2026-12-29T18:00:00Z', written: [], visitor: false }],

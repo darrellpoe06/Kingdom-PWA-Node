@@ -217,7 +217,9 @@ const __standalone = __params.get('join') === '1' || __params.get('invites') ===
 // page load, for the doors that are member apps (the PoeTech shell and the
 // doors it boots as, and Poe Properties, which never loads the shell). Lazy,
 // fire-and-forget, never throws into a boot.
-const __noteDoor = () => { import('./lib/usage-events.js').then(({ noteDoorOpen }) => { noteDoorOpen(); }).catch(() => {}); };
+// One person, one account: whoever signs in a new way is asked once whether they have been here before (DR-2669).
+const __onePerson = () => { import('./lib/been-here-boot.js').then(({ watchBeenHere }) => { watchBeenHere(); }).catch(() => {}); };
+const __noteDoor = () => { import('./lib/usage-events.js').then(({ noteDoorOpen }) => { noteDoorOpen(); }).catch(() => {}); __onePerson(); };
 const __root = ReactDOM.createRoot(document.getElementById('root'));
 if (__fromGoogle) {
   // A person came back from Google (DR-2521). Our server checks the note, and they land on the page they left.
@@ -384,6 +386,7 @@ if (__fromGoogle) {
   // stays as Moore Divahs' legacy alias (her printed QRs never break).
   // Public faces only; captures ride forced-safe RPCs with the row's source
   // attribution. Lean boot like the others.
+  __onePerson();
   import('./components/BusinessDoor.jsx').then(({ default: BusinessDoor }) => {
     __root.render(<React.StrictMode><ErrorBoundary><BusinessDoor /></ErrorBoundary></React.StrictMode>);
   }).catch((err) => { console.warn('business door boot failed:', err); showBootFallback(document.getElementById('root'), { error: err }); });

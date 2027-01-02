@@ -4,7 +4,7 @@
     "functions": 43,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 469,
+    "tables": 471,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -922,6 +922,12 @@
       "policies": 3
     },
     {
+      "table": "account_asked",
+      "definedIn": "infra/supabase/migrations-auto/0506-somebody-already-here-is-known.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
       "table": "account_devices",
       "definedIn": "infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql",
       "rls": true,
@@ -1556,6 +1562,12 @@
       "definedIn": "infra/supabase/migrations-auto/0037-speaker-canonical-entity.sql",
       "rls": true,
       "policies": 4
+    },
+    {
+      "table": "church_two_people",
+      "definedIn": "infra/supabase/migrations-auto/0506-somebody-already-here-is-known.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "church_visitors",

@@ -80,6 +80,14 @@ export async function addEmail(client, email, password, opts = {}) {
   return r.ok ? r : { ...r, message: accountWords(r.reason) };
 }
 
+/** "I have been here before": the account this number and PIN, or email and password, already opens becomes one with mine (DR-2669). */
+export async function beenHere(client, who, secret, opts = {}) {
+  const r = await ask({ do: 'been-here', who, secret }, { ...opts, token: await tokenOf(client) });
+  if (r.ok) return r;
+  const words = r.reason === 'no-match' ? (String(who).includes('@') ? 'That email and password do not match an account.' : WORDS['no-match']) : accountWords(r.reason);
+  return { ...r, message: words };
+}
+
 /** What the signed-in account holds: { email, phones, joinedInto }, or null when it could not be read. */
 export async function myWaysIn(client) {
   try {

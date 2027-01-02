@@ -109,3 +109,6 @@ The **situation picks the channel.** This is the "comprehensive list" — pick t
 - Whoever gives a person a place does it in that app, picks from the accounts people already have, and puts in both the number and the email.
 - Admin, Users & usage, Signups lists every pair of accounts that looks like one person, and why. The owner says yes; it can be undone.
 - A shared internet is never enough to call two people one. No location is taken.
+- **A new way in is not a new person** (added 2027-01-01, DR-2669). Turning on any way to sign in makes second accounts for the people who were here before it. So it ships with the question "Have you been here before?", asked once, and answered with the PIN or password they already have.
+- **Whoever brings people in is told who is already here, before they bring them in,** with what that person already does. The list that says who is waiting and the list that says who is here are read together.
+- The person is never told that another account was found. The people who run the app are.
