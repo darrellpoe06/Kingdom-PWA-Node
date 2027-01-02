@@ -384,6 +384,8 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 25: justice delayed and justice done, and a gift earned.
   // 2026-12-25, train 25: the Word as the measuring stick after the midterms.
   leadership: [
+    // L708 (DR-2691): divers weights in the law, and every soul for its own deed
+    'll708-',
     // L707 (DR-2690): no false report, each for his own sin, and one scale in every direction
     'll707-',
     // L706 (DR-2689): a word kept under oath, public money as appointed, and the veterans it serves
