@@ -384,7 +384,10 @@ elif [ "$MODE" = "church" ]; then
   echo "---ASKED---"
   psql_q "SELECT to_jsonb(a)-'instance_id' FROM public.access_requests a ORDER BY a.created_at"
 elif [ "$MODE" = "accounts" ]; then
-  psql_q "SELECT 'WHOLEB64 '||replace(encode(convert_to((SELECT w.words FROM public.lesson_sources w WHERE w.kind='answer' AND w.about_row='978c408a-e0f3-4a2f-a38b-cb2c548b2cf1' ORDER BY length(w.words) DESC LIMIT 1),'UTF8'),'base64'),chr(10),'')"
+  psql_q "select 'crm', pipeline, source, stage, count(*), min(created_at)::date, max(created_at)::date from crm_leads group by 2,3,4 order by 5 desc limit 40"
+  psql_q "select 'act', kind, count(*) from crm_activities group by 2"
+  psql_q "select 'tab', relname, n_live_tup from pg_stat_user_tables where relname ~ 'inquir|lead|rental_appl|appoint|referr|share|listing|waitlist|signup|campaign|opener|flyer' order by 2"
+  psql_q "select 'col', table_name, string_agg(column_name, ',' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name in ('crm_leads','crm_activities','inquiries','practice_leads','rental_applications') group by 2"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.
